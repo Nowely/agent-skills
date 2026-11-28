@@ -3,7 +3,7 @@ name: rnd
 description: >-
   Creates a skill for an agent or changes one: its SKILL.md, description, references and scripts, including
   making one from a workflow or a session and fixing one after feedback or a failed run. Also researches skills:
-  whether one works, meets its requirements or beats another, and why it failed. Not for reviewing code or a
+  whether one works, meets its requirements or beats another, and why it failed. Not for reviewing code, a pull request or a
   change to a skill's text, explaining how a skill works, running existing evals with no question to decide,
   collecting feedback from sessions, or improving a text written for people.
 metadata:
