@@ -43,8 +43,9 @@ A fact is a value, a row, a case or a condition.
 
 1. **Read the repository's agent instructions** (`AGENTS.md`, `CLAUDE.md` and the files they link). Where they
    differ from these steps, they win.
-2. **Plan, then wait.** Say what changes and why. Show a short plan: the edits, the checks, and each agent with
-   its model, step 6's reader included. Wait for the user's word; an approval that already covers the plan stands.
+2. **Plan, then wait.** Say what changes and why. Show a short plan: the edits, the checks, each agent with its
+   model (step 6's reader included), and a rough estimate: how many agents and sessions, and about how long; no
+   price and no token limit. Wait for the user's word; an approval that already covers the plan stands.
 3. **Copy, then edit.** Copy `<dir>` to `<base>` before the first edit, and save the user's messages beside it
    as a file. Write by [writing.md](references/writing.md).
 4. **Check the format** after each edit, until it exits 0: `node "<skill-dir>/scripts/check.mjs" <skills>`, or the
