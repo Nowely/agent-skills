@@ -52,3 +52,14 @@ Paraphrased by the coordinator from the owner's messages and approved by the own
     - Row 33: the session answers reflection's questions, past experience and present state included; the most
       productive questions stay, adapted.
     - Row 34: a reflection can take a critic of direction.
+
+## 2026-11-28, on round 9
+
+Paraphrased by the coordinator from the owner's messages and approved by the owner for this record.
+
+14. The owner kept the Fan-outs sentence of AGENTS.md that an approved plan is one the owner saw after its last change.
+15. The owner accepted the five value changes of round 9 that came from the architecture critic's plan:
+    - a lens is offered when its condition holds or can come to hold, and one whose scorecard rows show nothing taken in two runs is left out;
+    - from zero and prior art start after the plan's word and before step 3;
+    - prior art runs when its source has no row in sources.md, was read in part, or has a newer version or date;
+    - a hypothesis chosen before step 3 is shown as a changed plan.
