@@ -16,7 +16,7 @@ the judge's own copy of the design; the run protocol is in
 pair with its own frozen judge (visual frames, dense data, popup behaviour, the edit contract) and an arm maker:
 [its page](design-to-code/cases/listing-card/README.md). `design-to-code.test.mjs` checks the skill's
 `core.mjs` without a browser and plants defects in the offer card to see the check find them; its browser cases need
-Playwright with Chromium and are reported as skipped without it, as in CI.
+Playwright with Chromium and are reported as skipped without it or in CI.
 
 For a screenshot-only task, compare the submitted render with the supplied reference at the same scale.
 Hidden CSS or typography specs can flag different line boxes even when every rendered RGB pixel matches.
@@ -26,7 +26,7 @@ A visual defect needs a difference visible in the reference comparison.
 `review-page-browser.test.mjs` drives the rendered review page in Chromium: tabs and deep links, answering in
 Decisions and in the code's margin, the keys and what they must never do, persistence, the export, reading without
 JavaScript, both print profiles, the Russian page and a large record it generates. It renders public records only.
-It runs locally only: CI installs no Playwright, so there it prints NOT RUN and checks nothing. Run it yourself
+It runs locally only: in CI it prints NOT RUN and checks nothing, even if Playwright is installed. Run it yourself
 after a change to the page. It needs Playwright with its Chromium: `PLAYWRIGHT_CORE` names Playwright's
 `index.mjs`, else `playwright-core` or `playwright` is found here or in the global npm root. Without them it prints
 NOT RUN, and `run-all` does not count it green.
