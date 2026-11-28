@@ -67,5 +67,5 @@ For agent-skill research, evaluation or development, see [`entrust:rnd`](plugins
   is a real option when its harm is hypothetical; no crutches — fix the cause in the unit that produces it, never
   compensate in a consumer with a special case, retry, counter or instruction (the Flags rule above is one case of
   this); clean architecture — each fact has one owner and is defined in one place, and a page says what the code
-  does. A recommendation to the owner rests on an analysis of that item — its options judged by these principles
-  and an outside critic; without one, the item goes to the owner as a question.
+  does. An item for the owner's decision reaches them as a recommendation that rests on an analysis of that item —
+  its options judged by these principles and an outside critic.
