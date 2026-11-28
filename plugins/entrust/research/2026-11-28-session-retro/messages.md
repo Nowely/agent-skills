@@ -21,3 +21,6 @@ item 13).
    continue once the usage quota is restored.
 5. The owner asked for the goal of the absence to be stated, and added that it should also cover the further
    reflection and the rest of the experience put on paper, not only the fork test ([goal.md](goal.md)).
+6. The owner framed the work: rnd is a meta-skill, a skill for developing a skill while working on it, which lets the
+   agent improve itself, become aware of itself, and put that behaviour into text so it can be reproduced. Reflection
+   is the most important part of the skill; effective work on a skill's development is the second.

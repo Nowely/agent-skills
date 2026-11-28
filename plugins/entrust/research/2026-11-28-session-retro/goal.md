@@ -24,6 +24,11 @@ Done when:
    alone and why, where it stalled, what still did not reach paper); a fresh reader of the new paper, with no context,
    on what it would do at the same forks.
 8. Each round recorded and read for privacy before the next; a closing message to the owner.
-Order if quota runs short: 1, 2, 3, 5, 4, 7, 6. Waiting for the owner: their values and any fact's value; merge, tag
+9. Added on the owner's framing (messages.md item 6): the retro method this run used (an inventory sealed before
+   reading others; a transcript extract; two independent readers; a merge note measuring what context lost; critics
+   sorting each item to its home; a privacy reader; a fork test) put into rnd's "A retro", as far as an architecture
+   critic finds each step a mechanism and not a sentence; and shown reproducible: a retro by the new method on a
+   recorded session that is not this one, against a retro by the current text.
+Order if quota runs short: 1, 2, 3, 9, 5, 4, 7, 6. Waiting for the owner: their values and any fact's value; merge, tag
 and a new PR; spend beyond the plan. Stop: one candidate and one fix pass; a second miss on a fork goes to the owner as
 a recommendation to drop that change; two passes that do not converge call the critic of direction first.
