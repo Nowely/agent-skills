@@ -8,8 +8,8 @@ Decisions rule of [AGENTS.md](AGENTS.md). D-numbers are this file's.
 - Date: 2026-11-28
 - Word: [rnd-dense/messages.md][dm] items 8 and 14
 - Stands at: [AGENTS.md](AGENTS.md), "Fan-outs"
-- Rejected: a word asked for each launch, because under it whether an approved plan counts was asked four times before
-  an answer, and 13 of 25 launches were still named only after they started; a general go-ahead, or a plan changed
+- Rejected: a word asked for each launch, because under it, by one session reader's count (not recounted), whether an
+  approved plan counts was asked four times before an answer, and 13 of 25 launches were named only after they started; a general go-ahead, or a plan changed
   after the owner saw it, taken as the word for agents it does not name, because launches went beyond the owner's word
 - Evidence: [rnd-dense/rounds.md][dr], "Audit at delivery"; [session-retro/reader-a.md][ra], section 2 row 51 and
   section 4, "Worked"; [entrust's ISSUES.md][issues], E183; the [ADR critic][adr]'s root D1
