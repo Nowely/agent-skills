@@ -4,6 +4,7 @@ retired | SKILL.md:5 | messages.md:15 | lines of the old `rnd` may be retired by
 retired | SKILL.md:6 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | SKILL.md:7 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 moved | SKILL.md:8 | SKILL.md:6 | whether one works, meets its requirements or beats another, and why it failed. Not for reviewing code, a pull request or a
+moved | SKILL.md:12 | SKILL.md:10 | version: "0.51.0"
 retired | SKILL.md:16 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | SKILL.md:17 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | SKILL.md:18 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
@@ -160,7 +161,7 @@ moved | SKILL.md:183 | SKILL.md:53 | 5. **Run the gate** after the last edit, un
 retired | SKILL.md:184 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | SKILL.md:185 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 moved | SKILL.md:186 | SKILL.md:29 | | `<dir>` | the skill's folder, or, when `<skills>` are several, the folder of skills holding them; a file outside a skill, such as a changelog, never widens it |
-moved | SKILL.md:186 | SKILL.md:49 | 3. **Copy, then edit.** Copy `<dir>` to `<base>` before the first edit, and save the user's messages beside it
+moved | SKILL.md:186 | SKILL.md:50 | `<dir>` to `<base>` before the first edit. Write by [writing.md](references/writing.md).
 retired | SKILL.md:187 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | SKILL.md:188 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | SKILL.md:189 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that

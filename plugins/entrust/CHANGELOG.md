@@ -19,6 +19,11 @@ forensics remain in the repository references and release notes.
   as configured.
 - Closes E181 (fixed counts in the checks page) and E182 (`AGENT.md` named among the files a host loads): the text and
   the page are gone.
+- rnd's `<skill-dir>` is the directory its `SKILL.md` was opened from, so that in a repository holding the skill's
+  source the steps name the copy being followed and not, by chance, one of two (closes E184). `<plugin-root>` is the
+  folder that holds the plugin's manifest; a Repair whose gate lists a line is a Change and returns to the plan; the
+  dispositions reader starts when the gate reports a disposition answered, not on an empty list; a choice left to the
+  agent keeps both disagreeing values.
 
 ## 0.51.0 — 2026-11-28
 

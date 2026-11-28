@@ -10,22 +10,6 @@ pinned to a commit is that commit's address, with today's beside it. A path that
 `research/` under `plugins/entrust/`, and any other under the repository root; `:N` continues the file named
 before it. A file name that several skills hold (`driver.mjs`, `agent-run.mjs`) carries its skill.
 
-## E184. In a repository that holds the skill's own source, `<skill-dir>` reads two ways, and a session ran the repository copy's check
-
-**Evidence, level 3.** `rnd/SKILL.md:27` defines `<skill-dir>` as "this skill's installed directory", and `:51` and
-`:55` run `node "<skill-dir>/scripts/check.mjs"` from it. In a repository that holds the skill's own source, the
-installed directory and the repository's `plugins/entrust/plugin/skills/rnd` are two directories. In the round 4 and
-round 2 sessions D2 and D1 of `research/2026-11-28-rnd-dense/` (E168, one session each, Sonnet, a scripted operator),
-the commands run were `node plugins/entrust/plugin/skills/rnd/scripts/check.mjs ...` and
-`node plugin/skills/rnd/scripts/check.mjs ...`, which is the repository copy's `check.mjs`, not the candidate's (read
-from the commands in the sessions' transcripts). Until `73badf6` the two copies' gate printed different advice (the
-base's printed that a copy contradicting its owner takes the owner's value; the branch's no longer does), so what a
-session was told depended on which copy ran.
-
-**Issue text.** `rnd` steps 4 and 5 name `<skill-dir>` as "this skill's installed directory", which in a repository
-holding the skill's own source can be the repository copy or the installed one, and sessions ran the repository copy.
-Decide which copy the steps mean when both exist, and say so where `<skill-dir>` is defined.
-
 ## E183. Change sessions deliver without the judges, the close-out and result.md that step 9 names
 
 **Evidence, level 3.** `rnd/SKILL.md:191` opens Change's step 9, which starts the quality critic, the verifier, the
