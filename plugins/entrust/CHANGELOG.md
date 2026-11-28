@@ -7,6 +7,19 @@ forensics remain in the repository references and release notes.
 
 ### Review report
 
+- A test is confirmed on the reviewed code only when its revision and the passport's head are both known and match.
+  A check, its route and the page without JavaScript distinguish another revision from an unknown match. An owner's
+  observation is current only for both the same diff and the same known revision; the export calls the section
+  “Your check results”, not “Checks you ran”, so “could not run” is not described as run.
+- `ground` checks that a quote starts on the named line and keeps whitespace inside quoted strings. It refuses a
+  checkout that still has a deleted file, compares a named head to the checkout, and finds multiple renamed calls on
+  one line. `check` and `render` accept the trusted checkout explicitly as their optional final argument; without it
+  they read quotes beside the record only and warn, never trust a path supplied by `ground.json`.
+- Code context follows a route's actual incoming and outgoing links. A direct link scrolls its step into view,
+  selecting a grouped trigger keeps its edge selected, and many outgoing edges keep their ports on the source step.
+- Browser tests run locally only: CI neither installs nor runs Playwright, even if it is already on the runner. A
+  green CI does not establish that the browser suite ran.
+
 - A block's `whole` — why one verdict covers its lines — shows beside the verdict: under the block's note in Code,
   first in its panel, in its excerpt wherever a panel shows it, and in the page without JavaScript and its print.
   It reached the critic and never the owner, who reads the same lines.
@@ -46,8 +59,8 @@ forensics remain in the repository references and release notes.
 - `report.mjs ground <review.json> <repo>` reads the record against the checkout at the reviewed head, and refuses a
   checkout that does not hold the lines the diff adds. It saves the commit and the entry points the changed
   production code makes — the function each change is in and its callers, dispatch cases, listeners, handlers,
-  routes — in `ground.json`. From then on `check` reads every quote in the record at its `path:line` at that commit
-  or beside the record, never outside them, and refuses one that is not there, saying what is; it names a removed
+  routes — in `ground.json`. From then on `check`, given the same trusted repository, reads every quote in the record
+  at its `path:line` at that commit or beside the record, never outside them, and refuses one that is not there, saying what is; it names a removed
   line cited without `(base)` and a place that is no file, skips a source at another revision, and warns of each found
   place no route follows. A call in another file counts when that file imports the function's module — a relative
   path resolved from the importing file, so a copy of the module elsewhere imports its own — or names the function in
@@ -90,8 +103,7 @@ forensics remain in the repository references and release notes.
   code, dotted when some are. The rows are ordered by alternating sweeps that keep the ordering with the fewest
   crossings, in the order the steps run while that gains nothing. Each route says how many of the steps and links
   it lists a test confirms here and lists the read-only ones, where a test or a check belongs; what the script found
-  in the changed code and no route names is listed under the routes as found by script. The page's browser suite
-  now runs in CI on Linux. Selecting a step shows beside it its place, value, code — the block's excerpt
+  in the changed code and no route names is listed under the routes as found by script. Selecting a step shows beside it its place, value, code — the block's excerpt
   or the quoted line of unchanged code — and its evidence: read, or confirmed by a test with its run, who ran it and
   where, and the quoted assertion, or tested on other code when the run was not on the reviewed head; what was found
   or asked at it, and the finding or question where the path stops. A link opens its own
