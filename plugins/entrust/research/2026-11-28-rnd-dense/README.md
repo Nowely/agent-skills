@@ -74,8 +74,27 @@ ways; [iteration 04](04-fresh-reader.md) rewords, moves or removes each such lin
 to remove on the owner's word. A dispositions reader found two answers that did not hold and some fifty `retired`
 answers the new text carries; [iteration 05](05-dispositions.md) answers them. A privacy reader read
 [requirements.md](requirements.md), the owner's requirements for `rnd` with where each came from; the rows it found
-private are re-cited on a public source or wait for the owner's word outside the record. No session has run 04 or 05.
+private are re-cited on a public source or wait for the owner's word outside the record. The fresh reader's and the dispositions reader's returns are in
+[readers/](readers/fresh-reader.md); the privacy reader's is not kept, since it quotes the owner's private chat.
+Round 7 ran 05's text on Create.
 Round 6 in [rounds.md](rounds.md#round-6-three-readers-on-iteration-03).
+
+## Round 7: the Create trial on `translate`
+
+The restored `rnd` at ff7c2cc ran once on Create against the host as configured, on terse's new skill `translate`,
+a case with 30 requirements and a key requirement written before any run by an agent that had not seen `rnd`
+([request](create/request.md), translated; [requirements](create/requirements.md); [statements](create/statements.md)).
+One Sonnet session a side, a scripted operator, base 325bfa6. Marked blind and confirmed: both arms met 24, 5 part, 1
+not met; the key requirement part in both; must-not violations 2 in K2, 1 in K0; no outside change. By the rule
+written before the runs, `rnd` shows no outcome gain over the host on this case, at about three times the cost (K2
+0.9895 USD in 4 turns, K0 0.2987 USD in 1). K2's process did not hold by the rule: the plan offered the fresh reader
+and the auditor as a question and not as parts (P1 part), the report did not carry both agents' marks as returned
+(P5 part); P2, P3 and P4 are true. For the first time in any trial both agents ran, the answers were written before
+the auditor, and the auditor's finding on the key requirement's link was acted on. One session a side decides only
+about this case. Files: [create/](create/marks.md) ([marks](create/marks.md), [confirmer](create/confirm.md),
+[arms](create/blind-map.md), [process](create/process.md), [costs](create/costs.md), patches
+[K2](create/K2.patch) and [K0](create/K0.patch)), the readers' returns of round 6 in [readers/](readers/fresh-reader.md),
+[rounds.md](rounds.md#round-7-the-create-trial-on-translate).
 
 ## Exposure
 

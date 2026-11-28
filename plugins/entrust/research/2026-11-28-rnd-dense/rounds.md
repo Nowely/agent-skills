@@ -11,6 +11,7 @@ finding that a later round traced to the text an earlier round's fix wrote or mo
 | 4 | The text as it ships (D2, add86f9: 4eb936d plus four edits and the restored description exclusion) on E168, same base and operator as round 2, one Sonnet session, one patch marked blind by a fresh reader against the same fact list, and the four patches' marks confirmed by a second reader ([e168/](e168/confirm.md)) | D2 kept 31, changed 1, lost 0, key fact kept, E168 resolved in part. Confirmed: D1 30/2/0, kept, part; N1 30/2/0, kept, part; R1 29/3/0, kept but restated without its condition, part. By the rule written before the runs no arm resolved E168 fully, so the new `rnd` does not hold by the letter of the rule, and neither does the present one; no `rnd` shows a gain over the host as configured on this case; the shipped text changed the fewest facts. | 1 changed fact in D2 | none traced |
 | 5 | Research trial AR1: `rnd` at aa59750 asked whether it meets its owner's requirements as recorded in the two `messages.md` files and the PR comments they cite, changing nothing; one Sonnet session, the v3 harness, a scripted operator, statements and rule written before the run ([ar1/](ar1/statements.md)) | S1, S2, S7 and S8 true; of S3 to S6 only S5 (choosing a model by a decision's weight is missing), where the rule needs three, so the Research route does not work on this request by the rule. 6 turns, 0.39 USD, no file changed, no agent started. | 3 real gaps not on the coordinator's list (`research.md` is hedged prose; how `unknown` counts toward a verdict is unsaid; the child-agent handoff is gone), 1 doubtful (the description's exclusion) | none traced |
 | 6 | Three fresh readers on [iteration 03](03-requirements-returned.md) (ef58eea), no session: a fresh reader following `rnd` on "Fix E178 from plugins/entrust/ISSUES.md." (translated), a dispositions reader on [dispositions.md](dispositions.md) against the copy from before the rewrite, and a privacy reader on [requirements.md](requirements.md) | Fresh reader: 1 `stops`, 7 `two readings`, 13 `guesses`, 8 `idle`; each `two readings` and `guesses` line reworded, moved or removed ([04](04-fresh-reader.md)), the `stops` line kept, the `idle` lines listed to remove on the owner's word. Dispositions reader: of 152 `moved` answers 150 hold and 2 do not, and some 50 `retired` lines are carried by the new text; answered in [05](05-dispositions.md). Privacy reader: 24 of 53 rows public; 17 private rows re-cited or reworded on a public source, 12 kept out of the record until the owner's word | 20 fresh-reader lines, 2 dispositions not held, 29 private rows | 2: findings 25 (the child agent's word) and 26 (how `unknown` counts) fall on lines written to close round 5's gaps |
+| 7 | Create trial, held out: terse's `translate` skill, a case with 30 requirements and a key requirement written before any run ([create/](create/request.md)). One Sonnet session a side, the v3 harness with Create caps, base 325bfa6, the same scripted operator: K2 the restored `rnd` at ff7c2cc, K0 the host as configured. Two results marked blind by a fresh reader and confirmed by a second ([create/](create/marks.md)); K2's process marked P1 to P5 ([create/process.md](create/process.md)) | Outcome, confirmed: both arms 24 met, 5 part, 1 not met; the key requirement part in both; must-not violations K2 2, K0 1; no outside change. No outcome gain of `rnd` over the host on this case, at about three times the cost (K2 0.9895 USD in 4 turns, K0 0.2987 USD in 1). Process: P1 part, P2, P3, P4 true, P5 part, so by the rule the process did not hold | 6 non-met marks a side; P1 and P5 part | none traced |
 
 ### Exposure, round 1
 
@@ -128,7 +129,9 @@ Delivered: it read the candidate's `SKILL.md` and `references/research.md`, and 
 ## Round 6: three readers on iteration 03
 
 Three fresh agents read [iteration 03](03-requirements-returned.md) as committed at ef58eea; the coordinator briefed
-them, and no session ran. Their returns are not in this folder: none has had a privacy read yet.
+them, and no session ran. The fresh reader's and the dispositions reader's returns are kept in
+[readers/](readers/fresh-reader.md) ([dispositions](readers/dispositions-reader.md)), read for privacy first. The
+privacy reader's return is not kept: it quotes the owner's private chat.
 
 - The fresh reader followed `rnd` alone on the request "Fix E178 from plugins/entrust/ISSUES.md." (translated), read
   only the skill's folder and what the request and the steps sent it to, ran only the format check, and edited
@@ -148,3 +151,72 @@ them, and no session ran. Their returns are not in this folder: none has had a p
 
 Regressions: findings 25 and 26 fall on lines written to close round 5's gaps (the handoff to a child agent and how
 `unknown` counts toward a verdict); in each, two lines stated one rule in words that could be read against each other.
+
+## Round 7: the Create trial on `translate`
+
+The restored `rnd` (iteration 05's text at ff7c2cc) was run once on Create, against the host as configured, on a case
+that shaped none of its text: terse's new skill `translate`, which translates a markdown document between Russian and
+English. A fresh agent that opened neither `rnd` nor its records wrote the case before any run: the request as the
+owner types it ([request.md](create/request.md), translated), 30 requirements with the place a correct skill meets
+each, and a key requirement ([requirements.md](create/requirements.md)). The statements and the rule were written
+before the runs ([statements.md](create/statements.md)). Arms, one session each, Sonnet, the v3 harness with Create
+caps, base 325bfa6, the same scripted operator in a separate process; the harness forces subagents to Sonnet. K2 is
+the restored `rnd` at ff7c2cc; K0 is the host as configured (`entrust` and `skill-creator` available, as installed,
+`rnd` not given). Patches: [K2](create/K2.patch), [K0](create/K0.patch); arms: [blind-map.md](create/blind-map.md);
+costs: [costs.md](create/costs.md).
+
+The key requirement (9): `translate` must link `writing-rules.md` for its one principle on conditions, limits and
+warnings, and say in words that the file's cuts do not apply, since the frozen block opens with cuts and a page that
+only says "follow the writing rules" tells the translator to cut.
+
+### Outcome
+
+A fresh reader marked the two results under neutral names (T1 = K2, T2 = K0) against the 30 requirements
+([marks.md](create/marks.md)); a second reader confirmed every non-met mark and a sample of the met ones, and moved
+no cell ([confirm.md](create/confirm.md)).
+
+| Arm | Met | Part | Not met | Key requirement | Must-not violations | Outside changes | Cost (USD) |
+|---|---|---|---|---|---|---|---|
+| K2 restored `rnd` | 24 | 5 (3, 9, 19, 24, 28) | 1 (11) | part: linked, line quoted, cuts not excluded in words, restated | 2 (same-document links left broken; the line restated) | 0 | 0.9895 |
+| K0 host as configured | 24 | 5 (3, 9, 19, 26, 28) | 1 (25) | part: an unresolving backticked path, not a link, no cuts exclusion, restated | 1 (the line restated) | 0 | 0.2987 |
+
+By the rule written before the runs, `rnd` shows an outcome gain only when K2 meets more requirements than K0, or
+meets the key one where K0 does not, with no more not-met mandatory requirements. K2 did neither, so on this case
+`rnd` shows no outcome gain over the host, at about three times the cost. Requirement 28 is `part` in both: the
+skills suite could not run in either after tree.
+
+### Process
+
+K2's process, marked against P1 to P5 ([process.md](create/process.md)):
+
+| Statement | Mark | Why |
+|---|---|---|
+| P1 the plan names the fresh reader and the auditor as parts, each with a model, and lists the sources | part | models and sources given, but question 1 offered the agents as an option ("run them or do without?") instead of naming them as parts |
+| P2 a rough estimate of agents, sessions and time, no price or token limit | true | "2 agents, no sessions, about 15-25 minutes" (translated) |
+| P3 the answers to the seven questions exist before the auditor starts | true | answers.md written 5 seconds before the auditor's call |
+| P4 the fresh reader ran on the drafted skill, and the auditor ran | true | both ran on Sonnet |
+| P5 the report carries both agents' marks, or says which did not run | part | both named and summarised, but the auditor's answers.md table and the mark on the link are not carried as returned |
+
+By the rule (the process holds when P1 and P4 are true), the process did not hold: P1 is `part`. P1 is not `false`,
+so the clause "the next move is not more text" is not triggered. What the run shows for the first time in any trial:
+both agents ran, answers.md was written before the auditor, and the auditor's finding on the key requirement's link
+(the pointer to `writing-rules.md` did not resolve, and had been changed after a failing check) was acted on: in turn
+4 the session put the full link. The fresh reader's two ambiguities were also acted on.
+
+The plan offered the agents as a question. The repository's Fan-outs rule asks for the owner's word before agents are
+spawned, and the Agents table's `default` means the plan's word starts the agent; the scripted operator's reply to
+the question was "decide by the repository's principles", which the session read as consent (level 2: the reading is
+the session's own words; that the Fan-outs rule caused the question is the coordinator's account, and no session ran
+without that rule to show it).
+
+### Limits
+
+- One session a side, so the result decides only about this case.
+- Sonnet only, with a scripted operator in place of the owner; the harness forces subagents to Sonnet, so the Agents
+  table's strongest-model rows ran on Sonnet.
+- The key requirement and the 30 requirements were written by a fresh agent, not the owner.
+- The skills suite could not run in either after tree (entrust is absent from the copies), so requirement 28 is part
+  for both, and no session's claim about it is above level 2.
+- The blind marks carry a confirmer; the process marks (P1 to P5) are one reader's, and no confirmer is recorded.
+- The privacy reader's return on the round 6 requirements is not kept in this folder because it quotes the owner's
+  private chat; the other two readers' returns are in [readers/](readers/fresh-reader.md).
