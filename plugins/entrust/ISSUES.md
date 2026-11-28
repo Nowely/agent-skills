@@ -18,9 +18,9 @@ installed directory and the repository's `plugins/entrust/plugin/skills/rnd` are
 round 2 sessions D2 and D1 of `research/2026-11-28-rnd-dense/` (E168, one session each, Sonnet, a scripted operator),
 the commands run were `node plugins/entrust/plugin/skills/rnd/scripts/check.mjs ...` and
 `node plugin/skills/rnd/scripts/check.mjs ...`, which is the repository copy's `check.mjs`, not the candidate's (read
-from the commands in the sessions' transcripts). Until the rewrite the two copies' gate printed different advice
-(`73badf6` removes the repository copy's advice that a contradicting copy takes the owner's value), so the answer of the
-gate depended on which copy ran.
+from the commands in the sessions' transcripts). Until `73badf6` the two copies' gate printed different advice (the
+base's printed that a copy contradicting its owner takes the owner's value; the branch's no longer does), so what a
+session was told depended on which copy ran.
 
 **Issue text.** `rnd` steps 4 and 5 name `<skill-dir>` as "this skill's installed directory", which in a repository
 holding the skill's own source can be the repository copy or the installed one, and sessions ran the repository copy.
