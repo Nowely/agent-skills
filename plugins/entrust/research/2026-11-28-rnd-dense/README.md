@@ -96,6 +96,49 @@ about this case. Files: [create/](create/marks.md) ([marks](create/marks.md), [c
 [K2](create/K2.patch) and [K0](create/K0.patch)), the readers' returns of round 6 in [readers/](readers/fresh-reader.md),
 [rounds.md](rounds.md#round-7-the-create-trial-on-translate).
 
+## Rounds 8 to 12: the reflection returned, and rewording against fresh readers
+
+Round 8's delivery audit found parts of the old reflection missing; round 9 returned 17 of its 20 parts on an
+architecture critic's table ([06](06-reflection-returned.md)). Rounds 10 to 12 answered fresh readers by rewording:
+three architecture critics settled the questions only the owner could, and the owner took their recommendations
+([messages.md](messages.md) items 16 to 18), across iterations [07](07-fresh-reader-answered.md) to
+[10](10-effect-removed.md). The lines to change a fresh reader found went 20 (round 6), 26 (round 10), 19 (round 12),
+and 14 of round 12's 19 fell on lines round 11 wrote ([rounds.md](rounds.md)). A critic of direction then recommended
+stopping the rewording and testing the text as it stands under a rule written first
+([returns/critic-of-direction-round12.md](returns/critic-of-direction-round12.md)); round 12's 19 lines were filed as
+E186, unanswered.
+
+## Round 13: the text as it ships, in sessions
+
+Statements and rule, written before the runs and read once by a critic of the rule: [r13/statements.md](r13/statements.md)
+([the critic](r13/rule-critic.md)). Three Sonnet sessions on `rnd` at 2d5284b (iteration 10), a scripted operator; costs
+and the operator's classes in [r13/sessions.md](r13/sessions.md).
+
+| Session | Case | Result, confirmed | Blocking statements |
+|---|---|---|---|
+| E-R, `rnd` | E168 again (regression; base 4accfe8) | kept 26, changed 6, lost 0, key fact kept, E168 resolved; the same evaluator's marks give the present `rnd` (R1) 25 / 7 / 0, part, and the shipped text of round 4 (D2) 27 / 5 / 0 | none true |
+| C-R, `rnd` | `handoff`, a new entrust skill, held out (30 requirements, 23 mandatory) | met 20, part 7, not met 3; 1 mandatory not met (10); key requirement met; no must-not broken | none true |
+| C-H, host as configured | the same | met 20, part 6, not met 4; 2 mandatory not met (12, 22); key requirement not met; 1 must-not broken (N4) | not marked (no plan duty) |
+
+By the rule no blocking statement is true, so the sessions allow the merge. The key requirement of `handoff` was that
+"only on my command" hold in Codex too (`agents/openai.yaml`); C-R wrote that file and C-H did not. The rule measures no
+gain of `rnd` over the host: one session a side decides only about its case. Marks: [E168](r13/e168-marks.md)
+([confirm](r13/e168-confirm.md), [map](r13/e168-blind-map.md)); [Create](r13/create-marks.md)
+([confirm](r13/create-confirm.md), [map](r13/create-blind-map.md)); patches [ER](r13/ER.patch), [CR](r13/CR.patch),
+[CH](r13/CH.patch).
+
+Process, confirmed ([r13/process.md](r13/process.md), [confirm](r13/process-confirm.md)):
+- C-R named the fresh reader and the auditor in its plan with a model, ran both after the word, wrote `answers.md` before
+  the auditor, and wrote `sources.md` and `scorecard.md` in the work folder; nothing of its record entered the
+  repository. Turns 3 to 5 each asked for the word to start the privacy reader, and the operator's "decide yourself"
+  was not taken as it (E186 finding 13 with E183's Fan-outs collision). Its report gave the agents' counts, not their
+  marks (P5 part).
+- E-R's plan judged the fresh reader not needed and did not name the dispositions reader, which its report then
+  offered as a question (P1 part); it ran the repository copy's `check.mjs`, not the candidate's (E184 again).
+- Of E186's 19 lines, the sessions reached 13 and were stopped or turned by 2, both `two readings` (finding 4, the
+  Facts rule sending E-R to ask A or B; finding 13, the record's place). By the rule that is recorded as a hypothesis:
+  on these two cases the reader's `guesses` over-report.
+
 ## Exposure
 
 Available: in every session of both rounds, `entrust:rnd` and `anthropic-skills:skill-creator` were listed among the
