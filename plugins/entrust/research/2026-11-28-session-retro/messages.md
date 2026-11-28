@@ -19,3 +19,5 @@ item 13).
    for the fork sessions was not named, so they run on Opus.
 4. Leaving for about nine hours, the owner asked the coordinator to decide by the recommendations meanwhile and to
    continue once the usage quota is restored.
+5. The owner asked for the goal of the absence to be stated, and added that it should also cover the further
+   reflection and the rest of the experience put on paper, not only the fork test ([goal.md](goal.md)).
