@@ -60,6 +60,13 @@ user's words, the curse of knowledge) are not written there, so the trial measur
 Files: [ar1/](ar1/marks.md) ([marks](ar1/marks.md), [replies](ar1/answers.md), [costs](ar1/costs.md)),
 [rounds.md](rounds.md#round-5-the-research-route-on-rnds-own-requirements).
 
+## The requirements returned
+
+[Iteration 03](03-requirements-returned.md) is the dense text with the requirements the first dense text dropped
+returned, each in a form a session was seen to act on: an Agents table the plan copies, a fresh reader, reflection
+answered and sealed before a fresh auditor reads the run, a privacy reader, a child agent's word and the language rule;
+the research method is rewritten dense. No session has run it. The trials it rests on: [gate-trials.md](gate-trials.md).
+
 ## Exposure
 
 Available: in every session of both rounds, `entrust:rnd` and `anthropic-skills:skill-creator` were listed among the

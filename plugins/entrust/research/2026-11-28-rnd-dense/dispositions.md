@@ -1188,3 +1188,4 @@ moved | references/research.md:122 | references/research.md:152 | Publish no pri
 moved | references/research.md:123 | references/research.md:152 | Publish no private project material, and send none to an external service, without explicit authorization and
 moved | references/research.md:124 | references/research.md:153 | [the privacy reader](reflection.md#the-record); disclose no secret.
 moved | references/research.md:124 | references/research.md:147 | A hash identifies particular bytes, not their safety, their completeness or the truth of a conclusion.
+# e208c81: references/reflection.md returns; the base lines it carries word for word no longer list, and its other lines still answered `retired` above rest on item 7, which the itemised form of step 2 would now replace
