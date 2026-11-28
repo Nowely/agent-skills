@@ -10,6 +10,19 @@ pinned to a commit is that commit's address, with today's beside it. A path that
 `research/` under `plugins/entrust/`, and any other under the repository root; `:N` continues the file named
 before it. A file name that several skills hold (`driver.mjs`, `agent-run.mjs`) carries its skill.
 
+## E188. A session given rnd from a copy still runs the repository's copy of its gate
+
+**Evidence, level 3.** `rnd/SKILL.md` names the format check and the gate as `node "<skill-dir>/scripts/check.mjs"`,
+`<skill-dir>` being the directory its `SKILL.md` was opened from (the fix of E184, closed on this branch). In round 13
+of `research/2026-11-28-rnd-dense/` (`r13/process.md`, exposure), a Sonnet session given rnd at
+`$D/skills/rnd/SKILL.md` ran `plugins/entrust/plugin/skills/rnd/scripts/check.mjs` of the repository copy four times
+(E168) and twice (the Create case), and the candidate's script never. In E168's copy the repository's script is the
+one from 4accfe8, so the gate that ran was not the version under test. One session each.
+
+**Issue text.** A session that opens rnd from a copy outside the repository still runs the repository's own
+`check.mjs`, so its format check and gate are those of another version. Decide whether `<skill-dir>` needs to be resolved
+to an absolute path in the plan, or whether the harness's copy is the cause, and test it in a session.
+
 ## E187. review is advertised as user-started in Codex but has no `agents/openai.yaml`
 
 **Evidence, level 1 for the files, level 2 for Codex's behaviour.** `plugins/entrust/plugin/README.md:35` lists review
@@ -49,6 +62,11 @@ which of them a session actually meets: mark each `hit`, `passed` or `not reache
 changing any, and answer only the `hit` ones; rewording against a reader alone has written about as many findings as it
 closed in that run (rounds 10 to 12).
 
+**Update, level 3.** Round 13 of that run marked the 19 lines in two sessions of rnd at 2d5284b, confirmed
+(`r13/process-confirm.md`): 13 reached, 2 `hit` (finding 4, the Facts line sending a Change to ask A or B; finding 13, the
+record's place, on which the Create session asked for the privacy reader's word for three turns), 11 `passed`, 6 not
+reached. By that round's rule this is recorded as a hypothesis that the reader's `guesses` over-report.
+
 ## E185. rnd's format check says `--installed` does not contain a skill directory that does not exist
 
 **Evidence, level 3.** `rnd/scripts/check.mjs:461` refuses each named directory that `contained` (`:38-43`) does not
@@ -87,6 +105,12 @@ condition holds, and `AGENTS.md`'s Fan-outs rule takes an approved plan that nam
 of the user's words is the auditor's first table, at step 8 (`rnd/references/reflection.md`, "## The auditor"); the
 close-out and `result.md` are gone, and step 9 reports each agent's marks or why it did not run. Whether a Change
 session copies the rows into its plan and starts the auditor at the end is untested.
+
+**Update, level 3.** Round 13 of `research/2026-11-28-rnd-dense/` (`r13/process-confirm.md`): in both sessions of
+rnd at 2d5284b P1 is `part`. The Create session named the fresh reader and the auditor and ran them after the plan's
+word, but asked whether they should run on Sonnet; it then asked for the word to start the privacy reader in three
+turns running, and the operator's "decide yourself by the repository's principles" was not taken as it. The Change
+session judged the fresh reader not needed and offered the dispositions reader as a question in its report.
 
 ## E180. The preservation gate accepts a `moved` answer whose quote shares one word with the lost line
 
