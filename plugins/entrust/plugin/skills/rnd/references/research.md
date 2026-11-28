@@ -11,12 +11,12 @@ work needed to answer the question, including sessions when authorized; record t
 A session does not by itself require the Create or Change plan file form, judges (the reader of the user's words, and the blind reader and confirmer a marked statement takes, excepted), reflection or orchestration;
 use those only when the task or applicable instructions call for them. The plan shown before any session or
 agent, and the user's word on it (an approval that already covers the scope and spend stands for it), are never skipped: only the plan file form may be. For a research eval, apply
-the [eval action boundary](checks.md#the-sessions): stop before irreversible or external actions, or simulate
+the eval action boundary: stop before irreversible or external actions, or simulate
 them up to that boundary. Ordinary reading and authorized artifacts remain available; apply actual permissions
-to independently authorized practical runs. Of [checks.md](checks.md), [the sessions](checks.md#the-sessions)
-(each its own copy; the plan's models for the sheet's) and [what a check may spend](checks.md#what-a-check-may-spend)
+to independently authorized practical runs. Of checks.md, the sessions
+(each its own copy; the plan's models for the sheet's) and what a check may spend
 hold on Research; a statement it marks takes the blind reader and the confirmer of
-[test cases](checks.md#test-cases) item 4.
+test cases item 4.
 
 ## Frame the question
 
