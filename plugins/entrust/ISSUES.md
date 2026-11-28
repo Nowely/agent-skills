@@ -10,6 +10,18 @@ pinned to a commit is that commit's address, with today's beside it. A path that
 `research/` under `plugins/entrust/`, and any other under the repository root; `:N` continues the file named
 before it. A file name that several skills hold (`driver.mjs`, `agent-run.mjs`) carries its skill.
 
+## E189. The rnd-research run's messages file still says its paraphrases wait for the owner's word
+
+**Evidence, level 1.** `research/2026-11-28-rnd-research/messages.md:3` says the dated entries are paraphrases "kept
+here pending the owner's word at the release package"; no record in that run or a later one gives that word, though
+PR 120, which added the file, was merged on the owner's decision. `DECISIONS.md` entry D5 of entrust cites one of those
+entries (`:42`), whose substance is also in the approved form at `research/2026-11-28-rnd-dense/messages.md:42`. Found by
+the privacy reader of the first decision records, 2026-11-28.
+
+**Issue text.** A tracked record states that its paraphrases of the owner's words await the owner's approval, and none
+is recorded. Decide whether the merge of PR 120 approved them, and either record that word or move the entries the
+later records cite to an approved file.
+
 ## E188. A session given rnd from a copy still runs the repository's copy of its gate
 
 **Evidence, level 3.** `rnd/SKILL.md` names the format check and the gate as `node "<skill-dir>/scripts/check.mjs"`,
