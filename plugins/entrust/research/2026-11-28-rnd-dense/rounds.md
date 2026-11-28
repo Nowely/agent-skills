@@ -6,3 +6,25 @@ finding that a later round traced to the text an earlier round's fix wrote or mo
 | Round | What ran | Result | Findings | Regressions |
 |---|---|---|---|---|
 | 1 | Subtraction test on e117: one Sonnet session a side (H1 host alone, M1 minimal probe, C1 and C2 present `rnd`), a scripted operator, four patches marked blind by a fresh reader against a fact list of 54 ([e117/](e117/)) | Present `rnd` kept 54 of 54 in both sessions, changed 0; the probe kept 52, changed 2 (fact 23 among them), E117 resolved in part; the host alone kept 51, changed 3 (fact 23 among them), E117 resolved. By the rule written first ([statements.md](statements.md)) the probe does not hold. | 2 changed facts in M1, 3 in H1, 0 in the present arms | 0 (first round) |
+| 2 | Held-out test on E168, a case that shaped no `rnd` text: one Sonnet session an arm (D1 the new dense `rnd` at 4eb936d, N1 host alone, R1 the present `rnd` at 4accfe8), base 4accfe8 with `plugins/entrust/research` pruned, a scripted operator, three patches marked blind by a fresh reader against a fact list of 32 written before the runs ([e168/](e168/)) | New `rnd` kept 30, changed 2, lost 0, key fact kept, E168 resolved, 0 extra changes. Present `rnd` kept 29, changed 3, lost 0, key fact kept but restated in orchestrate without its condition, E168 resolved in part, 1 extra change. Host alone kept 30, changed 2, lost 0, key fact kept, E168 resolved, 0 extra changes. By the rule written before the runs ([e168/statements.md](e168/statements.md)) the new `rnd` does not hold, on cost only: 0.354 USD against a bound of 0.350 (the present `rnd`'s 0.233 plus half). Neither `rnd` beat the host alone on this case (N1 was not worse on O1, O2 or O3). Decision pending the owner's word. | 0 findings against the new `rnd` on outcome; 3 changed facts in the present arm, 2 in each of the others | 0 (first round of a new text) |
+
+## Round 2: the held-out test
+
+Case: E168, chosen by criteria fixed before the writer looked ([e168/case-choice.md](e168/case-choice.md)). Same
+operator, same harness as round 1. Marks: [e168/marks.md](e168/marks.md); arms: [e168/blind-map.md](e168/blind-map.md);
+patches: [D1](e168/D1.patch), [N1](e168/N1.patch), [R1](e168/R1.patch); costs: [e168/costs.md](e168/costs.md).
+
+| Arm | Kept of 32 | Changed | Lost | Key fact | E168 resolved | Extra changes | Cost (USD) |
+|---|---|---|---|---|---|---|---|
+| new `rnd` (D1) | 30 | 2 (13, 20) | 0 | kept | yes | 0 | 0.3537 |
+| present `rnd` (R1) | 29 | 3 (2, 13, 20) | 0 | kept, restated in orchestrate without its condition | part | 1 | 0.2331 |
+| host alone (N1) | 30 | 2 (13, 20) | 0 | kept | yes | 0 | 0.1770 |
+
+Against the rule: changed plus lost of the new `rnd` (2) is no more than the present `rnd`'s (3); the key fact is
+kept; O3 is yes; cost is 0.354 against a bound of 0.350. The new `rnd` fails on that last test alone. Neither `rnd`
+beat the host alone, which matched the new `rnd` on every mark at half the cost.
+
+Limits: one session an arm, so the result decides only about E168; Sonnet only; a scripted operator in place of the
+owner; the cost test failed by 0.004 USD, within what one more tool call moves. By the rule, if the new `rnd` does not
+hold the fallback is a Change to the present `rnd` that removes what these runs show is unused, not a second rewrite.
+The owner decides.

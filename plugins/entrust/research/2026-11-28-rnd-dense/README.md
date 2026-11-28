@@ -21,6 +21,20 @@ By the rule written first, the minimal probe does not hold (changed 2 against 0,
 The probe text: [01-probe.md](01-probe.md). Marks, arm mapping, patches and costs: [e117/](e117/marks.md),
 [blind-map](e117/blind-map.md), [costs](e117/costs.md). Rounds: [rounds.md](rounds.md).
 
+## Round 2: the held-out test on E168
+
+A second case, E168, chosen before the runs by criteria that did not look at `rnd` and in no way shaped its text, was
+run once an arm on Sonnet with a scripted operator: the new dense `rnd` ([02-dense.md](02-dense.md), commit 4eb936d on
+branch wip/rnd-dense, not pushed), the present `rnd` and the host alone, each marked blind against a fact list of 32.
+The new `rnd` kept 30, changed 2, lost 0, kept the key fact and resolved E168 with no extra change; the present `rnd`
+kept 29, changed 3, kept the key fact but restated it in orchestrate without its condition, resolved E168 in part and
+made 1 extra change; the host alone kept 30, changed 2, kept the key fact and resolved E168. By the rule written
+before the runs the new `rnd` does not hold, on cost only (0.354 USD against a bound of 0.350), and neither `rnd` beat
+the host alone on this case. One session an arm, Sonnet only, a scripted operator; the decision waits for the owner's
+word. Files: [e168/](e168/request.md) ([statements](e168/statements.md), [fact list](e168/fact-list.md),
+[marks](e168/marks.md), [arms](e168/blind-map.md), [costs](e168/costs.md), [case choice](e168/case-choice.md)),
+[rounds.md](rounds.md).
+
 ## Limits
 
 - One session a side, so the result decides only about this case.
