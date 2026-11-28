@@ -23,3 +23,13 @@ Paraphrased by the coordinator from the owner's message and approved by the owne
 9. The owner accepts the dense `rnd` though it missed the held-out rule's cost bound by 0.004 USD.
 10. Prices and token limits are not to be fixated on or enforced, since they cause friction; the aim of spend rules is
     rational use of resources and a rough sense of effort and time.
+
+## 2026-11-28, on the dispositions and the removed pages
+
+Paraphrased by the coordinator from the owner's messages and approved by the owner for this record.
+
+11. The owner accepts that the 22 old lines the dispositions reader marked as not held by their `moved` answers are
+    re-answered as retired, under the standing word (item 7).
+12. The owner accepts the removal of the Create and Research machinery (the analysis, checks, critics, hosts, plan,
+    reflection and structure pages), though no session tested those routes; they are to be tested later on a
+    held-out Create case.
