@@ -63,3 +63,9 @@ Paraphrased by the coordinator from the owner's messages and approved by the own
     - from zero and prior art start after the plan's word and before step 3;
     - prior art runs when its source has no row in sources.md, was read in part, or has a newer version or date;
     - a hypothesis chosen before step 3 is shown as a changed plan.
+
+## 2026-11-28, on rounds 10 and 11
+
+Paraphrased by the coordinator from the owner's messages; item 13 allows paraphrase.
+
+16. On the two questions round 10 left open, the owner took the architecture critic's recommendations ([returns/architecture-critic-round11.md](returns/architecture-critic-round11.md)), which the coordinator brought back because they differed from its own leaning: the run directory is always a temporary folder outside the repository; `sources.md` and `scorecard.md` are written there and enter the record of the skill the run makes or changes, through the privacy reader, where the repository's rules keep one; a fact is one in `<dir>`. The duty of a sources row rewritten when its source is read again is kept as prior art reading the latest row of each source. Whether every Create is a research run in AGENTS.md's sense stays open, and AGENTS.md is not changed.
