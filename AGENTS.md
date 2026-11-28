@@ -26,7 +26,9 @@ For agent-skill research, evaluation or development, see [`entrust:rnd`](plugins
   a whole under `research/<date>-<slug>/`. Every iteration of a document is its own numbered file, never
   overwritten; a round is frozen once its critics launch; `rounds.md` beside them records the findings and
   the regression count of each round; a script resolves paths from its own location, the home or the temp
-  directory.
+  directory. Record as you go: each round's evidence — iterations, judges' and readers' returns, trial statements
+  and marks — enters the run's folder, read for privacy, and is committed before the next round starts; a scratch
+  directory is not a record.
 - **Everything gathered for research is private by default.** A tracked file carries only what the owner has
   already made public or would publish on this repository's front page; a detail private only in combination
   with public ones is private.
