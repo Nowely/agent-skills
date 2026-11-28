@@ -10,6 +10,20 @@ pinned to a commit is that commit's address, with today's beside it. A path that
 `research/` under `plugins/entrust/`, and any other under the repository root; `:N` continues the file named
 before it. A file name that several skills hold (`driver.mjs`, `agent-run.mjs`) carries its skill.
 
+## E185. rnd's format check says `--installed` does not contain a skill directory that does not exist
+
+**Evidence, level 3.** `rnd/scripts/check.mjs:461` refuses each named directory that `contained` (`:38-43`) does not
+place inside `--installed`, and `contained` returns `false` when `fs.realpathSync` throws, which it does for a path
+that does not exist. Made to happen on the branch `claude/wonderful-clarke-dcuqt2`: `node
+plugins/entrust/plugin/skills/rnd/scripts/check.mjs plugins/terse/plugin/skills/translate --installed
+plugins/terse/plugin`, with no `translate` folder, exits 2 with `--installed does not contain
+plugins/terse/plugin/skills/translate`, though the path is inside `plugins/terse/plugin`. Found by a fresh reader of
+`rnd` in round 10 of `research/2026-11-28-rnd-dense/`.
+
+**Issue text.** `check.mjs` reports a missing skill directory as one outside `--installed`, so a typo or a step run
+before the folder exists reads as a wrong `--installed`. Decide whether the check refuses a missing directory with its
+own message before the containment check, as `--against` already does for its one directory (`:465`).
+
 ## E183. Change sessions deliver without the judges, the close-out and result.md that step 9 names
 
 **Evidence, level 3.** `rnd/SKILL.md:191` opens Change's step 9, which starts the quality critic, the verifier, the
