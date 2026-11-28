@@ -10,13 +10,17 @@ forensics remain in the repository references and release notes.
   `hosts`, `plan` and `structure`; anything that links them breaks. It states the invariants of a fact (a value
   changes only on the user's words naming it; two places that disagree are a question for the user, never a merge; a
   choice left to the agent removes no fact), and has the plan give a rough estimate of the effort and time the work
-  takes, with no price or token limit. Create and Research are untested in sessions after the rewrite. Two results,
-  one session a side, Sonnet, a scripted operator, the host as configured: on e117, which shaped the text and so is
+  takes, with no price or token limit. Three results, one session a side, Sonnet, a scripted operator, the host as
+  configured, none a verdict: on e117, which shaped the text and so is
   in-sample, the present `rnd` kept 54 of 54 facts and the minimal probe changed 2; on E168, which shaped nothing, the
   dense text at add86f9, which had one reader where this text has the Agents table below, kept 31 of 32, changed 1,
   lost 0 and resolved the issue in part (confirmed: the tested text 30/2/0, the host as configured 30/2/0, the
   present `rnd` 29/3/0, all in part), so by the rule written before the runs no arm resolved it fully, and no `rnd`
-  showed a gain over the host as configured.
+  showed a gain over the host as configured. On a Create case that shaped none of the text (round 7, terse's
+  `translate` skill, 30 requirements), the restored text and the host as configured each met 24 of 30, the key
+  requirement was part in both, the restored text had 2 must-not violations against the host's 1, and it cost about
+  three times as much; for the first time in any trial the fresh reader and the auditor ran, and `answers.md` was
+  written before the auditor.
 - Closes E181 (fixed counts in the checks page) and E182 (`AGENT.md` named among the files a host loads): the text and
   the page are gone.
 - rnd's `<skill-dir>` is the directory its `SKILL.md` was opened from, so that in a repository holding the skill's
@@ -43,14 +47,14 @@ forensics remain in the repository references and release notes.
   plan shows each agent whose condition holds and, on Create, the sources read, a fresh reader looks for the line
   where the text stops, guesses or reads two ways (the curse of knowledge) at step 5, and step 8 reflects: the session
   answers seven questions and seals them before a fresh auditor reads the run against the user's words, the plan and
-  the rules; its first table is the check of the user's words. The new `references/reflection.md` holds the
+  the rules; its first table is the check of the user's words. `references/reflection.md`, returned and rewritten, holds the
   questions, the auditor, three lenses offered on the user's yes, a retro on a use of the skill, and the privacy
   reader of a record. A child agent takes a parent's scope as the user's word only with the paths of the approved plan
   and of the user's saved word on it. A rewrite's plan lists each section and page that goes, and a `retired` answer
   quotes that list's item with the user's word on it; the gate accepts it (made to happen on a copy). writing.md adds a
   source the plan names as a third origin of a line, and that a reader's finding rewords, moves or removes a line and
   adds one only with a run or the user's words; the page budgets go. The session writes to the user in the language of
-  their messages. Untested in sessions; the Research trial on the earlier text (round 5 of
+  their messages. The Research trial on the earlier text (round 5 of
   `research/2026-11-28-rnd-dense/`) missed reflection, the reader of the user's words and the curse of knowledge, which
   the requirements it was given did not record.
 
