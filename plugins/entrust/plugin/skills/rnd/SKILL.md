@@ -53,11 +53,8 @@ A fact is a value, a row, a case or a condition.
 
    `node "<skill-dir>/scripts/check.mjs" <dir> --against <base> --dispositions <file>`
 
-   It lists each line of `<base>` that stands nowhere in `<dir>` now. Answer each with a disposition, a line of
-   `<file>` in the form it prints:
-   - `moved`, when its fact stands elsewhere: quote the words that carry it now.
-   - `retired`, only when the user's saved words ask for it to go: quote them.
-   - Otherwise put the line back.
+   It lists each line of `<base>` that stands nowhere in `<dir>` now. Answer each with a disposition in `<file>`,
+   in the forms it prints; a `retired` one quotes the user's messages saved in step 3.
 6. **Have the dispositions read** whenever the gate listed a line; the plan's word covers it. Start one fresh
    agent and give it only the paths of `<base>`, `<dir>`, `<file>` and the user's messages. Its question: does
    every fact and condition of each listed line stand at the place its disposition names, or do the user's quoted
