@@ -260,6 +260,8 @@ Keep the stage ledgers beside the frozen draft for attribution and efficient rep
   or lost) and `sources`. A proposal to drop a binding requirement stays a question until its owner accepts it.
 - **Passport.** Optional: where the change lives — `links` (each a `kind`, a `label` and an http(s) `url`),
   `repository`, `base`, `head`, `reviewedAt`; without it the page uses the title, `change.sources` and `range`.
+  `head` is the reviewed commit as git names it, a hash or a ref the checkout has: `ground` refuses a checkout that
+  is not at it, and a run or an observation is current only at it.
   `range` remains the source of the scope; the passport stores no copy of the diff digest or the record digest,
   which are computed from the bytes.
 - **Language.** `language` is the session's language tag, such as `en` or `ru-RU`; write the content in that

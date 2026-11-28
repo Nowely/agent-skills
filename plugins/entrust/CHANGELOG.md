@@ -19,6 +19,13 @@ forensics remain in the repository references and release notes.
   selecting a grouped trigger keeps its edge selected, and many outgoing edges keep their ports on the source step.
 - Browser tests run locally only: CI neither installs nor runs Playwright, even if it is already on the runner. A
   green CI does not establish that the browser suite ran.
+- A quote that begins inside a string, or after an apostrophe in prose, stands at its place again: where it begins is
+  read from the file, so «the reviewer's job» and «quick brown fox» inside `"the quick brown fox"` are no longer
+  refused, while a quote that closes up a string's spaces still is. Without the trusted checkout `check` says once
+  that the code was not read, not once for every place in it. An edge at the side meets its step on the right half,
+  never at the middle where the edges between neighbouring rows meet it: on the first real review the back edge 4→3
+  merged with 2→3 there and read as an edge from step 2. The data contract says `head` is the reviewed commit as git
+  names it.
 
 - A block's `whole` — why one verdict covers its lines — shows beside the verdict: under the block's note in Code,
   first in its panel, in its excerpt wherever a panel shows it, and in the page without JavaScript and its print.
