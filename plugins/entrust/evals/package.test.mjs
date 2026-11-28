@@ -62,11 +62,11 @@ test("marketplace.json describes the same plugin as plugin.json",
   });
 
 test("every marketplace source is a plugin's installed directory, and holds none of its working material",
-  "an install copies the whole directory an entry's source names, and `claude plugin validate` passed a source naming a directory with no plugin.json and one naming no directory at all (2026-09-26): a source one level too high installs nothing, and one that holds the suites, the research, the ledger, the changelog or the protocol schemas ships them to every user",
+  "an install copies the whole directory an entry's source names, and `claude plugin validate` passed a source naming a directory with no plugin.json and one naming no directory at all (2026-09-26): a source one level too high installs nothing, and one that holds the suites, the research, the ledger, the changelog, the decisions or the protocol schemas ships them to every user",
   () => {
     if (!fs.existsSync(CATALOGUE)) return skip("no marketplace above this tree, so there are no sources to resolve");
     const top = path.dirname(path.dirname(CATALOGUE));
-    const WORKING = ["evals", "research", "ISSUES.md", "CHANGELOG.md"];
+    const WORKING = ["evals", "research", "ISSUES.md", "CHANGELOG.md", "DECISIONS.md"];
     const problems = [];
     const entries = JSON.parse(fs.readFileSync(CATALOGUE, "utf8")).plugins ?? [];
     for (const e of entries) {

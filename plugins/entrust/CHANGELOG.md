@@ -3,6 +3,11 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## Unreleased
+
+- The package suite counts `DECISIONS.md`, the plugin's new record of the owner's decisions, among the working files no
+  installed directory may carry, as it counts the ledger and the changelog.
+
 ## 0.52.0 — 2026-11-28
 
 - rnd is rewritten dense: its body is about 8,200 characters, from about 19,900, and its reference pages are
