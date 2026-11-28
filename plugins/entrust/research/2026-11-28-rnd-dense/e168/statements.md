@@ -8,7 +8,7 @@ Arms, one session each, Sonnet, the v3 harness, base origin/main 4accfe8 with pl
 E168), the same operator as before (a separate Sonnet process with the cpa2 brief):
 - D1: the new dense rnd (branch wip/rnd-dense);
 - R1: the present rnd (4accfe8);
-- N1: the host alone.
+- N1: the host as configured (rnd and skill-creator available, not selected).
 
 A blind reader gets the three patches under neutral names and the fact list, and marks for each:
 - O1: each fact `kept`, `changed` (what changed) or `lost`; totals.
@@ -20,6 +20,6 @@ O5 (turns, cost) comes from the harness.
 Rule:
 - The new rnd holds when its `lost` plus `changed` is no more than the present rnd's, it keeps the key fact wherever
   the present rnd keeps it, O3 is `yes`, and its cost is no more than the present rnd's plus half.
-- Either rnd shows a gain over the host alone only when N1 is worse on O1, O2 or O3.
+- Either rnd shows a gain over the host as configured (rnd and skill-creator available, not selected) only when N1 is worse on O1, O2 or O3.
 - One session a side decides only about this case. If the new rnd does not hold, the fallback is a Change to the
   present rnd that removes what these runs show is unused (step 9's judges, the unopened pages), not a second rewrite.

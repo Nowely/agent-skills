@@ -15,3 +15,11 @@ Paraphrased by the coordinator from the owner's messages in the session and appr
 7. Standing word: lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
    their absence costs.
 8. Fan-outs: a plan the owner approved that names its agents with their models is the owner's word for them.
+
+## 2026-11-28, on round 2
+
+Paraphrased by the coordinator from the owner's message and approved by the owner for this record.
+
+9. The owner accepts the dense `rnd` though it missed the held-out rule's cost bound by 0.004 USD.
+10. Prices and token limits are not to be fixated on or enforced, since they cause friction; the aim of spend rules is
+    rational use of resources and a rough sense of effort and time.
