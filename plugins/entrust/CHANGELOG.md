@@ -6,8 +6,8 @@ forensics remain in the repository references and release notes.
 ## Unreleased
 
 - rnd is rewritten dense: its body is about 3,400 characters, from about 19,900, and its reference pages are reduced to
-  `writing.md` and `research.md`. It states the invariants of a fact (a fact is never removed to make a change smaller;
-  a value changes only on the user's words naming it), has one reader with a default rule when the preservation gate
+  `writing.md` and `research.md`. It states the invariants of a fact (a value changes only on the user's words naming it; two
+  places that disagree are a question for the user, never a merge; a choice left to the agent removes no fact), has one reader with a default rule when the preservation gate
   lists a line, and has the plan give a rough estimate of the effort and time the work takes, with no price or token
   limit. Two held-out results, one session a side, Sonnet, a scripted operator, the host as configured: on e117, which
   shaped the text and so is in-sample, the present `rnd` kept 54 of 54 facts and the minimal probe changed 2; on E168,
