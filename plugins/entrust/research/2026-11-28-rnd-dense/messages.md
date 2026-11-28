@@ -33,3 +33,22 @@ Paraphrased by the coordinator from the owner's messages and approved by the own
 12. The owner accepts the removal of the Create and Research machinery (the analysis, checks, critics, hosts, plan,
     reflection and structure pages), though no session tested those routes; they are to be tested later on a
     held-out Create case.
+
+## 2026-11-28, on the requirements record
+
+Paraphrased by the coordinator from the owner's messages and approved by the owner for this record.
+
+13. The owner approved recording in requirements.md the requirements that rest on their words in the session:
+    - Row 6: selection of the skill is not critical across models; cheap fixes are still made.
+    - Row 12: the writing style is formed deliberately from what the terse and review skills learnt.
+    - Row 15: the body keeps the essentials and links reference pages for detail.
+    - Row 16: the skill does not grow to its limits.
+    - Row 17: the text's quality and structure decide, not a size check; additions are fine when made dense.
+    - Row 20: a run without the skill is already a baseline.
+    - Row 25: on the word, the session launches its own critics, quality and architecture included.
+    - Row 29: the skill states whether it offers or starts a fresh agent to check, mindful of the curse of knowledge.
+    - Row 30: a fresh agent checks the plan and the delivery against the user's messages.
+    - Row 32: reflection runs in the session on its own run, and the session proposes it unasked.
+    - Row 33: the session answers reflection's questions, past experience and present state included; the most
+      productive questions stay, adapted.
+    - Row 34: a reflection can take a critic of direction.
