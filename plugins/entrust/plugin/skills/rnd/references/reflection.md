@@ -5,8 +5,8 @@ the rest.
 
 ## The answers
 
-Before the auditor starts, write `answers.md` in the run directory: one paragraph a question, from what you hold in
-context, opening no file. Change nothing in it after.
+After the run's last change and before the auditor starts, write `answers.md` in the run directory: one paragraph a
+question, from what you hold in context, opening no file. Change nothing in it after.
 
 1. What assumption is the whole approach built on, and what would show that the goal itself is wrong, not only the
    means?
