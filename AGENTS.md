@@ -23,10 +23,14 @@ For agent-skill research, evaluation or development, see [`entrust:rnd`](plugins
   worth it. A version bump is its own commit on the PR's branch, and the squash merge folds it into main;
   CHANGELOG entries stay under Unreleased until the release. No attribution trailers.
 - **Research runs** live under `plugins/<name>/research/<date>-<slug>/`, and a run about the repository as
-  a whole under `research/<date>-<slug>/`. Every iteration of a document is its own numbered file, never
+  a whole under `research/<date>-<slug>/`. A run of rnd is one when it has a file for
+  [the skill's record](plugins/entrust/plugin/skills/rnd/references/reflection.md#the-record); with none it leaves no
+  folder. Every iteration of a document is its own numbered file, never
   overwritten; a round is frozen once its critics launch; `rounds.md` beside them records the findings and
   the regression count of each round; a script resolves paths from its own location, the home or the temp
-  directory.
+  directory. Record as you go: each round's evidence — iterations, judges' and readers' returns, trial statements
+  and marks — enters the run's folder, read for privacy, and is committed before the next round starts; a scratch
+  directory is not a record.
 - **Everything gathered for research is private by default.** A tracked file carries only what the owner has
   already made public or would publish on this repository's front page; a detail private only in combination
   with public ones is private.
@@ -54,6 +58,8 @@ For agent-skill research, evaluation or development, see [`entrust:rnd`](plugins
   corresponding adapter; use them only for that host or VCS. Preserve a portable path when the workflow does not
   require a particular implementation.
 - **Fan-outs**: state the agent count and the models before spawning, and wait for the word.
+  A plan the owner approved that names its agents with their models is that word; an approved plan is one the owner
+  saw after its last change.
 - **Flags**: a new flag, header field or option is born only with a sentence that names who sets it, why the
   default cannot decide, and what breaks without it; when that sentence cannot be written, the default decides.
   Flags are forgotten, misused and maintained.
@@ -61,5 +67,5 @@ For agent-skill research, evaluation or development, see [`entrust:rnd`](plugins
   is a real option when its harm is hypothetical; no crutches — fix the cause in the unit that produces it, never
   compensate in a consumer with a special case, retry, counter or instruction (the Flags rule above is one case of
   this); clean architecture — each fact has one owner and is defined in one place, and a page says what the code
-  does. A recommendation to the owner rests on an analysis of that item — its options judged by these principles
-  and an outside critic; without one, the item goes to the owner as a question.
+  does. An item for the owner's decision reaches them as a recommendation that rests on an analysis of that item —
+  its options judged by these principles and an outside critic.

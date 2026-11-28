@@ -1,0 +1,139 @@
+diff --git a/.claude-plugin/marketplace.json b/.claude-plugin/marketplace.json
+index 2cf8638..659804e 100644
+--- a/.claude-plugin/marketplace.json
++++ b/.claude-plugin/marketplace.json
+@@ -17,7 +17,7 @@
+     },
+     {
+       "name": "terse",
+-      "description": "Three skills you invoke to assess and improve a standalone text: `audit` measures it, `rethink` agrees its shape, and `rewrite` writes it. `clarity` is reader-side guidance the assistant may choose while writing an answer, plan, commit, PR, comment, message, or agent brief; it starts no agents. The deep skills use agents, work in a run directory and ask before applying a text to your files.",
++      "description": "Three skills you invoke to assess and improve a standalone text: `audit` measures it, `rethink` agrees its shape, and `rewrite` writes it. `clarity` is reader-side guidance the assistant may choose while writing an answer, plan, commit, PR, comment, message, or agent brief; it starts no agents. `translate` translates a Markdown document between Russian and English into a file beside it. The deep skills use agents, work in a run directory and ask before applying a text to your files.",
+       "author": {
+         "name": "Nowely"
+       },
+diff --git a/README.md b/README.md
+index c73f3d3..fc3bbfd 100644
+--- a/README.md
++++ b/README.md
+@@ -14,8 +14,8 @@ codex plugin list --marketplace nowely --available --json
+ Invoke `$entrust:orchestrate` to coordinate native Codex subagents. The `codex` skill is the
+ Claude-to-Codex adapter and is not needed for native Codex delegation. The other external-run
+ features still depend on that adapter; installing them does not establish native compatibility.
+-Install `terse` with `codex plugin add terse@nowely`; its four skills use native host instructions.
+-Invoke `$terse:rethink`, `$terse:rewrite`, `$terse:audit`, or `$terse:clarity` explicitly. All four require manual invocation.
++Install `terse` with `codex plugin add terse@nowely`; its five skills use native host instructions.
++Invoke `$terse:rethink`, `$terse:rewrite`, `$terse:audit`, `$terse:clarity`, or `$terse:translate` explicitly. All five require manual invocation.
+ 
+ The existing `.claude-plugin/marketplace.json` is a
+ [Codex-supported catalogue format](https://learn.chatgpt.com/docs/enterprise/plugin-management).
+diff --git a/plugins/terse/CHANGELOG.md b/plugins/terse/CHANGELOG.md
+index 301a69e..7152966 100644
+--- a/plugins/terse/CHANGELOG.md
++++ b/plugins/terse/CHANGELOG.md
+@@ -5,6 +5,13 @@ forensics remain in the repository references and release notes.
+ 
+ ## Unreleased
+ 
++### Added
++
++- `translate` translates a Markdown document between Russian and English, the direction set by the language of the
++  original, into a file beside it (`README.md` → `README.en.md` or `README.ru.md`). It leaves the original and
++  everything in backticks, code blocks, paths and identifiers as they are, adds and cuts nothing, and asks before
++  overwriting an existing target. It starts no agents and requires explicit invocation.
++
+ ### Changed
+ 
+ - The genre note for skill pages says that Claude Code re-attaches an invoked skill after a compaction only in the
+diff --git a/plugins/terse/plugin/.claude-plugin/plugin.json b/plugins/terse/plugin/.claude-plugin/plugin.json
+index 9705b13..0433eb8 100644
+--- a/plugins/terse/plugin/.claude-plugin/plugin.json
++++ b/plugins/terse/plugin/.claude-plugin/plugin.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "terse",
+   "version": "0.7.0",
+-  "description": "Three skills you invoke to assess and improve a standalone text: `audit` measures it, `rethink` agrees its shape, and `rewrite` writes it. `clarity` is reader-side guidance the assistant may choose while writing an answer, plan, commit, PR, comment, message, or agent brief; it starts no agents. The deep skills use agents, work in a run directory and ask before applying a text to your files.",
++  "description": "Three skills you invoke to assess and improve a standalone text: `audit` measures it, `rethink` agrees its shape, and `rewrite` writes it. `clarity` is reader-side guidance the assistant may choose while writing an answer, plan, commit, PR, comment, message, or agent brief; it starts no agents. `translate` translates a Markdown document between Russian and English into a file beside it. The deep skills use agents, work in a run directory and ask before applying a text to your files.",
+   "author": {
+     "name": "Nowely"
+   },
+diff --git a/plugins/terse/plugin/README.md b/plugins/terse/plugin/README.md
+index 2989706..cb3140a 100644
+--- a/plugins/terse/plugin/README.md
++++ b/plugins/terse/plugin/README.md
+@@ -28,9 +28,9 @@ In Claude Code:
+ /terse:audit
+ ```
+ 
+-In Codex, invoke `$terse:audit`, `$terse:rethink`, `$terse:rewrite`, or `$terse:clarity`.
++In Codex, invoke `$terse:audit`, `$terse:rethink`, `$terse:rewrite`, `$terse:clarity`, or `$terse:translate`.
+ The workflow below uses the Claude Code command names; both hosts use their native agents, available
+-models and capacity. All four skills require explicit invocation in both.
++models and capacity. All five skills require explicit invocation in both.
+ 
+ It asks for the scope — which files to check, every tracked `.md` by default — where your readers start, and whether its report goes into a folder of your repository or stays in its own folder outside it. Before starting agents, `rethink`, `rewrite`, and `audit` say how many and on which model, and wait until you say so. Its report starts with what makes your text hard to read, then lists the questions it answers wrong, why, and where — file and line when a sentence is at fault.
+ 
+@@ -72,8 +72,9 @@ Restart Claude Code to apply it.
+ | `/terse:rethink` | No document yet, or it says the wrong things in the wrong order | A plan: the sections, each with what it gives the reader and its size, to agree to before the text is written |
+ | `/terse:rewrite` | You want the text written or rewritten | A new draft of the whole document, and its diff |
+ | `/terse:clarity` | You want reader-side checks while writing for a person or agent | Reader-side questions and genre notes applied to the text at hand; no run |
++| `/terse:translate` | You want a Markdown document in Russian or English in the other language | The translation beside the original, `README.md` → `README.en.md` or `README.ru.md`; the original is untouched, nothing added or cut; no run |
+ 
+-You start `audit`, `rethink`, `rewrite`, and `clarity` yourself.
++You start `audit`, `rethink`, `rewrite`, `clarity`, and `translate` yourself.
+ 
+ ## How it works
+ 
+diff --git a/plugins/terse/plugin/skills/translate/SKILL.md b/plugins/terse/plugin/skills/translate/SKILL.md
+new file mode 100644
+index 0000000..a299c51
+--- /dev/null
++++ b/plugins/terse/plugin/skills/translate/SKILL.md
+@@ -0,0 +1,39 @@
++---
++name: translate
++description: >-
++  Translates a Markdown document between Russian and English, the direction set by the language of the
++  original, into a file beside it. Changes nothing in the original, adds, cuts and improves nothing. Starts no
++  agents or run directory. The user starts it.
++disable-model-invocation: true
++metadata:
++  version: "0.7.0"
++license: MIT
++---
++
++A translation, not a rewrite: the text keeps its structure, its facts and its wording's weight. The rule is
++that of [writing-rules.md](../../references/writing-rules.md): never cut a condition, a limit or a warning where a
++reader decides. That page leads to [rules.md](../../references/rules.md),
++[curse-of-knowledge.md](../../references/curse-of-knowledge.md), [truth.md](../../references/truth.md),
++[measurements.md](../../references/measurements.md), [roles.md](../../references/roles.md),
++[code-comments.md](../../references/genres/code-comments.md) and
++[relayed-result.md](../../references/genres/relayed-result.md); translation needs none of them.
++
++## Steps
++
++1. **Direction.** Read the original. Mostly Russian: translate to English, suffix `.en`. Mostly English:
++   translate to Russian, suffix `.ru`. Any other language, or no prose: tell the user and stop.
++2. **Target.** The target is the original's path with the suffix before `.md`: `README.md` becomes
++   `README.en.md` or `README.ru.md`. An original that already ends in `.ru.md` or `.en.md` loses that suffix
++   first. If the target exists, ask the user whether to overwrite it, and write nothing until they say yes.
++3. **Translate** the whole document:
++   - Keep every heading, list, table, link target and line break of the original, in the same order.
++   - Translate prose, headings, link text, table cells and image alt text.
++   - Leave as they are: fenced and indented code blocks, inline code (everything in backticks), commands, file
++     paths, URLs, identifiers, front matter keys, front matter values that are identifiers, and HTML tags. Other front matter
++     values are prose.
++   - Add nothing, cut nothing, merge or split nothing, and improve nothing; a defect of the original, such as
++     a typo or an unclear sentence, goes into the translation as it stands and into your report.
++   - Keep each condition, limit, number, name and warning with its force: a "must" stays a "must", a "may" a "may".
++4. **Write** the target file. Leave the original unchanged.
++5. **Report** the target path, the direction, each defect of the original you noticed and kept, and each in-page
++   link (`#anchor`) whose heading you translated: its target stays, so it may no longer match.
+diff --git a/plugins/terse/plugin/skills/translate/agents/openai.yaml b/plugins/terse/plugin/skills/translate/agents/openai.yaml
+new file mode 100644
+index 0000000..5b1f887
+--- /dev/null
++++ b/plugins/terse/plugin/skills/translate/agents/openai.yaml
+@@ -0,0 +1,2 @@
++policy:
++  allow_implicit_invocation: false

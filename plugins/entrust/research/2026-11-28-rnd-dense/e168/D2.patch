@@ -1,0 +1,51 @@
+diff --git a/plugins/entrust/CHANGELOG.md b/plugins/entrust/CHANGELOG.md
+index d71a4f4..184caa7 100644
+--- a/plugins/entrust/CHANGELOG.md
++++ b/plugins/entrust/CHANGELOG.md
+@@ -3,6 +3,10 @@
+ Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
+ forensics remain in the repository references and release notes.
+ 
++## Unreleased
++
++- orchestrate leaves the advisor's model to the advisor page, so a coordinator no longer reads two default models for it (E168).
++
+ ## 0.50.0 — 2026-11-28
+ 
+ - rnd adds a research-only route and an installed research method, with comparison guidance and support for delegated approved plans.
+diff --git a/plugins/entrust/ISSUES.md b/plugins/entrust/ISSUES.md
+index 6d44620..6e48082 100644
+--- a/plugins/entrust/ISSUES.md
++++ b/plugins/entrust/ISSUES.md
+@@ -111,18 +111,6 @@ the file names a missing state directory; `:249` and `:254` reject only a relati
+ machine and exits 0. Decide which is meant: drop the clause from the help, or make a missing state directory a
+ usage exit.
+ 
+-## E168. Under orchestrate the advisor is told two opposite default models
+-
+-**Evidence, level 1.** `orchestrate/references/roles.md:89` at `256c326` says the orchestrate page's model and effort
+-defaults apply to the rows of its table, whose row `:97` is the advisor, and `orchestrate/SKILL.md:86-87` gives every
+-ordinary role the host's executor model (Terra in Codex, Sonnet in Claude Code). `advisor/SKILL.md:12` still says that,
+-unless the user names a model, the advisor is the host's top-tier model. Found by a trial review of PR 115 run with the
+-review skill of PR 109; read again at `256c326`.
+-
+-**Issue text.** A coordinator that starts an advisor under orchestrate reads two defaults for its model: the executor
+-model from orchestrate's capacity rule and the top-tier model from the advisor page. Say in one place whether the
+-advisor is an ordinary role under orchestrate, and make the other page follow it.
+-
+ ## E165. The card bench blocks two clean builds on a type finding
+ 
+ **Evidence, level 3.** On macOS 26.7.2 with Playwright 1.65.1 and Chromium 159.0.8154.6, the card bench at
+diff --git a/plugins/entrust/plugin/skills/orchestrate/references/roles.md b/plugins/entrust/plugin/skills/orchestrate/references/roles.md
+index 578dec3..4b302ec 100644
+--- a/plugins/entrust/plugin/skills/orchestrate/references/roles.md
++++ b/plugins/entrust/plugin/skills/orchestrate/references/roles.md
+@@ -91,7 +91,7 @@ says whether that run failed. It looks for nothing new there, and a doubt outsid
+ ## Other roles
+ 
+ Read a row when the card names its role. The orchestrate page's model and effort defaults apply to these
+-roles; the proxy is transport and follows its adapter's relay settings. A swarm's own model restrictions apply
++roles except the advisor, whose model [the advisor page](../../advisor/SKILL.md) sets; the proxy is transport and follows its adapter's relay settings. A swarm's own model restrictions apply
+ when the user explicitly authorizes that allocation.
+ 
+ | Role | What it does | May write | Returns | Spawn it when |

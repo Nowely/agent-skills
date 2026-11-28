@@ -1,226 +1,130 @@
 ---
 name: rnd
 description: >-
-  Creates a skill for an agent or develops an existing one: its SKILL.md, description, references and scripts.
-  Makes a skill from a workflow or session, and drafts, rewrites, fixes, improves, cuts or restructures one,
-  including after feedback or a failed run. Also researches, evaluates and compares skills, to settle a question
-  about a skill: whether it works, meets its requirements or beats another, or why it failed. Not for reviewing
-  code, a pull request or a change to a skill's text, a plain question of how a skill works, running a skill's
-  existing evals with no question to decide, collecting feedback from sessions, or improving a text written for
-  people.
+  Creates a skill for an agent or changes one: its SKILL.md, description, references and scripts, including
+  making one from a workflow or a session and fixing one after feedback or a failed run. Also researches skills:
+  whether one works, meets its requirements or beats another, and why it failed. Not for reviewing code, a pull request or a
+  change to a skill's text, explaining how a skill works, running existing evals with no question to decide,
+  collecting feedback from sessions, or improving a text written for people.
 metadata:
-  version: "0.51.0"
+  version: "0.52.0"
 license: MIT
 ---
 
-This skill takes a request about a skill to a checked result. A skill is a folder, a `SKILL.md` and the files it
-links, that is loaded when a request matches its description. Take one of four routes; a change to this skill takes
-them too. Its name is short for research and develop; each step is written for work on skills and research about them.
+## Choose the route
 
-- **Research**: investigate, evaluate or compare skills, changing none; a request that also asks for an edit takes Change.
-- **Create**: a new skill; a rewrite of a skill's whole text; or a change to the job a skill does, the hosts
-  that load it, or its set of reference files.
-- **Change**: an instruction removed, moved, reworded or added inside the files a skill has, or a script made to
-  enforce a rule the skill already states. A small change takes fewer steps, as [Change](#change) says first.
-- **Repair**: an edit that alters no instruction, such as a typo, a link, or a fact brought back in line with
-  the file that owns it. Copy the folder as Create's step 3 says, edit, run the script of Create's step 6, then Change's step 8 against the copy.
-  A corrected word or link lists no line; a listed line whose fact still stands takes a `moved` line, and one whose
-  fact is gone makes the edit a Change.
+| Route | When | Steps |
+|---|---|---|
+| Create | a new skill, or a rewrite of a whole one | a rewrite: all; a new skill: all but 6 and 7 |
+| Change | an instruction added, removed, moved or reworded; a script's behaviour changed; an edit the request does not name | all |
+| Repair | an edit the request names that alters no instruction and no script's behaviour: a typo, a link | 1, 3, 4, 6, 9; a line the gate lists makes it a Change: return to step 2 |
+| Research | a question about a skill: whether it works, meets its requirements or beats another, or why it failed; changes no file | 1, 2, the work by [the research method](references/research.md), 8, 9 |
 
-## Standing rules
+## Terms
 
-- Write to the user in the language of their messages, and the skill's files in the language of the skills beside it, else the user's.
-- Read the repository's agent instructions first: what the host (a program that loads skills, such as Claude Code or Codex) loads for it, such as `AGENTS.md`,
-  `CLAUDE.md` or `AGENT.md` at its root, and what those files link. Where they differ from these steps, follow them.
-- Keep what these steps write down, and every agent's return, in one run directory outside the skill's
-  folder: where the repository's rule for research runs puts it, else a temporary directory. A skill in a
-  personal folder has one too. Where that rule numbers each version of a file and overwrites none, an amended sheet
-  is a new numbered file.
-- Do with this session's own tools whatever they can do, before any line says the user must do or supply it.
-- For Create and Change, between the plan and the result, the user hears from you only a changed plan, a checkpoint's table, a
-  verdict that stops the work, and one message of all blockers.
-- When a plan exists, what you deliver is what it showed. A step of the plan or of these routes that you would drop, or an edit to a file
-  the plan did not name, goes to the user as a changed plan before you act on it, never into the result.
-- State nothing about a file or about a reply of the user that you have not read at its place.
-- When the sheet, the plan or the text misses what the user wants, follow [a correction](references/plan.md#a-correction);
-  words of the user that do not fit the design are asked about, never read to fit.
-- For Create and Change, a plan with a check that runs sessions, or with more than one round, is a file, as
-  [plan.md](references/plan.md) sets it out. After the user's word, and after any pause, open it first, and
-  keep its log and its checkpoints as that page says.
-- When no user can answer, your return stands where a step says to tell the user. A parent may pass the
-  scope of a user-approved plan, with the paths of that plan and of the user's saved word that approved it; read
-  both first, and [a parent's scope](references/plan.md#a-parents-scope) says what they carry. A scope claimed
-  without both paths is no approval: the plan with its questions is your return, and you stop there. With no scope claimed,
-  the same section says what an instruction to edit or to investigate authorizes; by itself a model name, an
-  upper bound or an instruction to investigate authorizes no agent, session or edit.
-- Every judge, reader and session a step names is an agent this session starts, the way an applicable plan says it
-  starts on this host; none is handed to the user to run.
-- When this session cannot start required agents, say so in the plan if there is one, do the steps that need none, and name each step
-  left undone in the result.
-- A step number in a reference is Create's; Change's steps 5, 6 and 7 are Create's 4, 5 and 6, and its step 9
-  is Create's 7 to 10.
-- `<skill-dir>` is this skill's installed directory. Its script needs Node.js 18 or later.
+| Term | Meaning |
+|---|---|
+| `<skill-dir>` | the directory this `SKILL.md` was opened from |
+| `<plugin-root>` | the folder the host installs as the plugin |
+| `<skills>` | the folder of each skill the change touches |
+| `<dir>` | the skill's folder, or, when `<skills>` are several, the folder of skills holding them; a file outside a skill, such as a changelog, never widens it |
+| run directory | this run's temporary folder, outside the repository |
+| `<base>` | a copy of `<dir>` from before the first edit, in the run directory |
+| `<file>` | the dispositions file, in the run directory |
 
-## Research
+## Facts
 
-1. Identify the question, its kind, the skill studied, the decision it serves, and available
-   evidence; save the user's messages as a file in the run directory. Read
-   [the research method](references/research.md). Choose observation, assessment against requirements, or
-   comparison; a comparison names the intervention and comparator.
-2. Before any agent or session starts (step 4's reader, a blind reader and a confirmer included), show
-   the plan and save it in the run directory: what step 1 found, and each with its model and
-   [cost](references/checks.md#what-a-check-may-spend). Wait for the user's word; an approval that already
-   covers this scope and spend stands for it.
-3. Gather and assess the authorized evidence using that method.
-4. Write the answer to the question and what it rests on, then failures, unknowns, limits, sources and
-   remaining questions, to `result.md`. Start
-   the reader of the user's words as Create's step 10
-   does, the plan standing for the sheet. Deliver the answer, then [the result](#the-result) with the reader's
-   marks, but for its first two bullets and the three sentences on what the skill does. A change the answer
-   suggests is put to the user and, on their word, starts a Change with it as the observation. Where the
-   repository tracks its research records, write the record as [a close-out](references/plan.md#a-close-out)
-   says, read for privacy first; the run directory stays.
+A fact is a value, a row, a case or a condition in `<dir>`.
 
-## Create
+- A value changes only on the user's words naming the new value.
+- Two places that disagree, each in any file, are a question for the user, never a merge.
+- A choice the user leaves to you keeps both disagreeing values where they stand and removes no fact.
 
-1. **Analyse the request.** Write the sheet as [analysis.md](references/analysis.md#the-sheet) sets it out: the
-   goal in one sentence, one line for each requirement in the user's words, the job walked stage by stage, and
-   the decisions every skill must settle. Read the material the request names first. For a rewrite, take
-   [the inventory](references/writing.md#rewriting-an-existing-skill).
-2. **Read the sources.** Read what already does this job, what the hosts say a skill is, and the user's
-   experience of the job, and record what you take, change and leave out, as
-   [the sources](references/analysis.md#the-sources) says. Hold step 1's walk against them.
-   [hosts.md](references/hosts.md) has each host's guide and what differs between hosts. [A practice someone already performs](references/analysis.md#a-practice-someone-already-performs) says when
-   the job's own runs are a source, and how to take them.
-3. **Plan and ask, in one message.** Choose the approach and the layout by
-   [structure.md](references/structure.md), and the check by
-   [checks.md](references/checks.md#choosing-the-check). Between two approaches that both meet the sheet, a
-   requirement decides; failing that, the sheet's goal sentence; failing that, the plan's check is that table's
-   comparison of the two. Show the user one plan, opened in two sentences at most with what you will make and what you need from them, then the parts
-   [what the plan shows](references/plan.md#what-the-plan-shows) lists: the goal, requirements and decisions, the approach, how the
-   text will be written, the check, every agent with its model, number of sessions and cost, the delivery, and, when the plan is a file, every heading of its form.
+## Agents
 
-   For a skill that exists, copy the folder into the run directory before edits, including untracked files.
-   Wait for the user's word on the plan. Their instructions, or an approval already given for this scope
-   and spend, can stand for it; the request to do the work cannot. One word accepts the plan, its recommendations and every agent it names; no later step asks again. A reply that
-   answers the plan's questions and refuses nothing in it is that word, and one that leaves a choice to you
-   accepts the plan's recommendation for it.
-4. **Have the approach challenged.** Start the architecture critic as
-   [critics.md](references/critics.md#the-architecture-critic) briefs it, together with the parts of
-   [reflection](references/reflection.md) the plan gave this step, and take the critic's verdict as
-   [its section](references/critics.md#what-the-verdict-does) says. On `change approach`, show the user the changed
-   plan and wait, as step 3 does; on `stop`, write nothing and change nothing.
-5. **Prepare the check.** Follow [checks.md](references/checks.md) for the check the plan named: write its cases
-   and statements, or a dry run's request, before any text exists. A check that runs sessions is read by
-   the architecture critic before its first session. For a new skill, a rewrite, and any check that
-   compares with runs without the skill, start those runs as
-   [the baseline](references/checks.md#the-baseline) says and wait for them: step 6 writes against what they
-   show.
-6. **Write the text, once.** Follow [writing.md](references/writing.md): each line answers a failure a run
-   showed or the user's words. After each edit run
-   the check for the target host as [hosts.md](references/hosts.md) names it; where no host check is named, run `node "<skill-dir>/scripts/check.mjs" <the skill's directory>`. Add `--installed <installation-root>` as [hosts.md](references/hosts.md) says. Run each repository suite that reads a file you changed or lists files of its kind, until all checks pass. Work on a skill that exists also
-   passes [Change's step 8](#change) against the copy of step 3.
-7. **Have the text read.** Start the quality critic as [critics.md](references/critics.md#the-quality-critic)
-   briefs it, and act on its return as [that page](references/critics.md#handling-a-return) says.
-8. **Run the plan's check.** Run it on the text as it now stands, as [checks.md](references/checks.md) says,
-   and decide by the plan's rule from confirmed marks; set no threshold after seeing a result. A result that
-   fails the rule is [a correction](references/plan.md#a-correction). Past [its limit](references/plan.md#a-correction) the work is not kept: give
-   the user both results, then undo the change, or take the new skill's folder out of the tree and keep
-   its text in the run directory; the user can overrule the undo. Kept or not, write [a close-out](references/plan.md#a-close-out), and start the parts of
-   [reflection](references/reflection.md) the plan gave this step.
-9. **Have the result verified.** Where [critics.md](references/critics.md#which-model-and-how-many) gives the
-   work a verifier, start it as [its section](references/critics.md#the-verifier) briefs it. A requirement it
-   returns as `not met` is [a correction](references/plan.md#a-correction).
-10. **Deliver.** First start the parts of [reflection](references/reflection.md) the plan gave this step and
-    act on what they return. Where the audit at delivery does not run, write
-    the result's text to `result.md` in the run directory, start [the reader of the user's words](references/critics.md#the-reader-of-the-users-words) and put its marks into
-    [the result](#the-result). When [a close-out](references/plan.md#a-close-out) leaves no line without an
-    outcome, hand the work over as the sheet's delivery decision says, and give the result.
+Each is fresh: it wrote none of the work, gets paths and no summary, and never the expected answer.
 
-## Change
+- `default`: the plan names it as a part, with its condition and model, and the plan's word starts it. `offer`: the
+  plan names it as an option, with what it could show, and the user's yes starts it.
+- The weightier the decision, the stronger the model: a fixed question against files takes the host's ordinary
+  model, its cheap tier; a read of a whole text or design, or of what will be published, takes its strongest, its top
+  tier ([Claude](../claude/references/models.md), [Codex](../codex/references/models.md)). A model the user names
+  replaces either.
 
-A change is small when it adds, alters or removes no fact as step 3 defines one, alters no decision of
-analysis.md's table, and adds no step, route, script or file. A small change writes no sheet file, sources
-table or plan file: what steps 1 to 3 find goes into step 4's plan message, saved
-with the user's messages as a file in the run directory to stand for the sheet in the critic's brief. It leaves
-out steps 5 and 6; when the user asks for runs, it writes the plan file, has the architecture critic read the check before its first session, takes step 6 before step 7, and runs the requested post-edit sessions at step 9. Its check
-is step 7's commands and step 8; its step 9 is the quality critic's read as critics.md gives it, the reader of the user's words, then the result. When a step shows that a fact would be added, changed or go, or step 8 lists a line, the change is no longer small: take every step.
+| Agent | Runs when | Start | Model | Brief |
+|---|---|---|---|---|
+| fresh reader | Create; a Change that adds a step, a route or a file | default | strongest | [writing.md](references/writing.md#the-fresh-reader) |
+| dispositions reader | the gate reports a disposition answered that no dispositions reader has read | default | ordinary | step 7 |
+| evaluator, then confirmer | the work runs sessions whose outcomes are marked | default | ordinary | [research.md](references/research.md#assess) |
+| auditor | Create; the evaluator's row holds; the fresh reader runs twice; the user gave an instruction after the plan's word; the user asks | default | ordinary | [reflection.md](references/reflection.md#the-auditor) |
+| privacy reader | a file of the run directory, or a passage attributed to the user, is to enter the repository or leave the machine | default | strongest | [reflection.md](references/reflection.md#the-record) |
+| a lens | its row in [reflection.md](references/reflection.md#lenses) holds | offer | strongest | [reflection.md](references/reflection.md#lenses) |
 
-1. **Analyse the change.** Start a sheet as [analysis.md](references/analysis.md#the-sheet) sets it out, or open
-   the one recorded for this skill: the user's messages saved, their words as requirement lines, and a line for
-   each decision of the table that the change alters. For a failure, add the observation: what happened, at a
-   place another reader can open. When the user gave none, look for it in the sessions where the skill ran, which
-   [hosts.md](references/hosts.md) says how to read, and in the failing check's output; when neither has it,
-   step 4's plan includes one session that repeats the request. For a retro on a use of this skill, the observation is taken as
-   [a retro](references/reflection.md#a-retro-on-a-use-of-this-skill) says.
-2. **Find the place.** Read what the skill's own files, the skills beside it and the hosts' guides say on the
-   rule the change is about, and record them as [the sources](references/analysis.md#the-sources) says. If
-   the page or a script already carries the rule, do not state it again; find where it stopped working: past what the host keeps of the
-   page in a long session, behind a link away from the step that needs it, contradicted in another file, or
-   written as advice where a step was needed. A rule that is absent has a place too: the step that should carry
-   it. If a script can enforce the rule, the fix is the script, not a sentence.
-   [A practice someone already performs](references/analysis.md#a-practice-someone-already-performs) says when
-   runs of the job are a source for the rule. If what produced the failure
-   lies outside the skill's files, change nothing: record it where the repository records defects, tell the
-   user, and stop.
-3. **Choose the smallest change.** Take the first that meets the requirement: remove; move, or link at
-   the step that needs it; reword; add. Remove is for an instruction the requirement no longer wants or a
-   duplicate whose fact stays stated elsewhere. A fact, such as a value, a table row, a case or a condition, is
-   never removed to make the change smaller: when its place goes, move it to the file that owns it, or put its removal to the user as a question in the plan that names the fact. A change that turns out to alter the skill's job, its hosts
-   or its set of reference files goes to Create's step 1 with this sheet. The file that owns a fact is the one
-   the others link or cite for it; where none does, the plan asks which. Where two files disagree on a value,
-   the owning file keeps its value and the other links it. A value the owning file holds changes only when the
-   user's words name the new value; the plan recommends none and asks, and a reply that leaves the choice to
-   you keeps it and removes no fact. A fact moved to another file keeps a link from the page it left.
-4. **Plan.** Do Create's step 3 with the change in place of the approach: choose the check, show the user
-   one plan with the skill's state noted for step 8, and wait.
-5. **Have the approach challenged**, when the change adds a step, a route, a script or a file. Start the critic and the parts of reflection the plan gave this step as Create's step 4 does, and act on its verdict.
-6. **Prepare the check.** Follow [checks.md](references/checks.md) for the check the plan named, before any
-   edit: its cases and statements, and whatever it runs on the skill as it is now, which you wait for.
-7. **Make the change.** Edit by [writing.md](references/writing.md), and check after each edit as Create's
-   step 6 says. A failure that the files as they were also show is not this
-   edit's: record it as the repository records a defect found in passing, and go on.
-8. **Show that no line was lost.** After the last edit, run
-   `node "<skill-dir>/scripts/check.mjs" <directory> --against <base> --dispositions <file>`, adding
-   `--installed <installation-root>` as [hosts.md](references/hosts.md) says. The directory is
-   the skill's, or the folder of skills when the change spans several. The base is the copy made before edits;
-   the file is one in the run directory and need not exist yet. Each listed line stood in the files before and
-   stands nowhere now. Answer each as the script prints under its list: a `moved` line for each place a fact of
-   it went, a `retired` line with the user's saved words, or the line put back. Run it again until it exits 0.
-   Your own judgement that a fact is not needed retires nothing.
-9. **Finish**, in Create's order for its steps 7 to 10.
-   - Start the quality critic as [critics.md](references/critics.md#every-brief) and
-     [its section](references/critics.md#the-quality-critic) brief it: the paths, what it must not open, whether a
-     verifier follows. Act on its return as [that page](references/critics.md#handling-a-return) says.
-   - Do Create's step 8 on the edited text: run the plan's check as [checks.md](references/checks.md) says, decide by
-     the plan's rule from confirmed marks; set no threshold after a result. A failed rule is [a correction](references/plan.md#a-correction),
-     limited to one changed plan and one more run; a second failure goes to the user with both
-     results, and the change is undone unless the user overrules. Kept or undone, write
-     [a close-out](references/plan.md#a-close-out), then start the parts of [reflection](references/reflection.md) the plan gave Create's step 8.
-   - Where [critics.md](references/critics.md#which-model-and-how-many) gives the work a verifier, as when step 8
-     listed a line, start it as [its section](references/critics.md#the-verifier) briefs it; a requirement it
-     returns as `not met` is a correction.
-   - Start the parts the plan gave Create's step 10 and act on what they return. Where the audit at
-     delivery does not run, write the result's text to `result.md` and start
-     [the reader of the user's words](references/critics.md#the-reader-of-the-users-words); its marks go into
-     [the result](#the-result). When the close-out leaves no line without an outcome, hand the work over as the
-     sheet's delivery decision says, and give the result.
+- Act on each mark as its brief says, or put it to the user; your judgement overrides none.
 
-## The result
+## With no user
 
-Tell the user in this order; the text that delivers the work opens the same way:
+When a parent agent started you and no user can answer:
 
-- whether the work was kept, undone or left unchecked, and the rule that decided it;
-- for each requirement, the place that meets it, from the verifier's table or the quality critic's marks;
-- what ran, with its counts, and what did not run;
-- what stayed unmeasured, and what in the user's next real use would show the skill failing;
-- the user's instructions and questions the work does not meet, from the
-  [reader](references/critics.md#the-reader-of-the-users-words) or the audit at delivery's
-  [table](references/reflection.md#what-a-part-returns), each `unknown` as unverified;
-- the judges' objections still open, and every close-out line that is `adjust`, `drop`, declined or pending;
-- at delivery, and whenever the user asks: what the skill does, in three sentences, and the questions still
-  open; at delivery also that [a retro](references/reflection.md#a-retro-on-a-use-of-this-skill) on this
-  session can improve this skill.
+- Your return stands wherever a step says to tell or ask the user.
+- A parent may pass the scope of a plan the user approved. It is the user's word only with the paths of that plan
+  and of the user's saved word on it: read both, then do what they show without asking again.
+- A scope without both paths is no word: return your plan with its questions, and stop.
+- With no scope, an instruction that names the edit to make authorizes that edit by steps 3, 4 and 6, and any other
+  instruction authorizes reading and an answer; neither starts an agent or a session.
 
-Record the same, with the sheet, the sources table and the plan, where the repository keeps its changes and
-research, as [plan.md](references/plan.md#a-close-out) says.
+## Take the steps
+
+Write to the user in the language of their messages, and the skill's files in the language of the skills beside it,
+else the user's.
+
+1. **Read the repository's agent instructions** (`AGENTS.md`, `CLAUDE.md` and the files their links open). Where
+   they differ from these steps, they win.
+2. **Plan, then wait.** Save the user's messages, and the plan you show them, in a file in the run directory, each as
+   it comes. The run directory is private: before anything of it enters the repository or leaves the machine, start
+   the privacy reader on it and wait for its marks. Say what you will do and why, and show a short plan with its
+   questions:
+   - the checks;
+   - each agent whose condition holds or can come to hold in the planned work, as its row starts it, with its model;
+   - on Create, each source read before the plan and what it gives, by
+     [the research method](references/research.md#review-prior-work), saved to `sources.md` as
+     [the record](references/reflection.md#the-record) says;
+   - on a rewrite, each section and page that goes, by heading, saved in the messages file with the user's word on it;
+   - a rough estimate: how many agents and sessions, and about how long; no price and no token limit.
+
+   Wait for the user's word; an approval that already covers the plan stands, and the request to do the work is not
+   one.
+3. **Copy, then edit.** First start each lens the user accepted whose row starts it before step 3, and act on its
+   return as [its section](references/reflection.md#lenses) says. For a skill that exists, copy `<dir>` to `<base>`
+   before the first edit. Write by [writing.md](references/writing.md).
+4. **Check the format** after each edit inside `<skills>`, until it exits 0:
+   `node "<skill-dir>/scripts/check.mjs" <skills>`, or, in its place, the check of each host the skill targets whose
+   adapter names one ([Claude's](../claude/references/external.md#checking-a-claude-target-skill)).
+   When the skill sits in a plugin, add `--installed <plugin-root>` to this command and step 6's.
+5. **Have the text read fresh** when the fresh reader's row holds: start it as
+   [its brief](references/writing.md#the-fresh-reader) says.
+6. **Run the gate** after the last edit, until it exits 0:
+
+   `node "<skill-dir>/scripts/check.mjs" <dir> --against <base> --dispositions <file>`
+
+   It lists each line of a Markdown file in `<base>` that stands nowhere in `<dir>` now. Answer each with a
+   disposition in `<file>`, in the forms it prints; a `retired` one quotes the user's saved words, or the item of the
+   saved list of what goes that names the line's section or page.
+7. **Have the dispositions read** when the dispositions reader's row holds. Start it and give it only the paths of
+   `<base>`, `<dir>`, `<file>` and the user's messages. Its question: does every fact and condition of each listed
+   line stand at the place its disposition names, or do the user's quoted words ask for that very line to go? It
+   marks each disposition `holds` or `does not hold`. Restore each `does not hold`, or put it to the user as a
+   question. Rerun step 6; it, not a second reader, checks what you restored.
+8. **Reflect**: when the auditor's row holds, write `answers.md` as
+   [reflection.md](references/reflection.md#the-answers) says, then start the auditor; start each lens the user
+   accepted whose row starts it at step 8; then add the run's rows to
+   [the scorecard](references/reflection.md#the-scorecard).
+9. **Report**:
+   - for Research, the answer and the evidence it rests on;
+   - what changed;
+   - what was checked, and how it came out;
+   - each agent's marks, or why it did not run;
+   - objections still open;
+   - what was promised or started and is left open;
+   - what did not run;
+   - on Create and Change, that [a retro](references/reflection.md#a-retro) on this session can follow.

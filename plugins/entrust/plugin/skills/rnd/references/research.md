@@ -1,125 +1,152 @@
 # Research method
 
-Use this general method for research across the marketplace. Exploratory work develops questions;
-confirmatory comparisons test a question fixed before observing results. An experiment-specific protocol
-may supply details; for example, the review-skill protocol, `plugins/entrust/evals/review/protocol.md`, which exists only in this
-repository's checkout.
-Existing records remain historical records of their own methods, not results retroactively obtained under this one.
+The general method for research across the marketplace. Exploratory work develops a question; a confirmatory
+comparison tests one fixed before its results. An experiment's own protocol adds details, such as the review skill's
+`plugins/entrust/evals/review/protocol.md`, which exists only in this repository's checkout. A record made under an
+earlier method stays a record of that method: none of its results counts as obtained under this one.
 
-On the Research route, follow this method using the permissions and budget that actually apply. Choose the
-work needed to answer the question, including sessions when authorized; record their scope and cost.
-A session does not by itself require the Create or Change plan file form, judges (the reader of the user's words, and the blind reader and confirmer a marked statement takes, excepted), reflection or orchestration;
-use those only when the task or applicable instructions call for them. The plan shown before any session or
-agent, and the user's word on it (an approval that already covers the scope and spend stands for it), are never skipped: only the plan file form may be. For a research eval, apply
-the [eval action boundary](checks.md#the-sessions): stop before irreversible or external actions, or simulate
-them up to that boundary. Ordinary reading and authorized artifacts remain available; apply actual permissions
-to independently authorized practical runs. Of [checks.md](checks.md), [the sessions](checks.md#the-sessions)
-(each its own copy; the plan's models for the sheet's) and [what a check may spend](checks.md#what-a-check-may-spend)
-hold on Research; a statement it marks takes the blind reader and the confirmer of
-[test cases](checks.md#test-cases) item 4.
+On the Research route, follow it within the permissions and budget that actually apply: choose the work the question
+needs, sessions included when authorized, and record their scope and cost. The work goes in this order:
+[frame the question](#frame-the-question), [review prior work](#review-prior-work),
+[choose the material](#choose-the-material), [choose the controls](#choose-the-controls),
+[record before the measured runs](#record-before-the-measured-runs), [set up the runs](#set-up-the-runs),
+[run](#run), [assess](#assess) and [report](#report), inside the bounds of [privacy](#privacy).
 
 ## Frame the question
 
-State what the research can decide, what is being observed, and the relevant alternatives. Identify the
-unit being studied and distinguish a particular observation from a claim about repeated use or a wider
-population. An exploratory investigation may change direction as evidence appears: preserve its starting
-question, sources, discoveries and changes of interpretation rather than presenting the final question
-as if it had been fixed in advance.
+- State what the research can decide, what is observed, and the alternatives that matter.
+- Identify the unit studied; a particular observation is no claim about repeated use or a wider population.
+- Choose the evidence by the question:
 
-For a confirmatory comparison, record before the measured runs:
+  | The question | Evidence | Control |
+  |---|---|---|
+  | what happened in one case | a practical run | none |
+  | does one result meet its requirements | an assessment against them | none |
+  | is there a difference | a comparison | one chosen for this question, never by a universal formula |
 
-- The question, expected contrast, arms or other comparators, and what each one receives. State the
-  intended intervention and the conditions that should be common; do not call the complete model context
-  identical when the intervention itself changes it.
-- The materials and their provenance, selection criteria and known limitations; freeze the available
-  inputs and identify their versions. Record what could not be preserved or independently checked.
-- The primary outcomes, how they are assessed, the proposed sample and repetitions, budget, stopping
-  rule, and how failures, incomplete attempts, uncertainty and disagreements will be reported.
-- The expected model, effort, host, tools, permissions and shared instructions, and how actual exposure
-  and deviations will be observed. Requested settings and observed metadata are different evidence.
-
-Choose controls for the question, not by a universal formula. A baseline tests the claimed addition only
-under its actual prompt, environment and permissions; do not call it instruction-free merely because one
-skill was absent. Hold other conditions common where feasible, record actual order and any differences, and
-explain what cannot be observed. Randomization and neutral labels can reduce biases; they do not establish
-identical contexts, independence or full blinding by themselves.
-
-A practical run can answer what happened in one case; an assessment can check one result against
-requirements without a control. Choose a comparison when the question asks about a difference. Reuse a
-control only for a contrast supported by comparable tasks, context, conditions and assessment; otherwise
-report it as context. If a required control is unknown, the corresponding comparison is not established.
-Unknown delivery leaves the causal effect of actual activation unknown, but a supported comparison by
-assignment or availability can still be reported with its limits. Distinguish availability, selection, delivery
-and actual influence.
+- An exploratory investigation may change direction as evidence appears. Keep its starting question, sources,
+  discoveries and changes of interpretation, and never present the final question as fixed in advance.
 
 ## Review prior work
 
-When designing a new skill, procedure or unfamiliar solution, look for existing approaches before
-settling the design if they could affect the choice. A narrow local change need not start a separate
-survey when the relevant precedent is already known.
+Before the design of a new skill, procedure or unfamiliar solution settles, look for existing approaches that could
+change the choice. A narrow local change whose precedent is already known needs no separate survey.
 
-Look for applicable tools and established practices as well as original research. Follow material claims
-to their owners' documentation, source code or studies; check the evidence for adoption when calling a
-solution popular. Popularity is a reason to examine an approach, not proof that it works here. Record the
-sources, relevant context, benefits, tradeoffs and limits, and what the design reuses, adapts or does
-differently. If useful evidence cannot be found or accessed, record that limit instead of asserting that
-no prior work exists. Apply the privacy and disclosure boundaries below to searches and source sharing.
+- Look for applicable tools and established practice as well as original research.
+- Follow each material claim to its owner's documentation, source code or study.
+- Call a solution popular only on evidence of its adoption; popularity is a reason to examine an approach, not proof
+  that it works here.
+- Record the sources, their context, benefits, tradeoffs and limits, and what the design reuses, adapts or does
+  differently.
+- Where useful evidence cannot be found or reached, record that limit; never assert that no prior work exists.
+- Searches and the sources they share keep the boundary of [Privacy](#privacy).
 
-## Material and evaluation
+## Choose the material
 
-Distinguish previously used formative or regression material from material independent of the development
-and selection of the candidate. Freezing or publishing an already used case does not make it held out. A
-new case can also have unknown prior model exposure; do not claim otherwise without evidence. For a
-confirmatory comparison, set case selection rules before results, retain easy cases as well as difficult
-ones, and report the whole selected set. For exploratory work, record changes in selection as they happen.
-A deliberately selected set does not by itself represent a production population.
+- Formative or regression material already used is not independent of the candidate's development and selection;
+  freezing or publishing a used case does not make it held out.
+- A new case can have unknown prior model exposure; claim none without evidence.
+- A confirmatory comparison sets its case selection rules before the results, keeps easy cases beside difficult ones,
+  and reports the whole selected set.
+- Exploratory work records each change in selection as it happens.
+- A deliberately selected set does not, by being selected, represent a production population.
+- Where possible, check that the task's requirements, references and assessment criteria agree; document each
+  ambiguity and each contract that is unavailable.
+- Keep every genuine requirement; never remove one silently to make a control look neutral.
+- Identify the clues that reveal an expected answer.
+- A passing test suite, an accepted change or the absence of later fixes proves no case free of defects.
+- Add no evaluation finding or grading criterion to a participant's inputs unless it is the intervention studied. A
+  genuine task that names the issue keeps it, and the exposure is recorded.
 
-Check that task requirements, references and any assessment criteria are mutually consistent where
-possible. Preserve genuine requirements; do not silently remove them to make a control appear neutral.
-Identify clues that reveal an expected answer, and document ambiguity or unavailable contracts. A passing
-test suite, an accepted change, or an absence of later fixes does not prove a case has no defects. If a
-material flaw is discovered after results, retain the original inputs and results, identify the affected
-claims, and record any correction as an explicit later version or addendum.
+## Choose the controls
 
-Do not add evaluation findings or grading criteria to the participant's inputs unless they are the
-intervention being studied. If the genuine task itself names an issue, retain it and record the exposure.
-Give an evaluator the source evidence needed for the task, use neutral labels where appropriate, and
-record where format or context can reveal an arm. Assess unexpected findings as well as expected ones.
-Separate a supported observation, a contradicted claim, an unresolved question and a reasoned judgment;
-missing evidence is unknown, not a pass or a failure. A demonstrated missed requirement is a failure,
-even when all arms miss it; report absolute compliance separately from relative differences. Preserve original assessments and explain substantive
-disagreements and subsequent checks. Independent checking can reduce error but does not make a model's
-judgment ground truth.
+- A baseline tests the claimed addition only under its actual prompt, environment and permissions; never call it
+  instruction-free because one skill was absent.
+- Hold the other conditions common, and where one cannot be, record the difference; record the actual order, and
+  explain what cannot be observed.
+- Randomization and neutral labels reduce bias; they establish no identical context, independence or full
+  blinding.
+- Reuse a control only for a contrast that comparable tasks, context, conditions and assessment support; otherwise
+  report it as context.
+- A required control that is unknown leaves its comparison unestablished.
+- Unknown delivery leaves the causal effect of actual activation unknown; a comparison supported by assignment or
+  availability is still reported, with its limits.
+- Keep availability, selection, delivery and actual influence apart.
 
-## Run and report
+## Record before the measured runs
 
-Preserve every assigned attempt and its status, including incomplete runs, transport failures, repairs,
-deviations and exclusions with reasons. For an availability comparison, a participant's decision not to
-use an available intervention is an outcome, not a reason to remove it from its assigned group. Where
-delivery is intended but cannot be verified, record it as unknown; analyses restricted to confirmed
-delivery are secondary and may be biased.
+For a confirmatory comparison, before the measured runs:
 
-Before a run, specify which normal feedback and self-repair steps belong to the workflow, what operator
-intervention is allowed, and how all attempts and their cost will be recorded. A checker can change a
-substantive answer as well as its format. Do not feed hidden grading criteria or desired findings back
-to a participant in the primary comparison. Preserve available earlier and final artifacts without
-requiring participants to produce extra intermediate work solely for the experiment.
+- Record the question, the expected contrast, the arms or other comparators, and what each receives.
+- State the intended intervention and the conditions meant to be common; never call the model's complete context
+  identical when the intervention changes it.
+- Record the materials with their provenance, selection criteria and known limitations; freeze the available inputs
+  and identify their versions; record what could not be preserved or independently checked.
+- Record the primary outcomes and how each is assessed, the sample and repetitions, the budget, the stopping rule,
+  and how failures, incomplete attempts, uncertainty and disagreements will be reported.
+- Record the expected model, effort, host, tools, permissions and shared instructions, and how actual exposure and
+  deviations will be observed; requested settings and observed metadata are different evidence.
 
-Report the observations and their provenance, alternatives considered, sample and missing data,
-uncertainties, interventions and material deviations. Report quality and harm separately from time,
-resource counters and price; do not infer a price or add incompatible counters. A small pilot can
-establish that a particular event occurred, but cannot by itself establish a stable comparative effect.
-Do not choose a favourable outcome, subset, interpretation or stopping point after seeing results and
-present it as the original confirmatory analysis. Explicitly label later exploration.
+## Set up the runs
 
-Start from the user's ordinary host configuration, tools and existing permissions. Do not replace them
-with a special deny-by-default allowlist, sandbox or additional provider/tool restrictions unless the user
-requests them or the approved comparison requires them. Keep existing safety limits and apply agreed
-exceptions consistently across comparable arms, such as excluding a specialized skill from a control.
-If the required access or privacy boundary cannot be met, stop rather than silently changing the setup.
-Do not introduce a separate isolation system by default or claim isolation that was not enforced.
-Record what available logs show and what they cannot establish. Preserve raw
-inputs, transcripts and artifacts only where authorized. Do not publish private project material or
-send it to an external service without explicit authorization and an appropriate disclosure check; do
-not disclose secrets. A hash identifies particular bytes, not their safety, completeness, or the truth
-of a conclusion.
+- Start from the user's ordinary host configuration, tools and existing permissions, and do not replace them with a
+  deny-by-default allowlist, sandbox or further provider or tool restriction unless the user asks for it or the
+  approved comparison requires it.
+- Keep the existing safety limits, and apply an agreed exception, such as a specialised skill left out of a control,
+  alike across comparable arms.
+- Build no separate isolation system by default, and claim no isolation that was not enforced.
+- When the access or privacy boundary required cannot be met, stop; never change the setup silently.
+- Give each session of a research eval its own copy of the working tree.
+- Before a run, name the normal feedback and self-repair steps that belong to the workflow, a checker among them,
+  since a checker can change an answer's substance as well as its format; the operator intervention allowed; and how
+  every attempt and its cost will be recorded.
+
+## Run
+
+- Read the first session's transcript before starting the rest.
+- Stop each session before an irreversible or external action, or simulate it up to that point. Ordinary reading and
+  authorized artifacts stay available, and an independently authorized practical run keeps its actual permissions.
+- Feed no hidden grading criterion or desired finding back to a participant in the primary comparison.
+- Keep the earlier and final artifacts there are, and ask participants for no extra intermediate work solely for the
+  experiment.
+- Keep every assigned attempt with its status: incomplete runs, transport failures, repairs, deviations, and
+  exclusions with their reasons.
+- In an availability comparison, a participant that does not use an available intervention stays in its assigned
+  group: that decision is an outcome.
+- Where delivery is intended but cannot be verified, record it as unknown; an analysis restricted to confirmed
+  delivery is secondary and open to bias.
+- Record what the available logs show and what they cannot establish.
+
+## Assess
+
+- A fresh evaluator, not told which run is which, marks each run's outcomes, each with the place that shows it. Give
+  it the source evidence the task needs and neutral labels where they apply, and record where format or context can
+  reveal an arm.
+- A confirmer, a second fresh agent, checks each mark at its place; a mark it cannot confirm is `unknown`.
+- Missing evidence is `unknown` too. As a mark it is neither a pass nor a failure; the plan says before the runs how
+  `unknown` counts toward the verdict, and unsaid, it counts as `false` for every statement.
+- Assess unexpected findings as well as expected ones.
+- Keep apart a supported observation, a contradicted claim, an unresolved question and a reasoned judgement.
+- A demonstrated missed requirement is a failure even when every arm misses it; report absolute compliance apart from
+  relative differences.
+- Keep the original assessments, and explain substantive disagreements and later checks.
+- Independent checking reduces error; it does not make a model's judgement ground truth.
+- When a material flaw is found after the results, keep the original inputs and results, name the claims it affects,
+  and record the correction as an explicit later version or addendum.
+
+## Report
+
+- Report the observations with their provenance, the alternatives considered, the sample and missing data, the
+  uncertainties, the interventions and the material deviations.
+- Report quality and harm apart from time, resource counters and price; infer no price, and add no incompatible
+  counters.
+- A small pilot shows that a particular event occurred, not a stable comparative effect.
+- Never choose a favourable outcome, subset, interpretation or stopping point after seeing the results and present it
+  as the original confirmatory analysis; label later exploration as such.
+- A hash identifies particular bytes, not their safety, their completeness or the truth of a conclusion.
+
+## Privacy
+
+- Preserve raw inputs, transcripts and artifacts only where authorized.
+- Publish no private project material, and send none to an external service, without explicit authorization and
+  [the privacy reader](reflection.md#the-record); disclose no secret.

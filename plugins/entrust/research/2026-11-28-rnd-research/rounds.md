@@ -1,8 +1,9 @@
 # Rounds
 
 Rounds of PR 120's work, in order. Findings are what the round's reader reported against the text or run it read;
-a regression is a finding that a later round traced to the text an earlier round's fix wrote or moved. The critics'
-and verifiers' returns are not kept in this folder; this record carries their counts and verdicts. Where a return
+a regression is a finding that a later round traced to the text an earlier round's fix wrote or moved. The judges'
+returns are kept in [returns/](returns/), one file a round, named by the order they ran; the table's
+rounds are not numbered the same, so the list below points each round to its return. Where a return
 does not separate a count, the cell says so instead of guessing.
 
 | Round | Reader and input | Findings | Regressions |
@@ -20,3 +21,18 @@ does not separate a count, the cell says so instead of guessing.
 | 11 | Selection check, second batch, a fresh set | 1 (a request to create a skill went to a rival) | 0 |
 | 12 | Critic of direction, on the branch head | verdict `change direction`; not itemised | 0 |
 | 13 | Audit of the coordinator's work after a compaction | 5 findings, plus 4 rows part or not met in its tables | 0 |
+
+## Returns by round
+
+- Round 1, the review of `c435d99`: [01-review-critic.md](returns/01-review-critic.md) (the critic's return on that review).
+- Prior art read for the plan: [02-prior-art.md](returns/02-prior-art.md) (no round of the table).
+- Round 4, verifier of the dispositions file: [03-dispositions-verifier.md](returns/03-dispositions-verifier.md).
+- Round 5, architecture critic: [04-architecture-critic.md](returns/04-architecture-critic.md).
+- Round 2, quality critic: [05-quality-critic.md](returns/05-quality-critic.md).
+- Round 3, verifier of the fixes: [06-fixes-verifier.md](returns/06-fixes-verifier.md).
+- Round 6, verifier of the rebalance: [07-rebalance-verifier.md](returns/07-rebalance-verifier.md).
+- Round 7, architecture critic on Change's finish: [08-finish-architecture-critic.md](returns/08-finish-architecture-critic.md).
+- Rounds 8 and 9, trials: [09-trials.md](returns/09-trials.md).
+- Rounds 10 and 11, selection check: [10-selection.md](returns/10-selection.md).
+- Round 12, critic of direction: [11-direction-critic.md](returns/11-direction-critic.md).
+- Round 13, the audit, is not kept.
