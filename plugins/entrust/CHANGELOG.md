@@ -35,7 +35,7 @@ forensics remain in the repository references and release notes.
 - rnd reads one way where a fresh reader, following it on a request to fix a recorded defect, guessed or saw two
   readings: a changed script behaviour, or an edit the request does not name, is a Change, and a Repair is an edit
   the request names; the format check runs after each edit inside the skills, and the check of the host a skill
-  targets takes its place; the gate lists lines of Markdown files; the auditor's second round is a second fresh read;
+  targets takes its place; the gate lists lines of Markdown files;
   a child agent's instruction that names no edit authorizes reading and an answer; a recorded defect the user asks
   to fix earns a line; when the evidence and from-zero lenses both apply, the plan also offers them as one lens, the
   critic of direction; and missing evidence is marked `unknown`, which counts toward a verdict as the plan says.
@@ -75,7 +75,7 @@ forensics remain in the repository references and release notes.
   which prior art's condition reads. A retro starts prepare-feedback first where it reads the session, and offers the
   evidence lens when that use ran sessions. The report adds what was promised or started and is left open, and, on
   Create and Change, that a retro can follow. Not returned: planted false items (the sealed answers are the held-back
-  key), the scorecard's tokens and minutes, and the table of steps by route. No session has run this text.
+  key), the scorecard's tokens and minutes, and the table of steps by route.
 - rnd reads one way where a fresh reader, following it on round 7's Create request (round 11 of
   `research/2026-11-28-rnd-dense/`), guessed or saw two readings. The host's ordinary and strongest models are its
   cheap and top tiers, linked to Claude's and Codex's models pages. Step 1 reads the files the agent instructions' links
@@ -88,7 +88,7 @@ forensics remain in the repository references and release notes.
   places `answers.md` says the run left the user's words, its plan, its promises or its rules that the auditor's tables
   already hold. Each scorecard column says what goes in it.
   A retro follows a use of rnd: the session asks the user to start prepare-feedback, and the auditor reads the whole run
-  directory, with no `answers.md`. No session has run this text.
+  directory, with no `answers.md`.
 - rnd takes its owner's decision on the two questions round 10 left open (round 11 of
   `research/2026-11-28-rnd-dense/`). The run directory is always a temporary folder outside the repository, and the
   privacy reader reads what of it is to enter the repository or leave the machine. `sources.md` and `scorecard.md` are
@@ -96,15 +96,15 @@ forensics remain in the repository references and release notes.
   else they stay in the run directory; a run that reads a source again gives it a new row in its own `sources.md`, and
   prior art's condition reads the latest row of each source. A fact is one in `<dir>`, so the value rule does not
   reach a file outside the skill, such as a plugin's README; two places that disagree, each in any file, stay a
-  question for the user. No session has run this text.
+  question for the user.
 - rnd takes its owner's decision on the four questions iteration 07 of `research/2026-11-28-rnd-dense/` left open
   (round 11). On a new skill no prior art lens runs, and on a rewrite only for a `sources.md` row read in part; a
   Change keeps its clause. The fresh reader reads once, and a line it marks is changed by what earns a line, with no
   "until it reads one way". The combinations lens starts at step 8, after the auditor returns, on the yes the user
-  gave the plan. Step 1 is unchanged. No session has run this text.
+  gave the plan. Step 1 is unchanged.
 - rnd's scorecard loses its `effect` column and the sentence that had a later run write `held` or `refuted` into it:
   the run that tests a hypothesis reports its result, and no step of rnd writes into an earlier run's file (round 11
-  of `research/2026-11-28-rnd-dense/`). No session has run this text.
+  of `research/2026-11-28-rnd-dense/`).
 
 ## 0.51.0 — 2026-11-28
 

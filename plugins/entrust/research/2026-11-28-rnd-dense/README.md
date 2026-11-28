@@ -111,7 +111,7 @@ E186, unanswered.
 ## Round 13: the text as it ships, in sessions
 
 Statements and rule, written before the runs and read once by a critic of the rule: [r13/statements.md](r13/statements.md)
-([the critic](r13/rule-critic.md)). Three Sonnet sessions on `rnd` at 2d5284b (iteration 10), a scripted operator; costs
+([the critic](r13/rule-critic.md)). Three Sonnet sessions, two on `rnd` at 2d5284b (iteration 10) and one on the host as configured, a scripted operator; costs
 and the operator's classes in [r13/sessions.md](r13/sessions.md).
 
 | Session | Case | Result, confirmed | Blocking statements |
@@ -141,7 +141,7 @@ Process, confirmed ([r13/process.md](r13/process.md), [confirm](r13/process-conf
 
 ## Exposure
 
-Available: in every session of both rounds, `entrust:rnd` and `anthropic-skills:skill-creator` were listed among the
+Available: in every session of rounds 1, 2 and 4, `entrust:rnd` and `anthropic-skills:skill-creator` were listed among the
 available skills, from the plugins installed in the host's configuration. Selected: no session called the Skill tool.
 Delivered: N1 read AGENTS.md, which points to `rnd`, but opened no file of `rnd`, and H1 opened neither (level 2:
 the session's tool inputs were searched; a repository-wide search's output was not inspected); the arms with `rnd`
