@@ -5,7 +5,7 @@ forensics remain in the repository references and release notes.
 
 ## Unreleased
 
-- rnd is rewritten dense: its body is about 7,900 characters, from about 19,900, and its reference pages are
+- rnd is rewritten dense: its body is about 8,200 characters, from about 19,900, and its reference pages are
   `writing.md`, `research.md` and a rewritten `reflection.md`. The removed pages are `analysis`, `checks`, `critics`,
   `hosts`, `plan` and `structure`; anything that links them breaks. It states the invariants of a fact (a value
   changes only on the user's words naming it; two places that disagree are a question for the user, never a merge; a
@@ -20,7 +20,11 @@ forensics remain in the repository references and release notes.
   `translate` skill, 30 requirements), the restored text and the host as configured each met 24 of 30, the key
   requirement was part in both, the restored text had 2 must-not violations against the host's 1, and it cost about
   three times as much; for the first time in any trial the fresh reader and the auditor ran, and `answers.md` was
-  written before the auditor.
+  written before the auditor. The text as it ships ran in round 13 under a rule written first, one Sonnet session each:
+  on E168 again it kept 26 of 32, changed 6, lost 0 and resolved it, where the same evaluator gave the present `rnd`
+  25/7/0, in part; on a held-out Create case (entrust's `handoff`, 23 mandatory requirements) it missed 1 mandatory
+  requirement against the host's 2 and met the key one, which the host did not; no blocking statement of the rule was
+  true.
 - Closes E181 (fixed counts in the checks page) and E182 (`AGENT.md` named among the files a host loads): the text and
   the page are gone.
 - rnd's `<skill-dir>` is the directory its `SKILL.md` was opened from, so that in a repository holding the skill's
