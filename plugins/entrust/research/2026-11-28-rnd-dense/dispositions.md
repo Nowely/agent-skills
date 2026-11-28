@@ -4,7 +4,8 @@ retired | SKILL.md:5 | messages.md:15 | lines of the old `rnd` may be retired by
 retired | SKILL.md:6 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | SKILL.md:7 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 moved | SKILL.md:8 | SKILL.md:6 | whether one works, meets its requirements or beats another, and why it failed. Not for reviewing code, a pull request or a
-moved | SKILL.md:12 | SKILL.md:10 | version: "0.51.0"
+# SKILL.md:12, the version line, changed in the entrust 0.51.0 release merged from main, not in this rewrite; the release rule that sets it retires the old value.
+retired | SKILL.md:12 | ../../../../RELEASING.md:87 | the `metadata.version` line of every `plugin/skills/*/SKILL.md`
 retired | SKILL.md:16 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | SKILL.md:17 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | SKILL.md:18 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
@@ -18,7 +19,7 @@ retired | SKILL.md:26 | messages.md:15 | lines of the old `rnd` may be retired b
 retired | SKILL.md:27 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | SKILL.md:28 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | SKILL.md:30 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
-retired | SKILL.md:32 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
+moved | SKILL.md:32 | SKILL.md:77 | Write to the user in the language of their messages, and the skill's files in the language of the skills beside it,
 retired | SKILL.md:33 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | SKILL.md:34 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | SKILL.md:35 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
@@ -619,20 +620,26 @@ retired | references/critics.md:164 | messages.md:15 | lines of the old `rnd` ma
 retired | references/critics.md:165 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/critics.md:166 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/critics.md:168 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
-retired | references/critics.md:170 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
-retired | references/critics.md:171 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
+moved | references/critics.md:170 | references/reflection.md:35 | each instruction and question of the user: `covered`, `part`, `missing` or `unknown`;
+moved | references/critics.md:171 | SKILL.md:45 | Each is fresh: it wrote none of the work, gets paths and no summary, and never the expected answer.
+moved | references/critics.md:171 | references/reflection.md:24 | It reads, in this order:
+moved | references/critics.md:171 | references/reflection.md:32 | where did the run leave the user's words
 retired | references/critics.md:172 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/critics.md:173 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
-retired | references/critics.md:174 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
+moved | references/critics.md:174 | SKILL.md:82 | Save the user's messages in a file in the run directory, each as it comes.
+# critics.md:176 and :181 stay `retired`: the dispositions reader found their "idea" and `answered only` carried nowhere now.
 retired | references/critics.md:176 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
-retired | references/critics.md:178 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
-retired | references/critics.md:179 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
+moved | references/critics.md:178 | references/reflection.md:33 | each row with a mark and a place:
+moved | references/critics.md:178 | references/reflection.md:35 | each instruction and question of the user: `covered`, `part`, `missing` or `unknown`;
+moved | references/critics.md:179 | references/reflection.md:35 | each instruction and question of the user: `covered`, `part`, `missing` or `unknown`;
 retired | references/critics.md:181 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
+# critics.md:183 stays `retired`: its part "The return is not a" shares no word with reflection.md:45, which carries it, so the gate refuses a `moved` answer.
 retired | references/critics.md:183 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/critics.md:184 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/critics.md:186 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
-retired | references/critics.md:187 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
-retired | references/critics.md:188 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
+moved | references/critics.md:187 | SKILL.md:47 | the plan names it as a part, with its condition and model, and the plan's word starts it.
+moved | references/critics.md:187 | SKILL.md:58 | | auditor | Create; the evaluator's row holds; the fresh reader runs twice; the user gave an instruction after the plan's word; the user asks | default | ordinary | [reflection.md](references/reflection.md#the-auditor) |
+moved | references/critics.md:188 | references/reflection.md:32 | Its question: where did the run leave the user's words, its plan, or the rules it worked under? It returns tables,
 retired | references/critics.md:190 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/critics.md:192 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/critics.md:193 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
@@ -824,6 +831,7 @@ retired | references/plan.md:199 | messages.md:15 | lines of the old `rnd` may b
 retired | references/reflection.md:3 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/reflection.md:4 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/reflection.md:5 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
+# reflection.md:6 stays `retired`: its part "the run, so you do neither" shares no word with reflection.md:3, which carries it, so the gate refuses a `moved` answer.
 retired | references/reflection.md:6 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/reflection.md:8 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/reflection.md:11 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
@@ -844,14 +852,15 @@ retired | references/reflection.md:32 | messages.md:15 | lines of the old `rnd` 
 retired | references/reflection.md:33 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/reflection.md:34 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/reflection.md:35 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
-retired | references/reflection.md:37 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
+moved | references/reflection.md:37 | SKILL.md:53 | | Agent | Runs when | Start | Model | Brief |
 retired | references/reflection.md:39 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/reflection.md:41 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
-retired | references/reflection.md:42 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
+moved | references/reflection.md:42 | references/reflection.md:51 | One the user accepts starts at step 8, and no lens reads another's return.
+# reflection.md:43 stays `retired`: its parts share no word with SKILL.md:45 and reflection.md:52, which carry them, so the gate refuses a `moved` answer.
 retired | references/reflection.md:43 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/reflection.md:45 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
-retired | references/reflection.md:47 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
-retired | references/reflection.md:48 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
+moved | references/reflection.md:47 | references/reflection.md:56 | | evidence | the work ran sessions under a rule written before them | the skill, the record, the rule and its marks, every session's outputs and transcript | nothing more |
+moved | references/reflection.md:48 | references/reflection.md:57 | | from zero | a rewrite of a whole skill | the user's messages and the repository as it was before the skill, then the skill | the skill and its record, until its own sketch is written |
 retired | references/reflection.md:49 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/reflection.md:50 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/reflection.md:51 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
@@ -860,9 +869,9 @@ retired | references/reflection.md:54 | messages.md:15 | lines of the old `rnd` 
 retired | references/reflection.md:56 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/reflection.md:58 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/reflection.md:61 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
-retired | references/reflection.md:62 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
+moved | references/reflection.md:62 | references/reflection.md:66 | the result it would move, with its evidence: 1 the text says so, 2 an independent reader would agree, 3 it was
 retired | references/reflection.md:63 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
-retired | references/reflection.md:64 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
+moved | references/reflection.md:64 | references/reflection.md:68 | the cheapest test that could refute it;
 retired | references/reflection.md:65 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/reflection.md:66 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/reflection.md:69 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
@@ -877,20 +886,22 @@ retired | references/reflection.md:78 | messages.md:15 | lines of the old `rnd` 
 retired | references/reflection.md:79 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/reflection.md:81 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/reflection.md:83 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
-retired | references/reflection.md:84 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
-retired | references/reflection.md:85 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
+moved | references/reflection.md:84 | references/reflection.md:8 | Before the auditor starts, write `answers.md` in the run directory: one paragraph a question, from what you hold in
+moved | references/reflection.md:85 | references/reflection.md:8 | from what you hold in context, opening no file. Change nothing in it after.
+moved | references/reflection.md:85 | references/reflection.md:39 | each answer of `answers.md`: `holds`, `part` or `does not hold`, with what the run shows that the answer missed.
+# reflection.md:86 stays `retired`: its part "them against the files" shares no word with reflection.md:39, which carries it, so the gate refuses a `moved` answer.
 retired | references/reflection.md:86 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/reflection.md:87 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/reflection.md:88 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
-retired | references/reflection.md:90 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
-retired | references/reflection.md:92 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
-retired | references/reflection.md:93 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
-retired | references/reflection.md:94 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
-retired | references/reflection.md:95 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
-retired | references/reflection.md:96 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
-retired | references/reflection.md:97 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
-retired | references/reflection.md:98 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
-retired | references/reflection.md:99 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
+moved | references/reflection.md:90 | references/reflection.md:11 | 1. What assumption is the whole approach built on, and what would show that the goal itself is wrong, not only the
+moved | references/reflection.md:92 | references/reflection.md:13 | 2. Which belief about the result do you hold most firmly; what speaks for it and against it, and what other
+moved | references/reflection.md:93 | references/reflection.md:14 | explanation fits the same facts?
+moved | references/reflection.md:94 | references/reflection.md:15 | 3. What do you put the failures and the successes down to, and which of the causes were in your control?
+moved | references/reflection.md:95 | references/reflection.md:16 | 4. Which figures in the record did you take without recounting them, and are any two compared in different units?
+moved | references/reflection.md:96 | references/reflection.md:17 | 5. Which files, returns and outputs did you not open yourself, relying on a summary of them?
+moved | references/reflection.md:97 | references/reflection.md:18 | 6. Where did a brief you wrote hand an agent your expected answer or your own reading?
+moved | references/reflection.md:98 | references/reflection.md:19 | 7. How may your present state be shaping how you read this run: a long or summarised context, the latest results,
+moved | references/reflection.md:99 | references/reflection.md:20 | haste near a limit, wanting the work to look finished, or wanting to agree with the user?
 retired | references/reflection.md:101 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/reflection.md:102 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/reflection.md:104 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
@@ -919,7 +930,8 @@ retired | references/reflection.md:134 | messages.md:15 | lines of the old `rnd`
 retired | references/reflection.md:135 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/reflection.md:136 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/reflection.md:138 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
-retired | references/reflection.md:140 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
+moved | references/reflection.md:140 | references/reflection.md:75 | When the user asks for one after a use of this skill, the auditor reads that session's transcript and run directory,
+# reflection.md:141 stays `retired`: "the result of every use says that it can" stands nowhere now.
 retired | references/reflection.md:141 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/reflection.md:142 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/reflection.md:144 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
@@ -1007,8 +1019,8 @@ retired | references/writing.md:22 | messages.md:15 | lines of the old `rnd` may
 retired | references/writing.md:23 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/writing.md:24 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/writing.md:25 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
-moved | references/writing.md:26 | references/writing.md:16 | - A sentence untrue in some case becomes a condition the agent can observe, or goes.
-retired | references/writing.md:27 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
+moved | references/writing.md:26 | references/writing.md:19 | A sentence untrue in some case becomes a condition the agent can observe, or goes;
+moved | references/writing.md:27 | references/writing.md:19 | add no tail such as "unless", "usually" or "where appropriate".
 retired | references/writing.md:28 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/writing.md:29 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/writing.md:30 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that

@@ -16,7 +16,8 @@ How rnd writes and changes any skill, this one included.
 ## Dense
 
 - Every word carries weight: no caveat, hedge, emphasis, or story of how the text came to be.
-- A sentence untrue in some case becomes a condition the agent can observe, or goes.
+- A sentence untrue in some case becomes a condition the agent can observe, or goes; add no tail such as "unless",
+  "usually" or "where appropriate".
 - Name what to run or open by its exact command or path.
 
 ## Structured
