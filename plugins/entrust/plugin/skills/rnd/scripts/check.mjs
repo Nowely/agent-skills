@@ -1,6 +1,5 @@
 #!/usr/bin/env node
-// Does a skill keep the mechanical rules its hosts apply to it? The reason for each rule is in the budgets table
-// of ../references/structure.md; this file owns the numbers and the checks.
+// Does a skill keep the mechanical rules its hosts apply to it? This file owns the numbers and the checks.
 //
 //   node check.mjs <skill-directory> [<skill-directory> ...] [--installed <directory>]
 //   node check.mjs <directory> --against <base> [--dispositions <file>]     was a line lost? (see `preserved`)
