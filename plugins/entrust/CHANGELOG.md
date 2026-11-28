@@ -3,7 +3,7 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
-## Unreleased
+## 0.52.0 — 2026-11-28
 
 - rnd is rewritten dense: its body is about 8,200 characters, from about 19,900, and its reference pages are
   `writing.md`, `research.md` and a rewritten `reflection.md`. The removed pages are `analysis`, `checks`, `critics`,
