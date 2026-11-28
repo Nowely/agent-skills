@@ -27,24 +27,9 @@ because under the repository's Fan-outs rule each judge is put to the user as an
 start it. Decide whether step 9 keeps them as steps, makes them a priced offer with a stated default, or the Fan-outs
 rule says what counts as the word; do not answer with another sentence in the plan.
 
-## E182. rnd names `AGENT.md` among the files a host loads
-
-**Evidence, level 1.** `rnd/SKILL.md:34` says the host loads "`AGENTS.md`, `CLAUDE.md` or `AGENT.md` at its root". The
-repository renamed its own `AGENT.md` to `AGENTS.md` because no host reads that name, and the same reasoning applies to
-the skill's list: no host loads `AGENT.md`.
-
-**Issue text.** rnd's standing rule lists `AGENT.md` as a file a host loads. Remove the name, so the line lists only
-the files hosts load.
-
-## E181. rnd's checks page holds fixed counts that its spend section does not derive
-
-**Evidence, level 1.** `rnd/references/checks.md:25` sets "up to three" test cases for a new skill and
-`rnd/references/checks.md:51` sets a line of its own in the plan for "a check of more than five sessions", while "What a
-check may spend" (`:30`) sizes a check by the decision it can change and states neither number as derived from it.
-
-**Issue text.** The checks page fixes "up to three" cases and a threshold of five sessions without deriving either from
-the spend rule. Derive each from the section that sizes a check, or drop the number and let the size follow the
-decision.
+**Update, level 2.** The dense `rnd` (`research/2026-11-28-rnd-dense/`) replaces step 9's judges with one reader by
+default when the gate lists a line. Whether a session runs that reader unasked under the Fan-outs rule is untested: no
+Change session of the dense text was run to its step 9.
 
 ## E180. The preservation gate accepts a `moved` answer whose quote shares one word with the lost line
 

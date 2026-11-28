@@ -3,6 +3,21 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## Unreleased
+
+- rnd is rewritten dense: its body is about 3,400 characters, from about 19,900, and its reference pages are reduced to
+  `writing.md` and `research.md`. It states the invariants of a fact (a fact is never removed to make a change smaller;
+  a value changes only on the user's words naming it), has one reader with a default rule when the preservation gate
+  lists a line, and has the plan give a rough estimate of the effort and time the work takes, with no price or token
+  limit. Two held-out results, one session a side, Sonnet, a scripted operator, the host as configured: on e117, which
+  shaped the text and so is in-sample, the present `rnd` kept 54 of 54 facts and the minimal probe changed 2; on E168,
+  which shaped nothing, the dense `rnd` kept 30 of 32, changed 2, lost 0 and resolved the issue, matching the host as
+  configured, and missed the rule's cost bound by 0.004 USD, which the owner waived. It did not beat the host as
+  configured on E168. Create and Research were not run in sessions. Anything that links the removed reference pages
+  breaks.
+- Closes E181 (fixed counts in the checks page) and E182 (`AGENT.md` named among the files a host loads): the text and
+  the page are gone.
+
 ## 0.50.0 — 2026-11-28
 
 - rnd adds a research-only route and an installed research method, with comparison guidance and support for delegated approved plans.
