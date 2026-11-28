@@ -1,0 +1,19 @@
+# The owner's words for the session retro
+
+Paraphrased by the coordinator from the owner's messages; the owner allows paraphrase (`../2026-11-28-rnd-dense/messages.md`
+item 13).
+
+## 2026-11-28
+
+1. Beyond closing round 13, the owner cares most about rnd's effectiveness and the coordinator's experience that lives
+   in its context: a skill run in a clean context would be worse because of the curse of knowledge, so that experience,
+   the clarifications discussed included, should be put on paper. Points to take into account: a text need not be
+   frozen to release, quality is the aim, and the owner may give a number of rounds; the insights of working together
+   count, as with the critic of direction; too many decisions came to the owner, who then used the recommended ones;
+   the skill should let a session correct the direction of the conversation; working well with text and wording is
+   still to be learned, perhaps with something deterministic; a reflection on the session's experience should fix
+   it; recording decisions as ADRs is right.
+2. The owner approved closing PR 121 to its release package and the five agents of this retro (two session readers,
+   the ADR critic, the critic of direction, the privacy reader).
+3. The owner approved the merge of PR 121 and the critic of direction's plan, steps 1 to 8, with its agents; the model
+   for the fork sessions was not named, so they run on Opus.
