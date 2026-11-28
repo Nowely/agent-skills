@@ -34,6 +34,16 @@ const draw = (record, diff, options, files = parseDiff(diff)) => {
 const islandOf = (html) => JSON.parse(html.match(/<script type="application\/json" id="data">(.*?)<\/script>/s)[1]);
 const markupOf = (html) => html.replace(/<script\b[\s\S]*?<\/script>/g, "").replace(/<style>[\s\S]*?<\/style>/, "");
 
+test("the browser suite does not import or launch Playwright in CI even when it is supplied", () => {
+  const marker = `${run}/playwright-imported`, module = `${run}/playwright-sentinel.mjs`;
+  fs.writeFileSync(module, `import fs from "node:fs"; fs.writeFileSync(${JSON.stringify(marker)}, "imported"); export const chromium = {};`);
+  const script = fileURLToPath(new URL("review-page-browser.test.mjs", import.meta.url));
+  const result = spawnSync(process.execPath, [script], { env: { ...process.env, CI: "true", PLAYWRIGHT_CORE: module }, encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /NOT RUN:.*not in CI/);
+  assert.equal(fs.existsSync(marker), false);
+});
+
 test("the runtime is a file Node can parse, and the page hands it decisions.mjs's runtime whole", () => {
   const parsed = spawnSync(process.execPath, ["--check", RUNTIME], { encoding: "utf8" });
   assert.equal(parsed.status, 0, parsed.stderr);
@@ -230,9 +240,9 @@ test("the page carries its runtime, its styles, its catalog and each row's code 
   once(html, CSS, "the stylesheet");
   once(html, JSON.stringify(island.labels), "the catalog");
   const besides = html.length - codeOf(html).join("").length;
-  // The bound grew with routes, selection comments, carried answers and the shared screen box (PR 109): it catches a part
-  // carried twice, not the page's own growth.
-  assert.ok(besides <= 360 * 1024, `the themed page carries ${besides} bytes besides its code`);
+  // The bound grew with routes, selection comments, carried answers and the shared screen box (PR 109), and with flows
+  // and checks the owner records (PR 119): it catches a part carried twice, not the page's own growth.
+  assert.ok(besides <= 400 * 1024, `the themed page carries ${besides} bytes besides its code`);
   // 30 files, each changed in five hunks of three context lines, four removed and six added, and three more context.
   const FILES = 30, HUNKS = 5, lines = [], blocks = [];
   const source = (f, i, side) => `  const ${side}${f}_${i} = compute(${i}, "text ${f}", { mode: ${i % 3} });`;
