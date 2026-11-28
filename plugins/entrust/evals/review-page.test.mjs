@@ -34,6 +34,16 @@ const draw = (record, diff, options, files = parseDiff(diff)) => {
 const islandOf = (html) => JSON.parse(html.match(/<script type="application\/json" id="data">(.*?)<\/script>/s)[1]);
 const markupOf = (html) => html.replace(/<script\b[\s\S]*?<\/script>/g, "").replace(/<style>[\s\S]*?<\/style>/, "");
 
+test("the browser suite does not import or launch Playwright in CI even when it is supplied", () => {
+  const marker = `${run}/playwright-imported`, module = `${run}/playwright-sentinel.mjs`;
+  fs.writeFileSync(module, `import fs from "node:fs"; fs.writeFileSync(${JSON.stringify(marker)}, "imported"); export const chromium = {};`);
+  const script = fileURLToPath(new URL("review-page-browser.test.mjs", import.meta.url));
+  const result = spawnSync(process.execPath, [script], { env: { ...process.env, CI: "true", PLAYWRIGHT_CORE: module }, encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /NOT RUN:.*not in CI/);
+  assert.equal(fs.existsSync(marker), false);
+});
+
 test("the runtime is a file Node can parse, and the page hands it decisions.mjs's runtime whole", () => {
   const parsed = spawnSync(process.execPath, ["--check", RUNTIME], { encoding: "utf8" });
   assert.equal(parsed.status, 0, parsed.stderr);

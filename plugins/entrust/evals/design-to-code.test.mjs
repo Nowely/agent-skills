@@ -347,6 +347,7 @@ test("ARIA snapshot identity uses the computed name and rejects unfamiliar outpu
 // ------------------------------------------------------------------ in the browser
 
 const playwright = (() => {
+  if (process.env.CI && process.env.CI !== "false") return false;
   for (const base of [path.join(process.cwd(), "noop.js"), DESIGN]) {
     for (const name of ["playwright", "@playwright/test", "playwright-core"]) {
       try { return createRequire(base).resolve(name); } catch { /* next */ }
@@ -354,7 +355,7 @@ const playwright = (() => {
   }
   return false;
 })();
-const browser = { skip: playwright ? false : "Playwright is not installed where this runs" };
+const browser = { skip: playwright ? false : process.env.CI && process.env.CI !== "false" ? "Browser tests run locally only, not in CI" : "Playwright is not installed where this runs" };
 // Whether a family is installed here, as fontconfig reports it; a stack's fallback depends on it.
 const hasFont = (family) => (spawnSync("fc-list", [":", "family"], { encoding: "utf8" }).stdout ?? "").includes(family);
 
