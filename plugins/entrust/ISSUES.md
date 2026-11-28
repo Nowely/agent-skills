@@ -33,10 +33,11 @@ Change session of the dense text was run to its step 9.
 
 ## E180. The preservation gate accepts a `moved` answer whose quote shares one word with the lost line
 
-**Evidence, level 2.** `rnd/scripts/check.mjs:293-295` states the rule: the quote "shares a word of four letters or
+**Evidence, level 3.** `rnd/scripts/check.mjs:293-295` states the rule: the quote "shares a word of four letters or
 more with the lost line", and `:404` and `:408` enforce exactly that, refusing only a quote with no such word. A quote
 that shares one common word and carries none of the lost line's facts passes, so the gate's "answered" can hold a
-fact that stands nowhere. Not run: no such quote was fed to the script.
+fact that stands nowhere. Made to happen on the branch `claude/wonderful-clarke-dcuqt2`: 40 `moved` answers matched by
+a script on 60% word overlap passed the gate, and a fresh reader found 23 of them carried none of the lost fact.
 
 **Issue text.** The gate's `moved` check passes a quote that shares a single word of four letters with the lost line, so
 a quote carrying none of the fact can pass. Decide whether the check needs more than one shared word, or whether the
