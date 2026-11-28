@@ -11,12 +11,15 @@ the four patches blind, against a fact list of 54.
 
 | Arm | Session | Kept of 54 | Changed | Fact 23 | E117 resolved | Cost (USD) |
 |---|---|---|---|---|---|---|
-| present `rnd` | C1, C2 | 54, 54 | 0 | kept | yes | 0.66 and 0.42 |
+| present `rnd` | C1, C2 | 54, 54 | 0 | kept | yes | C1 0.66, C2 0.42 |
 | minimal probe | M1 | 52 | 2, fact 23 among them | changed | part | 0.85 |
 | host alone | H1 | 51 | 3, fact 23 among them | changed | yes | 0.28 |
 
 By the rule written first, the minimal probe does not hold (changed 2 against 0, fact 23 changed), and the present
 `rnd` shows a gain over the host alone on this case (H1 worse on O1 and O2).
+
+The probe text: [01-probe.md](01-probe.md). Marks, arm mapping, patches and costs: [e117/](e117/marks.md),
+[blind-map](e117/blind-map.md), [costs](e117/costs.md). Rounds: [rounds.md](rounds.md).
 
 ## Limits
 
