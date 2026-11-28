@@ -30,7 +30,7 @@ It reads, in this order:
 1. the user's messages;
 2. the plan;
 3. this session's transcript, where the host keeps one;
-4. the run directory and the diff;
+4. the run directory and the diff of every file the run created or changed;
 5. `answers.md`, after its other tables are written.
 
 Its question: where did the run leave the user's words, its plan, its promises, or the rules it worked under? It
@@ -53,25 +53,25 @@ Then at most five findings, ranked, and what it could not read. It returns no ve
 ## What a mark makes you do
 
 - Open each finding at its place. One that stands is fixed by [what earns a line](writing.md#what-earns-a-line), and
-  steps 4 and 6 run again, or it goes to the user in the report.
+  steps 4 and 6 run again where the route takes them, or it goes to the user in the report.
 - A finding that touches a result: recount the result from its rule and marks.
 - Every `missing`, `part`, `left open`, `lost`, `differs` and `does not hold` goes into the report as the auditor
   wrote it.
-- Count the departures `answers.md` names that the auditor's tables already hold; the report gives that count beside
-  the findings.
+- Of the places where `answers.md` says the run left the user's words, its plan, its promises or its rules, count
+  those the auditor's tables already hold; the report gives that count beside the findings.
 
 ## Lenses
 
 A lens is offered: the plan names each whose condition holds or can come to hold, with what it could show, and none
-whose last two rows of [the scorecard](#the-scorecard) show nothing taken. One the user accepts starts when its row
-says, and no lens reads another's return.
+whose own rows of [the scorecard](#the-scorecard) show nothing taken in its last two runs. One the user accepts starts
+when its row says, and no lens reads another's return.
 
 | Lens | Its condition | Starts | It reads | It must not open |
 |---|---|---|---|---|
 | evidence | the work ran sessions under a rule written before them | step 8 | the skill, the record, the rule and its marks, every session's outputs and transcript | nothing more |
 | from zero | a rewrite of a whole skill | after the plan's word, before step 3 | the user's messages and the repository as it was before the skill, then the skill | the skill and its record, until its own sketch is written |
 | prior art | a Create, or a Change made because a document, tool or study the skill rests on has no row in `sources.md`, a row read in part, or a newer version or date than its row | after the plan's word, before step 3 | the skill and each such source, whole | nothing more |
-| combinations | the auditor's table lists a thing dropped on judgement | offered in the report once its condition holds; on the user's yes | the skill, the record, the auditor's table of things dropped | nothing more |
+| combinations | the auditor's table lists a thing dropped on judgement | offered in the report once its condition holds; on the user's yes to that offer | the skill, the record, the auditor's table of things dropped | nothing more |
 
 When both their conditions hold, the plan also offers evidence and from zero as one lens at step 8, the critic of
 direction: where the result came from, and what to do next.
@@ -96,21 +96,21 @@ Change's check.
 After acting on the marks, add one row for each part that ran (the answers, the auditor, each lens) to
 `scorecard.md` in [the skill's record](#the-record):
 
-`part | model | offered | stood or taken | only this part | outcome for the part: adopt, adjust or drop | effect`
+`part | model | what it offered | what stood or was taken | what only this part found | outcome for the part: adopt, adjust or drop | effect`
 
 The answers' row carries the auditor's mark of each answer by its number. `effect` stays empty until a run tests what
 was taken; that run writes `held` or `refuted`. The report names the file.
 
 ## A retro
 
-When the user asks for one after a use of this skill:
+When the user asks for one after a use of rnd:
 
 1. Where entrust's [prepare-feedback](../../prepare-feedback/SKILL.md) is installed and that session ran on a host it
-   reads, the user starts it on that session first; its return joins the auditor's.
-2. The auditor reads that session's transcript and run directory, with no `answers.md`.
+   reads, ask the user to start it on that session first; its return joins the auditor's.
+2. The auditor reads that session's transcript and its whole run directory, with no `answers.md`.
 3. The evidence lens is offered when that use ran sessions.
 
-What they return is the observation of a Change to this skill.
+What they return is the observation of a Change to rnd.
 
 ## The record
 
@@ -118,7 +118,7 @@ The skill's record is the folder where the repository keeps this skill's researc
 Create, the sources go to `sources.md` there, one row each, rewritten when its source is read again: `source |
 version or date | read on | whole or in part | what it gives`.
 
-The privacy reader reads whole each file of the run directory, and each of the user's words, that is to enter a
-tracked file or leave the machine. Its question: does any line carry what the user has not already made public, alone
-or joined with what is public? It names each line that carries something of the user or of the run, and marks it
-`private`, or `public` with the place the user made it so. Each `private` line goes, or is put to the user.
+The privacy reader reads whole each file of the run directory, and each passage attributed to the user, that is to
+enter a tracked file or leave the machine. Its question: does any line carry what the user has not already made
+public, alone or joined with what is public? It names each line that carries something of the user or of the run, and
+marks it `private`, or `public` with the place the user made it so. Each `private` line goes, or is put to the user.

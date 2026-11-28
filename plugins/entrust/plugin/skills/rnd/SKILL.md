@@ -37,7 +37,7 @@ license: MIT
 A fact is a value, a row, a case or a condition.
 
 - A value changes only on the user's words naming the new value.
-- Two places that disagree are a question for the user, never a merge.
+- Two places that disagree, each in a file, are a question for the user, never a merge.
 - A choice the user leaves to you keeps both disagreeing values where they stand and removes no fact.
 
 ## Agents
@@ -47,7 +47,8 @@ Each is fresh: it wrote none of the work, gets paths and no summary, and never t
 - `default`: the plan names it as a part, with its condition and model, and the plan's word starts it. `offer`: the
   plan names it as an option, with what it could show, and the user's yes starts it.
 - The weightier the decision, the stronger the model: a fixed question against files takes the host's ordinary
-  model; a read of a whole text or design, or of what will be published, takes its strongest. A model the user names
+  model, its cheap tier; a read of a whole text or design, or of what will be published, takes its strongest, its top
+  tier ([Claude](../claude/references/models.md), [Codex](../codex/references/models.md)). A model the user names
   replaces either.
 
 | Agent | Runs when | Start | Model | Brief |
@@ -56,7 +57,7 @@ Each is fresh: it wrote none of the work, gets paths and no summary, and never t
 | dispositions reader | the gate reports a disposition answered that no dispositions reader has read | default | ordinary | step 7 |
 | evaluator, then confirmer | the work runs sessions whose outcomes are marked | default | ordinary | [research.md](references/research.md#assess) |
 | auditor | Create; the evaluator's row holds; the fresh reader runs twice; the user gave an instruction after the plan's word; the user asks | default | ordinary | [reflection.md](references/reflection.md#the-auditor) |
-| privacy reader | a file of the run directory, or the user's words, is to enter a tracked file or leave the machine | default | strongest | [reflection.md](references/reflection.md#the-record) |
+| privacy reader | a file of the run directory, or a passage attributed to the user, is to enter a tracked file or leave the machine | default | strongest | [reflection.md](references/reflection.md#the-record) |
 | a lens | its row in [reflection.md](references/reflection.md#lenses) holds | offer | strongest | [reflection.md](references/reflection.md#lenses) |
 
 - Act on each mark as its brief says, or put it to the user; your judgement overrides none.
@@ -77,15 +78,17 @@ When a parent agent started you and no user can answer:
 Write to the user in the language of their messages, and the skill's files in the language of the skills beside it,
 else the user's.
 
-1. **Read the repository's agent instructions** (`AGENTS.md`, `CLAUDE.md` and the files they link). Where they
-   differ from these steps, they win.
-2. **Plan, then wait.** Save the user's messages in a file in the run directory, each as it comes. The run directory
-   is private: nothing of it enters a tracked file or leaves the machine before the privacy reader has read it. Say
-   what you will do and why, and show a short plan with its questions:
+1. **Read the repository's agent instructions** (`AGENTS.md`, `CLAUDE.md` and the files their links open). Where
+   they differ from these steps, they win.
+2. **Plan, then wait.** Save the user's messages, and the plan you show them, in a file in the run directory, each as
+   it comes. The run directory is private: before anything of it enters a tracked file or leaves the machine, start
+   the privacy reader on it and wait for its marks. Say what you will do and why, and show a short plan with its
+   questions:
    - the checks;
-   - each agent whose condition holds or can come to hold, as its row starts it, with its model;
-   - on Create, each source read and what it gives, by [the research method](references/research.md#review-prior-work),
-     saved to `sources.md` as [the record](references/reflection.md#the-record) says;
+   - each agent whose condition holds or can come to hold in the planned work, as its row starts it, with its model;
+   - on Create, each source read before the plan and what it gives, by
+     [the research method](references/research.md#review-prior-work), saved to `sources.md` as
+     [the record](references/reflection.md#the-record) says;
    - on a rewrite, each section and page that goes, by heading, saved in the messages file with the user's word on it;
    - a rough estimate: how many agents and sessions, and about how long; no price and no token limit.
 
@@ -95,8 +98,8 @@ else the user's.
    return as [its section](references/reflection.md#lenses) says. For a skill that exists, copy `<dir>` to `<base>`
    before the first edit. Write by [writing.md](references/writing.md).
 4. **Check the format** after each edit inside `<skills>`, until it exits 0:
-   `node "<skill-dir>/scripts/check.mjs" <skills>`, or, in its place, the check of the host the skill targets, where
-   that host's adapter names one ([Claude's](../claude/references/external.md#checking-a-claude-target-skill)).
+   `node "<skill-dir>/scripts/check.mjs" <skills>`, or, in its place, the check of each host the skill targets whose
+   adapter names one ([Claude's](../claude/references/external.md#checking-a-claude-target-skill)).
    When the skill sits in a plugin, add `--installed <plugin-root>` to this command and step 6's.
 5. **Have the text read fresh** when the fresh reader's row holds: start it as
    [its brief](references/writing.md#the-fresh-reader) says.

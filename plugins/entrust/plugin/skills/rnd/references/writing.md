@@ -40,9 +40,10 @@ The writer of a text cannot see what it leaves unsaid, the curse of knowledge; t
 
 ## The fresh reader
 
-It gets the skill's folder and one request the skill should serve, nothing else. Its question: following only these
-files on this request, at which line do you stop, guess or see two readings, and which line did you never need? It
-marks each line it names `stops`, `guesses`, `two readings` or `idle`, and returns no rule to add.
+It gets the skill's folder with the files its links reach, and one request the skill should serve, nothing else. Its
+question: following only these files on this request, at which line do you stop, guess or see two readings, and which
+line did you never need? It marks each line it names `stops`, `guesses`, `two readings` or `idle`, and returns no rule
+to add.
 
 - `stops`, `guesses`, `two readings`: change the line by [what earns a line](#what-earns-a-line) until it reads one
   way.

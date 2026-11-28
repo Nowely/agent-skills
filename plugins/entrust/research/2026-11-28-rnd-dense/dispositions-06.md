@@ -1,7 +1,7 @@
 # Answers to the gate's lines of rnd at 8be04bc (iteration 05's text) that iteration 06 no longer carries.
 # Run from the repository root: node plugins/entrust/plugin/skills/rnd/scripts/check.mjs plugins/entrust/plugin/skills/rnd --against <a copy of plugins/entrust/plugin/skills/rnd at 8be04bc> --dispositions plugins/entrust/research/2026-11-28-rnd-dense/dispositions-06.md --installed plugins/entrust/plugin
 # Every line is a rewording. A dispositions reader read the answers ([readers/dispositions-reader-06.md](readers/dispositions-reader-06.md)): 21 held, 5 did not; the 5 are answered `retired` under the owner's acceptance (messages.md item 15).
-moved | SKILL.md:87 | SKILL.md:87 | on Create, each source read and what it gives, by [the research method](references/research.md#review-prior-work),
+moved | SKILL.md:87 | SKILL.md:89 | on Create, each source read before the plan and what it gives, by [the research method](references/research.md#review-prior-work)
 moved | SKILL.md:93 | SKILL.md:95 | For a skill that exists, copy `<dir>` to `<base>` before the first edit. Write by [writing.md](references/writing.md).
 moved | SKILL.md:122 | SKILL.md:126 | what did not run;
 moved | references/reflection.md:8 | references/reflection.md:11 | After the run's last change and before the auditor starts, write `answers.md` in the run directory, from what you
@@ -27,7 +27,23 @@ moved | references/reflection.md:60 | references/reflection.md:76 | When both th
 moved | references/reflection.md:63 | references/reflection.md:79 | A lens returns at most five hypotheses, ranked, its own top two marked, each with:
 # reflection.md:71's "one chosen is the observation of a Change" now holds for a hypothesis chosen after step 3; one chosen before it changes the plan. The owner accepted it (messages.md item 15).
 retired | references/reflection.md:71 | messages.md:65 | a hypothesis chosen before step 3 is shown as a changed plan.
-moved | references/reflection.md:75 | references/reflection.md:106 | When the user asks for one after a use of this skill:
-moved | references/reflection.md:75 | references/reflection.md:110 | The auditor reads that session's transcript and run directory, with no `answers.md`.
-moved | references/reflection.md:76 | references/reflection.md:110 | The auditor reads that session's transcript and run directory, with no `answers.md`.
-moved | references/reflection.md:76 | references/reflection.md:113 | What they return is the observation of a Change to this skill.
+moved | references/reflection.md:75 | references/reflection.md:106 | When the user asks for one after a use of rnd:
+moved | references/reflection.md:75 | references/reflection.md:110 | The auditor reads that session's transcript and its whole run directory, with no `answers.md`.
+moved | references/reflection.md:76 | references/reflection.md:110 | The auditor reads that session's transcript and its whole run directory, with no `answers.md`.
+moved | references/reflection.md:76 | references/reflection.md:113 | What they return is the observation of a Change to rnd.
+# Iteration 07 rewords the lines of 05's text below, which 06 carried unchanged; each answer names where the line stands at 07
+# (07-fresh-reader-answered.md), and the answers above for SKILL.md:87 and reflection.md:75-76 are re-quoted from 07's text. No dispositions reader has read them.
+moved | SKILL.md:40 | SKILL.md:40 | Two places that disagree, each in a file, are a question for the user, never a merge.
+moved | SKILL.md:50 | SKILL.md:50 | model, its cheap tier; a read of a whole text or design, or of what will be published, takes its strongest
+moved | SKILL.md:50 | SKILL.md:51 | A model the user names
+moved | SKILL.md:59 | SKILL.md:60 | privacy reader | a file of the run directory, or a passage attributed to the user, is to enter a tracked file or leave the machine | default | strongest | [reflection.md](references/reflection.md#the-record)
+moved | SKILL.md:80 | SKILL.md:81 | **Read the repository's agent instructions** (`AGENTS.md`, `CLAUDE.md` and the files their links open). Where they differ from these steps, they win.
+moved | SKILL.md:82 | SKILL.md:83 | Save the user's messages, and the plan you show them, in a file in the run directory, each as it comes. The run directory is private
+moved | SKILL.md:83 | SKILL.md:84 | The run directory is private: before anything of it enters a tracked file or leaves the machine, start the privacy reader on it and wait for its marks. Say what you will do
+moved | SKILL.md:86 | SKILL.md:88 | each agent whose condition holds or can come to hold in the planned work, as its row starts it, with its model;
+moved | SKILL.md:96 | SKILL.md:101 | or, in its place, the check of each host the skill targets whose adapter names one
+moved | SKILL.md:97 | SKILL.md:101 | the check of each host the skill targets whose adapter names one ([Claude's](../claude/references/external.md#checking-a-claude-target-skill))
+moved | references/reflection.md:29 | references/reflection.md:33 | the run directory and the diff of every file the run created or changed;
+moved | references/reflection.md:46 | references/reflection.md:56 | steps 4 and 6 run again where the route takes them, or it goes to the user in the report.
+moved | references/reflection.md:80 | references/reflection.md:121 | The privacy reader reads whole each file of the run directory, and each passage attributed to the user, that is to enter a tracked file or leave the machine.
+moved | references/writing.md:43 | references/writing.md:43 | It gets the skill's folder with the files its links reach, and one request the skill should serve, nothing else. Its question: following only these files on this request
