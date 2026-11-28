@@ -1094,15 +1094,26 @@ test("no edge of a flow touches a step but its own two: a link past a row or bac
       }
       return [...new Set(out)];
     }, card);
-    const found = { fork: await crossings("#flow-0") };
+    // and no edge at the side runs along another edge where it meets a step: merged, the two read as one leading elsewhere
+    const merged = (card) => page.evaluate((card) => {
+      const canvas = document.querySelector(`${card} .flow-canvas`), out = [];
+      const all = [...canvas.querySelectorAll("path.fe")].map((p) => { const len = p.getTotalLength(), pts = []; for (let at = 0; at <= len; at += 2) { const { x, y } = p.getPointAtLength(at); pts.push([x, y]); } return { p, pts, side: / L/.test(p.getAttribute("d")) }; });
+      for (const a of all.filter((e) => e.side)) for (const b of all) {
+        if (a === b) continue;
+        const shared = a.pts.filter(([x, y]) => b.pts.some(([u, v]) => Math.hypot(x - u, y - v) < 1)).length;
+        if (shared > 4) out.push(`${a.p.dataset.from}→${a.p.dataset.to} runs along ${b.p.dataset.from}→${b.p.dataset.to} for ${shared * 2} px`);
+      }
+      return out;
+    }, card);
+    const found = { fork: await crossings("#flow-0"), forkMerged: await merged("#flow-0") };
     await page.goto(FLOW_URL + "#summary/route2"); await page.waitForSelector(".tabbar"); await settle(page);
     await page.click('#flow-1 [data-act="flow-view"][data-view="flow"]'); await settle(page);
-    found.states = await crossings("#flow-1");
+    found.states = await crossings("#flow-1"); found.statesMerged = await merged("#flow-1");
     // the loop of the state that stays begins and ends on its own top
     const loop = await page.evaluate(() => { const p = document.querySelector('#flow-1 path.fe[data-from="2"][data-to="2"]'), n = document.querySelector('#flow-1 .flow-n[data-k="2"]').getBoundingClientRect(), c = document.querySelector("#flow-1 .flow-canvas").getBoundingClientRect();
       if (!p) return "no loop"; const a = p.getPointAtLength(0), z = p.getPointAtLength(p.getTotalLength()); return Math.abs(a.y - (n.top - c.top)) < 1 && Math.abs(z.y - (n.top - c.top)) < 1 || JSON.stringify({ a, z, top: n.top - c.top }); });
     await page.goto(FLOW_URL + "#summary/route3"); await page.waitForSelector(".tabbar"); await settle(page);
-    found.skip = await crossings("#flow-2");
+    found.skip = await crossings("#flow-2"); found.skipMerged = await merged("#flow-2");
     return Object.values(found).every((x) => !x.length) && loop === true || JSON.stringify({ found, loop });
   }));
 

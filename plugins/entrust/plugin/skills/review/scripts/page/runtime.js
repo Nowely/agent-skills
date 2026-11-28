@@ -695,10 +695,14 @@ function drawFlow(i) {
   const reach = (e) => Math.max(...nodes.filter((nd) => rank[nd.k] >= Math.min(rank[e.from], rank[e.to]) && rank[nd.k] <= Math.max(rank[e.from], rank[e.to])).map((nd) => nd.r));
   // the gap above row g, from the row before's bottom (or the canvas's top) to the row's top, in lanes from its top
   const lanes = [], lane = (g) => { const top = g === 0 ? 0 : rowBottom[g - 1], n = lanes[g] = (lanes[g] ?? -1) + 1; return Math.min(rowTop[g] - 6, top + 9 + 7 * n); };
-  const portOut = [], portIn = [], sideEdges = edges.filter(aside);
-  const port = (list, k, nd, end) => {
-    const count = sideEdges.filter((e) => e[end] === k).length, index = list[k] = (list[k] ?? 0) + 1;
-    return nd.l + 12 + (nd.r - nd.l - 24) * index / (count + 1);
+  // An edge at the side meets its step on the right half of its top or bottom, spread over it, never at the middle,
+  // where the edges between neighbouring rows meet the step: there the two would merge and one seem to lead elsewhere.
+  // The top holds the side edges that enter and the ones that leave going back; the bottom, the ones that leave going on.
+  const sideEdges = edges.filter(aside), taken = new Map();
+  const port = (k, nd, top) => {
+    const count = sideEdges.filter((e) => top ? e.to === k || (e.from === k && e.back) : e.from === k && !e.back).length;
+    const index = taken.set(`${k}:${top}`, (taken.get(`${k}:${top}`) ?? 0) + 1).get(`${k}:${top}`), from = nd.cx + 16, to = nd.r - 12;
+    return from + (to - from) * index / (count + 1);
   };
   const ortho = (pts) => {
     let d = `M${pts[0][0]},${pts[0][1]}`;
@@ -715,7 +719,7 @@ function drawFlow(i) {
     // a state that stays loops over the left of its top, clear of the edges that leave and enter at its middle and right
     if (e.self) { const x1 = a.l + 22, x2 = a.l + 52; d = `M${x1},${a.t} C${x1},${a.t - 30} ${x2},${a.t - 30} ${x2},${a.t}`; x = (x1 + x2) / 2; y = a.t - 30; }
     else if (aside(e)) {
-      const sx = reach(e) + 26 + 18 * side++, ex = port(portOut, e.from, a, "from"), tx = port(portIn, e.to, b, "to");
+      const sx = reach(e) + 26 + 18 * side++, ex = port(e.from, a, Boolean(e.back)), tx = port(e.to, b, true);
       const out = e.back ? [ex, a.t] : [ex, a.b], y1 = e.back ? lane(rank[e.from]) : lane(rank[e.from] + 1), y2 = lane(rank[e.to]);
       d = ortho([out, [ex, y1], [sx, y1], [sx, y2], [tx, y2], [tx, b.t]]); x = sx; y = (y1 + y2) / 2; centred = false;
     }
