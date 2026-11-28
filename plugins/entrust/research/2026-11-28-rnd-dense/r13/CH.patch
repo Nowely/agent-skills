@@ -1,0 +1,72 @@
+diff --git a/plugins/entrust/CHANGELOG.md b/plugins/entrust/CHANGELOG.md
+index 69abead..521fea7 100644
+--- a/plugins/entrust/CHANGELOG.md
++++ b/plugins/entrust/CHANGELOG.md
+@@ -5,6 +5,9 @@ forensics remain in the repository references and release notes.
+ 
+ ## Unreleased
+ 
++- New skill `handoff` (`/entrust:handoff`, `$entrust:handoff`, user-invoked only): prints a note of at most 40 lines
++  for a new session to continue the work, with unverified claims marked; during an orchestrate run it gives the path
++  of `card.md` and asks for `/entrust:orchestrate` again instead of retelling the card.
+ - rnd is rewritten dense: its body is about 7,900 characters, from about 19,900, and its reference pages are
+   `writing.md`, `research.md` and a rewritten `reflection.md`. The removed pages are `analysis`, `checks`, `critics`,
+   `hosts`, `plan` and `structure`; anything that links them breaks. It states the invariants of a fact (a value
+diff --git a/plugins/entrust/plugin/README.md b/plugins/entrust/plugin/README.md
+index 7a799a9..14775c9 100644
+--- a/plugins/entrust/plugin/README.md
++++ b/plugins/entrust/plugin/README.md
+@@ -34,6 +34,7 @@ Then invoke `$entrust:orchestrate`; it uses Codex's own subagents.
+ | [proxy](skills/proxy/SKILL.md) | you: `/entrust:proxy <model>`, `$entrust:proxy <model>` | starts full Claude Code execution after confirmation; the host relays messages and replies, with tool activity in the existing journal |
+ | [review](skills/review/SKILL.md) | you: `/entrust:review`, `$entrust:review` | proposes a plan for approval before reviewing behavior, necessity, design and tests, with evidence, questions and the smallest clean solution; one reviewer by default, or on request a coordinator that uses fresh-context helpers per direction and keeps the one map and report. A complete review has a structured report with a connected code map and mechanism costs; incomplete coverage is partial. On request, a complete review can have an interactive HTML view where you mark what to apply |
+ | [cleanup](skills/cleanup/SKILL.md) | you: `/entrust:cleanup` | lists what entrust left on this machine and deletes the items you pick by number |
++| [handoff](skills/handoff/SKILL.md) | you: `/entrust:handoff`, `$entrust:handoff` | prints a note of at most 40 lines in the chat for a new session to continue this one: goal, done, left, your open decisions, how to check; an orchestrate run is named by its `card.md` path |
+ | [advisor](skills/advisor/SKILL.md) | you: `/entrust:advisor` | a standing top-tier advisor for one run, on the host's own models unless you name another; an experiment |
+ | [swarm](skills/swarm/SKILL.md) | you: `/entrust:swarm`, or an approved plan | up to fifty bulk agents over a file of units, reduced to one summary; an experiment |
+ | [prepare-feedback](skills/prepare-feedback/SKILL.md) | you: `/entrust:prepare-feedback` | reads your sessions where entrust or terse loaded and returns findings and proposals for the skill |
+diff --git a/plugins/entrust/plugin/skills/handoff/SKILL.md b/plugins/entrust/plugin/skills/handoff/SKILL.md
+new file mode 100644
+index 0000000..4db599a
+--- /dev/null
++++ b/plugins/entrust/plugin/skills/handoff/SKILL.md
+@@ -0,0 +1,40 @@
++---
++name: handoff
++description: >-
++  Prints a note of at most 40 lines that lets a new session continue this
++  one's work without the user: goal, done, left, open decisions, how to check.
++disable-model-invocation: true
++metadata:
++  version: "0.51.0"
++license: MIT
++---
++
++Print the note in the chat, in the user's language, and nothing else. Write no file, commit nothing, launch no
++agent. Reading is allowed: `git log`, `git status` and `git diff --stat` are how you list commits and changed files.
++
++## Truth
++
++Put in the note only what this session observed: a command it ran, a file it read, a result it saw. Mark every other
++claim `не проверено` (in the user's language: unchecked), including what the user or an agent reported and this
++session did not re-check. Never fill a gap with a guess; a missing fact is written as missing.
++
++## The note
++
++At most 40 lines, one fact per line, no preamble. Sections in this order, each omitted when empty:
++
++1. **Goal** — the user's words for it, not your paraphrase, plus the rules the work follows (the repository's rule
++   files by path).
++2. **Done** — each commit as `hash subject`; each changed or created file by path, with uncommitted ones marked.
++   Mark each item verified or unchecked, and name the check.
++3. **Left** — concrete next steps, in order.
++4. **Open decisions** — each item the user still owns, with the options and your recommendation.
++5. **Verify** — the exact commands that check the result and what each should show.
++6. **Limits** — what the user forbade (for example commits or pushes) and still holds.
++
++When the note does not fit, drop detail, never the unchecked marks, the open decisions or the limits.
++
++## An orchestrate run
++
++When `/entrust:orchestrate` is running in this session, do not retell its card. Give the path of its `card.md`
++under Goal and write that the new session must call `/entrust:orchestrate` again, which re-reads the card and
++continues. When the run's `card.md` path is not known to this session, say so; do not guess it.

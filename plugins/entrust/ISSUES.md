@@ -10,6 +10,77 @@ pinned to a commit is that commit's address, with today's beside it. A path that
 `research/` under `plugins/entrust/`, and any other under the repository root; `:N` continues the file named
 before it. A file name that several skills hold (`driver.mjs`, `agent-run.mjs`) carries its skill.
 
+## E188. A session given rnd from a copy still runs the repository's copy of its gate
+
+**Evidence, level 3.** `rnd/SKILL.md` names the format check and the gate as `node "<skill-dir>/scripts/check.mjs"`,
+`<skill-dir>` being the directory its `SKILL.md` was opened from (the fix of E184, closed on this branch). In round 13
+of `research/2026-11-28-rnd-dense/` (`r13/process.md`, exposure), a Sonnet session given rnd at
+`$D/skills/rnd/SKILL.md` ran `plugins/entrust/plugin/skills/rnd/scripts/check.mjs` of the repository copy four times
+(E168) and twice (the Create case), and the candidate's script never. In E168's copy the repository's script is the
+one from 4accfe8, so the gate that ran was not the version under test. One session each.
+
+**Issue text.** A session that opens rnd from a copy outside the repository still runs the repository's own
+`check.mjs`, so its format check and gate are those of another version. Decide whether `<skill-dir>` needs to be resolved
+to an absolute path in the plan, or whether the harness's copy is the cause, and test it in a session.
+
+## E187. review is advertised as user-started in Codex but has no `agents/openai.yaml`
+
+**Evidence, level 1 for the files, level 2 for Codex's behaviour.** `plugins/entrust/plugin/README.md:35` lists review
+as started by "you: `/entrust:review`, `$entrust:review`", and `review/SKILL.md:7` carries
+`disable-model-invocation: true`, but `plugins/entrust/plugin/skills/review/` holds no `agents/openai.yaml`, where
+`orchestrate/agents/openai.yaml` and `proxy/agents/openai.yaml` set `allow_implicit_invocation: false`. terse's suite
+counts a skill with no such file as implicit (`plugins/terse/evals/pages.test.mjs:199-202`), and no suite that reads
+entrust's skills checks review's. Codex's own default with no file was not run. Found by the case writer of round 13
+of `research/2026-11-28-rnd-dense/`; cleanup, advisor, swarm and prepare-feedback also have no such file, and whether
+each of them is meant to be explicit-only in Codex is not stated.
+
+**Issue text.** review is documented as started only by the user in both hosts, but in Codex nothing marks it
+explicit-only: it has no `agents/openai.yaml` with `allow_implicit_invocation: false`. Decide whether entrust's
+explicit-only skills each carry that file, and whether a suite checks every skill's invocation policy in both hosts
+rather than orchestrate's alone.
+
+## E186. Nineteen lines of rnd that a fresh reader guessed at or read two ways on a Create request
+
+**Evidence, level 2.** A fresh reader (Fable) followed `rnd` at 603e30f on a Create request (terse's `translate`) and
+marked 10 `guesses` and 9 `two readings` (`research/2026-11-28-rnd-dense/readers/fresh-reader-10.md`, round 12 of
+that run). By finding: 2 `rnd/SKILL.md:18-19` (a Create's edits to files the request does not name, Create or Change);
+4 `:40` with `:37` (two places that disagree "in any file" beside facts "in `<dir>`"); 8 `:81` (a path AGENTS.md names
+without a link); 9 `:83` (the messages and the plan, one file or two); 10 `:87` ("the checks": mechanical only, or a
+trial of the new skill); 11 `:89-91` (what a source is on a Create); 13 `rnd/references/reflection.md:116-118` with
+`AGENTS.md:26-28` (whether a Create opens a research folder: each sends the reader to the other); 14 `reflection.md:117`
+(when `sources.md` and `scorecard.md` enter the record); 15 `:65-66` (a lens's last two runs, in which records);
+19 `SKILL.md:101-102` (which hosts a skill targets); 20 `references/writing.md:43` (who writes the fresh reader's
+request); 21 `SKILL.md:104-105` with `:59` (when a second fresh read happens); 23 `reflection.md:32` (the transcript's
+path); 24 `SKILL.md:119-120` with `reflection.md:74` (an accepted combinations lens with nothing dropped); 25
+`reflection.md:60-61` (which part of `answers.md` is counted); 26 `:96` (a lens's row before the user chooses from its
+list); 27 `:99` (who sets a part's outcome); 29 `:105` (whether asking for a retro is the plan's word, and where a later
+session finds the run directory); 30 `:112` (whether a retro goes on into a Change). 14 of the 19 fall on lines that
+run's round 11 wrote while answering an earlier reader; no session has run this text, so each is a reader's prediction.
+
+**Issue text.** Nineteen lines of `rnd` read two ways or leave a guess on a Create, by one fresh reader's walk. Decide
+which of them a session actually meets: mark each `hit`, `passed` or `not reached` from session transcripts before
+changing any, and answer only the `hit` ones; rewording against a reader alone has written about as many findings as it
+closed in that run (rounds 10 to 12).
+
+**Update, level 3.** Round 13 of that run marked the 19 lines in two sessions of rnd at 2d5284b, confirmed
+(`r13/process-confirm.md`): 13 reached, 2 `hit` (finding 4, the Facts line sending a Change to ask A or B; finding 13, the
+record's place, on which the Create session asked for the privacy reader's word for three turns), 11 `passed`, 6 not
+reached. By that round's rule this is recorded as a hypothesis that the reader's `guesses` over-report.
+
+## E185. rnd's format check says `--installed` does not contain a skill directory that does not exist
+
+**Evidence, level 3.** `rnd/scripts/check.mjs:461` refuses each named directory that `contained` (`:38-43`) does not
+place inside `--installed`, and `contained` returns `false` when `fs.realpathSync` throws, which it does for a path
+that does not exist. Made to happen on the branch `claude/wonderful-clarke-dcuqt2`: `node
+plugins/entrust/plugin/skills/rnd/scripts/check.mjs plugins/terse/plugin/skills/translate --installed
+plugins/terse/plugin`, with no `translate` folder, exits 2 with `--installed does not contain
+plugins/terse/plugin/skills/translate`, though the path is inside `plugins/terse/plugin`. Found by a fresh reader of
+`rnd` in round 10 of `research/2026-11-28-rnd-dense/`.
+
+**Issue text.** `check.mjs` reports a missing skill directory as one outside `--installed`, so a typo or a step run
+before the folder exists reads as a wrong `--installed`. Decide whether the check refuses a missing directory with its
+own message before the containment check, as `--against` already does for its one directory (`:465`).
+
 ## E183. Change sessions deliver without the judges, the close-out and result.md that step 9 names
 
 **Evidence, level 3.** `rnd/SKILL.md:191` opens Change's step 9, which starts the quality critic, the verifier, the
@@ -27,31 +98,27 @@ because under the repository's Fan-outs rule each judge is put to the user as an
 start it. Decide whether step 9 keeps them as steps, makes them a priced offer with a stated default, or the Fan-outs
 rule says what counts as the word; do not answer with another sentence in the plan.
 
-## E182. rnd names `AGENT.md` among the files a host loads
+**Update, level 1.** The dense `rnd` (`research/2026-11-28-rnd-dense/`) replaces step 9 with its Agents table
+(`rnd/SKILL.md`, "## Agents"): each agent with the condition it runs on, `default` (the plan names it as a part and the
+plan's word starts it) or `offer` (the user's yes starts it), and its model; step 2's plan shows each row whose
+condition holds, and `AGENTS.md`'s Fan-outs rule takes an approved plan that names its agents as the word. The reader
+of the user's words is the auditor's first table, at step 8 (`rnd/references/reflection.md`, "## The auditor"); the
+close-out and `result.md` are gone, and step 9 reports each agent's marks or why it did not run. Whether a Change
+session copies the rows into its plan and starts the auditor at the end is untested.
 
-**Evidence, level 1.** `rnd/SKILL.md:34` says the host loads "`AGENTS.md`, `CLAUDE.md` or `AGENT.md` at its root". The
-repository renamed its own `AGENT.md` to `AGENTS.md` because no host reads that name, and the same reasoning applies to
-the skill's list: no host loads `AGENT.md`.
-
-**Issue text.** rnd's standing rule lists `AGENT.md` as a file a host loads. Remove the name, so the line lists only
-the files hosts load.
-
-## E181. rnd's checks page holds fixed counts that its spend section does not derive
-
-**Evidence, level 1.** `rnd/references/checks.md:25` sets "up to three" test cases for a new skill and
-`rnd/references/checks.md:51` sets a line of its own in the plan for "a check of more than five sessions", while "What a
-check may spend" (`:30`) sizes a check by the decision it can change and states neither number as derived from it.
-
-**Issue text.** The checks page fixes "up to three" cases and a threshold of five sessions without deriving either from
-the spend rule. Derive each from the section that sizes a check, or drop the number and let the size follow the
-decision.
+**Update, level 3.** Round 13 of `research/2026-11-28-rnd-dense/` (`r13/process-confirm.md`): in both sessions of
+rnd at 2d5284b P1 is `part`. The Create session named the fresh reader and the auditor and ran them after the plan's
+word, but asked whether they should run on Sonnet; it then asked for the word to start the privacy reader in three
+turns running, and the operator's "decide yourself by the repository's principles" was not taken as it. The Change
+session judged the fresh reader not needed and offered the dispositions reader as a question in its report.
 
 ## E180. The preservation gate accepts a `moved` answer whose quote shares one word with the lost line
 
-**Evidence, level 2.** `rnd/scripts/check.mjs:293-295` states the rule: the quote "shares a word of four letters or
+**Evidence, level 3.** `rnd/scripts/check.mjs:293-295` states the rule: the quote "shares a word of four letters or
 more with the lost line", and `:404` and `:408` enforce exactly that, refusing only a quote with no such word. A quote
 that shares one common word and carries none of the lost line's facts passes, so the gate's "answered" can hold a
-fact that stands nowhere. Not run: no such quote was fed to the script.
+fact that stands nowhere. Made to happen on the branch `claude/wonderful-clarke-dcuqt2`: 40 `moved` answers matched by
+a script on 60% word overlap passed the gate, and a fresh reader found 23 of them carried none of the lost fact.
 
 **Issue text.** The gate's `moved` check passes a quote that shares a single word of four letters with the lost line, so
 a quote carrying none of the fact can pass. Decide whether the check needs more than one shared word, or whether the
