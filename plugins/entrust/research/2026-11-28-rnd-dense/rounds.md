@@ -43,4 +43,4 @@ Available: as in round 1, every session had `entrust:rnd` and `anthropic-skills:
 available skills. Selected: no session called the Skill tool. Delivered: D1 and R1 read their candidate copy, not the
 installed one; N1 read AGENTS.md, which points to `rnd`, but opened no file of `rnd` (level 2, as above); D1 ran the
 repository's copy of the gate (the base's check.mjs), not the candidate's.
-Dispositions reader (round 6): of the 40 `moved` lines, 17 hold and 23 do not; 1 restored (the description's exclusion "a pull request"), 22 re-answered as `retired` under the standing word; E180 raised to level 3.
+Dispositions reader (Round 3): of the 40 `moved` lines, 17 hold and 23 do not; 1 restored (the description's exclusion "a pull request"), 22 re-answered as `retired` under the standing word; E180 raised to level 3.
