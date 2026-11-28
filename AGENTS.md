@@ -23,7 +23,9 @@ For agent-skill research, evaluation or development, see [`entrust:rnd`](plugins
   worth it. A version bump is its own commit on the PR's branch, and the squash merge folds it into main;
   CHANGELOG entries stay under Unreleased until the release. No attribution trailers.
 - **Research runs** live under `plugins/<name>/research/<date>-<slug>/`, and a run about the repository as
-  a whole under `research/<date>-<slug>/`. Every iteration of a document is its own numbered file, never
+  a whole under `research/<date>-<slug>/`. A run of rnd is one when it has a file for
+  [the skill's record](plugins/entrust/plugin/skills/rnd/references/reflection.md#the-record); with none it leaves no
+  folder. Every iteration of a document is its own numbered file, never
   overwritten; a round is frozen once its critics launch; `rounds.md` beside them records the findings and
   the regression count of each round; a script resolves paths from its own location, the home or the temp
   directory. Record as you go: each round's evidence — iterations, judges' and readers' returns, trial statements
