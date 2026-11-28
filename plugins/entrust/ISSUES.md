@@ -10,6 +10,29 @@ pinned to a commit is that commit's address, with today's beside it. A path that
 `research/` under `plugins/entrust/`, and any other under the repository root; `:N` continues the file named
 before it. A file name that several skills hold (`driver.mjs`, `agent-run.mjs`) carries its skill.
 
+## E186. Nineteen lines of rnd that a fresh reader guessed at or read two ways on a Create request
+
+**Evidence, level 2.** A fresh reader (Fable) followed `rnd` at 603e30f on a Create request (terse's `translate`) and
+marked 10 `guesses` and 9 `two readings` (`research/2026-11-28-rnd-dense/readers/fresh-reader-10.md`, round 12 of
+that run). By finding: 2 `rnd/SKILL.md:18-19` (a Create's edits to files the request does not name, Create or Change);
+4 `:40` with `:37` (two places that disagree "in any file" beside facts "in `<dir>`"); 8 `:81` (a path AGENTS.md names
+without a link); 9 `:83` (the messages and the plan, one file or two); 10 `:87` ("the checks": mechanical only, or a
+trial of the new skill); 11 `:89-91` (what a source is on a Create); 13 `rnd/references/reflection.md:116-118` with
+`AGENTS.md:26-28` (whether a Create opens a research folder: each sends the reader to the other); 14 `reflection.md:117`
+(when `sources.md` and `scorecard.md` enter the record); 15 `:65-66` (a lens's last two runs, in which records);
+19 `SKILL.md:101-102` (which hosts a skill targets); 20 `references/writing.md:43` (who writes the fresh reader's
+request); 21 `SKILL.md:104-105` with `:59` (when a second fresh read happens); 23 `reflection.md:32` (the transcript's
+path); 24 `SKILL.md:119-120` with `reflection.md:74` (an accepted combinations lens with nothing dropped); 25
+`reflection.md:60-61` (which part of `answers.md` is counted); 26 `:96` (a lens's row before the user chooses from its
+list); 27 `:99` (who sets a part's outcome); 29 `:105` (whether asking for a retro is the plan's word, and where a later
+session finds the run directory); 30 `:112` (whether a retro goes on into a Change). 14 of the 19 fall on lines that
+run's round 11 wrote while answering an earlier reader; no session has run this text, so each is a reader's prediction.
+
+**Issue text.** Nineteen lines of `rnd` read two ways or leave a guess on a Create, by one fresh reader's walk. Decide
+which of them a session actually meets: mark each `hit`, `passed` or `not reached` from session transcripts before
+changing any, and answer only the `hit` ones; rewording against a reader alone has written about as many findings as it
+closed in that run (rounds 10 to 12).
+
 ## E185. rnd's format check says `--installed` does not contain a skill directory that does not exist
 
 **Evidence, level 3.** `rnd/scripts/check.mjs:461` refuses each named directory that `contained` (`:38-43`) does not
