@@ -13,6 +13,14 @@ For agent-skill research, evaluation or development, see [`entrust:rnd`](plugins
   repository itself goes in a root `ISSUES.md`, created when the first one appears): file:line evidence,
   an evidence level, and wording that can become an issue unchanged. Do not fix a defect in the change
   that records it. Remove the entry when the fix lands and the changelog names it.
+- **Decisions go in the plugin's [`DECISIONS.md`](plugins/entrust/DECISIONS.md)** (`plugins/<name>/DECISIONS.md`; one
+  about the repository itself in a root `DECISIONS.md`, created when the first one appears) when the owner chose among
+  options and a later session would propose a rejected one again. An entry is `## D<n>.` and the decision in one
+  sentence, then its date, the owner's word by address, where it stands (the rule's file and heading, or "no rule"),
+  each rejected option with why it lost, and the records that carry the evidence. It links a rule, a message and a
+  result and restates none; where it and the rule disagree, the rule stands and the entry is a defect. It is written
+  in the change that applies the decision, read for privacy; a decision that reverses it replaces it and names it
+  among its rejected options. The analysis behind a recommendation to the owner opens the file first.
 - **Evidence levels**, wherever a claim about behaviour is made: 1 — the line resolves; 2 — an
   independent reader of the code would say the same; 3 — the behaviour was made to happen. A claim about
   a lifecycle (what stays, what is removed, what a continuation sees) is level 3 or a guess. A line resolves
