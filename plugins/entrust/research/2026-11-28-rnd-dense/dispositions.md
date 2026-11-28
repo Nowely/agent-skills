@@ -97,8 +97,8 @@ retired | SKILL.md:115 | messages.md:15 | lines of the old `rnd` may be retired 
 retired | SKILL.md:116 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | SKILL.md:117 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | SKILL.md:119 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
-moved | SKILL.md:120 | references/writing.md:7 | - A failure a run showed without it, or the user's words. Nothing else: an objection no run shows goes to the
-moved | SKILL.md:120 | SKILL.md:51 | 4. **Check the format** after each edit, until it exits 0: `node "<skill-dir>/scripts/check.mjs" <skills>`, or the
+moved | SKILL.md:120 | references/writing.md:7 | A failure a run showed without it, the user's words, or, for a new skill, a source the plan names.
+moved | SKILL.md:120 | SKILL.md:93 | 4. **Check the format** after each edit, until it exits 0
 retired | SKILL.md:121 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | SKILL.md:122 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | SKILL.md:123 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
@@ -154,14 +154,15 @@ retired | SKILL.md:176 | messages.md:15 | lines of the old `rnd` may be retired 
 retired | SKILL.md:177 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | SKILL.md:178 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | SKILL.md:179 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
-moved | SKILL.md:180 | SKILL.md:51 | 4. **Check the format** after each edit, until it exits 0: `node "<skill-dir>/scripts/check.mjs" <skills>`, or the
+moved | SKILL.md:180 | SKILL.md:93 | 4. **Check the format** after each edit, until it exits 0
+moved | SKILL.md:180 | SKILL.md:91 | before the first edit. Write by [writing.md](references/writing.md).
 retired | SKILL.md:181 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | SKILL.md:182 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
-moved | SKILL.md:183 | SKILL.md:53 | 5. **Run the gate** after the last edit, until it exits 0:
+moved | SKILL.md:183 | SKILL.md:98 | 6. **Run the gate** after the last edit, until it exits 0:
 retired | SKILL.md:184 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | SKILL.md:185 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
-moved | SKILL.md:186 | SKILL.md:29 | | `<dir>` | the skill's folder, or, when `<skills>` are several, the folder of skills holding them; a file outside a skill, such as a changelog, never widens it |
-moved | SKILL.md:186 | SKILL.md:50 | `<dir>` to `<base>` before the first edit. Write by [writing.md](references/writing.md).
+moved | SKILL.md:186 | SKILL.md:30 | | `<dir>` | the skill's folder, or, when `<skills>` are several, the folder of skills holding them;
+moved | SKILL.md:186 | SKILL.md:32 | | `<base>` | a copy of `<dir>` from before the first edit, in the run directory |
 retired | SKILL.md:187 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | SKILL.md:188 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | SKILL.md:189 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
@@ -514,7 +515,8 @@ retired | references/critics.md:28 | messages.md:15 | lines of the old `rnd` may
 retired | references/critics.md:29 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/critics.md:30 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/critics.md:31 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
-moved | references/critics.md:34 | SKILL.md:47 | model (step 6's reader included), and a rough estimate: how many agents and sessions, and about how long; no
+moved | references/critics.md:34 | SKILL.md:58 | The weightier the decision, the stronger the model
+moved | references/critics.md:34 | SKILL.md:88 | a rough estimate: how many agents and sessions, and about how long
 retired | references/critics.md:36 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/critics.md:37 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/critics.md:38 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
@@ -791,7 +793,7 @@ retired | references/plan.md:157 | messages.md:15 | lines of the old `rnd` may b
 retired | references/plan.md:158 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/plan.md:160 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/plan.md:161 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
-moved | references/plan.md:164 | SKILL.md:46 | 2. **Plan, then wait.** Say what changes and why. Show a short plan: the edits, the checks, each agent with its
+moved | references/plan.md:164 | SKILL.md:83 | what you will do and why, and show a short plan:
 retired | references/plan.md:166 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/plan.md:167 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/plan.md:169 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
@@ -1184,5 +1186,5 @@ moved | references/research.md:121 | references/research.md:151 | Preserve raw i
 moved | references/research.md:122 | references/research.md:151 | Preserve raw inputs, transcripts and artifacts only where authorized.
 moved | references/research.md:122 | references/research.md:152 | Publish no private project material, and send none to an external service, without explicit authorization and
 moved | references/research.md:123 | references/research.md:152 | Publish no private project material, and send none to an external service, without explicit authorization and
-moved | references/research.md:124 | references/research.md:153 | a disclosure check; disclose no secret.
+moved | references/research.md:124 | references/research.md:153 | [the privacy reader](reflection.md#the-record); disclose no secret.
 moved | references/research.md:124 | references/research.md:147 | A hash identifies particular bytes, not their safety, their completeness or the truth of a conclusion.

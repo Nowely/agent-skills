@@ -27,9 +27,13 @@ because under the repository's Fan-outs rule each judge is put to the user as an
 start it. Decide whether step 9 keeps them as steps, makes them a priced offer with a stated default, or the Fan-outs
 rule says what counts as the word; do not answer with another sentence in the plan.
 
-**Update, level 2.** The dense `rnd` (`research/2026-11-28-rnd-dense/`) replaces step 9's judges with one reader by
-default when the gate lists a line. Whether a session runs that reader unasked under the Fan-outs rule is untested: no
-Change session of the dense text was run to its step 9.
+**Update, level 1.** The dense `rnd` (`research/2026-11-28-rnd-dense/`) replaces step 9 with its Agents table
+(`rnd/SKILL.md`, "## Agents"): each agent with the condition it runs on, `default` (the plan names it as a part and the
+plan's word starts it) or `offer` (the user's yes starts it), and its model; step 2's plan shows each row whose
+condition holds, and `AGENTS.md`'s Fan-outs rule takes an approved plan that names its agents as the word. The reader
+of the user's words is the auditor's first table, at step 8 (`rnd/references/reflection.md`, "## The auditor"); the
+close-out and `result.md` are gone, and step 9 reports each agent's marks or why it did not run. Whether a Change
+session copies the rows into its plan and starts the auditor at the end is untested.
 
 ## E180. The preservation gate accepts a `moved` answer whose quote shares one word with the lost line
 

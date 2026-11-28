@@ -15,10 +15,10 @@ license: MIT
 
 | Route | When | Steps |
 |---|---|---|
-| Create | a new skill, or a rewrite of a whole one | all; for a new skill, all but 5 and 6 |
+| Create | a new skill, or a rewrite of a whole one | all; for a new skill, all but 6 and 7 |
 | Change | an instruction added, removed, moved or reworded | all |
-| Repair | an edit that alters no instruction: a typo, a link | 1, 3, 4, 5, 7; a line the gate lists makes it a Change: return to step 2 |
-| Research | a question about a skill: whether it works, meets its requirements or beats another, or why it failed; changes no file | 1, 2 before any agent or session, and 7, by [the research method](references/research.md) |
+| Repair | an edit that alters no instruction: a typo, a link | 1, 3, 4, 6, 9; a line the gate lists makes it a Change: return to step 2 |
+| Research | a question about a skill: whether it works, meets its requirements or beats another, or why it failed; changes no file | 1, 2, the work by [the research method](references/research.md), 8, 9 |
 
 ## Terms
 
@@ -28,7 +28,8 @@ license: MIT
 | `<plugin-root>` | the folder that holds the plugin's manifest |
 | `<skills>` | the folder of each skill the change touches |
 | `<dir>` | the skill's folder, or, when `<skills>` are several, the folder of skills holding them; a file outside a skill, such as a changelog, never widens it |
-| `<base>` | a copy of `<dir>`, in a run directory outside it |
+| run directory | this run's folder outside `<dir>`: where the repository's rule for research runs puts it, else a temporary one |
+| `<base>` | a copy of `<dir>` from before the first edit, in the run directory |
 | `<file>` | the dispositions file, in the run directory |
 
 ## Facts
@@ -39,32 +40,79 @@ A fact is a value, a row, a case or a condition.
 - Two places that disagree are a question for the user, never a merge.
 - A choice the user leaves to you keeps both disagreeing values and removes no fact.
 
+## Agents
+
+Each is fresh: it wrote none of the work, gets paths and no summary, and never the expected answer.
+
+| Agent | Runs when | Start | Model | Brief |
+|---|---|---|---|---|
+| fresh reader | Create; a Change that adds a step, a route or a file | default | strongest | [writing.md](references/writing.md#the-fresh-reader) |
+| dispositions reader | the gate reports a disposition answered | default | ordinary | step 7 |
+| evaluator, then confirmer | the work runs sessions whose outcomes are marked | default | ordinary | [research.md](references/research.md#assess) |
+| auditor | Create; the work ran a session or a second round; the user gave an instruction after the plan's word; the user asks | default | ordinary | [reflection.md](references/reflection.md#the-auditor) |
+| privacy reader | a file of the run directory, or the user's words, is to enter a tracked file or leave the machine | default | strongest | [reflection.md](references/reflection.md#the-record) |
+| a lens | its row in [reflection.md](references/reflection.md#lenses) holds | offer | strongest | [reflection.md](references/reflection.md#lenses) |
+
+- `default`: the plan names it as a part, with its condition and model, and the plan's word starts it. `offer`: the
+  plan names it as an option, with what it could show, and the user's yes starts it.
+- The weightier the decision, the stronger the model: a fixed question against files takes the host's ordinary
+  model; a read of a whole text or design, or of what will be published, takes its strongest. A model the user names
+  replaces either.
+- Act on each mark as its brief says, or put it to the user; your judgement overrides none.
+
+## With no user
+
+When a parent agent started you and no user can answer:
+
+- Your return stands wherever a step says to tell or ask the user.
+- The parent's scope is the user's word only with the paths of the approved plan and of the user's saved word on it.
+  Read both, then do what they show without asking again.
+- A scope without both paths is no word: return your plan with its questions, and stop.
+- With no scope, an instruction that names an edit authorizes that edit and steps 4 and 6, and one to investigate
+  authorizes reading and an answer; neither starts an agent or a session.
+
 ## Take the steps
+
+Write to the user in the language of their messages, and the skill's files in the language of the skills beside it,
+else the user's.
 
 1. **Read the repository's agent instructions** (`AGENTS.md`, `CLAUDE.md` and the files they link). Where they
    differ from these steps, they win.
-2. **Plan, then wait.** Say what changes and why. Show a short plan: the edits, the checks, each agent with its
-   model (step 6's reader included), and a rough estimate: how many agents and sessions, and about how long; no
-   price and no token limit. Wait for the user's word; an approval that already covers the plan stands.
-3. **Copy, then edit.** Save the user's messages as a file in the run directory and, for a skill that exists, copy
-   `<dir>` to `<base>` before the first edit. Write by [writing.md](references/writing.md).
+2. **Plan, then wait.** Save the user's messages in a file in the run directory, each as it comes. The run directory
+   is private: nothing of it enters a tracked file or leaves the machine before the privacy reader has read it. Say
+   what you will do and why, and show a short plan:
+   - the checks;
+   - each agent whose condition holds or can come to hold, as its row starts it, with its model;
+   - on Create, each source read and what it gives, by [the research method](references/research.md#review-prior-work);
+   - on a rewrite, each section and page that goes, by heading, saved in the messages file with the user's word on it;
+   - a rough estimate: how many agents and sessions, and about how long; no price and no token limit.
+
+   Wait for the user's word; an approval that already covers the plan stands.
+3. **Copy, then edit.** For a skill that exists, copy `<dir>` to `<base>` before the first edit. Write by
+   [writing.md](references/writing.md).
 4. **Check the format** after each edit, until it exits 0: `node "<skill-dir>/scripts/check.mjs" <skills>`, or the
    host's own check where its adapter names one ([Claude's](../claude/references/external.md#checking-a-claude-target-skill)).
-   When the skill sits in a plugin, add `--installed <plugin-root>` to this command and step 5's.
-5. **Run the gate** after the last edit, until it exits 0:
+   When the skill sits in a plugin, add `--installed <plugin-root>` to this command and step 6's.
+5. **Have the text read fresh** when the fresh reader's row holds: start it as
+   [its brief](references/writing.md#the-fresh-reader) says.
+6. **Run the gate** after the last edit, until it exits 0:
 
    `node "<skill-dir>/scripts/check.mjs" <dir> --against <base> --dispositions <file>`
 
    It lists each line of `<base>` that stands nowhere in `<dir>` now. Answer each with a disposition in `<file>`,
-   in the forms it prints; a `retired` one quotes the user's messages saved in step 3.
-6. **Have the dispositions read** whenever the gate reports a disposition answered; the plan's word covers it.
-   Start one fresh agent and give it only the paths of `<base>`, `<dir>`, `<file>` and the user's messages. Its question: does
-   every fact and condition of each listed line stand at the place its disposition names, or do the user's quoted
-   words ask for that very line to go? It marks each disposition `holds` or `does not hold`. Restore each
-   `does not hold`, or put it to the user as a question; your judgement keeps none. Rerun step 5; it, not a
-   second reader, checks what you restored.
-7. **Report**:
+   in the forms it prints; a `retired` one quotes the user's saved words, or the item of the saved list of what goes
+   that names the line's section or page.
+7. **Have the dispositions read** whenever the gate reports a disposition answered. Start the dispositions reader and
+   give it only the paths of `<base>`, `<dir>`, `<file>` and the user's messages. Its question: does every fact and
+   condition of each listed line stand at the place its disposition names, or do the user's quoted words ask for
+   that very line to go? It marks each disposition `holds` or `does not hold`. Restore each `does not hold`, or put
+   it to the user as a question. Rerun step 6; it, not a second reader, checks what you restored.
+8. **Reflect** when the auditor's row holds: write `answers.md` as
+   [reflection.md](references/reflection.md#the-answers) says, then start the auditor and each lens the user accepted.
+9. **Report**:
    - for Research, the answer and the evidence it rests on;
    - what changed;
    - what was checked, and how it came out;
+   - each agent's marks, or why it did not run;
+   - objections still open;
    - what did not run.

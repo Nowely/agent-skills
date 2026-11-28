@@ -150,4 +150,4 @@ For a confirmatory comparison, before the measured runs:
 
 - Preserve raw inputs, transcripts and artifacts only where authorized.
 - Publish no private project material, and send none to an external service, without explicit authorization and
-  a disclosure check; disclose no secret.
+  [the privacy reader](reflection.md#the-record); disclose no secret.

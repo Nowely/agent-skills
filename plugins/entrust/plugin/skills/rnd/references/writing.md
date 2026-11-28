@@ -4,8 +4,10 @@ How rnd writes and changes any skill, this one included.
 
 ## What earns a line
 
-- A failure a run showed without it, or the user's words. Nothing else: an objection no run shows goes to the
-  plan as an open question.
+- A failure a run showed without it, the user's words, or, for a new skill, a source the plan names. Nothing else.
+- A reader's finding rewords, moves or removes a line. It adds one only with the run that showed the failure or the
+  user's words beside it; without either it goes to the report as an open objection, and no line is written for it.
+- Three lines on one concern become the concept that names them, or one agent's question.
 - Trust the model: leave out what it does unprompted, and name a concept it knows instead of explaining it.
 - Define only the skill's own terms, once, before their first use; one word for one thing.
 - A fact has one place; every other place links it.
@@ -28,12 +30,23 @@ A concern the working agent cannot hold beside its work goes to a fresh subagent
 
 1. One focused question, answered from a closed set.
 2. Only the paths it needs; never the expected answer.
-3. A default rule: the condition on which it runs, named in the plan with its model so the plan's word covers
-   it, and what each answer makes the session do. The session's judgement overrides no answer.
+3. A default rule: the condition on which it runs, whether the skill starts it or offers it, and what each answer
+   makes the session do. The session's judgement overrides no answer.
 
-## At a budget
+The writer of a text cannot see what it leaves unsaid, the curse of knowledge; that concern goes to
+[the fresh reader](#the-fresh-reader).
 
-- The plan sets the budgets: the body of `SKILL.md` and each page, in characters.
-- At a budget, one line in means one line out.
-- Removing beats adding: remove a duplicate, then move or link, then reword; add last.
+## The fresh reader
+
+It gets the skill's folder and one request the skill should serve, nothing else. Its question: following only these
+files on this request, at which line do you stop, guess or see two readings, and which line did you never need? It
+marks each line it names `stops`, `guesses`, `two readings` or `idle`, and returns no rule to add.
+
+- `stops`, `guesses`, `two readings`: change the line by [what earns a line](#what-earns-a-line) until it reads one
+  way.
+- `idle`: the report names it as a line to remove on the user's word.
+
+## Removing beats adding
+
+- Remove a duplicate, then move or link, then reword; add last.
 - The format check owns the mechanical limits and prints each with what the skill uses; no page restates them.
