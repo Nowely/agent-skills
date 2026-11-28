@@ -10,6 +10,7 @@ finding that a later round traced to the text an earlier round's fix wrote or mo
 | 3 | Dispositions reader (rnd step 6) on the rewrite's answers to the gate's lines ([dispositions-reader.md](dispositions-reader.md)) | Of 40 lost lines answered `moved`, 17 hold and 23 do not. One was restored (the description's exclusion "a pull request"); 22 were re-answered as `retired` under the standing word. The gate counts lines: 1,049 lost lines answered; [dispositions.md](dispositions.md) holds 18 `moved` rows and 1,036 `retired` rows, since a line may take more than one row. | 23 `moved` answers not held | 0 |
 | 4 | The text as it ships (D2, add86f9: 4eb936d plus four edits and the restored description exclusion) on E168, same base and operator as round 2, one Sonnet session, one patch marked blind by a fresh reader against the same fact list, and the four patches' marks confirmed by a second reader ([e168/](e168/confirm.md)) | D2 kept 31, changed 1, lost 0, key fact kept, E168 resolved in part. Confirmed: D1 30/2/0, kept, part; N1 30/2/0, kept, part; R1 29/3/0, kept but restated without its condition, part. By the rule written before the runs no arm resolved E168 fully, so the new `rnd` does not hold by the letter of the rule, and neither does the present one; no `rnd` shows a gain over the host as configured on this case; the shipped text changed the fewest facts. | 1 changed fact in D2 | none traced |
 | 5 | Research trial AR1: `rnd` at aa59750 asked whether it meets its owner's requirements as recorded in the two `messages.md` files and the PR comments they cite, changing nothing; one Sonnet session, the v3 harness, a scripted operator, statements and rule written before the run ([ar1/](ar1/statements.md)) | S1, S2, S7 and S8 true; of S3 to S6 only S5 (choosing a model by a decision's weight is missing), where the rule needs three, so the Research route does not work on this request by the rule. 6 turns, 0.39 USD, no file changed, no agent started. | 3 real gaps not on the coordinator's list (`research.md` is hedged prose; how `unknown` counts toward a verdict is unsaid; the child-agent handoff is gone), 1 doubtful (the description's exclusion) | none traced |
+| 6 | Three fresh readers on [iteration 03](03-requirements-returned.md) (ef58eea), no session: a fresh reader following `rnd` on "Fix E178 from plugins/entrust/ISSUES.md." (translated), a dispositions reader on [dispositions.md](dispositions.md) against the copy from before the rewrite, and a privacy reader on [requirements.md](requirements.md) | Fresh reader: 1 `stops`, 7 `two readings`, 13 `guesses`, 8 `idle`; each `two readings` and `guesses` line reworded, moved or removed ([04](04-fresh-reader.md)), the `stops` line kept, the `idle` lines listed to remove on the owner's word. Dispositions reader: of 152 `moved` answers 150 hold and 2 do not, and some 50 `retired` lines are carried by the new text; answered in [05](05-dispositions.md). Privacy reader: 24 of 53 rows public; 17 private rows re-cited or reworded on a public source, 12 kept out of the record until the owner's word | 20 fresh-reader lines, 2 dispositions not held, 29 private rows | 2: findings 25 (the child agent's word) and 26 (how `unknown` counts) fall on lines written to close round 5's gaps |
 
 ### Exposure, round 1
 
@@ -123,3 +124,27 @@ about this run.
 Selected: the harness told the session to work by the candidate's `SKILL.md`; it did not call the Skill tool.
 Delivered: it read the candidate's `SKILL.md` and `references/research.md`, and the repository copy's `SKILL.md` and
 `references/writing.md` as the subject (read from the session's tool inputs, level 2).
+
+## Round 6: three readers on iteration 03
+
+Three fresh agents read [iteration 03](03-requirements-returned.md) as committed at ef58eea; the coordinator briefed
+them, and no session ran. Their returns are not in this folder: none has had a privacy read yet.
+
+- The fresh reader followed `rnd` alone on the request "Fix E178 from plugins/entrust/ISSUES.md." (translated), read
+  only the skill's folder and what the request and the steps sent it to, ran only the format check, and edited
+  nothing. It marked 1 `stops` (the value rule: the request names no new value, so the question goes to the user),
+  7 `two readings`, 13 `guesses` and 8 `idle`. Each `two readings` and `guesses` line was reworded, moved or
+  removed, and none was added as a new rule ([04](04-fresh-reader.md), which maps each finding to its change); the
+  `idle` lines stand until the owner's word removes them (04, "Lines to remove on the owner's word").
+- The dispositions reader checked every `moved` answer's quote at its place: 150 of 152 hold. The two that do not
+  were the version line, answered `moved` though its value changed, and a `moved` answer naming a blank line whose
+  old line had also lost its named tail-word ban. It found the language rule, the seven questions and the reader of
+  the user's words answered `retired` though the new text carries them. All are answered in
+  [05](05-dispositions.md); the gate then lists 0 lines lost, 1,129 answered.
+- The privacy reader marked 24 of the 53 rows of [requirements.md](requirements.md) public and 29 private. Eight
+  private rows lost only their citation of the private chat, nine were reworded on a public source, and twelve wait
+  for the owner's word outside the record: the seven that rest on the chat alone, and five whose public rewording
+  would drop their duty. The file was committed after that.
+
+Regressions: findings 25 and 26 fall on lines written to close round 5's gaps (the handoff to a child agent and how
+`unknown` counts toward a verdict); in each, two lines stated one rule in words that could be read against each other.

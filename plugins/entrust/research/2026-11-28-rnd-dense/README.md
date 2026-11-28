@@ -67,6 +67,16 @@ returned, each in a form a session was seen to act on: an Agents table the plan 
 answered and sealed before a fresh auditor reads the run, a privacy reader, a child agent's word and the language rule;
 the research method is rewritten dense. No session has run it. The trials it rests on: [gate-trials.md](gate-trials.md).
 
+## Three readers on iteration 03
+
+A fresh reader followed iteration 03 on a request to fix a recorded defect and marked where it guessed or read two
+ways; [iteration 04](04-fresh-reader.md) rewords, moves or removes each such line and lists the lines it never needed,
+to remove on the owner's word. A dispositions reader found two answers that did not hold and some fifty `retired`
+answers the new text carries; [iteration 05](05-dispositions.md) answers them. A privacy reader read
+[requirements.md](requirements.md), the owner's requirements for `rnd` with where each came from; the rows it found
+private are re-cited on a public source or wait for the owner's word outside the record. No session has run 04 or 05.
+Round 6 in [rounds.md](rounds.md#round-6-three-readers-on-iteration-03).
+
 ## Exposure
 
 Available: in every session of both rounds, `entrust:rnd` and `anthropic-skills:skill-creator` were listed among the
