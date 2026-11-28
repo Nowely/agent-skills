@@ -94,7 +94,7 @@ Change's check.
 ## The scorecard
 
 After acting on the marks, add one row for each part that ran (the answers, the auditor, each lens) to
-`scorecard.md` in [the skill's record](#the-record):
+`scorecard.md` in the run directory:
 
 `part | model | what it offered | what stood or was taken | what only this part found | outcome for the part: adopt, adjust or drop | effect`
 
@@ -114,11 +114,13 @@ What they return is the observation of a Change to rnd.
 
 ## The record
 
-The skill's record is the folder where the repository keeps this skill's research, else the run directory. On a
-Create, the sources go to `sources.md` there, one row each, rewritten when its source is read again: `source |
-version or date | read on | whole or in part | what it gives`.
+The skill's record is where the repository's rules keep the research of the skill this run makes or changes;
+`sources.md` and `scorecard.md` enter it from the run directory, and a later run reads them there. Where the rules
+keep none, they stay in the run directory. On a Create, the sources go to `sources.md`, one row each: `source |
+version or date | read on | whole or in part | what it gives`. A run that reads a source again gives it a new row in
+its own `sources.md`, and prior art's condition reads the latest row of each source.
 
 The privacy reader reads whole each file of the run directory, and each passage attributed to the user, that is to
-enter a tracked file or leave the machine. Its question: does any line carry what the user has not already made
+enter the repository or leave the machine. Its question: does any line carry what the user has not already made
 public, alone or joined with what is public? It names each line that carries something of the user or of the run, and
 marks it `private`, or `public` with the place the user made it so. Each `private` line goes, or is put to the user.

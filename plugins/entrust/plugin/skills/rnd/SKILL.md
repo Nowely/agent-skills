@@ -28,16 +28,16 @@ license: MIT
 | `<plugin-root>` | the folder the host installs as the plugin |
 | `<skills>` | the folder of each skill the change touches |
 | `<dir>` | the skill's folder, or, when `<skills>` are several, the folder of skills holding them; a file outside a skill, such as a changelog, never widens it |
-| run directory | this run's folder outside `<dir>`: where the repository's rules put this run, else a temporary one |
+| run directory | this run's temporary folder, outside the repository |
 | `<base>` | a copy of `<dir>` from before the first edit, in the run directory |
 | `<file>` | the dispositions file, in the run directory |
 
 ## Facts
 
-A fact is a value, a row, a case or a condition.
+A fact is a value, a row, a case or a condition in `<dir>`.
 
 - A value changes only on the user's words naming the new value.
-- Two places that disagree, each in a file, are a question for the user, never a merge.
+- Two places that disagree, each in any file, are a question for the user, never a merge.
 - A choice the user leaves to you keeps both disagreeing values where they stand and removes no fact.
 
 ## Agents
@@ -57,7 +57,7 @@ Each is fresh: it wrote none of the work, gets paths and no summary, and never t
 | dispositions reader | the gate reports a disposition answered that no dispositions reader has read | default | ordinary | step 7 |
 | evaluator, then confirmer | the work runs sessions whose outcomes are marked | default | ordinary | [research.md](references/research.md#assess) |
 | auditor | Create; the evaluator's row holds; the fresh reader runs twice; the user gave an instruction after the plan's word; the user asks | default | ordinary | [reflection.md](references/reflection.md#the-auditor) |
-| privacy reader | a file of the run directory, or a passage attributed to the user, is to enter a tracked file or leave the machine | default | strongest | [reflection.md](references/reflection.md#the-record) |
+| privacy reader | a file of the run directory, or a passage attributed to the user, is to enter the repository or leave the machine | default | strongest | [reflection.md](references/reflection.md#the-record) |
 | a lens | its row in [reflection.md](references/reflection.md#lenses) holds | offer | strongest | [reflection.md](references/reflection.md#lenses) |
 
 - Act on each mark as its brief says, or put it to the user; your judgement overrides none.
@@ -81,7 +81,7 @@ else the user's.
 1. **Read the repository's agent instructions** (`AGENTS.md`, `CLAUDE.md` and the files their links open). Where
    they differ from these steps, they win.
 2. **Plan, then wait.** Save the user's messages, and the plan you show them, in a file in the run directory, each as
-   it comes. The run directory is private: before anything of it enters a tracked file or leaves the machine, start
+   it comes. The run directory is private: before anything of it enters the repository or leaves the machine, start
    the privacy reader on it and wait for its marks. Say what you will do and why, and show a short plan with its
    questions:
    - the checks;

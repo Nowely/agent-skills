@@ -2,17 +2,17 @@
 # Run from the repository root: node plugins/entrust/plugin/skills/rnd/scripts/check.mjs plugins/entrust/plugin/skills/rnd --against <a copy of plugins/entrust/plugin/skills/rnd at 562f32e> --dispositions plugins/entrust/research/2026-11-28-rnd-dense/dispositions-07.md --installed plugins/entrust/plugin
 # Every line is a rewording that answers a finding of round 10's fresh reader (readers/fresh-reader-06.md), named in a comment; 07-fresh-reader-answered.md gives the basis of each. No dispositions reader has read them.
 # Finding 3: the places are each in a file.
-moved | SKILL.md:40 | SKILL.md:40 | Two places that disagree, each in a file, are a question for the user, never a merge.
+moved | SKILL.md:40 | SKILL.md:40 | Two places that disagree, each in any file, are a question for the user, never a merge.
 # Finding 5: ordinary and strongest named by the tiers of the hosts' models pages.
 moved | SKILL.md:50 | SKILL.md:50 | model, its cheap tier; a read of a whole text or design, or of what will be published, takes its strongest
 moved | SKILL.md:50 | SKILL.md:51 | A model the user names
 # Finding 7: the user's words are a passage attributed to the user.
-moved | SKILL.md:59 | SKILL.md:60 | privacy reader | a file of the run directory, or a passage attributed to the user, is to enter a tracked file or leave the machine | default | strongest | [reflection.md](references/reflection.md#the-record)
+moved | SKILL.md:59 | SKILL.md:60 | privacy reader | a file of the run directory, or a passage attributed to the user, is to enter the repository or leave the machine | default | strongest | [reflection.md](references/reflection.md#the-record)
 # Finding 8: the files the instructions link are those their links open.
 moved | SKILL.md:80 | SKILL.md:81 | **Read the repository's agent instructions** (`AGENTS.md`, `CLAUDE.md` and the files their links open). Where they differ from these steps, they win.
 # Findings 20 and 6: the plan is saved with the messages; the privacy reader is started before anything of the run directory enters or leaves.
 moved | SKILL.md:82 | SKILL.md:83 | Save the user's messages, and the plan you show them, in a file in the run directory, each as it comes. The run directory is private
-moved | SKILL.md:83 | SKILL.md:84 | The run directory is private: before anything of it enters a tracked file or leaves the machine, start the privacy reader on it and wait for its marks. Say what you will do
+moved | SKILL.md:83 | SKILL.md:84 | The run directory is private: before anything of it enters the repository or leaves the machine, start the privacy reader on it and wait for its marks. Say what you will do
 # Finding 9: a condition can come to hold in the planned work.
 moved | SKILL.md:86 | SKILL.md:88 | each agent whose condition holds or can come to hold in the planned work, as its row starts it, with its model;
 # Finding 10: the sources are read before the plan.
@@ -40,6 +40,19 @@ moved | references/reflection.md:109 | references/reflection.md:108 | is install
 # Finding 26: the whole run directory, with no answers.md.
 moved | references/reflection.md:110 | references/reflection.md:110 | The auditor reads that session's transcript and its whole run directory, with no `answers.md`.
 # Finding 7: as SKILL.md:60.
-moved | references/reflection.md:121 | references/reflection.md:121 | The privacy reader reads whole each file of the run directory, and each passage attributed to the user, that is to enter a tracked file or leave the machine.
+moved | references/reflection.md:121 | references/reflection.md:121 | The privacy reader reads whole each file of the run directory, and each passage attributed to the user, that is to enter the repository or leave the machine.
 # Finding 18: the folder with the files its links reach.
 moved | references/writing.md:43 | references/writing.md:43 | It gets the skill's folder with the files its links reach, and one request the skill should serve, nothing else. Its question: following only these files on this request
+# Iteration 08 applies the owner's decision on the architecture critic's recommendations (messages.md item 16; 08-owner-decisions-applied.md): the answers above
+# for SKILL.md:40, :59, :83 and reflection.md:121 are re-quoted from 08's text, and the lines below are answered as in dispositions-08.md. No dispositions reader has read them.
+retired | SKILL.md:31 | messages.md:71 | the run directory is always a temporary folder outside the repository
+moved | SKILL.md:31 | SKILL.md:31 | run directory | this run's temporary folder, outside the repository
+retired | SKILL.md:37 | messages.md:71 | a fact is one in `<dir>`
+moved | SKILL.md:37 | SKILL.md:37 | A fact is a value, a row, a case or a condition in `<dir>`.
+moved | references/reflection.md:97 | references/reflection.md:97 | `scorecard.md` in the run directory:
+moved | references/reflection.md:97 | references/reflection.md:117 | The skill's record is where the repository's rules keep the research of the skill this run makes or changes; `sources.md` and `scorecard.md` enter it from the run directory
+moved | references/reflection.md:117 | references/reflection.md:117 | The skill's record is where the repository's rules keep the research of the skill this run makes or changes
+moved | references/reflection.md:117 | references/reflection.md:118 | Where the rules keep none, they stay in the run directory.
+moved | references/reflection.md:118 | references/reflection.md:119 | On a Create, the sources go to `sources.md`, one row each: `source | version or date | read on | whole or in part | what it gives`.
+moved | references/reflection.md:118 | references/reflection.md:120 | A run that reads a source again gives it a new row in its own `sources.md`, and prior art's condition reads the latest row of each source.
+moved | references/reflection.md:122 | references/reflection.md:122 | enter the repository or leave the machine. Its question: does any line carry what the user has not already made public, alone

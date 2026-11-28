@@ -67,26 +67,32 @@ forensics remain in the repository references and release notes.
   it, with file and line, and names its partner change, and a lens marks its own top two. Several lenses' lists merge
   with every source kept, beside each lens's top two, and a chosen hypothesis brings its refuting test as the
   Change's check. A scorecard gets one row a part, with its outcome and later effect, in the skill's record, and the
-  plan offers no lens whose last two rows show nothing taken. A Create's sources go to `sources.md`, which prior art's
-  condition reads. A retro starts prepare-feedback first where it reads the session, and offers the evidence lens
-  when that use ran sessions. The report adds what was promised or started and is left open, and, on Create and
-  Change, that a retro can follow. Not returned: planted false items (the sealed answers are the held-back key), the
-  scorecard's tokens and minutes, and the table of steps by route. No session has run this text.
+  plan offers no lens whose own rows show nothing taken in its last two runs. A Create's sources go to `sources.md`,
+  which prior art's condition reads. A retro starts prepare-feedback first where it reads the session, and offers the
+  evidence lens when that use ran sessions. The report adds what was promised or started and is left open, and, on
+  Create and Change, that a retro can follow. Not returned: planted false items (the sealed answers are the held-back
+  key), the scorecard's tokens and minutes, and the table of steps by route. No session has run this text.
 - rnd reads one way where a fresh reader, following it on round 7's Create request (round 11 of
-  `research/2026-11-28-rnd-dense/`), guessed or saw two readings. Two places that disagree are each in a file. The
-  host's ordinary and strongest models are its cheap and top tiers, linked to Claude's and Codex's models pages. Step
-  1 reads the files the agent instructions' links open. Step 2 saves the plan with the user's messages and starts the
-  privacy reader before anything of the run directory enters a tracked file or leaves the machine, and that reader
-  reads a passage attributed to the user, not the work made from the user's words. The plan lists each agent whose
-  condition can come to hold in the planned work, and on Create the sources read before it. The format check of each
-  host a skill targets takes the common check's place. The fresh reader gets the skill's folder with the files its
-  links reach. The auditor reads the diff of every file the run created or changed, a fix after it reruns steps 4 and
-  6 where the route takes them, and the report counts the places `answers.md` says the run left the user's words, its
-  plan, its promises or its rules that the auditor's tables already hold. A lens is left out when its own scorecard
-  rows show nothing taken in its last two runs, as the owner accepted it; combinations starts on the user's
-  yes to the report's offer; each scorecard column says what goes in it. A retro follows a use of rnd: the session asks
-  the user to start prepare-feedback, and the auditor reads the whole run directory, with no `answers.md`. No session
-  has run this text.
+  `research/2026-11-28-rnd-dense/`), guessed or saw two readings. The host's ordinary and strongest models are its
+  cheap and top tiers, linked to Claude's and Codex's models pages. Step 1 reads the files the agent instructions' links
+  open. Step 2 saves the plan with the user's messages and starts the privacy reader before anything of the run
+  directory enters the repository or leaves the machine, and that reader reads a passage attributed to the user, not the
+  work made from the user's words. The plan lists each agent whose condition can come to hold in the planned work, and
+  on Create the sources read before it. The format check of each host a skill targets takes the common check's place.
+  The fresh reader gets the skill's folder with the files its links reach. The auditor reads the diff of every file the
+  run created or changed, a fix after it reruns steps 4 and 6 where the route takes them, and the report counts the
+  places `answers.md` says the run left the user's words, its plan, its promises or its rules that the auditor's tables
+  already hold. Combinations starts on the user's yes to the report's offer; each scorecard column says what goes in it.
+  A retro follows a use of rnd: the session asks the user to start prepare-feedback, and the auditor reads the whole run
+  directory, with no `answers.md`. No session has run this text.
+- rnd takes its owner's decision on the two questions round 10 left open (round 11 of
+  `research/2026-11-28-rnd-dense/`). The run directory is always a temporary folder outside the repository, and the
+  privacy reader reads what of it is to enter the repository or leave the machine. `sources.md` and `scorecard.md` are
+  written there and enter the record of the skill the run makes or changes where the repository's rules keep one,
+  else they stay in the run directory; a run that reads a source again gives it a new row in its own `sources.md`, and
+  prior art's condition reads the latest row of each source. A fact is one in `<dir>`, so the value rule does not
+  reach a file outside the skill, such as a plugin's README; two places that disagree, each in any file, stay a
+  question for the user. No session has run this text.
 
 ## 0.51.0 — 2026-11-28
 
