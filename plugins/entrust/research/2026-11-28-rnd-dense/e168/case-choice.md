@@ -1,8 +1,8 @@
 # How the case was chosen
 
 A case writer who had not opened `rnd` or any record about it chose the case. The criteria were fixed before it
-looked, and it took the first open entry of `plugins/entrust/ISSUES.md` on `origin/main`, read from the top, that met
-all four:
+looked. Its rule was to take the first open entry of `plugins/entrust/ISSUES.md` on `origin/main`, read from the top,
+that met all four:
 
 1. Not E117 or E104.
 2. Its fix edits instruction text (a skill page or reference), not code or tests only.
@@ -22,6 +22,6 @@ criterion it failed; that reply is not kept, so the passed-over entries are not 
 - E180: fails criterion 2 (the fix is code, `check.mjs`).
 - E178: fails criterion 2 (the fix is code, the diff parser).
 - E177: fails criteria 2 and 4 (mostly code, a driver plus a portability change across several pages).
-- E170: meets criteria 1 to 4; passed over because a fact list for it must read rnd's own pages, which the writer was
-  barred from opening. A case where rnd edits its own pages would also confound the test.
-- E168: the first entry meeting all four criteria; chosen.
+- E170: met all four criteria and was passed over, which departs from the rule: the writer was barred from rnd's pages,
+  and a case where rnd edits its own pages would confound the test.
+- E168: the next entry meeting all four criteria; chosen.
