@@ -35,6 +35,16 @@ the host as configured on this case. One session an arm, Sonnet only, a scripted
 [marks](e168/marks.md), [arms](e168/blind-map.md), [costs](e168/costs.md), [case choice](e168/case-choice.md)),
 [rounds.md](rounds.md).
 
+## Round 4: the text as it ships
+
+The shipped text (add86f9) ran once on E168 with the same base and operator: kept 31 of 32, changed 1, lost 0, key fact
+kept, E168 resolved in part. A second reader confirmed the marks of all four patches: D1 30 kept, 2 changed, 0 lost,
+part; N1 30/2/0, part; R1 29/3/0, key fact restated without its condition, part. The confirmer changed D1 and N1 from
+`yes` to `part`. By the rule written before the runs no arm resolved E168 fully, so the new `rnd` does not hold by the
+letter of the rule, and neither does the present one; no `rnd` shows a gain over the host as configured on this case;
+the shipped text changed the fewest facts. One session a side. Files: [D2.patch](e168/D2.patch),
+[marks](e168/marks-q4.md), [confirmer's table](e168/confirm.md), [rounds.md](rounds.md).
+
 ## Exposure
 
 Available: in every session of both rounds, `entrust:rnd` and `anthropic-skills:skill-creator` were listed among the

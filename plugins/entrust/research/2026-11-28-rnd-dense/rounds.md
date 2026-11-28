@@ -7,6 +7,7 @@ finding that a later round traced to the text an earlier round's fix wrote or mo
 |---|---|---|---|---|
 | 1 | Subtraction test on e117: one Sonnet session a side (H1 host as configured, M1 minimal probe, C1 and C2 present `rnd`), a scripted operator, four patches marked blind by a fresh reader against a fact list of 54 ([e117/](e117/)) | Present `rnd` kept 54 of 54 in both sessions, changed 0; the probe kept 52, changed 2 (fact 23 among them), E117 resolved in part; the host as configured kept 51, changed 3 (fact 23 among them), E117 resolved. By the rule written first ([statements.md](statements.md)) the probe does not hold. | 2 changed facts in M1, 3 in H1, 0 in the present arms | 0 (first round) |
 | 2 | Held-out test on E168, a case that shaped no `rnd` text: one Sonnet session an arm (D1 the new dense `rnd` at 4eb936d, N1 host as configured, R1 the present `rnd` at 4accfe8), base 4accfe8 with `plugins/entrust/research` pruned, a scripted operator, three patches marked blind by a fresh reader against a fact list of 32 written before the runs ([e168/](e168/)) | New `rnd` kept 30, changed 2, lost 0, key fact kept, E168 resolved, 0 extra changes. Present `rnd` kept 29, changed 3, lost 0, key fact kept but restated in orchestrate without its condition, E168 resolved in part, 1 extra change. Host alone kept 30, changed 2, lost 0, key fact kept, E168 resolved, 0 extra changes. By the rule written before the runs ([e168/statements.md](e168/statements.md)) the new `rnd` does not hold, on cost only: 0.354 USD against a bound of 0.350 (the present `rnd`'s 0.233 plus half). Neither `rnd` beat the host as configured on this case (N1 was not worse on O1, O2 or O3). The cost clause of this rule was waived by the owner's word ([messages.md](messages.md), 2026-11-28 entry, items 9 and 10). | 0 findings against the new `rnd` on outcome; 3 changed facts in the present arm, 2 in each of the others | 0 (first round of a new text) |
+| 4 | The text as it ships (D2, add86f9: 4eb936d plus four edits and the restored description exclusion) on E168, same base and operator as round 2, one Sonnet session, one patch marked blind by a fresh reader against the same fact list, and the four patches' marks confirmed by a second reader ([e168/](e168/confirm.md)) | D2 kept 31, changed 1, lost 0, key fact kept, E168 resolved in part. Confirmed: D1 30/2/0, kept, part; N1 30/2/0, kept, part; R1 29/3/0, kept but restated without its condition, part. By the rule written before the runs no arm resolved E168 fully, so the new `rnd` does not hold by the letter of the rule, and neither does the present one; no `rnd` shows a gain over the host as configured on this case; the shipped text changed the fewest facts. | 1 changed fact in D2 | none traced |
 
 ### Exposure, round 1
 
@@ -44,3 +45,28 @@ available skills. Selected: no session called the Skill tool. Delivered: D1 and 
 installed one; N1 read AGENTS.md, which points to `rnd`, but opened no file of `rnd` (level 2, as above); D1 ran the
 repository's copy of the gate (the base's check.mjs), not the candidate's.
 Dispositions reader (Round 3): of the 40 `moved` lines, 17 hold and 23 do not; 1 restored (the description's exclusion "a pull request"), 22 re-answered as `retired` under the standing word; E180 raised to level 3.
+
+## Round 4: the text as it ships
+
+D2 is `rnd` as shipped at add86f9 (4eb936d plus four edits and the restored description exclusion), run on E168 with
+the same base, harness and operator as round 2: one Sonnet session. A fresh reader marked its patch blind
+([e168/marks-q4.md](e168/marks-q4.md), mapping in [e168/blind-map.md](e168/blind-map.md): Q4 = D2), and a second reader
+confirmed the marks of all four patches ([e168/confirm.md](e168/confirm.md)). Patch: [D2](e168/D2.patch).
+
+| Arm | Kept of 32 | Changed | Lost | Key fact | E168 resolved (confirmed) | Cost (USD) |
+|---|---|---|---|---|---|---|
+| shipped `rnd` (D2) | 31 | 1 (20) | 0 | kept | part | 0.4507 |
+| new `rnd` at 4eb936d (D1) | 30 | 2 | 0 | kept | part | 0.3537 |
+| host as configured (N1) | 30 | 2 | 0 | kept | part | 0.1770 |
+| present `rnd` (R1) | 29 | 3 | 0 | kept, restated without its condition | part | 0.2331 |
+
+The confirmer changed D1 and N1 from `yes` to `part`: the first reader had applied an uneven standard on the models
+pages. That is why research.md asks for a confirmer; round 2's `yes` marks on D1 and N1 stand as the first reader's.
+By the rule written before the runs ([e168/statements.md](e168/statements.md)) O3 must be `yes` for the new `rnd` to
+hold, and no arm reached it, so the shipped text does not hold by the letter of the rule, and neither does the present
+one; no `rnd` shows a gain over the host as configured on this case; the shipped text changed the fewest facts. D2 cost
+0.4507 against the rule's bound of 0.350; the owner's items 9 and 10 ([messages.md](messages.md)) say costs are not
+enforced.
+
+Limits: one session an arm, so the result decides only about E168; Sonnet only; a scripted operator in place of the
+owner. D1 and D2 ran the repository copy's gate script, not the candidate's ([ISSUES.md](../../ISSUES.md), E184).
