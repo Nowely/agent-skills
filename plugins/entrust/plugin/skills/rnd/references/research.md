@@ -8,15 +8,10 @@ Existing records remain historical records of their own methods, not results ret
 
 On the Research route, follow this method using the permissions and budget that actually apply. Choose the
 work needed to answer the question, including sessions when authorized; record their scope and cost.
-A session does not by itself require the Create or Change plan file form, judges (the reader of the user's words, and the blind reader and confirmer a marked statement takes, excepted), reflection or orchestration;
-use those only when the task or applicable instructions call for them. The plan shown before any session or
-agent, and the user's word on it (an approval that already covers the scope and spend stands for it), are never skipped: only the plan file form may be. For a research eval, apply
-the eval action boundary: stop before irreversible or external actions, or simulate
-them up to that boundary. Ordinary reading and authorized artifacts remain available; apply actual permissions
-to independently authorized practical runs. Of checks.md, the sessions
-(each its own copy; the plan's models for the sheet's) and what a check may spend
-hold on Research; a statement it marks takes the blind reader and the confirmer of
-test cases item 4.
+For a research eval, give each session its own copy of the working tree, read the first session's transcript
+before starting the rest, and stop before irreversible or external actions, or simulate them up to that point.
+Ordinary reading and authorized artifacts remain available; apply actual permissions to independently
+authorized practical runs.
 
 ## Frame the question
 
@@ -83,6 +78,8 @@ claims, and record any correction as an explicit later version or addendum.
 
 Do not add evaluation findings or grading criteria to the participant's inputs unless they are the
 intervention being studied. If the genuine task itself names an issue, retain it and record the exposure.
+A fresh evaluator, not told which run is which, marks each run's outcomes, each with the place that shows it;
+a second fresh agent checks each mark at its place, and a mark it cannot confirm is unknown.
 Give an evaluator the source evidence needed for the task, use neutral labels where appropriate, and
 record where format or context can reveal an arm. Assess unexpected findings as well as expected ones.
 Separate a supported observation, a contradicted claim, an unresolved question and a reasoned judgment;
