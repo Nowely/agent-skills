@@ -25,7 +25,8 @@ license: MIT
 | Term | Meaning |
 |---|---|
 | `<skill-dir>` | this skill's installed directory |
-| `<dir>` | the skill's folder, or the nearest folder holding every file to edit |
+| `<skills>` | the folder of each skill the change touches |
+| `<dir>` | the skill's folder, or, when `<skills>` are several, the folder of skills holding them; a file outside a skill, such as a changelog, never widens it |
 | `<base>` | a copy of `<dir>`, in a run directory outside it |
 | `<file>` | the dispositions file, in the run directory |
 | `--installed <plugin-root>` | added to the commands of steps 4 and 5 when the skill sits in a plugin |
@@ -46,7 +47,7 @@ A fact is a value, a row, a case or a condition.
    its model, step 6's reader included. Wait for the user's word; an approval that already covers the plan stands.
 3. **Copy, then edit.** Copy `<dir>` to `<base>` before the first edit, and save the user's messages beside it
    as a file. Write by [writing.md](references/writing.md).
-4. **Check the format** after each edit, until it exits 0: `node "<skill-dir>/scripts/check.mjs" <dir>`, or the
+4. **Check the format** after each edit, until it exits 0: `node "<skill-dir>/scripts/check.mjs" <skills>`, or the
    host's own check where its adapter names one ([Claude's](../claude/references/external.md#checking-a-claude-target-skill)).
 5. **Run the gate** after the last edit, until it exits 0:
 
