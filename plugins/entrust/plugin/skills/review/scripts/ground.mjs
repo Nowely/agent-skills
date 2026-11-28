@@ -10,8 +10,10 @@ import { address } from "./diff.mjs";
 import { purposeOfPath, sameRevision } from "./review.mjs";
 
 const git = (dir, args) => spawnSync("git", ["-C", dir, ...args], { encoding: "utf8", maxBuffer: 512 * 1024 * 1024 });
-function strip(s) {
-  let out = "", quote = "", escaped = false;
+// The text without its whitespace, but whitespace inside a quoted string is kept: `"a b"` is not `"ab"`. `open` is the
+// string the text begins in, when it begins inside one.
+function strip(s, open = "") {
+  let out = "", quote = open, escaped = false;
   for (const c of String(s)) {
     if (quote) {
       out += c;
@@ -89,16 +91,33 @@ export function quotedPlaces(review) {
   return out;
 }
 
-// A quote stands at its place when its words, spaces aside, begin on the lines it names and run on from there. In a
-// JSON file the words are compared as the file escapes them and as they read.
+// The string a text is inside at position p, read from its start: "" or the quote character that opened it.
+function openAt(s, p) {
+  let quote = "", escaped = false;
+  for (let k = 0; k < p; k++) {
+    const c = s[k];
+    if (quote) { if (escaped) escaped = false; else if (c === "\\") escaped = true; else if (c === quote) quote = ""; }
+    else if (c === "'" || c === '"' || c === "`") quote = c;
+  }
+  return quote;
+}
+// A quote stands at its place when its words, spaces aside, begin on the lines it names and run on from there, and
+// where the file is inside a string, its spaces there are the file's too. A quote may begin inside a string, or after
+// an apostrophe in prose: where it begins is read from the file, not from the quote. In a JSON file the words are
+// compared as the file escapes them and as they read.
 function standsAt(lines, p, quote, json) {
-  const want = strip(quote);
+  const want = String(quote).replace(/\s+/g, "");
   if (!want || p.from < 1 || p.from > lines.length) return false;
   const lines0 = lines.slice(p.from - 1, p.to).join(""), window = lines.slice(p.from - 1, p.to + Math.max(quote.split("\n").length, 1) + 20).join("");
   const unescape = (s) => s.replace(/\\(["\\/])/g, "$1").replace(/\\n/g, "");
   for (const as of json ? [(s) => s, unescape] : [(s) => s]) {
-    const named = strip(as(lines0)).length, i = strip(as(window)).indexOf(want);
-    if (i >= 0 && i < named) return true;
+    const text = as(window), named = as(lines0).length, at = [];
+    let bare = "";
+    for (let k = 0; k < text.length; k++) if (!/\s/.test(text[k])) { bare += text[k]; at.push(k); }
+    for (let i = bare.indexOf(want); i >= 0 && at[i] < named; i = bare.indexOf(want, i + 1)) {
+      const open = openAt(text, at[i]);
+      if (strip(text.slice(at[i]), open).startsWith(strip(String(quote).trim(), open))) return true;
+    }
   }
   return false;
 }

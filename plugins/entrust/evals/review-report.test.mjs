@@ -770,6 +770,21 @@ test("ground lists the change's entry points, not its plumbing: a new file is en
       && JSON.stringify(inner) === JSON.stringify(["add src/fresh.js:1"]) || JSON.stringify({ entries, inner });
   });
 
+test("a quote may begin inside a string or after an apostrophe in prose and still stand at its place, while the spaces inside a string are the file's: a quote that closes them up is refused",
+  "keeping the spaces inside strings counted quote marks from the quote's own start, so «the reviewer's job» in prose and «quick brown fox» inside a string were refused at their own lines (PR 119)",
+  () => {
+    const dir = fs.mkdtempSync(path.join(run, "ground7-")), git = (...a) => spawnSync("git", ["-C", dir, "-c", "user.email=t@example.com", "-c", "user.name=t", ...a], { encoding: "utf8" });
+    git("init", "-q");
+    fs.writeFileSync(path.join(dir, "task.md"), "It's the reviewer's job to read it.\n");
+    fs.writeFileSync(path.join(dir, "a.js"), 'const msg = "the quick brown fox";\nfoo("a b", c);\n');
+    git("add", "-A"); git("commit", "-qm", "head");
+    const checkout = checkoutOf(dir), stands = (at, quote) => !checkQuotes({ x: { at, quote } }, { roots: [{ root: checkout.root, sha: checkout.sha }], diffFiles: [] }).mismatches.length;
+    const faults = [["task.md:1", "the reviewer's job", true], ["task.md:1", "It's the reviewer's job", true], ["a.js:1", "quick brown fox", true],
+      ["a.js:2", 'b", c);', true], ["a.js:1", "quickbrownfox", false], ["a.js:2", 'foo("ab", c);', false], ["a.js:1", "foo(", false]]
+      .filter(([at, quote, want]) => stands(at, quote) !== want).map(([at, quote, want]) => `${at} «${quote}» ${want ? "refused" : "accepted"}`);
+    return !faults.length || faults.join("; ");
+  });
+
 test("check validates without rendering or changing the canonical record; delayed rendering keeps it unchanged",
   "the review must exist before a request for HTML, and rendering must not reconstruct its analysis",
   () => {
