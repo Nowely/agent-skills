@@ -28,8 +28,8 @@ moved | references/reflection.md:56 | references/reflection.md:56 | steps 4 and 
 moved | references/reflection.md:60 | references/reflection.md:60 | Of the places where `answers.md` says the run left the user's words, its plan, its promises or its rules, count those the auditor's tables already hold; the report gives that count beside the findings.
 # Finding 11: a lens's own rows, in its last two runs, as the owner's acceptance words it (messages.md item 15: "one whose scorecard rows show nothing taken in two runs is left out").
 moved | references/reflection.md:66 | references/reflection.md:65 | and none whose own rows of [the scorecard](#the-scorecard) show nothing taken in its last two runs. One the user accepts starts when its row says
-# Finding 14: the yes that starts combinations is the yes to the report's offer.
-moved | references/reflection.md:74 | references/reflection.md:74 | combinations | the auditor's table lists a thing dropped on judgement | offered in the report once its condition holds; on the user's yes to that offer | the skill, the record, the auditor's table of things dropped | nothing more
+# Finding 14: the yes that starts combinations was the yes to the report's offer; iteration 09 moves its start to step 8 on the owner's word (below).
+moved | references/reflection.md:74 | references/reflection.md:74 | combinations | the auditor's table lists a thing dropped on judgement | step 8, after the auditor returns | the skill, the record, the auditor's table of things dropped | nothing more
 # Finding 24: each column says what goes in it.
 moved | references/reflection.md:99 | references/reflection.md:99 | part | model | what it offered | what stood or was taken | what only this part found | outcome for the part: adopt, adjust or drop | effect
 # Finding 27: this skill is rnd.
@@ -56,3 +56,10 @@ moved | references/reflection.md:117 | references/reflection.md:118 | Where the 
 moved | references/reflection.md:118 | references/reflection.md:119 | On a Create, the sources go to `sources.md`, one row each: `source | version or date | read on | whole or in part | what it gives`.
 moved | references/reflection.md:118 | references/reflection.md:120 | A run that reads a source again gives it a new row in its own `sources.md`, and prior art's condition reads the latest row of each source.
 moved | references/reflection.md:122 | references/reflection.md:122 | enter the repository or leave the machine. Its question: does any line carry what the user has not already made public, alone
+# Iteration 09 applies the owner's decision on the second architecture critic's recommendations (messages.md item 17; 09-owner-decisions-applied.md):
+# each line below is a value changed on those words, answered `retired` beside a `moved` line, as in dispositions-09.md.
+retired | references/reflection.md:73 | messages.md:72 | on a new skill no prior art lens runs, and on a rewrite only for a `sources.md` row read in part
+moved | references/reflection.md:73 | references/reflection.md:73 | prior art | a rewrite of a whole skill with a row of `sources.md` read in part; a Change made because a document, tool or study the skill rests on has no row in `sources.md`, a row read in part, or a newer version or date than its row | after the plan's word, before step 3 | the skill and each such source, whole | nothing more
+retired | references/reflection.md:74 | messages.md:72 | combinations starts at step 8, after the auditor returns, on the plan's yes
+retired | references/writing.md:47 | messages.md:72 | the fresh reader reads once, and a marked line is changed by what earns a line, with no 'until it reads one way'
+moved | references/writing.md:47 | references/writing.md:48 | - `stops`, `guesses`, `two readings`: change the line by [what earns a line](#what-earns-a-line).

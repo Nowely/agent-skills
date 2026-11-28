@@ -70,8 +70,8 @@ when its row says, and no lens reads another's return.
 |---|---|---|---|---|
 | evidence | the work ran sessions under a rule written before them | step 8 | the skill, the record, the rule and its marks, every session's outputs and transcript | nothing more |
 | from zero | a rewrite of a whole skill | after the plan's word, before step 3 | the user's messages and the repository as it was before the skill, then the skill | the skill and its record, until its own sketch is written |
-| prior art | a Create, or a Change made because a document, tool or study the skill rests on has no row in `sources.md`, a row read in part, or a newer version or date than its row | after the plan's word, before step 3 | the skill and each such source, whole | nothing more |
-| combinations | the auditor's table lists a thing dropped on judgement | offered in the report once its condition holds; on the user's yes to that offer | the skill, the record, the auditor's table of things dropped | nothing more |
+| prior art | a rewrite of a whole skill with a row of `sources.md` read in part; a Change made because a document, tool or study the skill rests on has no row in `sources.md`, a row read in part, or a newer version or date than its row | after the plan's word, before step 3 | the skill and each such source, whole | nothing more |
+| combinations | the auditor's table lists a thing dropped on judgement | step 8, after the auditor returns | the skill, the record, the auditor's table of things dropped | nothing more |
 
 When both their conditions hold, the plan also offers evidence and from zero as one lens at step 8, the critic of
 direction: where the result came from, and what to do next.

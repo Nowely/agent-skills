@@ -63,7 +63,7 @@ forensics remain in the repository references and release notes.
   beside each answer. A finding that touches a result is recounted from its rule and marks, and the report gives how
   many departures named in `answers.md` the tables already held. The lens table says when each lens starts (from zero
   and prior art after the plan's word and before step 3, evidence at step 8) and returns the combinations lens,
-  offered in the report once the auditor lists a thing dropped on judgement. A hypothesis says why the skill misses
+  started at step 8 once the auditor lists a thing dropped on judgement. A hypothesis says why the skill misses
   it, with file and line, and names its partner change, and a lens marks its own top two. Several lenses' lists merge
   with every source kept, beside each lens's top two, and a chosen hypothesis brings its refuting test as the
   Change's check. A scorecard gets one row a part, with its outcome and later effect, in the skill's record, and the
@@ -82,7 +82,7 @@ forensics remain in the repository references and release notes.
   The fresh reader gets the skill's folder with the files its links reach. The auditor reads the diff of every file the
   run created or changed, a fix after it reruns steps 4 and 6 where the route takes them, and the report counts the
   places `answers.md` says the run left the user's words, its plan, its promises or its rules that the auditor's tables
-  already hold. Combinations starts on the user's yes to the report's offer; each scorecard column says what goes in it.
+  already hold. Each scorecard column says what goes in it.
   A retro follows a use of rnd: the session asks the user to start prepare-feedback, and the auditor reads the whole run
   directory, with no `answers.md`. No session has run this text.
 - rnd takes its owner's decision on the two questions round 10 left open (round 11 of
@@ -93,6 +93,11 @@ forensics remain in the repository references and release notes.
   prior art's condition reads the latest row of each source. A fact is one in `<dir>`, so the value rule does not
   reach a file outside the skill, such as a plugin's README; two places that disagree, each in any file, stay a
   question for the user. No session has run this text.
+- rnd takes its owner's decision on the four questions iteration 07 of `research/2026-11-28-rnd-dense/` left open
+  (round 11). On a new skill no prior art lens runs, and on a rewrite only for a `sources.md` row read in part; a
+  Change keeps its clause. The fresh reader reads once, and a line it marks is changed by what earns a line, with no
+  "until it reads one way". The combinations lens starts at step 8, after the auditor returns, on the yes the user
+  gave the plan. Step 1 is unchanged. No session has run this text.
 
 ## 0.51.0 — 2026-11-28
 

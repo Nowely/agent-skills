@@ -45,8 +45,7 @@ question: following only these files on this request, at which line do you stop,
 line did you never need? It marks each line it names `stops`, `guesses`, `two readings` or `idle`, and returns no rule
 to add.
 
-- `stops`, `guesses`, `two readings`: change the line by [what earns a line](#what-earns-a-line) until it reads one
-  way.
+- `stops`, `guesses`, `two readings`: change the line by [what earns a line](#what-earns-a-line).
 - `idle`: the report names it as a line to remove on the user's word.
 
 ## Removing beats adding

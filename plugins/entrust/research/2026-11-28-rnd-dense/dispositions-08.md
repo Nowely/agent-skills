@@ -21,3 +21,11 @@ moved | references/reflection.md:118 | references/reflection.md:119 | On a Creat
 moved | references/reflection.md:118 | references/reflection.md:120 | A run that reads a source again gives it a new row in its own `sources.md`, and prior art's condition reads the latest row of each source.
 # As SKILL.md:60.
 moved | references/reflection.md:122 | references/reflection.md:122 | enter the repository or leave the machine. Its question: does any line carry what the user has not already made
+# Iteration 09 applies the owner's decision on the second architecture critic's recommendations (messages.md item 17; 09-owner-decisions-applied.md):
+# each line below is a value changed on those words, answered `retired` beside a `moved` line, as in dispositions-09.md.
+retired | references/reflection.md:73 | messages.md:72 | on a new skill no prior art lens runs, and on a rewrite only for a `sources.md` row read in part
+moved | references/reflection.md:73 | references/reflection.md:73 | prior art | a rewrite of a whole skill with a row of `sources.md` read in part; a Change made because a document, tool or study the skill rests on has no row in `sources.md`, a row read in part, or a newer version or date than its row | after the plan's word, before step 3 | the skill and each such source, whole | nothing more
+retired | references/reflection.md:74 | messages.md:72 | combinations starts at step 8, after the auditor returns, on the plan's yes
+moved | references/reflection.md:74 | references/reflection.md:74 | combinations | the auditor's table lists a thing dropped on judgement | step 8, after the auditor returns | the skill, the record, the auditor's table of things dropped | nothing more
+retired | references/writing.md:48 | messages.md:72 | the fresh reader reads once, and a marked line is changed by what earns a line, with no 'until it reads one way'
+moved | references/writing.md:48 | references/writing.md:48 | - `stops`, `guesses`, `two readings`: change the line by [what earns a line](#what-earns-a-line).

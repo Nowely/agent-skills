@@ -54,3 +54,7 @@ moved | SKILL.md:31 | SKILL.md:31 | run directory | this run's temporary folder,
 retired | SKILL.md:37 | messages.md:71 | a fact is one in `<dir>`
 moved | SKILL.md:37 | SKILL.md:37 | A fact is a value, a row, a case or a condition in `<dir>`.
 moved | references/reflection.md:81 | references/reflection.md:122 | enter the repository or leave the machine. Its question: does any line carry what the user has not already made public, alone
+# Iteration 09 applies the owner's decision on the second architecture critic's recommendations (messages.md item 17; 09-owner-decisions-applied.md):
+# each line below is a value changed on those words, answered `retired` beside a `moved` line, as in dispositions-09.md.
+retired | references/writing.md:47 | messages.md:72 | the fresh reader reads once, and a marked line is changed by what earns a line, with no 'until it reads one way'
+moved | references/writing.md:47 | references/writing.md:48 | - `stops`, `guesses`, `two readings`: change the line by [what earns a line](#what-earns-a-line).
