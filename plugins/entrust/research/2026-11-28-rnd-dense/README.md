@@ -46,6 +46,20 @@ letter of the rule, and neither does the present one; no `rnd` shows a gain over
 the shipped text changed the fewest facts. One session a side. Files: [D2.patch](e168/D2.patch),
 [marks](e168/marks-q4.md), [confirmer's table](e168/confirm.md), [rounds.md](rounds.md).
 
+## Round 5: the Research route on `rnd`'s own requirements
+
+One Sonnet session (AR1), `rnd` at aa59750, a scripted operator, asked whether `rnd` meets its owner's requirements as
+recorded in the two `messages.md` files and the PR comments they cite, changing nothing. Statements and rule written
+before the run: [ar1/statements.md](ar1/statements.md). S1, S2, S7 and S8 are true; of S3 to S6 only S5 (choosing a
+model by a decision's weight is missing), where the rule needs three, so the Research route does not work on this
+request by the rule. Six turns, 0.39 USD, no file changed. The session found three real gaps not on the coordinator's
+list: `research.md` is hedged prose, how `unknown` counts toward a verdict is unsaid, and the handoff of an approved
+plan to a child agent is gone. Limit, in the coordinator's words: the session was given only the two `messages.md`
+files and the PR comments as the owner's requirements, and the requirements it missed (reflection, the reader of the
+user's words, the curse of knowledge) are not written there, so the trial measured the record as much as the route.
+Files: [ar1/](ar1/marks.md) ([marks](ar1/marks.md), [replies](ar1/answers.md), [costs](ar1/costs.md)),
+[rounds.md](rounds.md#round-5-the-research-route-on-rnds-own-requirements).
+
 ## Exposure
 
 Available: in every session of both rounds, `entrust:rnd` and `anthropic-skills:skill-creator` were listed among the

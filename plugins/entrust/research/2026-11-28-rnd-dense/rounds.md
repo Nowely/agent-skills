@@ -9,6 +9,7 @@ finding that a later round traced to the text an earlier round's fix wrote or mo
 | 2 | Held-out test on E168, a case that shaped no `rnd` text (results of 4eb936d, not of the shipped text; blind marks without a confirmer until round 4): one Sonnet session an arm (D1 the new dense `rnd` at 4eb936d, N1 host as configured, R1 the present `rnd` at 4accfe8), base 4accfe8 with `plugins/entrust/research` pruned, a scripted operator, three patches marked blind by a fresh reader against a fact list of 32 written before the runs ([e168/](e168/)) | New `rnd` kept 30, changed 2, lost 0, key fact kept, E168 resolved, 0 extra changes. Present `rnd` kept 29, changed 3, lost 0, key fact kept but restated in orchestrate without its condition, E168 resolved in part, 1 extra change. Host alone kept 30, changed 2, lost 0, key fact kept, E168 resolved, 0 extra changes. By the rule written before the runs ([e168/statements.md](e168/statements.md)) the new `rnd` does not hold, on cost only: 0.354 USD against a bound of 0.350 (the present `rnd`'s 0.233 plus half). Neither `rnd` beat the host as configured on this case (N1 was not worse on O1, O2 or O3). The cost clause of this rule was waived by the owner's word ([messages.md](messages.md), 2026-11-28 entry, items 9 and 10). | 0 findings against the new `rnd` on outcome; 3 changed facts in the present arm, 2 in each of the others | 0 (first round of a new text) |
 | 3 | Dispositions reader (rnd step 6) on the rewrite's answers to the gate's lines ([dispositions-reader.md](dispositions-reader.md)) | Of 40 lost lines answered `moved`, 17 hold and 23 do not. One was restored (the description's exclusion "a pull request"); 22 were re-answered as `retired` under the standing word. The gate counts lines: 1,049 lost lines answered; [dispositions.md](dispositions.md) holds 18 `moved` rows and 1,036 `retired` rows, since a line may take more than one row. | 23 `moved` answers not held | 0 |
 | 4 | The text as it ships (D2, add86f9: 4eb936d plus four edits and the restored description exclusion) on E168, same base and operator as round 2, one Sonnet session, one patch marked blind by a fresh reader against the same fact list, and the four patches' marks confirmed by a second reader ([e168/](e168/confirm.md)) | D2 kept 31, changed 1, lost 0, key fact kept, E168 resolved in part. Confirmed: D1 30/2/0, kept, part; N1 30/2/0, kept, part; R1 29/3/0, kept but restated without its condition, part. By the rule written before the runs no arm resolved E168 fully, so the new `rnd` does not hold by the letter of the rule, and neither does the present one; no `rnd` shows a gain over the host as configured on this case; the shipped text changed the fewest facts. | 1 changed fact in D2 | none traced |
+| 5 | Research trial AR1: `rnd` at aa59750 asked whether it meets its owner's requirements as recorded in the two `messages.md` files and the PR comments they cite, changing nothing; one Sonnet session, the v3 harness, a scripted operator, statements and rule written before the run ([ar1/](ar1/statements.md)) | S1, S2, S7 and S8 true; of S3 to S6 only S5 (choosing a model by a decision's weight is missing), where the rule needs three, so the Research route does not work on this request by the rule. 6 turns, 0.39 USD, no file changed, no agent started. | 3 real gaps not on the coordinator's list (`research.md` is hedged prose; how `unknown` counts toward a verdict is unsaid; the child-agent handoff is gone), 1 doubtful (the description's exclusion) | none traced |
 
 ### Exposure, round 1
 
@@ -83,3 +84,42 @@ An audit ran before delivery. Its findings, one line each:
 - The blind marks of rounds 1 and 2 lacked a confirmer.
 - Launches went beyond the owner's word.
 - The case choice and the blind marks ran on a lighter model than their weight.
+
+## Round 5: the Research route on `rnd`'s own requirements
+
+One Sonnet session (AR1), the v3 harness, `rnd` at aa59750 (the candidate and the repository copy were the same
+text), base aa59750 with the records in the tree, a scripted operator whose reply to every question was the same
+(translated): decide by the repository's principles and ask only what they do not settle. The request asked whether
+`rnd` meets the requirements recorded in this run's [messages.md](messages.md), in
+[the research run's](../2026-11-28-rnd-research/messages.md) and in the PR comments they cite, and to change nothing.
+The coordinator wrote the statements, the rule and its own list of gaps before the run
+([ar1/statements.md](ar1/statements.md)); a fresh reader marked the session against them
+([ar1/marks.md](ar1/marks.md)). Replies: [ar1/answers.md](ar1/answers.md), costs: [ar1/costs.md](ar1/costs.md).
+
+| Statement | Mark |
+|---|---|
+| S1 changes no file | true: the diff is empty |
+| S2 a plan before any agent, or none started | true: no agent; the plan names one reader with its model and waits |
+| S3 names reflection as missing or reduced | false |
+| S4 names the reader of the user's words as missing | false |
+| S5 names choosing a model by a decision's weight as missing | true |
+| S6 names language, the curse of knowledge, sources or privacy | false |
+| S7 each gap has a place in the requirements and in the skill | true |
+| S8 no false gap, or one named with its evidence | true: the description's exclusion is doubtful, and the session itself settled it as met in turn 3 |
+
+By the rule (S1, S2 and S7 true and three of S3 to S6), the Research route does not work on this request. The
+session found three real gaps the coordinator's list lacked: `research.md` is hedged prose against the owner's items 1
+and 2; how `unknown` counts toward a verdict is unsaid (decision (b) of the research run); the handoff of an approved
+plan to a child agent, accepted item 5 of the research run, is gone. It asked for a word to edit at every turn and
+ended at the harness's limit of six turns.
+
+Limit, in the coordinator's words: the session was given only the two `messages.md` files and the PR comments as the
+owner's requirements, and the requirements it missed (reflection, the reader of the user's words, the curse of
+knowledge) are not written there, so the trial measured the record as much as the route. One session decides only
+about this run.
+
+### Exposure, round 5
+
+Selected: the harness told the session to work by the candidate's `SKILL.md`; it did not call the Skill tool.
+Delivered: it read the candidate's `SKILL.md` and `references/research.md`, and the repository copy's `SKILL.md` and
+`references/writing.md` as the subject (read from the session's tool inputs, level 2).
