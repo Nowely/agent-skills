@@ -33,14 +33,17 @@ and [visual evidence](#visual-evidence) for pictures.
    change is in (in a new file, what it exports), the calls that reach them from the code around the change, dispatch
    cases, listeners, handlers, routes. A helper inside a function, a new file's own helper and a call between them are
    plumbing, not entry points. From then
-   on `check` reads every quote in the record at its `path:line` at that commit or beside the record, refuses one
+   on `check` reads every quote in the record at its `path:line` at that commit or beside the record when the same
+   trusted repository is supplied explicitly, refuses one
    that is not there, names a removed line cited without `(base)`, skips a source at another `revision`, and warns of
    each found place no route follows; follow those that are behaviour through more than one place. The list is not
    complete; the page labels it found by script. The other side is listed too, as no fault: a route's step in
    production code where the script found no entry point stands on the review's reading alone, and the verifier
    confirms it by reading. Run it before the checking agents get the printout, which lists
    those places for them.
-4. `node "<skill-dir>/scripts/report.mjs" check <out>/review.json` until it passes. It checks the fields, the
+4. `node "<skill-dir>/scripts/report.mjs" check <out>/review.json <repo>` until it passes. The repository argument
+   authorizes reading that checkout, not a path chosen by `ground.json`. Without it, quotes are checked beside the
+   record only and a warning says the repository was not checked. It checks the fields, the
    references between them, and that every nonblank changed line of the saved diff belongs to exactly one block. It warns
    about a large block given one verdict without `whole`, about kept blocks that serve no requirement or only requirements to confirm no
    question asks about, and about a kept unit holding an open block; for the decision-card fields, about an
@@ -49,7 +52,8 @@ and [visual evidence](#visual-evidence) for pictures.
 5. Read the record itself back as a whole, not the printout, which gives no block's lines: the verdict,
    `now`, `target`, units, mechanism decisions and steps describe one solution; a removal leaves no orphaned state;
    the target keeps every required rule; each `does` given matches its lines. Binary changes and file modes are outside the blocks: review them and say so in `coverage`.
-6. `node "<skill-dir>/scripts/report.mjs" render <out>/review.json` checks the record again, writes `review.html`
+6. `node "<skill-dir>/scripts/report.mjs" render <out>/review.json <repo>` checks the record again with the same
+   trusted checkout, writes `review.html`
    beside it and prints the report as text, every block with its description and verdict but not its lines; the
    JSON is not changed. Link [the page](#the-page).
 
@@ -183,9 +187,10 @@ Keep the stage ledgers beside the frozen draft for attribution and efficient rep
   `"link": n`, not both). For a step or a transition no test confirms, a check is a charter: what to try there and
   what to look for, not a script of every keystroke. `confirmedBy`, as on a route, when a test asserts the same scenario; `observations`, the
   results the owner's export carried, each a `result` (`pass`, `fail`, `could-not-run` or `observed`), `diff` (the
-  export's `diff_sha256`, which names the code it was made on), `revision` when the export names one, its
+  export's `diff_sha256`, which names the diff it was made on), `revision` when the export names one, its
   `conditions` and `note` as written, and `by` when someone other than the owner made it. An observation belongs to
-  its code and conditions: made on another diff, the page shows it as earlier, never as a result for this revision.
+  its code and conditions: the page marks it current only when the diff and both known revisions match. A different
+  diff or revision is earlier; a missing revision leaves the match unknown.
 - **Ideas.** `title`, `text`, and `at` when the idea has a place. The text says what the code does now and why, with
   its place, what is proposed instead, the burden it removes and what it costs; an idea is optional and never a
   defect. `sources`, optional, cite what shows it, such as the mechanism it would replace.
@@ -228,7 +233,7 @@ Keep the stage ledgers beside the frozen draft for attribution and efficient rep
   - `confirmedBy`, on a step or a link, cites the test that asserts it: the run, a `ran` coverage statement by `ref`,
     and the assertion, `at` its place with its `quote`. Without it a step is read, and the page never shows it as
     tested; a test that asserts something else does not confirm it. A run at another revision than the passport's
-    head, or at none named, is warned of and shown as tested on other code. A step `at` a line this diff changes is
+    head is warned of and shown as tested on other code; if either revision is missing, the match is unknown. A step `at` a line this diff changes is
     warned of: name its block. A route above 12 steps is warned of.
 - **Challenges.** The points the review page says to record: `from` (`target`, `critic` or `verifier`; a difference
   between the two targets is from `target`; for a point two raise, the first, the note naming the other; `reviewer`

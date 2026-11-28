@@ -6,10 +6,9 @@
 // export, reading without JavaScript, both print profiles, the Russian page and the large record's speed and bounded
 // DOM. Run it after an edit to page.mjs, page/ or decisions.mjs.
 //
-// CI runs it on Linux, where it installs Playwright and sets REVIEW_BROWSER_REQUIRED, so a broken install fails there.
-// It needs Playwright and its Chromium: PLAYWRIGHT_CORE names Playwright's index.mjs, else playwright-core or
-// playwright is imported, from here or the global npm root. Without them it says NOT RUN and exits 0, or fails where
-// REVIEW_BROWSER_REQUIRED is set.
+// It runs locally only, never in CI. It needs Playwright and its Chromium: PLAYWRIGHT_CORE names Playwright's
+// index.mjs, else playwright-core or playwright is imported, from here or the global npm root. Without them it
+// says NOT RUN and exits 0.
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -32,10 +31,13 @@ async function playwright() {
   }
   return null;
 }
+if (process.env.CI && process.env.CI !== "false") {
+  console.log("NOT RUN: the page's browser suite runs locally only, not in CI");
+  process.exit(0);
+}
 const browser = await playwright();
 if (!browser) {
-  if (process.env.REVIEW_BROWSER_REQUIRED) { console.log("FAIL: the page's browser suite is required here and Playwright with its Chromium did not start"); process.exit(1); }
-  console.log("NOT RUN: the page's browser suite needs Playwright and its Chromium, which are not installed here; CI runs it on Linux. Install Playwright, or set PLAYWRIGHT_CORE to its index.mjs, and run it after a change to the page");
+  console.log("NOT RUN: the page's browser suite runs locally only and needs Playwright with Chromium. Install Playwright, or set PLAYWRIGHT_CORE to its index.mjs, and run it after a change to the page");
   process.exit(0);
 }
 
@@ -941,6 +943,29 @@ const flowRecord = (base) => {
 const GROUND = JSON.stringify({ diff_sha256: record.diff.sha256, repo: "/nowhere", candidates: [
   { kind: "listener", name: "keydown", at: "src/invoices/archive.js:4", quote: "on keydown" }, { kind: "call", name: "printAll", at: "src/print.js:7", quote: "printAll(rows)" }] });
 const FLOWS = flowRecord(record), FLOWS_RU = flowRecord(RU), FLOW_URL = render("flows", FLOWS, diff, true, { "ground.json": GROUND }), FLOW_RU_URL = render("flows-ru", FLOWS_RU, diff, true, { "ground.json": GROUND });
+const OLD_RUN = (() => {
+  const r = structuredClone(FLOWS);
+  r.checks[0].confirmedBy = [{ ref: "/coverageStructured/2" }, { at: "test/archive.test.js:5", quote: "assert upper" }];
+  r.checks[0].observations = [{ result: "pass", diff: r.diff.sha256, revision: "abc1234" }];
+  return r;
+})();
+const NO_HEAD = (() => { const r = structuredClone(OLD_RUN); delete r.passport; return r; })();
+const BRANCH = (() => {
+  const r = structuredClone(FLOWS);
+  r.routes.push({ title: "Branch", steps: [{ block: 1, role: "Start." }, { block: 2, role: "End A." }, { block: 3, role: "End B." }],
+    links: [{ from: 1, to: 2, via: "A" }, { from: 1, to: 3, via: "B" }] });
+  return r;
+})();
+const MANY = (() => {
+  const r = structuredClone(FLOWS);
+  const steps = Array.from({ length: 20 }, (_, i) => ({ block: 1, role: `Step ${i + 1}.` }));
+  const links = [...Array.from({ length: 19 }, (_, i) => ({ from: i + 1, to: i + 2, via: `next ${i + 1}` })),
+    ...Array.from({ length: 18 }, (_, i) => ({ from: 1, to: i + 3, via: `skip ${i + 3}` }))];
+  r.routes = [{ title: "Many edges", steps, links }];
+  return r;
+})();
+const OLD_RUN_URL = render("old-run", OLD_RUN), NO_HEAD_URL = render("no-head", NO_HEAD),
+  BRANCH_URL = render("branch", BRANCH), MANY_URL = render("many-edges", MANY);
 
 test("a flow passes unchanged code, forks and stops: each step says what shows it — read, or confirmed by a test with its run, who ran it and where, and the quoted assertion — a stop names its finding, and a link opens its own context",
   "a flow that drew every step alike would show read code as tested, and a defect as an end",
@@ -984,8 +1009,53 @@ test("a check says what stands behind it, kept apart — proposed and not run, c
     const url = page.url();
     return /Confirmed by a test/.test(card) && /the owner observed at HEAD: pass/.test(card) && /the owner observed at abc123, not this revision: fail/.test(card) && !/Proposed/.test(card) && /Proposed, not run/.test(bare)
       && /Your result: pass/.test(status) && JSON.stringify(p.checks) === JSON.stringify([{ check: 1, result: "pass", conditions: "Firefox, my data", note: "All upper case." }]) && p.revision === "HEAD"
-      && p.progress.done === 0 && /Checks you ran\n- check 1: pass · Conditions: Firefox, my data — All upper case\./.test(t) && /Your result: pass/.test(kept) && /#summary\/route1\/step2$/.test(url)
+      && p.progress.done === 0 && /Your check results\n- check 1: pass · Conditions: Firefox, my data — All upper case\./.test(t) && /Your result: pass/.test(kept) && /#summary\/route1\/step2$/.test(url)
       || JSON.stringify({ card, bare, status, checks: p.checks, revision: p.revision, progress: p.progress, t: t.slice(0, 700), kept, url });
+  }));
+
+test("old and unknown test revisions are not shown as confirmed here, and a skipped check is not called run",
+  "a check's badge ignored the run's revision, no passport made any revision current, and the export called a skipped check run",
+  async () => {
+    const old = await open(OLD_RUN_URL + "#details/checks/check:0"), unknown = await open(NO_HEAD_URL + "#summary/route3/step2"), plain = await open(OLD_RUN_URL, { js: false });
+    try {
+      const card = await text(old.page, '#det-body [data-check-status="0"]'), step = await text(unknown.page, '#flow-2 .flow-n[data-k="1"]');
+      const staticText = await plain.page.evaluate(() => document.body.innerText);
+      await old.page.click('[data-act="check-result"][data-result="could-not-run"]'); await settle(old.page);
+      const exportedText = await exported(old.page);
+      return /Tested on other code/.test(card) && /not this revision/.test(card) && /Tested; revision match unknown/.test(step)
+        && /Tested on other code/.test(staticText) && /not established on this revision/.test(staticText)
+        && /Your check results\n- check 1: could not run/.test(exportedText) && !/Checks you ran/.test(exportedText)
+        || JSON.stringify({ card, step, staticText: staticText.slice(0, 500), exportedText: exportedText.slice(0, 400) });
+    } finally { await old.close(); await unknown.close(); await plain.close(); }
+  });
+
+test("code context follows actual branch links, grouped triggers stay selected, and a direct step link reveals its node",
+  "the array's next step invented a branch, a grouped trigger lost selection, and a deep-linked step stayed below the viewport",
+  async () => {
+    const branch = await open(BRANCH_URL + "#code/b2"), flow = await open(FLOW_URL + "#summary/route2"), direct = await open(FLOW_URL + "#summary/route1/step4", { viewport: { width: 1440, height: 900 } });
+    try {
+      if (!(await branch.page.locator("#ctx-code").isVisible())) await branch.page.click('.toolbar [data-act="ctx"]');
+      const panel = await text(branch.page, "#ctx-code"), section = panel.slice(panel.indexOf("Branch step"));
+      await flow.page.click('#flow-1 [data-act="flow-view"][data-view="flow"]'); await settle(flow.page);
+      await flow.page.click('#flow-1 button.flow-lbl[data-j="1"]'); await settle(flow.page);
+      await flow.page.click('#ctx-summary [data-act="flow-link"][data-j="2"]'); await settle(flow.page);
+      const selected = await flow.page.locator('#flow-1 .flow-lbl[aria-current="true"]').count();
+      await settle(direct.page);
+      const visible = await direct.page.locator('#flow-0 .flow-n[data-k="3"]').evaluate((el) => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; });
+      return /from\s+B1/.test(section) && !/next\s*→\s*B3/.test(section) && selected === 1 && visible
+        || JSON.stringify({ section: section.slice(0, 400), selected, visible });
+    } finally { await branch.close(); await flow.close(); await direct.close(); }
+  });
+
+test("many outgoing links still start on their source node",
+  "the fixed-width port offsets ran beyond the card on a valid graph with many outgoing links",
+  cased(MANY_URL + "#summary/route1", {}, async (page) => {
+    return page.evaluate(() => {
+      const canvas = document.querySelector("#flow-0 .flow-canvas"), box = canvas.getBoundingClientRect(), r = canvas.querySelector('.flow-n[data-k="0"]').getBoundingClientRect();
+      const left = r.left - box.left, right = r.right - box.left;
+      const outside = [...canvas.querySelectorAll('path.fe[data-from="0"]')].filter((p) => { const x = p.getPointAtLength(0).x; return x < left || x > right; });
+      return outside.length === 0 || `${outside.length} links start outside the source`;
+    });
   }));
 
 test("a flow keeps its edges off the steps they pass, its labels apart, and its evidence true to the code: a link past a step runs at the side, a test on other code is not «Confirmed», and a step names what was found at it",

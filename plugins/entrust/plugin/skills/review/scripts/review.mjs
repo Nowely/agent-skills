@@ -69,6 +69,7 @@ export const sameRevision = (a, b) => {
   const x = String(a ?? "").trim().toLowerCase(), y = String(b ?? "").trim().toLowerCase();
   return Boolean(x && y) && (x === y || (Math.min(x.length, y.length) >= 7 && /^[0-9a-f]+$/.test(x) && /^[0-9a-f]+$/.test(y) && (x.startsWith(y) || y.startsWith(x))));
 };
+export const observationCurrent = (o, review) => o.diff === review.diff.sha256 && sameRevision(o.revision, review.passport?.head);
 // Who raised a point against the draft, and what the review did with it.
 export const CHALLENGERS = ["target", "critic", "verifier", "reviewer"];
 export const OUTCOMES = ["accepted", "rejected", "owner"];
@@ -206,7 +207,7 @@ export function previousOf(review, directory) {
 // Every fault of the review, and which block owns each changed line ("path\n+12" -> block index).
 // Warnings name what is substantively thin or unreachable without breaking referential integrity; a record
 // without the optional fields of the decision-first report gets none of them.
-export function check(review, files, directory) {
+export function check(review, files, directory, trustedRepo) {
   const errors = [], warnings = [], owner = new Map();
   const text = (v) => typeof v === "string" && v.trim() !== "", filled = (v) => Array.isArray(v) && v.length > 0;
   for (const field of ["title", "range", "verdict", "now", "target", "recommendation"]) if (!text(review[field])) errors.push(`"${field}" is missing`);
@@ -584,6 +585,7 @@ export function check(review, files, directory) {
       if (c && c.kind !== "ran") { errors.push(`${who}: confirmedBy cites coverage statement ${+m[1] + 1}, which is ${c.kind}, not a run`); continue; }
       if (c && !text(c.revision)) warnings.push(`${who}: confirmedBy cites a run that names no revision: say what code it ran on`);
       else if (c && text(head) && !sameRevision(c.revision, head)) warnings.push(`${who}: confirmedBy cites a run at ${c.revision}, not the reviewed head ${head}: the page shows it as tested at another revision`);
+      else if (c && !text(head)) warnings.push(`${who}: confirmedBy cites a run at ${c.revision}, but the reviewed head is unknown: the page cannot establish that the revisions match`);
     }
     if (!objects.some((s) => { const m = /^\/coverageStructured\/(\d+)$/.exec(String(s.ref ?? "")); return m && review.coverageStructured?.[+m[1]]?.kind === "ran"; }))
       errors.push(`${who}: confirmedBy names no "ran" coverage statement: cite the run, as {"ref": "/coverageStructured/N"}`);
@@ -700,9 +702,13 @@ export function check(review, files, directory) {
   else if (g && g.diff_sha256 !== review.diff?.sha256) warnings.push(`${GROUND} was made for another diff: run report.mjs ground again`);
   else if (g) {
     // the checkout as `ground` found it, read at its commit; gone, or its commit gone, the quotes are read beside the record only
-    const here = typeof g.repo === "string" && fs.existsSync(g.repo), known = here && (!g.sha || spawnSync("git", ["-C", g.repo, "cat-file", "-e", `${g.sha}^{commit}`]).status === 0);
-    if (!known) warnings.push(here ? `the commit ${GROUND} names (${g.sha}) is not in ${g.repo}: the quotes were read beside the record only` : `the checkout ${GROUND} names (${g.repo}) is not here: the quotes were read beside the record only`);
-    const quotes = checkQuotes(review, { roots: [{ root: directory, sha: null }, ...(known ? [{ root: g.repo, sha: g.sha ?? null }] : [])], diffFiles: files, heads: [g.sha, review.passport?.head] });
+    const here = typeof g.repo === "string" && fs.existsSync(g.repo);
+    let trusted = false;
+    try { trusted = Boolean(trustedRepo && here && fs.realpathSync(trustedRepo) === fs.realpathSync(g.repo)); } catch { /* no trusted checkout */ }
+    const known = trusted && (!g.sha || spawnSync("git", ["-C", trustedRepo, "cat-file", "-e", `${g.sha}^{commit}`]).status === 0);
+    if (!trusted) warnings.push(`the checkout in ${GROUND} was not supplied as a trusted repository: quotes were read beside the record only`);
+    else if (!known) warnings.push(`the commit ${GROUND} names (${g.sha}) is not in the supplied repository: quotes were read beside the record only`);
+    const quotes = checkQuotes(review, { roots: [{ root: directory, sha: null }, ...(known ? [{ root: trustedRepo, sha: g.sha ?? null }] : [])], diffFiles: files, heads: [known ? g.sha : null, review.passport?.head] });
     const words = (who) => who.slice(1).split("/").map((x) => /^\d+$/.test(x) ? +x + 1 : x).join(" ");
     for (const m of quotes.mismatches) errors.push(`${words(m.who)}: «${m.quote}» is not at ${m.at}${m.line !== null ? `, which reads «${m.line.trim()}»` : ", past the end of its file"}`);
     for (const m of quotes.base) warnings.push(`${words(m.who)}: ${m.at} quotes a line the diff removes: mark the place (base)`);

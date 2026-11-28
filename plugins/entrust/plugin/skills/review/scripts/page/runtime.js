@@ -552,7 +552,21 @@ function route(hash) {
   if (tab === "details" && rest) { const [sub, sel] = rest.split("/").map(dec); if (DETAIL_TABS.some((t) => t.id === sub)) { S.sub.details = sub; if (sel) S.sel.details = sel; showTab("details"); if (S.rendered.details) renderDetailBody(); return; } }
   if (tab === "summary" && rest && /^route\d+(\/(step|link)\d+)?$/.test(rest)) {
     const [, i, part, k] = /^route(\d+)(?:\/(step|link)(\d+))?$/.exec(rest), r = D.routes[+i - 1];
-    if (r && (!part || (part === "step" ? r.steps : r.links ?? [])[+k - 1])) { showTab("summary"); return select("summary", `route:${+i - 1}${part ? `:${part[0]}:${+k - 1}` : ""}`, { scroll: !part }); }
+    if (r && (!part || (part === "step" ? r.steps : r.links ?? [])[+k - 1])) {
+      showTab("summary");
+      select("summary", `route:${+i - 1}${part ? `:${part[0]}:${+k - 1}` : ""}`, { scroll: !part });
+      if (part) requestAnimationFrame(() => {
+        const card = $(`#flow-${+i - 1}`), index = +k - 1;
+        if (!card) return;
+        let el = part === "step" ? $(`[data-act="flow-step"][data-k="${index}"]`, card) : $(`[data-act="flow-link"][data-j="${index}"]`, card);
+        if (!el && part === "link") {
+          const link = r.links[index], first = r.links.findIndex((l) => l.from === link.from && l.to === link.to);
+          el = $(`[data-act="flow-link"][data-j="${first}"]`, card);
+        }
+        el?.scrollIntoView({ block: "center", inline: "nearest" });
+      });
+      return;
+    }
   }
   if (tab === "summary" && rest && /^r/.test(rest) && reqById.has(dec(rest.slice(1)))) { showTab("summary"); return select("summary", "req:" + dec(rest.slice(1)), { scroll: true }); }
   showTab(tab);
@@ -590,7 +604,8 @@ const flowView = (i) => FLOW.view[i] ?? (D.routes[i].kind === "states" ? "list" 
 const confirmedOf = (x) => x.confirmedBy && x.confirmedBy.runs.length ? x.confirmedBy : null;
 const testedHere = (x) => Boolean(confirmedOf(x)?.runs.some((run) => run.here));
 const evidenceTag = (x) => !confirmedOf(x) ? `<span class="tag neutral ev">${esc(L("p.flow.read"))}</span>`
-  : testedHere(x) ? `<span class="tag ok ev">${esc(L("p.flow.confirmed"))}</span>` : `<span class="tag warn ev">${esc(L("p.flow.confirmed-other"))}</span>`;
+  : testedHere(x) ? `<span class="tag ok ev">${esc(L("p.flow.confirmed"))}</span>`
+    : `<span class="tag warn ev">${esc(L(confirmedOf(x).runs.some((r) => r.here === null) ? "p.flow.confirmed-unknown" : "p.flow.confirmed-other"))}</span>`;
 const stepPlace = (s) => { if (s.block !== null) { const b = blk(s.block); return `${splitPath(b.path)[1]} ${b.where}`; } const [p, line] = cutLast(s.at, ":"); return line ? `${splitPath(p)[1]}:${line}` : s.at; };
 const stopRef = (s) => s.stops.finding !== null ? `F${s.stops.finding}` : `Q${s.stops.question}`;
 const stopKey = (s) => s.stops.finding !== null ? "f" + s.stops.finding : "q" + s.stops.question;
@@ -680,7 +695,11 @@ function drawFlow(i) {
   const reach = (e) => Math.max(...nodes.filter((nd) => rank[nd.k] >= Math.min(rank[e.from], rank[e.to]) && rank[nd.k] <= Math.max(rank[e.from], rank[e.to])).map((nd) => nd.r));
   // the gap above row g, from the row before's bottom (or the canvas's top) to the row's top, in lanes from its top
   const lanes = [], lane = (g) => { const top = g === 0 ? 0 : rowBottom[g - 1], n = lanes[g] = (lanes[g] ?? -1) + 1; return Math.min(rowTop[g] - 6, top + 9 + 7 * n); };
-  const portOut = [], portIn = [], port = (list, k, nd) => nd.r - 18 - 14 * (list[k] = (list[k] ?? -1) + 1);
+  const portOut = [], portIn = [], sideEdges = edges.filter(aside);
+  const port = (list, k, nd, end) => {
+    const count = sideEdges.filter((e) => e[end] === k).length, index = list[k] = (list[k] ?? 0) + 1;
+    return nd.l + 12 + (nd.r - nd.l - 24) * index / (count + 1);
+  };
   const ortho = (pts) => {
     let d = `M${pts[0][0]},${pts[0][1]}`;
     for (let k = 1; k < pts.length - 1; k++) {
@@ -696,7 +715,7 @@ function drawFlow(i) {
     // a state that stays loops over the left of its top, clear of the edges that leave and enter at its middle and right
     if (e.self) { const x1 = a.l + 22, x2 = a.l + 52; d = `M${x1},${a.t} C${x1},${a.t - 30} ${x2},${a.t - 30} ${x2},${a.t}`; x = (x1 + x2) / 2; y = a.t - 30; }
     else if (aside(e)) {
-      const sx = reach(e) + 26 + 18 * side++, ex = port(portOut, e.from, a), tx = port(portIn, e.to, b);
+      const sx = reach(e) + 26 + 18 * side++, ex = port(portOut, e.from, a, "from"), tx = port(portIn, e.to, b, "to");
       const out = e.back ? [ex, a.t] : [ex, a.b], y1 = e.back ? lane(rank[e.from]) : lane(rank[e.from] + 1), y2 = lane(rank[e.to]);
       d = ortho([out, [ex, y1], [sx, y1], [sx, y2], [tx, y2], [tx, b.t]]); x = sx; y = (y1 + y2) / 2; centred = false;
     }
@@ -739,7 +758,7 @@ function flowList(i) {
 function evidenceHtml(x) {
   const c = confirmedOf(x);
   if (!c) return `<p>${evidenceTag(x)} <span class="small sub">${esc(L("p.flow.read-note"))}</span></p>`;
-  return `<p>${evidenceTag(x)}</p><ul class="plain ev-list">${c.runs.map((run) => `<li><span class="lbl">${esc(L("p.flow.run"))}</span>${prose(run.text)}${run.revision ? ` <span class="muted small">${esc(L("p.coverage.at", run.revision))}</span>` : ` <span class="muted small">${esc(L("p.coverage.no-revision"))}</span>`}${whoWhere(run)}${run.here ? "" : ` <span class="tag warn">${esc(L("p.flow.not-head"))}</span>`}</li>`).join("")}
+  return `<p>${evidenceTag(x)}</p><ul class="plain ev-list">${c.runs.map((run) => `<li><span class="lbl">${esc(L("p.flow.run"))}</span>${prose(run.text)}${run.revision ? ` <span class="muted small">${esc(L("p.coverage.at", run.revision))}</span>` : ` <span class="muted small">${esc(L("p.coverage.no-revision"))}</span>`}${whoWhere(run)}${run.here === true ? "" : ` <span class="tag warn">${esc(L(run.here === null ? "p.flow.unknown-head" : "p.flow.not-head"))}</span>`}</li>`).join("")}
     ${c.asserts.map((a) => `<li><span class="lbl">${esc(L("p.flow.assertion"))}</span><span class="mono small">${slashBreaks(a.at)}</span><blockquote class="sel-quote">${esc(a.quote)}</blockquote></li>`).join("")}</ul>`;
 }
 const checksOn = (i, pick) => D.checks.map((c, k) => [c, k]).filter(([c]) => c.route && c.route.route === i + 1 && (!pick || pick(c.route)));
@@ -816,7 +835,14 @@ function syncFlow(sel) {
   if (p && FLOW.route !== p.i) { FLOW.route = p.i; return renderRoutes(); }
   if (FLOW.route === null) return;
   const card = $(`#flow-${FLOW.route}`); if (!card) return renderRoutes();
-  $$("[data-act=flow-step], [data-act=flow-link]", card).forEach((el) => el.setAttribute("aria-current", String(el.dataset.act === "flow-step" ? sel === `route:${el.dataset.route}:s:${el.dataset.k}` : sel === `route:${el.dataset.route}:l:${el.dataset.j}`)));
+  $$("[data-act=flow-step], [data-act=flow-link]", card).forEach((el) => {
+    let current = el.dataset.act === "flow-step" ? sel === `route:${el.dataset.route}:s:${el.dataset.k}` : sel === `route:${el.dataset.route}:l:${el.dataset.j}`;
+    if (!current && el.classList.contains("flow-lbl") && p?.kind === "l" && p.i === +el.dataset.route) {
+      const links = D.routes[p.i].links, first = links[+el.dataset.j], selected = links[p.k];
+      current = first && selected && first.from === selected.from && first.to === selected.to;
+    }
+    el.setAttribute("aria-current", String(Boolean(current)));
+  });
   $$("tr", card).forEach((tr) => tr.classList.toggle("sel", Boolean($(`[data-act=flow-link][aria-current="true"]`, tr))));
   $$(".route-row", $("#sum-routes")).forEach((row) => row.classList.toggle("sel", Boolean(p) && row.dataset.sel === `route:${p.i}`));
 }
@@ -827,8 +853,8 @@ const resultWord = (x) => ({ pass: L("check.result.pass"), fail: L("check.result
 const RESULT_CLS = { pass: "ok", fail: "bad", "could-not-run": "warn", observed: "q" };
 function checkStatus(c, k) {
   const own = state.checks?.["c" + (k + 1)], tags = [];
-  if (confirmedOf(c)) tags.push(`<span class="tag ok">${esc(L("p.flow.confirmed"))}</span>`);
-  for (const o of c.observations) tags.push(`<span class="tag dashed" title="${esc(L("p.check.earlier-note"))}">${esc(L(o.current ? "p.check.observed" : "p.check.observed-earlier", o.by ?? L("check.owner"), o.revision))}: ${esc(resultWord(o.result))}</span>`);
+  if (confirmedOf(c)) tags.push(evidenceTag(c));
+  for (const o of c.observations) tags.push(`<span class="tag dashed" title="${esc(L("p.check.earlier-note"))}">${esc(L(o.current ? "p.check.observed" : o.sameDiff && !o.revisionKnown ? "p.check.observed-unknown" : "p.check.observed-earlier", o.by ?? L("check.owner"), o.revision))}: ${esc(resultWord(o.result))}</span>`);
   if (own?.result) tags.push(`<span class="tag ${RESULT_CLS[own.result]}">${esc(L("p.check.yours", resultWord(own.result)))}</span>`);
   if (!tags.length) tags.push(`<span class="tag open">${esc(L("p.check.proposed"))}</span>`);
   return `<span class="check-status">${tags.join("")}</span>`;
@@ -1905,8 +1931,10 @@ function aboutBlock(b) {
     add("p.block.mechanism", `<button class="linkbtn" data-act="gomech" data-mech="${i}">${esc(m.name)}</button>${m.purpose ? ` — ${prose(m.purpose)}` : ""}${m.instead ? `<div class="small sub"><b>${esc(L("instead"))}:</b> ${prose(m.instead)}</div>` : ""}`);
   D.routes.forEach((r, i) => r.steps.forEach((s, k) => {
     if (s.block !== b.id) return;
-    const prev = r.steps[k - 1], next = r.steps[k + 1];
-    add("p.route", `<button class="linkbtn" data-act="goroute" data-route="${i}">${prose(r.title)}</button> <span class="muted small">${esc(L("p.route.of", k + 1, r.steps.length))}</span><div class="small">${prose(s.role)}</div><div class="route-nav">${prev ? `${esc(L("p.route.prev"))} ${prev.block !== null ? chip("b", prev.block) : `<span class="mono small">${esc(stepPlace(prev))}</span>`}` : ""}${next ? ` ${esc(L("p.route.next"))} ${next.block !== null ? chip("b", next.block) : `<span class="mono small">${esc(stepPlace(next))}</span>`}` : ""}</div>`);
+    const incoming = r.links ? r.links.filter((l) => l.to === k + 1).map((l) => r.steps[l.from - 1]) : [r.steps[k - 1]].filter(Boolean);
+    const outgoing = r.links ? r.links.filter((l) => l.from === k + 1).map((l) => r.steps[l.to - 1]) : [r.steps[k + 1]].filter(Boolean);
+    const places = (steps) => steps.map((step) => step.block !== null ? chip("b", step.block) : `<span class="mono small">${esc(stepPlace(step))}</span>`).join(" ");
+    add("p.route", `<button class="linkbtn" data-act="goroute" data-route="${i}">${prose(r.title)}</button> <span class="muted small">${esc(L("p.route.of", k + 1, r.steps.length))}</span><div class="small">${prose(s.role)}</div><div class="route-nav">${incoming.length ? `${esc(L("p.route.prev"))} ${places(incoming)}` : ""}${outgoing.length ? ` ${esc(L("p.route.next"))} ${places(outgoing)}` : ""}</div>`);
   }));
   if (SETS.carried.ids.has(b.id)) add("p.block.carried", `<span class="tag dashed">${esc(L("p.block.carried-tag"))}</span> <span class="small sub">${esc(L("p.block.carried-note"))}</span>`);
   const items = blockItems(b);

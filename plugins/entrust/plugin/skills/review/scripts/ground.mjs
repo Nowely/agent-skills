@@ -10,7 +10,19 @@ import { address } from "./diff.mjs";
 import { purposeOfPath, sameRevision } from "./review.mjs";
 
 const git = (dir, args) => spawnSync("git", ["-C", dir, ...args], { encoding: "utf8", maxBuffer: 512 * 1024 * 1024 });
-const strip = (s) => String(s).replace(/\s+/g, "");
+function strip(s) {
+  let out = "", quote = "", escaped = false;
+  for (const c of String(s)) {
+    if (quote) {
+      out += c;
+      if (escaped) escaped = false;
+      else if (c === "\\") escaped = true;
+      else if (c === quote) quote = "";
+    } else if (c === "'" || c === '"' || c === "`") { quote = c; out += c; }
+    else if (!/\s/.test(c)) out += c;
+  }
+  return out;
+}
 // A place `path:line` or `path:line-line`; one marked `(base)` is at the base and is not read here.
 const placeOf = (at) => { const m = /^(.+?):(\d+)(?:-(\d+))?$/.exec(String(at).trim()); return m ? { path: m[1], from: +m[2], to: +(m[3] ?? m[2]) } : null; };
 const looksLikeFile = (p) => /[/\\]/.test(p) || /\.[A-Za-z0-9]{1,6}$/.test(p);
@@ -86,7 +98,7 @@ function standsAt(lines, p, quote, json) {
   const unescape = (s) => s.replace(/\\(["\\/])/g, "$1").replace(/\\n/g, "");
   for (const as of json ? [(s) => s, unescape] : [(s) => s]) {
     const named = strip(as(lines0)).length, i = strip(as(window)).indexOf(want);
-    if (i >= 0 && (i < named || (named === 0 && i === 0))) return true;
+    if (i >= 0 && i < named) return true;
   }
   return false;
 }
@@ -379,9 +391,12 @@ export function candidatesOf(files, checkout, { perName = 12, calls = 120 } = {}
         const re = new RegExp(`(?<![\\w$.])(${[...aliases.keys()].map((a) => a.replace(/[$]/g, "\\$")).join("|")})\\s*\\(`, "g");
         lines.forEach((t, k) => {
           if (total >= calls || COMMENT.test(t) || /^\s*import\b/.test(t) || added.has(`${p}:${k + 1}`)) return;
-          const m = [...t.matchAll(re)].find((x) => inCode(t, x.index, false)), name = m && aliases.get(m[1]);
-          if (!name || definitionIn(t) === m[1] || (per.get(name) ?? 0) >= perName) return;
-          add({ kind: "call", name, at: `${p}:${k + 1}`, quote: t.trim().slice(0, 160), ...within(lines, k + 1) }); per.set(name, (per.get(name) ?? 0) + 1); total++;
+          for (const m of t.matchAll(re)) {
+            const name = aliases.get(m[1]);
+            if (total >= calls) break;
+            if (!inCode(t, m.index, false) || !name || definitionIn(t) === m[1] || (per.get(name) ?? 0) >= perName) continue;
+            add({ kind: "call", name, at: `${p}:${k + 1}`, quote: t.trim().slice(0, 160), ...within(lines, k + 1) }); per.set(name, (per.get(name) ?? 0) + 1); total++;
+          }
         });
       }
     }
@@ -445,10 +460,16 @@ export function readGround(review, directory) {
   try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch { return { fault: `${GROUND} is not JSON` }; }
 }
 // The checkout is at the reviewed state when every line the diff adds stands at its number in a file at its commit.
-export function driftOf(files, checkout) {
+export function driftOf(files, checkout, head) {
+  if (head && checkout.sha) {
+    const wanted = git(checkout.root, ["rev-parse", "--verify", `${head}^{commit}`]);
+    if (wanted.status !== 0) return `the reviewed head ${head} cannot be resolved`;
+    if (wanted.stdout.trim() !== checkout.sha) return `the checkout is not at the reviewed head ${head}`;
+  }
   const read = reader(path.resolve(checkout.root), checkout.sha);
   for (const file of files) {
     const lines = read(file.path), added = file.hunks.flat().filter((l) => l.kind === "add");
+    if (file.status === "D" && lines) return `${file.path} was deleted by the diff but exists in the checkout`;
     if (!added.length) continue;
     if (!lines) return `${file.path} is not in the checkout`;
     const off = added.find((l) => (lines[l.new - 1] ?? null) !== l.text.replace(/\r$/, ""));

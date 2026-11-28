@@ -10,7 +10,7 @@ import { highlight } from "./highlight.mjs";
 import { esc } from "./text.mjs";
 import { decisionRuntime } from "./decisions.mjs";
 import path from "node:path";
-import { keyOf, previousOf, sameRevision, sourceOf, weightOverview, PURPOSES, SHOTS } from "./review.mjs";
+import { keyOf, observationCurrent, previousOf, sameRevision, sourceOf, weightOverview, PURPOSES, SHOTS } from "./review.mjs";
 import { documentOf } from "./page/document.mjs";
 
 const read = (name) => fs.readFileSync(new URL(`./page/${name}`, import.meta.url), "utf8");
@@ -137,7 +137,7 @@ export function page(review, files, model, { syntax, directory } = {}) {
   const confirm = (list) => list?.length ? {
     runs: list.map((s) => /^\/coverageStructured\/(\d+)$/.exec(String(s.ref ?? ""))).filter(Boolean).map((m) => review.coverageStructured[+m[1]]).filter((c) => c?.kind === "ran")
       .map((c) => ({ text: c.text, revision: c.revision ?? null, by: c.by ?? null, where: c.where ?? null,
-        here: c.revision ? (review.passport?.head ? sameRevision(c.revision, review.passport.head) : true) : false })),
+        here: c.revision && review.passport?.head ? sameRevision(c.revision, review.passport.head) : null })),
     asserts: list.filter((s) => s.ref === undefined && s.at).map((s) => ({ at: s.at, quote: s.quote ?? "" })) } : null;
   const data = {
     title: review.title, range: review.range, language, labels,
@@ -175,7 +175,8 @@ export function page(review, files, model, { syntax, directory } = {}) {
     // an observation made on this diff is current; one made on another is earlier, whatever its revision is called
     checks: (review.checks ?? []).map((c) => ({ from: c.from, do: c.do, expect: c.expect, requirements: (c.requirements ?? []).map(String), route: c.route ?? null,
       confirmedBy: confirm(c.confirmedBy), observations: (c.observations ?? []).map((o) => ({ result: o.result, revision: o.revision ?? o.diff.slice(0, 12), conditions: o.conditions ?? null,
-        note: o.note ?? null, by: o.by ?? null, current: o.diff === review.diff.sha256 })) })),
+        note: o.note ?? null, by: o.by ?? null, current: observationCurrent(o, review), sameDiff: o.diff === review.diff.sha256,
+        revisionKnown: Boolean(o.revision && review.passport?.head) })) })),
     routes: (review.routes ?? []).map((r) => ({ title: r.title, kind: r.kind ?? "path", requirements: (r.requirements ?? []).map(String),
       steps: r.steps.map((s) => ({ block: s.block ?? null, at: s.at ?? null, quote: s.quote ?? null, role: s.role, via: s.via ?? "", value: s.value ?? null,
         stops: s.stops ? { finding: s.stops.finding === undefined ? null : String(s.stops.finding), question: s.stops.question ?? null } : null, confirmedBy: confirm(s.confirmedBy),

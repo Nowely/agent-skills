@@ -7,8 +7,8 @@
 //   node report.mjs comparisons <review.json> [<base-root> <head-root>]   emit the independent reader's source inventory as JSON
 //   node report.mjs ground <review.json> <repo>   read every quote at its place in the repository, list the entry points
 //                                          the changed code makes, and save them beside the record for check and render
-//   node report.mjs check <review.json>    validate without writing HTML
-//   node report.mjs render <review.json>   check the review; write <review>.html beside it and print the report
+//   node report.mjs check <review.json> [<repo>]    validate without writing HTML
+//   node report.mjs render <review.json> [<repo>]   check the review; write <review>.html beside it and print the report
 //
 // It reads only the files it is given, anywhere; references/report-data.md tells the reviewer what to write.
 // `render` refuses a review whose change map leaves a nonblank changed line out, puts one in two blocks, or names
@@ -24,7 +24,7 @@ import { candidatesOf, checkoutOf, driftOf, GROUND } from "./ground.mjs";
 import { labelsOf, languageOf } from "./labels.mjs";
 import { createSyntax } from "./highlight.mjs";
 import { page } from "./page.mjs";
-import { check, compact, lineRead, modelOf, mechanismCounts, ownerOf, sourceOf, staleCarried, weightCountsText, weightOverview, ESTABLISHED, VERDICTS, PURPOSES, SHOTS } from "./review.mjs";
+import { check, compact, lineRead, modelOf, mechanismCounts, observationCurrent, ownerOf, sameRevision, sourceOf, staleCarried, weightCountsText, weightOverview, ESTABLISHED, VERDICTS, PURPOSES, SHOTS } from "./review.mjs";
 
 const cited = (ids) => ids?.length ? ` (${ids.join(", ")})` : "";
 // What a block or unit rests on: its findings, or for a question the questions it waits on.
@@ -58,7 +58,15 @@ function markdown(review, { blocks, requirements, units, target, mechanisms, sce
   const written = new Set(units.filter((u) => !u.existing).map((u) => u.name));
   const names = (label, ids) => ids?.length ? ` ${t(label)} ${ids.join(", ")}.` : "";
   // A test that confirms a step, a link or a check: the run and the quoted assertion, for the verifier to check.
-  const confirmed = (list) => list?.length ? ` (${t("route.confirmed")}: ${srcs(list)})` : "";
+  const confirmed = (list) => {
+    if (!list?.length) return "";
+    const runs = list.map((s) => /^\/coverageStructured\/(\d+)$/.exec(String(s.ref ?? ""))).filter(Boolean)
+      .map((m) => review.coverageStructured?.[+m[1]]).filter((c) => c?.kind === "ran");
+    const head = review.passport?.head;
+    const key = runs.some((c) => sameRevision(c.revision, head)) ? "p.flow.confirmed"
+      : runs.some((c) => !c.revision || !head) ? "p.flow.confirmed-unknown" : "p.flow.confirmed-other";
+    return ` (${t(key)}: ${srcs(list)})`;
+  };
   const resultWord = (r) => ({ pass: t("check.result.pass"), fail: t("check.result.fail"), "could-not-run": t("check.result.could-not-run"), observed: t("check.result.observed") })[r];
   return [
     ...(review.passport ? [`${t("passport")}: ${(review.passport.links ?? []).map((l) => `${l.label} (${l.url})`).join("; ")}${review.passport.links?.length ? "; " : ""}`
@@ -86,7 +94,7 @@ function markdown(review, { blocks, requirements, units, target, mechanisms, sce
     ...(review.checks?.length ? [`## ${t("checks")}`, t("checks-note"), ...review.checks.map((c, index) =>
       `${index + 1}. ${c.from ? `${t("from")}: ${c.from} ` : ""}${t("do")}: ${c.do.join("; ")} ${t("expect")}: ${c.expect}${c.requirements?.length ? ` (${t("requirement").toLowerCase()} ${c.requirements.join(", ")})` : ""}`
         + `${c.route ? ` (${c.route.step !== undefined ? t("route.of-check.step", c.route.route, c.route.step) : c.route.link !== undefined ? t("route.of-check.link", c.route.route, c.route.link) : t("route.of-check", c.route.route)})` : ""}${confirmed(c.confirmedBy)}`
-        + (c.observations ?? []).map((o) => `\n   ${t("check.observed", o.by ?? t("check.owner"), o.revision ?? o.diff.slice(0, 12))}${o.diff === review.diff.sha256 ? "" : ` (${t("check.earlier")})`}: ${resultWord(o.result)}${o.conditions ? `; ${o.conditions}` : ""}${o.note ? ` — ${o.note}` : ""}`).join("")), ""] : []),
+        + (c.observations ?? []).map((o) => `\n   ${t("check.observed", o.by ?? t("check.owner"), o.revision ?? o.diff.slice(0, 12))}${observationCurrent(o, review) ? "" : ` (${t(o.diff === review.diff.sha256 ? "check.not-current" : "check.earlier")})`}: ${resultWord(o.result)}${o.conditions ? `; ${o.conditions}` : ""}${o.note ? ` — ${o.note}` : ""}`).join("")), ""] : []),
     ...(screens.length ? [`## ${t("screens")}`, ...screens.flatMap((s) => { const historical = s.provenance.startsWith("historical"); return [
       `- ${s.name}: ${SHOTS.filter((shot) => s[shot]).map((shot) => t(shot).toLowerCase()).join(", ") || t("no-pictures")}.${s.match ? ` ${t("matches")}` : ""}${historical ? ` (${t("screen.historical")}${s.revision ? ` @ ${s.revision}` : ""})` : ""}${historical && s.sources?.length ? ` (${srcs(s.sources)})` : ""}`,
       ...(s.differences ?? []).map((d) => `  - ${d.what}${d.why ? ` ${t("reason")}: ${d.why}` : ""}${d.finding === undefined ? "" : ` (${d.finding})`}`),
@@ -276,18 +284,20 @@ try {
     if (fault) throw new Error(fault);
     if (!fs.existsSync(repo) || !fs.statSync(repo).isDirectory()) throw new Error(`${process.argv[4]} is not a directory: give the checkout at the reviewed state`);
     // The checkout at its commit: every line the diff adds must stand there, or this is not the reviewed state.
-    const checkout = checkoutOf(repo), drift = driftOf(files, checkout);
+    const checkout = checkoutOf(repo), drift = driftOf(files, checkout, review.passport?.head);
     if (drift) throw new Error(`${checkout.root}${checkout.sha ? ` at ${checkout.sha.slice(0, 12)}` : ""} is not the reviewed state: ${drift}. Check out the reviewed head and run ground again`);
     if (!checkout.sha) console.error(`warning: ${checkout.root} is no git checkout: its files are read as they are now, and no callers are listed`);
+    if (!review.passport?.head && files.every((f) => !f.hunks.flat().some((l) => l.kind === "add"))) console.error("warning: the diff has no added lines and names no reviewed head; the checkout's revision is not established");
     fs.writeFileSync(path.join(directory, GROUND), `${JSON.stringify({ diff_sha256: review.diff.sha256, repo: checkout.root, sha: checkout.sha, candidates: candidatesOf(files, checkout) }, null, 1)}\n`);
-    const { errors, warnings, ground } = check(review, files, directory);
+    const { errors, warnings, ground } = check(review, files, directory, checkout.root);
     for (const warning of warnings) console.error(`warning: ${warning}`);
     if (errors.length) console.error(`Fix these ${errors.length} and run check again:\n${errors.map((e) => `- ${e}`).join("\n")}`);
     console.log(`${GROUND}: ${ground?.found ?? 0} places found in the changed code, ${ground?.unlisted.length ?? 0} on no route; ${ground?.unseen?.length ?? 0} of ${ground?.steps ?? 0} route steps in production code it did not find; ${ground?.checked ?? 0} quotes read at their places, ${ground?.skipped ?? 0} not read (another revision, a base line, or no file).`);
     process.exit(errors.length ? 1 : 0);
   } else if (["render", "check"].includes(command) && argument) {
     const bytes = fs.readFileSync(argument), review = JSON.parse(bytes.toString("utf8")), directory = path.dirname(path.resolve(argument));
-    const { files, fault } = changeOf(review, directory), { errors, warnings = [], owner, ground = null } = fault ? { errors: [fault], owner: new Map() } : check(review, files, directory);
+    const trustedRepo = process.argv[4] ? path.resolve(process.argv[4]) : undefined;
+    const { files, fault } = changeOf(review, directory), { errors, warnings = [], owner, ground = null } = fault ? { errors: [fault], owner: new Map() } : check(review, files, directory, trustedRepo);
     if (errors.length) {
       console.error(`The review does not match the diff; fix these ${errors.length} and check again:\n${errors.map((e) => `- ${e}`).join("\n")}`);
       process.exit(1);
@@ -310,7 +320,7 @@ try {
     fs.writeFileSync(target, page(review, files, model, { syntax, directory }));
     console.log(`${markdown(review, model, labelsOf(review))}\n\n${labelsOf(review)("page")}: ${target}`);
   } else {
-    console.error("usage: report.mjs scaffold <diff> <review.json> | report.mjs carry <previous/review.json> <review.json> | report.mjs lines <diff | review.json> | report.mjs ground <review.json> <repo> | report.mjs comparisons <review.json> [<base-root> <head-root>] | report.mjs check <review.json> | report.mjs render <review.json>");
+    console.error("usage: report.mjs scaffold <diff> <review.json> | report.mjs carry <previous/review.json> <review.json> | report.mjs lines <diff | review.json> | report.mjs ground <review.json> <repo> | report.mjs comparisons <review.json> [<base-root> <head-root>] | report.mjs check <review.json> [<repo>] | report.mjs render <review.json> [<repo>]");
     process.exit(2);
   }
 } catch (error) {

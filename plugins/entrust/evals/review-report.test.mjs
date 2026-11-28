@@ -476,6 +476,29 @@ test("a check keeps the point of a flow it exercises, the test that asserts the 
     return !wrong.length || wrong.join("\n");
   });
 
+test("a confirmation needs a known matching head, and an observation needs both the same diff and revision",
+  "without a passport a run on old code was shown as current; an old observation on the same diff was shown as current",
+  () => {
+    const old = "abc1234", current = "def5678";
+    const runCase = (withPassport) => {
+      const result = render((r) => {
+        if (withPassport) r.passport = { repository: "example/repo", base: "0000000", head: current, reviewedAt: "2026-01-01" };
+        r.coverageStructured = [{ kind: "ran", text: "A prior run.", revision: old, sources: [{ at: "logs/run.txt:1", quote: "ok" }] }];
+        const confirmedBy = [{ ref: "/coverageStructured/0" }, { at: "test/archive.test.js:5", quote: "assert upper" }];
+        r.routes = [{ title: "A path", steps: [{ block: 1, role: "Read.", confirmedBy }, { block: 2, role: "Use.", via: "the value" }] }];
+        r.checks = [{ do: ["Open it."], expect: "It opens.", confirmedBy, observations: [{ result: "pass", diff: r.diff.sha256, revision: old }] }];
+      });
+      if (result.status !== 0) return result.stderr;
+      const markup = fs.readFileSync(html, "utf8"), d = dataOf(markup);
+      if (d.routes[0].steps[0].confirmedBy.runs[0].here !== (withPassport ? false : null)) return "wrong current-run state";
+      if (d.checks[0].observations[0].current) return "old observation marked current";
+      const expected = withPassport ? "Tested on other code" : "Tested; revision match unknown";
+      if (!markup.includes(expected) || !result.stdout.includes(expected) || !result.stdout.includes("not established on this revision")) return "static or print label missing";
+      return true;
+    };
+    return runCase(true) === true && runCase(false) === true || `with passport: ${runCase(true)}, without: ${runCase(false)}`;
+  });
+
 test("check warns of a confirmation by a run on other code and of a step at a line the diff changes, and a step names what was found or asked at it without ending the path",
   "a test run at another revision read as tested here, an «unchanged» step stood on a changed line, and a finding in the middle of a loop needed a duplicated step (PR 119 trial)",
   () => {
@@ -540,11 +563,54 @@ test("ground reads every quote at its place in the repository — check then ref
     if (g.status !== 0 || JSON.stringify(kinds) !== JSON.stringify(want) || !/4 places found in the changed code, 0 on no route; 0 of 2 route steps in production code it did not find; 1 quotes read/.test(g.stdout)) return JSON.stringify({ status: g.status, out: g.stdout, err: g.stderr, kinds });
     // without a route, check names what the script found; a quote not at its place is refused, saying what is there
     write({ ...routed, routes: [] });
-    const bare = report("check", path.join(out, "review.json"));
+    const bare = report("check", path.join(out, "review.json"), repoDir);
     if (bare.status !== 0 || !/4 of 4 places the script found in the changed code are on no route \(function total at src\/a\.js:2; case two at src\/a\.js:4/.test(bare.stderr)) return `no route: ${bare.stderr}`;
     write({ ...routed, routes: [{ ...routed.routes[0], steps: [routed.routes[0].steps[0], { ...routed.routes[0].steps[1], quote: "total(9)" }] }] });
-    const wrong = report("check", path.join(out, "review.json"));
+    const wrong = report("check", path.join(out, "review.json"), repoDir);
     return wrong.status === 1 && wrong.stderr.includes("routes 1 steps 2: «total(9)» is not at src/use.js:2, which reads «export const y = () => total(2);»") || wrong.stderr;
+  });
+
+test("ground checks quoted string contents and the named line, and a supplied checkout is the only repository check reads",
+  "a changed string or a quote on the next nonblank line passed, and a ground file could select an unrelated local directory",
+  () => {
+    const out = fs.mkdtempSync(path.join(run, "ground-trust-")), outside = path.join(out, "unrelated"), recordDir = path.join(out, "record");
+    fs.mkdirSync(outside); fs.mkdirSync(recordDir);
+    fs.writeFileSync(path.join(outside, "sample.js"), '\n\nassert.equal(code, "A B");\n');
+    const quoted = (at, quote) => checkQuotes({ source: { at, quote } }, { roots: [{ root: outside }] });
+    if (quoted("sample.js:3", 'assert.equal(code, "AB");').mismatches.length !== 1) return "changed string value passed";
+    if (quoted("sample.js:1", 'assert.equal(code, "A B");').mismatches.length !== 1) return "empty line passed";
+    if (quoted("sample.js:3", 'assert.equal( code, "A B" );').checked !== 1) return "formatting around the string did not match";
+    const r = structuredClone(REVIEW);
+    r.screens = [];
+    r.requirements[0].sources = [{ at: "sample.js:3", quote: "not present" }];
+    fs.copyFileSync(patch, path.join(recordDir, "source.diff"));
+    fs.writeFileSync(path.join(recordDir, "review.json"), JSON.stringify(r));
+    fs.writeFileSync(path.join(recordDir, "ground.json"), JSON.stringify({ diff_sha256: r.diff.sha256, repo: outside, sha: null, candidates: [] }));
+    const file = path.join(recordDir, "review.json"), untrusted = report("check", file), trusted = report("check", file, outside);
+    return untrusted.status === 0 && /not supplied as a trusted repository/.test(untrusted.stderr)
+      && !untrusted.stderr.includes('assert.equal(code, "A B")') && trusted.status === 1 && trusted.stderr.includes('assert.equal(code, "A B")')
+      || JSON.stringify({ untrusted: untrusted.stderr, trusted: trusted.stderr });
+  });
+
+test("ground refuses a deleted file that still exists and finds two renamed calls on one line",
+  "a deletion has no additions to check, and the alias search stopped at the first match on a line",
+  () => {
+    const dir = fs.mkdtempSync(path.join(run, "ground-alias-"));
+    const git = (...a) => spawnSync("git", ["-C", dir, "-c", "user.email=t@example.com", "-c", "user.name=t", ...a], { encoding: "utf8" });
+    git("init", "-q");
+    fs.writeFileSync(path.join(dir, "lib.js"), "export function first() { return 1; }\nexport function second() { return 1; }\n");
+    fs.writeFileSync(path.join(dir, "caller.js"), "import { first as a, second as b } from './lib.js';\na(); b();\n");
+    fs.writeFileSync(path.join(dir, "gone.js"), "gone\n");
+    git("add", "-A"); git("commit", "-qm", "base");
+    fs.writeFileSync(path.join(dir, "lib.js"), "export function first() { return 2; }\nexport function second() { return 2; }\n");
+    git("add", "-A"); git("commit", "-qm", "changed");
+    const changed = parseDiff(git("diff", "HEAD~1", "HEAD").stdout), calls = candidatesOf(changed, checkoutOf(dir)).filter((c) => c.kind === "call").map((c) => c.name).sort();
+    fs.rmSync(path.join(dir, "gone.js")); git("add", "-A"); git("commit", "-qm", "deleted");
+    const deleted = parseDiff(git("diff", "HEAD~1", "HEAD").stdout);
+    git("checkout", "-q", "HEAD~1");
+    const drift = driftOf(deleted, checkoutOf(dir));
+    return JSON.stringify(calls) === JSON.stringify(["first", "second"]) && /deleted by the diff but exists/.test(drift ?? "")
+      || JSON.stringify({ calls, drift });
   });
 
 test("ground reads at the reviewed commit and refuses a checkout that is not there; a quote passes where it stands beside the record or in the code, never outside them; a removed line without (base) is named, not refused; a change to a function's body lists the function and the calls that reach it, a caller only by its place, and tests, prose and namesakes are no entry points",
@@ -590,7 +656,7 @@ test("ground reads at the reviewed commit and refuses a checkout that is not the
       || !/etc\/passwd:1 is no file in the checkout or beside the record/.test(g.stderr) || /root:x:/.test(g.stdout + g.stderr)) return `warnings: ${g.stderr}`;
     // a later checkout changes nothing: the quotes are read at the saved commit
     git("checkout", "-q", "HEAD~1");
-    const later = report("check", file);
+    const later = report("check", file, repoDir);
     git("checkout", "-q", "-");
     return later.status === 0 || `after a checkout: ${later.stderr}`;
   });
