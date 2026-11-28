@@ -5,7 +5,7 @@ forensics remain in the repository references and release notes.
 
 ## Unreleased
 
-- rnd is rewritten dense: its body is about 7,100 characters, from about 19,900, and its reference pages are
+- rnd is rewritten dense: its body is about 7,400 characters, from about 19,900, and its reference pages are
   `writing.md`, `research.md` and a rewritten `reflection.md`. The removed pages are `analysis`, `checks`, `critics`,
   `hosts`, `plan` and `structure`; anything that links them breaks. It states the invariants of a fact (a value
   changes only on the user's words naming it; two places that disagree are a question for the user, never a merge; a
