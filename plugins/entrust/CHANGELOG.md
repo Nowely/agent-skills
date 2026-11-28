@@ -24,6 +24,10 @@ forensics remain in the repository references and release notes.
   folder that holds the plugin's manifest; a Repair whose gate lists a line is a Change and returns to the plan; the
   dispositions reader starts when the gate reports a disposition answered, not on an empty list; a choice left to the
   agent keeps both disagreeing values.
+- rnd's research method is rewritten dense and structured: sections in the order of the work, one rule a bullet, a
+  table that matches the evidence and its control to the question, and no hedge; every rule stays, and the
+  dispositions name the place each old line went. It now says how `unknown` counts toward a verdict: the plan says so
+  before the runs, and unsaid it counts as `false` for every statement.
 
 ## 0.51.0 — 2026-11-28
 

@@ -337,11 +337,7 @@ retired | references/checks.md:35 | messages.md:15 | lines of the old `rnd` may 
 retired | references/checks.md:36 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/checks.md:37 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/checks.md:38 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
-moved | references/checks.md:39 | references/research.md:44 | control only for a contrast supported by comparable tasks, context, conditions and assessment; otherwise
-moved | references/checks.md:39 | references/research.md:38 | skill was absent. Hold other conditions common where feasible, record actual order and any differences, and
-moved | references/checks.md:39 | references/research.md:66 | and selection of the candidate. Freezing or publishing an already used case does not make it held out. A
 retired | references/checks.md:40 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
-moved | references/checks.md:41 | references/research.md:45 | report it as context. If a required control is unknown, the corresponding comparison is not established.
 retired | references/checks.md:42 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/checks.md:43 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/checks.md:44 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
@@ -943,9 +939,6 @@ retired | references/reflection.md:160 | messages.md:15 | lines of the old `rnd`
 retired | references/research.md:11 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/research.md:12 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/research.md:13 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
-moved | references/research.md:14 | references/research.md:12 | before starting the rest, and stop before irreversible or external actions, or simulate them up to that point.
-moved | references/research.md:15 | references/research.md:12 | before starting the rest, and stop before irreversible or external actions, or simulate them up to that point.
-moved | references/research.md:15 | references/research.md:13 | Ordinary reading and authorized artifacts remain available; apply actual permissions to independently
 retired | references/research.md:16 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/research.md:17 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/research.md:18 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
@@ -1054,3 +1047,142 @@ retired | references/writing.md:91 | messages.md:15 | lines of the old `rnd` may
 retired | references/writing.md:92 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/writing.md:93 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/writing.md:94 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
+# research.md rewritten dense and structured (L15): moved where the new page states each fact
+moved | references/checks.md:39 | references/research.md:69 | Reuse a control only for a contrast that comparable tasks, context, conditions and assessment support; otherwise report it as context.
+moved | references/checks.md:39 | references/research.md:65 | Hold the other conditions common, and where one cannot be, record the difference
+moved | references/checks.md:39 | references/research.md:46 | Formative or regression material already used is not independent of the candidate's development and selection; freezing or publishing a used case does not make it held out.
+moved | references/checks.md:41 | references/research.md:71 | A required control that is unknown leaves its comparison unestablished.
+moved | references/research.md:3 | references/research.md:3 | The general method for research across the marketplace. Exploratory work develops a question; a confirmatory
+moved | references/research.md:4 | references/research.md:4 | comparison tests one fixed before its results. An experiment's own protocol adds details, such as the review skill's
+moved | references/research.md:5 | references/research.md:4 | comparison tests one fixed before its results. An experiment's own protocol adds details, such as the review skill's
+moved | references/research.md:5 | references/research.md:5 | `plugins/entrust/evals/review/protocol.md`, which exists only in this repository's checkout. A record made under an
+moved | references/research.md:7 | references/research.md:6 | earlier method stays a record of that method: none of its results counts as obtained under this one.
+moved | references/research.md:9 | references/research.md:8 | On the Research route, follow it within the permissions and budget that actually apply: choose the work the question
+moved | references/research.md:10 | references/research.md:9 | needs, sessions included when authorized, and record their scope and cost. The work goes in this order:
+moved | references/research.md:14 | references/research.md:107 | Stop each session before an irreversible or external action, or simulate it up to that point. Ordinary reading and
+moved | references/research.md:15 | references/research.md:107 | Stop each session before an irreversible or external action, or simulate it up to that point.
+moved | references/research.md:15 | references/research.md:107 | Ordinary reading and authorized artifacts stay available, and an independently authorized practical run keeps its actual permissions.
+moved | references/research.md:23 | references/research.md:17 | State what the research can decide, what is observed, and the alternatives that matter.
+moved | references/research.md:23 | references/research.md:18 | Identify the unit studied; a particular observation is no claim about repeated use or a wider population.
+moved | references/research.md:24 | references/research.md:18 | Identify the unit studied; a particular observation is no claim about repeated use or a wider population.
+moved | references/research.md:25 | references/research.md:18 | Identify the unit studied; a particular observation is no claim about repeated use or a wider population.
+moved | references/research.md:25 | references/research.md:27 | An exploratory investigation may change direction as evidence appears. Keep its starting question, sources,
+moved | references/research.md:26 | references/research.md:28 | discoveries and changes of interpretation, and never present the final question as fixed in advance.
+moved | references/research.md:27 | references/research.md:28 | discoveries and changes of interpretation, and never present the final question as fixed in advance.
+moved | references/research.md:29 | references/research.md:78 | For a confirmatory comparison, before the measured runs:
+moved | references/research.md:31 | references/research.md:80 | Record the question, the expected contrast, the arms or other comparators, and what each receives.
+moved | references/research.md:31 | references/research.md:81 | State the intended intervention and the conditions meant to be common
+moved | references/research.md:32 | references/research.md:81 | State the intended intervention and the conditions meant to be common; never call the model's complete context
+moved | references/research.md:33 | references/research.md:82 | identical when the intervention changes it.
+moved | references/research.md:34 | references/research.md:83 | Record the materials with their provenance, selection criteria and known limitations; freeze the available inputs
+moved | references/research.md:35 | references/research.md:84 | and identify their versions; record what could not be preserved or independently checked.
+moved | references/research.md:36 | references/research.md:85 | Record the primary outcomes and how each is assessed, the sample and repetitions, the budget, the stopping rule,
+moved | references/research.md:38 | references/research.md:87 | Record the expected model, effort, host, tools, permissions and shared instructions, and how actual exposure and
+moved | references/research.md:39 | references/research.md:88 | deviations will be observed; requested settings and observed metadata are different evidence.
+moved | references/research.md:41 | references/research.md:25 | is there a difference | a comparison | one chosen for this question, never by a universal formula
+moved | references/research.md:41 | references/research.md:63 | A baseline tests the claimed addition only under its actual prompt, environment and permissions; never call it
+moved | references/research.md:42 | references/research.md:63 | A baseline tests the claimed addition only under its actual prompt, environment and permissions; never call it
+moved | references/research.md:42 | references/research.md:64 | instruction-free because one skill was absent.
+moved | references/research.md:43 | references/research.md:64 | instruction-free because one skill was absent.
+moved | references/research.md:43 | references/research.md:65 | Hold the other conditions common, and where one cannot be, record the difference; record the actual order, and
+moved | references/research.md:44 | references/research.md:66 | explain what cannot be observed.
+moved | references/research.md:44 | references/research.md:67 | Randomization and neutral labels reduce bias; they establish no identical context, independence or full
+moved | references/research.md:45 | references/research.md:67 | Randomization and neutral labels reduce bias; they establish no identical context, independence or full
+moved | references/research.md:47 | references/research.md:23 | what happened in one case | a practical run | none
+moved | references/research.md:47 | references/research.md:24 | does one result meet its requirements | an assessment against them | none
+moved | references/research.md:48 | references/research.md:24 | does one result meet its requirements | an assessment against them | none
+moved | references/research.md:48 | references/research.md:25 | is there a difference | a comparison | one chosen for this question
+moved | references/research.md:48 | references/research.md:69 | Reuse a control only for a contrast
+moved | references/research.md:49 | references/research.md:69 | Reuse a control only for a contrast that comparable tasks, context, conditions and assessment support; otherwise
+moved | references/research.md:50 | references/research.md:70 | report it as context.
+moved | references/research.md:50 | references/research.md:71 | A required control that is unknown leaves its comparison unestablished.
+moved | references/research.md:51 | references/research.md:72 | Unknown delivery leaves the causal effect of actual activation unknown; a comparison supported by assignment or
+moved | references/research.md:52 | references/research.md:73 | availability is still reported, with its limits.
+moved | references/research.md:52 | references/research.md:74 | Keep availability, selection, delivery and actual influence apart.
+moved | references/research.md:53 | references/research.md:74 | Keep availability, selection, delivery and actual influence apart.
+moved | references/research.md:57 | references/research.md:32 | Before the design of a new skill, procedure or unfamiliar solution settles, look for existing approaches that could
+moved | references/research.md:58 | references/research.md:32 | Before the design of a new skill, procedure or unfamiliar solution settles, look for existing approaches that could
+moved | references/research.md:58 | references/research.md:33 | change the choice. A narrow local change whose precedent is already known needs no separate survey.
+moved | references/research.md:59 | references/research.md:33 | change the choice. A narrow local change whose precedent is already known needs no separate survey.
+moved | references/research.md:61 | references/research.md:35 | Look for applicable tools and established practice as well as original research.
+moved | references/research.md:61 | references/research.md:36 | Follow each material claim to its owner's documentation, source code or study.
+moved | references/research.md:62 | references/research.md:36 | Follow each material claim to its owner's documentation, source code or study.
+moved | references/research.md:62 | references/research.md:37 | Call a solution popular only on evidence of its adoption; popularity is a reason to examine an approach, not proof
+moved | references/research.md:63 | references/research.md:37 | Call a solution popular only on evidence of its adoption; popularity is a reason to examine an approach, not proof that it works here.
+moved | references/research.md:63 | references/research.md:39 | Record the sources, their context, benefits, tradeoffs and limits
+moved | references/research.md:64 | references/research.md:39 | Record the sources, their context, benefits, tradeoffs and limits, and what the design reuses, adapts or does
+moved | references/research.md:65 | references/research.md:39 | what the design reuses, adapts or does differently.
+moved | references/research.md:65 | references/research.md:41 | Where useful evidence cannot be found or reached, record that limit; never assert that no prior work exists.
+moved | references/research.md:66 | references/research.md:41 | Where useful evidence cannot be found or reached, record that limit; never assert that no prior work exists.
+moved | references/research.md:66 | references/research.md:42 | Searches and the sources they share keep the boundary of [Privacy](#privacy).
+moved | references/research.md:68 | references/research.md:44 | ## Choose the material
+moved | references/research.md:70 | references/research.md:46 | Formative or regression material already used is not independent of the candidate's development and selection;
+moved | references/research.md:71 | references/research.md:46 | Formative or regression material already used is not independent of the candidate's development and selection;
+moved | references/research.md:71 | references/research.md:47 | freezing or publishing a used case does not make it held out.
+moved | references/research.md:72 | references/research.md:48 | A new case can have unknown prior model exposure; claim none without evidence.
+moved | references/research.md:73 | references/research.md:49 | A confirmatory comparison sets its case selection rules before the results, keeps easy cases beside difficult ones,
+moved | references/research.md:74 | references/research.md:50 | and reports the whole selected set.
+moved | references/research.md:74 | references/research.md:51 | Exploratory work records each change in selection as it happens.
+moved | references/research.md:75 | references/research.md:52 | A deliberately selected set does not, by being selected, represent a production population.
+moved | references/research.md:77 | references/research.md:53 | Where possible, check that the task's requirements, references and assessment criteria agree; document each
+moved | references/research.md:78 | references/research.md:53 | Where possible, check that the task's requirements, references and assessment criteria agree
+moved | references/research.md:78 | references/research.md:55 | Keep every genuine requirement; never remove one silently to make a control look neutral.
+moved | references/research.md:79 | references/research.md:56 | Identify the clues that reveal an expected answer.
+moved | references/research.md:79 | references/research.md:53 | document each ambiguity and each contract that is unavailable
+moved | references/research.md:79 | references/research.md:57 | A passing test suite, an accepted change or the absence of later fixes proves no case free of defects.
+moved | references/research.md:80 | references/research.md:57 | A passing test suite, an accepted change or the absence of later fixes proves no case free of defects.
+moved | references/research.md:81 | references/research.md:135 | When a material flaw is found after the results, keep the original inputs and results, name the claims it affects,
+moved | references/research.md:82 | references/research.md:136 | and record the correction as an explicit later version or addendum.
+moved | references/research.md:84 | references/research.md:58 | Add no evaluation finding or grading criterion to a participant's inputs unless it is the intervention studied. A
+moved | references/research.md:85 | references/research.md:58 | Add no evaluation finding or grading criterion to a participant's inputs unless it is the intervention studied. A
+moved | references/research.md:85 | references/research.md:59 | genuine task that names the issue keeps it, and the exposure is recorded.
+moved | references/research.md:86 | references/research.md:123 | it the source evidence the task needs and neutral labels where they apply, and record where format or context can
+moved | references/research.md:87 | references/research.md:123 | it the source evidence the task needs and neutral labels where they apply, and record where format or context can
+moved | references/research.md:87 | references/research.md:128 | Assess unexpected findings as well as expected ones.
+moved | references/research.md:88 | references/research.md:129 | Keep apart a supported observation, a contradicted claim, an unresolved question and a reasoned judgement; missing
+moved | references/research.md:89 | references/research.md:130 | evidence is `unknown`, neither a pass nor a failure.
+moved | references/research.md:89 | references/research.md:131 | A demonstrated missed requirement is a failure even when every arm misses it; report absolute compliance apart from
+moved | references/research.md:90 | references/research.md:131 | A demonstrated missed requirement is a failure even when every arm misses it; report absolute compliance apart from
+moved | references/research.md:90 | references/research.md:133 | Keep the original assessments, and explain substantive disagreements and later checks.
+moved | references/research.md:91 | references/research.md:133 | explain substantive disagreements and later checks
+moved | references/research.md:91 | references/research.md:134 | Independent checking reduces error; it does not make a model's judgement ground truth.
+moved | references/research.md:92 | references/research.md:134 | Independent checking reduces error; it does not make a model's judgement ground truth.
+moved | references/research.md:94 | references/research.md:13 | [run](#run), [assess](#assess) and [report](#report)
+moved | references/research.md:94 | references/research.md:140 | Report the observations with their provenance
+moved | references/research.md:96 | references/research.md:112 | Keep every assigned attempt with its status: incomplete runs, transport failures, repairs, deviations, and
+moved | references/research.md:97 | references/research.md:113 | exclusions with their reasons.
+moved | references/research.md:97 | references/research.md:114 | In an availability comparison, a participant that does not use an available intervention stays in its assigned
+moved | references/research.md:98 | references/research.md:114 | In an availability comparison, a participant that does not use an available intervention stays in its assigned group: that decision is an outcome.
+moved | references/research.md:98 | references/research.md:116 | Where delivery is intended but cannot be verified
+moved | references/research.md:99 | references/research.md:116 | Where delivery is intended but cannot be verified, record it as unknown; an analysis restricted to confirmed
+moved | references/research.md:100 | references/research.md:117 | delivery is secondary and open to bias.
+moved | references/research.md:102 | references/research.md:100 | Before a run, name the normal feedback and self-repair steps that belong to the workflow, a checker among them,
+moved | references/research.md:103 | references/research.md:102 | every attempt and its cost will be recorded.
+moved | references/research.md:103 | references/research.md:101 | since a checker can change an answer's substance as well as its format; the operator intervention allowed; and how
+moved | references/research.md:104 | references/research.md:101 | since a checker can change an answer's substance as well as its format; the operator intervention allowed; and how
+moved | references/research.md:104 | references/research.md:109 | Feed no hidden grading criterion or desired finding back to a participant in the primary comparison.
+moved | references/research.md:105 | references/research.md:109 | Feed no hidden grading criterion or desired finding back to a participant in the primary comparison.
+moved | references/research.md:105 | references/research.md:110 | Keep the earlier and final artifacts there are, and ask participants for no extra intermediate work solely for the
+moved | references/research.md:106 | references/research.md:110 | Keep the earlier and final artifacts there are, and ask participants for no extra intermediate work solely for the
+moved | references/research.md:108 | references/research.md:140 | Report the observations with their provenance, the alternatives considered, the sample and missing data, the
+moved | references/research.md:109 | references/research.md:141 | uncertainties, the interventions and the material deviations.
+moved | references/research.md:109 | references/research.md:142 | Report quality and harm apart from time, resource counters and price; infer no price, and add no incompatible
+moved | references/research.md:110 | references/research.md:142 | Report quality and harm apart from time, resource counters and price; infer no price, and add no incompatible
+moved | references/research.md:110 | references/research.md:144 | A small pilot shows that a particular event occurred, not a stable comparative effect.
+moved | references/research.md:111 | references/research.md:144 | A small pilot shows that a particular event occurred, not a stable comparative effect.
+moved | references/research.md:112 | references/research.md:145 | Never choose a favourable outcome, subset, interpretation or stopping point after seeing the results and present it
+moved | references/research.md:113 | references/research.md:146 | as the original confirmatory analysis; label later exploration as such.
+moved | references/research.md:115 | references/research.md:92 | Start from the user's ordinary host configuration, tools and existing permissions, and do not replace them
+moved | references/research.md:116 | references/research.md:93 | deny-by-default allowlist, sandbox or further provider or tool restriction unless the user asks for it or the
+moved | references/research.md:117 | references/research.md:94 | approved comparison requires it.
+moved | references/research.md:117 | references/research.md:95 | Keep the existing safety limits, and apply an agreed exception, such as a specialised skill left out of a control,
+moved | references/research.md:118 | references/research.md:95 | Keep the existing safety limits, and apply an agreed exception, such as a specialised skill left out of a control,
+moved | references/research.md:119 | references/research.md:98 | When the access or privacy boundary required cannot be met, stop; never change the setup silently.
+moved | references/research.md:120 | references/research.md:97 | Build no separate isolation system by default, and claim no isolation that was not enforced.
+moved | references/research.md:121 | references/research.md:118 | Record what the available logs show and what they cannot establish.
+moved | references/research.md:121 | references/research.md:151 | Preserve raw inputs, transcripts and artifacts only where authorized.
+moved | references/research.md:122 | references/research.md:151 | Preserve raw inputs, transcripts and artifacts only where authorized.
+moved | references/research.md:122 | references/research.md:152 | Publish no private project material, and send none to an external service, without explicit authorization and
+moved | references/research.md:123 | references/research.md:152 | Publish no private project material, and send none to an external service, without explicit authorization and
+moved | references/research.md:124 | references/research.md:153 | a disclosure check; disclose no secret.
+moved | references/research.md:124 | references/research.md:147 | A hash identifies particular bytes, not their safety, their completeness or the truth of a conclusion.
