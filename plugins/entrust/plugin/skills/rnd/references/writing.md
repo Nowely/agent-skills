@@ -4,7 +4,8 @@ How rnd writes and changes any skill, this one included.
 
 ## What earns a line
 
-- A failure a run showed without it, the user's words, or, for a new skill, a source the plan names. Nothing else.
+- A failure a run showed without it, the user's words or a recorded defect they ask to fix, or, for a new skill, a
+  source the plan names. Nothing else.
 - A reader's finding rewords, moves or removes a line. It adds one only with the run that showed the failure or the
   user's words beside it; without either it goes to the report as an open objection, and no line is written for it.
 - Three lines on one concern become the concept that names them, or one agent's question.

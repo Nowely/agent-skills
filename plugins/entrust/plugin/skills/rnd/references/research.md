@@ -123,11 +123,10 @@ For a confirmatory comparison, before the measured runs:
   it the source evidence the task needs and neutral labels where they apply, and record where format or context can
   reveal an arm.
 - A confirmer, a second fresh agent, checks each mark at its place; a mark it cannot confirm is `unknown`.
-- The plan says before the runs how `unknown` counts toward the verdict; unsaid, it counts as `false` for every
-  statement.
+- Missing evidence is `unknown` too. As a mark it is neither a pass nor a failure; the plan says before the runs how
+  `unknown` counts toward the verdict, and unsaid, it counts as `false` for every statement.
 - Assess unexpected findings as well as expected ones.
-- Keep apart a supported observation, a contradicted claim, an unresolved question and a reasoned judgement; missing
-  evidence is `unknown`, neither a pass nor a failure.
+- Keep apart a supported observation, a contradicted claim, an unresolved question and a reasoned judgement.
 - A demonstrated missed requirement is a failure even when every arm misses it; report absolute compliance apart from
   relative differences.
 - Keep the original assessments, and explain substantive disagreements and later checks.

@@ -42,23 +42,23 @@ Then at most five findings, ranked, and what it could not read. It returns no ve
 
 ## What a mark makes you do
 
-- Open each finding at its place. One that stands is fixed by [what earns a line](writing.md#what-earns-a-line), or
-  goes to the user in the report.
+- Open each finding at its place. One that stands is fixed by [what earns a line](writing.md#what-earns-a-line), and
+  steps 4 and 6 run again, or it goes to the user in the report.
 - Every `missing`, `part` and `does not hold` goes into the report as the auditor wrote it.
 
 ## Lenses
 
 A lens is offered: the plan names each whose condition holds, with what it could show. One the user accepts starts
-at step 8 beside the auditor, and no lens reads another's return.
+at step 8, and no lens reads another's return.
 
 | Lens | Its condition | It reads | It must not open |
 |---|---|---|---|
 | evidence | the work ran sessions under a rule written before them | the skill, the record, the rule and its marks, every session's outputs and transcript | nothing more |
 | from zero | a rewrite of a whole skill | the user's messages and the repository as it was before the skill, then the skill | the skill and its record, until its own sketch is written |
-| prior art | a Create, or a source that is new or has changed | the skill and each such source, whole | nothing more |
+| prior art | a Create, or a Change made because a document, tool or study the skill rests on is new or has changed | the skill and each such source, whole | nothing more |
 
-Evidence and from zero started as one agent are the critic of direction: where the result came from, and what to
-do next.
+When both their conditions hold, the plan also offers evidence and from zero as one lens, the critic of direction:
+where the result came from, and what to do next.
 
 A lens returns at most five hypotheses, ranked, each with:
 

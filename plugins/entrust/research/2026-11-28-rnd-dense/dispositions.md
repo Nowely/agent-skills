@@ -97,8 +97,8 @@ retired | SKILL.md:115 | messages.md:15 | lines of the old `rnd` may be retired 
 retired | SKILL.md:116 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | SKILL.md:117 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | SKILL.md:119 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
-moved | SKILL.md:120 | references/writing.md:7 | A failure a run showed without it, the user's words, or, for a new skill, a source the plan names.
-moved | SKILL.md:120 | SKILL.md:93 | 4. **Check the format** after each edit, until it exits 0
+moved | SKILL.md:120 | references/writing.md:7 | A failure a run showed without it, the user's words or a recorded defect they ask to fix, or, for a new skill, a
+moved | SKILL.md:120 | SKILL.md:95 | 4. **Check the format** after each edit inside `<skills>`, until it exits 0:
 retired | SKILL.md:121 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | SKILL.md:122 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | SKILL.md:123 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
@@ -154,7 +154,7 @@ retired | SKILL.md:176 | messages.md:15 | lines of the old `rnd` may be retired 
 retired | SKILL.md:177 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | SKILL.md:178 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | SKILL.md:179 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
-moved | SKILL.md:180 | SKILL.md:93 | 4. **Check the format** after each edit, until it exits 0
+moved | SKILL.md:180 | SKILL.md:95 | 4. **Check the format** after each edit inside `<skills>`, until it exits 0:
 moved | SKILL.md:180 | SKILL.md:91 | before the first edit. Write by [writing.md](references/writing.md).
 retired | SKILL.md:181 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | SKILL.md:182 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
@@ -515,7 +515,7 @@ retired | references/critics.md:28 | messages.md:15 | lines of the old `rnd` may
 retired | references/critics.md:29 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/critics.md:30 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/critics.md:31 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
-moved | references/critics.md:34 | SKILL.md:58 | The weightier the decision, the stronger the model
+moved | references/critics.md:34 | SKILL.md:49 | The weightier the decision, the stronger the model
 moved | references/critics.md:34 | SKILL.md:88 | a rough estimate: how many agents and sessions, and about how long
 retired | references/critics.md:36 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/critics.md:37 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
@@ -793,7 +793,7 @@ retired | references/plan.md:157 | messages.md:15 | lines of the old `rnd` may b
 retired | references/plan.md:158 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/plan.md:160 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/plan.md:161 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
-moved | references/plan.md:164 | SKILL.md:83 | what you will do and why, and show a short plan:
+moved | references/plan.md:164 | SKILL.md:84 | what you will do and why, and show a short plan with its questions:
 retired | references/plan.md:166 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/plan.md:167 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/plan.md:169 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
@@ -1133,24 +1133,24 @@ moved | references/research.md:79 | references/research.md:56 | Identify the clu
 moved | references/research.md:79 | references/research.md:53 | document each ambiguity and each contract that is unavailable
 moved | references/research.md:79 | references/research.md:57 | A passing test suite, an accepted change or the absence of later fixes proves no case free of defects.
 moved | references/research.md:80 | references/research.md:57 | A passing test suite, an accepted change or the absence of later fixes proves no case free of defects.
-moved | references/research.md:81 | references/research.md:135 | When a material flaw is found after the results, keep the original inputs and results, name the claims it affects,
-moved | references/research.md:82 | references/research.md:136 | and record the correction as an explicit later version or addendum.
+moved | references/research.md:81 | references/research.md:134 | When a material flaw is found after the results, keep the original inputs and results, name the claims it affects,
+moved | references/research.md:82 | references/research.md:135 | and record the correction as an explicit later version or addendum.
 moved | references/research.md:84 | references/research.md:58 | Add no evaluation finding or grading criterion to a participant's inputs unless it is the intervention studied. A
 moved | references/research.md:85 | references/research.md:58 | Add no evaluation finding or grading criterion to a participant's inputs unless it is the intervention studied. A
 moved | references/research.md:85 | references/research.md:59 | genuine task that names the issue keeps it, and the exposure is recorded.
 moved | references/research.md:86 | references/research.md:123 | it the source evidence the task needs and neutral labels where they apply, and record where format or context can
 moved | references/research.md:87 | references/research.md:123 | it the source evidence the task needs and neutral labels where they apply, and record where format or context can
 moved | references/research.md:87 | references/research.md:128 | Assess unexpected findings as well as expected ones.
-moved | references/research.md:88 | references/research.md:129 | Keep apart a supported observation, a contradicted claim, an unresolved question and a reasoned judgement; missing
-moved | references/research.md:89 | references/research.md:130 | evidence is `unknown`, neither a pass nor a failure.
-moved | references/research.md:89 | references/research.md:131 | A demonstrated missed requirement is a failure even when every arm misses it; report absolute compliance apart from
-moved | references/research.md:90 | references/research.md:131 | A demonstrated missed requirement is a failure even when every arm misses it; report absolute compliance apart from
-moved | references/research.md:90 | references/research.md:133 | Keep the original assessments, and explain substantive disagreements and later checks.
-moved | references/research.md:91 | references/research.md:133 | explain substantive disagreements and later checks
-moved | references/research.md:91 | references/research.md:134 | Independent checking reduces error; it does not make a model's judgement ground truth.
-moved | references/research.md:92 | references/research.md:134 | Independent checking reduces error; it does not make a model's judgement ground truth.
+moved | references/research.md:88 | references/research.md:129 | Keep apart a supported observation, a contradicted claim, an unresolved question and a reasoned judgement.
+moved | references/research.md:89 | references/research.md:126 | Missing evidence is `unknown` too. As a mark it is neither a pass nor a failure;
+moved | references/research.md:89 | references/research.md:130 | A demonstrated missed requirement is a failure even when every arm misses it; report absolute compliance apart from
+moved | references/research.md:90 | references/research.md:130 | A demonstrated missed requirement is a failure even when every arm misses it; report absolute compliance apart from
+moved | references/research.md:90 | references/research.md:132 | Keep the original assessments, and explain substantive disagreements and later checks.
+moved | references/research.md:91 | references/research.md:132 | explain substantive disagreements and later checks
+moved | references/research.md:91 | references/research.md:133 | Independent checking reduces error; it does not make a model's judgement ground truth.
+moved | references/research.md:92 | references/research.md:133 | Independent checking reduces error; it does not make a model's judgement ground truth.
 moved | references/research.md:94 | references/research.md:13 | [run](#run), [assess](#assess) and [report](#report)
-moved | references/research.md:94 | references/research.md:140 | Report the observations with their provenance
+moved | references/research.md:94 | references/research.md:139 | Report the observations with their provenance
 moved | references/research.md:96 | references/research.md:112 | Keep every assigned attempt with its status: incomplete runs, transport failures, repairs, deviations, and
 moved | references/research.md:97 | references/research.md:113 | exclusions with their reasons.
 moved | references/research.md:97 | references/research.md:114 | In an availability comparison, a participant that does not use an available intervention stays in its assigned
@@ -1166,14 +1166,14 @@ moved | references/research.md:104 | references/research.md:109 | Feed no hidden
 moved | references/research.md:105 | references/research.md:109 | Feed no hidden grading criterion or desired finding back to a participant in the primary comparison.
 moved | references/research.md:105 | references/research.md:110 | Keep the earlier and final artifacts there are, and ask participants for no extra intermediate work solely for the
 moved | references/research.md:106 | references/research.md:110 | Keep the earlier and final artifacts there are, and ask participants for no extra intermediate work solely for the
-moved | references/research.md:108 | references/research.md:140 | Report the observations with their provenance, the alternatives considered, the sample and missing data, the
-moved | references/research.md:109 | references/research.md:141 | uncertainties, the interventions and the material deviations.
-moved | references/research.md:109 | references/research.md:142 | Report quality and harm apart from time, resource counters and price; infer no price, and add no incompatible
-moved | references/research.md:110 | references/research.md:142 | Report quality and harm apart from time, resource counters and price; infer no price, and add no incompatible
-moved | references/research.md:110 | references/research.md:144 | A small pilot shows that a particular event occurred, not a stable comparative effect.
-moved | references/research.md:111 | references/research.md:144 | A small pilot shows that a particular event occurred, not a stable comparative effect.
-moved | references/research.md:112 | references/research.md:145 | Never choose a favourable outcome, subset, interpretation or stopping point after seeing the results and present it
-moved | references/research.md:113 | references/research.md:146 | as the original confirmatory analysis; label later exploration as such.
+moved | references/research.md:108 | references/research.md:139 | Report the observations with their provenance, the alternatives considered, the sample and missing data, the
+moved | references/research.md:109 | references/research.md:140 | uncertainties, the interventions and the material deviations.
+moved | references/research.md:109 | references/research.md:141 | Report quality and harm apart from time, resource counters and price; infer no price, and add no incompatible
+moved | references/research.md:110 | references/research.md:141 | Report quality and harm apart from time, resource counters and price; infer no price, and add no incompatible
+moved | references/research.md:110 | references/research.md:143 | A small pilot shows that a particular event occurred, not a stable comparative effect.
+moved | references/research.md:111 | references/research.md:143 | A small pilot shows that a particular event occurred, not a stable comparative effect.
+moved | references/research.md:112 | references/research.md:144 | Never choose a favourable outcome, subset, interpretation or stopping point after seeing the results and present it
+moved | references/research.md:113 | references/research.md:145 | as the original confirmatory analysis; label later exploration as such.
 moved | references/research.md:115 | references/research.md:92 | Start from the user's ordinary host configuration, tools and existing permissions, and do not replace them
 moved | references/research.md:116 | references/research.md:93 | deny-by-default allowlist, sandbox or further provider or tool restriction unless the user asks for it or the
 moved | references/research.md:117 | references/research.md:94 | approved comparison requires it.
@@ -1182,10 +1182,10 @@ moved | references/research.md:118 | references/research.md:95 | Keep the existi
 moved | references/research.md:119 | references/research.md:98 | When the access or privacy boundary required cannot be met, stop; never change the setup silently.
 moved | references/research.md:120 | references/research.md:97 | Build no separate isolation system by default, and claim no isolation that was not enforced.
 moved | references/research.md:121 | references/research.md:118 | Record what the available logs show and what they cannot establish.
-moved | references/research.md:121 | references/research.md:151 | Preserve raw inputs, transcripts and artifacts only where authorized.
-moved | references/research.md:122 | references/research.md:151 | Preserve raw inputs, transcripts and artifacts only where authorized.
-moved | references/research.md:122 | references/research.md:152 | Publish no private project material, and send none to an external service, without explicit authorization and
-moved | references/research.md:123 | references/research.md:152 | Publish no private project material, and send none to an external service, without explicit authorization and
-moved | references/research.md:124 | references/research.md:153 | [the privacy reader](reflection.md#the-record); disclose no secret.
-moved | references/research.md:124 | references/research.md:147 | A hash identifies particular bytes, not their safety, their completeness or the truth of a conclusion.
+moved | references/research.md:121 | references/research.md:150 | Preserve raw inputs, transcripts and artifacts only where authorized.
+moved | references/research.md:122 | references/research.md:150 | Preserve raw inputs, transcripts and artifacts only where authorized.
+moved | references/research.md:122 | references/research.md:151 | Publish no private project material, and send none to an external service, without explicit authorization and
+moved | references/research.md:123 | references/research.md:151 | Publish no private project material, and send none to an external service, without explicit authorization and
+moved | references/research.md:124 | references/research.md:152 | [the privacy reader](reflection.md#the-record); disclose no secret.
+moved | references/research.md:124 | references/research.md:146 | A hash identifies particular bytes, not their safety, their completeness or the truth of a conclusion.
 # e208c81: references/reflection.md returns; the base lines it carries word for word no longer list, and its other lines still answered `retired` above rest on item 7, which the itemised form of step 2 would now replace
