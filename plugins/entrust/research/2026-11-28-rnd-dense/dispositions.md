@@ -932,7 +932,7 @@ retired | references/reflection.md:134 | messages.md:15 | lines of the old `rnd`
 retired | references/reflection.md:135 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/reflection.md:136 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/reflection.md:138 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
-moved | references/reflection.md:140 | references/reflection.md:106 | When the user asks for one after a use of rnd: 1. Where entrust's [prepare-feedback](../../prepare-feedback/SKILL.md) is installed and that session ran on a host it reads
+moved | references/reflection.md:140 | references/reflection.md:105 | When the user asks for one after a use of rnd: 1. Where entrust's [prepare-feedback](../../prepare-feedback/SKILL.md) is installed and that session ran on a host it reads
 # reflection.md:141 stays `retired`: "the result of every use says that it can" stands nowhere now.
 retired | references/reflection.md:141 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
 retired | references/reflection.md:142 | messages.md:15 | lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that
@@ -1203,3 +1203,4 @@ moved | references/research.md:123 | references/research.md:151 | Publish no pri
 moved | references/research.md:124 | references/research.md:152 | [the privacy reader](reflection.md#the-record); disclose no secret.
 moved | references/research.md:124 | references/research.md:146 | A hash identifies particular bytes, not their safety, their completeness or the truth of a conclusion.
 # e208c81: references/reflection.md returns; the base lines it carries word for word no longer list, and its other lines still answered `retired` above rest on item 7, which the itemised form of step 2 would now replace
+# Iteration 10 removes a line of reflection.md's scorecard section (10-effect-removed.md): each answer above naming reflection.md after line 101 is re-pointed one line up.

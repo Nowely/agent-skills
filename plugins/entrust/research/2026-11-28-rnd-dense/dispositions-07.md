@@ -31,16 +31,16 @@ moved | references/reflection.md:66 | references/reflection.md:65 | and none who
 # Finding 14: the yes that starts combinations was the yes to the report's offer; iteration 09 moves its start to step 8 on the owner's word (below).
 moved | references/reflection.md:74 | references/reflection.md:74 | combinations | the auditor's table lists a thing dropped on judgement | step 8, after the auditor returns | the skill, the record, the auditor's table of things dropped | nothing more
 # Finding 24: each column says what goes in it.
-moved | references/reflection.md:99 | references/reflection.md:99 | part | model | what it offered | what stood or was taken | what only this part found | outcome for the part: adopt, adjust or drop | effect
+moved | references/reflection.md:99 | references/reflection.md:99 | part | model | what it offered | what stood or was taken | what only this part found | outcome for the part: adopt, adjust or drop
 # Finding 27: this skill is rnd.
-moved | references/reflection.md:106 | references/reflection.md:106 | When the user asks for one after a use of rnd:
-moved | references/reflection.md:113 | references/reflection.md:113 | What they return is the observation of a Change to rnd.
+moved | references/reflection.md:106 | references/reflection.md:105 | When the user asks for one after a use of rnd:
+moved | references/reflection.md:113 | references/reflection.md:112 | What they return is the observation of a Change to rnd.
 # Finding 25: the session asks the user to start prepare-feedback.
-moved | references/reflection.md:109 | references/reflection.md:108 | is installed and that session ran on a host it reads, ask the user to start it on that session first; its return joins the auditor's.
+moved | references/reflection.md:109 | references/reflection.md:107 | is installed and that session ran on a host it reads, ask the user to start it on that session first; its return joins the auditor's.
 # Finding 26: the whole run directory, with no answers.md.
-moved | references/reflection.md:110 | references/reflection.md:110 | The auditor reads that session's transcript and its whole run directory, with no `answers.md`.
+moved | references/reflection.md:110 | references/reflection.md:109 | The auditor reads that session's transcript and its whole run directory, with no `answers.md`.
 # Finding 7: as SKILL.md:60.
-moved | references/reflection.md:121 | references/reflection.md:121 | The privacy reader reads whole each file of the run directory, and each passage attributed to the user, that is to enter the repository or leave the machine.
+moved | references/reflection.md:121 | references/reflection.md:120 | The privacy reader reads whole each file of the run directory, and each passage attributed to the user, that is to enter the repository or leave the machine.
 # Finding 18: the folder with the files its links reach.
 moved | references/writing.md:43 | references/writing.md:43 | It gets the skill's folder with the files its links reach, and one request the skill should serve, nothing else. Its question: following only these files on this request
 # Iteration 08 applies the owner's decision on the architecture critic's recommendations (messages.md item 16; 08-owner-decisions-applied.md): the answers above
@@ -50,12 +50,12 @@ moved | SKILL.md:31 | SKILL.md:31 | run directory | this run's temporary folder,
 retired | SKILL.md:37 | messages.md:71 | a fact is one in `<dir>`
 moved | SKILL.md:37 | SKILL.md:37 | A fact is a value, a row, a case or a condition in `<dir>`.
 moved | references/reflection.md:97 | references/reflection.md:97 | `scorecard.md` in the run directory:
-moved | references/reflection.md:97 | references/reflection.md:117 | The skill's record is where the repository's rules keep the research of the skill this run makes or changes; `sources.md` and `scorecard.md` enter it from the run directory
-moved | references/reflection.md:117 | references/reflection.md:117 | The skill's record is where the repository's rules keep the research of the skill this run makes or changes
-moved | references/reflection.md:117 | references/reflection.md:118 | Where the rules keep none, they stay in the run directory.
-moved | references/reflection.md:118 | references/reflection.md:119 | On a Create, the sources go to `sources.md`, one row each: `source | version or date | read on | whole or in part | what it gives`.
-moved | references/reflection.md:118 | references/reflection.md:120 | A run that reads a source again gives it a new row in its own `sources.md`, and prior art's condition reads the latest row of each source.
-moved | references/reflection.md:122 | references/reflection.md:122 | enter the repository or leave the machine. Its question: does any line carry what the user has not already made public, alone
+moved | references/reflection.md:97 | references/reflection.md:116 | The skill's record is where the repository's rules keep the research of the skill this run makes or changes; `sources.md` and `scorecard.md` enter it from the run directory
+moved | references/reflection.md:117 | references/reflection.md:116 | The skill's record is where the repository's rules keep the research of the skill this run makes or changes
+moved | references/reflection.md:117 | references/reflection.md:117 | Where the rules keep none, they stay in the run directory.
+moved | references/reflection.md:118 | references/reflection.md:118 | On a Create, the sources go to `sources.md`, one row each: `source | version or date | read on | whole or in part | what it gives`.
+moved | references/reflection.md:118 | references/reflection.md:119 | A run that reads a source again gives it a new row in its own `sources.md`, and prior art's condition reads the latest row of each source.
+moved | references/reflection.md:122 | references/reflection.md:121 | enter the repository or leave the machine. Its question: does any line carry what the user has not already made public, alone
 # Iteration 09 applies the owner's decision on the second architecture critic's recommendations (messages.md item 17; 09-owner-decisions-applied.md):
 # each line below is a value changed on those words, answered `retired` beside a `moved` line, as in dispositions-09.md.
 retired | references/reflection.md:73 | messages.md:72 | on a new skill no prior art lens runs, and on a rewrite only for a `sources.md` row read in part
@@ -63,3 +63,10 @@ moved | references/reflection.md:73 | references/reflection.md:73 | prior art | 
 retired | references/reflection.md:74 | messages.md:72 | combinations starts at step 8, after the auditor returns, on the plan's yes
 retired | references/writing.md:47 | messages.md:72 | the fresh reader reads once, and a marked line is changed by what earns a line, with no 'until it reads one way'
 moved | references/writing.md:47 | references/writing.md:48 | - `stops`, `guesses`, `two readings`: change the line by [what earns a line](#what-earns-a-line).
+# Iteration 10 removes the scorecard's `effect` column and its sentence on the owner's word (messages.md item 18; 10-effect-removed.md), answered as in
+# dispositions-10.md; every answer above that names reflection.md after line 101 is re-pointed one line up, since the sentence's removal took a line.
+retired | references/reflection.md:99 | messages.md:73 | the scorecard's `effect` column and its sentence go, since the run that tests a hypothesis reports its result
+moved | references/reflection.md:101 | references/reflection.md:101 | The answers' row carries the auditor's mark of each answer by its number.
+retired | references/reflection.md:101 | messages.md:73 | the scorecard's `effect` column and its sentence go, since the run that tests a hypothesis reports its result
+moved | references/reflection.md:102 | references/reflection.md:101 | The report names the file.
+retired | references/reflection.md:102 | messages.md:73 | the scorecard's `effect` column and its sentence go, since the run that tests a hypothesis reports its result

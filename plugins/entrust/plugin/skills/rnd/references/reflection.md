@@ -96,10 +96,9 @@ Change's check.
 After acting on the marks, add one row for each part that ran (the answers, the auditor, each lens) to
 `scorecard.md` in the run directory:
 
-`part | model | what it offered | what stood or was taken | what only this part found | outcome for the part: adopt, adjust or drop | effect`
+`part | model | what it offered | what stood or was taken | what only this part found | outcome for the part: adopt, adjust or drop`
 
-The answers' row carries the auditor's mark of each answer by its number. `effect` stays empty until a run tests what
-was taken; that run writes `held` or `refuted`. The report names the file.
+The answers' row carries the auditor's mark of each answer by its number. The report names the file.
 
 ## A retro
 

@@ -11,3 +11,11 @@ moved | references/reflection.md:74 | references/reflection.md:74 | combinations
 # Question 2: the fresh reader reads once; "until it reads one way" goes.
 retired | references/writing.md:48 | messages.md:72 | the fresh reader reads once, and a marked line is changed by what earns a line, with no 'until it reads one way'
 moved | references/writing.md:48 | references/writing.md:48 | - `stops`, `guesses`, `two readings`: change the line by [what earns a line](#what-earns-a-line).
+# Iteration 10 removes the scorecard's `effect` column and its sentence on the owner's word (messages.md item 18; 10-effect-removed.md), answered as in
+# dispositions-10.md; every answer above that names reflection.md after line 101 is re-pointed one line up, since the sentence's removal took a line.
+moved | references/reflection.md:99 | references/reflection.md:99 | part | model | what it offered | what stood or was taken | what only this part found | outcome for the part: adopt, adjust or drop
+retired | references/reflection.md:99 | messages.md:73 | the scorecard's `effect` column and its sentence go, since the run that tests a hypothesis reports its result
+moved | references/reflection.md:101 | references/reflection.md:101 | The answers' row carries the auditor's mark of each answer by its number.
+retired | references/reflection.md:101 | messages.md:73 | the scorecard's `effect` column and its sentence go, since the run that tests a hypothesis reports its result
+moved | references/reflection.md:102 | references/reflection.md:101 | The report names the file.
+retired | references/reflection.md:102 | messages.md:73 | the scorecard's `effect` column and its sentence go, since the run that tests a hypothesis reports its result

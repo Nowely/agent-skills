@@ -66,7 +66,7 @@ forensics remain in the repository references and release notes.
   started at step 8 once the auditor lists a thing dropped on judgement. A hypothesis says why the skill misses
   it, with file and line, and names its partner change, and a lens marks its own top two. Several lenses' lists merge
   with every source kept, beside each lens's top two, and a chosen hypothesis brings its refuting test as the
-  Change's check. A scorecard gets one row a part, with its outcome and later effect, in the skill's record, and the
+  Change's check. A scorecard gets one row a part, with its outcome, in the skill's record, and the
   plan offers no lens whose own rows show nothing taken in its last two runs. A Create's sources go to `sources.md`,
   which prior art's condition reads. A retro starts prepare-feedback first where it reads the session, and offers the
   evidence lens when that use ran sessions. The report adds what was promised or started and is left open, and, on
@@ -98,6 +98,9 @@ forensics remain in the repository references and release notes.
   Change keeps its clause. The fresh reader reads once, and a line it marks is changed by what earns a line, with no
   "until it reads one way". The combinations lens starts at step 8, after the auditor returns, on the yes the user
   gave the plan. Step 1 is unchanged. No session has run this text.
+- rnd's scorecard loses its `effect` column and the sentence that had a later run write `held` or `refuted` into it:
+  the run that tests a hypothesis reports its result, and no step of rnd writes into an earlier run's file (round 11
+  of `research/2026-11-28-rnd-dense/`). No session has run this text.
 
 ## 0.51.0 — 2026-11-28
 
