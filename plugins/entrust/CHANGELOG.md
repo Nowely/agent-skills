@@ -32,10 +32,9 @@ forensics remain in the repository references and release notes.
   readings: a changed script behaviour, or an edit the request does not name, is a Change, and a Repair is an edit
   the request names; the format check runs after each edit inside the skills, and the check of the host a skill
   targets takes its place; the gate lists lines of Markdown files; the auditor's second round is a second fresh read;
-  a lens the user accepts starts at step 8 whether or not the auditor runs; a child agent's instruction that names no
-  edit authorizes reading and an answer; a recorded defect the user asks to fix earns a line; when the evidence and
-  from-zero lenses both apply, the plan also offers them as one lens, the critic of direction; and missing evidence
-  is marked `unknown`, which counts toward a verdict as the plan says.
+  a child agent's instruction that names no edit authorizes reading and an answer; a recorded defect the user asks
+  to fix earns a line; when the evidence and from-zero lenses both apply, the plan also offers them as one lens, the
+  critic of direction; and missing evidence is marked `unknown`, which counts toward a verdict as the plan says.
 - rnd's research method is rewritten dense and structured: sections in the order of the work, one rule a bullet, a
   table that matches the evidence and its control to the question, and no hedge; every rule stays, and the
   dispositions name the place each old line went. It now says how `unknown` counts toward a verdict: the plan says so
