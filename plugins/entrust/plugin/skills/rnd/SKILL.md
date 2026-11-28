@@ -84,14 +84,16 @@ else the user's.
    what you will do and why, and show a short plan with its questions:
    - the checks;
    - each agent whose condition holds or can come to hold, as its row starts it, with its model;
-   - on Create, each source read and what it gives, by [the research method](references/research.md#review-prior-work);
+   - on Create, each source read and what it gives, by [the research method](references/research.md#review-prior-work),
+     saved to `sources.md` as [the record](references/reflection.md#the-record) says;
    - on a rewrite, each section and page that goes, by heading, saved in the messages file with the user's word on it;
    - a rough estimate: how many agents and sessions, and about how long; no price and no token limit.
 
    Wait for the user's word; an approval that already covers the plan stands, and the request to do the work is not
    one.
-3. **Copy, then edit.** For a skill that exists, copy `<dir>` to `<base>` before the first edit. Write by
-   [writing.md](references/writing.md).
+3. **Copy, then edit.** First start each lens the user accepted whose row starts it before step 3, and act on its
+   return as [its section](references/reflection.md#lenses) says. For a skill that exists, copy `<dir>` to `<base>`
+   before the first edit. Write by [writing.md](references/writing.md).
 4. **Check the format** after each edit inside `<skills>`, until it exits 0:
    `node "<skill-dir>/scripts/check.mjs" <skills>`, or, in its place, the check of the host the skill targets, where
    that host's adapter names one ([Claude's](../claude/references/external.md#checking-a-claude-target-skill)).
@@ -112,11 +114,14 @@ else the user's.
    question. Rerun step 6; it, not a second reader, checks what you restored.
 8. **Reflect**: when the auditor's row holds, write `answers.md` as
    [reflection.md](references/reflection.md#the-answers) says, then start the auditor; start each lens the user
-   accepted.
+   accepted whose row starts it at step 8; then add the run's rows to
+   [the scorecard](references/reflection.md#the-scorecard).
 9. **Report**:
    - for Research, the answer and the evidence it rests on;
    - what changed;
    - what was checked, and how it came out;
    - each agent's marks, or why it did not run;
    - objections still open;
-   - what did not run.
+   - what was promised or started and is left open;
+   - what did not run;
+   - on Create and Change, that [a retro](references/reflection.md#a-retro) on this session can follow.

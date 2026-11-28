@@ -5,7 +5,7 @@ forensics remain in the repository references and release notes.
 
 ## Unreleased
 
-- rnd is rewritten dense: its body is about 7,400 characters, from about 19,900, and its reference pages are
+- rnd is rewritten dense: its body is about 7,900 characters, from about 19,900, and its reference pages are
   `writing.md`, `research.md` and a rewritten `reflection.md`. The removed pages are `analysis`, `checks`, `critics`,
   `hosts`, `plan` and `structure`; anything that links them breaks. It states the invariants of a fact (a value
   changes only on the user's words naming it; two places that disagree are a question for the user, never a merge; a
@@ -48,7 +48,7 @@ forensics remain in the repository references and release notes.
   where the text stops, guesses or reads two ways (the curse of knowledge) at step 5, and step 8 reflects: the session
   answers seven questions and seals them before a fresh auditor reads the run against the user's words, the plan and
   the rules; its first table is the check of the user's words. `references/reflection.md`, returned and rewritten, holds the
-  questions, the auditor, three lenses offered on the user's yes, a retro on a use of the skill, and the privacy
+  questions, the auditor, lenses offered on the user's yes, a retro on a use of the skill, and the privacy
   reader of a record. A child agent takes a parent's scope as the user's word only with the paths of the approved plan
   and of the user's saved word on it. A rewrite's plan lists each section and page that goes, and a `retired` answer
   quotes that list's item with the user's word on it; the gate accepts it (made to happen on a copy). writing.md adds a
@@ -57,6 +57,22 @@ forensics remain in the repository references and release notes.
   their messages. The Research trial on the earlier text (round 5 of
   `research/2026-11-28-rnd-dense/`) missed reflection, the reader of the user's words and the curse of knowledge, which
   the requirements it was given did not record.
+- rnd's reflection takes back the parts of the old page that an architecture critic's table, set against what each
+  did in recorded runs, kept (round 9 of `research/2026-11-28-rnd-dense/`). `answers.md` opens with the state as
+  numbered claims. The auditor's tables add the user's ideas, each promise and thing started (`done`, `left open` or
+  `lost`), each figure recounted, and the agents and sessions counted by what each served, and they mark each claim
+  beside each answer. A finding that touches a result is recounted from its rule and marks, and the report gives how
+  many departures named in `answers.md` the tables already held. The lens table says when each lens starts (from zero
+  and prior art after the plan's word and before step 3, evidence at step 8) and returns the combinations lens,
+  offered in the report once the auditor lists a thing dropped on judgement. A hypothesis says why the skill misses
+  it, with file and line, and names its partner change, and a lens marks its own top two. Several lenses' lists merge
+  with every source kept, beside each lens's top two, and a chosen hypothesis brings its refuting test as the
+  Change's check. A scorecard gets one row a part, with its outcome and later effect, in the skill's record, and the
+  plan offers no lens whose last two rows show nothing taken. A Create's sources go to `sources.md`, which prior art's
+  condition reads. A retro starts prepare-feedback first where it reads the session, and offers the evidence lens
+  when that use ran sessions. The report adds what was promised or started and is left open, and, on Create and
+  Change, that a retro can follow. Not returned: planted false items (the sealed answers are the held-back key), the
+  scorecard's tokens and minutes, and the table of steps by route. No session has run this text.
 
 ## 0.51.0 — 2026-11-28
 
