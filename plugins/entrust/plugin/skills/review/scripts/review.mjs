@@ -712,7 +712,8 @@ export function check(review, files, directory, trustedRepo) {
     const words = (who) => who.slice(1).split("/").map((x) => /^\d+$/.test(x) ? +x + 1 : x).join(" ");
     for (const m of quotes.mismatches) errors.push(`${words(m.who)}: «${m.quote}» is not at ${m.at}${m.line !== null ? `, which reads «${m.line.trim()}»` : ", past the end of its file"}`);
     for (const m of quotes.base) warnings.push(`${words(m.who)}: ${m.at} quotes a line the diff removes: mark the place (base)`);
-    for (const m of quotes.missing) warnings.push(`${words(m.who)}: ${m.at} ${m.why === "form" ? "is not a place: write path:line" : "is no file in the checkout or beside the record"}`);
+    // without the trusted checkout a place in the code is no file here: the warning above says so once
+    for (const m of quotes.missing.filter((m) => known || m.why === "form")) warnings.push(`${words(m.who)}: ${m.at} ${m.why === "form" ? "is not a place: write path:line" : "is no file in the checkout or beside the record"}`);
     const all = Array.isArray(g.candidates) ? g.candidates : [], found = entriesOf(all), unlisted = found.filter((c) => !onRoute(c, review, owner));
     if (unlisted.length && (routes.length || unlisted.length >= 3))
       warnings.push(`${unlisted.length} of ${found.length} places the script found in the changed code are on no route (${unlisted.slice(0, 6).map((c) => `${c.kind} ${c.name} at ${c.at}`).join("; ")}${unlisted.length > 6 ? "; …" : ""}): follow those that are behaviour through more than one place, or leave them`);

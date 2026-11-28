@@ -658,7 +658,10 @@ test("ground reads at the reviewed commit and refuses a checkout that is not the
     git("checkout", "-q", "HEAD~1");
     const later = report("check", file, repoDir);
     git("checkout", "-q", "-");
-    return later.status === 0 || `after a checkout: ${later.stderr}`;
+    if (later.status !== 0) return `after a checkout: ${later.stderr}`;
+    // without the trusted checkout one warning says the code was not read, not one for every place in it
+    const bare = report("check", file);
+    return bare.status === 0 && (bare.stderr.match(/not supplied as a trusted repository/g) ?? []).length === 1 && !/is no file in the checkout/.test(bare.stderr) || `no repository: ${bare.stderr}`;
   });
 
 test("ground's reading holds at the edges: a CRLF file is the reviewed state, a JSON quote must begin on its line, a removed line in a deleted file is a base line, a directory is no file; a call is found across a multi-line import, through a namespace, after an apostrophe and inside a template, and not in a trailing comment, in a copy of the module elsewhere, or for a change in an object literal",
