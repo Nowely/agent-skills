@@ -78,7 +78,9 @@ for (const it of ITEMS) {
   Object.assign(it, { label: type.toUpperCase() + ref.id, type, ref, blocks: ref.blocks ?? [] });
   itemByKey.set(it.key, it);
 }
-const blockItems = (b) => [...b.findings.map((f) => "f" + f), ...b.questions.map((q) => "q" + q)].filter((k) => itemByKey.has(k)).map((k) => itemByKey.get(k));
+const blockItems = (b) => [...b.findings.map((f) => "f" + f), ...b.questions.map((q) => "q" + q), ...b.ideas.map((i) => "i" + i)].filter((k) => itemByKey.has(k)).map((k) => itemByKey.get(k));
+// A block asks for the owner's attention when the reviewer did not keep it or an item sits on it.
+const attn = (b) => b.verdict !== "keep" || blockItems(b).length > 0;
 const firstPos = {};
 F.forEach((f, fi) => f.hunks.forEach((h, hi) => h.rows.forEach((r, ri) => { if (r[3] && !firstPos[r[3]]) firstPos[r[3]] = [fi, hi, ri]; })));
 const ORDER = B.filter((b) => firstPos[b.id]).sort((a, b) => { const x = firstPos[a.id], y = firstPos[b.id]; return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; });
@@ -269,7 +271,7 @@ function waitingText(c) {
   const parent = DR.waitingFor(ITEMS, state, c.key);
   return parent && statusOf(c).state !== "open" ? L("p.waiting", itemByKey.get(parent).label, itemByKey.get(parent).label) : "";
 }
-const blockOpen = (b) => b.verdict !== "keep" && blockItems(b).some(isOpen);
+const blockOpen = (b) => blockItems(b).some(isOpen);
 const tagHtml = (st) => `<span class="tag ${st.cls}">${esc(st.label)}</span>`;
 const answerHtml = (st) => st.answer ? `<span class="lbl">${esc(st.lbl)}:</span>${esc(st.answer)}` : "";
 const VERDICT_CLS = { keep: "neutral", fix: "warn", remove: "bad", question: "q", split: "warn", merge: "warn" };
@@ -1413,8 +1415,8 @@ const SETS = {
   carried: { label: L("p.set.carried"), warn: "p.warn.carried", ids: new Set(D.carried) },
 };
 const inFilters = (b) => S.code.purposes.has(b.purpose) && (!S.code.req || b.serves.includes(S.code.req)) && (!S.code.unit || b.unit === S.code.unit) && (!S.code.set || SETS[S.code.set].ids.has(b.id));
-const isDone = (b) => b.verdict !== "keep" && !blockOpen(b) && !S.code.doneOpen.has(b.id);
-const inFocus = (b) => inFilters(b) && (S.code.mode === "all" || (b.verdict !== "keep" && !isDone(b)));
+const isDone = (b) => attn(b) && !blockOpen(b) && !S.code.doneOpen.has(b.id);
+const inFocus = (b) => inFilters(b) && (S.code.mode === "all" || (attn(b) && !isDone(b)));
 const filtered = () => S.code.mode === "attention" || S.code.req || S.code.unit || S.code.set || !allPurposes();
 function fileMatches(fi) {
   const f = F[fi];
@@ -1422,15 +1424,15 @@ function fileMatches(fi) {
   return S.code.purposes.has(f.purpose) || fileBlocks[fi].some((b) => S.code.purposes.has(b.purpose));
 }
 const hasComment = (fi) => [...LC.keys()].some((k) => k.startsWith(fi + ":")) || (S.lcEdit && S.lcEdit.startsWith(fi + ":"));
-const showsWhole = (fi) => S.code.whole.has(fi) || (!filtered()) || (S.code.pinned.has(fi) && !fileBlocks[fi].some((b) => inFocus(b) || (b.verdict !== "keep" && inFilters(b))));
+const showsWhole = (fi) => S.code.whole.has(fi) || (!filtered()) || (S.code.pinned.has(fi) && !fileBlocks[fi].some((b) => inFocus(b) || (attn(b) && inFilters(b))));
 function fileShown(fi) {
   if (!fileMatches(fi)) return false;
   if (!filtered() || S.code.q) return true; // a name search shows every matching file, its kept code folded
-  return fileBlocks[fi].some((b) => inFocus(b) || (b.verdict !== "keep" && inFilters(b))) || hasComment(fi) || S.code.pinned.has(fi) || S.code.whole.has(fi);
+  return fileBlocks[fi].some((b) => inFocus(b) || (attn(b) && inFilters(b))) || hasComment(fi) || S.code.pinned.has(fi) || S.code.whole.has(fi);
 }
 // A file's items by state: open, decided, answered, deferred and not applicable each count apart.
 function fileAttn(fi) {
-  const items = [...new Set(fileBlocks[fi].filter((b) => b.verdict !== "keep").flatMap(blockItems))];
+  const items = [...new Set(fileBlocks[fi].flatMap(blockItems))];
   const by = { open: 0, decided: 0, answered: 0, deferred: 0, na: 0 };
   for (const c of items) by[statusOf(c).state]++;
   const openBlocks = fileBlocks[fi].filter(blockOpen);
@@ -1475,7 +1477,7 @@ function layoutFile(fi) {
     const rows = h.rows, len = rows.length, show = new Array(len).fill(whole), marks = new Map();
     for (let i = 0; i < len; i++) {
       const r = rows[i], b = r[3] ? blk(r[3]) : null;
-      if (b && r[0] && b.verdict !== "keep" && inFilters(b) && !noted.has(b.id) && !marks.has(i) && ![...marks.values()].includes(b.id)) marks.set(i, b.id);
+      if (b && r[0] && attn(b) && inFilters(b) && !noted.has(b.id) && !marks.has(i) && ![...marks.values()].includes(b.id)) marks.set(i, b.id);
       if (whole) continue;
       const focus = r[0] && b && inFocus(b), lk = lkOf(fi, r);
       if (focus || LC.has(lk) || S.lcEdit === lk) for (let j = Math.max(0, i - 3); j <= Math.min(len - 1, i + 3); j++) show[j] = true;
@@ -1493,7 +1495,7 @@ function layoutFile(fi) {
     for (let k = len - 1; k >= 0; k--) if (rows[k][2] != null) { prevNew = rows[k][2]; break; }
     function push(ri) {
       const r = rows[ri], b = r[3] ? blk(r[3]) : null;
-      if (b && b.verdict !== "keep" && r[0] && noted.has(b.id) && lastChanged !== b.id && !isDone(b)) items.push({ t: "cont", b: b.id });
+      if (b && attn(b) && r[0] && noted.has(b.id) && lastChanged !== b.id && !isDone(b)) items.push({ t: "cont", b: b.id });
       if (r[0]) lastChanged = r[3];
       items.push({ t: "row", hi, ri, r });
       const lk = lkOf(fi, r);
@@ -1520,9 +1522,9 @@ function estimate(items) {
 }
 function foldText(fi, it) {
   const rows = it.parts.flatMap((p) => F[fi].hunks[p.hi].rows.slice(p.from, p.to)), ch = rows.filter((r) => r[0]);
-  const ids = [...new Set(ch.map((r) => r[3]).filter(Boolean))], kept = ids.every((id) => blk(id).verdict === "keep");
+  const ids = [...new Set(ch.map((r) => r[3]).filter(Boolean))], kept = ids.every((id) => !attn(blk(id)));
   const done = ids.filter((id) => isDone(blk(id))).length;
-  const what = !ch.length ? "p.fold.unchanged" : kept ? "p.fold.kept" : done === ids.filter((id) => blk(id).verdict !== "keep").length && done ? "p.fold.decided" : "p.fold.filtered";
+  const what = !ch.length ? "p.fold.unchanged" : kept ? "p.fold.kept" : done === ids.filter((id) => attn(blk(id))).length && done ? "p.fold.decided" : "p.fold.filtered";
   return { what: P(what, rows.length), hunks: it.parts.length > 1 ? P("p.fold.hunks", it.parts.length) : "", add: ch.filter((r) => r[0] === 1).length, del: ch.filter((r) => r[0] === 2).length, changed: ch.length, ids };
 }
 function foldLabel(t) {
@@ -1575,7 +1577,7 @@ function lcHtml(lk) {
 }
 function fileBodyHtml(fi, items) {
   const out = [];
-  const att = (it) => it && it.t === "row" && it.r[0] && it.r[3] && blk(it.r[3]).verdict !== "keep" ? it.r[3] : 0;
+  const att = (it) => it && it.t === "row" && it.r[0] && it.r[3] && attn(blk(it.r[3])) ? it.r[3] : 0;
   for (let i = 0; i < items.length; i++) {
     const it = items[i];
     if (it.t === "row") {
@@ -1701,7 +1703,7 @@ function refreshCodeFor(c) {
   renderTree();
   if (S.code.ctx && S.sel.code) renderPanel("code");
 }
-const blockVisible = (b) => fileShown(b.file) && (showsWhole(b.file) || (b.verdict !== "keep" && inFilters(b)) || inFocus(b));
+const blockVisible = (b) => fileShown(b.file) && (showsWhole(b.file) || (attn(b) && inFilters(b)) || inFocus(b));
 function buildTree() {
   const root = { dirs: new Map(), files: [] };
   fileOrder().forEach((fi) => {
@@ -1806,7 +1808,7 @@ function goBlock(bid, { key = null, focus = false, scroll = true } = {}) {
   if (S.tab !== "code") showTab("code", { push: false });
   let changed = false;
   if (!fileMatches(b.file) || !inFilters(b)) { resetFilters(); changed = true; }
-  if (S.code.mode === "attention" && b.verdict === "keep" && !showsWhole(b.file)) { S.code.mode = "all"; changed = true; }
+  if (S.code.mode === "attention" && !attn(b) && !showsWhole(b.file)) { S.code.mode = "all"; changed = true; }
   if (S.code.collapsed.has(b.file)) { S.code.collapsed.delete(b.file); changed = true; }
   if (changed) rerenderCode();
   const items = blockItems(b);

@@ -3,6 +3,13 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## Unreleased
+
+- review's page puts a finding, question or idea that no block names on the block owning a changed line its place
+  names, and draws a kept block an item sits on as one that needs the owner. A finding about a missing test, placed on a
+  kept test block, was absent from Code, whose walk then said every decision with code was decided while it stayed
+  open, and an idea never reached Code at all (the page's audit).
+
 ## 0.52.2 — 2026-11-29
 
 - rnd's plan, on work that runs rounds, states the round after which the run stops, and the user's number replaces

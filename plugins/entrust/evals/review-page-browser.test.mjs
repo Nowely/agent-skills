@@ -197,6 +197,19 @@ test("a decision made in the code's margin shows in Decisions, and j walks the d
     return tags.filter((t) => t === "Decided").length === 1 || `Decisions does not show the margin decision: ${tags.join(", ")}`;
   }));
 
+test("an item whose place is a changed line no block names sits on the block that owns that line: its note in Code, the walk, the counts and the page without JavaScript",
+  "a finding at a kept block was missing from Code, whose walk then said every decision with code was decided while it stayed open (the page's audit, 2026-11-29)",
+  cased(THEMED_URL + "#code", {}, async (page) => {
+    await page.waitForTimeout(300);
+    // F2, Q3 and I1 are placed on src/invoices/archive.js, lines the kept B1 owns; F1 and Q1, Q5 are named by B2 and B3
+    const onKept = await page.locator('#note-1 [data-item]').evaluateAll((els) => els.map((e) => e.dataset.item).join(","));
+    const badge = await text(page, "#badge-code"), steps = [];
+    for (let i = 0; i < 6; i++) { await page.keyboard.press("j"); await page.waitForTimeout(250); steps.push(await text(page, "#pos")); }
+    const o = await open(THEMED_URL, { js: false });
+    let plain; try { plain = (await o.page.evaluate(() => document.querySelector('.sfile tr.bn[id="code/b1"]')?.textContent ?? "")).replace(/\s+/g, " "); } finally { await o.close(); }
+    return onKept === "f2,q3,i1" && badge === "6" && /Decision 6 of 6/.test(steps[5]) && /F2, Q3, I1/.test(plain) || JSON.stringify({ onKept, badge, steps, plain });
+  }));
+
 // ---- keys that never answer for the owner
 test("a key answers only the item in view, with a toast and Undo; out of view it only brings the item into view",
   "a key once decided an item 60,000 px away with no feedback",
@@ -238,11 +251,11 @@ test("g then a letter switches tabs, and Shift+K right after Shift+J steps back 
     if (await page.getAttribute("#tab-decisions", "aria-selected") !== "true") return "g d did not open Decisions";
     await page.keyboard.press("g"); await page.keyboard.press("c"); await page.waitForTimeout(300);
     const top = () => page.evaluate(() => { const bar = document.querySelector(".toolbar").getBoundingClientRect().bottom; return [...document.querySelectorAll("#files .file")].find((s) => s.getBoundingClientRect().bottom > bar + 10)?.dataset.f; });
-    // In the attention view the two files that wait for the owner are shown: Shift+J reaches the second, Shift+K the first.
+    // In the attention view the three files that wait for the owner are shown: Shift+J reaches the second, Shift+K the first.
     const a = await top();
     await page.keyboard.press("Shift+J"); await page.waitForTimeout(500); const b = await top();
     await page.keyboard.press("Shift+K"); await page.waitForTimeout(500); const c = await top();
-    return a === "1" && b === "2" && c === "1" || `files ${a} → ${b} → ${c}`;
+    return a === "0" && b === "1" && c === "0" || `files ${a} → ${b} → ${c}`;
   }));
 
 test("o then Esc changes nothing: no answer is cleared, focus returns to the card or note, and the next j moves on",
@@ -263,9 +276,9 @@ test("o then Esc changes nothing: no answer is cleared, focus returns to the car
       } finally { await o.close(); }
     }
     // In the code's margin: F1 answered by key, then o and Esc on its note.
-    const o = await open(THEMED_URL + "#code"), page = o.page;
+    const o = await open(THEMED_URL + "#code/b2"), page = o.page;
     try {
-      await page.waitForTimeout(300); await page.keyboard.press("j"); await page.waitForTimeout(400);
+      await page.waitForTimeout(400);
       // the decided block shrinks to one line; open it, then o and Esc on its note
       await page.keyboard.press("f"); await settle(page); await page.click('#files .done-line[data-b="2"]'); await settle(page);
       await page.keyboard.press("o"); await settle(page);
@@ -1218,7 +1231,7 @@ test("a kept block's panel says what the record knows about it — what it does,
 test("a block's reason for one verdict shows beside the verdict: in its note in Code, in its panel, in an excerpt and in the page without JavaScript",
   "the reason a reviewer gave for one verdict over many lines reached the critic but never the owner, who reads the same lines (PR 119)",
   cased(WHOLE_URL + "#code", {}, async (page) => {
-    // a kept block has no note in Code; the block to fix has
+    // each block with a note in Code says why its lines are one decision: the block to fix, and the kept one the items sit on
     const note = await text(page, '#note-2 .note-whole'), notes = await page.locator(".note-whole").count();
     await page.goto(WHOLE_URL + "#code/b1"); await page.waitForSelector(".tabbar"); await settle(page);
     if (!(await page.locator("#ctx-code").isVisible())) await page.click('.toolbar [data-act="ctx"]');
@@ -1229,7 +1242,7 @@ test("a block's reason for one verdict shows beside the verdict: in its note in 
     const o = await open(WHOLE_URL, { js: false });
     // the files sit in closed sections, so their text is read whole, not as shown
     let plain; try { plain = (await o.page.evaluate(() => document.querySelector('.sfile tr.bn[id="code/b1"]')?.textContent ?? "")).replace(/\s+/g, " "); } finally { await o.close(); }
-    return /^One decision ?one test$/.test(note) && panel.includes(`One decision ${WHOLE}`) && excerpt && notes === 1 && plain.includes(`One decision: ${WHOLE}`)
+    return /^One decision ?one test$/.test(note) && panel.includes(`One decision ${WHOLE}`) && excerpt && notes === 2 && plain.includes(`One decision: ${WHOLE}`)
       || JSON.stringify({ note, panel: panel.slice(0, 400), excerpt, notes, plain });
   }));
 

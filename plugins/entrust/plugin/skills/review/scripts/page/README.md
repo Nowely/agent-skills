@@ -24,7 +24,9 @@ drives it in Chromium, locally only.
   review», which goes to the first open item.
 - **Decisions** shows every question, finding and idea as one card, with sub-tabs by kind, by state (deferred,
   done) and for the comments; a side panel adds the card's place, sources and related items.
-- **Code** is the diff with the open decisions in its margin and kept code folded: j and k walk the open decisions,
+- **Code** is the diff with the open decisions in its margin and kept code folded. A finding, question or idea sits on
+  the blocks that name it, else on the block that owns a changed line its place names (`page.mjs` decides it once), and a
+  kept block an item sits on is drawn as one that needs the owner: j and k walk the open decisions,
   a decided block shrinks to one line, a file can be marked «Viewed», and the code can be filtered by requirement,
   unit and purpose and searched in every file. The file tree hides from its own head and comes back from the rail
   beside the code; a tree entry and a file header are one line each, the full path in the title. Purpose comes from the path alone: `__tests__/`, `*.test.*`,
