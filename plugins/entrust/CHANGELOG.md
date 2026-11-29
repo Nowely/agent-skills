@@ -5,6 +5,9 @@ forensics remain in the repository references and release notes.
 
 ## Unreleased
 
+- rnd's critic of direction is a row of the lens table, with both its conditions and starts, what it reads and what it
+  must not open, so the five lines that start a lens by its row start it too (E190, E195). On the owner's word it is no
+  longer evidence and from zero as one lens. No session has run on the change.
 - rnd's reflection is its judge of completion on every route but Repair. The auditor runs on each, as on a Create.
   Step 2's file marks each part of the plan when it is done, as it marks the promises outside the plan. The auditor's
   table of promises and starts gives each its line in that file or "no line". In the real use and this run's audits,
