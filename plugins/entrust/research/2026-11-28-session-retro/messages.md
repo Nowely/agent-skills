@@ -35,3 +35,5 @@ item 13).
 9. The owner named the main problem: learning to move experience out of a session or a context onto paper
    effectively, keeping its essence. One idea: whether a compaction makes the agent regress, still doing its tasks as
    well, and so what a compaction keeps and what its summary says.
+10. The owner's idea: knowing what a compaction loses of the current experience, build a mechanism against it, for
+    example a subagent started right after the compaction to recover what was lost.
