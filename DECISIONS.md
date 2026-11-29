@@ -3,10 +3,10 @@
 What the owner decided among options for the repository as a whole, with each option refused and why, kept by the
 Decisions rule of [AGENTS.md](AGENTS.md). D-numbers are this file's.
 
-## D1. A plan the owner approved that names its agents with their models is the owner's word for them, and a plan is approved only as the owner last saw it.
+## D1. A plan the owner approved that names its agents with their models is the owner's word for them, as is a reply to that plan that leaves the decision to the session, and a plan is approved only as the owner last saw it.
 
 - Date: 2026-11-28
-- Word: [rnd-dense/messages.md][dm] items 8 and 14
+- Word: [rnd-dense/messages.md][dm] items 8 and 14; [session-retro/messages.md](plugins/entrust/research/2026-11-28-session-retro/messages.md) item 7 for the delegating reply
 - Stands at: [AGENTS.md](AGENTS.md), "Fan-outs"
 - Rejected: a word asked for each launch, because under it, by one session reader's count (not recounted), whether an
   approved plan counts was asked four times before an answer, and 13 of 25 launches were named only after they started; a general go-ahead, or a plan changed

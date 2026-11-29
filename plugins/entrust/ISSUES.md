@@ -136,6 +136,11 @@ word, but asked whether they should run on Sonnet; it then asked for the word to
 turns running, and the operator's "decide yourself by the repository's principles" was not taken as it. The Change
 session judged the fresh reader not needed and offered the dispositions reader as a question in its report.
 
+**Update, level 1.** `AGENTS.md`, "Fan-outs", now counts a reply to an approved plan that leaves the decision to the
+session as the word for the agents the plan names (2026-11-29, on the architecture critic's recommendation in
+`research/2026-11-28-session-retro/forks/candidate-critic.md`, section 2). It does not cover an agent the plan does not
+name, which is round 13's Create case (the privacy reader); no session has run under it.
+
 ## E180. The preservation gate accepts a `moved` answer whose quote shares one word with the lost line
 
 **Evidence, level 3.** `rnd/scripts/check.mjs:293-295` states the rule: the quote "shares a word of four letters or
