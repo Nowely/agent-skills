@@ -11,3 +11,12 @@ Paraphrased in English by the coordinator from the owner's messages, never verba
 4. The owner doubted that everything but text quality is solved, and asked for three things before believing it: a
    pass over all the goals, not only the latest, since something may be forgotten; the reflection; and a critic of
    direction.
+
+## Promised or started outside the plan
+
+- [x] the record of rounds 1 and 2, read for privacy (`round2/`)
+- [ ] E190: the owner's word on retiring the fact that evidence and from zero are one lens
+- [ ] option D among root D4's rejected options, on the owner's word
+- [ ] the request reader at delivery, proposed to the owner
+- [ ] the pass over all goals, the reflection and a critic of direction (messages item 4), started
+- [ ] 0.52.3
