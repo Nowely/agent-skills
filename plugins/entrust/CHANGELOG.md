@@ -5,15 +5,17 @@ forensics remain in the repository references and release notes.
 
 ## Unreleased
 
-- rnd's request reader runs at step 8 of a Create or a Change too, before `answers.md`, and each `part`, `not met`
-  and `unknown` row it returns is answered with a change or named in the report; its brief is a section of its own in
-  `references/reflection.md`, which the Agents table, step 8 and the retro link. The last report names each part of
-  the plan, and each thing promised or started outside it, still open in step 2's file. In one real use the full
-  route passed and only the retro's request reader found two `part` rows about the text; in another the last report
-  said nothing was open while two offers were (`research/2026-11-29-real-use/result-2.md`, `result-3.md`,
-  reading 4). A request reader run by hand at the delivery that closed E190 and E195 found `part` rows that were
-  fixed before it landed (`research/2026-11-29-real-use/e190fix/request-reader.md`, `request-reader-2.md`). No
-  session has run on the change.
+- rnd's request reader runs at step 8 of a Create or a Change too, before `answers.md`, on the session's messages file
+  and the delivery as it stands, and each finding that stands and each `part`, `not met` and `unknown` row it returns
+  is answered with a change or named in the report. Its brief is a section of its own in `references/reflection.md`,
+  which the Agents table, step 8 and the retro link; it says that the reader and the auditor never read each other's
+  return, and the scorecard counts the reader as a part wherever it runs. Beside what was promised or started and is
+  left open, the last report names each part of the plan, and each thing promised or started outside it, that step 2's
+  file, where it exists, does not mark done. In one real use the full route passed and only the retro's request reader
+  found two `part` rows about the text; in another the last report said nothing was open while two offers were
+  (`research/2026-11-29-real-use/result-2.md`, `result-3.md`, reading 4). A request reader run by hand at the delivery
+  that closed E190 and E195 found `part` rows that were fixed before it landed
+  (`research/2026-11-29-real-use/e190fix/request-reader.md`, `request-reader-2.md`). No session has run on the change.
 - rnd's critic of direction is a row of the lens table, with both its conditions and starts, what it reads and what it
   must not open, so the five lines that start a lens by its row start it too (E190, E195). On the owner's word it is no
   longer evidence and from zero as one lens. No session has run on the change.

@@ -122,10 +122,11 @@ else the user's.
    marks each disposition `holds` or `does not hold`. Restore each `does not hold`, or put it to the user as a
    question. Rerun step 6; it, not a second reader, checks what you restored.
 8. **Reflect**: when the request reader's row holds, start it on this session as
-   [its brief](references/reflection.md#the-request-reader) says, and answer each `part`, `not met` and `unknown`
-   row with a change, after which steps 4 and 6 run again, or name it in the report. Then, when the auditor's row
-   holds, write `answers.md` as [reflection.md](references/reflection.md#the-answers) says, then start the auditor;
-   start each lens the user accepted whose row starts it at step 8; then add the run's rows to
+   [its brief](references/reflection.md#the-request-reader) says. Open each finding it returns at its place, and
+   answer each that stands, and each `part`, `not met` and `unknown` row, with a change, after which steps 4 and 6
+   run again where the route takes them, or name it in the report. Then, when the auditor's row holds, write
+   `answers.md` as [reflection.md](references/reflection.md#the-answers) says, then start the auditor; start each lens
+   the user accepted whose row starts it at step 8; then add the run's rows to
    [the scorecard](references/reflection.md#the-scorecard).
 9. **Report**:
    - for Research, the answer and the evidence it rests on;
@@ -133,7 +134,7 @@ else the user's.
    - what was checked, and how it came out;
    - each agent's marks, or why it did not run;
    - objections still open;
-   - each part of the plan, and each thing promised or started outside it, still open: not marked done in step 2's
-     file;
+   - what was promised or started and is left open, and, where step 2's file exists, each part of the plan and each
+     thing promised or started outside it that the file does not mark done;
    - what did not run;
    - on Create and Change, that [a retro](references/reflection.md#a-retro) on this session can follow.

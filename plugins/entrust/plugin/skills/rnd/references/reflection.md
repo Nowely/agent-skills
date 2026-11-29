@@ -10,10 +10,13 @@ the rest.
 ## The request reader
 
 Write `request.md` in the run directory: the user's messages of the session the request reader reads and nothing
-else, each whole and in order, those sent mid-turn included. Take them from that session's transcript, even where its
-messages file exists too; from that file only where there is no transcript. The request reader gets `request.md` and
-what that session delivered, as that session left it: the skill's folder with that session's change in place, or on
-Research the answer. It opens nothing else of that session. Its question: does an agent that follows what was
+else, each whole and in order, those sent mid-turn included. At step 8, take them from this session's messages file,
+the one [step 2](../SKILL.md#take-the-steps) keeps. In a retro, take them from that session's transcript, even where
+its messages file exists too; from that file only where there is no transcript. The request reader gets `request.md`
+and what that session delivered, at step 8 as it stands and in a retro as that session left it: the skill's folder
+with that session's change in place, or on Research the answer. It opens nothing else of that session. Neither its
+brief nor the auditor's names or hands it the other's return; the auditor marks anything of the reader's return it
+meets in the transcript as the reader's, not its own finding. Its question: does an agent that follows what was
 delivered do what the user asked? It returns one table, a row for each thing the user's words ask of the result,
 quoted: `met`, `part`, `not met` or `unknown`, with the place that shows it, or "nowhere". Then at most five findings,
 ranked by what each costs the user. It returns no verdict.
@@ -111,8 +114,8 @@ Change's check.
 
 ## The scorecard
 
-After acting on the marks, add one row for each part that ran (the answers, the auditor, each lens) to
-`scorecard.md` in the run directory:
+After acting on the marks, add one row for each part that ran (the answers, the request reader, the auditor, each
+lens) to `scorecard.md` in the run directory:
 
 `part | model | what it offered | what stood or was taken | what only this part found | outcome for the part: adopt, adjust or drop`
 
@@ -126,8 +129,7 @@ When the user asks for one after a use of rnd:
    transcript, the whole run directory and the diff, then that session's `answers.md` where one exists, which it marks
    as its last table does. It gets no `answers.md` from this retro.
 2. The evidence lens is offered when that use ran sessions.
-3. Start [the request reader](#the-request-reader) on that session; it and the auditor never read each other's
-   return.
+3. Start [the request reader](#the-request-reader) on that session.
 4. Every `part` and `not met` of the request reader goes into the report as it wrote it, first those on an
    instruction the auditor marks `covered`. Then add a row for each agent to [the scorecard](#the-scorecard); there
    the request reader is a part, as the auditor is.
