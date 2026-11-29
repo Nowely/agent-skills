@@ -5,6 +5,10 @@ forensics remain in the repository references and release notes.
 
 ## Unreleased
 
+- rnd has a Retro route: steps 1 and 2, the work by "A retro", and step 9, editing no skill. The auditor's row names
+  a retro, and the retro's auditor reads its list of that session, not of the retro. A retro's `scorecard.md` belongs
+  to the record of the skill that use made or changed. Both retro sessions of the comparison reached "A retro" only
+  through `reflection.md`, and a fresh reader found no step list for a retro (part of E192).
 - The research runs' messages files rest their paraphrases of the owner on the owner's word that messages may be
   saved without asking, in English and never verbatim. One file had cited an item that approved only requirement
   rows (E193), and another had said its paraphrases awaited a word never recorded (E189).
