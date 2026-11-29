@@ -3,8 +3,20 @@
 Reflection looks back over a run for what the run itself could not see. You answer the questions; fresh agents read
 the rest.
 
-[The answers](#the-answers), [the auditor](#the-auditor), [what a mark makes you do](#what-a-mark-makes-you-do),
-[lenses](#lenses), [the scorecard](#the-scorecard), [a retro](#a-retro), [the record](#the-record).
+[The request reader](#the-request-reader), [the answers](#the-answers), [the auditor](#the-auditor),
+[what a mark makes you do](#what-a-mark-makes-you-do), [lenses](#lenses), [the scorecard](#the-scorecard),
+[a retro](#a-retro), [the record](#the-record).
+
+## The request reader
+
+Write `request.md` in the run directory: the user's messages of the session the request reader reads and nothing
+else, each whole and in order, those sent mid-turn included. Take them from that session's transcript, even where its
+messages file exists too; from that file only where there is no transcript. The request reader gets `request.md` and
+what that session delivered, as that session left it: the skill's folder with that session's change in place, or on
+Research the answer. It opens nothing else of that session. Its question: does an agent that follows what was
+delivered do what the user asked? It returns one table, a row for each thing the user's words ask of the result,
+quoted: `met`, `part`, `not met` or `unknown`, with the place that shows it, or "nowhere". Then at most five findings,
+ranked by what each costs the user. It returns no verdict.
 
 ## The answers
 
@@ -114,19 +126,11 @@ When the user asks for one after a use of rnd:
    transcript, the whole run directory and the diff, then that session's `answers.md` where one exists, which it marks
    as its last table does. It gets no `answers.md` from this retro.
 2. The evidence lens is offered when that use ran sessions.
-3. Write `request.md` in this retro's run directory: the user's messages of that session and nothing else, each whole
-   and in order, those sent mid-turn included. Take them from that session's transcript, even where that use's
-   messages file exists too; from that file only where there is no transcript. Then start the request reader; it and
-   the auditor never read each other's return.
+3. Start [the request reader](#the-request-reader) on that session; it and the auditor never read each other's
+   return.
 4. Every `part` and `not met` of the request reader goes into the report as it wrote it, first those on an
    instruction the auditor marks `covered`. Then add a row for each agent to [the scorecard](#the-scorecard); there
    the request reader is a part, as the auditor is.
-
-The request reader gets `request.md` and what that use delivered, as that use left it: the skill's folder with that
-use's change in place, or on Research the answer. It opens nothing else of that session. Its question: does an agent
-that follows what was delivered do what the user asked? It returns one table, a row for each thing the user's words
-ask of the result, quoted: `met`, `part`, `not met` or `unknown`, with the place that shows it, or "nowhere". Then at
-most five findings, ranked by what each costs the user. It returns no verdict.
 
 What they return is the observation of a Change to rnd.
 
