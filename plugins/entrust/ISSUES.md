@@ -10,6 +10,23 @@ pinned to a commit is that commit's address, with today's beside it. A path that
 `research/` under `plugins/entrust/`, and any other under the repository root; `:N` continues the file named
 before it. A file name that several skills hold (`driver.mjs`, `agent-run.mjs`) carries its skill.
 
+## E194. Lines of rnd that two fresh readers stopped at, guessed at or read two ways on a retro request
+
+**Evidence, level 2: one reader each.** Two fresh readers (Fable) followed rnd on a retro request:
+- `research/2026-11-28-session-retro/retro/r1/fresh.md`, at the retro comparison's candidate: 38 marks;
+- `research/2026-11-28-session-retro/e192/fresh.md`, at the Retro route: 1 `stops`, 9 `guesses`, 5 `two readings`
+  and 17 `idle`.
+
+Their marks on the lines those changes wrote were fixed before the changes landed, and E192 took the retro's route
+and its prepare-feedback step. The rest bear on lines neither change wrote. Among them:
+- whether the auditor gets the rules that session worked under (its `AGENTS.md` and the rnd it followed);
+- the evidence lens on a retro, whose "rule and its marks" have no named place in a session's folder;
+- the description's "Not for ... collecting feedback from sessions", which can be read to turn a retro away.
+
+**Issue text.** Two fresh readers of rnd on a retro request left marks on lines that no change has answered. Sort
+each `stops`, `guesses` and `two readings` mark in the two returns to a change by rnd's own steps, or record why it
+needs none, and rule on the `idle` marks by D11's standard (`DECISIONS.md` beside this file).
+
 ## E190. The critic of direction is a lens with no row in the lens table
 
 **Evidence, level 1.** `rnd/SKILL.md:61` starts a lens when "its row in reflection.md holds", and `:97`, `:120` and

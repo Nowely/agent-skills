@@ -206,6 +206,19 @@ beside this note. A reader's pattern is level 2; the fork results (`R/rounds.md`
   essence kept. CR answers the compaction half at level 2; this note is a first try at the rest, and no fresh agent has
   been given it at a fork (`R/goal.md` item 7, part).
 
+- **DB9.** Replaces DB1, DB2, DB3, DB5 and DB6, all closed (R rounds 10 to 15; `R/messages.md` items 19 and 20):
+  - the retro method is in rnd as the request reader and the Retro route, on one case; its live half is not;
+  - the decisions complaint is rD4, with option D left untested;
+  - "the coordinator writes no skill text" stays a practice (rD6);
+  - the requirements file is closed, since the messages files hold the owner's words;
+  - the one message to the owner went out, and the owner took its recommendations (item 20).
+- **DB10.** Replaces DB4 and DB7 in part. Goal item 6 and the comparison of the old and new rnd's text quality are
+  deferred to a line of their own after the cold-start test (item 20). The comparison was offered in chat, never run,
+  and stood on no file until this item. Open issues now: E180, E183, E185, E186, E187, E188, E190; E189 and E191 to
+  E193 are closed. The fresh reader's other marks on "A retro" are in `R/retro/r1/fresh.md` and `R/e192/fresh.md`,
+  in E194.
+- **DB11.** Replaces DB8 in part. The cold-start test of the goal is the next step (R row 15; item 20): fresh points,
+  the present paper first, this note only where the paper misses.
 ## 8. Pointers
 
 - **PT1.** After a compaction, trust its summary for state and tasks only: the six kept no pattern, permission, reason,
@@ -218,3 +231,8 @@ beside this note. A reader's pattern is level 2; the fork results (`R/rounds.md`
   explicit list).
 - **PT4.** Before any recommendation: rD1 to rD3 and eD1 to eD9, whose refused options are not proposed again
   (`AGENTS.md`, "Decisions"), and the open issues of DB7.
+- **PT5.** Replaces PT1's counts and PT4's range: `R/messages.md` holds 20 items; the root decisions are rD1 to rD6 and
+  entrust's eD1 to eD11. What the record showed after this note was first written:
+  - a line of a note given beside a summary did not carry the stop (R row 12; eD10);
+  - an observable condition and a named move, in a file the session opens, did carry it twice (R rows 7 and 11);
+  - the critic of direction's reading of the goal is `R/direction/critic.md`.
