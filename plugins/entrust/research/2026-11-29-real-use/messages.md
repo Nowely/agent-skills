@@ -24,8 +24,9 @@ Paraphrased in English by the coordinator from the owner's messages, never verba
 ## Promised or started outside the plan
 
 - [x] the record of rounds 1 and 2, read for privacy (`round2/`)
-- [ ] E190: the owner's word on retiring the fact that evidence and from zero are one lens
-- [ ] option D among root D4's rejected options, on the owner's word
+- [x] E190: the owner's word on retiring the fact that evidence and from zero are one lens (item 8)
+- [x] option D among root D4's rejected options, on the owner's word (item 8)
 - [ ] the request reader at delivery, proposed to the owner; waits behind the owner's own idea on text quality (item 7)
-- [ ] the pass over all goals, the reflection and a critic of direction (messages item 4), started
+- [x] the pass over all goals, the reflection and a critic of direction (messages item 4): `pass/`
 - [ ] 0.52.3
+- [ ] the plan of the whole, line 1: the ledger brought up to date (`pass/goals-2.md`) and the dropped asks put to the owner, waiting on their answer

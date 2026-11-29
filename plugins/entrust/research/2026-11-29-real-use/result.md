@@ -30,10 +30,8 @@ test their lines, and the first value written here for each (yes, planned) was c
 
 ## The auditor's other findings
 
-- The plan's option A was reworded between the plan and the edit (its finding 4).
-
 - The gate was not rerun after the dispositions were written, and `skills.test.mjs` never ran.
-- The plan's option A changed between the plan and the edit, and the owner's "yes" did not name the new text.
+- The plan's option A changed between the plan and the edit, and the approval did not name the new text.
 - The outside critic's brief leaned toward the session's own reading.
 
 ## What it shows
