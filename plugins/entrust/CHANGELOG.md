@@ -3,7 +3,7 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
-## Unreleased
+## 0.52.1 — 2026-11-29
 
 - rnd's retro gains a request reader, a `default` row of the Agents table on the strongest model. The session writes
   the recorded use's user messages, whole and in order, into `request.md`. The reader gets only that file and what the
