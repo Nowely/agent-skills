@@ -521,7 +521,7 @@ function updateChrome() {
 
 // ---------------------------------------------------------------- tabs, selection, routing
 function showTab(id, { push = true } = {}) {
-  if (S.tab !== id) { S.scroll[S.tab] = window.scrollY; closeMenus(); }
+  if (S.tab !== id) { S.scroll[S.tab] = window.scrollY; closeMenus(); LANDING++; }
   const changed = S.tab !== id;
   S.tab = id;
   for (const t of TABS) {
@@ -1334,7 +1334,11 @@ function renderDecisions() {
 function updateSubCounts() {
   for (const t of DEC_TABS) {
     const k = subCount(t), el = $(`[data-subcount="${t.id}"]`), heading = $(`[data-groupcount="${t.id}"]`);
-    if (el) { el.textContent = n(k); el.title = t.id === "comments" ? P("p.count.comments", k) : P("p.count.items", k); el.parentElement.classList.toggle("empty", !k); }
+    if (el) {
+      const count = t.id === "comments" ? P("p.count.comments", k) : P("p.count.items", k);
+      el.textContent = n(k); el.title = count; el.parentElement.setAttribute("aria-label", `${t.label}: ${count}`);
+      el.parentElement.classList.toggle("empty", !k);
+    }
     if (heading) heading.textContent = P("p.count.open", ITEMS.filter(t.test).filter(isOpen).length);
   }
   const p = progress(), el = $("#dec-note");
@@ -1464,18 +1468,22 @@ const attnText = (a) => [a.open && L("p.file.open", n(a.open), P("p.count.of-dec
   a.by.answered && P("p.count.answered", a.by.answered), a.by.deferred && P("p.count.deferred", a.by.deferred), a.by.na && P("p.count.na", a.by.na)].filter(Boolean).join(" · ");
 let WALK_CACHE = null;
 const invalidateWalk = () => { WALK_CACHE = null; WALK_F = null; };
+const compareBlocks = (a, b) => { const x = firstPos[a], y = firstPos[b]; return RANK[x[0]] - RANK[y[0]] || x[1] - y[1] || x[2] - y[2]; };
+const compareItemsInBlock = (bid, a, b) => {
+  const items = blockItems(blk(bid));
+  return items.findIndex((c) => c.key === a.key) - items.findIndex((c) => c.key === b.key);
+};
+const compareWalk = (a, b) => compareBlocks(a.blocks[0], b.blocks[0]) || compareItemsInBlock(a.blocks[0], a.c, b.c);
 // the walk: decisions with code, each with its blocks as positions; one unit for «open» everywhere
 function walkAll() {
   if (WALK_CACHE) return WALK_CACHE;
-  const pos = (bid) => firstPos[bid];
-  const cmp = (a, b) => { const x = pos(a), y = pos(b); return RANK[x[0]] - RANK[y[0]] || x[1] - y[1] || x[2] - y[2]; };
-  const list = ITEMS.filter((c) => c.blocks.length && applicable(c)).map((c) => ({ c, blocks: c.blocks.filter((id) => firstPos[id]).sort(cmp) })).filter((x) => x.blocks.length);
-  list.sort((a, b) => cmp(a.blocks[0], b.blocks[0]));
+  const list = ITEMS.filter((c) => c.blocks.length && applicable(c)).map((c) => ({ c, blocks: c.blocks.filter((id) => firstPos[id]).sort(compareBlocks) })).filter((x) => x.blocks.length);
+  list.sort(compareWalk);
   return (WALK_CACHE = list);
 }
 // the walk under the current filters, cached until a decision or a filter changes
 let WALK_F = null;
-function walk() { return WALK_F ?? (WALK_F = walkAll().map((x) => ({ c: x.c, blocks: x.blocks.filter((id) => fileMatches(blk(id).file) && inFilters(blk(id))) })).filter((x) => x.blocks.length)); }
+function walk() { return WALK_F ?? (WALK_F = walkAll().map((x) => ({ c: x.c, blocks: x.blocks.filter((id) => fileMatches(blk(id).file) && inFilters(blk(id))) })).filter((x) => x.blocks.length).sort(compareWalk)); }
 // estimated heights account for wrapping: characters per line come from the code column's real width
 let CPL = 90;
 function measureCpl() {
@@ -1566,18 +1574,19 @@ function moveAnswerTo(key, bid) {
 }
 function noteItem(c, b) {
   const r = c.ref, st = statusOf(c), w = walk().find((x) => x.c === c), pos = w ? w.blocks.indexOf(b.id) : -1;
+  const idea = c.kind === "idea" ? `<p class="ni-fix">${prose(r.text)} ${srcList(r.sources)}</p>` : "";
   // one answer covers every block of the item; under a filter, how many of them it shows is said apart
   const all = walkAll().find((x) => x.c === c)?.blocks.length ?? c.blocks.length, shown = w ? w.blocks.length : all;
   const posText = w && w.blocks.length > 1 ? `<span class="muted small nowrap">${esc(L("p.block-of", pos + 1, w.blocks.length))}</span>` : "";
   if (!answersHere(c, b)) {
     const opts = optionsOf(c);
     const hint = `${opts.length ? `${kbd("1")}–${kbd(String(opts.length))} ${esc(L("p.hint.choose"))} · ` : ""}${kbd("o")} ${esc(L(opts.length ? "p.hint.other" : "p.hint.answer"))} · ${kbd("d")} ${esc(L("p.hint.defer"))}`;
-    return `<div class="note-item" data-item="${esc(c.key)}"><div class="ni-head">${chip(c.type, r.id)}<span class="ni-title clamp1">${prose(itemTitle(c))}</span>${posText}<span class="status" data-status="${esc(c.key)}">${tagHtml(st)}</span></div><div class="answer-line" data-answer="${esc(c.key)}">${answerHtml(st)}</div><div class="pills"><button class="pill" data-act="answer-here" data-b="${b.id}" data-key="${esc(c.key)}">${esc(L("p.answer-here"))}</button><span class="muted small">${esc(P("p.one-answer", all))}${shown < all ? ` · ${esc(P("p.one-answer.shown", shown))}` : ""}</span><span class="key-hint small muted">${hint}</span></div></div>`;
+    return `<div class="note-item" data-item="${esc(c.key)}" tabindex="-1"><div class="ni-head">${chip(c.type, r.id)}<span class="ni-title clamp1">${prose(itemTitle(c))}</span>${posText}<span class="status" data-status="${esc(c.key)}">${tagHtml(st)}</span></div>${idea}<div class="answer-line" data-answer="${esc(c.key)}">${answerHtml(st)}</div><div class="pills"><button class="pill" data-act="answer-here" data-b="${b.id}" data-key="${esc(c.key)}">${esc(L("p.answer-here"))}</button><span class="muted small">${esc(P("p.one-answer", all))}${shown < all ? ` · ${esc(P("p.one-answer.shown", shown))}` : ""}</span><span class="key-hint small muted">${hint}</span></div></div>`;
   }
   const sub = c.kind === "finding" ? `<b>${esc(L("p.fix.proposed"))}:</b> ${prose(r.fix)}` : c.kind === "decision" && r.recommendation ? `<b>${esc(L("p.recommendation"))}</b> ${recommendedTexts(r).length ? `<span class="rec-pick">${recommendedTexts(r).map((t) => prose(t)).join(" + ")}</span> — ` : ""}${prose(r.recommendation.text)}` : "";
-  if (st.state !== "open") return `<div class="note-item" data-item="${esc(c.key)}"><div class="ni-head">${chip(c.type, r.id)}<span class="ni-title">${prose(itemTitle(c))}</span>${posText}<span class="status" data-status="${esc(c.key)}">${tagHtml(st)}</span></div><div class="answer-line" data-answer="${esc(c.key)}">${answerHtml(st)}</div>${choiceHtml(c, "note")}</div>`;
-  return `<div class="note-item" data-item="${esc(c.key)}"><div class="ni-head">${chip(c.type, r.id)}<span class="ni-title clamp2">${prose(itemTitle(c))}</span>${posText}<span class="status" data-status="${esc(c.key)}">${tagHtml(st)}</span></div>
-    ${sub ? `<p class="ni-fix clamp">${sub}</p>` : ""}<div class="answer-line" data-answer="${esc(c.key)}">${answerHtml(st)}</div>${choiceHtml(c, "note")}</div>`;
+  if (st.state !== "open") return `<div class="note-item" data-item="${esc(c.key)}" tabindex="-1"><div class="ni-head">${chip(c.type, r.id)}<span class="ni-title">${prose(itemTitle(c))}</span>${posText}<span class="status" data-status="${esc(c.key)}">${tagHtml(st)}</span></div>${idea}<div class="answer-line" data-answer="${esc(c.key)}">${answerHtml(st)}</div>${choiceHtml(c, "note")}</div>`;
+  return `<div class="note-item" data-item="${esc(c.key)}" tabindex="-1"><div class="ni-head">${chip(c.type, r.id)}<span class="ni-title clamp2">${prose(itemTitle(c))}</span>${posText}<span class="status" data-status="${esc(c.key)}">${tagHtml(st)}</span></div>
+    ${sub ? `<p class="ni-fix clamp">${sub}</p>` : ""}${idea}<div class="answer-line" data-answer="${esc(c.key)}">${answerHtml(st)}</div>${choiceHtml(c, "note")}</div>`;
 }
 function doneHtml(b) {
   const sel = S.sel.diff === b.id, items = blockItems(b), sts = items.map(statusOf);
@@ -1671,7 +1680,7 @@ function renderFiles() {
   }).join("");
   if (!shown.length) html = `<div class="empty"><strong>${esc(L("p.files.none"))}</strong>${esc(S.diff.q ? L("p.files.no-path", S.diff.q) : L("p.files.change-filters"))}</div>`;
   const rest = matches - shown.length;
-  if (rest > 0) html += `<div class="hidden-note">${esc(P(S.diff.mode === "attention" && !S.diff.req && !S.diff.unit ? "p.files.kept-only" : "p.files.outside", rest))}<button class="btn sm" data-act="mode" data-mode="all">${esc(L("p.files.show-all"))}</button></div>`;
+  if (rest > 0) html += `<div class="hidden-note">${esc(P(S.diff.mode === "attention" && !S.diff.req && !S.diff.unit ? "p.files.kept-only" : "p.files.outside", rest))}<button class="btn sm" data-act="show-all-files">${esc(L("p.files.show-all"))}</button></div>`;
   const box = $("#files"); box.innerHTML = html;
   io?.disconnect();
   io = new IntersectionObserver((entries) => { for (const e of entries) if (e.isIntersecting) fill(+e.target.dataset.f); }, { rootMargin: "1600px 0px" });
@@ -1777,12 +1786,18 @@ function step(dir, byItem = false, { quiet = false } = {}) {
   const list = walk(); if (!list.length) return;
   const open = (x) => isOpen(x.c);
   if (!list.some(open)) return quiet ? undefined : toast(L("p.pos.all-done"));
-  let i = S.cur ? list.findIndex((x) => x.c.key === S.cur.key) : -1;
-  const j = i >= 0 ? list[i].blocks.indexOf(S.cur.bid) : -1;
-  if (!byItem && i >= 0 && open(list[i])) {
-    if (dir > 0 && j < list[i].blocks.length - 1) return goBlock(list[i].blocks[j + 1], { key: list[i].c.key, focus: true });
-    if (dir < 0 && j > 0) return goBlock(list[i].blocks[j - 1], { key: list[i].c.key, focus: true });
+  if (!byItem) {
+    const positions = list.flatMap((x) => x.blocks.map((bid) => ({ c: x.c, bid }))).sort((a, b) => compareBlocks(a.bid, b.bid)
+      || compareItemsInBlock(a.bid, a.c, b.c));
+    let at = S.cur ? positions.findIndex((x) => x.c.key === S.cur.key && x.bid === S.cur.bid) : -1;
+    if (at < 0) at = dir > 0 ? -1 : 0;
+    for (let n = 1; n <= positions.length; n++) {
+      const x = positions[(at + dir * n + positions.length * 2) % positions.length];
+      if (isOpen(x.c)) return goBlock(x.bid, { key: x.c.key, focus: true });
+    }
+    return;
   }
+  let i = S.cur ? list.findIndex((x) => x.c.key === S.cur.key) : -1;
   if (i < 0) i = dir > 0 ? -1 : 0;
   for (let s = 1; s <= list.length; s++) {
     const x = list[(i + dir * s + list.length * 2) % list.length];
@@ -1810,15 +1825,19 @@ function stepFile(dir) {
   goFile(target);
 }
 // land exactly on an element: scroll, let the files above draw, and correct until it stays put
+let LANDING = 0;
 async function landOn(getEl, offset) {
+  const ticket = ++LANDING;
   let stable = 0;
   for (let k = 0; k < 40 && stable < 2; k++) {
-    const el = getEl(); if (!el) return;
-    const d = el.getBoundingClientRect().top - offset, y = window.scrollY;
+    if (ticket !== LANDING) return false;
+    const el = getEl(); if (!el) return false;
+    const d = el.getBoundingClientRect().top - (typeof offset === "function" ? offset() : offset), y = window.scrollY;
     if (Math.abs(d) <= 1) stable++; else { window.scrollBy(0, d); stable = window.scrollY === y ? stable + 1 : 0; }
     if (fillVisible()) stable = 0; // a file drawn near the view can move the target: measure again
     await frame();
   }
+  return ticket === LANDING;
 }
 // where the code area starts below the sticky bars; measured once, again after a resize or the find bar toggles
 let TB = null;
@@ -1830,14 +1849,17 @@ function goBlock(bid, { key = null, focus = false, scroll = true } = {}) {
   if (!fileMatches(b.file) || !inFilters(b)) { resetFilters(); changed = true; }
   if (S.diff.mode === "attention" && !attn(b) && !showsWhole(b.file)) { S.diff.mode = "all"; changed = true; }
   if (S.diff.collapsed.has(b.file)) { S.diff.collapsed.delete(b.file); changed = true; }
+  if (key && isDone(b)) { S.diff.doneOpen.add(bid); changed = true; }
   if (changed) rerenderDiff();
   const items = blockItems(b);
   S.cur = key ? { key, bid } : items.length ? { key: (items.find(isOpen) ?? items[0]).key, bid } : null;
   fill(b.file);
   select("diff", bid);
-  const target = () => $(`#note-${bid}`) ?? $(`#file-${b.file} tr[data-b="${bid}"]`);
-  if (scroll) landOn(target, toolbarBottom() + 44).then(() => { if (focus) target()?.focus({ preventScroll: true }); });
-  else if (focus) target()?.focus({ preventScroll: true });
+  const home = () => $(`#note-${bid}`) ?? $(`#file-${b.file} tr[data-b="${bid}"]`);
+  const target = () => (key && $(`#note-${bid} [data-item="${CSS.escape(key)}"]`)) || home();
+  if (focus) target()?.focus({ preventScroll: true });
+  if (scroll) landOn(target, () => toolbarBottom() + ($(`#file-${b.file} .fh`)?.offsetHeight ?? 0) + 6);
+  else LANDING++;
 }
 function redrawNote(bid) {
   const el = $(`#note-${bid}`); if (!el) return;
@@ -1859,7 +1881,7 @@ function goFile(fi) {
   if (!fileShown(fi)) { if (!fileMatches(fi)) { S.diff.q = ""; S.diff.purposes = new Set(D.purposes); } S.diff.pinned.add(fi); rerenderDiff(); }
   if (S.diff.collapsed.has(fi) && !S.viewed.has(fi)) { S.diff.collapsed.delete(fi); rerenderDiff(); }
   fill(fi);
-  landOn(() => $(`#file-${fi}`), toolbarBottom() + 6).then(() => $(`#file-${fi} .fold-btn`)?.focus({ preventScroll: true }));
+  landOn(() => $(`#file-${fi}`), toolbarBottom() + 6).then((landed) => { if (landed) $(`#file-${fi} .fold-btn`)?.focus({ preventScroll: true }); });
 }
 // The menus — the toolbar's and the theme's — close here alone, whatever closes them, and say so to assistive technology; the button of a menu
 // that was open is returned, so Esc can give it focus back. A click inside a menu keeps that menu open.
@@ -1917,7 +1939,7 @@ function goLine(lk, { hl = "lnsel" } = {}) {
   const tr = () => $(`#file-${fi} tr.r[data-lk="${CSS.escape(lk)}"]`);
   // the line lands in the middle of the space below the toolbar
   const mid = () => Math.round((innerHeight + toolbarBottom()) / 2) - 10;
-  return landOn(tr, mid()).then(() => { const el = tr(); if (!el) return; $$("#files tr.findhit").forEach((x) => x.classList.remove("findhit")); el.classList.add(hl); if (hl === "lnsel") setTimeout(() => el.classList.remove("lnsel"), 1600); if (hl === "lnsel") $(".lnb", el)?.focus({ preventScroll: true }); });
+  return landOn(tr, mid()).then((landed) => { const el = landed && tr(); if (!el) return false; $$("#files tr.findhit").forEach((x) => x.classList.remove("findhit")); el.classList.add(hl); if (hl === "lnsel") setTimeout(() => el.classList.remove("lnsel"), 1600); if (hl === "lnsel") $(".lnb", el)?.focus({ preventScroll: true }); return true; });
 }
 function spy() {
   const tree = $("#tree"); if (!tree || S.tab !== "diff") return;
@@ -1977,6 +1999,7 @@ function diffPanel(sel) {
     let basis = "";
     if (c.kind === "finding") basis = `<dl class="kv"><dt>${esc(L("p.field.what"))}</dt><dd>${prose(r.what)}</dd><dt>${esc(L("shown-by"))}</dt><dd>${prose(r.shown_by)}</dd><dt>${esc(L("p.evidence"))}</dt><dd>${esc(L("evidence." + r.evidence))}</dd></dl>`;
     else if (c.type === "q") basis = `${r.context.length ? `<ul class="plain">${r.context.map((x) => `<li>${prose(x.text)} ${srcList(x.sources)}</li>`).join("")}</ul>` : `<p class="muted small">${esc(L("p.no-context", c.label))}</p>`}${r.recommendation?.sources.length ? `<p class="small">${esc(L("recommendation"))} ${srcList(r.recommendation.sources)}</p>` : ""}`;
+    else if (c.kind === "idea") basis = `<p>${prose(r.text)}</p>${r.sources.length ? `<p>${srcList(r.sources)}</p>` : ""}`;
     body += `<div class="psec"><h3>${c.label} · ${esc(typeText(c))} <span class="status" data-status="${esc(c.key)}">${tagHtml(st)}</span></h3><p class="strong">${prose(itemTitle(c))}</p><div class="answer-line small" data-answer="${esc(c.key)}">${answerHtml(st)}</div>${basis}<h3 class="gap-top">${esc(L("p.related"))}</h3>${relations(c.type, r.id)}</div>`;
   }
   body += aboutBlock(b);
@@ -2201,8 +2224,8 @@ function goAnchor(anchor) {
   if (itemByKey.has(item)) { goCard(item); there(document); }
 }
 function itemToDiff(key) {
-  const c = itemByKey.get(key), w = walkAll().find((x) => x.c === c);
-  if (w) goBlock(w.blocks[0], { key, focus: true });
+  const c = itemByKey.get(key), blocks = (c?.blocks ?? []).filter((id) => firstPos[id]).sort(compareBlocks);
+  if (blocks.length) goBlock(blocks[0], { key, focus: true });
 }
 // «Show in Diff» from a requirement: its filter, and the selection on its first block in view
 // The newest explicit choice wins: an older filter that would hide what it names is dropped.
@@ -2318,6 +2341,7 @@ document.addEventListener("click", (e) => {
       case "ctx": { if (act.closest("#ctx-diff")) requestAnimationFrame(() => $('.toolbar [data-act="ctx"]')?.focus()); S.diff.ctx = !S.diff.ctx; $("#ctx-diff").hidden = !S.diff.ctx; $("#diff-frame").classList.toggle("ctx", S.diff.ctx); syncToolbar(); if (S.diff.ctx) renderPanel("diff"); measureCpl(); return; }
       case "skip": e.preventDefault(); { const t = (S.sel.diff && $(`#note-${S.sel.diff}`)) || $("#files .note, #files .done-line") || $("#files"); t.focus(); if (!S.sel.diff) t.scrollIntoView({ block: "center" }); } return;
       case "mode": S.diff.mode = act.dataset.mode; S.diff.pinned.clear(); return rerenderDiff();
+      case "show-all-files": resetFilters(); S.diff.mode = "all"; S.diff.pinned.clear(); return rerenderDiff();
       case "purpose-menu": case "req-menu": case "theme-menu": return toggleMenu(act);
       case "req-pick": S.diff.req = act.dataset.req; S.diff.pinned.clear(); closeMenus(); $("#req-btn").focus(); return rerenderDiff();
       case "unit-clear": S.diff.unit = ""; return rerenderDiff();
@@ -2360,7 +2384,8 @@ document.addEventListener("click", (e) => {
   const card = e.target.closest(".card[data-card]");
   if (card && S.tab === "decisions") return select("decisions", "card:" + card.dataset.card);
   const note = e.target.closest(".note[data-b]");
-  if (note) { const bid = +note.dataset.b, it = blockItems(blk(bid)); S.cur = it.length ? { key: (it.find(isOpen) ?? it[0]).key, bid } : null; return select("diff", bid); }
+  if (note) { const bid = +note.dataset.b, it = blockItems(blk(bid)), hit = e.target.closest("[data-item]")?.dataset.item;
+    S.cur = it.length ? { key: (it.find((c) => c.key === hit) ?? it.find(isOpen) ?? it[0]).key, bid } : null; return select("diff", bid); }
   const tr = e.target.closest("#files tr.r[data-b]");
   if (tr && tr.dataset.b && !window.getSelection()?.toString()) { const bid = +tr.dataset.b, it = blockItems(blk(bid)); S.cur = it.length ? { key: (it.find(isOpen) ?? it[0]).key, bid } : null; return select("diff", bid); }
 });
@@ -2572,14 +2597,20 @@ new MutationObserver(queueMark).observe(app, { childList: true, subtree: true })
 
 let gAt = 0;
 function keyTarget() {
-  if (S.tab === "diff" && S.cur) return $(`#note-${S.cur.bid}`);
+  if (S.tab === "diff" && S.cur) {
+    const note = $(`#note-${S.cur.bid}`), item = note && $(`[data-item="${CSS.escape(S.cur.key)}"]`, note);
+    if (item && document.activeElement?.matches?.('[data-act="pick"]') && document.activeElement.closest("[data-item]") === item) return document.activeElement;
+    return item ? $(".ni-head", item) : note?.classList.contains("done-line") && blockItems(blk(S.cur.bid)).length === 1 ? note : null;
+  }
   if (S.tab === "decisions" && S.sel.decisions) return $(`#card-${S.sel.decisions.slice(5)}`);
   return null;
 }
 function inView(el) {
   if (!el || !el.isConnected) return false;
   // what the sticky bars cover is out of view: the toolbar in Diff, the sub-tabs in Decisions
-  const r = el.getBoundingClientRect(), top = S.tab === "diff" ? toolbarBottom() : S.tab === "decisions" ? $(".dec-bar")?.getBoundingClientRect().bottom ?? 48 : 48;
+  const r = el.getBoundingClientRect(), header = S.tab === "diff" ? el.closest(".file")?.querySelector(".fh") : null;
+  const top = S.tab === "diff" ? Math.max(toolbarBottom(), header && getComputedStyle(header).position === "sticky" ? header.getBoundingClientRect().bottom : 0)
+    : S.tab === "decisions" ? $(".dec-bar")?.getBoundingClientRect().bottom ?? 48 : 48;
   return r.bottom > top + 8 && r.top < innerHeight - 8;
 }
 function bringIntoView(c) {
@@ -2620,7 +2651,10 @@ function findStep(dir) {
   if (!m.length) return findCount();
   S.find.i = (S.find.i + dir + m.length) % m.length;
   findCount();
-  goLine(m[S.find.i].lk, { hl: "findhit" }).then(() => $("#find-q")?.focus({ preventScroll: true }));
+  const focused = document.activeElement;
+  goLine(m[S.find.i].lk, { hl: "findhit" }).then((landed) => {
+    if (landed && S.tab === "diff" && S.find.open && document.activeElement === focused) $("#find-q")?.focus({ preventScroll: true });
+  });
 }
 // the Decisions sub-tabs' height, as they wrap: a card scrolled to keeps its head below them
 function syncDbar() { const b = $(".dec-bar"); if (b?.offsetHeight) document.documentElement.style.setProperty("--dbar", b.offsetHeight + "px"); }
@@ -2640,6 +2674,7 @@ function currentItem() {
   return null;
 }
 document.addEventListener("keydown", (e) => {
+  if (e.key === "Tab") LANDING++;
   // A dialog takes the keyboard: no report key acts behind it.
   if (document.querySelector("dialog[open]")) return;
   const t = e.target, typing = typingTarget(t);

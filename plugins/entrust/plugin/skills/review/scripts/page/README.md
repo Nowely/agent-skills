@@ -30,9 +30,11 @@ drives it in Chromium, locally only.
   its number counts.
 - **Diff** is the diff with the open decisions in its margin and kept code folded. A finding, question or idea sits on
   the blocks that name it, else on the block that owns a changed line its place names (`page.mjs` decides it once), and a
-  kept block an item sits on is drawn as one that needs the owner: j and k walk the open decisions,
+  kept block an item sits on is drawn as one that needs the owner: j and k walk the open decisions in file, block and
+  item order, including after filtering,
   a decided block shrinks to one line, a file can be marked «Viewed», which folds it unless an open decision is in
-  it, and the code can be filtered by requirement, unit and purpose and searched in every file. The file tree hides from its own head and comes back from the rail
+  it, and the code can be filtered by requirement, unit and purpose and searched in every file. Show all files clears
+  the filters that hid files. The file tree hides from its own head and comes back from the rail
   beside the code; a tree entry and a file header are one line each, the full path in the title. The files have one
   order, the tree's (`page.mjs`): directories first, names compared as people read numbers, which the code, the walk,
   the keys, find and the page without JavaScript follow. Purpose comes from the path alone: `__tests__/`, `*.test.*`,
@@ -46,7 +48,8 @@ drives it in Chromium, locally only.
   provenance and what each is about, coverage — what was not checked and the review's limits first, then what ran
   and what was read — and the report's details, with the review a continuation continues.
 - **Answering.** By click or key, in Decisions or in the code's margin, one answer per item as the data contract's
-  decision cards say; a key answers only the item in view, and Undo takes its answer back. «Decided N of M» counts
+  decision cards say; a key answers only the selected item in view, accounting for the sticky file header, and Undo
+  takes its answer back. An idea's text and recorded sources appear beside its Diff answer. «Decided N of M» counts
   the applicable choices — decisions, findings and ideas: an item its parent makes not applicable leaves M, and a
   deferred item is not decided. An answer to a fact or evidence request is the owner's input, never a decision, so the
   requests are counted apart («requests answered N of M, not verified»); the Done sub-tab lists the decided choices
