@@ -10,6 +10,18 @@ pinned to a commit is that commit's address, with today's beside it. A path that
 `research/` under `plugins/entrust/`, and any other under the repository root; `:N` continues the file named
 before it. A file name that several skills hold (`driver.mjs`, `agent-run.mjs`) carries its skill.
 
+## E190. The critic of direction is a lens with no row in the lens table
+
+**Evidence, level 1.** `rnd/SKILL.md:61` starts a lens when "its row in reflection.md holds", and `:97`, `:120` and
+`rnd/references/reflection.md:67` start each accepted lens "whose row starts it" or "when its row says". The lens table
+(`reflection.md:69-74`) has rows for evidence, from zero, prior art and combinations; the critic of direction is a
+sentence below it (`:76-77`), with no row, so the lines that key on a row have none to read for it. Found by the critic
+on the fork test's owner items (`research/2026-11-28-session-retro/forks/owner-items-critic.md`).
+
+**Issue text.** rnd starts each lens by its row in the lens table, and the critic of direction has none. Decide whether it
+becomes a row (its condition, its start, what it reads and must not open) or the lines that key on a row name the
+sentence that defines it.
+
 ## E189. The rnd-research run's messages file still says its paraphrases wait for the owner's word
 
 **Evidence, level 1.** `research/2026-11-28-rnd-research/messages.md:3` says the dated entries are paraphrases "kept
