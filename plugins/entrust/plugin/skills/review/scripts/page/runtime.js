@@ -925,7 +925,8 @@ function excerptTable(fi, ranges, max, hit) {
     const rows = F[fi].hunks[hi].rows;
     for (let ri = s; ri <= e && shown < max; ri++, shown++) html += rowHtml(fi, rows[ri], hit && hit(rows[ri]) ? "hit" : "", false);
   });
-  return { html: `<table class="diff">${COLS}<tbody>${html}</tbody></table>`, shown, total };
+  // an excerpt keeps each line of code whole and scrolls sideways inside its frame, however narrow the column
+  return { html: `<div class="ex-code"><table class="diff">${COLS}<tbody>${html}</tbody></table></div>`, shown, total };
 }
 function excerptHtml(bid) {
   const b = blk(bid);

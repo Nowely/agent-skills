@@ -577,6 +577,9 @@ tr.lc-row td { background: var(--surface-2); }
 .ex-h .ex-path b { color: var(--text); }
 .ex-does, .ex-whole { padding: 6px 10px; font-size: var(--fs-s); color: var(--text-2); border-bottom: 1px solid var(--border); background: var(--surface); }
 .excerpt table.diff { font-size: var(--fs-xs); line-height: 18px; }
+.ex-code { overflow-x: auto; }
+.ex-code table.diff { width: max-content; min-width: 100%; }
+.ex-code td.cd { white-space: pre; overflow-wrap: normal; }
 .excerpt table.diff col.c-num { width: 38px; }
 .excerpt td.cd { padding-left: 18px !important; text-indent: -10px; }
 .excerpt td.cd .sg { width: 10px; }
@@ -720,6 +723,8 @@ dialog::backdrop { background: rgba(10, 14, 20, .35); }
 #dec-note { margin: 10px 0 14px; }
 .dialog-in { padding: 18px 22px; min-width: 360px; }
 .dialog-in h2 { font-size: var(--fs-l); margin-bottom: 10px; }
+/* a dialog's title takes focus so a screen reader starts there; it is no control, so it draws no ring */
+.dialog-head h2:focus { outline: none; }
 .dialog-head { display: flex; align-items: center; gap: 12px; margin: -6px -10px 8px 0; }
 .dialog-head h2 { flex: 1; margin: 0; }
 .dialog-head form { margin: 0; }

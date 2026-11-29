@@ -41,6 +41,9 @@ forensics remain in the repository references and release notes.
   whose variants say what each changes keeps them as rows. A finding's card spent three full-width rows on «Fix it»,
   «Leave it» and «Other». An empty sub-tab of Decisions reads as empty, and a card reached by a link or by j shows its
   head below the sub-tabs that stay in view.
+- review's page keeps each line of code in an excerpt whole and scrolls it sideways, where a 360 px context panel
+  wrapped every line into two to four rows, and a dialog's title takes focus without drawing a ring round it as round
+  a field.
 
 ## 0.52.2 — 2026-11-29
 

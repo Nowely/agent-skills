@@ -308,6 +308,16 @@ test("a card reached by a link or by j shows its head below the sub-tabs that st
     return linked >= 0 && walked >= 0 || JSON.stringify({ linked, walked });
   }));
 
+test("an excerpt beside a card keeps each line of code whole and scrolls sideways at 1024 px, and a dialog's title takes focus without a ring",
+  "at 1024 px the context panel wrapped every line of code into two to four rows, and the keys dialog drew a focus ring round its title as round a field (the page's audit, 2026-11-29)",
+  cased(THEMED_URL + "#decisions/q3", { viewport: { width: 1024, height: 768 } }, async (page) => {
+    await settle(page);
+    const code = await page.evaluate(() => { const box = document.querySelector("#ctx-decisions .ex-code"), td = box?.querySelector("td.cd"); return box && { pre: getComputedStyle(td).whiteSpace, row: Math.max(...[...box.querySelectorAll("tr.r")].map((r) => r.getBoundingClientRect().height)), scrolls: box.scrollWidth > box.clientWidth }; });
+    await page.keyboard.press("?"); await settle(page);
+    const title = await page.evaluate(() => ({ focused: document.activeElement.id, ring: getComputedStyle(document.activeElement).outlineStyle }));
+    return code?.pre === "pre" && code.row <= 20 && code.scrolls && title.focused === "keys-h" && title.ring === "none" || JSON.stringify({ code, title });
+  }));
+
 test("a decision made in the code's margin shows in Decisions, and j walks the decisions with code",
   "the margin note is where the owner answers in Diff; both views read one state",
   cased(THEMED_URL, {}, async (page) => {
