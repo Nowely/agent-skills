@@ -32,3 +32,10 @@ Done when:
 Order if quota runs short: 1, 2, 3, 9, 5, 4, 7, 6. Waiting for the owner: their values and any fact's value; merge, tag
 and a new PR; spend beyond the plan. Stop: one candidate and one fix pass; a second miss on a fork goes to the owner as
 a recommendation to drop that change; two passes that do not converge call the critic of direction first.
+
+## Closed (2026-11-29, round 18)
+
+This run stops at round 17. Of the nine items: 1 and 2 met; 4 closed by the owner (item 20); 5 and 6 deferred by
+the owner; 3, 7, 8 and 9 part. The goal behind them, a fresh session as good as the coordinator from paper alone, was
+measured once and not met: one point of six travelled with rnd ([cold/result.md](cold/result.md)). New work is a new
+run whose plan names its stop.

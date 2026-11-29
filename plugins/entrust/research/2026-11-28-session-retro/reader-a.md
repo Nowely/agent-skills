@@ -63,7 +63,7 @@ not read line by line.
 | 40 | [772] 11-28 | Failed its own rule on a cost bound missed by 0.004 USD | No fixation on prices or token limits; rational use and a rough sense of effort and time | no |
 | 41 | [799] 11-28 | Rewrite removed reflection; proposed a size test; had not consulted the architecture critic | Reflection was the most useful part; quality and structure, not a mechanical check; give it to the critic | #44 |
 | 42 | [383] 11-27 item 4, [833] 11-28, [853] | Questions in the coordinator's internal terms | Could not tell what was asked (three times) | - |
-| 43 | [840] 11-28 | Reported one-session results as verdicts on the skill | Worse on one trial is not worse; the hard part is good tests | no |
+| 43 | [840] 11-28 | Reported one-session results as verdicts on the skill | Worse on one trial is not worse; the hard part is quality texts (the coordinator first read it as tests, which the owner never confirmed) | no |
 | 44 | [846] 11-28 | Recommended returning only the scorecard | Nearly all of old reflection returns; ask the critic (17 of 20 returned, rounds.md:16) | - |
 | 45 | [887], [889] | Brought bare questions and a position without a critic | Critic first, then a recommendation | no |
 | 46 | [912] 11-28 | Three more rewording passes after non-convergence was visible | Call the critic of direction more often to leave a fixation | - |
@@ -293,7 +293,7 @@ broke it.
 | 10 | What makes a critic or verifier effective is written in the skill, not left in the coordinator's briefs | [197], [528], [796] | Briefs exist for four agents; architecture and quality critics are absent |
 | 11 | Additions are allowed in the moment if the text is then judged and made dense; quality and structure, not a size check | [799] | `writing.md:16-27,51-54` state density; no pass that densifies after adding |
 | 12 | The style of a skill's text is formed deliberately from what the terse and review skills learnt; work with wording is to become more deterministic | [716], [918]; `messages.md:43` | not stated |
-| 13 | One worse trial does not make a skill worse; the hard part is good tests | [840] | `research.md:143` covers a small pilot; reporting to the owner in that spirit is unstated |
+| 13 | One worse trial does not make a skill worse; the hard part is quality texts (the coordinator first read it as tests, which the owner never confirmed) | [840] | `research.md:143` covers a small pilot; reporting to the owner in that spirit is unstated |
 | 14 | Research is recorded as it goes | [747], [758] | stated: `AGENTS.md` "Record as you go" |
 | 15 | Decisions are kept as ADRs | [918] | not stated; no place for them |
 | 16 | The owner's words may enter the record as an approved paraphrase | [833]; `messages.md:41` | `AGENTS.md` says private by default; the paraphrase path unstated |

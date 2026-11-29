@@ -1,6 +1,10 @@
 # The recoverer, stage 2: result
 
-By [stage2-statements.md](stage2-statements.md), frozen before the preflight.
+By [stage2-statements.md](stage2-statements.md), frozen before the preflight. Its design is [stage2-design.md](stage2-design.md), the
+critic of its rule [stage2-rule-critic.md](stage2-rule-critic.md), the holds [stage2-preflight.md](stage2-preflight.md),
+and the marks [stage2-marks.md](stage2-marks.md) and [stage2-confirm.md](stage2-confirm.md). What a summary keeps and
+loses is [compaction-reader.md](compaction-reader.md), and the note of experience it led to is
+[experience-note.md](experience-note.md).
 
 ## Runs
 

@@ -3,6 +3,29 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## 0.52.2 — 2026-11-29
+
+- rnd's plan, on work that runs rounds, states the round after which the run stops, and the user's number replaces
+  the session's; `reflection.md` points to it. In the cold-start test, no fresh session at the start of a second round
+  stated a stop, with the note of experience or without it (C2). No session has run on the new line.
+- rnd's auditor runs on every Change, as on a Create, so step 8 writes `answers.md` and starts it there too. In the
+  cold-start test, no fresh session that finished a Change with no sessions offered a reflection, with the note or
+  without it (C6). No session has run on the new line.
+- E190 is narrowed. Two fresh sessions given a run whose rounds did not converge offered the critic of direction from
+  rnd's round paragraph alone, with no row for it in the lens table (the cold-start test, C1). What the critic reads
+  still stands nowhere.
+- rnd has a Retro route: steps 1 and 2, the work by "A retro", and step 9, editing no skill. The auditor's row names
+  a retro, and the retro's auditor reads its list of that session, not of the retro. A retro's `scorecard.md` belongs
+  to the record of the skill that use made or changed, in the repository the user names, and stays in the run
+  directory where they name none. The retro no longer starts by asking the user to run prepare-feedback, which takes a
+  host session rather than a folder; both retro sessions of the comparison planned it first and the user refused it.
+  Both had reached "A retro" only through `reflection.md`, and a fresh reader found no step list for a retro (E192).
+- The research runs' messages files rest their paraphrases of the owner on the owner's word that messages may be
+  saved without asking, in English and never verbatim. One file had cited an item that approved only requirement
+  rows (E193), and another had said its paraphrases awaited a word never recorded (E189).
+- The session retro's reader A gives the owner's word on the hard part as quality texts, as the owner wrote it, and marks the
+  reading as tests as the coordinator's, never confirmed (E191).
+
 ## 0.52.1 — 2026-11-29
 
 - rnd's retro gains a request reader, a `default` row of the Agents table on the strongest model. The session writes

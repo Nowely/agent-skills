@@ -80,8 +80,8 @@ A round is one iteration of a text and the fresh agents' reads of it; a pass is 
 findings and make the next iteration. A run with a second round keeps `rounds.md` in the run directory, a row a
 round: `round | iteration | returns | findings | regressions`, the regressions being the findings on a line the pass
 before it wrote or changed. After a round where they are half its findings or more, the plan offers the critic of
-direction to start after its word, before step 3, with no pass before the user answers; a run stops at the number
-of rounds the user gives.
+direction to start after its word, before step 3, with no pass before the user answers;
+[the plan](../SKILL.md#take-the-steps) names where a run stops.
 
 A lens returns at most five hypotheses, ranked, its own top two marked, each with:
 
@@ -111,15 +111,15 @@ The answers' row carries the auditor's mark of each answer by its number. The re
 
 When the user asks for one after a use of rnd:
 
-1. Where entrust's [prepare-feedback](../../prepare-feedback/SKILL.md) is installed and that session ran on a host it
-   reads, ask the user to start it on that session first; its return joins the auditor's.
-2. The auditor reads that session's transcript and its whole run directory, with no `answers.md`.
-3. The evidence lens is offered when that use ran sessions.
-4. Write `request.md` in this retro's run directory: the user's messages of that session and nothing else, each whole
+1. The auditor reads [its list](#the-auditor) of that session, not of this retro: the user's messages, the plan, the
+   transcript, the whole run directory and the diff, then that session's `answers.md` where one exists, which it marks
+   as its last table does. It gets no `answers.md` from this retro.
+2. The evidence lens is offered when that use ran sessions.
+3. Write `request.md` in this retro's run directory: the user's messages of that session and nothing else, each whole
    and in order, those sent mid-turn included. Take them from that session's transcript, even where that use's
    messages file exists too; from that file only where there is no transcript. Then start the request reader; it and
    the auditor never read each other's return.
-5. Every `part` and `not met` of the request reader goes into the report as it wrote it, first those on an
+4. Every `part` and `not met` of the request reader goes into the report as it wrote it, first those on an
    instruction the auditor marks `covered`. Then add a row for each agent to [the scorecard](#the-scorecard); there
    the request reader is a part, as the auditor is.
 
@@ -133,12 +133,13 @@ What they return is the observation of a Change to rnd.
 
 ## The record
 
-The skill's record is where the repository's rules keep the research of the skill this run makes or changes;
-`sources.md` and `scorecard.md` enter it from the run directory, and a later run reads them there. Where the rules
-keep none, they stay in the run directory. On a Create, the sources go to `sources.md`, one row each: `source |
-version or date | read on | whole or in part | what it gives`. A run that reads a source again gives it a new row in
-its own `sources.md`, and prior art's condition reads the latest row of each source.
-`rounds.md` enters the record or stays as they do.
+The skill's record is where the repository's rules keep the research of the skill this run makes or changes, on a
+retro the skill that use made or changed in the repository the user names; `sources.md` and `scorecard.md` enter it
+from the run directory, and a later run reads them there. Where the rules keep none, or on a retro the user names no
+repository, they stay in the run directory. On a Create, the sources go to `sources.md`, one row each:
+`source | version or date | read on | whole or in part | what it gives`. A run that reads a source again gives it a
+new row in its own `sources.md`, and prior art's condition reads the latest row of each source. `rounds.md` enters
+the record or stays as they do.
 
 The privacy reader reads whole each file of the run directory, and each passage attributed to the user, that is to
 enter the repository or leave the machine. Its question: does any line carry what the user has not already made

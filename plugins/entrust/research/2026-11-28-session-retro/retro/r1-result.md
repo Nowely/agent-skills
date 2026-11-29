@@ -1,8 +1,9 @@
 # R1 against R0: the second pass, confirmed, and M
 
 R0 and R1 were marked together under names drawn at random before R1 ran. A fresh blind evaluator (Sonnet) marked
-them, and a fresh confirmer (Opus) checked every mark; 21 of its checks moved a mark, 2 of them in K. Both returns are
-kept private until a privacy read.
+them, and a fresh confirmer (Opus) checked every mark; 21 of its checks moved a mark, 2 of them in K. Its returns are
+[r1-marks.md](r1-marks.md) and [r1-confirm.md](r1-confirm.md). The coordinator's answers and the round's auditor are
+[r1/answers.md](r1/answers.md) and [r1/audit.md](r1/audit.md).
 
 ## K and X, confirmed
 
