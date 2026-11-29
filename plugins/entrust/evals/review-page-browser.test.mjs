@@ -272,6 +272,18 @@ test("the files have one order, the tree's — directories first, m2 before m10 
     return tree === want && feed === want && walked.map(path).join(",") === want && plain === want || JSON.stringify({ tree, feed, walked: walked.map(path), plain });
   }));
 
+test("a line comment's place is written as the record writes places, in the export and in the list of comments",
+  "the export wrote a removed line as «path:−3» with a minus sign and a range with an en dash, a place no reader of the record parses (the page's audit, 2026-11-29)",
+  cased(THEMED_URL + "#code", {}, async (page) => {
+    await page.waitForTimeout(300);
+    await page.click('#files .lnb[data-lk="0:-3"]'); await settle(page);
+    await page.keyboard.type("Why removed?"); await page.keyboard.press("Control+Enter"); await settle(page);
+    const out = await exported(page);
+    await page.goto(THEMED_URL + "#decisions/comments"); await page.waitForSelector(".tabbar"); await settle(page);
+    const listed = await text(page, "#dec-list .cmt .where");
+    return out.includes("src/invoices/archive.js:3 (base): Why removed?") && listed.startsWith("src/invoices/archive.js:3 (base)") || JSON.stringify({ out: out.slice(-200), listed });
+  }));
+
 test("a decision made in the code's margin shows in Decisions, and j walks the decisions with code",
   "the margin note is where the owner answers in Code; both views read one state",
   cased(THEMED_URL, {}, async (page) => {

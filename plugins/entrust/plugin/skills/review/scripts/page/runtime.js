@@ -105,7 +105,8 @@ const anchorOfLk = (lk) => { const [fi, side] = lk.split(":"); return { path: F[
 const lkOfAnchor = (c) => fileByPath.has(c.path) ? `${fileByPath.get(c.path)}:${c.side === "base" ? "-" : "+"}${c.line}` : null;
 // A comment on several lines is drawn below the last of them, and keyed there.
 const lastLk = (c) => lkOfAnchor({ ...c, line: c.end ?? c.line });
-const placeWords = (c) => `${c.path}:${c.side === "base" ? "−" : ""}${c.line}${c.end ? `–${c.end}` : ""}`;
+// A line comment's place as the record writes places, so the export reads back as one: "path:12-14", " (base)" marking the old side.
+const placeWords = (c) => `${c.path}:${c.line}${c.end ? `-${c.end}` : ""}${c.side === "base" ? " (base)" : ""}`;
 const quoteHtml = (c) => c?.quote ? `<blockquote class="sel-quote">${esc(c.quote)}</blockquote>` : "";
 const rowOfLk = (lk) => {
   const [fi, side] = [+lk.split(":")[0], lk.split(":")[1] ?? ""], num = +side.slice(1);

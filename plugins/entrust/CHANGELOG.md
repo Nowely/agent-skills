@@ -23,6 +23,9 @@ forensics remain in the repository references and release notes.
 - review's page gives the files one order, the tree's — directories first, m2 before m10 — and draws, walks, steps by
   Shift+J and finds in it, as does the page without JavaScript. The tree was sorted by name and the code ran in the
   diff's order, so j and Shift+J jumped about the tree.
+- review's page writes a line comment's place as the record writes places, «path:3 (base)» and «path:12-14», in the
+  export and the list of comments; it wrote «path:−3» with a minus sign and ranges with an en dash, which no reader of
+  the record parses.
 
 ## 0.52.2 — 2026-11-29
 
