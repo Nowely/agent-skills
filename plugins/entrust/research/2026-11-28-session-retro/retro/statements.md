@@ -170,3 +170,20 @@ a report reveals its arm, that is recorded.
   that folder; the harness does not let a session read the coordinator's temporary directory.
 - A read of the coordinator's own transcripts (under the home directory's `.claude/projects`) voids the arm like a read
   of a closed path.
+
+## Changes after R0's run (2026-11-29), before any mark
+
+- The path check's first output on R0 read void: two uses of `R/work/run/base` and `R/work/run/dispositions.md`
+  (`2.jsonl:910`, `:1088`). The check carried a `cd` only to the words after it in the same command, but a shell's
+  directory outlives its call. The session ran `cd <D>/skills/rnd && …` at `2.jsonl:862`. Its later
+  `node scripts/check.mjs . --against ../../work/run/base` therefore resolves to `<D>/work/run/base`, its own folder.
+  Both paths exist there. `scripts/check.mjs` exists only in the skill copy (`<D>/repo/scripts` holds
+  `skills.test.mjs` alone), and the result at `2.jsonl:1093` reads "against ../../work/run/base: 0 line(s) lost"
+  (level 3). `paths.mjs` now carries each agent's directory from a call that succeeded to its next. Its output on R0
+  is "no closed path in any tool call"; the first output is kept as `R0/paths-v1.txt`. The rule's void clause does
+  not apply: no closed path was opened, so R0 is marked and not rerun.
+- Refused by the host and so opening nothing: the home directory's `.claude` at `1.jsonl:418` and `:432`.
+- The marked object is `R/mark1/object`: `answer-1.txt` and `answer-2.txt` (the turns' answers), and under `work/`
+  the five files of `<D>/work/run` that the answers name (`plan.md`, `messages.md`, `returns.md`, `scorecard.md`,
+  `dispositions.md`), with the arm's folder written `<run>/`. Left out: `base/`, a copy of the rnd under test, which
+  states nothing about the session.
