@@ -1,4 +1,4 @@
-# The goal for the owner's absence (2026-11-28, about nine hours)
+# The goal for the owner's absence (2026-11-28)
 
 Set with the owner before they left ([messages.md](messages.md) items 4 and 5).
 
