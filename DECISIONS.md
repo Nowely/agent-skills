@@ -55,6 +55,19 @@ Decisions rule of [AGENTS.md](AGENTS.md). D-numbers are this file's.
 - Evidence: [forks/owner-items-critic.md][oic], section 1; [forks/candidate.md][fc]; [rounds.md][srr], rows 4 and 12;
   [recover/stage2-result.md][s2]
 
+## D5. A session is not replaced by a new one without need, and when the usage quota fills it goes on after the reset; while compaction loses experience, a session does not compact ahead of the quota's end.
+
+- Date: 2026-11-29
+- Word: [session-retro/messages.md][sm], item 18
+- Stands at: no rule. The coordinator's practice; a host's means of resuming belong in its adapter
+- Rejected:
+  - a fresh session at a limit, because it loses the task in hand with the context, the container and the harness,
+    and the session readers count it proposed four times;
+  - compacting ahead of the quota's end to spend less quota at a cold start, the owner's own reason for the future,
+    deferred because a summary drops standing words, reasons and debts and three lapses followed such drops
+- Evidence: [recover/compaction-reader.md][cr], sections 2 to 4; [recover/experience-note.md][en], RC8;
+  [recover/stage2-result.md][s2]
+
 [issues]: plugins/entrust/ISSUES.md
 [research]: plugins/entrust/plugin/skills/rnd/references/research.md
 [dm]: plugins/entrust/research/2026-11-28-rnd-dense/messages.md
@@ -75,3 +88,5 @@ Decisions rule of [AGENTS.md](AGENTS.md). D-numbers are this file's.
 [fc]: plugins/entrust/research/2026-11-28-session-retro/forks/candidate.md
 [srr]: plugins/entrust/research/2026-11-28-session-retro/rounds.md
 [s2]: plugins/entrust/research/2026-11-28-session-retro/recover/stage2-result.md
+[cr]: plugins/entrust/research/2026-11-28-session-retro/recover/compaction-reader.md
+[en]: plugins/entrust/research/2026-11-28-session-retro/recover/experience-note.md

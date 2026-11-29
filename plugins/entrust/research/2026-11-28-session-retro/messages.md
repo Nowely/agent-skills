@@ -48,3 +48,7 @@ Paraphrased in English by the coordinator from the owner's messages, never verba
     English.
 17. The owner had no objection to removing the prepare-feedback step from rnd's retro, and asked for it to be done as
     recommended.
+18. The owner: in this session there is no need to compact before the quota ends, since compaction loses the
+    experience itself; once that problem is solved, sessions will compact more often, because compaction saves
+    context and so costs less quota at a cold start after the reset. No new session is started without need: when the
+    quota fills, the work goes on in the current session, which holds a task still to be solved.
