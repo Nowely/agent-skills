@@ -114,7 +114,8 @@ When the user asks for one after a use of rnd:
 1. Where entrust's [prepare-feedback](../../prepare-feedback/SKILL.md) is installed and that session ran on a host it
    reads, ask the user to start it on that session first; its return joins the auditor's.
 2. The auditor reads [its list](#the-auditor) of that session, not of this retro: the user's messages, the plan, the
-   transcript, the whole run directory and the diff. It gets no `answers.md` and returns no table over one.
+   transcript, the whole run directory and the diff, then that session's `answers.md` where one exists, which it marks
+   as its last table does. It gets no `answers.md` from this retro.
 3. The evidence lens is offered when that use ran sessions.
 4. Write `request.md` in this retro's run directory: the user's messages of that session and nothing else, each whole
    and in order, those sent mid-turn included. Take them from that session's transcript, even where that use's
@@ -135,11 +136,12 @@ What they return is the observation of a Change to rnd.
 ## The record
 
 The skill's record is where the repository's rules keep the research of the skill this run makes or changes, on a
-retro the skill that use made or changed; `sources.md` and `scorecard.md` enter it from the run directory, and a
-later run reads them there. Where the rules keep none, they stay in the run directory. On a Create, the sources go
-to `sources.md`, one row each: `source | version or date | read on | whole or in part | what it gives`. A run that
-reads a source again gives it a new row in its own `sources.md`, and prior art's condition reads the latest row of
-each source. `rounds.md` enters the record or stays as they do.
+retro the skill that use made or changed in the repository the user names; `sources.md` and `scorecard.md` enter it
+from the run directory, and a later run reads them there. Where the rules keep none, or on a retro the user names no
+repository, they stay in the run directory. On a Create, the sources go to `sources.md`, one row each:
+`source | version or date | read on | whole or in part | what it gives`. A run that reads a source again gives it a
+new row in its own `sources.md`, and prior art's condition reads the latest row of each source. `rounds.md` enters
+the record or stays as they do.
 
 The privacy reader reads whole each file of the run directory, and each passage attributed to the user, that is to
 enter the repository or leave the machine. Its question: does any line carry what the user has not already made
