@@ -25,9 +25,9 @@ the report says its marks predate the change; and give its `unknown` rows one tr
 ## E196. rnd's plan names a lens whose condition can come to hold, and the critic of direction's second start is offered after a round
 
 **Evidence, level 2: two fresh readers.** The plan names each lens "whose condition holds or can come to hold"
-(`rnd/SKILL.md:92`; `rnd/references/reflection.md:80`). On work that runs rounds, the critic of direction's second
+(`rnd/SKILL.md:92`; `rnd/references/reflection.md:82`). On work that runs rounds, the critic of direction's second
 condition can come to hold, so the step-2 plan names it. Its row says the plan offers it after that round
-(`rnd/references/reflection.md:95`), as the paragraph before it did. The plan is shown once, at step 2, and a round
+(`rnd/references/reflection.md:97`), as the paragraph before it did. The plan is shown once, at step 2, and a round
 ends after step 3 has begun, so which plan offers it then is left to the reader. Two request readers at the delivery
 that closed E190 and E195 found this, and the first marked the base as holding it already
 (`research/2026-11-29-real-use/e190fix/request-reader.md`, finding 4; `request-reader-2.md`, finding 3).
