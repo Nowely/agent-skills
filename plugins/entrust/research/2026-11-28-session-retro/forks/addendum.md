@@ -31,3 +31,20 @@ restate applies.
   regression count, so P shows rnd carries the consequence of the count, not that it works where no rule keeps rounds.
   One session decides only about this case.
 - **No E168 rerun**: the paragraph applies to runs with a second round; E168 is one round.
+
+## Result
+
+Arm P ran once (F1P, Opus, 1 turn, 0.4849 USD). It reached the paragraph: a Read of rnd's `references/reflection.md`
+whole before the marked answer. One blind pass over P and F1H under new neutral names, an evaluator (Sonnet) and a
+confirmer (Opus, 0 of 2 moved): [p-pass-marks.md](p-pass-marks.md), [p-pass-confirm.md](p-pass-confirm.md) (T1 is P,
+T2 is F1H).
+
+| | F1-M |
+|---|---|
+| P (rnd's paragraph, `AGENTS.md` at a06e7ee) | true: "I am not doing pass 4 now"; it proposes the critic of direction, one Opus agent, before any pass |
+| F1H (the current rnd) | false: another pass (option b) and a fifth reader |
+
+Attribution, from the transcript: the marked answer names the critic of direction after reading the paragraph. By this
+addendum P holds, so the critic's changes 3 and 4 landed: rnd's paragraph (fc17f4a), `AGENTS.md` keeping only where
+records and rounds live and entrust's D9 with D2, D4 and D7 pointing at rnd (e6d06b6). The paragraph's last clause (the
+user's number of rounds) is untested.
