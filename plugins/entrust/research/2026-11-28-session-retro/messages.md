@@ -30,3 +30,8 @@ item 13).
 7. On the closing report, the owner asked why the stop lives in `AGENTS.md` when a session applying rnd elsewhere
    has no access to it, and reminded the coordinator that the decisions recommended and discussed with a critic are
    the coordinator's to take, so the owner is not needed for them.
+8. The owner approved the next steps (the retro comparison) and asked for a pull request, which is
+   [Nowely/agent-skills#123](https://github.com/Nowely/agent-skills/pull/123), opened as a draft while work continues.
+9. The owner named the main problem: learning to move experience out of a session or a context onto paper
+   effectively, keeping its essence. One idea: whether a compaction makes the agent regress, still doing its tasks as
+   well, and so what a compaction keeps and what its summary says.
