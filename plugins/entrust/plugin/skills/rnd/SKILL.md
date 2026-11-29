@@ -58,7 +58,7 @@ Each is fresh: it wrote none of the work, gets paths and no summary, and never t
 | dispositions reader | the gate reports a disposition answered that no dispositions reader has read | default | ordinary | step 7 |
 | critic of the rule | the work runs a confirmatory comparison | default | strongest | [research.md](references/research.md#record-before-the-measured-runs) |
 | evaluator, then confirmer | the work runs sessions whose outcomes are marked | default | ordinary | [research.md](references/research.md#assess) |
-| auditor | Create; a Change; a retro; the evaluator's row holds; the user gave an instruction after the plan's word; the user asks | default | ordinary | [reflection.md](references/reflection.md#the-auditor) |
+| auditor | every route but Repair; the user asks | default | ordinary | [reflection.md](references/reflection.md#the-auditor) |
 | request reader | a retro | default | strongest | [reflection.md](references/reflection.md#a-retro) |
 | privacy reader | a file of the run directory, or a passage attributed to the user, is to enter the repository or leave the machine | default | strongest | [reflection.md](references/reflection.md#the-record) |
 | a lens | its row in [reflection.md](references/reflection.md#lenses) holds | offer | strongest | [reflection.md](references/reflection.md#lenses) |
@@ -85,9 +85,9 @@ else the user's.
    they differ from these steps, they win.
 2. **Plan, then wait.** Save the user's messages, and the plan you show them, in a file in the run directory, each as
    it comes. Add to it each thing you promise or start that the plan does not name, one line when you say it; mark
-   the line when it is done, and drop one only on the user's words. The run directory is private: before anything
-   of it enters the repository or leaves the machine, start the privacy reader on it and wait for its marks. Say
-   what you will do and why, and show a short plan with its questions:
+   each part of the plan and each such line when it is done, and drop one only on the user's words. The run
+   directory is private: before anything of it enters the repository or leaves the machine, start the privacy reader
+   on it and wait for its marks. Say what you will do and why, and show a short plan with its questions:
    - the checks;
    - each agent whose condition holds or can come to hold in the planned work, as its row starts it, with its model;
    - on Create, each source read before the plan and what it gives, by

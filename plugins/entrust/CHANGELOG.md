@@ -5,6 +5,11 @@ forensics remain in the repository references and release notes.
 
 ## Unreleased
 
+- rnd's reflection is its judge of completion on every route but Repair. The auditor runs on each, as on a Create.
+  Step 2's file marks each part of the plan when it is done, as it marks the promises outside the plan. The auditor's
+  table of promises and starts gives each its line in that file or "no line". In the real use and this run's audits,
+  what went missing at the close were parts of a plan that no file marked (`research/2026-11-29-real-use/judge/`).
+  No session has run on it.
 - rnd's step 2 keeps, in the file of the user's messages and the plan, a line for each thing the session promises or
   starts that the plan does not name. The line is marked when the thing is done and dropped only on the user's words,
   so a summary of a long context cannot close it. A critic of architecture found that step 2 already carries the

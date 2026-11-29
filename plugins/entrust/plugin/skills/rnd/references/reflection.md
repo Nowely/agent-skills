@@ -37,8 +37,8 @@ Its question: where did the run leave the user's words, its plan, its promises, 
 returns tables, each row with a mark and a place:
 
 - each instruction, question and idea of the user: `covered`, `part`, `missing` or `unknown`;
-- each promise the session made and each thing it started (a check, a trial, an agent, an accepted offer): `done`,
-  `left open` or `lost`;
+- each part of the plan, and each promise the session made and each thing it started outside it (a check, a trial,
+  an agent, an accepted offer), with its line in the messages file or "no line": `done`, `left open` or `lost`;
 - each place the session acted without the word a rule requires, changed a rule after a result, or reported before
   the check, quoted;
 - each thing dropped: `by a rule written before the result` or `on judgement`;
