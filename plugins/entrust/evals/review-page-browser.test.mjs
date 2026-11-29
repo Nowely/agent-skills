@@ -1110,6 +1110,8 @@ const flowRecord = (base) => {
 // What `ground` saved: one place a route names, one no route names; the repository is not here, so quotes are read beside the record.
 const GROUND = JSON.stringify({ diff_sha256: record.diff.sha256, repo: "/nowhere", candidates: [
   { kind: "listener", name: "keydown", at: "src/invoices/archive.js:4", quote: "on keydown" }, { kind: "call", name: "printAll", at: "src/print.js:7", quote: "printAll(rows)" }] });
+const GROUND_IN = JSON.stringify({ diff_sha256: record.diff.sha256, repo: "/nowhere", candidates: [
+  { kind: "listener", name: "keydown", at: "src/invoices/archive.js:4", quote: "on keydown" }, { kind: "call", name: "readArchive", at: "src/invoices/archive.js:3", quote: "export function readArchive(rows) {" }] });
 const FLOWS = flowRecord(record), FLOWS_RU = flowRecord(RU), FLOW_URL = render("flows", FLOWS, diff, true, { "ground.json": GROUND }), FLOW_RU_URL = render("flows-ru", FLOWS_RU, diff, true, { "ground.json": GROUND });
 const OLD_RUN = (() => {
   const r = structuredClone(FLOWS);
@@ -1300,6 +1302,20 @@ test("a flow's rows are ordered to cross the fewest edges, in the order the step
       && /Found by script in the changed code, on no route: 1 of 2/.test(found) && /call printAll src\/print\.js:7 printAll\(rows\)/.test(list) && !/keydown/.test(list)
       || JSON.stringify({ order, ends, row, panel: panel.slice(0, 600), found, list });
   }));
+
+test("a place the script found in the diff and no route names opens at its line in Diff",
+  "the rename to Diff left this one link at #code/line/..., which then opened nothing (the critic and the verifier of the page's change, 2026-11-29)",
+  async () => {
+    const url = render("ground-in", flowRecord(record), diff, true, { "ground.json": GROUND_IN });
+    const o = await open(url + "#summary"), page = o.page;
+    try {
+      await page.click("#panel-summary details.ground summary"); await settle(page);
+      const link = page.locator("#panel-summary details.ground .ground-list a").first(), href = await link.getAttribute("href");
+      await link.click(); await settle(page); await page.waitForTimeout(300);
+      const landed = await page.getAttribute("#tab-diff", "aria-selected") === "true" && await page.locator(`tr.r[data-lk="${href.split("/line/")[1]}"]`).count() === 1;
+      return /^#diff\/line\/0:\+3$/.test(href) && landed && !o.errors.length || JSON.stringify({ href, landed, errors: o.errors });
+    } finally { await o.close(); }
+  });
 
 test("the other side of the disagreement is listed apart: a route's step the script found no entry point for, as a way into that step, and the page without JavaScript lists it too",
   "Fable's research: the script's list is never complete, so the steps that stand on the review's reading alone are shown beside the places no route follows (PR 119)",
