@@ -192,6 +192,17 @@ What the owner decided among options for entrust, with each option refused and w
   sessions a finding make every comparison very costly, and then a single session has no point
 - Evidence: [result-2.md](research/2026-11-29-real-use/result-2.md) and [result-3.md](research/2026-11-29-real-use/result-3.md), whose findings waited under the old practice
 
+## D17. rnd's critic of direction is a row of the lens table, no longer evidence and from zero as one lens; its condition keeps naming both lenses.
+
+- Date: 2026-11-29
+- Word: [real-use/messages.md](research/2026-11-29-real-use/messages.md) items 8 and 13
+- Stands at: rnd's [reflection.md](plugin/skills/rnd/references/reflection.md), "Lenses", the critic of direction's row
+- Rejected: keeping the claim that the critic is evidence and from zero as one lens, because it left unsaid whether
+  those two rows' own limits bind the critic, which two request readers marked `part`; reads and seals beside the
+  sentences that offer it, with the five lines that start a lens by its row naming the critic too, because "when a
+  lens starts" would then have two owners
+- Evidence: [result-2.md](research/2026-11-29-real-use/result-2.md); [e190fix/](research/2026-11-29-real-use/e190fix/writer-return.md)
+
 [agents]: ../../AGENTS.md
 [issues]: ISSUES.md
 [skill]: plugin/skills/rnd/SKILL.md
