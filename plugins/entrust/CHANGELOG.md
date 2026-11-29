@@ -3,6 +3,14 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## Unreleased
+
+- rnd's step 2 keeps, in the file of the user's messages and the plan, a line for each thing the session promises or
+  starts that the plan does not name. The line is marked when the thing is done and dropped only on the user's words,
+  so a summary of a long context cannot close it. A critic of architecture found that step 2 already carries the
+  user's words and the stop, and that no file of a run owns its open promises
+  (`research/2026-11-29-real-use/live-design.md`). No session has run on it; the next real use tests it.
+
 ## 0.52.2 — 2026-11-29
 
 - rnd's plan, on work that runs rounds, states the round after which the run stops, and the user's number replaces

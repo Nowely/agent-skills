@@ -84,9 +84,10 @@ else the user's.
 1. **Read the repository's agent instructions** (`AGENTS.md`, `CLAUDE.md` and the files their links open). Where
    they differ from these steps, they win.
 2. **Plan, then wait.** Save the user's messages, and the plan you show them, in a file in the run directory, each as
-   it comes. The run directory is private: before anything of it enters the repository or leaves the machine, start
-   the privacy reader on it and wait for its marks. Say what you will do and why, and show a short plan with its
-   questions:
+   it comes. Add to it each thing you promise or start that the plan does not name, one line when you say it; mark
+   the line when it is done, and drop one only on the user's words. The run directory is private: before anything
+   of it enters the repository or leaves the machine, start the privacy reader on it and wait for its marks. Say
+   what you will do and why, and show a short plan with its questions:
    - the checks;
    - each agent whose condition holds or can come to hold in the planned work, as its row starts it, with its model;
    - on Create, each source read before the plan and what it gives, by
