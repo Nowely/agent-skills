@@ -39,12 +39,12 @@ Paraphrased in English by the coordinator from the owner's messages, never verba
 - [x] the record of rounds 1 and 2, read for privacy (`round2/`)
 - [x] E190: the owner's word on retiring the fact that evidence and from zero are one lens (item 8)
 - [x] option D among root D4's rejected options, on the owner's word (item 8)
-- [ ] the request reader at delivery, proposed to the owner; the owner's word to include it (item 13)
+- [x] the request reader at delivery, proposed to the owner; the owner's word to include it (item 13): `delivery/`
 - [x] the pass over all goals, the reflection and a critic of direction (messages item 4): `pass/`
 - [ ] 0.52.3
 - [x] the plan of the whole, line 1: the ledger brought up to date (`pass/goals-2.md`) and the dropped asks put to the owner (item 9); the closing words in entrust's DECISIONS.md
 - [ ] the models of rnd's Agents table for the privacy reader and the evaluator, after item 9: put to the owner whether rnd's table follows
 - [ ] the coordinator's own reflection on lines 1 to 3 (`answers.md`, then an auditor), owed and not yet run
-- [ ] line 3's public copies: the privacy reader on Sonnet was stopped by the model's safeguards; rerun on Opus
-- [ ] E190 and E195, closed before the release (item 13): a writer (Opus), the gate, the request reader (Fable)
-- [ ] after item 14: the last report lists each line of step 2's file still open, the line-3 finding, in the same change as the request reader at delivery
+- [x] line 3's public copies: the privacy reader on Sonnet was stopped by the model's safeguards; rerun on Opus (`line3/`)
+- [x] E190 and E195, closed before the release (item 13): a writer (Opus), the gate, the request reader (Fable) (`e190fix/`)
+- [x] after item 14: the last report lists each line of step 2's file still open, the line-3 finding, in the same change as the request reader at delivery (`delivery/`)
