@@ -44,7 +44,7 @@ Paraphrased in English by the coordinator from the owner's messages, never verba
 - [ ] 0.52.3
 - [x] the plan of the whole, line 1: the ledger brought up to date (`pass/goals-2.md`) and the dropped asks put to the owner (item 9); the closing words in entrust's DECISIONS.md
 - [ ] the models of rnd's Agents table for the privacy reader and the evaluator, after item 9: put to the owner whether rnd's table follows
-- [ ] the coordinator's own reflection on lines 1 to 3 (`answers.md`, then an auditor), owed and not yet run
+- [x] the coordinator's own reflection on lines 1 to 3 and the two changes (`answers-2.md`, then an auditor): `pass2/`; its findings 2 and 3 led to a third request reader (`final/`)
 - [x] line 3's public copies: the privacy reader on Sonnet was stopped by the model's safeguards; rerun on Opus (`line3/`)
 - [x] E190 and E195, closed before the release (item 13): a writer (Opus), the gate, the request reader (Fable) (`e190fix/`)
 - [x] after item 14: the last report lists each line of step 2's file still open, the line-3 finding, in the same change as the request reader at delivery (`delivery/`)
