@@ -1,4 +1,4 @@
-// The review page's client: Summary, Decisions, Code and Details over one record. page.mjs inlines this file and
+// The review page's client: Summary, Decisions, Diff and Details over one record. page.mjs inlines this file and
 // calls it with decisions.mjs's runtime, the one owner of the owner's answers; the record comes from the JSON island,
 // the diff's rows from each file's <noscript>, and every word from the record language's catalog in labels.mjs.
 (function reviewPage(decisionRuntime) {
@@ -56,7 +56,7 @@ const PICS = new Map([...(document.getElementById("static-details")?.textContent
 const CELL = '<td class="cd">';
 for (const [fi, f] of F.entries()) {
   f.hunks = [];
-  for (const line of (document.getElementById("code-" + fi)?.textContent ?? "").split("\n")) {
+  for (const line of (document.getElementById("diff-" + fi)?.textContent ?? "").split("\n")) {
     if (line === "<tbody>") { f.hunks.push({ rows: [] }); continue; }
     const m = /^<tr class="r [cad]" data-r="(\d),(\d*),(\d*),(\d*),(\d+)">/.exec(line);
     if (!m) continue;
@@ -70,6 +70,8 @@ const blk = (id) => B[id - 1];
 const reqById = new Map(D.requirements.map((r) => [r.id, r]));
 const fileByPath = new Map(F.map((f, fi) => [f.path, fi]));
 const fileBlocks = F.map(() => []);
+// each file's rank in the one order page.mjs gave the files: the tree's, which the feed, the walk, the keys and find follow
+const RANK = []; D.order.forEach((fi, r) => { RANK[fi] = r; });
 for (const b of B) fileBlocks[b.file].push(b);
 const ITEMS = DR.itemsOf(D), itemByKey = new Map();
 const refs = { q: D.questions, f: D.findings, i: D.ideas };
@@ -78,10 +80,12 @@ for (const it of ITEMS) {
   Object.assign(it, { label: type.toUpperCase() + ref.id, type, ref, blocks: ref.blocks ?? [] });
   itemByKey.set(it.key, it);
 }
-const blockItems = (b) => [...b.findings.map((f) => "f" + f), ...b.questions.map((q) => "q" + q)].filter((k) => itemByKey.has(k)).map((k) => itemByKey.get(k));
+const blockItems = (b) => [...b.findings.map((f) => "f" + f), ...b.questions.map((q) => "q" + q), ...b.ideas.map((i) => "i" + i)].filter((k) => itemByKey.has(k)).map((k) => itemByKey.get(k));
+// A block asks for the owner's attention when the reviewer did not keep it or an item sits on it.
+const attn = (b) => b.verdict !== "keep" || blockItems(b).length > 0;
 const firstPos = {};
 F.forEach((f, fi) => f.hunks.forEach((h, hi) => h.rows.forEach((r, ri) => { if (r[3] && !firstPos[r[3]]) firstPos[r[3]] = [fi, hi, ri]; })));
-const ORDER = B.filter((b) => firstPos[b.id]).sort((a, b) => { const x = firstPos[a.id], y = firstPos[b.id]; return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; });
+const ORDER = B.filter((b) => firstPos[b.id]).sort((a, b) => { const x = firstPos[a.id], y = firstPos[b.id]; return RANK[x[0]] - RANK[y[0]] || x[1] - y[1] || x[2] - y[2]; });
 function rowAt(place) {
   if (!place || place.file == null) return null;
   const f = F[place.file];
@@ -94,14 +98,15 @@ function rowAt(place) {
   }
   return null;
 }
-for (const c of ITEMS) { const at = rowAt(c.ref.place); c.placeRow = at; c.placeBlock = at?.row[3] || null; }
+for (const c of ITEMS) c.placeRow = rowAt(c.ref.place);
 // A line's key in the page: its file and its side's number; the export names it by path, side and number.
 const lkOf = (fi, r) => `${fi}:${r[0] === 2 ? "-" + r[1] : "+" + r[2]}`;
 const anchorOfLk = (lk) => { const [fi, side] = lk.split(":"); return { path: F[+fi].path, side: side[0] === "-" ? "base" : "head", line: +side.slice(1) }; };
 const lkOfAnchor = (c) => fileByPath.has(c.path) ? `${fileByPath.get(c.path)}:${c.side === "base" ? "-" : "+"}${c.line}` : null;
 // A comment on several lines is drawn below the last of them, and keyed there.
 const lastLk = (c) => lkOfAnchor({ ...c, line: c.end ?? c.line });
-const placeWords = (c) => `${c.path}:${c.side === "base" ? "−" : ""}${c.line}${c.end ? `–${c.end}` : ""}`;
+// A line comment's place as the record writes places, so the export reads back as one: "path:12-14", " (base)" marking the old side.
+const placeWords = (c) => `${c.path}:${c.line}${c.end ? `-${c.end}` : ""}${c.side === "base" ? " (base)" : ""}`;
 const quoteHtml = (c) => c?.quote ? `<blockquote class="sel-quote">${esc(c.quote)}</blockquote>` : "";
 const rowOfLk = (lk) => {
   const [fi, side] = [+lk.split(":")[0], lk.split(":")[1] ?? ""], num = +side.slice(1);
@@ -128,9 +133,9 @@ const REVIEW_ORDER = GROUPS.flatMap((g) => orderChildren(ITEMS.filter(g.test)));
 let state = DR.empty();
 const S = {
   field: {}, reasonText: {}, lcEdit: null, lcRange: null, pcEdit: null, pcRange: null, pcDraft: {}, tab: "summary",
-  sel: { summary: null, decisions: null, code: null, details: null }, cur: null, file: null,
+  sel: { summary: null, decisions: null, diff: null, details: null }, cur: null, file: null,
   sub: { decisions: "all", details: "structure" }, structView: "table", unitSort: { key: "fix", dir: -1 }, more: {},
-  code: { mode: "attention", purposes: new Set(D.purposes), req: "", unit: "", q: "", expanded: new Set(), collapsed: new Set(),
+  diff: { mode: "attention", purposes: new Set(D.purposes), req: "", unit: "", q: "", expanded: new Set(), collapsed: new Set(),
     pinned: new Set(), whole: new Set(), doneOpen: new Set(), set: null, tree: window.innerWidth > 1150, dirsClosed: new Set(), ctx: false },
   viewed: new Set(), scroll: {}, theme: "auto", rendered: {}, cmap: {}, find: { open: false, q: "", matches: [], i: -1 },
 };
@@ -164,15 +169,15 @@ function load() {
   try { raw = JSON.parse(text); } catch { raw = undefined; }
   if (!ours(raw)) { storage = "unreadable"; unreadable = text; return; }
   state = DR.settle(ITEMS, DR.normalize(raw.decisions));
-  for (const path of Array.isArray(raw.viewed) ? raw.viewed : []) if (fileByPath.has(path)) { S.viewed.add(fileByPath.get(path)); S.code.collapsed.add(fileByPath.get(path)); }
+  for (const path of Array.isArray(raw.viewed) ? raw.viewed : []) if (fileByPath.has(path)) { const fi = fileByPath.get(path); S.viewed.add(fi); if (!fileAttn(fi).open) S.diff.collapsed.add(fi); }
   const ui = raw.ui ?? {};
   if (["auto", "light", "dark"].includes(ui.theme)) S.theme = ui.theme;
-  if (typeof ui.tree === "boolean") S.code.tree = ui.tree;
-  if (Array.isArray(ui.dirsClosed)) S.code.dirsClosed = new Set(ui.dirsClosed.filter((d) => typeof d === "string"));
+  if (typeof ui.tree === "boolean") S.diff.tree = ui.tree;
+  if (Array.isArray(ui.dirsClosed)) S.diff.dirsClosed = new Set(ui.dirsClosed.filter((d) => typeof d === "string"));
 }
 function save() {
   if (storage === "unreadable") { unsaved = true; showStorage(); return offerUnreadable(); }
-  const kept = { decisions: state, viewed: [...S.viewed].map((fi) => F[fi].path), ui: { theme: S.theme, tree: S.code.tree, dirsClosed: [...S.code.dirsClosed] } };
+  const kept = { decisions: state, viewed: [...S.viewed].map((fi) => F[fi].path), ui: { theme: S.theme, tree: S.diff.tree, dirsClosed: [...S.diff.dirsClosed] } };
   try { localStorage.setItem(STORE, JSON.stringify(kept)); storage = "saved"; unsaved = false; } catch { if (storage !== "blocked") storage = "failed"; unsaved = true; }
   showStorage();
 }
@@ -202,7 +207,7 @@ function takeCarried() {
   if (!found.length) return;
   setState(DR.settle(ITEMS, DR.normalize({ ...state, answers: { ...state.answers, ...Object.fromEntries(found) } })));
   save();
-  for (const tab of ["summary", "decisions", "code", "details"]) if (S.rendered[tab]) RENDER[tab]();
+  for (const tab of ["summary", "decisions", "diff", "details"]) if (S.rendered[tab]) RENDER[tab]();
   updateChrome();
 }
 // The bar goes, and focus with it to the tab in view, never to the page's body.
@@ -269,7 +274,7 @@ function waitingText(c) {
   const parent = DR.waitingFor(ITEMS, state, c.key);
   return parent && statusOf(c).state !== "open" ? L("p.waiting", itemByKey.get(parent).label, itemByKey.get(parent).label) : "";
 }
-const blockOpen = (b) => b.verdict !== "keep" && blockItems(b).some(isOpen);
+const blockOpen = (b) => blockItems(b).some(isOpen);
 const tagHtml = (st) => `<span class="tag ${st.cls}">${esc(st.label)}</span>`;
 const answerHtml = (st) => st.answer ? `<span class="lbl">${esc(st.lbl)}:</span>${esc(st.answer)}` : "";
 const VERDICT_CLS = { keep: "neutral", fix: "warn", remove: "bad", question: "q", split: "warn", merge: "warn" };
@@ -281,10 +286,10 @@ const progress = () => DR.progress(ITEMS, state);
 const requestWords = (p) => p.requests && L("p.progress.requests", n(p.answered), n(p.requests));
 const progressWords = (p) => [p.choices && L("p.progress", n(p.decided), n(p.choices)), requestWords(p)].filter(Boolean);
 
-// ---------------------------------------------------------------- chips and relations: links by id, from explicit record fields only
+// ---------------------------------------------------------------- chips and relations: links by id, from the record's fields and, for an item's blocks, its place
 const chip = (kind, id) => {
   const label = { f: "F", q: "Q", i: "I", b: "B", r: "R", m: "M" }[kind] + id;
-  const href = kind === "b" ? `#code/b${hashPart(id)}` : kind === "r" ? `#summary/r${hashPart(id)}` : kind === "m" ? `#details/mechanisms/mech:${+id - 1}` : `#decisions/${kind}${hashPart(id)}`;
+  const href = kind === "b" ? `#diff/b${hashPart(id)}` : kind === "r" ? `#summary/r${hashPart(id)}` : kind === "m" ? `#details/mechanisms/mech:${+id - 1}` : `#decisions/${kind}${hashPart(id)}`;
   return `<a class="chip" href="${esc(href)}" data-go="${kind}:${esc(id)}" title="${esc(chipTitle(kind, id))}">${esc(label)}</a>`;
 };
 function chipTitle(kind, id) {
@@ -344,11 +349,11 @@ const itemTitle = (c) => c.ref.title ?? c.ref.text;
 // ---------------------------------------------------------------- toast and the honest clipboard
 let toastTimer = null;
 let undoFn = null;
-function toast(text, undo = null) {
+function toast(text, undo = null, next = "") {
   let el = $("#toast");
   if (!el) { el = document.createElement("div"); el.id = "toast"; el.className = "toast"; el.setAttribute("role", "status"); document.body.append(el); }
   undoFn = undo;
-  el.innerHTML = `<span>${esc(text)}</span>${undo ? `<button class="btn sm" data-act="undo">${esc(L("p.undo"))} ${kbd("u")}</button>` : ""}`;
+  el.innerHTML = `<span>${esc(text)}${next ? `<span class="toast-next">${esc(next)}</span>` : ""}</span>${undo ? `<button class="btn sm" data-act="undo">${esc(L("p.undo"))} ${kbd("u")}</button>` : ""}`;
   el.hidden = false;
   clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; undoFn = null; }, undo ? 7000 : 2600);
 }
@@ -366,11 +371,13 @@ const snapshot = (key) => { const keys = familyOf(itemByKey.get(key)); return { 
 function announce(c, snap) {
   const st = statusOf(c), after = entriesOf(snap.keys);
   const what = st.state === "decided" || st.state === "answered" ? st.answer : st.state === "deferred" ? L("p.toast.deferred", st.answer) : st.state === "open" ? L("p.toast.cleared") : st.label;
+  // the last answer and what comes next are two lines, whatever the answer ends with
+  const next = st.state !== "open" && !progress().open ? L("p.all-done") : "";
   toast(`${c.label}: ${what}`, () => {
     const next = DR.undo(ITEMS, state, c.key, snap.before, after);
     if (next === state) return toast(L("p.toast.superseded", c.label));
     setState(next); S.field[c.key] = snap.field; afterChange(c.key, { structural: true }); toast(L("p.toast.undone", c.label));
-  });
+  }, next);
 }
 function refText(fi, side, num, end = num) {
   const rev = side === "-" ? D.passport?.base : D.passport?.head;
@@ -445,11 +452,11 @@ function downloadExport() {
 }
 
 // ---------------------------------------------------------------- shell
-const TABS = [{ id: "summary", label: L("p.tab.summary") }, { id: "decisions", label: L("p.tab.decisions") }, { id: "code", label: L("p.tab.code") }, { id: "details", label: L("p.tab.details") }];
+const TABS = [{ id: "summary", label: L("p.tab.summary") }, { id: "decisions", label: L("p.tab.decisions") }, { id: "diff", label: L("p.tab.diff") }, { id: "details", label: L("p.tab.details") }];
 const KEYS = [
   ["p.keys.moving", [[["j", "k"], "p.keys.jk"], [["]", "["], "p.keys.brackets"], [["Shift J", "Shift K"], "p.keys.files"], [["g"], "p.keys.tabs"], [["/"], "p.keys.filter"], [[MOD + " F"], "p.keys.find"]]],
   ["p.keys.deciding", [[["1–9"], "p.keys.digits"], [["f", "n"], "p.keys.fn"], [["o"], "p.keys.other"], [["d"], "p.keys.defer"], [["x"], "p.keys.clear"], [["u"], "p.keys.undo"], [["Enter"], "p.keys.enter"], [[], "p.keys.in-view"], [[MOD + " Enter"], "p.keys.save"]]],
-  ["p.keys.code", [[["c"], "p.keys.comment"], [["y"], "p.keys.copy"], [["v"], "p.keys.viewed"], [["i"], "p.keys.context"], [["↑", "↓"], "p.keys.lines"], [["Esc"], "p.keys.esc"]]],
+  ["p.keys.diff", [[["c"], "p.keys.comment"], [["y"], "p.keys.copy"], [["v"], "p.keys.viewed"], [["i"], "p.keys.context"], [["↑", "↓"], "p.keys.lines"], [["Esc"], "p.keys.esc"]]],
 ];
 function keysHtml() {
   return KEYS.map(([head, rows]) => `<h3>${esc(L(head))}</h3>${rows.map(([keys, what]) => `<span>${keys.map(kbd).join(" ")}</span><span${keys.length ? "" : ' class="muted small"'}>${esc(L(what))}</span>`).join("")}`).join("");
@@ -459,7 +466,7 @@ const dialogHead = (id, title) => `<div class="dialog-head"><h2 id="${id}" tabin
 function renderShell() {
   const c = D.counters;
   app.innerHTML = `
-  <header class="masthead"><div class="mh-main"><div class="kicker"><span>${esc(L("kind"))}</span><span class="sep" aria-hidden="true">/</span><span>${esc(P("p.count.files", c.files))}</span><span class="sep" aria-hidden="true">·</span><span>${esc(L("p.count.lines", n(c.lines.added), n(c.lines.removed)))}</span><span class="sep" aria-hidden="true">·</span><span>${esc(P("p.count.blocks", c.blocks))}</span></div>
+  <header class="masthead"><div class="mh-main"><div class="kicker"><span>${esc(L("kind"))}</span><span class="sep" aria-hidden="true">/</span><span>${esc(P("p.count.files", c.files))}${c.addedFiles || c.removedFiles ? ` (${esc([c.addedFiles && P("p.count.new", c.addedFiles), c.removedFiles && P("p.count.deleted", c.removedFiles)].filter(Boolean).join(", "))})` : ""}</span><span class="sep" aria-hidden="true">·</span><span>${esc(L("p.count.lines", n(c.lines.added), n(c.lines.removed)))}</span><span class="sep" aria-hidden="true">·</span><span>${esc(P("p.count.blocks", c.blocks))}</span></div>
     <h1>${esc(D.title)}</h1></div>
     <div class="mh-right"><button class="btn sm" data-act="export" aria-haspopup="dialog">${esc(L("p.export"))}</button><div class="pop" id="theme-pop"><button class="btn sm icon menu-btn" data-act="theme-menu" aria-expanded="false" aria-haspopup="true" id="theme-btn"></button>
       <div class="pop-menu theme-menu" hidden role="group" aria-label="${esc(L("p.theme.menu"))}">${["light", "dark", "auto"].map((t) => `<button class="mi" data-act="theme-pick" data-theme="${t}" aria-pressed="false"><span>${ICON[t]}</span><span>${esc(L({ light: "p.theme.item.light", dark: "p.theme.item.dark", auto: "p.theme.item.auto" }[t]))}</span></button>`).join("")}</div></div></div></header>
@@ -495,15 +502,20 @@ function applyTheme() {
 }
 function updateChrome() {
   const p = progress();
-  const codeOpen = walkAll().filter((x) => isOpen(x.c)).length;
-  const set = (id, v, title) => { const el = $("#badge-" + id); el.hidden = v === null; if (v !== null) { el.textContent = n(v); el.title = title; } };
-  set("decisions", p.open, P("p.count.open", p.open)); set("code", codeOpen, P("p.count.open-code", codeOpen)); set("summary", null); set("details", null);
+  const diffOpen = walkAll().filter((x) => isOpen(x.c)).length;
+  const set = (id, v, title) => {
+    const el = $("#badge-" + id), label = TABS.find((t) => t.id === id).label;
+    el.hidden = v === null; if (v !== null) { el.textContent = n(v); el.title = title; }
+    $("#tab-" + id).setAttribute("aria-label", v === null ? label : `${label}, ${title}`);
+  };
+  set("decisions", p.open, P("p.count.open", p.open)); set("diff", diffOpen, P("p.count.open-diff", diffOpen)); set("summary", null); set("details", null);
   const viewed = `<span class="sep" aria-hidden="true">·</span><span>${esc(L("p.progress.viewed", n(S.viewed.size), n(F.length)))}</span>`;
   // the bar keeps to its first part, the choices decided, so it fits beside the tabs; its title holds every part
   const words = progressWords(p);
   $("#progress").innerHTML = `<span title="${esc(words.join(" · "))}">${esc(words[0] ?? "")}</span>${p.choices ? `<span class="pbar" role="progressbar" aria-label="${esc(L("p.status.decided"))}" aria-valuemin="0" aria-valuemax="${p.choices}" aria-valuenow="${p.decided}"><span style="width:${(100 * p.decided / p.choices).toFixed(1)}%"></span></span>` : ""}${viewed}`;
   const so = $("#sum-progress"); if (so) so.innerHTML = summaryProgress();
-  const sb = $("#start-btn"); if (sb) sb.textContent = L(p.done || p.deferred ? "p.continue" : "p.start");
+  // with nothing left open, what comes next is the export
+  const sb = $("#start-btn"); if (sb) sb.textContent = L(!p.open ? "p.export" : p.done || p.deferred ? "p.continue" : "p.start");
   if (S.rendered.decisions) updateSubCounts();
 }
 
@@ -519,7 +531,7 @@ function showTab(id, { push = true } = {}) {
   }
   if (!S.rendered[id]) { RENDER[id](); S.rendered[id] = true; }
   if (changed) window.scrollTo(0, S.scroll[id] ?? 0);
-  if (id === "code") requestAnimationFrame(fillVisible);
+  if (id === "diff") requestAnimationFrame(fillVisible);
   if (id === "summary" && FLOW.route !== null && flowView(FLOW.route) === "flow") requestAnimationFrame(() => drawFlow(FLOW.route));
   updateChrome();
   if (push) setHash();
@@ -528,8 +540,8 @@ function setHash() {
   const sel = S.sel[S.tab];
   let h = S.tab;
   if (S.tab === "decisions") h += S.sub.decisions === "comments" ? "/comments" : sel ? "/" + hashPart(sel.slice(5)) : "";
-  else if (S.tab === "code" && S.lineHash) h += "/line/" + S.lineHash;
-  else if (S.tab === "code" && S.sel.code) h += "/b" + S.sel.code;
+  else if (S.tab === "diff" && S.lineHash) h += "/line/" + S.lineHash;
+  else if (S.tab === "diff" && S.sel.diff) h += "/b" + S.sel.diff;
   else if (S.tab === "details") h += "/" + S.sub.details + (sel ? "/" + hashPart(sel) : "");
   else if (S.tab === "summary" && sel?.startsWith("req:")) h += "/r" + hashPart(sel.slice(4));
   else if (S.tab === "summary" && routeOf(sel)) { const p = routeOf(sel); h += "/route" + (p.i + 1) + (p.kind === "s" ? "/step" + (p.k + 1) : p.kind === "l" ? "/link" + (p.k + 1) : ""); }
@@ -538,7 +550,7 @@ function setHash() {
   pushNext = false;
 }
 function route(hash) {
-  const m = /^#?(summary|decisions|code|details)(?:\/(.+))?$/.exec(hash || "");
+  const m = /^#?(summary|decisions|diff|details)(?:\/(.+))?$/.exec(hash || "");
   if (!m) return showTab("summary");
   const [, tab, rest] = m;
   // a segment hashPart wrote, read back; one typed by hand that is no such encoding stays as it is
@@ -547,8 +559,8 @@ function route(hash) {
   // selected, in the panel or for the keys
   if (tab === "decisions" && rest === "comments") { S.sub.decisions = "comments"; showTab("decisions"); if (S.rendered.decisions) renderDecList(); return syncDecSelection(); }
   if (tab === "decisions" && rest && itemByKey.has(dec(rest))) return goCard(dec(rest));
-  if (tab === "code" && rest && /^b\d+$/.test(rest) && blk(+rest.slice(1))) return goBlock(+rest.slice(1));
-  if (tab === "code" && rest?.startsWith("line/") && rowOfLk(rest.slice(5))) return goLine(rest.slice(5));
+  if (tab === "diff" && rest && /^b\d+$/.test(rest) && blk(+rest.slice(1))) return goBlock(+rest.slice(1));
+  if (tab === "diff" && rest?.startsWith("line/") && rowOfLk(rest.slice(5))) return goLine(rest.slice(5));
   if (tab === "details" && rest) { const [sub, sel] = rest.split("/").map(dec); if (DETAIL_TABS.some((t) => t.id === sub)) { S.sub.details = sub; if (sel) S.sel.details = sel; showTab("details"); if (S.rendered.details) renderDetailBody(); return; } }
   if (tab === "summary" && rest && /^route\d+(\/(step|link)\d+)?$/.test(rest)) {
     const [, i, part, k] = /^route(\d+)(?:\/(step|link)(\d+))?$/.exec(rest), r = D.routes[+i - 1];
@@ -571,12 +583,12 @@ function route(hash) {
   if (tab === "summary" && rest && /^r/.test(rest) && reqById.has(dec(rest.slice(1)))) { showTab("summary"); return select("summary", "req:" + dec(rest.slice(1)), { scroll: true }); }
   showTab(tab);
 }
-const RENDER = { summary: renderSummary, decisions: renderDecisions, code: renderCode, details: renderDetails };
+const RENDER = { summary: renderSummary, decisions: renderDecisions, diff: renderDiff, details: renderDetails };
 function select(tab, sel, { scroll = false, collapsePrev = false } = {}) {
   const prev = S.sel[tab];
   S.sel[tab] = sel;
   const root = $("#panel-" + tab);
-  if (tab === "code") { S.lineHash = null; markSelectedBlock(); }
+  if (tab === "diff") { S.lineHash = null; markSelectedBlock(); }
   else {
     $$("[data-sel].sel", root).forEach((el) => el.classList.remove("sel"));
     if (sel) $$(`[data-sel="${CSS.escape(sel)}"]`, root).forEach((el) => el.classList.add("sel"));
@@ -585,9 +597,10 @@ function select(tab, sel, { scroll = false, collapsePrev = false } = {}) {
     // a decided card shrinks to one row only when the owner moves on by keyboard, never under the pointer
     if (prev && prev !== sel) { const pc = $(`#card-${prev.slice(5)}`); if (pc && collapsePrev) pc.classList.remove("open-full"); }
     if (sel) $(`#card-${sel.slice(5)}`)?.classList.add("open-full");
+    decPos();
   }
   if (tab === "summary") syncFlow(sel);
-  if (tab !== "code" || S.code.ctx) renderPanel(tab);
+  if (tab !== "diff" || S.diff.ctx) renderPanel(tab);
   if (scroll && sel) { const el = $(`[data-sel="${CSS.escape(sel)}"]`, root); el?.scrollIntoView({ block: "center" }); }
   if (S.tab === tab) setHash();
 }
@@ -660,8 +673,8 @@ function flowRows(r, edges) {
 }
 function flowNode(i, k) {
   const r = D.routes[i], s = r.steps[k], b = s.block !== null ? blk(s.block) : null, cur = S.sel.summary === `route:${i}:s:${k}`;
-  return `<button class="flow-n${s.stops ? " stops" : ""}${b && b.verdict !== "keep" ? " open-v" : ""}" data-act="flow-step" data-route="${i}" data-k="${k}" aria-current="${cur}">
-    <span class="fn-top"><span class="fn-num">${n(k + 1)}</span>${b ? `<span class="fn-id">B${b.id}</span>${b.verdict !== "keep" ? verdictTag(b.verdict) : ""}` : `<span class="fn-id muted">${esc(L("p.flow.unchanged"))}</span>`}${evidenceTag(s)}</span>
+  return `<button class="flow-n${s.stops ? " stops" : ""}${b && attn(b) ? " open-v" : ""}" data-act="flow-step" data-route="${i}" data-k="${k}" aria-current="${cur}">
+    <span class="fn-top"><span class="fn-num">${n(k + 1)}</span>${b ? `<span class="fn-id">B${b.id}</span>${attn(b) ? verdictTag(b.verdict) : ""}` : `<span class="fn-id muted">${esc(L("p.flow.unchanged"))}</span>`}${evidenceTag(s)}</span>
     <span class="fn-role">${prose(s.role)}</span>${s.value ? `<span class="fn-value">${prose(s.value)}</span>` : ""}
     <span class="fn-place" title="${esc(s.block !== null ? blk(s.block).path : s.at)}">${esc(stepPlace(s))}</span>${s.findings.length || s.questions.length ? `<span class="fn-items">${[...s.findings.map((f) => `F${f}`), ...s.questions.map((q) => `Q${q}`)].map(esc).join(" ")}</span>` : ""}${s.stops ? `<span class="fn-stop">${esc(L("route.stops"))} · ${esc(stopRef(s))}</span>` : ""}</button>`;
 }
@@ -785,7 +798,7 @@ function flowPanel(sel) {
       <div class="psec"><h3>${esc(L("p.flow.evidence"))}</h3>${evidenceHtml(s)}</div>
       ${s.findings.length || s.questions.length ? `<div class="psec"><h3>${esc(L("p.flow.found"))}</h3>${[...s.findings.map((f) => "f" + f), ...s.questions.map((q) => "q" + q)].filter((key) => itemByKey.has(key)).map((key) => miniItem(itemByKey.get(key))).join("")}</div>` : ""}
       ${s.stops ? `<div class="psec"><h3>${esc(L("route.stops"))}</h3><p class="small sub">${esc(L("p.flow.stops-note"))}</p>${itemByKey.has(stopKey(s)) ? miniItem(itemByKey.get(stopKey(s))) : ""}</div>` : ""}
-      <div class="psec"><h3>${esc(L("p.code"))}</h3>${code}</div>${checkLinks(checksOn(p.i, (x) => x.step === k + 1))}
+      <div class="psec"><h3>${esc(L("p.diff"))}</h3>${code}</div>${checkLinks(checksOn(p.i, (x) => x.step === k + 1))}
       <div class="psec flow-nav">${nav(-1, L("p.flow.prev"))}${nav(1, L("p.flow.next"))}</div>`);
   }
   if (p.kind === "l") {
@@ -820,7 +833,7 @@ function groundHtml() {
     <ul class="plain ground-list">${g.unseen.map((u) => `<li><a class="linkbtn" href="#summary/route${u.route + 1}/step${u.step + 1}">${prose(D.routes[u.route].title)} · ${n(u.step + 1)}. ${prose(D.routes[u.route].steps[u.step].role)}</a><div class="mono small sub">${esc(u.block ? `B${u.block} ${u.at}` : u.at)}</div></li>`).join("")}</ul></details>` : "";
   if (!g.unlisted.length) return unseen;
   return `<details class="ground"><summary>${esc(L("ground.unlisted", n(g.unlisted.length), n(g.found)))}</summary><p class="muted small">${esc(L("p.ground.note"))}</p>
-    <ul class="plain ground-list">${g.unlisted.map((c) => `<li><span class="tag neutral">${esc(kinds[c.kind] ?? c.kind)}</span> <code>${esc(c.name)}</code> ${c.place?.file != null && !c.place.base ? `<a class="linkbtn mono small" href="#code/line/${c.place.file}:+${c.place.line}">${esc(c.at)}</a>` : `<span class="mono small muted">${esc(c.at)}</span>`}<div class="mono small sub">${esc(c.quote)}</div></li>`).join("")}</ul></details>` + unseen;
+    <ul class="plain ground-list">${g.unlisted.map((c) => `<li><span class="tag neutral">${esc(kinds[c.kind] ?? c.kind)}</span> <code>${esc(c.name)}</code> ${c.place?.file != null && !c.place.base ? `<a class="linkbtn mono small" href="#diff/line/${c.place.file}:+${c.place.line}">${esc(c.at)}</a>` : `<span class="mono small muted">${esc(c.at)}</span>`}<div class="mono small sub">${esc(c.quote)}</div></li>`).join("")}</ul></details>` + unseen;
 }
 // How much of a route a test confirms: of the steps and links the review listed — not of all the code allows.
 const routeEvidence = (r) => { const items = [...r.steps.map((s, k) => ["s", k, s]), ...(r.links ?? []).map((l, j) => ["l", j, l])]; return { items, tested: items.filter(([, , x]) => testedHere(x)) }; };
@@ -914,7 +927,8 @@ function excerptTable(fi, ranges, max, hit) {
     const rows = F[fi].hunks[hi].rows;
     for (let ri = s; ri <= e && shown < max; ri++, shown++) html += rowHtml(fi, rows[ri], hit && hit(rows[ri]) ? "hit" : "", false);
   });
-  return { html: `<table class="diff">${COLS}<tbody>${html}</tbody></table>`, shown, total };
+  // an excerpt keeps each line of code whole and scrolls sideways inside its frame, however narrow the column
+  return { html: `<div class="ex-code"><table class="diff">${COLS}<tbody>${html}</tbody></table></div>`, shown, total };
 }
 function excerptHtml(bid) {
   const b = blk(bid);
@@ -923,7 +937,7 @@ function excerptHtml(bid) {
   const key = "ex" + bid, t = excerptTable(b.file, ranges, S.more[key] ? 1e9 : 24);
   return `<div class="excerpt" data-ex="${bid}"><div class="ex-h">${chip("b", bid)}<span class="ex-path">${pathHtml(b.path)} <span class="muted">${esc(b.where)}</span></span>${verdictTag(b.verdict)}</div>
     ${b.does ? `<div class="ex-does">${prose(b.does)}</div>` : ""}${b.whole ? `<div class="ex-whole"><span class="lbl">${esc(L("whole"))}</span>${prose(b.whole)}</div>` : ""}${t.html}
-    <div class="ex-more">${t.shown < t.total ? `<button class="btn sm quiet" data-act="more" data-more="${esc(key)}">${esc(P("p.more.lines", t.total))}</button>` : ""}<button class="btn sm quiet" data-go="b:${bid}">${esc(L("p.show-in-code"))}</button><button class="btn sm quiet" data-act="copy-block" data-b="${bid}">${esc(L("p.copy"))}</button></div></div>`;
+    <div class="ex-more">${t.shown < t.total ? `<button class="btn sm quiet" data-act="more" data-more="${esc(key)}">${esc(P("p.more.lines", t.total))}</button>` : ""}<button class="btn sm quiet" data-go="b:${bid}">${esc(L("p.show-in-diff"))}</button><button class="btn sm quiet" data-act="copy-block" data-b="${bid}">${esc(L("p.copy"))}</button></div></div>`;
 }
 function placeExcerpt(place, row) {
   if (!place) return "";
@@ -932,11 +946,11 @@ function placeExcerpt(place, row) {
   const hit = (r) => { const v = place.base ? r[1] : r[2]; return v >= place.line && v <= place.end && r[0] !== (place.base ? 1 : 2); };
   const t = excerptTable(row.fi, ranges, 40, hit), lk = lkOf(row.fi, row.row);
   return `<div class="excerpt"><div class="ex-h"><span class="ex-path">${pathHtml(F[row.fi].path)}<span class="muted">:${place.line}${place.end !== place.line ? "–" + place.end : ""}${place.base ? " " + esc(L("p.place.base")) : ""}</span></span>${row.row[3] ? chip("b", row.row[3]) : ""}</div>${t.html}
-    <div class="ex-more"><button class="btn sm quiet" data-act="goline" data-lk="${lk}">${esc(L("p.show-in-code"))}</button><button class="btn sm quiet" data-act="copy-text" data-copy="${esc(refText(row.fi, place.base ? "-" : "+", place.line, place.end))}">${esc(L("p.copy"))}</button></div></div>`;
+    <div class="ex-more"><button class="btn sm quiet" data-act="goline" data-lk="${lk}">${esc(L("p.show-in-diff"))}</button><button class="btn sm quiet" data-act="copy-text" data-copy="${esc(refText(row.fi, place.base ? "-" : "+", place.line, place.end))}">${esc(L("p.copy"))}</button></div></div>`;
 }
 function excerptList(ids, key, first = 3) {
   if (!ids.length) return `<p class="muted">${esc(L("p.no-block"))}</p>`;
-  const sorted = [...ids].sort((a, b) => (blk(a).verdict === "keep") - (blk(b).verdict === "keep") || ORDER.indexOf(blk(a)) - ORDER.indexOf(blk(b)));
+  const sorted = [...ids].sort((a, b) => !attn(blk(a)) - !attn(blk(b)) || ORDER.indexOf(blk(a)) - ORDER.indexOf(blk(b)));
   const shown = S.more[key] ? sorted : sorted.slice(0, first);
   return shown.map((id) => excerptHtml(id)).join("") + (sorted.length > shown.length ? `<button class="btn sm" data-act="more" data-more="${esc(key)}">${esc(P("p.more.blocks", sorted.length - shown.length))}</button>` : "");
 }
@@ -944,7 +958,7 @@ function excerptList(ids, key, first = 3) {
 // by unit, one line each, those that need attention first. A row opens its excerpt in place, one at a time, so the
 // requirement stays in view; a route's step whose block does not serve the requirement itself is shown aside.
 function codeMap(r) {
-  const key = "req" + r.id, mine = new Set(r.blocks), seen = new Set(), attention = (id) => blk(id).verdict !== "keep";
+  const key = "req" + r.id, mine = new Set(r.blocks), seen = new Set(), attention = (id) => attn(blk(id));
   const at = (id) => { const i = ORDER.indexOf(blk(id)); return i < 0 ? 1e9 : i; };
   const row = (id, text, step) => {
     const b = blk(id), open = S.cmap[key] === id;
@@ -1048,14 +1062,14 @@ function choiceInner(c, where) {
   const type = several ? "checkbox" : "radio", group = several ? "group" : "radiogroup";
   let body = "";
   if (!opts.length) body = textField(c);
-  else if (where === "card") {
+  else if (where === "card" && opts.some((o) => o.sub)) {
     const name = `ch-${c.key}-${S.uid}`;
     body = `${several ? `<p class="muted small">${esc(L("p.choose-several"))}</p>` : ""}<div class="opts" role="${group}" aria-label="${esc(L("p.answer-to", c.label))}">${opts.map((o, i) => `<label class="opt${chosen(o) ? " on" : ""}"><input type="${type}" name="${esc(name)}" data-act="pick" data-key="${esc(c.key)}" data-opt="${esc(o.id)}"${chosen(o) ? " checked" : ""}><span class="ol">${prose(o.label)}${o.rec ? `<span class="rec-mark">${esc(L("p.recommended"))}</span>` : ""}</span><span class="key">${o.key ?? i + 1}</span>${o.sub ? `<span class="os">${prose(o.sub)}</span>` : ""}</label>`).join("")}
       ${several ? `<button type="button" class="opt opt-other${own ? " on" : ""}" aria-pressed="${own}" data-act="pick" data-key="${esc(c.key)}" data-opt=""><span></span><span class="ol">${esc(L("p.text.other"))}</span><span class="key">o</span></button>`
         : `<label class="opt${own ? " on" : ""}"><input type="radio" name="${esc(name)}" data-act="pick" data-key="${esc(c.key)}" data-opt=""${own ? " checked" : ""}><span class="ol">${esc(L("p.text.other"))}</span><span class="key">o</span></label>`}${other ? `<div class="opt-field">${textField(c)}</div>` : ""}</div>`;
   } else {
     const vertical = opts.some((o) => o.label.length > 40) || opts.length > 3;
-    body = `${several ? `<p class="muted small">${esc(L("p.choose-several"))}</p>` : ""}<div class="pills${vertical ? " vertical" : ""}" role="${group}" aria-label="${esc(L("p.answer-to", c.label))}">${opts.map((o, i) => `<button class="pill" role="${type}" aria-checked="${chosen(o)}" data-act="pick" data-key="${esc(c.key)}" data-opt="${esc(o.id)}"><span class="key">${o.key ?? i + 1}</span><span class="pt">${prose(o.label)}${vertical && o.sub ? `<span class="ps">${prose(o.sub)}</span>` : ""}</span></button>`).join("")}
+    body = `${several ? `<p class="muted small">${esc(L("p.choose-several"))}</p>` : ""}<div class="pills${vertical ? " vertical" : ""}" role="${group}" aria-label="${esc(L("p.answer-to", c.label))}">${opts.map((o, i) => `<button class="pill" role="${type}" aria-checked="${chosen(o)}" data-act="pick" data-key="${esc(c.key)}" data-opt="${esc(o.id)}"><span class="key">${o.key ?? i + 1}</span><span class="pt">${prose(o.label)}${o.rec ? `<span class="rec-mark">${esc(L("p.recommended"))}</span>` : ""}${vertical && o.sub ? `<span class="ps">${prose(o.sub)}</span>` : ""}</span></button>`).join("")}
       <button class="pill" ${several ? `aria-pressed="${own}"` : `role="radio" aria-checked="${own}"`} data-act="pick" data-key="${esc(c.key)}" data-opt=""><span class="key">o</span><span class="pt">${esc(L("p.other-short"))}</span></button></div>${other ? textField(c) : ""}`;
   }
   return zones + body + draftHtml(c) + deferred + (field === "defer" ? deferField(c) : "") + actions;
@@ -1065,10 +1079,10 @@ function cardHtml(c) {
   const r = c.ref, st = statusOf(c), sel = S.sel.decisions === "card:" + c.key, settled = st.state !== "open";
   let body = `<div class="card-head"><span class="card-id">${c.label}</span><span class="card-type">${esc(typeText(c))}</span><span class="status" data-status="${esc(c.key)}">${tagHtml(st)}</span></div>`;
   if (c.kind === "finding") {
-    body += `<p class="card-title">${prose(r.title)}</p><div class="card-at">${slashBreaks(r.at)}</div>${pcWrap(c.key + "/what", `<p class="card-text clamp pf" data-clamp>${prose(r.what)}</p>`)}`;
+    body += `<p class="card-title">${prose(r.title)}</p><div class="card-at">${slashBreaks(r.at)}</div>${pcWrap(c.key + "/what", `<p class="card-text pf">${prose(r.what)}</p>`)}`;
     body += pcWrap(c.key + "/fix", `<div class="card-fix"><b>${esc(L("p.fix.proposed"))}</b><span class="pf">${prose(r.fix)}</span></div>`);
   } else if (c.kind === "idea") {
-    body += `<p class="card-title">${prose(r.title)}</p>${r.at ? `<div class="card-at">${slashBreaks(r.at)}</div>` : ""}${pcWrap(c.key + "/text", `<p class="card-text clamp pf">${prose(r.text)}</p>`)}`;
+    body += `<p class="card-title">${prose(r.title)}</p>${r.at ? `<div class="card-at">${slashBreaks(r.at)}</div>` : ""}${pcWrap(c.key + "/text", `<p class="card-text pf">${prose(r.text)}</p>`)}`;
   } else {
     body += pcWrap(c.key + "/text", `<p class="card-title q pf">${prose(r.text)}</p>`) + `<div class="card-at">${slashBreaks(r.at)}</div>`;
     if (r.parent) body += `<p class="card-text small">${esc(L("p.applies-while"))} ${chip("q", r.parent.question)} ${esc(L("p.applies-with"))} ${r.parent.texts.map((v) => `<b>${prose(v)}</b>`).join(` ${esc(L("p.or"))} `)}.</p>`;
@@ -1079,8 +1093,7 @@ function cardHtml(c) {
   body += choiceHtml(c, "card");
   body += `<p class="leaving-note small">${esc(L("p.card.leaving"))}</p>`;
   const foot = [];
-  if (c.blocks.length) foot.push(`<span class="lbl">${esc(L("p.code"))}</span><span>${esc(P("p.count.blocks", c.blocks.length))}</span><button class="btn sm quiet" data-act="item-code" data-key="${esc(c.key)}">${esc(L("p.show-in-code"))}</button>`);
-  else if (c.placeBlock) foot.push(`<span class="lbl">${esc(L("p.at"))}</span>${chip("b", c.placeBlock)}`);
+  if (c.blocks.length) foot.push(`<span class="lbl">${esc(L("p.diff"))}</span><span>${esc(P("p.count.blocks", c.blocks.length))}</span><button class="btn sm quiet" data-act="item-diff" data-key="${esc(c.key)}">${esc(L("p.show-in-diff"))}</button>`);
   if (foot.length) body += `<div class="card-foot">${foot.join("")}</div>`;
   const compact = `<div class="compact"><span class="card-id">${c.label}</span><span class="ctitle">${prose(itemTitle(c))}</span><span class="answer" data-compact-answer="${esc(c.key)}">${esc(compactAnswer(st))}</span><span class="status" data-status="${esc(c.key)}">${tagHtml(st)}</span><button class="btn sm quiet" data-act="selcard" data-key="${esc(c.key)}">${esc(L("p.change"))}</button></div>`;
   return `<article class="card selectable${settled ? " settled" : ""}${sel ? " sel open-full" : ""}${r.parent ? " child" : ""}" id="card-${esc(c.key)}" data-card="${esc(c.key)}" data-sel="card:${esc(c.key)}" tabindex="-1" aria-label="${esc(`${c.label}: ${itemTitle(c).slice(0, 120)}`)}">${compact}<div class="full">${body}</div></article>`;
@@ -1094,7 +1107,7 @@ function pick(key, opt) {
   const c = itemByKey.get(key);
   if (!applicable(c)) return;
   // one variant taken is not the end of a choice of several: its block stays open in the code until the owner moves on
-  if (c.multiple && S.tab === "code" && S.cur?.key === key) S.code.doneOpen.add(S.cur.bid);
+  if (c.multiple && S.tab === "diff" && S.cur?.key === key) S.diff.doneOpen.add(S.cur.bid);
   if (opt) { setState(DR.choose(ITEMS, state, key, opt)); S.field[key] = null; }
   else S.field[key] = "other";
   afterChange(key, { structural: true, focusText: !opt });
@@ -1128,7 +1141,7 @@ function afterChange(key, { structural, focusText = false, focusReason = false }
   reconcileDecList(structural);
   invalidateWalk(); updateChrome(); updatePos();
   if (focusText || focusReason) {
-    const scope = S.tab === "code" ? $(`#note-${S.sel.code ?? ""}`) ?? document : $(`#card-${key}`) ?? document;
+    const scope = S.tab === "diff" ? $(`#note-${S.sel.diff ?? ""}`) ?? document : $(`#card-${key}`) ?? document;
     const t = $(`[data-choice="${key}"] textarea[data-act="${focusReason ? "reason" : "text"}"]`, scope) ?? $(`[data-choice="${key}"] textarea[data-act="${focusReason ? "reason" : "text"}"]`);
     t?.focus();
   }
@@ -1154,7 +1167,9 @@ function syncItem(key, structural) {
     box.innerHTML = choiceInner(c, box.dataset.where);
     if (had) $$("[data-act]", box).find((el) => el.dataset.act + "|" + (el.dataset.opt ?? "") === had)?.focus();
   }
-  if (S.rendered.code) refreshCodeFor(c);
+  // a decision opened again opens again a viewed file it sits in: the mark never hides it, whether Diff is drawn or not
+  if (isOpen(c)) for (const fi of new Set(c.blocks.map((id) => blk(id).file))) if (S.viewed.has(fi)) S.diff.collapsed.delete(fi);
+  if (S.rendered.diff) refreshDiffFor(c);
 }
 
 // ---------------------------------------------------------------- Summary
@@ -1175,18 +1190,18 @@ function reqStatus(r) {
   if (r.untested.length) notes.push(`<div class="req-note need"><b>${esc(L("p.req.no-test"))}</b>${chips("f", r.untested)}</div>`);
   return reqPrimary(r).html + notes.join("");
 }
+// The requirements' states in one line, those to confirm apart: an author's claim that fails is not the task failing.
 function reqLine() {
-  const c = { met: 0, fail: 0, unchecked: 0, permission: 0 };
-  for (const r of D.requirements) c[reqPrimary(r).key]++;
   const WORD = { met: "p.reqline.met", fail: "p.reqline.fail", unchecked: "p.reqline.unchecked", permission: "p.reqline.permission" };
-  const parts = Object.entries(c).filter(([, k]) => k).map(([kind, k]) => P(WORD[kind], k));
-  return `<b>${esc(P("p.reqline", D.requirements.length))}</b> <span>${esc(parts.join(" · "))}</span><a href="#summary-reqs" data-act="to-reqs" class="small">${esc(L("p.reqline.table"))}</a>`;
+  const words = (list) => { const c = { met: 0, fail: 0, unchecked: 0, permission: 0 }; for (const r of list) c[reqPrimary(r).key]++; return Object.entries(c).filter(([, k]) => k).map(([kind, k]) => P(WORD[kind], k)).join(" · "); };
+  const groups = reqGroups().map(([head, list]) => `<span class="rq">${head ? `<span class="muted">${esc(head)}</span> ` : ""}${esc(words(list))}</span>`).join("");
+  return `<b>${esc(P("p.reqline", D.requirements.length))}</b>${groups}<a href="#summary-reqs" data-act="to-reqs" class="small">${esc(L("p.reqline.table"))}</a>`;
 }
 const summaryProgress = () => { const p = progress(); return `${p.choices ? `<b>${esc(L("p.progress.of", n(p.decided), n(p.choices)))}</b>` : ""}<span>${esc([p.choices && L("p.progress.decided"), requestWords(p), p.deferred && P("p.count.deferred", p.deferred)].filter(Boolean).join(" · "))}</span>`; };
 function firstOpenItem() { return REVIEW_ORDER.find(isOpen); }
 function startReview() {
   const c = firstOpenItem();
-  if (!c) return toast(L("p.start.none"));
+  if (!c) return openExport();
   goCard(c.key, { focus: true });
 }
 function summaryHtml() {
@@ -1194,24 +1209,24 @@ function summaryHtml() {
   const notChecked = [...D.coverageStructured.filter((x) => x.kind === "not_checked").map((x) => `<li>${prose(x.text)} ${srcList(x.sources)}</li>`),
     ...D.requirements.filter((r) => r.not_checked).map((r) => `<li>${chip("r", r.id)} ${prose(r.not_checked)}</li>`)];
   const requests = ITEMS.filter(isRequest);
-  const status = [c.addedFiles && P("p.count.new", c.addedFiles), c.removedFiles && P("p.count.deleted", c.removedFiles)].filter(Boolean).join(" · ");
-  return `<div class="statrow">
-      <div class="stat"><b>${esc(P("p.count.files", c.files))}</b>${status ? `<span>${esc(status)}</span>` : ""}</div>
-      <div class="stat"><b><span class="add">+${n(c.lines.added)}</span> <span class="del">−${n(c.lines.removed)}</span></b><span>${esc(L("p.lines"))}</span></div>
-      <div class="stat"><b>${esc(P("p.count.blocks", c.blocks))}</b>${shareBar(shares)}<div class="legend">${["keep", "fix", "remove", "question"].map((k) => `<span><i class="s-${k}"></i>${esc(L("p.verdict.reviewer"))} ${esc(verdictWord(k))} ${esc(L("p.legend", P("p.count.blocks", c.verdicts[k] ?? 0), P("p.count.lines-n", shares[k])))}</span>`).join("")}</div><p class="muted small">${esc(L("p.legend.note"))}</p></div>
-      <div class="cta"><div class="stat" id="sum-progress">${summaryProgress()}</div><button class="btn primary" id="start-btn" data-act="start">${esc(L("p.start"))}</button></div>
-      <div class="reqline">${reqLine()}</div>
-    </div>
+  const verdicts = ["keep", "fix", "remove", "question"].filter((k) => c.verdicts[k]);
+  return `<section class="verdict-block">
     <div class="section-h"><h2>${esc(L("verdict"))}</h2></div>
     ${textBlockPc(D.verdict, "verdict")}
     <div class="rec"><h3>${esc(L("recommendation"))}</h3>${pcWrap("recommendation/text", `<p class="pf">${prose(D.recommendation)}</p>`)}
       ${D.steps.length ? `<ol class="steps">${D.steps.map((s, i) => `<li data-sel="step:${i}" data-act="sel" tabindex="0">${pcWrap(`step.${i + 1}/text`, `<span><span class="pf">${prose(s.text)}</span>${s.findings.length ? ` ${chips("f", s.findings)}` : ""}</span>`)}</li>`).join("")}</ol>` : ""}</div>
+    <div class="next"><button class="btn primary" id="start-btn" data-act="start">${esc(L("p.start"))}</button><div class="stat" id="sum-progress">${summaryProgress()}</div></div>
+    </section>
+    <div class="glance">
+      <div class="reqline">${reqLine()}</div>
+      <div class="lines-by"><span class="lb-label">${esc(L("p.lines-by"))}</span>${shareBar(shares)}<div class="legend">${verdicts.map((k) => `<span><i class="s-${k}"></i>${esc(verdictWord(k))} ${esc(L("p.legend", P("p.count.blocks", c.verdicts[k]), P("p.count.lines-n", shares[k])))}</span>`).join("")}</div></div>
+    </div>
     ${D.routes.length ? `<div class="section-h" id="summary-routes"><h2>${esc(L("routes"))}</h2><span class="muted">${esc(L("p.routes.note"))}</span></div>
     <ul class="routes" id="sum-routes">${routesHtml()}</ul>` : ""}${groundHtml()}
     <div class="section-h" id="summary-reqs"><h2>${esc(L("requirements"))}</h2><span class="muted">${esc(L("p.req.note"))}</span></div>
-    <table class="tbl"><thead><tr><th>#</th><th>${esc(L("requirement"))}</th><th>${esc(L("status"))}</th><th class="num">${esc(L("p.code"))}</th></tr></thead><tbody>
+    <table class="tbl"><thead><tr><th>#</th><th>${esc(L("requirement"))}</th><th>${esc(L("status"))}</th><th class="num">${esc(L("p.diff"))}</th></tr></thead><tbody>
     ${reqGroups().map(([head, list]) => (head ? `<tr class="grp"><th colspan="4">${esc(head)} <span class="muted">${n(list.length)}</span></th></tr>` : "") + list.map((r) => `<tr class="selectable" data-sel="req:${esc(r.id)}" data-act="sel" tabindex="0"><td class="id">R${esc(r.id)}</td><td>${prose(r.text)}<div class="why"><b>${esc(L("source"))}</b>${esc(L("source." + r.source))}${r.sources.length ? ` · <span class="srcs">${srcItems(r.sources)}</span>` : ""}</div>${!r.established && askedIn(r.id).length ? `<div class="why"><b>${esc(L("p.req.asked-in"))}</b>${chips("q", askedIn(r.id))}</div>` : ""}${r.doubt ? `<div class="why"><b>${esc(L("p.req.doubt"))}</b>${prose(r.doubt)}</div>` : ""}</td><td class="req-status">${reqStatus(r)}</td>
-      <td class="num">${r.blocks.length ? `<button class="linkbtn nowrap" data-act="req-code" data-req="${esc(r.id)}" title="${esc(L("p.req.code-title", r.id))}">${esc(P("p.count.blocks", r.blocks.length))}</button>` : `<span class="muted small">${esc(L("p.req.none-linked"))}</span>`}</td></tr>`).join("")).join("")}
+      <td class="num">${r.blocks.length ? `<button class="linkbtn nowrap" data-act="req-diff" data-req="${esc(r.id)}" title="${esc(L("p.req.diff-title", r.id))}">${esc(P("p.count.blocks", r.blocks.length))}</button>` : `<span class="muted small">${esc(L("p.req.none-linked"))}</span>`}</td></tr>`).join("")).join("")}
     </tbody></table>
     <div class="section-h"><h2>${esc(L("p.limits"))}</h2><span class="muted">${esc(L("p.limits.note"))}</span></div>
     <div class="box">
@@ -1267,19 +1282,19 @@ function summaryPanel(sel) {
       <div class="psec"><p class="muted small">${esc(L("p.summary.select"))}</p></div>`);
   }
   if (sel.startsWith("req:")) {
-    const r = reqById.get(sel.slice(4)), fs = [...new Set([...r.broken, ...r.untested])], attn = r.blocks.filter((id) => blk(id).verdict !== "keep").length;
+    const r = reqById.get(sel.slice(4)), fs = [...new Set([...r.broken, ...r.untested])], need = r.blocks.filter((id) => attn(blk(id))).length;
     return panelWrap(esc(`${L("requirement")} R${r.id} · ${L("source." + r.source)}${r.established ? "" : ` · ${L("req.to-confirm")}`}`), prose(r.text), `
       <div class="psec"><h3>${esc(L("p.req.stated"))}</h3><p>${srcItems(r.sources)}</p>${r.screens.map(screenBox).join("")}</div>
       ${fs.length ? `<div class="psec"><h3>${esc(L("findings"))}</h3>${fs.map((f) => miniItem(itemByKey.get("f" + f))).join("")}</div>` : ""}
       <div class="psec"><h3>${esc(L("p.related"))}</h3>${relations("r", r.id)}</div>
-      <div class="psec"><h3>${esc(L("p.code"))} · ${esc(P("p.count.blocks", r.blocks.length))}${attn ? ` · ${esc(P("p.count.attention", attn))}` : ""}${r.blocks.length ? `<button class="btn sm" data-act="req-code" data-req="${esc(r.id)}">${esc(L("p.show-in-code"))}</button>` : ""}</h3>${r.blocks.length ? codeMap(r) : `<p class="muted">${esc(L("p.no-block"))}</p>`}</div>`);
+      <div class="psec"><h3>${esc(L("p.diff"))} · ${esc(P("p.count.blocks", r.blocks.length))}${need ? ` · ${esc(P("p.count.attention", need))}` : ""}${r.blocks.length ? `<button class="btn sm" data-act="req-diff" data-req="${esc(r.id)}">${esc(L("p.show-in-diff"))}</button>` : ""}</h3>${r.blocks.length ? codeMap(r) : `<p class="muted">${esc(L("p.no-block"))}</p>`}</div>`);
   }
   if (sel.startsWith("route:")) return flowPanel(sel);
   if (sel.startsWith("step:")) {
     const i = +sel.slice(5), s = D.steps[i], ids = [...new Set(s.findings.flatMap((f) => itemByKey.get("f" + f)?.blocks ?? []))];
     return panelWrap(esc(L("p.rel.step", i + 1)), prose(s.text), `
       ${s.findings.length ? `<div class="psec"><h3>${esc(L("p.step.settles"))}</h3>${s.findings.map((f) => miniItem(itemByKey.get("f" + f))).join("")}</div>` : `<div class="psec"><p class="muted">${esc(L("p.step.none"))}</p></div>`}
-      ${ids.length ? `<div class="psec"><h3>${esc(L("p.code"))} · ${esc(P("p.count.blocks", ids.length))}</h3>${excerptList(ids, "step" + i)}</div>` : ""}`);
+      ${ids.length ? `<div class="psec"><h3>${esc(L("p.diff"))} · ${esc(P("p.count.blocks", ids.length))}</h3>${excerptList(ids, "step" + i)}</div>` : ""}`);
   }
   return "";
 }
@@ -1300,26 +1315,27 @@ const DEC_TABS = [
   // done as decisions.mjs counts it: an answered request is here too, under its «Answered» tag
   { id: "done", label: L("p.sub.done"), test: (c) => DR.done(ITEMS, state, c.key) },
 ];
+// A sub-tab's number is the cards it lists; a group heading in All counts its open cards apart.
 function subCount(t) {
   if (t.id === "comments") return comments().length + D.replies.length;
-  const list = ITEMS.filter(t.test);
-  return ["deferred", "done"].includes(t.id) ? list.length : list.filter(isOpen).length;
+  return ITEMS.filter(t.test).length;
 }
 function renderDecisions() {
   $("#panel-decisions").innerHTML = `<div class="frame"><div class="col">
-    <div class="seg" role="tablist" aria-label="${esc(L("p.sub.label"))}" id="dec-seg">${DEC_TABS.map((t) => `<button role="tab" data-act="dsub" data-sub="${t.id}" aria-selected="${S.sub.decisions === t.id}"><span>${esc(t.label)}</span><span class="count" data-subcount="${t.id}"></span></button>`).join("")}</div>
+    <div class="dec-bar"><div class="seg" role="tablist" aria-label="${esc(L("p.sub.label"))}" id="dec-seg">${DEC_TABS.map((t) => `<button role="tab" data-act="dsub" data-sub="${t.id}" aria-selected="${S.sub.decisions === t.id}"><span>${esc(t.label)}</span><span class="count" data-subcount="${t.id}"></span></button>`).join("")}</div><span class="dec-pos" id="dec-pos" aria-live="polite"></span></div>
     <p class="muted small" id="dec-note"></p>
     <div id="dec-list"></div></div><aside class="panel" id="ctx-decisions" aria-label="${esc(L("p.context"))}"></aside></div>`;
+  syncDbar(); new ResizeObserver(syncDbar).observe($(".dec-bar"));
   renderDecList();
-  if (!S.sel.decisions) { const first = $$("#dec-list .card").find((el) => isOpen(itemByKey.get(el.dataset.card))); if (first) { S.sel.decisions = "card:" + first.dataset.card; first.classList.add("sel", "open-full"); } }
+  if (!S.sel.decisions) { const first = $$("#dec-list .card").find((el) => isOpen(itemByKey.get(el.dataset.card))); if (first) { S.sel.decisions = "card:" + first.dataset.card; first.classList.add("sel", "open-full"); decPos(); } }
   renderPanel("decisions");
 }
 // Every count of Decisions — the sub-tabs, the group headings of All and the note — is written here, from subCount.
 function updateSubCounts() {
   for (const t of DEC_TABS) {
     const k = subCount(t), el = $(`[data-subcount="${t.id}"]`), heading = $(`[data-groupcount="${t.id}"]`);
-    if (el) { el.textContent = n(k); el.title = t.id === "comments" ? P("p.count.comments", k) : ["deferred", "done"].includes(t.id) ? P("p.count.items", k) : P("p.count.open", k); }
-    if (heading) heading.textContent = P("p.count.open", k);
+    if (el) { el.textContent = n(k); el.title = t.id === "comments" ? P("p.count.comments", k) : P("p.count.items", k); el.parentElement.classList.toggle("empty", !k); }
+    if (heading) heading.textContent = P("p.count.open", ITEMS.filter(t.test).filter(isOpen).length);
   }
   const p = progress(), el = $("#dec-note");
   const parts = [P("p.count.open", p.open), P("p.count.decided", p.decided), p.answered && P("p.count.answered", p.answered), p.deferred && P("p.count.deferred", p.deferred)].filter(Boolean).join(" · ");
@@ -1338,7 +1354,14 @@ function renderDecList() {
       : `<div class="empty"><strong>${esc(L("p.empty"))}</strong>${esc(L(sub.id === "done" ? "p.empty.done" : sub.id === "deferred" ? "p.empty.deferred" : "p.empty.none"))}</div>`;
   }
   $("#dec-list").innerHTML = html;
-  updateSubCounts();
+  updateSubCounts(); decPos();
+}
+// Where the selected card stands among the cards listed, as Diff says where its decision stands in the walk.
+function decPos() {
+  const el = $("#dec-pos"); if (!el) return;
+  const cards = $$("#dec-list .card"), i = cards.findIndex((c) => "card:" + c.dataset.card === S.sel.decisions);
+  el.innerHTML = i < 0 ? "" : L("p.pos.decision", `<b>${n(i + 1)}</b>`, `<b>${n(cards.length)}</b>`);
+  syncDbar();
 }
 // After the list changes, the selection, the panel, the URL and the next key agree with it: a card the list no
 // longer shows is no longer selected.
@@ -1377,7 +1400,7 @@ function commentsListHtml() {
   return `<div class="box cmt-list">${list.map((x) => {
     if (x.kind === "line") {
       const row = rowOfLk(x.lk), b = row?.row[3] ? blk(row.row[3]) : null, hint = notAnswerHint(x.lk);
-      return `<div class="cmt"><div class="where">${esc(placeWords(x.c))}${b ? ` · ${chip("b", b.id)}` : ""}<button class="btn sm quiet" data-act="goline" data-lk="${x.lk}">${esc(L("p.show-in-code"))}</button></div>${quoteHtml(x.c)}<div class="txt">${esc(x.c.text)}</div>${hint ? `<div class="hint">${esc(hint)}</div>` : ""}</div>`;
+      return `<div class="cmt"><div class="where">${esc(placeWords(x.c))}${b ? ` · ${chip("b", b.id)}` : ""}<button class="btn sm quiet" data-act="goline" data-lk="${x.lk}">${esc(L("p.show-in-diff"))}</button></div>${quoteHtml(x.c)}<div class="txt">${esc(x.c.text)}</div>${hint ? `<div class="hint">${esc(hint)}</div>` : ""}</div>`;
     }
     return `<div class="cmt"><div class="where">${esc(anchorLabel(x.anchor))}<button class="btn sm quiet" data-act="goanchor" data-anchor="${esc(x.anchor)}">${esc(L("p.show-it"))}</button></div>${quoteHtml(x.c)}<div class="txt">${esc(x.c.text)}</div></div>`;
   }).join("")}</div><p class="muted small gap-top">${esc(L("p.comments.note"))}</p>${repliesHtml()}`;
@@ -1399,38 +1422,38 @@ function decisionsPanel(sel) {
     if (r.zones.length) body += `<div class="psec"><h3>${esc(L("p.zone-sources"))}</h3><ul class="plain">${r.zones.map((z) => `<li>${prose(z.text)} ${srcList(z.sources)}</li>`).join("")}</ul></div>`;
   }
   if (c.type !== "i") body += `<div class="psec"><h3>${esc(L("p.related"))}</h3>${relations(c.type, r.id)}</div>`;
-  if (c.blocks.length) body += `<div class="psec"><h3>${esc(L("p.code"))} · ${esc(P("p.count.blocks", c.blocks.length))}<button class="btn sm" data-act="item-code" data-key="${esc(c.key)}">${esc(L("p.show-in-code"))}</button></h3>${excerptList(c.blocks, "card" + c.key)}</div>`;
+  if (c.blocks.length) body += `<div class="psec"><h3>${esc(L("p.diff"))} · ${esc(P("p.count.blocks", c.blocks.length))}<button class="btn sm" data-act="item-diff" data-key="${esc(c.key)}">${esc(L("p.show-in-diff"))}</button></h3>${excerptList(c.blocks, "card" + c.key)}</div>`;
   return panelWrap(esc(typeText(c)), esc(L("p.context-for", c.label)), body);
 }
 
-// ---------------------------------------------------------------- Code: filters, the walk, layout
+// ---------------------------------------------------------------- Diff: filters, the walk, layout
 const PURPOSE_LABEL = Object.fromEntries(D.purposes.map((p) => [p, L("purpose." + p)]));
-const allPurposes = () => S.code.purposes.size === D.purposes.length;
+const allPurposes = () => S.diff.purposes.size === D.purposes.length;
 // the check's two warnings about kept code, as sets the code view can filter by
 const SETS = {
   assumed: { label: L("p.set.assumed"), warn: "p.warn.assumed", ids: new Set(D.unasked.assumed) },
   unlinked: { label: L("p.set.unlinked"), warn: "p.warn.unlinked", ids: new Set(D.unasked.unlinked) },
   carried: { label: L("p.set.carried"), warn: "p.warn.carried", ids: new Set(D.carried) },
 };
-const inFilters = (b) => S.code.purposes.has(b.purpose) && (!S.code.req || b.serves.includes(S.code.req)) && (!S.code.unit || b.unit === S.code.unit) && (!S.code.set || SETS[S.code.set].ids.has(b.id));
-const isDone = (b) => b.verdict !== "keep" && !blockOpen(b) && !S.code.doneOpen.has(b.id);
-const inFocus = (b) => inFilters(b) && (S.code.mode === "all" || (b.verdict !== "keep" && !isDone(b)));
-const filtered = () => S.code.mode === "attention" || S.code.req || S.code.unit || S.code.set || !allPurposes();
+const inFilters = (b) => S.diff.purposes.has(b.purpose) && (!S.diff.req || b.serves.includes(S.diff.req)) && (!S.diff.unit || b.unit === S.diff.unit) && (!S.diff.set || SETS[S.diff.set].ids.has(b.id));
+const isDone = (b) => attn(b) && !blockOpen(b) && !S.diff.doneOpen.has(b.id);
+const inFocus = (b) => inFilters(b) && (S.diff.mode === "all" || (attn(b) && !isDone(b)));
+const filtered = () => S.diff.mode === "attention" || S.diff.req || S.diff.unit || S.diff.set || !allPurposes();
 function fileMatches(fi) {
   const f = F[fi];
-  if (S.code.q && !f.path.toLowerCase().includes(S.code.q.toLowerCase())) return false;
-  return S.code.purposes.has(f.purpose) || fileBlocks[fi].some((b) => S.code.purposes.has(b.purpose));
+  if (S.diff.q && !f.path.toLowerCase().includes(S.diff.q.toLowerCase())) return false;
+  return S.diff.purposes.has(f.purpose) || fileBlocks[fi].some((b) => S.diff.purposes.has(b.purpose));
 }
 const hasComment = (fi) => [...LC.keys()].some((k) => k.startsWith(fi + ":")) || (S.lcEdit && S.lcEdit.startsWith(fi + ":"));
-const showsWhole = (fi) => S.code.whole.has(fi) || (!filtered()) || (S.code.pinned.has(fi) && !fileBlocks[fi].some((b) => inFocus(b) || (b.verdict !== "keep" && inFilters(b))));
+const showsWhole = (fi) => S.diff.whole.has(fi) || (!filtered()) || (S.diff.pinned.has(fi) && !fileBlocks[fi].some((b) => inFocus(b) || (attn(b) && inFilters(b))));
 function fileShown(fi) {
   if (!fileMatches(fi)) return false;
-  if (!filtered() || S.code.q) return true; // a name search shows every matching file, its kept code folded
-  return fileBlocks[fi].some((b) => inFocus(b) || (b.verdict !== "keep" && inFilters(b))) || hasComment(fi) || S.code.pinned.has(fi) || S.code.whole.has(fi);
+  if (!filtered() || S.diff.q) return true; // a name search shows every matching file, its kept code folded
+  return fileBlocks[fi].some((b) => inFocus(b) || (attn(b) && inFilters(b))) || hasComment(fi) || S.diff.pinned.has(fi) || S.diff.whole.has(fi);
 }
 // A file's items by state: open, decided, answered, deferred and not applicable each count apart.
 function fileAttn(fi) {
-  const items = [...new Set(fileBlocks[fi].filter((b) => b.verdict !== "keep").flatMap(blockItems))];
+  const items = [...new Set(fileBlocks[fi].flatMap(blockItems))];
   const by = { open: 0, decided: 0, answered: 0, deferred: 0, na: 0 };
   for (const c of items) by[statusOf(c).state]++;
   const openBlocks = fileBlocks[fi].filter(blockOpen);
@@ -1439,15 +1462,13 @@ function fileAttn(fi) {
 }
 const attnText = (a) => [a.open && L("p.file.open", n(a.open), P("p.count.of-decisions", a.total)), a.by.decided && P("p.count.decided", a.by.decided),
   a.by.answered && P("p.count.answered", a.by.answered), a.by.deferred && P("p.count.deferred", a.by.deferred), a.by.na && P("p.count.na", a.by.na)].filter(Boolean).join(" · ");
-// files in the diff's order: a file's index is its rank
-const fileOrder = () => F.map((_, fi) => fi);
 let WALK_CACHE = null;
 const invalidateWalk = () => { WALK_CACHE = null; WALK_F = null; };
 // the walk: decisions with code, each with its blocks as positions; one unit for «open» everywhere
 function walkAll() {
   if (WALK_CACHE) return WALK_CACHE;
   const pos = (bid) => firstPos[bid];
-  const cmp = (a, b) => { const x = pos(a), y = pos(b); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; };
+  const cmp = (a, b) => { const x = pos(a), y = pos(b); return RANK[x[0]] - RANK[y[0]] || x[1] - y[1] || x[2] - y[2]; };
   const list = ITEMS.filter((c) => c.blocks.length && applicable(c)).map((c) => ({ c, blocks: c.blocks.filter((id) => firstPos[id]).sort(cmp) })).filter((x) => x.blocks.length);
   list.sort((a, b) => cmp(a.blocks[0], b.blocks[0]));
   return (WALK_CACHE = list);
@@ -1475,7 +1496,7 @@ function layoutFile(fi) {
     const rows = h.rows, len = rows.length, show = new Array(len).fill(whole), marks = new Map();
     for (let i = 0; i < len; i++) {
       const r = rows[i], b = r[3] ? blk(r[3]) : null;
-      if (b && r[0] && b.verdict !== "keep" && inFilters(b) && !noted.has(b.id) && !marks.has(i) && ![...marks.values()].includes(b.id)) marks.set(i, b.id);
+      if (b && r[0] && attn(b) && inFilters(b) && !noted.has(b.id) && !marks.has(i) && ![...marks.values()].includes(b.id)) marks.set(i, b.id);
       if (whole) continue;
       const focus = r[0] && b && inFocus(b), lk = lkOf(fi, r);
       if (focus || LC.has(lk) || S.lcEdit === lk) for (let j = Math.max(0, i - 3); j <= Math.min(len - 1, i + 3); j++) show[j] = true;
@@ -1486,14 +1507,14 @@ function layoutFile(fi) {
       if (show[i]) { push(i); i++; continue; }
       let j = i; while (j < len && !show[j] && (j === i || !marks.has(j))) j++;
       const id = `${fi}:${hi}:${i}`;
-      if (j - i < 4 || S.code.expanded.has(id)) for (let k = i; k < j; k++) push(k);
+      if (j - i < 4 || S.diff.expanded.has(id)) for (let k = i; k < j; k++) push(k);
       else { items.push({ t: "fold", parts: [{ id, hi, from: i, to: j }] }); lastChanged = 0; }
       i = j;
     }
     for (let k = len - 1; k >= 0; k--) if (rows[k][2] != null) { prevNew = rows[k][2]; break; }
     function push(ri) {
       const r = rows[ri], b = r[3] ? blk(r[3]) : null;
-      if (b && b.verdict !== "keep" && r[0] && noted.has(b.id) && lastChanged !== b.id && !isDone(b)) items.push({ t: "cont", b: b.id });
+      if (b && attn(b) && r[0] && noted.has(b.id) && lastChanged !== b.id && !isDone(b)) items.push({ t: "cont", b: b.id });
       if (r[0]) lastChanged = r[3];
       items.push({ t: "row", hi, ri, r });
       const lk = lkOf(fi, r);
@@ -1520,18 +1541,18 @@ function estimate(items) {
 }
 function foldText(fi, it) {
   const rows = it.parts.flatMap((p) => F[fi].hunks[p.hi].rows.slice(p.from, p.to)), ch = rows.filter((r) => r[0]);
-  const ids = [...new Set(ch.map((r) => r[3]).filter(Boolean))], kept = ids.every((id) => blk(id).verdict === "keep");
+  const ids = [...new Set(ch.map((r) => r[3]).filter(Boolean))], kept = ids.every((id) => !attn(blk(id)));
   const done = ids.filter((id) => isDone(blk(id))).length;
-  const what = !ch.length ? "p.fold.unchanged" : kept ? "p.fold.kept" : done === ids.filter((id) => blk(id).verdict !== "keep").length && done ? "p.fold.decided" : "p.fold.filtered";
+  const what = !ch.length ? "p.fold.unchanged" : kept ? "p.fold.kept" : done === ids.filter((id) => attn(blk(id))).length && done ? "p.fold.decided" : "p.fold.filtered";
   return { what: P(what, rows.length), hunks: it.parts.length > 1 ? P("p.fold.hunks", it.parts.length) : "", add: ch.filter((r) => r[0] === 1).length, del: ch.filter((r) => r[0] === 2).length, changed: ch.length, ids };
 }
 function foldLabel(t) {
   return `<span class="dots">⋯</span><span>${esc(t.what)}</span>${t.hunks ? `<span class="muted">· ${esc(t.hunks)}</span>` : ""}${t.changed ? `<span class="muted">+${t.add} −${t.del}</span>` : ""}${t.ids.length ? `<span class="fold-blocks">${t.ids.slice(0, 4).map((id) => "B" + id).join(", ")}${t.ids.length > 4 ? ` +${t.ids.length - 4}` : ""}</span>` : ""}<span class="fold-go muted">${esc(L("p.fold.expand"))}</span>`;
 }
 function noteHtml(b) {
-  const sel = S.sel.code === b.id, items = blockItems(b);
+  const sel = S.sel.diff === b.id, items = blockItems(b);
   return `<tr class="note-row v-${b.verdict}" data-b="${b.id}"><td colspan="3"><div class="note v-${b.verdict}${sel ? " sel" : ""}" data-b="${b.id}" id="note-${b.id}" tabindex="-1" role="group" aria-label="${esc(`B${b.id}, ${L("p.verdict.reviewer")} ${verdictWord(b.verdict)}. ${b.does}`)}">
-    <div class="note-top">${verdictTag(b.verdict)}<span class="bid">B${b.id}</span><span class="does" title="${esc(b.does)}">${prose(b.does)}</span><button class="btn sm quiet" data-act="copy-block" data-b="${b.id}" title="${esc(blockRef(b.id))}">${esc(L("p.copy"))}<span class="key">y</span></button>${S.code.doneOpen.has(b.id) && !blockOpen(b) ? `<button class="btn sm quiet" data-act="done-close" data-b="${b.id}">${esc(L("p.fold"))}</button>` : ""}</div>
+    <div class="note-top">${verdictTag(b.verdict)}<span class="bid">B${b.id}</span><span class="does" title="${esc(b.does)}">${prose(b.does)}</span><button class="btn sm quiet" data-act="copy-block" data-b="${b.id}" title="${esc(blockRef(b.id))}">${esc(L("p.copy"))}<span class="key">y</span></button>${S.diff.doneOpen.has(b.id) && !blockOpen(b) ? `<button class="btn sm quiet" data-act="done-close" data-b="${b.id}">${esc(L("p.fold"))}</button>` : ""}</div>
     ${b.whole ? `<div class="note-whole"><span class="lbl">${esc(L("whole"))}</span>${prose(b.whole)}</div>` : ""}
     ${items.map((c) => noteItem(c, b)).join("")}</div></td></tr>`;
 }
@@ -1553,13 +1574,13 @@ function noteItem(c, b) {
     const hint = `${opts.length ? `${kbd("1")}–${kbd(String(opts.length))} ${esc(L("p.hint.choose"))} · ` : ""}${kbd("o")} ${esc(L(opts.length ? "p.hint.other" : "p.hint.answer"))} · ${kbd("d")} ${esc(L("p.hint.defer"))}`;
     return `<div class="note-item" data-item="${esc(c.key)}"><div class="ni-head">${chip(c.type, r.id)}<span class="ni-title clamp1">${prose(itemTitle(c))}</span>${posText}<span class="status" data-status="${esc(c.key)}">${tagHtml(st)}</span></div><div class="answer-line" data-answer="${esc(c.key)}">${answerHtml(st)}</div><div class="pills"><button class="pill" data-act="answer-here" data-b="${b.id}" data-key="${esc(c.key)}">${esc(L("p.answer-here"))}</button><span class="muted small">${esc(P("p.one-answer", all))}${shown < all ? ` · ${esc(P("p.one-answer.shown", shown))}` : ""}</span><span class="key-hint small muted">${hint}</span></div></div>`;
   }
-  const sub = c.kind === "finding" ? `<b>${esc(L("fix"))}:</b> ${prose(r.fix)}` : c.kind === "decision" && r.recommendation ? `<b>${esc(L("p.recommendation"))}</b> ${recommendedTexts(r).length ? `<span class="rec-pick">${recommendedTexts(r).map((t) => prose(t)).join(" + ")}</span> — ` : ""}${prose(r.recommendation.text)}` : "";
+  const sub = c.kind === "finding" ? `<b>${esc(L("p.fix.proposed"))}:</b> ${prose(r.fix)}` : c.kind === "decision" && r.recommendation ? `<b>${esc(L("p.recommendation"))}</b> ${recommendedTexts(r).length ? `<span class="rec-pick">${recommendedTexts(r).map((t) => prose(t)).join(" + ")}</span> — ` : ""}${prose(r.recommendation.text)}` : "";
   if (st.state !== "open") return `<div class="note-item" data-item="${esc(c.key)}"><div class="ni-head">${chip(c.type, r.id)}<span class="ni-title">${prose(itemTitle(c))}</span>${posText}<span class="status" data-status="${esc(c.key)}">${tagHtml(st)}</span></div><div class="answer-line" data-answer="${esc(c.key)}">${answerHtml(st)}</div>${choiceHtml(c, "note")}</div>`;
   return `<div class="note-item" data-item="${esc(c.key)}"><div class="ni-head">${chip(c.type, r.id)}<span class="ni-title clamp2">${prose(itemTitle(c))}</span>${posText}<span class="status" data-status="${esc(c.key)}">${tagHtml(st)}</span></div>
     ${sub ? `<p class="ni-fix clamp">${sub}</p>` : ""}<div class="answer-line" data-answer="${esc(c.key)}">${answerHtml(st)}</div>${choiceHtml(c, "note")}</div>`;
 }
 function doneHtml(b) {
-  const sel = S.sel.code === b.id, items = blockItems(b), sts = items.map(statusOf);
+  const sel = S.sel.diff === b.id, items = blockItems(b), sts = items.map(statusOf);
   const ans = items.map((c, i) => { const st = sts[i]; return `${c.label}: ${st.state === "na" ? st.label : st.state === "deferred" ? L("p.toast.deferred", st.answer) : compactAnswer(st)}`; }).join(" · ");
   // one tag per state its items are in: an answered request never reads as decided
   const tags = [...new Map(sts.map((st) => [st.state, st])).values()];
@@ -1575,13 +1596,13 @@ function lcHtml(lk) {
 }
 function fileBodyHtml(fi, items) {
   const out = [];
-  const att = (it) => it && it.t === "row" && it.r[0] && it.r[3] && blk(it.r[3]).verdict !== "keep" ? it.r[3] : 0;
+  const att = (it) => it && it.t === "row" && it.r[0] && it.r[3] && attn(blk(it.r[3])) ? it.r[3] : 0;
   for (let i = 0; i < items.length; i++) {
     const it = items[i];
     if (it.t === "row") {
       const a = att(it), b = a ? blk(a) : null;
       const top = a && att(items[i - 1]) !== a && items[i - 1]?.t !== "note", bot = a && att(items[i + 1]) !== a;
-      const cls = b ? `fx v-${b.verdict}${blockOpen(b) ? "" : " decided"}${top ? " ft" : ""}${bot ? " fb2" : ""}${S.sel.code === b.id ? " selb" : ""}` : (it.r[3] && S.sel.code === it.r[3] ? "selb" : "");
+      const cls = b ? `fx v-${b.verdict}${blockOpen(b) ? "" : " decided"}${top ? " ft" : ""}${bot ? " fb2" : ""}${S.sel.diff === b.id ? " selb" : ""}` : (it.r[3] && S.sel.diff === it.r[3] ? "selb" : "");
       out.push(rowHtml(fi, it.r, cls));
     } else if (it.t === "note") out.push(noteHtml(blk(it.b)));
     else if (it.t === "done") out.push(doneHtml(blk(it.b)));
@@ -1593,64 +1614,64 @@ function fileBodyHtml(fi, items) {
   return `<table class="diff">${COLS}<tbody>${out.join("")}</tbody></table>`;
 }
 
-// ---------------------------------------------------------------- Code: rendering, drawing on demand, and releasing far files
+// ---------------------------------------------------------------- Diff: rendering, drawing on demand, and releasing far files
 let io = null;
-function renderCode() {
+function renderDiff() {
   const reqItem = (id, label, text, count) => `<button class="mi" aria-pressed="false" data-act="req-pick" data-req="${esc(id)}">${label}<span class="mi-t">${text}</span>${count === null ? "" : `<span class="muted">${n(count)}</span>`}</button>`;
-  const reqOpts = reqItem("", `<span class="mi-id"></span>`, esc(L("p.code.any-req")), null) + D.requirements.map((r) => reqItem(r.id, `<span class="mi-id">R${esc(r.id)}</span>`, prose(r.text), r.blocks.length)).join("");
+  const reqOpts = reqItem("", `<span class="mi-id"></span>`, esc(L("p.diff.any-req")), null) + D.requirements.map((r) => reqItem(r.id, `<span class="mi-id">R${esc(r.id)}</span>`, prose(r.text), r.blocks.length)).join("");
   const rules = D.purposes.map((p) => `<li><b>${esc(PURPOSE_LABEL[p])}</b>: ${esc(L("purpose.rules." + p))}</li>`).join("");
-  $("#panel-code").innerHTML = `
-  <div class="toolbar" role="toolbar" aria-label="${esc(L("p.code.toolbar"))}">
-    <div class="seg" role="group" aria-label="${esc(L("p.code.which"))}"><button data-act="mode" data-mode="attention" aria-pressed="${S.code.mode === "attention"}" title="${esc(L("p.code.attention-title"))}">${esc(L("p.code.attention"))}</button><button data-act="mode" data-mode="all" aria-pressed="${S.code.mode === "all"}">${esc(L("p.code.all"))}</button></div>
+  $("#panel-diff").innerHTML = `
+  <div class="toolbar" role="toolbar" aria-label="${esc(L("p.diff.toolbar"))}">
+    <div class="seg" role="group" aria-label="${esc(L("p.diff.which"))}"><button data-act="mode" data-mode="attention" aria-pressed="${S.diff.mode === "attention"}" title="${esc(L("p.diff.attention-title"))}">${esc(L("p.diff.attention"))}</button><button data-act="mode" data-mode="all" aria-pressed="${S.diff.mode === "all"}">${esc(L("p.diff.all"))}</button></div>
     <div class="pop" id="purpose-pop"><button class="btn sm menu-btn" data-act="purpose-menu" aria-expanded="false" aria-haspopup="true" id="purpose-btn"></button>
-      <div class="pop-menu" hidden role="group" aria-label="${esc(L("purpose"))}">${D.purposes.filter((p) => D.purposeCounts[p].files || D.purposeCounts[p].blocks).map((p) => `<label><input type="checkbox" data-act="purpose" value="${p}"${S.code.purposes.has(p) ? " checked" : ""}> ${esc(PURPOSE_LABEL[p])} <span class="muted">${esc(P("p.count.files", D.purposeCounts[p].files))}</span></label>`).join("")}
-      <div class="rules">${esc(L("p.code.rules"))}<ul>${rules}</ul></div></div></div>
+      <div class="pop-menu" hidden role="group" aria-label="${esc(L("purpose"))}">${D.purposes.filter((p) => D.purposeCounts[p].files || D.purposeCounts[p].blocks).map((p) => `<label><input type="checkbox" data-act="purpose" value="${p}"${S.diff.purposes.has(p) ? " checked" : ""}> ${esc(PURPOSE_LABEL[p])} <span class="muted">${esc(P("p.count.files", D.purposeCounts[p].files))}</span></label>`).join("")}
+      <div class="rules">${esc(L("p.diff.rules"))}<ul>${rules}</ul></div></div></div>
     <div class="pop" id="req-pop"><button class="btn sm menu-btn" data-act="req-menu" aria-expanded="false" aria-haspopup="true" id="req-btn"></button>
       <div class="pop-menu req-menu" hidden role="group" aria-label="${esc(L("requirement"))}">${reqOpts}</div></div>
     <span id="unit-token"></span>
-    <div class="search"><input type="search" id="file-q" data-act="q" placeholder="${esc(L("p.code.filter"))}" aria-label="${esc(L("p.code.filter-label"))}" value="${esc(S.code.q)}">${kbd("/")}</div>
+    <div class="search"><input type="search" id="file-q" data-act="q" placeholder="${esc(L("p.diff.filter"))}" aria-label="${esc(L("p.diff.filter-label"))}" value="${esc(S.diff.q)}">${kbd("/")}</div>
     <button class="btn sm" data-act="find-open" title="${esc(L("p.find.title", MOD))}">${esc(L("p.find"))}</button>
     <div class="pos" id="pos"></div>
-    <button class="btn sm" data-act="ctx" aria-pressed="${S.code.ctx}" aria-controls="ctx-code" title="${esc(L("p.code.ctx-title"))}">${esc(L("p.context"))}</button>
+    <button class="btn sm" data-act="ctx" aria-pressed="${S.diff.ctx}" aria-controls="ctx-diff" title="${esc(L("p.diff.ctx-title"))}">${esc(L("p.context"))}</button>
     <div class="findbar" id="findbar"${S.find.open ? "" : " hidden"} role="search" aria-label="${esc(L("p.find.label"))}"><input type="search" id="find-q" data-act="find-q" placeholder="${esc(L("p.find.placeholder"))}" aria-label="${esc(L("p.find.label"))}" value="${esc(S.find.q)}"><span id="find-count" aria-live="polite" class="small muted"></span><button class="btn sm icon" data-act="find-prev" aria-label="${esc(L("p.find.prev"))}">‹</button><button class="btn sm icon" data-act="find-next" aria-label="${esc(L("p.find.next"))}">›</button>${closeX('data-act="find-close"', L("p.find.close"))}</div>
   </div>
-  <div class="frame code${S.code.tree ? "" : " no-tree"}${S.code.ctx ? " ctx" : ""}" id="code-frame"><a class="skip" href="#files" data-act="skip">${esc(L("p.skip"))}</a><div class="tree-rail" id="tree-rail"${S.code.tree ? " hidden" : ""}><button class="rail-btn" data-act="tree" aria-expanded="false" aria-controls="tree" title="${esc(L("p.tree.show"))}">${ICON.panel}<span>${esc(L("files"))}</span></button></div><nav class="tree" id="tree" aria-label="${esc(L("files"))}"${S.code.tree ? "" : " hidden"}></nav><div class="files" id="files" tabindex="-1"></div><aside class="panel" id="ctx-code" aria-label="${esc(L("p.context"))}"${S.code.ctx ? "" : " hidden"}></aside></div>`;
-  syncToolbar(); syncTbar(); measureCpl(); renderFiles(); renderTree(); renderPanel("code"); updatePos(); if (S.find.open) runFind();
+  <div class="frame diff${S.diff.tree ? "" : " no-tree"}${S.diff.ctx ? " ctx" : ""}" id="diff-frame"><a class="skip" href="#files" data-act="skip">${esc(L("p.skip"))}</a><div class="tree-rail" id="tree-rail"${S.diff.tree ? " hidden" : ""}><button class="rail-btn" data-act="tree" aria-expanded="false" aria-controls="tree" title="${esc(L("p.tree.show"))}">${ICON.panel}<span>${esc(L("files"))}</span></button></div><nav class="tree" id="tree" aria-label="${esc(L("files"))}"${S.diff.tree ? "" : " hidden"}></nav><div class="files" id="files" tabindex="-1"></div><aside class="panel" id="ctx-diff" aria-label="${esc(L("p.context"))}"${S.diff.ctx ? "" : " hidden"}></aside></div>`;
+  syncToolbar(); syncTbar(); measureCpl(); renderFiles(); renderTree(); renderPanel("diff"); updatePos(); if (S.find.open) runFind();
   // The toolbar wraps at narrow widths, grows with filter tokens and the find bar: its rendered height places the file headers.
   new ResizeObserver(syncTbar).observe($(".toolbar"));
 }
 function syncToolbar() {
   const rb = $("#req-btn");
   if (rb) {
-    const r = S.code.req && D.requirements.find((x) => String(x.id) === String(S.code.req));
-    rb.innerHTML = `<span>${esc(r ? L("p.code.req-one", r.id) : L("p.code.req-any"))}</span>${ICON.chevron}`; rb.title = r ? r.text : "";
-    $$('#req-pop [data-act="req-pick"]').forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.req === String(S.code.req))));
+    const r = S.diff.req && D.requirements.find((x) => String(x.id) === String(S.diff.req));
+    rb.innerHTML = `<span>${esc(r ? L("p.diff.req-one", r.id) : L("p.diff.req-any"))}</span>${ICON.chevron}`; rb.title = r ? r.text : "";
+    $$('#req-pop [data-act="req-pick"]').forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.req === String(S.diff.req))));
   }
-  $$('#panel-code [data-act="mode"]').forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === S.code.mode)));
-  const pb = $("#purpose-btn"); if (pb) pb.innerHTML = `<span>${esc(allPurposes() ? L("p.code.purpose-all") : L("p.code.purpose", [...S.code.purposes].filter((p) => D.purposeCounts[p].files).map((p) => PURPOSE_LABEL[p]).join(", ") || L("none")))}</span>${ICON.chevron}`;
-  $$('#panel-code input[data-act="purpose"]').forEach((i) => { i.checked = S.code.purposes.has(i.value); });
-  const tok = $("#unit-token"); if (tok) tok.innerHTML = (S.code.unit ? `<span class="token">${esc(L("p.code.unit", S.code.unit))}<button data-act="unit-clear" aria-label="${esc(L("p.code.unit-clear"))}">×</button></span>` : "") + (S.code.set ? `<span class="token">${esc(SETS[S.code.set].label)}<button data-act="set-clear" aria-label="${esc(L("p.code.set-clear"))}">×</button></span>` : "");
-  const q = $("#file-q"); if (q && q.value !== S.code.q) q.value = S.code.q;
-  const cb = $('#panel-code [data-act="ctx"]'); if (cb) cb.setAttribute("aria-pressed", String(S.code.ctx));
+  $$('#panel-diff [data-act="mode"]').forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === S.diff.mode)));
+  const pb = $("#purpose-btn"); if (pb) pb.innerHTML = `<span>${esc(allPurposes() ? L("p.diff.purpose-all") : L("p.diff.purpose", [...S.diff.purposes].filter((p) => D.purposeCounts[p].files).map((p) => PURPOSE_LABEL[p]).join(", ") || L("none")))}</span>${ICON.chevron}`;
+  $$('#panel-diff input[data-act="purpose"]').forEach((i) => { i.checked = S.diff.purposes.has(i.value); });
+  const tok = $("#unit-token"); if (tok) tok.innerHTML = (S.diff.unit ? `<span class="token">${esc(L("p.diff.unit", S.diff.unit))}<button data-act="unit-clear" aria-label="${esc(L("p.diff.unit-clear"))}">×</button></span>` : "") + (S.diff.set ? `<span class="token">${esc(SETS[S.diff.set].label)}<button data-act="set-clear" aria-label="${esc(L("p.diff.set-clear"))}">×</button></span>` : "");
+  const q = $("#file-q"); if (q && q.value !== S.diff.q) q.value = S.diff.q;
+  const cb = $('#panel-diff [data-act="ctx"]'); if (cb) cb.setAttribute("aria-pressed", String(S.diff.ctx));
 }
 const STATUS_WORD = { A: "p.file.added", D: "p.file.deleted" };
 function fileHeader(fi) {
-  const f = F[fi], a = fileAttn(fi), col = S.code.collapsed.has(fi), whole = S.code.whole.has(fi), viewed = S.viewed.has(fi);
+  const f = F[fi], a = fileAttn(fi), col = S.diff.collapsed.has(fi), whole = S.diff.whole.has(fi), viewed = S.viewed.has(fi);
   return `<button class="btn icon sm quiet fold-btn" data-act="fcollapse" data-f="${fi}" aria-expanded="${!col}" aria-label="${esc(L(col ? "p.file.expand" : "p.file.collapse", f.path))}">${ICON.chevron}</button>
     <div class="path" title="${esc(f.path)}">${pathLine(f.path)}</div><div class="meta">${STATUS_WORD[f.status] ? `<span>${esc(L(STATUS_WORD[f.status]))}</span>` : ""}${a.total ? `<span>${esc(attnText(a))}</span>` : ""}<span class="a">+${n(f.add)}</span><span class="d">−${n(f.del)}</span><span>${esc(PURPOSE_LABEL[f.purpose])}</span>
     <button class="btn sm quiet" data-act="whole" data-f="${fi}" aria-pressed="${whole}" title="${esc(L("p.file.whole-title"))}">${esc(L(whole ? "p.file.fold-kept" : "p.file.whole"))}</button>
     <label class="viewed-box"><input type="checkbox" data-act="viewed" data-f="${fi}"${viewed ? " checked" : ""}> ${esc(L("p.file.viewed"))}</label></div>`;
 }
 function renderFiles() {
-  const order = fileOrder(), shown = order.filter(fileShown), matches = order.filter(fileMatches).length;
+  const order = D.order, shown = order.filter(fileShown), matches = order.filter(fileMatches).length;
   let html = shown.map((fi) => {
-    const col = S.code.collapsed.has(fi);
+    const col = S.diff.collapsed.has(fi);
     return `<section class="file${col ? " collapsed" : ""}${S.viewed.has(fi) ? " viewed" : ""}" id="file-${fi}" data-f="${fi}" aria-label="${esc(F[fi].path)}"><div class="fh" data-fh="${fi}">${fileHeader(fi)}</div>
       <div class="fb pending" data-f="${fi}" style="height:${estimate(layoutFile(fi))}px"></div></section>`;
   }).join("");
-  if (!shown.length) html = `<div class="empty"><strong>${esc(L("p.files.none"))}</strong>${esc(S.code.q ? L("p.files.no-path", S.code.q) : L("p.files.change-filters"))}</div>`;
+  if (!shown.length) html = `<div class="empty"><strong>${esc(L("p.files.none"))}</strong>${esc(S.diff.q ? L("p.files.no-path", S.diff.q) : L("p.files.change-filters"))}</div>`;
   const rest = matches - shown.length;
-  if (rest > 0) html += `<div class="hidden-note">${esc(P(S.code.mode === "attention" && !S.code.req && !S.code.unit ? "p.files.kept-only" : "p.files.outside", rest))}<button class="btn sm" data-act="mode" data-mode="all">${esc(L("p.files.show-all"))}</button></div>`;
+  if (rest > 0) html += `<div class="hidden-note">${esc(P(S.diff.mode === "attention" && !S.diff.req && !S.diff.unit ? "p.files.kept-only" : "p.files.outside", rest))}<button class="btn sm" data-act="mode" data-mode="all">${esc(L("p.files.show-all"))}</button></div>`;
   const box = $("#files"); box.innerHTML = html;
   io?.disconnect();
   io = new IntersectionObserver((entries) => { for (const e of entries) if (e.isIntersecting) fill(+e.target.dataset.f); }, { rootMargin: "1600px 0px" });
@@ -1668,7 +1689,7 @@ function fill(fi, force = false) {
 function fillVisible() { let k = 0; $$(".fb.pending").forEach((el) => { const r = el.getBoundingClientRect(); if (r.top < innerHeight + 1600 && r.bottom > -1600) { fill(+el.dataset.f); k++; } }); return k; }
 // far files give their rows back: the DOM stays bounded however large the diff is
 function releaseFar() {
-  const keep = S.sel.code ? blk(S.sel.code).file : -1;
+  const keep = S.sel.diff ? blk(S.sel.diff).file : -1;
   for (const el of $$("#files .fb:not(.pending)")) {
     const fi = +el.dataset.f, r = el.getBoundingClientRect();
     if (fi === keep || el.contains(document.activeElement) || (S.lcEdit && S.lcEdit.startsWith(fi + ":"))) continue;
@@ -1677,15 +1698,15 @@ function releaseFar() {
     }
   }
 }
-function rerenderCode() {
+function rerenderDiff() {
   invalidateWalk();
   renderFiles(); renderTree(); syncToolbar();
   // the selection never points at code the view no longer shows
-  if (S.sel.code && !blockVisible(blk(S.sel.code))) { S.sel.code = null; S.cur = null; S.lineHash = null; renderPanel("code"); setHash(); }
+  if (S.sel.diff && !blockVisible(blk(S.sel.diff))) { S.sel.diff = null; S.cur = null; S.lineHash = null; renderPanel("diff"); setHash(); }
   updatePos(); requestAnimationFrame(fillVisible);
 }
 function refillFiles(fis) {
-  const active = document.activeElement, inCode = active && $("#files")?.contains(active);
+  const active = document.activeElement, inDiff = active && $("#files")?.contains(active);
   for (const fi of new Set(fis)) {
     const sec = $(`#file-${fi}`);
     if (!sec) continue;
@@ -1693,18 +1714,19 @@ function refillFiles(fis) {
     if (!$(".fb", sec).classList.contains("pending")) fill(fi, true);
     else $(".fb", sec).style.height = estimate(layoutFile(fi)) + "px";
   }
-  if (inCode && !document.activeElement?.closest?.("#files") && S.sel.code) $(`#note-${S.sel.code}`)?.focus({ preventScroll: true });
+  if (inDiff && !document.activeElement?.closest?.("#files") && S.sel.diff) $(`#note-${S.sel.diff}`)?.focus({ preventScroll: true });
 }
-function refreshCodeFor(c) {
+function refreshDiffFor(c) {
   invalidateWalk();
+  for (const fi of new Set(c.blocks.map((id) => blk(id).file))) $(`#file-${fi}`)?.classList.toggle("collapsed", S.diff.collapsed.has(fi));
   refillFiles(c.blocks.map((id) => blk(id).file));
   renderTree();
-  if (S.code.ctx && S.sel.code) renderPanel("code");
+  if (S.diff.ctx && S.sel.diff) renderPanel("diff");
 }
-const blockVisible = (b) => fileShown(b.file) && (showsWhole(b.file) || (b.verdict !== "keep" && inFilters(b)) || inFocus(b));
+const blockVisible = (b) => fileShown(b.file) && (showsWhole(b.file) || (attn(b) && inFilters(b)) || inFocus(b));
 function buildTree() {
   const root = { dirs: new Map(), files: [] };
-  fileOrder().forEach((fi) => {
+  D.order.forEach((fi) => {
     if (!fileMatches(fi)) return;
     const parts = F[fi].path.split("/"); let node = root;
     for (const p of parts.slice(0, -1)) { if (!node.dirs.has(p)) node.dirs.set(p, { dirs: new Map(), files: [] }); node = node.dirs.get(p); }
@@ -1724,8 +1746,8 @@ function renderTree() {
   };
   {
     const walkTree = (node, depth, prefix) => {
-      for (const [k, v] of [...node.dirs].sort()) {
-        const [name, inner] = compress(k, v), path = prefix + name + "/", closed = S.code.dirsClosed.has(path);
+      for (const [k, v] of node.dirs) {
+        const [name, inner] = compress(k, v), path = prefix + name + "/", closed = S.diff.dirsClosed.has(path);
         html += `<button class="tnode t-dir" style="--d:${depth}" data-act="dir" data-dir="${esc(path)}" aria-expanded="${!closed}"><span class="caret">${ICON.chevron}</span><span class="tn-name">${esc(name)}/</span></button>`;
         if (!closed) walkTree(inner, depth + 1, path);
       }
@@ -1751,7 +1773,7 @@ function updatePos() {
 // `quiet`: moving on after an answer says nothing when nothing is left, so the answer's own toast keeps its Undo.
 function step(dir, byItem = false, { quiet = false } = {}) {
   if (S.tab === "decisions") return stepCards(dir, quiet);
-  if (S.tab !== "code") return;
+  if (S.tab !== "diff") return;
   const list = walk(); if (!list.length) return;
   const open = (x) => isOpen(x.c);
   if (!list.some(open)) return quiet ? undefined : toast(L("p.pos.all-done"));
@@ -1778,8 +1800,8 @@ function stepCards(dir, quiet = false) {
   card?.focus({ preventScroll: true });
 }
 function stepFile(dir) {
-  if (S.tab !== "code") return;
-  const shown = fileOrder().filter(fileShown); if (!shown.length) return;
+  if (S.tab !== "diff") return;
+  const shown = D.order.filter(fileShown); if (!shown.length) return;
   const land = toolbarBottom() + 6;
   let cur = shown.findIndex((fi) => { const r = $(`#file-${fi}`)?.getBoundingClientRect(); return r && r.bottom > land + 2; });
   if (cur < 0) cur = 0;
@@ -1803,16 +1825,16 @@ let TB = null;
 const toolbarBottom = () => { if (TB !== null) return TB; const t = $(".toolbar"), bar = $(".tabbar").offsetHeight; if (!t || !t.offsetHeight) return bar + 52; return (TB = getComputedStyle(t).position === "sticky" ? bar + t.offsetHeight : bar); };
 function goBlock(bid, { key = null, focus = false, scroll = true } = {}) {
   const b = blk(bid);
-  if (S.tab !== "code") showTab("code", { push: false });
+  if (S.tab !== "diff") showTab("diff", { push: false });
   let changed = false;
   if (!fileMatches(b.file) || !inFilters(b)) { resetFilters(); changed = true; }
-  if (S.code.mode === "attention" && b.verdict === "keep" && !showsWhole(b.file)) { S.code.mode = "all"; changed = true; }
-  if (S.code.collapsed.has(b.file)) { S.code.collapsed.delete(b.file); changed = true; }
-  if (changed) rerenderCode();
+  if (S.diff.mode === "attention" && !attn(b) && !showsWhole(b.file)) { S.diff.mode = "all"; changed = true; }
+  if (S.diff.collapsed.has(b.file)) { S.diff.collapsed.delete(b.file); changed = true; }
+  if (changed) rerenderDiff();
   const items = blockItems(b);
   S.cur = key ? { key, bid } : items.length ? { key: (items.find(isOpen) ?? items[0]).key, bid } : null;
   fill(b.file);
-  select("code", bid);
+  select("diff", bid);
   const target = () => $(`#note-${bid}`) ?? $(`#file-${b.file} tr[data-b="${bid}"]`);
   if (scroll) landOn(target, toolbarBottom() + 44).then(() => { if (focus) target()?.focus({ preventScroll: true }); });
   else if (focus) target()?.focus({ preventScroll: true });
@@ -1823,19 +1845,19 @@ function redrawNote(bid) {
   tr.outerHTML = isDone(b) ? doneHtml(b) : noteHtml(b);
 }
 function markSelectedBlock() {
-  const id = S.sel.code;
+  const id = S.sel.diff;
   $$("#files tr.selb").forEach((tr) => tr.classList.remove("selb"));
   $$("#files .note.sel, #files .done-line.sel").forEach((nt) => nt.classList.remove("sel"));
   if (id) { $$(`#files tr.r[data-b="${id}"]`).forEach((tr) => tr.classList.add("selb")); $(`#note-${id}`)?.classList.add("sel"); }
   updatePos();
 }
 function goFile(fi) {
-  if (S.tab !== "code") showTab("code", { push: false });
+  if (S.tab !== "diff") showTab("diff", { push: false });
   // Choosing a file makes it the context of file actions, and a block of another file is no longer selected.
   S.file = fi;
-  if (S.sel.code && blk(S.sel.code).file !== fi) { S.cur = null; select("code", null); }
-  if (!fileShown(fi)) { if (!fileMatches(fi)) { S.code.q = ""; S.code.purposes = new Set(D.purposes); } S.code.pinned.add(fi); rerenderCode(); }
-  if (S.code.collapsed.has(fi) && !S.viewed.has(fi)) { S.code.collapsed.delete(fi); rerenderCode(); }
+  if (S.sel.diff && blk(S.sel.diff).file !== fi) { S.cur = null; select("diff", null); }
+  if (!fileShown(fi)) { if (!fileMatches(fi)) { S.diff.q = ""; S.diff.purposes = new Set(D.purposes); } S.diff.pinned.add(fi); rerenderDiff(); }
+  if (S.diff.collapsed.has(fi) && !S.viewed.has(fi)) { S.diff.collapsed.delete(fi); rerenderDiff(); }
   fill(fi);
   landOn(() => $(`#file-${fi}`), toolbarBottom() + 6).then(() => $(`#file-${fi} .fold-btn`)?.focus({ preventScroll: true }));
 }
@@ -1868,29 +1890,29 @@ document.addEventListener("keydown", (e) => {
 }, true);
 // The file tree hides from its own head and comes back from the rail beside the code; focus moves to the other one.
 function setTree(on) {
-  S.code.tree = on;
-  $("#tree").hidden = !on; $("#tree-rail").hidden = on; $("#code-frame").classList.toggle("no-tree", !on);
+  S.diff.tree = on;
+  $("#tree").hidden = !on; $("#tree-rail").hidden = on; $("#diff-frame").classList.toggle("no-tree", !on);
   if (on) renderTree();
   measureCpl(); save();
   (on ? $('#tree [data-act="tree"]') : $('#tree-rail [data-act="tree"]'))?.focus();
 }
-function resetFilters() { S.code.q = ""; S.code.req = ""; S.code.unit = ""; S.code.set = null; S.code.purposes = new Set(D.purposes); }
+function resetFilters() { S.diff.q = ""; S.diff.req = ""; S.diff.unit = ""; S.diff.set = null; S.diff.purposes = new Set(D.purposes); }
 function goLine(lk, { hl = "lnsel" } = {}) {
   const at = rowOfLk(lk); if (!at) return Promise.resolve();
   const fi = at.fi, rb = at.row[3] ? blk(at.row[3]) : null;
-  if (S.tab !== "code") showTab("code", { push: false });
+  if (S.tab !== "diff") showTab("diff", { push: false });
   let rerender = false, refill = false;
   if (!fileMatches(fi) || (rb && !inFilters(rb))) { resetFilters(); rerender = true; }
-  if (!fileShown(fi)) { S.code.pinned.add(fi); rerender = true; }
-  for (const it of layoutFile(fi)) if (it.t === "fold") for (const p of it.parts) if (p.hi === at.hi && at.ri >= p.from && at.ri < p.to) { S.code.expanded.add(p.id); refill = true; }
-  if (rb && isDone(rb) && !S.code.doneOpen.has(rb.id)) { S.code.doneOpen.add(rb.id); refill = true; }
-  if (S.code.collapsed.has(fi)) { S.code.collapsed.delete(fi); rerender = true; }
-  if (rerender) rerenderCode();
+  if (!fileShown(fi)) { S.diff.pinned.add(fi); rerender = true; }
+  for (const it of layoutFile(fi)) if (it.t === "fold") for (const p of it.parts) if (p.hi === at.hi && at.ri >= p.from && at.ri < p.to) { S.diff.expanded.add(p.id); refill = true; }
+  if (rb && isDone(rb) && !S.diff.doneOpen.has(rb.id)) { S.diff.doneOpen.add(rb.id); refill = true; }
+  if (S.diff.collapsed.has(fi)) { S.diff.collapsed.delete(fi); rerender = true; }
+  if (rerender) rerenderDiff();
   fill(fi, refill || rerender);
   // the selection follows the place: its block, or nothing
   const b = at.row[3] ? blk(at.row[3]) : null, items = b ? blockItems(b) : [];
   S.cur = items.length ? { key: (items.find(isOpen) ?? items[0]).key, bid: b.id } : null;
-  select("code", b ? b.id : null);
+  select("diff", b ? b.id : null);
   S.lineHash = lk; setHash();
   const tr = () => $(`#file-${fi} tr.r[data-lk="${CSS.escape(lk)}"]`);
   // the line lands in the middle of the space below the toolbar
@@ -1898,7 +1920,7 @@ function goLine(lk, { hl = "lnsel" } = {}) {
   return landOn(tr, mid()).then(() => { const el = tr(); if (!el) return; $$("#files tr.findhit").forEach((x) => x.classList.remove("findhit")); el.classList.add(hl); if (hl === "lnsel") setTimeout(() => el.classList.remove("lnsel"), 1600); if (hl === "lnsel") $(".lnb", el)?.focus({ preventScroll: true }); });
 }
 function spy() {
-  const tree = $("#tree"); if (!tree || S.tab !== "code") return;
+  const tree = $("#tree"); if (!tree || S.tab !== "diff") return;
   const top = toolbarBottom() + 10;
   let cur = null;
   for (const sec of $$("#files .file")) { const r = sec.getBoundingClientRect(); if (r.bottom > top) { cur = sec.dataset.f; break; } }
@@ -1907,19 +1929,20 @@ function spy() {
 }
 // The file a file action (v) means: the selected block's, else the file chosen last while it is in view, else the first in view.
 function currentFile() {
-  if (S.sel.code) return blk(S.sel.code).file;
+  if (S.sel.diff) return blk(S.sel.diff).file;
   const chosen = S.file !== null && $(`#file-${S.file}`);
   if (chosen && inView(chosen)) return S.file;
   const top = toolbarBottom() + 10;
   for (const sec of $$("#files .file")) { const r = sec.getBoundingClientRect(); if (r.bottom > top) return +sec.dataset.f; }
   return null;
 }
+// A file marked viewed folds away, unless an open decision is in it: the mark never hides what is left to answer.
 function setViewed(fi, on) {
-  if (on) { S.viewed.add(fi); S.code.collapsed.add(fi); } else { S.viewed.delete(fi); S.code.collapsed.delete(fi); }
+  if (on) { S.viewed.add(fi); if (!fileAttn(fi).open) S.diff.collapsed.add(fi); } else { S.viewed.delete(fi); S.diff.collapsed.delete(fi); }
   const sec = $(`#file-${fi}`);
-  if (sec) { sec.classList.toggle("viewed", on); sec.classList.toggle("collapsed", S.code.collapsed.has(fi)); $(".fh", sec).innerHTML = fileHeader(fi); if (!S.code.collapsed.has(fi)) fill(fi); }
+  if (sec) { sec.classList.toggle("viewed", on); sec.classList.toggle("collapsed", S.diff.collapsed.has(fi)); $(".fh", sec).innerHTML = fileHeader(fi); if (!S.diff.collapsed.has(fi)) fill(fi); }
   renderTree(); updateChrome(); save();
-  if (on && sec && sec.getBoundingClientRect().top < toolbarBottom()) landOn(() => $(`#file-${fi}`), toolbarBottom() + 6);
+  if (on && sec && S.diff.collapsed.has(fi) && sec.getBoundingClientRect().top < toolbarBottom()) landOn(() => $(`#file-${fi}`), toolbarBottom() + 6);
 }
 // line numbers: one tab stop per file, arrows between lines
 function rovingInit(body) { const first = $(".lnb", body); if (first) first.tabIndex = 0; }
@@ -1944,9 +1967,9 @@ function aboutBlock(b) {
   const items = blockItems(b);
   return `<div class="psec"><h3>${esc(L("p.block.about"))}</h3><dl class="kv kv-wide">${rows.join("")}</dl>${items.length ? "" : `<p class="muted small gap-top">${esc(L("p.block.kept"))}</p>`}</div>`;
 }
-function codePanel(sel) {
+function diffPanel(sel) {
   const lcList = (filter) => { const list = state.lines.filter((c) => lastLk(c) && filter(lastLk(c))); return list.length ? `<div class="cmt-list">${list.map((c) => { const lk = lastLk(c); return `<div class="cmt"><div class="where">${esc(placeWords({ ...c, path: splitPath(c.path)[1] }))}<button class="btn sm quiet" data-act="goline" data-lk="${lk}">${esc(L("p.show"))}</button></div>${quoteHtml(c)}<div class="txt">${esc(c.text)}</div></div>`; }).join("")}</div>` : `<p class="muted small">${esc(L("p.lc.none"))}</p>`; };
-  if (!sel) return panelWrap(esc(L("p.context")) + closeX('data-act="ctx"', L("p.code.ctx-close")), esc(L("p.nothing-selected")), `<div class="psec"><p>${esc(L("p.code.panel-note"))}</p></div><div class="psec"><h3>${esc(L("p.lc.all"))}</h3>${lcList(() => true)}</div>`);
+  if (!sel) return panelWrap(esc(L("p.context")) + closeX('data-act="ctx"', L("p.diff.ctx-close")), esc(L("p.nothing-selected")), `<div class="psec"><p>${esc(L("p.diff.panel-note"))}</p></div><div class="psec"><h3>${esc(L("p.lc.all"))}</h3>${lcList(() => true)}</div>`);
   const b = blk(sel), items = blockItems(b);
   let body = `<div class="psec"><dl class="kv"><dt>${esc(L("p.place"))}</dt><dd><span class="mono small">${slashBreaks(b.path)}</span> <span class="muted small">${esc(b.where)}</span><br><button class="btn sm quiet flush" data-act="copy-block" data-b="${b.id}">${esc(L("p.copy"))}</button></dd>${b.kind ? `<dt>${esc(L("p.block.kind"))}</dt><dd>${esc(L("weight.category." + b.kind))}</dd>` : ""}<dt>${esc(L("purpose"))}</dt><dd>${esc(PURPOSE_LABEL[b.purpose])}</dd></dl></div>`;
   for (const c of items) {
@@ -1958,7 +1981,7 @@ function codePanel(sel) {
   }
   body += aboutBlock(b);
   body += `<div class="psec"><h3>${esc(L("p.lc.file"))}</h3>${lcList((lk) => +lk.split(":")[0] === b.file)}</div>`;
-  return panelWrap(`B${b.id} · ${verdictTag(b.verdict)}${closeX('data-act="ctx"', L("p.code.ctx-close"))}`, b.does ? prose(b.does) : `<span class="muted">${esc(L("p.block.no-does"))}</span>`, body);
+  return panelWrap(`B${b.id} · ${verdictTag(b.verdict)}${closeX('data-act="ctx"', L("p.diff.ctx-close"))}`, b.does ? prose(b.does) : `<span class="muted">${esc(L("p.block.no-does"))}</span>`, body);
 }
 
 // ---------------------------------------------------------------- Details
@@ -2000,7 +2023,7 @@ function unitsTable() {
       <td>${total ? `${shareBar(s, "small")}<div class="shares">${["fix", "remove", "question", "keep"].filter((k) => s[k]).map((k) => `<span>${esc(verdictWord(k))} ${n(s[k])}</span>`).join("")}</div>` : `<span class="muted small">${esc(L(u.existing ? "p.unit.existing-outside" : "p.no-lines"))}</span>`}</td><td class="num">${total ? n(total) : ""}</td>
       <td>${u.existing ? `<span class="muted small">${esc(L("p.unit.existing"))}</span>` : `<span class="small">${esc(verdictWord(u.verdict ?? "keep"))}</span>${u.findings.length || u.questions.length ? ` ${chips("f", u.findings)}${chips("q", u.questions)}` : ""}${unitMismatch(u, s)}${u.reason ? `<div class="unit-jobs clamp2" title="${esc(u.reason)}">${prose(u.reason)}</div>` : ""}`}</td>
       <td class="small hide-sm"><div class="clamp2"><span class="muted">${esc(L("p.unit.uses"))}</span> <span class="mono">${esc(u.uses.join(", ") || "—")}</span></div><div class="clamp2"><span class="muted">${esc(L("p.unit.used-by"))}</span> <span class="mono">${esc(usedBy(u).join(", ") || "—")}</span></div></td>
-      <td class="nowrap">${u.blocks.length ? `<button class="btn sm quiet" data-act="unit-code" data-unit="${i}">${esc(L("p.show-in-code"))}</button>` : ""}</td></tr>`).join("")}</tbody></table></div><p class="muted small gap-top">${esc(L("p.unit.note"))}</p>`;
+      <td class="nowrap">${u.blocks.length ? `<button class="btn sm quiet" data-act="unit-diff" data-unit="${i}">${esc(L("p.show-in-diff"))}</button>` : ""}</td></tr>`).join("")}</tbody></table></div><p class="muted small gap-top">${esc(L("p.unit.note"))}</p>`;
 }
 function renderDetailBody() {
   if (!detailTabs().some((t) => t.id === S.sub.details)) S.sub.details = "structure";
@@ -2033,7 +2056,7 @@ function renderDetailBody() {
     // statements do; nothing is read out of it.
     const of = (kind) => D.coverageStructured.filter((c) => c.kind === kind), structured = D.coverageStructured.length > 0;
     const stmt = (c) => `<li>${prose(c.text)}${c.revision ? ` <span class="muted small">${esc(L("p.coverage.at", c.revision))}</span>` : c.kind === "ran" ? ` <span class="muted small">${esc(L("p.coverage.no-revision"))}</span>` : ""}${whoWhere(c)}${c.sources.length ? `<div>${srcList(c.sources)}</div>` : ""}</li>`;
-    const limit = (set) => SETS[set].ids.size ? `<li>${esc(P(SETS[set].warn, SETS[set].ids.size))} <button class="btn sm quiet" data-act="set-code" data-set="${set}">${esc(L("p.show-in-code"))}</button></li>` : "";
+    const limit = (set) => SETS[set].ids.size ? `<li>${esc(P(SETS[set].warn, SETS[set].ids.size))} <button class="btn sm quiet" data-act="set-diff" data-set="${set}">${esc(L("p.show-in-diff"))}</button></li>` : "";
     const unchecked = [...of("not_checked").map(stmt), ...D.requirements.filter((r) => r.not_checked).map((r) => `<li>${chip("r", r.id)} ${prose(r.not_checked)}</li>`)];
     const limits = unchecked.join("") + limit("carried") + limit("unlinked") + limit("assumed");
     const section = (title, items, cls) => items ? `<div class="section-h"><h2>${esc(title)}</h2></div><div class="box ${cls}"><ul class="plain cov-list">${items}</ul></div>` : "";
@@ -2107,7 +2130,7 @@ function detailsPanel(sel) {
     return panelWrap(esc(`${L("unit")} · ${u.existing ? L("p.unit.existing") : L("p.unit.verdict-is", verdictWord(u.verdict ?? "keep"))}`), `<span class="unit-name">${esc(u.name)}</span>`, `
       <div class="psec"><dl class="kv"><dt>${esc(L("jobs"))}</dt><dd><ul class="dash">${u.jobs.map((j) => `<li>${prose(j)}</li>`).join("")}</ul></dd>${u.reason ? `<dt>${esc(L("reason"))}</dt><dd>${prose(u.reason)}</dd>` : ""}<dt>${esc(L("uses"))}</dt><dd class="mono small">${esc(u.uses.join(", ") || L("nothing"))}</dd><dt>${esc(L("p.unit.used-by"))}</dt><dd class="mono small">${esc(usedBy(u).join(", ") || L("nothing"))}</dd></dl></div>
       ${u.findings.length || u.questions.length ? `<div class="psec"><h3>${esc(L("decisions"))}</h3>${[...u.findings.map((f) => "f" + f), ...u.questions.map((q) => "q" + q)].filter((k) => itemByKey.has(k)).map((k) => miniItem(itemByKey.get(k))).join("")}</div>` : ""}
-      <div class="psec"><h3>${esc(L("p.code"))} · ${esc(P("p.count.blocks", u.blocks.length))}${u.blocks.length ? `<button class="btn sm" data-act="unit-code" data-unit="${i}">${esc(L("p.show-in-code"))}</button>` : ""}</h3>${u.blocks.length ? excerptList(u.blocks, "unit" + i) : `<p class="muted">${esc(L("p.unit.untouched"))}</p>`}</div>`);
+      <div class="psec"><h3>${esc(L("p.diff"))} · ${esc(P("p.count.blocks", u.blocks.length))}${u.blocks.length ? `<button class="btn sm" data-act="unit-diff" data-unit="${i}">${esc(L("p.show-in-diff"))}</button>` : ""}</h3>${u.blocks.length ? excerptList(u.blocks, "unit" + i) : `<p class="muted">${esc(L("p.unit.untouched"))}</p>`}</div>`);
   }
   if (kind === "mech") {
     const m = D.mechanisms[i]; if (!m) return "";
@@ -2116,7 +2139,7 @@ function detailsPanel(sel) {
       <div class="psec"><dl class="kv">${row(L("purpose"), m.purpose)}${row(L("basis"), m.basis)}${row(L("instead"), m.instead)}${row(L("benefit"), m.benefit)}${row(L("cost"), m.cost)}${row(L("decision"), m.decision, true)}<dt>${esc(L("p.evidence"))}</dt><dd>${esc(L("evidence." + m.evidence))}</dd><dt>${esc(L("units"))}</dt><dd class="mono small">${esc(m.units.join(", "))}</dd></dl></div>
       ${m.weight?.shared.length ? `<div class="psec"><h3>${esc(L("p.mech.shared"))}</h3><ul class="plain">${m.weight.shared.map((s) => `<li>${chip("b", s.block)} ${esc(L("p.mech.with", s.with.join(", ")))}</li>`).join("")}</ul></div>` : ""}
       ${m.findings.length ? `<div class="psec"><h3>${esc(L("findings"))}</h3>${m.findings.map((f) => miniItem(itemByKey.get("f" + f))).join("")}</div>` : ""}
-      <div class="psec"><h3>${esc(L("p.code"))} · ${esc(P("p.count.blocks", m.blocks.length))}</h3>${excerptList(m.blocks, "mech" + i)}</div>`);
+      <div class="psec"><h3>${esc(L("p.diff"))} · ${esc(P("p.count.blocks", m.blocks.length))}</h3>${excerptList(m.blocks, "mech" + i)}</div>`);
   }
   if (kind === "scen") {
     const s = D.scenarios.find((x) => x.id === raw); if (!s) return "";
@@ -2143,7 +2166,7 @@ function detailsPanel(sel) {
 function renderPanel(tab, { keep = false } = {}) {
   const el = $("#ctx-" + tab); if (!el) return;
   const sel = S.sel[tab], top = el.scrollTop;
-  el.innerHTML = tab === "summary" ? summaryPanel(sel) : tab === "decisions" ? decisionsPanel(sel) : tab === "code" ? codePanel(sel) : detailsPanel(sel);
+  el.innerHTML = tab === "summary" ? summaryPanel(sel) : tab === "decisions" ? decisionsPanel(sel) : tab === "diff" ? diffPanel(sel) : detailsPanel(sel);
   el.scrollTop = keep ? top : 0;
 }
 function goCard(key, { focus = false } = {}) {
@@ -2158,7 +2181,7 @@ function goCard(key, { focus = false } = {}) {
 function openAnswer(card) {
   const key = card.dataset.card, c = itemByKey.get(key);
   if (!optionsOf(c).length) return $(`#card-${key} textarea[data-act="text"]`)?.focus();
-  ($(`#card-${key} .full input[data-act="pick"]:checked`) ?? $(`#card-${key} .full input[data-act="pick"]`))?.focus();
+  ($(`#card-${key} .full [data-act="pick"]:is(:checked, [aria-checked="true"], [aria-pressed="true"])`) ?? $(`#card-${key} .full [data-act="pick"]`))?.focus();
 }
 function goDetails(sub, sel) { S.sub.details = sub; S.sel.details = sel; showTab("details"); if (S.rendered.details) renderDetailBody(); $(`[data-sel="${CSS.escape(sel)}"]`, $("#panel-details"))?.scrollIntoView({ block: "center" }); }
 function go(spec) {
@@ -2177,29 +2200,29 @@ function goAnchor(anchor) {
   if (part === "challenge") return goDetails("challenges", "chal:" + (+id - 1));
   if (itemByKey.has(item)) { goCard(item); there(document); }
 }
-function itemToCode(key) {
+function itemToDiff(key) {
   const c = itemByKey.get(key), w = walkAll().find((x) => x.c === c);
   if (w) goBlock(w.blocks[0], { key, focus: true });
 }
-// «Show in Code» from a requirement: its filter, and the selection on its first block in view
+// «Show in Diff» from a requirement: its filter, and the selection on its first block in view
 // The newest explicit choice wins: an older filter that would hide what it names is dropped.
-function reqToCode(id) {
-  resetFilters(); S.code.req = id; S.code.mode = "all"; S.code.pinned.clear();
-  showTab("code", { push: false }); if (S.rendered.code) rerenderCode();
+function reqToDiff(id) {
+  resetFilters(); S.diff.req = id; S.diff.mode = "all"; S.diff.pinned.clear();
+  showTab("diff", { push: false }); if (S.rendered.diff) rerenderDiff();
   const serving = ORDER.filter((b) => b.serves.includes(id));
   const target = serving.find(blockOpen) ?? serving[0];
-  if (target) goBlock(target.id); else { select("code", null); setHash(); }
+  if (target) goBlock(target.id); else { select("diff", null); setHash(); }
 }
-function unitToCode(i) {
+function unitToDiff(i) {
   const u = D.units[i];
-  resetFilters(); S.code.unit = u.name; S.code.mode = "all"; S.code.pinned.clear();
-  showTab("code", { push: false }); if (S.rendered.code) rerenderCode();
+  resetFilters(); S.diff.unit = u.name; S.diff.mode = "all"; S.diff.pinned.clear();
+  showTab("diff", { push: false }); if (S.rendered.diff) rerenderDiff();
   const blocks = ORDER.filter((b) => b.unit === u.name), target = blocks.find(blockOpen) ?? blocks[0];
-  if (target) goBlock(target.id); else { select("code", null); setHash(); }
+  if (target) goBlock(target.id); else { select("diff", null); setHash(); }
 }
-function setToCode(set) {
-  resetFilters(); S.code.set = set; S.code.mode = "all"; S.code.pinned.clear();
-  showTab("code", { push: false }); if (S.rendered.code) rerenderCode();
+function setToDiff(set) {
+  resetFilters(); S.diff.set = set; S.diff.mode = "all"; S.diff.pinned.clear();
+  showTab("diff", { push: false }); if (S.rendered.diff) rerenderDiff();
   const first = ORDER.find((b) => SETS[set].ids.has(b.id));
   if (first) goBlock(first.id);
 }
@@ -2213,7 +2236,7 @@ window.addEventListener("pagehide", flushText);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushText(); });
 const typingTarget = (t) => t?.matches?.('textarea, select, input:not([type="radio"]):not([type="checkbox"]):not([type="button"])') || t?.isContentEditable;
 // The actions that take the owner to another place: each leaves a history entry behind.
-const NAVIGATES = new Set(["start", "item-code", "req-code", "unit-code", "set-code", "goline", "goanchor", "gounit", "gomech", "gocheck", "goscen", "gostep", "export-go"]);
+const NAVIGATES = new Set(["start", "item-diff", "req-diff", "unit-diff", "set-diff", "goline", "goanchor", "gounit", "gomech", "gocheck", "goscen", "gostep", "export-go"]);
 let pushNext = false;
 document.addEventListener("click", (e) => {
   const goEl = e.target.closest("[data-go]");
@@ -2246,8 +2269,8 @@ document.addEventListener("click", (e) => {
         if (e.target.closest("a, button, input, textarea, select, label") && e.target.closest("[data-act]") !== act) return;
         return select(S.tab, act.dataset.sel);
       }
-      case "answer-here": { const bid = +act.dataset.b; S.cur = { key, bid }; select("code", bid); moveAnswerTo(key, bid); markSelectedBlock(); $(`#note-${bid} [data-choice="${key}"] button, #note-${bid} [data-choice="${key}"] textarea`)?.focus({ preventScroll: true }); return; }
-      case "pick": { const nt = act.closest(".note"); if (nt) { S.cur = { key, bid: +nt.dataset.b }; if (S.sel.code !== +nt.dataset.b) select("code", +nt.dataset.b); } return pick(key, act.dataset.opt); }
+      case "answer-here": { const bid = +act.dataset.b; S.cur = { key, bid }; select("diff", bid); moveAnswerTo(key, bid); markSelectedBlock(); $(`#note-${bid} [data-choice="${key}"] button, #note-${bid} [data-choice="${key}"] textarea`)?.focus({ preventScroll: true }); return; }
+      case "pick": { const nt = act.closest(".note"); if (nt) { S.cur = { key, bid: +nt.dataset.b }; if (S.sel.diff !== +nt.dataset.b) select("diff", +nt.dataset.b); } return pick(key, act.dataset.opt); }
       case "defer": { const nt = act.closest(".note"); if (nt) S.cur = { key, bid: +nt.dataset.b }; return openField(key, S.field[key] === "defer" ? null : "defer"); }
       case "defer-save": return confirmDefer(key);
       case "field-close": S.field[key] = null; delete S.reasonText[key]; return afterChange(key, { structural: true });
@@ -2255,7 +2278,7 @@ document.addEventListener("click", (e) => {
       case "apply-draft": setState(DR.applyDraft(ITEMS, state, key)); S.field[key] = null; return afterChange(key, { structural: true });
       case "clear": return clearAnswer(key);
       case "selcard": select("decisions", "card:" + key); $(`#card-${key}`)?.classList.add("open-full"); return;
-      case "item-code": return itemToCode(key);
+      case "item-diff": return itemToDiff(key);
       case "more": S.more[act.dataset.more] = true; return renderPanel(S.tab, { keep: true });
       case "cmap": {
         const key = act.dataset.key, id = +act.dataset.b, open = S.cmap[key] === id, box = act.closest(".cmap");
@@ -2270,9 +2293,9 @@ document.addEventListener("click", (e) => {
       case "usort": { const k = act.dataset.key; S.unitSort = { key: k, dir: S.unitSort.key === k ? -S.unitSort.dir : -1 }; return renderDetailBody(); }
       case "cov-more": { const p = $("#cov-text"); p.classList.toggle("clamp"); const all = !p.classList.contains("clamp"); act.textContent = L(all ? "p.show-less" : "p.show-all"); act.setAttribute("aria-expanded", String(all)); return; }
       case "to-reqs": e.preventDefault(); return $("#summary-reqs")?.scrollIntoView({ block: "start" });
-      case "req-code": return reqToCode(act.dataset.req);
-      case "unit-code": return unitToCode(+act.dataset.unit);
-      case "set-code": return setToCode(act.dataset.set);
+      case "req-diff": return reqToDiff(act.dataset.req);
+      case "unit-diff": return unitToDiff(+act.dataset.unit);
+      case "set-diff": return setToDiff(act.dataset.set);
       case "gounit": return goDetails("structure", "unit:" + act.dataset.unit);
       case "gomech": return goDetails("mechanisms", "mech:" + act.dataset.mech);
       case "gocheck": return goDetails("checks", "check:" + act.dataset.check);
@@ -2291,25 +2314,25 @@ document.addEventListener("click", (e) => {
       case "gostep": showTab("summary"); return select("summary", "step:" + act.dataset.step, { scroll: true });
       case "goanchor": return goAnchor(act.dataset.anchor);
       case "goroute": showTab("summary"); return select("summary", "route:" + act.dataset.route, { scroll: true });
-      case "tree": return setTree(!S.code.tree);
-      case "ctx": { if (act.closest("#ctx-code")) requestAnimationFrame(() => $('.toolbar [data-act="ctx"]')?.focus()); S.code.ctx = !S.code.ctx; $("#ctx-code").hidden = !S.code.ctx; $("#code-frame").classList.toggle("ctx", S.code.ctx); syncToolbar(); if (S.code.ctx) renderPanel("code"); measureCpl(); return; }
-      case "skip": e.preventDefault(); { const t = (S.sel.code && $(`#note-${S.sel.code}`)) || $("#files .note, #files .done-line") || $("#files"); t.focus(); if (!S.sel.code) t.scrollIntoView({ block: "center" }); } return;
-      case "mode": S.code.mode = act.dataset.mode; S.code.pinned.clear(); return rerenderCode();
+      case "tree": return setTree(!S.diff.tree);
+      case "ctx": { if (act.closest("#ctx-diff")) requestAnimationFrame(() => $('.toolbar [data-act="ctx"]')?.focus()); S.diff.ctx = !S.diff.ctx; $("#ctx-diff").hidden = !S.diff.ctx; $("#diff-frame").classList.toggle("ctx", S.diff.ctx); syncToolbar(); if (S.diff.ctx) renderPanel("diff"); measureCpl(); return; }
+      case "skip": e.preventDefault(); { const t = (S.sel.diff && $(`#note-${S.sel.diff}`)) || $("#files .note, #files .done-line") || $("#files"); t.focus(); if (!S.sel.diff) t.scrollIntoView({ block: "center" }); } return;
+      case "mode": S.diff.mode = act.dataset.mode; S.diff.pinned.clear(); return rerenderDiff();
       case "purpose-menu": case "req-menu": case "theme-menu": return toggleMenu(act);
-      case "req-pick": S.code.req = act.dataset.req; S.code.pinned.clear(); closeMenus(); $("#req-btn").focus(); return rerenderCode();
-      case "unit-clear": S.code.unit = ""; return rerenderCode();
-      case "set-clear": S.code.set = null; return rerenderCode();
+      case "req-pick": S.diff.req = act.dataset.req; S.diff.pinned.clear(); closeMenus(); $("#req-btn").focus(); return rerenderDiff();
+      case "unit-clear": S.diff.unit = ""; return rerenderDiff();
+      case "set-clear": S.diff.set = null; return rerenderDiff();
       case "undo": return runUndo();
       case "find-open": return openFind();
       case "find-close": return closeFind();
       case "find-next": return findStep(1);
       case "find-prev": return findStep(-1);
-      case "unfold": act.dataset.fold.split(",").forEach((id) => S.code.expanded.add(id)); return fill(+act.dataset.f, true);
-      case "done-open": { const bid = +act.dataset.b; S.code.doneOpen.add(bid); S.cur = { key: blockItems(blk(bid))[0]?.key, bid }; S.sel.code = bid; fill(blk(bid).file, true); select("code", bid); $(`#note-${bid}`)?.focus({ preventScroll: true }); return; }
-      case "done-close": { const bid = +act.dataset.b; S.code.doneOpen.delete(bid); fill(blk(bid).file, true); $(`#note-${bid}`)?.focus({ preventScroll: true }); return; }
-      case "fcollapse": { const fi = +act.dataset.f; if (S.code.collapsed.has(fi)) S.code.collapsed.delete(fi); else S.code.collapsed.add(fi); const sec = $(`#file-${fi}`), col = S.code.collapsed.has(fi); sec.classList.toggle("collapsed", col); $(".fh", sec).innerHTML = fileHeader(fi); if (!col) fill(fi); $(`#file-${fi} .fold-btn`)?.focus(); return; }
-      case "whole": { const fi = +act.dataset.f; if (S.code.whole.has(fi)) S.code.whole.delete(fi); else S.code.whole.add(fi); S.code.collapsed.delete(fi); $(`#file-${fi}`)?.classList.remove("collapsed"); $(`#file-${fi} .fh`).innerHTML = fileHeader(fi); fill(fi, true); renderTree(); $(`#file-${fi} [data-act="whole"]`)?.focus(); return; }
-      case "dir": { const p = act.dataset.dir; if (S.code.dirsClosed.has(p)) S.code.dirsClosed.delete(p); else S.code.dirsClosed.add(p); renderTree(); return save(); }
+      case "unfold": act.dataset.fold.split(",").forEach((id) => S.diff.expanded.add(id)); return fill(+act.dataset.f, true);
+      case "done-open": { const bid = +act.dataset.b; S.diff.doneOpen.add(bid); S.cur = { key: blockItems(blk(bid))[0]?.key, bid }; S.sel.diff = bid; fill(blk(bid).file, true); select("diff", bid); $(`#note-${bid}`)?.focus({ preventScroll: true }); return; }
+      case "done-close": { const bid = +act.dataset.b; S.diff.doneOpen.delete(bid); fill(blk(bid).file, true); $(`#note-${bid}`)?.focus({ preventScroll: true }); return; }
+      case "fcollapse": { const fi = +act.dataset.f; if (S.diff.collapsed.has(fi)) S.diff.collapsed.delete(fi); else S.diff.collapsed.add(fi); const sec = $(`#file-${fi}`), col = S.diff.collapsed.has(fi); sec.classList.toggle("collapsed", col); $(".fh", sec).innerHTML = fileHeader(fi); if (!col) fill(fi); $(`#file-${fi} .fold-btn`)?.focus(); return; }
+      case "whole": { const fi = +act.dataset.f; if (S.diff.whole.has(fi)) S.diff.whole.delete(fi); else S.diff.whole.add(fi); S.diff.collapsed.delete(fi); $(`#file-${fi}`)?.classList.remove("collapsed"); $(`#file-${fi} .fh`).innerHTML = fileHeader(fi); fill(fi, true); renderTree(); $(`#file-${fi} [data-act="whole"]`)?.focus(); return; }
+      case "dir": { const p = act.dataset.dir; if (S.diff.dirsClosed.has(p)) S.diff.dirsClosed.delete(p); else S.diff.dirsClosed.add(p); renderTree(); return save(); }
       case "gofile": return goFile(+act.dataset.f);
       case "prev": return step(-1);
       case "next": return step(1);
@@ -2337,15 +2360,15 @@ document.addEventListener("click", (e) => {
   const card = e.target.closest(".card[data-card]");
   if (card && S.tab === "decisions") return select("decisions", "card:" + card.dataset.card);
   const note = e.target.closest(".note[data-b]");
-  if (note) { const bid = +note.dataset.b, it = blockItems(blk(bid)); S.cur = it.length ? { key: (it.find(isOpen) ?? it[0]).key, bid } : null; return select("code", bid); }
+  if (note) { const bid = +note.dataset.b, it = blockItems(blk(bid)); S.cur = it.length ? { key: (it.find(isOpen) ?? it[0]).key, bid } : null; return select("diff", bid); }
   const tr = e.target.closest("#files tr.r[data-b]");
-  if (tr && tr.dataset.b && !window.getSelection()?.toString()) { const bid = +tr.dataset.b, it = blockItems(blk(bid)); S.cur = it.length ? { key: (it.find(isOpen) ?? it[0]).key, bid } : null; return select("code", bid); }
+  if (tr && tr.dataset.b && !window.getSelection()?.toString()) { const bid = +tr.dataset.b, it = blockItems(blk(bid)); S.cur = it.length ? { key: (it.find(isOpen) ?? it[0]).key, bid } : null; return select("diff", bid); }
 });
 document.addEventListener("change", (e) => {
   const t = e.target, a = t.dataset?.act;
   if (a === "pick") return pick(t.dataset.key, t.dataset.opt);
   if (a === "zone") { setState(DR.markZone(ITEMS, state, t.dataset.key, t.dataset.zone, t.checked)); return afterChange(t.dataset.key, { structural: false }); }
-  if (a === "purpose") { if (t.checked) S.code.purposes.add(t.value); else S.code.purposes.delete(t.value); S.code.pinned.clear(); return rerenderCode(); }
+  if (a === "purpose") { if (t.checked) S.diff.purposes.add(t.value); else S.diff.purposes.delete(t.value); S.diff.pinned.clear(); return rerenderDiff(); }
   if (a === "viewed") return setViewed(+t.dataset.f, t.checked);
 });
 document.addEventListener("input", (e) => {
@@ -2353,7 +2376,7 @@ document.addEventListener("input", (e) => {
   if (a === "text") { pendingText = { key: t.dataset.key, value: t.value }; clearTimeout(textTimer); textTimer = setTimeout(flushText, 120); }
   if (t.classList?.contains("pc-input")) S.pcDraft[t.dataset.anchor] = t.value;
   if (a === "reason") { S.reasonText[t.dataset.key] = t.value; for (const el of $$(`[data-defer-hint="${t.dataset.key}"]`)) el.textContent = ""; }
-  if (a === "q") { S.code.q = t.value; clearTimeout(qTimer); qTimer = setTimeout(rerenderCode, 140); }
+  if (a === "q") { S.diff.q = t.value; clearTimeout(qTimer); qTimer = setTimeout(rerenderDiff, 140); }
   if (a === "find-q") { S.find.q = t.value; clearTimeout(qTimer); qTimer = setTimeout(runFind, 160); }
   if (a === "check-text") recordCheck(+t.dataset.check, { [t.dataset.field]: t.value });
 });
@@ -2377,11 +2400,11 @@ document.addEventListener("pointerdown", () => { pointerDown = true; }, true);
 for (const type of ["pointerup", "pointercancel"]) document.addEventListener(type, () => setTimeout(() => { pointerDown = false; const run = waiting; waiting = []; run.forEach((fn) => fn()); }, 0), true);
 let fieldSnap = null;
 document.addEventListener("focusin", (e) => {
-  const note = S.tab === "code" ? e.target.closest?.("#files .note[data-b]") : null;
+  const note = S.tab === "diff" ? e.target.closest?.("#files .note[data-b]") : null;
   if (note) {
     const bid = +note.dataset.b, items = blockItems(blk(bid)), itemEl = e.target.closest("[data-item]");
     const key = itemEl?.dataset.item ?? (S.cur?.bid === bid ? S.cur.key : (items.find(isOpen) ?? items[0])?.key);
-    if (key && (S.cur?.bid !== bid || S.cur?.key !== key)) { S.cur = { key, bid }; if (S.sel.code !== bid) select("code", bid); else updatePos(); }
+    if (key && (S.cur?.bid !== bid || S.cur?.key !== key)) { S.cur = { key, bid }; if (S.sel.diff !== bid) select("diff", bid); else updatePos(); }
   }
   if (e.target.matches?.('textarea[data-act="text"], textarea[data-act="reason"]') && fieldSnap?.key !== e.target.dataset.key) fieldSnap = { key: e.target.dataset.key, snap: snapshot(e.target.dataset.key) };
   const card = e.target.closest?.("#dec-list .card[data-card]");
@@ -2436,7 +2459,7 @@ function editLine(lk, span = null) {
 function refreshLine(lk, chrome = true) {
   if (!lk) return;
   fill(+lk.split(":")[0], true);
-  if (chrome) { updateChrome(); if (S.code.ctx) renderPanel("code"); }
+  if (chrome) { updateChrome(); if (S.diff.ctx) renderPanel("diff"); }
 }
 // ---------------------------------------------------------------- comments on a selection
 // A selection inside one paragraph of the report, or inside the rows of one hunk on one side of a file, can be commented:
@@ -2549,17 +2572,18 @@ new MutationObserver(queueMark).observe(app, { childList: true, subtree: true })
 
 let gAt = 0;
 function keyTarget() {
-  if (S.tab === "code" && S.cur) return $(`#note-${S.cur.bid}`);
+  if (S.tab === "diff" && S.cur) return $(`#note-${S.cur.bid}`);
   if (S.tab === "decisions" && S.sel.decisions) return $(`#card-${S.sel.decisions.slice(5)}`);
   return null;
 }
 function inView(el) {
   if (!el || !el.isConnected) return false;
-  const r = el.getBoundingClientRect(), top = S.tab === "code" ? toolbarBottom() : 48;
+  // what the sticky bars cover is out of view: the toolbar in Diff, the sub-tabs in Decisions
+  const r = el.getBoundingClientRect(), top = S.tab === "diff" ? toolbarBottom() : S.tab === "decisions" ? $(".dec-bar")?.getBoundingClientRect().bottom ?? 48 : 48;
   return r.bottom > top + 8 && r.top < innerHeight - 8;
 }
 function bringIntoView(c) {
-  if (S.tab === "code" && S.cur) goBlock(S.cur.bid, { key: S.cur.key, focus: true });
+  if (S.tab === "diff" && S.cur) goBlock(S.cur.bid, { key: S.cur.key, focus: true });
   else { const card = $(`#card-${c.key}`); card?.scrollIntoView({ block: "start" }); card?.focus({ preventScroll: true }); }
   toast(L("p.toast.out-of-view", c.label));
 }
@@ -2573,7 +2597,7 @@ function findIndex() {
 const FIND_LIMIT = 5000;
 function runFind() {
   const q = S.find.q.trim().toLowerCase();
-  S.find.matches = q.length < 2 ? [] : findIndex().filter((x) => x.text.includes(q)).sort((a, b) => a.fi - b.fi || a.hi - b.hi || a.ri - b.ri).slice(0, FIND_LIMIT);
+  S.find.matches = q.length < 2 ? [] : findIndex().filter((x) => x.text.includes(q)).sort((a, b) => RANK[a.fi] - RANK[b.fi] || a.hi - b.hi || a.ri - b.ri).slice(0, FIND_LIMIT);
   S.find.i = -1; findCount();
 }
 function findCount() {
@@ -2583,7 +2607,7 @@ function findCount() {
 }
 function openFind() {
   S.find.open = true;
-  if (S.tab !== "code") showTab("code", { push: false });
+  if (S.tab !== "diff") showTab("diff", { push: false });
   $("#findbar").hidden = false; syncTbar();
   const input = $("#find-q"); input.focus(); input.select(); findCount();
 }
@@ -2598,18 +2622,20 @@ function findStep(dir) {
   findCount();
   goLine(m[S.find.i].lk, { hl: "findhit" }).then(() => $("#find-q")?.focus({ preventScroll: true }));
 }
+// the Decisions sub-tabs' height, as they wrap: a card scrolled to keeps its head below them
+function syncDbar() { const b = $(".dec-bar"); if (b?.offsetHeight) document.documentElement.style.setProperty("--dbar", b.offsetHeight + "px"); }
 // the sticky offsets follow the toolbar's real height (the find bar adds a row)
 function syncTbar() { TB = null; const t = $(".toolbar"); if (t) document.documentElement.style.setProperty("--tbar", t.offsetHeight + "px"); syncOverlay(); }
 // In a narrow window the tree and the panel float over the code: they start where the toolbar ends, wherever the page is scrolled.
 function syncOverlay() { const t = $(".toolbar"); if (t) document.documentElement.style.setProperty("--ov-top", Math.max(0, Math.round(t.getBoundingClientRect().bottom)) + "px"); }
-// where focus goes back to from a field: the selected note in Code, the item's card in Decisions
+// where focus goes back to from a field: the selected note in Diff, the item's card in Decisions
 function focusHome(key) {
-  const home = S.tab === "code" ? S.sel.code && $(`#note-${S.sel.code}`) : $(`#card-${key}`);
+  const home = S.tab === "diff" ? S.sel.diff && $(`#note-${S.sel.diff}`) : $(`#card-${key}`);
   home?.focus({ preventScroll: true });
 }
-// the item the decision keys act on: the focused or selected note's decision in Code, the selected card in Decisions
+// the item the decision keys act on: the focused or selected note's decision in Diff, the selected card in Decisions
 function currentItem() {
-  if (S.tab === "code" && S.cur && itemByKey.has(S.cur.key)) return itemByKey.get(S.cur.key);
+  if (S.tab === "diff" && S.cur && itemByKey.has(S.cur.key)) return itemByKey.get(S.cur.key);
   if (S.tab === "decisions" && S.sel.decisions) return itemByKey.get(S.sel.decisions.slice(5));
   return null;
 }
@@ -2617,7 +2643,7 @@ document.addEventListener("keydown", (e) => {
   // A dialog takes the keyboard: no report key acts behind it.
   if (document.querySelector("dialog[open]")) return;
   const t = e.target, typing = typingTarget(t);
-  if ((e.key === "f" || e.key === "F") && (e.ctrlKey || e.metaKey) && S.tab === "code") { e.preventDefault(); return openFind(); }
+  if ((e.key === "f" || e.key === "F") && (e.ctrlKey || e.metaKey) && S.tab === "diff") { e.preventDefault(); return openFind(); }
   if (t.id === "find-q" && e.key === "Enter") { e.preventDefault(); return findStep(e.shiftKey ? -1 : 1); }
   if (t.id === "find-q" && e.key === "Escape") { e.preventDefault(); return closeFind(); }
   if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && typing) {
@@ -2641,9 +2667,9 @@ document.addEventListener("keydown", (e) => {
       afterChange(key, { structural: true });
       return focusHome(key);
     }
-    if (typing) { t.blur(); return S.tab === "code" && S.sel.code ? $(`#note-${S.sel.code}`)?.focus() : null; }
-    if (S.tab === "code" && S.code.ctx) { S.code.ctx = false; $("#ctx-code").hidden = true; $("#code-frame").classList.remove("ctx"); syncToolbar(); measureCpl(); return; }
-    if (S.sel[S.tab] && S.tab !== "details") { if (S.tab === "code") S.cur = null; return select(S.tab, null); }
+    if (typing) { t.blur(); return S.tab === "diff" && S.sel.diff ? $(`#note-${S.sel.diff}`)?.focus() : null; }
+    if (S.tab === "diff" && S.diff.ctx) { S.diff.ctx = false; $("#ctx-diff").hidden = true; $("#diff-frame").classList.remove("ctx"); syncToolbar(); measureCpl(); return; }
+    if (S.sel[S.tab] && S.tab !== "details") { if (S.tab === "diff") S.cur = null; return select(S.tab, null); }
     return;
   }
   if (t.closest?.('[role="tablist"]') && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
@@ -2661,8 +2687,8 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && t.matches?.("#dec-list .card[data-card]")) { e.preventDefault(); return openAnswer(t); }
   if (typing || e.metaKey || e.ctrlKey || e.altKey) { gAt = 0; return; }
   const k = e.key;
-  // g then s, d, c or t: Summary, Decisions, Code, Details
-  if (gAt && performance.now() - gAt < 1500 && "sdct".includes(k)) { gAt = 0; e.preventDefault(); return showTab({ s: "summary", d: "decisions", c: "code", t: "details" }[k]); }
+  // g then s, d, f or t: Summary, Decisions, Diff, Details
+  if (gAt && performance.now() - gAt < 1500 && "sdft".includes(k)) { gAt = 0; e.preventDefault(); return showTab({ s: "summary", d: "decisions", f: "diff", t: "details" }[k]); }
   gAt = 0;
   if (k === "g") { gAt = performance.now(); e.preventDefault(); return; }
   if (k === "u" && undoFn) { e.preventDefault(); return runUndo(); }
@@ -2670,12 +2696,12 @@ document.addEventListener("keydown", (e) => {
   if (k === "j" || k === "k") { e.preventDefault(); return step(k === "j" ? 1 : -1); }
   if (k === "]" || k === "[") { e.preventDefault(); return step(k === "]" ? 1 : -1, true); }
   if (k === "?") return $("#keys-dialog").showModal();
-  if (k === "/" && S.tab === "code") { e.preventDefault(); return $("#file-q")?.focus(); }
-  if (k === "i" && S.tab === "code") return $('#panel-code [data-act="ctx"]')?.click();
-  if (k === "v" && S.tab === "code") { const fi = currentFile(); if (fi !== null) setViewed(fi, !S.viewed.has(fi)); return; }
-  if (k === "y" && S.tab === "code") { if (t.classList?.contains("lnb")) { const at = rowOfLk(t.dataset.lk); return copy(refText(at.fi, at.row[0] === 2 ? "-" : "+", at.row[0] === 2 ? at.row[1] : at.row[2])); } if (S.sel.code) return copy(blockRef(S.sel.code)); return; }
+  if (k === "/" && S.tab === "diff") { e.preventDefault(); return $("#file-q")?.focus(); }
+  if (k === "i" && S.tab === "diff") return $('#panel-diff [data-act="ctx"]')?.click();
+  if (k === "v" && S.tab === "diff") { const fi = currentFile(); if (fi !== null) setViewed(fi, !S.viewed.has(fi)); return; }
+  if (k === "y" && S.tab === "diff") { if (t.classList?.contains("lnb")) { const at = rowOfLk(t.dataset.lk); return copy(refText(at.fi, at.row[0] === 2 ? "-" : "+", at.row[0] === 2 ? at.row[1] : at.row[2])); } if (S.sel.diff) return copy(blockRef(S.sel.diff)); return; }
   if (k === "c" && SELT) { e.preventDefault(); return openSelection(SELT); }
-  if (k === "c" && S.tab === "code") { e.preventDefault(); if (t.classList?.contains("lnb")) return editLine(t.dataset.lk); if (S.sel.code) { const tr = $(`#files tr.r[data-b="${S.sel.code}"]`); if (tr) editLine(tr.dataset.lk); } return; }
+  if (k === "c" && S.tab === "diff") { e.preventDefault(); if (t.classList?.contains("lnb")) return editLine(t.dataset.lk); if (S.sel.diff) { const tr = $(`#files tr.r[data-b="${S.sel.diff}"]`); if (tr) editLine(tr.dataset.lk); } return; }
   const c = currentItem();
   if (!c || !applicable(c)) return;
   const opts = optionsOf(c);
@@ -2685,7 +2711,7 @@ document.addEventListener("keydown", (e) => {
   // a key answers only the item whose note or card is in view; otherwise it brings it into view and does nothing else
   if (!inView(keyTarget())) return bringIntoView(c);
   if (pickKey) { const snap = snapshot(c.key); pick(c.key, pickKey); return announce(c, snap); }
-  if ((k === "o" || k === "d") && S.tab === "code" && S.cur) moveAnswerTo(c.key, S.cur.bid);
+  if ((k === "o" || k === "d") && S.tab === "diff" && S.cur) moveAnswerTo(c.key, S.cur.bid);
   if (k === "o") return openField(c.key, "other");
   if (k === "d") return openField(c.key, "defer");
   if (k === "x") { const snap = snapshot(c.key); clearAnswer(c.key); return announce(c, snap); }
@@ -2695,11 +2721,11 @@ document.addEventListener("keydown", (e) => {
 // it passed until the next one.
 let spyQueued = false;
 window.addEventListener("scroll", () => {
-  if (spyQueued || S.tab !== "code") return;
+  if (spyQueued || S.tab !== "diff") return;
   spyQueued = true;
   requestAnimationFrame(() => { spyQueued = false; spy(); releaseFar(); syncOverlay(); });
 }, { passive: true });
-window.addEventListener("resize", () => { if (S.rendered.code) { measureCpl(); syncTbar(); } if (S.tab === "summary" && FLOW.route !== null && flowView(FLOW.route) === "flow") drawFlow(FLOW.route); });
+window.addEventListener("resize", () => { if (S.rendered.diff) { measureCpl(); syncTbar(); } if (S.tab === "summary" && FLOW.route !== null && flowView(FLOW.route) === "flow") drawFlow(FLOW.route); });
 // the arrow keys walk a flow's steps in their order, from the step that has the focus
 document.addEventListener("keydown", (e) => {
   const t = e.target, d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
@@ -2707,6 +2733,12 @@ document.addEventListener("keydown", (e) => {
   e.preventDefault();
   const i = +t.dataset.route, k = Math.max(0, Math.min(D.routes[i].steps.length - 1, +t.dataset.k + d));
   select("summary", `route:${i}:s:${k}`); $(`#flow-${i} [data-act="flow-step"][data-k="${k}"]`)?.focus();
+});
+document.addEventListener("keydown", (e) => {
+  const t = e.target, d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+  if (!d || !t.classList?.contains("pill") || e.altKey || e.ctrlKey || e.metaKey) return;
+  const all = $$(".pill", t.closest(".pills"));
+  e.preventDefault(); all[(all.indexOf(t) + d + all.length) % all.length].focus();
 });
 window.addEventListener("hashchange", () => route(location.hash));
 
@@ -2767,7 +2799,7 @@ function buildPrint() {
   const p = progress();
   el.innerHTML = $("#static-report").textContent;
   $$(".static-note, .static nav", el).forEach((x) => x.remove());
-  $("#code", el)?.remove();
+  $("#diff", el)?.remove();
   $(".static header", el).insertAdjacentHTML("beforeend", `<p>${esc(progressWords(p).filter(Boolean).join(" · "))}</p>`);
   for (const c of ITEMS) el.querySelector(`[id="decisions/${CSS.escape(c.key)}"]`)?.insertAdjacentHTML("beforeend", `<p class="sanswer"><b>${esc(L("p.print.answer"))}</b> ${esc(printAnswer(c))}</p>`);
   const notes = exportModel().sections.comments;

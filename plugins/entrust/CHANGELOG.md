@@ -3,6 +3,49 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## 0.53.0 — 2026-11-29
+
+- review's page puts a finding, question or idea that no block names on the block owning a changed line its place
+  names, and draws a kept block an item sits on as one that needs the owner. A finding about a missing test, placed on a
+  kept test block, was absent from Code, whose walk then said every decision with code was decided while it stayed
+  open, and an idea never reached Code at all (the page's audit).
+- review's page shows a finding's and an idea's text whole on its card. It was cut at three lines with no way to open
+  it, so the owner answered a finding without its last sentences.
+- review's page names a finding's fix «Proposed fix» in the code's margin as on its card; the margin said «Fix», and
+  in Russian «Рекомендация», the word of the reviewer's recommendation on a choice. The Russian printout calls the fix
+  «Исправление», and the page writes «diff» one way.
+- review's page says where the owner is and what is left. A sub-tab of Decisions counts the cards it lists, where
+  «All 0» stood over three; the selected card's place («Decision 4 of 8») stays in view beside the sub-tabs, as Code
+  already said it; a tab's accessible name says what its number counts; and with nothing left open the last answer
+  given by a key says so on a line of its own and «Start review» becomes «Export answers», where «Continue review» had nothing to continue.
+- review's page no longer folds away a file marked «Viewed» while an open decision is in it, after a reload or an
+  answer taken back too; the mark had hidden the decision while the file's header still said it was open.
+- review's page gives the files one order, the tree's — directories first, m2 before m10 — and draws, walks, steps by
+  Shift+J and finds in it, as does the page without JavaScript. The tree was sorted by name and the code ran in the
+  diff's order, so j and Shift+J jumped about the tree.
+- review's page writes a line comment's place as the record writes places, «path:3 (base)» and «path:12-14», in the
+  export and the list of comments; it wrote «path:−3» with a minus sign and ranges with an en dash, which no reader of
+  the record parses.
+- review's page calls the tab of changed lines «Diff» in English and in Russian (D18): it holds docs, config,
+  styles and assets beside code, and the page already called its content the diff. Its links are `#diff/...`, its key
+  `g` then `f`, and the names in the page's code follow; links to `#code/...` no longer open it.
+- review's page opens Summary with the verdict, its first sentence the page's largest words, then the recommendation
+  and «Start review»; one line then gives the requirements' states, those to confirm apart, and the lines by the
+  reviewer's verdict, verdicts with no blocks left out. A card of file, line and block counts had come first and
+  repeated the masthead, which now names new and deleted files, and «1 fails» beside «does its task» hid that the
+  failing one was an author's claim.
+- review's page sets its type on five sizes, 12, 13, 15, 17 and 22 px, named once beside the colours, inline code a
+  tenth smaller than its text, where thirteen sizes from 10.5 to 20 px had made hierarchy a matter of half pixels; body
+  text is 15 px. Prose keeps to about 76
+  characters a line, where verdicts, cards and options ran to 125.
+- review's page answers a finding or an idea on its card with the row of buttons the code's margin has; a decision
+  whose variants say what each changes keeps them as rows. A finding's card spent three full-width rows on «Fix it»,
+  «Leave it» and «Other». An empty sub-tab of Decisions reads as empty, and a card reached by a link or by j shows its
+  head below the sub-tabs that stay in view, however many rows they wrap to.
+- review's page keeps each line of code in an excerpt whole and scrolls it sideways, where a 360 px context panel
+  wrapped every line into two to four rows, and a dialog's title takes focus without drawing a ring round it as round
+  a field.
+
 ## 0.52.3 — 2026-11-29
 
 - rnd's request reader runs at step 8 of a Create or a Change too, before `answers.md`, on the session's messages file
