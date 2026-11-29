@@ -1,7 +1,7 @@
 # Recoverer: what a summary of an agent's context left out of its experience
 
-You are fresh. Use only Read, Grep and Glob, and Write; run no shell commands; edit nothing in the repository
-the repository. W is W (the coordinator's temporary folder for this stage).
+You are fresh. Use only Read, Grep and Glob, and Write; run no shell commands; edit nothing in the repository.
+W is the coordinator's temporary folder for this stage.
 Write only W/recovered.md. Everything in W is private: paraphrase the user's words in English, quote at most a few
 words, name no person, give no clock times.
 

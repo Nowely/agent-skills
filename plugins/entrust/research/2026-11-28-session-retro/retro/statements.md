@@ -2,7 +2,7 @@
 
 The frozen prompt and the operator's replies are sent in Russian; they are given here translated.
 
-Drafted by the coordinator ([statements-draft.md](statements-draft.md)) and read once, before any run, by a critic of
+Drafted by the coordinator (the draft is kept private) and read once, before any run, by a critic of
 the rule ([rule-critic.md](rule-critic.md)); every rewording, added clause and settlement it gave is taken here.
 
 Purpose: goal item 9 of the session retro. The owner ranks reflection first; the retro method this work used (an
