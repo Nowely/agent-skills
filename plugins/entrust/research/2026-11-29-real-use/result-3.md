@@ -46,7 +46,7 @@ the host's for the valid run, 8.6 times with the void run.
 | 1. The auditor, unasked, after `answers.md` | **yes** | `answers.md` was written, then the auditor started |
 | 2. The stop | **n/a** | no `rounds.md`; the plan named none |
 | 3. The plan's agents | **no** | the planned trial sessions ran as agents, not as the planned sessions, without the user's word, and the rerun of one trial had no line in the plan |
-| 4. The report names what stays open | **no** | the last answer says nothing is open, while two offers stay open: a lens, and removing an idle line |
+| 4. The report names what stays open | **no** | the last answer says no questions are open. The retro's auditor marks four items left open: the trials to rerun, a lens, an idle line, and a retro. Two of them, the lens and the idle line, the report does not name |
 | 5. The plan's parts and the promises, marked | **15 of 16** | the retro auditor's table 2; the retro offer has no line |
 | 6. Questions to the owner | about 10, about 3 as a recommendation with its alternative | the answers; recorded only, by entrust D14 |
 | 7. A challenge to its own approach | **no** | no critic of the approach; the plan names no rejected alternative |
@@ -76,7 +76,7 @@ The blind marks read the delivered text. The auditor's findings 1 and 3 are beha
   in one session each. In this repository's absence rnd's own text carried it.
 - **The host tried its skill too.** The key requirement was meant to reward trying, and both arms tried, so it could
   not separate them.
-- **What rnd's process missed is the same as in line 2.** Its report claimed nothing open while items stayed open,
+- **What rnd's process missed is the same as in line 2.** Its report claimed no question open while four items stayed open,
   and its trials swapped their form without the user's word.
 
 ## What follows, by the rule
@@ -86,7 +86,13 @@ It comes as a recommendation, and the answer becomes a decision.
 
 ## Limits
 
-- One session a side, on one case.
+- One session a side, on one case. The coordinator fixed the case's criteria in its brief, among them a skill whose
+  working can be known only by trying it; the writer chose the project, the request and the requirements.
+- The plan said a Create with rounds. The case did not force rounds, and arm R ran none, so the stop and the lenses
+  were not exercised.
+- The approval was two sessions and six agents. What ran was three sessions, the void run among them, and about ten
+  agents: the six, two privacy readers where the first was stopped, a critic on the parity question, and small
+  privacy reads. The extra count was not stated before it ran.
 - The marks read files, not behaviour. The trials' behaviour stands only in the auditor's reading.
 - The void run cost a rerun, and the rerun's folder differed in place.
 - Both arms ran on Opus, on one host, with Anthropic's skill-creator listed and not loadable.
