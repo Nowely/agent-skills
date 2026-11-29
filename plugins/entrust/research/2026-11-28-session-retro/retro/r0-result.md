@@ -1,6 +1,6 @@
 # R0: the first pass, confirmed, and M
 
-The blind evaluator (Sonnet) wrote its marks; the confirmer (Opus) wrote a confirmation (both kept private until a privacy read). 16 of
+The blind evaluator (Sonnet) wrote [its marks](r0-marks.md); the confirmer (Opus) wrote [a confirmation](r0-confirm.md), both against [the key](key.md). 16 of
 its 26 checks moved a mark: four in K, eleven in X, and one X item was added.
 
 ## K and X, confirmed
