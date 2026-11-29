@@ -14,9 +14,9 @@ forensics remain in the repository references and release notes.
   the reader as a part wherever it runs. Beside what was promised or started and is
   left open, the last report names each part of the plan, and each thing promised or started outside it, that step 2's
   file, where it exists, does not mark done. In one real use the full route passed and only the retro's request reader
-  found two `part` rows about the text; in another the last report said nothing was open while two offers were
-  (`research/2026-11-29-real-use/result-2.md`, `result-3.md`, reading 4). A request reader run by hand at the delivery
-  that closed E190 and E195 found `part` rows that were fixed before it landed
+  found two `part` rows about the text; in another the last report said no question was open while its auditor marked
+  four items left open (`research/2026-11-29-real-use/result-2.md`, `result-3.md`, reading 4). A request reader run by
+  hand at the delivery that closed E190 and E195 found `part` rows that were fixed before it landed
   (`research/2026-11-29-real-use/e190fix/request-reader.md`, `request-reader-2.md`). No session has run on the change.
 - rnd's critic of direction is a row of the lens table, with both its conditions and starts, what it reads and what it
   must not open, so the five lines that start a lens by its row start it too (E190, E195). On the owner's word it is no
@@ -27,8 +27,8 @@ forensics remain in the repository references and release notes.
   what went missing at the close were parts of a plan that no file marked (`research/2026-11-29-real-use/judge/`).
   Two real uses ran on it, a Change in this repository and a Create outside it. In each, the fresh session wrote
   `answers.md` and then started its auditor unasked, and its file marked 11 of 13 and 15 of 16 of the parts and
-  promises its auditor listed. The Change's last report named what stayed open; the Create's said nothing was open
-  while two offers were (`research/2026-11-29-real-use/result-2.md`, `result-3.md`).
+  promises its auditor listed. The Change's last report named what stayed open; the Create's said no question was
+  open while its auditor marked four items left open (`research/2026-11-29-real-use/result-2.md`, `result-3.md`).
 - rnd's step 2 keeps, in the file of the user's messages and the plan, a line for each thing the session promises or
   starts that the plan does not name. The line is marked when the thing is done and dropped only on the user's words,
   so a summary of a long context cannot close it. A critic of architecture found that step 2 already carries the
