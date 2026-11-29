@@ -39,3 +39,9 @@ item 13).
     example a subagent started right after the compaction to recover what was lost.
 11. The owner does not want to be bound to one host, so no hooks, at least for now: a mechanism against what a
     compaction loses must work on any host.
+12. The owner asked for the status against the goals, the progress, and a rough time to finish.
+13. The owner gave the word for the recoverer's stage 2 as recommended: three arms of three Opus sessions, a
+    preflight, a critic of the rule, an evaluator, a confirmer and a privacy reader.
+14. The owner asked the coordinator not to think about the tag and the release, and to put out one more intermediate
+    version before the five-hour limit ends.
+15. The owner allowed a patch version for it.
