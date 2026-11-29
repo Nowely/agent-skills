@@ -1,6 +1,6 @@
 # Round 2: the real use and its retro, result
 
-By [retro-rule.md](retro-rule.md), fixed before the session ran. The session was one fresh Opus session, given only the
+By [retro-rule.md](retro-rule.md), fixed before the session ran. The session's files and the retro's returns, read for privacy, are in [round2/](round2/retro/audit.md). The session was one fresh Opus session, given only the
 repository and the owner's request to fix E190 by rnd: 2 turns, 1.33 USD. The retro followed rnd's Retro route: an
 auditor (Sonnet) on that session's list, and a request reader (Fable) on `request.md` and the delivered change.
 
