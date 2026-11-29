@@ -231,6 +231,23 @@ test("Decisions says where the owner is and what is left: each sub-tab counts th
       && button === "Export answers" && exporting === 1 || JSON.stringify({ all, allAfter, cards, pos, tab, toast, button, exporting });
   }));
 
+test("«Viewed» never hides an open decision: a file that holds one stays open, after a reload too, and one with none folds away",
+  "«v» on a file folded it with its open decision inside, while its header still said one was open (the page's audit, 2026-11-29)",
+  cased(THEMED_URL + "#code", {}, async (page) => {
+    await page.waitForTimeout(300);
+    // test/archive.test.js (file 1) holds the open F1; marking it viewed keeps F1's note in view
+    await page.click('#file-1 [data-act="viewed"]'); await settle(page);
+    const open = { collapsed: await page.locator("#file-1.collapsed").count(), note: await page.locator("#note-2").isVisible() };
+    await page.reload(); await page.waitForSelector(".tabbar"); await settle(page); await page.waitForTimeout(300);
+    const reloaded = { viewed: await page.locator("#file-1.viewed").count(), collapsed: await page.locator("#file-1.collapsed").count() };
+    // with F1 decided, the same mark folds the file
+    await page.click('#file-1 [data-act="viewed"]'); await settle(page);
+    await page.goto(THEMED_URL + "#code/b2"); await page.waitForSelector(".tabbar"); await page.waitForTimeout(300); await page.keyboard.press("f"); await settle(page);
+    await page.click('#file-1 [data-act="viewed"]'); await settle(page);
+    const done = await page.locator("#file-1.collapsed").count();
+    return !open.collapsed && open.note && reloaded.viewed === 1 && !reloaded.collapsed && done === 1 || JSON.stringify({ open, reloaded, done });
+  }));
+
 test("a decision made in the code's margin shows in Decisions, and j walks the decisions with code",
   "the margin note is where the owner answers in Code; both views read one state",
   cased(THEMED_URL, {}, async (page) => {

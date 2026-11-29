@@ -166,7 +166,7 @@ function load() {
   try { raw = JSON.parse(text); } catch { raw = undefined; }
   if (!ours(raw)) { storage = "unreadable"; unreadable = text; return; }
   state = DR.settle(ITEMS, DR.normalize(raw.decisions));
-  for (const path of Array.isArray(raw.viewed) ? raw.viewed : []) if (fileByPath.has(path)) { S.viewed.add(fileByPath.get(path)); S.code.collapsed.add(fileByPath.get(path)); }
+  for (const path of Array.isArray(raw.viewed) ? raw.viewed : []) if (fileByPath.has(path)) { const fi = fileByPath.get(path); S.viewed.add(fi); if (!fileAttn(fi).open) S.code.collapsed.add(fi); }
   const ui = raw.ui ?? {};
   if (["auto", "light", "dark"].includes(ui.theme)) S.theme = ui.theme;
   if (typeof ui.tree === "boolean") S.code.tree = ui.tree;
@@ -1928,8 +1928,9 @@ function currentFile() {
   for (const sec of $$("#files .file")) { const r = sec.getBoundingClientRect(); if (r.bottom > top) return +sec.dataset.f; }
   return null;
 }
+// A file marked viewed folds away, unless an open decision is in it: the mark never hides what is left to answer.
 function setViewed(fi, on) {
-  if (on) { S.viewed.add(fi); S.code.collapsed.add(fi); } else { S.viewed.delete(fi); S.code.collapsed.delete(fi); }
+  if (on) { S.viewed.add(fi); if (!fileAttn(fi).open) S.code.collapsed.add(fi); } else { S.viewed.delete(fi); S.code.collapsed.delete(fi); }
   const sec = $(`#file-${fi}`);
   if (sec) { sec.classList.toggle("viewed", on); sec.classList.toggle("collapsed", S.code.collapsed.has(fi)); $(".fh", sec).innerHTML = fileHeader(fi); if (!S.code.collapsed.has(fi)) fill(fi); }
   renderTree(); updateChrome(); save();
