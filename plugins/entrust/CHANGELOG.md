@@ -34,6 +34,9 @@ forensics remain in the repository references and release notes.
   reviewer's verdict, verdicts with no lines left out. A card of file, line and block counts had come first and
   repeated the masthead, which now names new and deleted files, and «1 fails» beside «does its task» hid that the
   failing one was an author's claim.
+- review's page sets its type on five sizes, 12, 13, 15, 17 and 22 px, named once beside the colours, where thirteen
+  sizes from 10.5 to 20 px had made hierarchy a matter of half pixels; body text is 15 px. Prose keeps to about 76
+  characters a line, where verdicts, cards and options ran to 125.
 
 ## 0.52.2 — 2026-11-29
 
