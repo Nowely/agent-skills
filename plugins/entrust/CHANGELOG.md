@@ -3,7 +3,7 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
-## Unreleased
+## 0.52.2 — 2026-11-29
 
 - rnd's plan, on work that runs rounds, states the round after which the run stops, and the user's number replaces
   the session's; `reflection.md` points to it. In the cold-start test, no fresh session at the start of a second round
