@@ -31,6 +31,24 @@ function placer(files) {
   };
 }
 
+// One order of the files for every view of the diff, the tree's: a directory's subdirectories first, then its files,
+// names compared as people read numbers (m2 before m10). The page draws, walks and finds in it, and so does the reader
+// without JavaScript.
+function treeOrder(files) {
+  const byName = new Intl.Collator("en", { numeric: true }).compare, root = { dirs: new Map(), files: [] };
+  files.forEach((f, fi) => {
+    let node = root;
+    for (const part of f.path.split("/").slice(0, -1)) { if (!node.dirs.has(part)) node.dirs.set(part, { dirs: new Map(), files: [] }); node = node.dirs.get(part); }
+    node.files.push(fi);
+  });
+  const order = [], visit = (node) => {
+    for (const name of [...node.dirs.keys()].sort(byName)) visit(node.dirs.get(name));
+    order.push(...node.files.sort((a, b) => byName(files[a].path, files[b].path)));
+  };
+  visit(root);
+  return order;
+}
+
 // The screens a list of sources cites, by their index: their pictures are shown beside the claim.
 const screensCited = (list) => [...new Set((list ?? []).map((x) => /^\/screens\/(\d+)$/.exec(String(x?.ref))?.[1]).filter((i) => i !== undefined).map(Number))];
 
@@ -83,7 +101,7 @@ function fileMarkup(fi, file, hunks, blocks, blockLine) {
     if (r[0]) { if (r[3]) seen.add(r[3]); last = r[3]; }
     return line + row(r);
   }).join("\n");
-  return `<noscript id="code-${fi}"><section class="sfile"><h3>${esc(file.path)}</h3><table class="diff">
+  return `<noscript id="diff-${fi}"><section class="sfile"><h3>${esc(file.path)}</h3><table class="diff">
 ${hunks.map((list) => { last = 0; return `<tbody>\n${rows(list)}\n</tbody>`; }).join("\n")}
 </table></section></noscript>`;
 }
@@ -139,6 +157,22 @@ export function page(review, files, model, { syntax, directory } = {}) {
       .map((c) => ({ text: c.text, revision: c.revision ?? null, by: c.by ?? null, where: c.where ?? null,
         here: c.revision && review.passport?.head ? sameRevision(c.revision, review.passport.head) : null })),
     asserts: list.filter((s) => s.ref === undefined && s.at).map((s) => ({ at: s.at, quote: s.quote ?? "" })) } : null;
+  // The blocks an item sits on: those that name it, else the block that owns a changed line its place names. An item
+  // whose place is unchanged code, or outside the diff, sits on none. The blocks' own lists below are read from this.
+  const placedOn = (at) => {
+    const p = placeOf(at);
+    if (p?.file == null) return [];
+    for (let line = p.line; line <= p.end; line++) {
+      const owner = model.owner.get(`${files[p.file].path}\n${p.base ? "-" : "+"}${line}`);
+      if (owner !== undefined) return [owner + 1];
+    }
+    return [];
+  };
+  const on = (named, at) => named.length ? named : placedOn(at);
+  const findingBlocks = review.findings.map((f) => on(model.blocks.filter((b) => b.findings.includes(f.id)).map((b) => b.id), f.at));
+  const questionBlocks = model.questions.map((q) => on(model.blocks.filter((b) => b.questions.includes(q.id)).map((b) => b.id), q.at));
+  const ideaBlocks = (review.ideas ?? []).map((i) => placedOn(i.at));
+  const sitting = (lists, ids, bid) => lists.flatMap((list, n) => list.includes(bid) ? [String(ids[n])] : []);
   const data = {
     title: review.title, range: review.range, language, labels,
     change: review.change, verdict: review.verdict, now: review.now, target: review.target, recommendation: review.recommendation,
@@ -161,14 +195,14 @@ export function page(review, files, model, { syntax, directory } = {}) {
     requirements: model.requirements.map((r) => ({ id: String(r.id), text: r.text, source: r.source, met: r.met, not_checked: r.not_checked, doubt: r.doubt, state: r.state,
       established: r.established, sources: sources(r.sources), screens: screensCited(r.sources),
       blocks: r.blocks.map((b) => b.id), broken: r.broken.map(String), untested: r.untested.map(String) })),
-    findings: review.findings.map((f) => ({ ...f, id: String(f.id), breaks: (f.breaks ?? []).map(String), untested: (f.untested ?? []).map(String), scenarios: (f.scenarios ?? []).map(String),
-      place: placeOf(f.at), blocks: model.blocks.filter((b) => b.findings.includes(f.id)).map((b) => b.id) })),
-    ideas: (review.ideas ?? []).map((i, n) => ({ ...i, id: String(n + 1), place: placeOf(i.at), sources: sources(i.sources) })),
+    findings: review.findings.map((f, n) => ({ ...f, id: String(f.id), breaks: (f.breaks ?? []).map(String), untested: (f.untested ?? []).map(String), scenarios: (f.scenarios ?? []).map(String),
+      place: placeOf(f.at), blocks: findingBlocks[n] })),
+    ideas: (review.ideas ?? []).map((i, n) => ({ ...i, id: String(n + 1), place: placeOf(i.at), sources: sources(i.sources), blocks: ideaBlocks[n] })),
     questions: model.questions.map((q) => ({ id: String(q.id), at: q.at, place: placeOf(q.at), text: q.text, kind: q.kind, resolver: q.resolver,
       multiple: q.multiple === true, context: claims(q.context), variants: (q.variants ?? []).map((v) => ({ id: v.id, text: v.text, consequences: claims(v.consequences) })),
       recommendation: q.recommendation ? { text: q.recommendation.text, variant: q.recommendation.variant, variants: q.recommendation.variants, sources: sources(q.recommendation.sources) } : null,
       remainingEvidence: (q.remainingEvidence ?? []).map(String), zones: claims(q.zones), children: q.children.map(String),
-      blocks: model.blocks.filter((b) => b.questions.includes(q.id)).map((b) => b.id),
+      blocks: questionBlocks[q.id - 1],
       // the parent's variants this question applies under, by their words
       parent: q.parent ? { question: String(q.parent.question), variants: q.parent.variants,
         texts: q.parent.variants.map((id) => model.questions[q.parent.question - 1].variants.find((v) => v.id === id).text) } : null })),
@@ -190,12 +224,14 @@ export function page(review, files, model, { syntax, directory } = {}) {
       benefit: m.benefit, cost: m.cost, decision: m.decision, evidence: m.evidence, findings: (m.findings ?? []).map(String), blocks: m.blocks ?? [], weight: weightOf(m.weight) })),
     together: model.together && { names: model.together.names, ...weightOf(model.together) },
     blocks: model.blocks.map((b) => ({ id: b.id, path: b.path, file: model.blockFile[b.id], verdict: b.verdict, unit: b.unit ?? null, does: b.does, whole: b.whole ?? null, kind: b.kind ?? null,
-      serves: b.serves.map(String), findings: b.findings.map(String), questions: b.questions.map(String), where: b.where, size: b.size, purpose: model.purpose.block[b.id] })),
+      serves: b.serves.map(String), findings: sitting(findingBlocks, review.findings.map((f) => f.id), b.id),
+      questions: sitting(questionBlocks, model.questions.map((q) => q.id), b.id), ideas: sitting(ideaBlocks, ideaBlocks.map((_, n) => n + 1), b.id), where: b.where, size: b.size, purpose: model.purpose.block[b.id] })),
     unasked: model.unasked,
     carried: model.carried ?? [], history: historyOf(review, directory),
     previous: previousAnswers(review, directory),
     replies: (review.replies ?? []).map((x) => ({ comment: x.comment, place: x.place, text: x.text, at: x.at ?? null, quote: x.quote ?? null, sources: sources(x.sources) })),
     purposes: PURPOSES, purposeCounts: model.purpose.counts,
+    order: treeOrder(files),
     files: files.map((f, fi) => ({ path: f.path, status: model.files[fi].status, purpose: model.files[fi].purpose,
       add: f.hunks.flat().filter((l) => l.kind === "add").length, del: f.hunks.flat().filter((l) => l.kind === "del").length })),
   };
@@ -214,7 +250,7 @@ ${STYLE}${syntax?.css ?? ""}
 <body>
 <div id="app"></div>
 ${doc.report}
-${files.map((f, fi) => fileMarkup(fi, f, hunks[fi], data.blocks, doc.blockLine)).join("\n")}
+${data.order.map((fi) => fileMarkup(fi, files[fi], hunks[fi], data.blocks, doc.blockLine)).join("\n")}
 ${doc.details}
 <script type="application/json" id="data">${json}</script>
 <script>

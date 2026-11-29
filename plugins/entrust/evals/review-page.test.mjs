@@ -70,7 +70,7 @@ test("each file's code is in the page once, in its <noscript>, as rows the runti
   assert.ok(runtime.includes(ROW) && runtime.includes('if (line === "<tbody>")'), "the runtime no longer reads the shape this test checks");
   const rowRe = new RegExp(ROW.slice(1, -1));
   files.forEach((file, fi) => {
-    const text = html.match(new RegExp(`<noscript id="code-${fi}">([\\s\\S]*?)</noscript>`))?.[1];
+    const text = html.match(new RegExp(`<noscript id="diff-${fi}">([\\s\\S]*?)</noscript>`))?.[1];
     assert.ok(text, `file ${fi} has no <noscript>`);
     const hunks = [];
     for (const line of text.split("\n")) {
@@ -198,7 +198,7 @@ test("without JavaScript the page is the whole report: the summary, every decisi
   assert.ok(report.split('id="decisions/q4"')[1].includes("Move it to a display unit"), "the child does not say under which variant of its parent it applies");
   // Every block's verdict stands before its first line, in its file's diff.
   for (const b of model.blocks) {
-    const fi = model.blockFile[b.id], line = part(`code-${fi}`).match(new RegExp(`<tr class="bn v-${b.verdict}" id="code/b${b.id}">.*`))?.[0];
+    const fi = model.blockFile[b.id], line = part(`diff-${fi}`).match(new RegExp(`<tr class="bn v-${b.verdict}" id="diff/b${b.id}">.*`))?.[0];
     assert.ok(line?.includes(`<b>${CATALOGS.en[`verdict.${b.verdict}`].toLowerCase()}</b>`), `B${b.id} has no verdict line`);
   }
   for (const text of ["The archive reader converts the code.", "readArchive", "The reader should not convert.", "Open the list.", "The list", "The suite ran on the working copy.", THEMED.diff.sha256])
@@ -233,7 +233,7 @@ test("without JavaScript each requirement's state and each unit's lines by verdi
 });
 
 test("the page carries its runtime, its styles, its catalog and each row's code once, on the themed record and on a mixed diff", () => {
-  const codeOf = (html) => [...html.matchAll(/<noscript id="code-\d+">[\s\S]*?<\/noscript>/g)].map((m) => m[0]);
+  const codeOf = (html) => [...html.matchAll(/<noscript id="diff-\d+">[\s\S]*?<\/noscript>/g)].map((m) => m[0]);
   const once = (html, text, what) => assert.equal(html.split(text).length, 2, `${what} is in the page other than once`);
   const { html } = draw(THEMED, diffText), island = islandOf(html);
   once(html, fs.readFileSync(RUNTIME, "utf8").trim(), "the runtime");
@@ -274,4 +274,19 @@ test("the page carries its runtime, its styles, its catalog and each row's code 
   }
   assert.equal(rows, FILES * HUNKS * 16);
   assert.ok((markup - code) / rows <= 130, `${((markup - code) / rows).toFixed(1)} bytes of markup per row besides its code`);
+});
+
+test("an item sits on the blocks that name it, else on the block owning a changed line its place names, on either side; an unchanged line holds none", () => {
+  const r = structuredClone(THEMED);
+  // F1 is named by B2 though its place is a line of B1; F2's range starts on an unchanged line; the idea is at a removed line
+  r.findings[0].at = "src/invoices/archive.js:2";
+  r.findings[1].at = "src/invoices/archive.js:1-2";
+  r.ideas[0].at = "src/invoices/archive.js:3 (base)";
+  const island = islandOf(draw(r, diffText).html), on = (list, id) => list.find((x) => x.id === id).blocks;
+  assert.deepEqual(on(island.findings, "1"), [2], "a block that names a finding wins over its place");
+  assert.deepEqual(on(island.findings, "2"), [1], "a range is placed by its first changed line");
+  assert.deepEqual(on(island.ideas, "1"), [1], "a base place is placed by the removed line");
+  assert.deepEqual([island.blocks[0].findings, island.blocks[0].ideas], [["2"], ["1"]], "the block lists what sits on it");
+  r.ideas[0].at = "src/invoices/archive.js:1";
+  assert.deepEqual(on(islandOf(draw(r, diffText).html).ideas, "1"), [], "an unchanged line holds no item");
 });

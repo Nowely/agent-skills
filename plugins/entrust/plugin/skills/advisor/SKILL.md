@@ -5,7 +5,7 @@ description: >-
   through material decisions in the current task.
 disable-model-invocation: true
 metadata:
-  version: "0.52.3"
+  version: "0.53.0"
 license: MIT
 ---
 
