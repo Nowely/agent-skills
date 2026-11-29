@@ -5,6 +5,11 @@ forensics remain in the repository references and release notes.
 
 ## Unreleased
 
+- rnd's reflection defines a round and a pass, keeps `rounds.md` with a regressions column from a run's second round,
+  and after a round whose regressions are half its findings or more has the plan offer the critic of direction before
+  any further pass; a run stops at the user's number of rounds. In the fork test the current rnd planned another
+  pass at that point, and this text alone, with no repository rule, made the session offer the critic
+  (`research/2026-11-28-session-retro/forks/`).
 - The package suite counts `DECISIONS.md`, the plugin's new record of the owner's decisions, among the working files no
   installed directory may carry, as it counts the ledger and the changelog.
 - rnd's research method has a confirmatory comparison's rule read once, before the first measured run, by a fresh
