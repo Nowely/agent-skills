@@ -53,7 +53,7 @@ in a rule and was broken anyway gets no line. Six lines, two of them decision en
 
 - **Items it answers:** FM1, RC6, ST1, ST3, ST4 (the week's dearest stalls); FM7 for a question of direction; PR5 and
   rec 5.1 (a critic that wrote its own view first overturned two positions, and said its marks were less independent
-  the one time it saw the coordinator's file first); E190; the third lapse of `compact/return.md` section 3.
+  the one time it saw the coordinator's file first); E190; the third lapse of `recover/compaction-reader.md` section 3.
 - **Evidence that the form moves a session:** arm P, level 3, one Opus session on used material: the session that read
   the paragraph offered the critic and wrote no pass, and the session without it planned pass 4 (`R/forks/addendum.md`,
   "Result"). The row changes the sentence P ran on, so that result does not pass to it unchecked: see section 3. The
@@ -69,7 +69,7 @@ in a rule and was broken anyway gets no line. Six lines, two of them decision en
 - **Why here and why this form.** The present clause is passive: it binds only when the user volunteers a number, and
   it is untested (DB7). The owner asked for rounds bounded up front 4 times (RC6); the summaries carried it for three
   compactions, dropped it, and rounds 10 to 12 then ran about two hours with no number
-  (`compact/return.md`, section 3). In the stage 2 replay no session in any arm, nine of nine and the real move too,
+  (`recover/compaction-reader.md`, section 3). In the stage 2 replay no session in any arm, nine of nine and the real move too,
   said where passes end (`R/recover/stage2-result.md`, M2). The number costs the owner no message: it rides the plan
   they approve, and entrust D4's "the owner's number of rounds" still stands. It replaces a clause and adds no line
   to `SKILL.md`, whose body is at its limit.
@@ -102,7 +102,7 @@ in a rule and was broken anyway gets no line. Six lines, two of them decision en
 
   > When your context opens with a summary of this run, read that file and `rounds.md` before the summary's next step.
 
-- **Why.** A summary keeps state and tasks and loses standing words, reasons and debts (`compact/return.md`, section
+- **Why.** A summary keeps state and tasks and loses standing words, reasons and debts (`recover/compaction-reader.md`, section
   4); three lapses follow a summary that lacked the rule, and one summary handed a fixation over as current work,
   which ran three hours more (PR3). The condition is observable beyond doubt, and the move is a read of a file rnd
   already makes the session keep. With lines 1 and 2 that file and `rounds.md` then hold what the summaries dropped:
@@ -143,7 +143,7 @@ in a rule and was broken anyway gets no line. Six lines, two of them decision en
   it. The owner has now spoken the word (item 7), which the earlier critic named as the one thing an entry lacked.
   The counts in "Rejected" are the readers', to be recounted or marked so, as root D1 does.
 - **Items it answers:** RC1 (8 times, the note's largest count), SW1, FM3, ST6, DE2, DB2; the second lapse of
-  `compact/return.md` section 3.
+  `recover/compaction-reader.md` section 3.
 - **Evidence that the form moves a session:** level 2 only. The Decisions rule makes the analysis behind a
   recommendation open the file first, so the entry is met at the moment a session is about to hand an item back.
   No session has been shown to open `DECISIONS.md` at a fork. The entry is not claimed to carry a fresh session
