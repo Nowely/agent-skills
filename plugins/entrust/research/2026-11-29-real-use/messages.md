@@ -33,6 +33,9 @@ Paraphrased in English by the coordinator from the owner's messages, never verba
     retro. The question of rnd's models for the privacy reader and the evaluator was not answered.
 14. The owner: a change may land on one session's finding, above all when it is potentially useful. Requiring
     several sessions makes comparing very costly, and would leave no point in running a single session.
+15. The owner merged 0.52.3 without waiting for CI, and said to forget the question of rnd's models. Next, the owner
+    asked to take up the next work, and to hear what the retros and the other readers showed and whether anything
+    else was forgotten.
 
 ## Promised or started outside the plan
 
@@ -41,9 +44,9 @@ Paraphrased in English by the coordinator from the owner's messages, never verba
 - [x] option D among root D4's rejected options, on the owner's word (item 8)
 - [x] the request reader at delivery, proposed to the owner; the owner's word to include it (item 13): `delivery/`
 - [x] the pass over all goals, the reflection and a critic of direction (messages item 4): `pass/`
-- [ ] 0.52.3
+- [x] 0.52.3, merged (item 15)
 - [x] the plan of the whole, line 1: the ledger brought up to date (`pass/goals-2.md`) and the dropped asks put to the owner (item 9); the closing words in entrust's DECISIONS.md
-- [ ] the models of rnd's Agents table for the privacy reader and the evaluator, after item 9: put to the owner whether rnd's table follows
+- [x] the models of rnd's Agents table for the privacy reader and the evaluator: dropped on the owner's word (item 15)
 - [x] the coordinator's own reflection on lines 1 to 3 and the two changes (`answers-2.md`, then an auditor): `pass2/`; its findings 2 and 3 led to a third request reader (`final/`)
 - [x] line 3's public copies: the privacy reader on Sonnet was stopped by the model's safeguards; rerun on Opus (`line3/`)
 - [x] E190 and E195, closed before the release (item 13): a writer (Opus), the gate, the request reader (Fable) (`e190fix/`)
