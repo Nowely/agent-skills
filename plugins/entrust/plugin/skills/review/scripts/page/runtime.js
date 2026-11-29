@@ -1068,7 +1068,7 @@ function choiceInner(c, where) {
         : `<label class="opt${own ? " on" : ""}"><input type="radio" name="${esc(name)}" data-act="pick" data-key="${esc(c.key)}" data-opt=""${own ? " checked" : ""}><span class="ol">${esc(L("p.text.other"))}</span><span class="key">o</span></label>`}${other ? `<div class="opt-field">${textField(c)}</div>` : ""}</div>`;
   } else {
     const vertical = opts.some((o) => o.label.length > 40) || opts.length > 3;
-    body = `${several ? `<p class="muted small">${esc(L("p.choose-several"))}</p>` : ""}<div class="pills${vertical ? " vertical" : ""}" role="${group}" aria-label="${esc(L("p.answer-to", c.label))}">${opts.map((o, i) => `<button class="pill" role="${type}" aria-checked="${chosen(o)}" data-act="pick" data-key="${esc(c.key)}" data-opt="${esc(o.id)}"><span class="key">${o.key ?? i + 1}</span><span class="pt">${prose(o.label)}${vertical && o.sub ? `<span class="ps">${prose(o.sub)}</span>` : ""}</span></button>`).join("")}
+    body = `${several ? `<p class="muted small">${esc(L("p.choose-several"))}</p>` : ""}<div class="pills${vertical ? " vertical" : ""}" role="${group}" aria-label="${esc(L("p.answer-to", c.label))}">${opts.map((o, i) => `<button class="pill" role="${type}" aria-checked="${chosen(o)}" data-act="pick" data-key="${esc(c.key)}" data-opt="${esc(o.id)}"><span class="key">${o.key ?? i + 1}</span><span class="pt">${prose(o.label)}${o.rec ? `<span class="rec-mark">${esc(L("p.recommended"))}</span>` : ""}${vertical && o.sub ? `<span class="ps">${prose(o.sub)}</span>` : ""}</span></button>`).join("")}
       <button class="pill" ${several ? `aria-pressed="${own}"` : `role="radio" aria-checked="${own}"`} data-act="pick" data-key="${esc(c.key)}" data-opt=""><span class="key">o</span><span class="pt">${esc(L("p.other-short"))}</span></button></div>${other ? textField(c) : ""}`;
   }
   return zones + body + draftHtml(c) + deferred + (field === "defer" ? deferField(c) : "") + actions;
@@ -1459,7 +1459,6 @@ function fileAttn(fi) {
 }
 const attnText = (a) => [a.open && L("p.file.open", n(a.open), P("p.count.of-decisions", a.total)), a.by.decided && P("p.count.decided", a.by.decided),
   a.by.answered && P("p.count.answered", a.by.answered), a.by.deferred && P("p.count.deferred", a.by.deferred), a.by.na && P("p.count.na", a.by.na)].filter(Boolean).join(" · ");
-const fileOrder = () => D.order;
 let WALK_CACHE = null;
 const invalidateWalk = () => { WALK_CACHE = null; WALK_F = null; };
 // the walk: decisions with code, each with its blocks as positions; one unit for «open» everywhere
@@ -1661,7 +1660,7 @@ function fileHeader(fi) {
     <label class="viewed-box"><input type="checkbox" data-act="viewed" data-f="${fi}"${viewed ? " checked" : ""}> ${esc(L("p.file.viewed"))}</label></div>`;
 }
 function renderFiles() {
-  const order = fileOrder(), shown = order.filter(fileShown), matches = order.filter(fileMatches).length;
+  const order = D.order, shown = order.filter(fileShown), matches = order.filter(fileMatches).length;
   let html = shown.map((fi) => {
     const col = S.diff.collapsed.has(fi);
     return `<section class="file${col ? " collapsed" : ""}${S.viewed.has(fi) ? " viewed" : ""}" id="file-${fi}" data-f="${fi}" aria-label="${esc(F[fi].path)}"><div class="fh" data-fh="${fi}">${fileHeader(fi)}</div>
@@ -1725,7 +1724,7 @@ function refreshDiffFor(c) {
 const blockVisible = (b) => fileShown(b.file) && (showsWhole(b.file) || (attn(b) && inFilters(b)) || inFocus(b));
 function buildTree() {
   const root = { dirs: new Map(), files: [] };
-  fileOrder().forEach((fi) => {
+  D.order.forEach((fi) => {
     if (!fileMatches(fi)) return;
     const parts = F[fi].path.split("/"); let node = root;
     for (const p of parts.slice(0, -1)) { if (!node.dirs.has(p)) node.dirs.set(p, { dirs: new Map(), files: [] }); node = node.dirs.get(p); }
@@ -1800,7 +1799,7 @@ function stepCards(dir, quiet = false) {
 }
 function stepFile(dir) {
   if (S.tab !== "diff") return;
-  const shown = fileOrder().filter(fileShown); if (!shown.length) return;
+  const shown = D.order.filter(fileShown); if (!shown.length) return;
   const land = toolbarBottom() + 6;
   let cur = shown.findIndex((fi) => { const r = $(`#file-${fi}`)?.getBoundingClientRect(); return r && r.bottom > land + 2; });
   if (cur < 0) cur = 0;
@@ -2621,9 +2620,9 @@ function findStep(dir) {
   findCount();
   goLine(m[S.find.i].lk, { hl: "findhit" }).then(() => $("#find-q")?.focus({ preventScroll: true }));
 }
-// the sticky offsets follow the toolbar's real height (the find bar adds a row)
 // the Decisions sub-tabs' height, as they wrap: a card scrolled to keeps its head below them
 function syncDbar() { const b = $(".dec-bar"); if (b?.offsetHeight) document.documentElement.style.setProperty("--dbar", b.offsetHeight + "px"); }
+// the sticky offsets follow the toolbar's real height (the find bar adds a row)
 function syncTbar() { TB = null; const t = $(".toolbar"); if (t) document.documentElement.style.setProperty("--tbar", t.offsetHeight + "px"); syncOverlay(); }
 // In a narrow window the tree and the panel float over the code: they start where the toolbar ends, wherever the page is scrolled.
 function syncOverlay() { const t = $(".toolbar"); if (t) document.documentElement.style.setProperty("--ov-top", Math.max(0, Math.round(t.getBoundingClientRect().bottom)) + "px"); }

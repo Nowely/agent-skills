@@ -31,11 +31,12 @@ forensics remain in the repository references and release notes.
   `g` then `f`, and the names in the page's code follow; links to `#code/...` no longer open it.
 - review's page opens Summary with the verdict, its first sentence the page's largest words, then the recommendation
   and «Start review»; one line then gives the requirements' states, those to confirm apart, and the lines by the
-  reviewer's verdict, verdicts with no lines left out. A card of file, line and block counts had come first and
+  reviewer's verdict, verdicts with no blocks left out. A card of file, line and block counts had come first and
   repeated the masthead, which now names new and deleted files, and «1 fails» beside «does its task» hid that the
   failing one was an author's claim.
-- review's page sets its type on five sizes, 12, 13, 15, 17 and 22 px, named once beside the colours, where thirteen
-  sizes from 10.5 to 20 px had made hierarchy a matter of half pixels; body text is 15 px. Prose keeps to about 76
+- review's page sets its type on five sizes, 12, 13, 15, 17 and 22 px, named once beside the colours, inline code a
+  tenth smaller than its text, where thirteen sizes from 10.5 to 20 px had made hierarchy a matter of half pixels; body
+  text is 15 px. Prose keeps to about 76
   characters a line, where verdicts, cards and options ran to 125.
 - review's page answers a finding or an idea on its card with the row of buttons the code's margin has; a decision
   whose variants say what each changes keeps them as rows. A finding's card spent three full-width rows on «Fix it»,

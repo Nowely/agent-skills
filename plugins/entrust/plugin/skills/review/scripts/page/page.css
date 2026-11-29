@@ -357,7 +357,7 @@ details.ground summary { cursor: pointer; font-weight: 500; }
 .opt .os { grid-column: 2 / 4; font-size: var(--fs-s); color: var(--text-3); }
 .opt.on { background: var(--accent-bg); }
 button.opt { appearance: none; border-left: 0; border-right: 0; border-bottom: 0; width: 100%; text-align: left; font: inherit; color: inherit; }
-.opt .rec-mark { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; margin-left: 8px; border-radius: 4px; background: var(--accent-bg); color: var(--accent-strong); font-size: var(--fs-xs); font-weight: 600; vertical-align: 1px; }
+.opt .rec-mark, .pill .rec-mark { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; margin-left: 8px; border-radius: 4px; background: var(--accent-bg); color: var(--accent-strong); font-size: var(--fs-xs); font-weight: 600; vertical-align: 1px; }
 .field { margin-top: 8px; }
 .opt-field { padding: 0 12px 10px 40px; background: var(--accent-bg); border-top: 0; }
 .opt-field .field { margin-top: 0; }

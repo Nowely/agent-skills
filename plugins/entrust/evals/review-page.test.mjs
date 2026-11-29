@@ -275,3 +275,18 @@ test("the page carries its runtime, its styles, its catalog and each row's code 
   assert.equal(rows, FILES * HUNKS * 16);
   assert.ok((markup - code) / rows <= 130, `${((markup - code) / rows).toFixed(1)} bytes of markup per row besides its code`);
 });
+
+test("an item sits on the blocks that name it, else on the block owning a changed line its place names, on either side; an unchanged line holds none", () => {
+  const r = structuredClone(THEMED);
+  // F1 is named by B2 though its place is a line of B1; F2's range starts on an unchanged line; the idea is at a removed line
+  r.findings[0].at = "src/invoices/archive.js:2";
+  r.findings[1].at = "src/invoices/archive.js:1-2";
+  r.ideas[0].at = "src/invoices/archive.js:3 (base)";
+  const island = islandOf(draw(r, diffText).html), on = (list, id) => list.find((x) => x.id === id).blocks;
+  assert.deepEqual(on(island.findings, "1"), [2], "a block that names a finding wins over its place");
+  assert.deepEqual(on(island.findings, "2"), [1], "a range is placed by its first changed line");
+  assert.deepEqual(on(island.ideas, "1"), [1], "a base place is placed by the removed line");
+  assert.deepEqual([island.blocks[0].findings, island.blocks[0].ideas], [["2"], ["1"]], "the block lists what sits on it");
+  r.ideas[0].at = "src/invoices/archive.js:1";
+  assert.deepEqual(on(islandOf(draw(r, diffText).html).ideas, "1"), [], "an unchanged line holds no item");
+});

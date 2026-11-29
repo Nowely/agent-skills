@@ -72,7 +72,7 @@ ${q.blocks.length ? `<p class="muted">${esc(t("p.diff"))}: ${ids("B", q.blocks)}
     `<p class="stitle">${prose(f.title)}</p><p class="sat">${esc(f.at)}</p><p>${prose(f.what)}</p><p><b>${esc(t("p.fix.proposed"))}:</b> ${prose(f.fix)}</p>
 <p><b>${esc(t("shown-by"))}:</b> ${prose(f.shown_by)}</p>${f.breaks.length ? `<p>${esc(t("p.rel.breaks"))}: ${ids("R", f.breaks)}</p>` : ""}${f.untested.length ? `<p>${esc(t("p.rel.no-test-for"))}: ${ids("R", f.untested)}</p>` : ""}
 ${f.blocks.length ? `<p class="muted">${esc(t("p.diff"))}: ${ids("B", f.blocks)}</p>` : ""}`);
-  const idea = (i) => card(`i${i.id}`, `I${esc(i.id)} · ${esc(t("p.type.idea"))}`, `<p class="stitle">${prose(i.title)}</p>${i.at ? `<p class="sat">${esc(i.at)}</p>` : ""}<p>${prose(i.text)}</p>`);
+  const idea = (i) => card(`i${i.id}`, `I${esc(i.id)} · ${esc(t("p.type.idea"))}`, `<p class="stitle">${prose(i.title)}</p>${i.at ? `<p class="sat">${esc(i.at)}</p>` : ""}<p>${prose(i.text)}</p>${i.blocks.length ? `<p class="muted">${esc(t("p.diff"))}: ${ids("B", i.blocks)}</p>` : ""}`);
   const groups = [["p.group.decision", data.questions.filter((q) => q.kind === "decision").map(question)], ["p.group.finding", data.findings.map(finding)],
     ["p.group.idea", data.ideas.map(idea)], ["p.group.fact", data.questions.filter((q) => q.kind !== "decision").map(question)]];
   const decisions = `<section id="decisions"><h2>${esc(t("p.tab.decisions"))}</h2>
