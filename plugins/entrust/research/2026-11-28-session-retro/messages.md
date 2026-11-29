@@ -24,3 +24,9 @@ item 13).
 6. The owner framed the work: rnd is a meta-skill, a skill for developing a skill while working on it, which lets the
    agent improve itself, become aware of itself, and put that behaviour into text so it can be reproduced. Reflection
    is the most important part of the skill; effective work on a skill's development is the second.
+
+## 2026-11-29
+
+7. On the closing report, the owner asked why the stop lives in `AGENTS.md` when a session applying rnd elsewhere
+   has no access to it, and reminded the coordinator that the decisions recommended and discussed with a critic are
+   the coordinator's to take, so the owner is not needed for them.
