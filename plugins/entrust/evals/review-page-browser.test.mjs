@@ -190,6 +190,23 @@ test("a finding's and an idea's text show whole on their card, where the owner a
     return cards.every((c) => !c.cut) && cards[0].text.endsWith(LONG_END) || JSON.stringify(cards.map(({ k, cut, text }) => ({ k, cut, end: text.slice(-60) })));
   }));
 
+test("a finding's fix has one name on its card and in the code's margin, in English and in Russian",
+  "the margin called it «Fix» and the card «Proposed fix», and the Russian margin «Рекомендация», the word of the reviewer's recommendation on a choice (the page's audit, 2026-11-29)",
+  async () => {
+    const out = [];
+    for (const [url, word] of [[THEMED_URL, "Proposed fix"], [RU_URL, "Предлагаемое исправление"]]) {
+      const o = await open(url + "#code/b2");
+      try {
+        await o.page.waitForTimeout(300);
+        const margin = await text(o.page, "#note-2 .ni-fix");
+        await o.page.goto(url + "#decisions/f1"); await o.page.waitForSelector(".tabbar"); await settle(o.page);
+        const card = await text(o.page, "#card-f1 .card-fix");
+        if (!margin.startsWith(word + ":") || !card.startsWith(word)) out.push(`${word}: margin «${margin.slice(0, 40)}», card «${card.slice(0, 40)}»`);
+      } finally { await o.close(); }
+    }
+    return !out.length || out.join("; ");
+  });
+
 test("a decision made in the code's margin shows in Decisions, and j walks the decisions with code",
   "the margin note is where the owner answers in Code; both views read one state",
   cased(THEMED_URL, {}, async (page) => {

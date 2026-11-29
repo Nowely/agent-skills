@@ -11,6 +11,9 @@ forensics remain in the repository references and release notes.
   open, and an idea never reached Code at all (the page's audit).
 - review's page shows a finding's and an idea's text whole on its card. It was cut at three lines with no way to open
   it, so the owner answered a finding without its last sentences.
+- review's page names a finding's fix «Proposed fix» in the code's margin as on its card; the margin said «Fix», and
+  in Russian «Рекомендация», the word of the reviewer's recommendation on a choice. The Russian printout calls the fix
+  «Исправление», and the page writes «diff» one way.
 
 ## 0.52.2 — 2026-11-29
 
