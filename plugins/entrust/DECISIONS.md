@@ -150,6 +150,17 @@ What the owner decided among options for entrust, with each option refused and w
   a turn of the user's and the owner ranks reflection first
 - Evidence: [cold/result.md](research/2026-11-28-session-retro/cold/result.md), C6; [refl2/audit.md](research/2026-11-28-session-retro/refl2/audit.md), finding 1 (the line is untested)
 
+## D13. The asks a pass over all goals found dropped without the owner's word are closed, or made readings of the next real uses, each by the recommendation it carries.
+
+- Date: 2026-11-29
+- Word: [real-use/messages.md](research/2026-11-29-real-use/messages.md) item 9
+- Stands at: no rule; the fourteen rows and what becomes of each are [goals-2.md](research/2026-11-29-real-use/pass/goals-2.md), section 4
+- Rejected: leaving the rows as found, because the owner's doubt that something was forgotten was exactly this; a
+  critic for each row, because their harm is hypothetical and closing is a real option by minimalism; a line in rnd
+  that reads earlier runs' asks at the plan, because it is a second owner of what the ledger holds, and another user
+  of rnd has no earlier runs
+- Evidence: [pass/direction.md](research/2026-11-29-real-use/pass/direction.md), sections 2 and 3; [pass/goals.md](research/2026-11-29-real-use/pass/goals.md), section 2
+
 [agents]: ../../AGENTS.md
 [issues]: ISSUES.md
 [skill]: plugin/skills/rnd/SKILL.md

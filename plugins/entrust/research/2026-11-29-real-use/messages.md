@@ -20,6 +20,9 @@ Paraphrased in English by the coordinator from the owner's messages, never verba
 8. The owner: do it by the coordinator's plan and release a new version, and compact the context first. Taken with
    it, as recommended: E190 retires only the claim that evidence and from zero are one lens, and the condition keeps
    naming both lenses; option D joins root D4's rejected options.
+9. The owner, on line 1's list and line 3's count: the privacy reader is better on Sonnet, and the evaluator better on
+   Opus; otherwise go. Taken as agreement with each of the fourteen recommendations in `pass/goals-2.md` section 4,
+   and as the word for line 3's two sessions and six agents with those two models changed.
 
 ## Promised or started outside the plan
 
@@ -29,4 +32,5 @@ Paraphrased in English by the coordinator from the owner's messages, never verba
 - [ ] the request reader at delivery, proposed to the owner; waits behind the owner's own idea on text quality (item 7)
 - [x] the pass over all goals, the reflection and a critic of direction (messages item 4): `pass/`
 - [ ] 0.52.3
-- [ ] the plan of the whole, line 1: the ledger brought up to date (`pass/goals-2.md`) and the dropped asks put to the owner, waiting on their answer
+- [x] the plan of the whole, line 1: the ledger brought up to date (`pass/goals-2.md`) and the dropped asks put to the owner (item 9); the closing words in entrust's DECISIONS.md
+- [ ] the models of rnd's Agents table for the privacy reader and the evaluator, after item 9: put to the owner whether rnd's table follows
