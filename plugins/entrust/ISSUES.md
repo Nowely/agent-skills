@@ -10,6 +10,18 @@ pinned to a commit is that commit's address, with today's beside it. A path that
 `research/` under `plugins/entrust/`, and any other under the repository root; `:N` continues the file named
 before it. A file name that several skills hold (`driver.mjs`, `agent-run.mjs`) carries its skill.
 
+## E197. A change that answers rnd's request reader at delivery is read by no one, and the retro and delivery treat its `unknown` rows differently
+
+**Evidence, level 2: one fresh reader.** At step 8 a row of the request reader's is answered with a change and the
+route's checks rerun (`rnd/SKILL.md:126-127`), but nothing says whether the reader reads again, and step 9 reports
+each agent's marks (`:135`), which then describe the delivery before the change. Step 8 answers `part`, `not met` and
+`unknown` rows (`:126`), while a retro reports only `part` and `not met` (`rnd/references/reflection.md`, "A
+retro", step 4). The second request reader at the delivery of this change found both
+(`research/2026-11-29-real-use/delivery/request-reader-2.md`, findings 2 and 4).
+
+**Issue text.** When rnd's request reader at delivery leads to a change, say whether it reads the result again or
+the report says its marks predate the change; and give its `unknown` rows one treatment in a retro and at delivery.
+
 ## E196. rnd's plan names a lens whose condition can come to hold, and the critic of direction's second start is offered after a round
 
 **Evidence, level 2: two fresh readers.** The plan names each lens "whose condition holds or can come to hold"
