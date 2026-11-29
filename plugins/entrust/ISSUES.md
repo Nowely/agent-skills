@@ -10,18 +10,6 @@ pinned to a commit is that commit's address, with today's beside it. A path that
 `research/` under `plugins/entrust/`, and any other under the repository root; `:N` continues the file named
 before it. A file name that several skills hold (`driver.mjs`, `agent-run.mjs`) carries its skill.
 
-## E191. The session retro's reader A records the owner's word about texts as one about tests
-
-**Evidence, level 1.** `research/2026-11-28-session-retro/reader-a.md:66` (row 43) and `:296` (item 13) give the
-owner's word as "the hard part is good tests". The owner's message, which is private, named the difficulty of quality
-texts. The reading as tests was the coordinator's, stated in its reply and never confirmed by the owner. The recoverer
-returned this (`research/2026-11-28-session-retro/recover/recovered.md:60-62`, item 1.11), and the privacy reader of
-that return checked it against the window.
-
-**Issue text.** Reader A's return in the session retro turns the owner's word about quality texts into one about good
-tests, at rows 43 and 13. Restate both as the owner's word about texts, and drop the tests reading or mark it as the
-coordinator's.
-
 ## E190. The critic of direction is a lens with no row in the lens table
 
 **Evidence, level 1.** `rnd/SKILL.md:61` starts a lens when "its row in reflection.md holds", and `:97`, `:120` and

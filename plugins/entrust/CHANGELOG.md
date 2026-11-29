@@ -14,6 +14,8 @@ forensics remain in the repository references and release notes.
 - The research runs' messages files rest their paraphrases of the owner on the owner's word that messages may be
   saved without asking, in English and never verbatim. One file had cited an item that approved only requirement
   rows (E193), and another had said its paraphrases awaited a word never recorded (E189).
+- The session retro's reader A gives the owner's word on the hard part as quality texts, as the owner wrote it, and marks the
+  reading as tests as the coordinator's, never confirmed (E191).
 
 ## 0.52.1 — 2026-11-29
 
