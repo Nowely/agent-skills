@@ -23,6 +23,8 @@ Paraphrased in English by the coordinator from the owner's messages, never verba
 9. The owner, on line 1's list and line 3's count: the privacy reader is better on Sonnet, and the evaluator better on
    Opus; otherwise go. Taken as agreement with each of the fourteen recommendations in `pass/goals-2.md` section 4,
    and as the word for line 3's two sessions and six agents with those two models changed.
+10. The owner: do not dwell on fewer decisions reaching the owner. It is not worth much effort and is not a central
+    problem.
 
 ## Promised or started outside the plan
 

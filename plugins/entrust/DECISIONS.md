@@ -161,6 +161,16 @@ What the owner decided among options for entrust, with each option refused and w
   of rnd has no earlier runs
 - Evidence: [pass/direction.md](research/2026-11-29-real-use/pass/direction.md), sections 2 and 3; [pass/goals.md](research/2026-11-29-real-use/pass/goals.md), section 2
 
+## D14. Fewer decisions reaching the owner is not a central aim of rnd: it gets no line, no measurement and no candidate of its own.
+
+- Date: 2026-11-29
+- Word: [real-use/messages.md](research/2026-11-29-real-use/messages.md) item 10
+- Stands at: no rule
+- Rejected: a carrier for it in rnd, because the owner judged it not worth much effort, and root D4 already rejected
+  three carriers on evidence; a count of questions that sends a candidate on a miss, for the same reason. A count
+  taken in a run's readings is recorded and leads nowhere
+- Evidence: [pass/direction.md](research/2026-11-29-real-use/pass/direction.md), section 3; [result-2.md](research/2026-11-29-real-use/result-2.md), reading 8
+
 [agents]: ../../AGENTS.md
 [issues]: ISSUES.md
 [skill]: plugin/skills/rnd/SKILL.md
