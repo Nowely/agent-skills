@@ -65,3 +65,6 @@ Paraphrased in English by the coordinator from the owner's messages, never verba
     - the lines that round 10's fresh reader marked idle stay, and that debt is closed;
     - goal item 5 is deferred until after the test;
     - goal item 6 and the text-quality comparison are deferred, as a separate line of work after the test.
+21. The owner gave the word to write the two candidate lines (the stop named before the run's next round, and the
+    auditor on a Change), and to read the test's cases and marks for privacy and track them. Then comes a talk on the
+    results and the next steps: a status, the results and recommendations, with a critic of direction recommended.
