@@ -9,6 +9,8 @@ forensics remain in the repository references and release notes.
   names, and draws a kept block an item sits on as one that needs the owner. A finding about a missing test, placed on a
   kept test block, was absent from Code, whose walk then said every decision with code was decided while it stayed
   open, and an idea never reached Code at all (the page's audit).
+- review's page shows a finding's and an idea's text whole on its card. It was cut at three lines with no way to open
+  it, so the owner answered a finding without its last sentences.
 
 ## 0.52.2 — 2026-11-29
 

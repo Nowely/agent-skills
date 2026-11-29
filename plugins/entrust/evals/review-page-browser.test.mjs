@@ -75,6 +75,7 @@ record.screens[0] = { ...record.screens[0], revision: "head", sources: [{ ref: "
 // A finding text long enough that a clamped card would cut it.
 const LONG = "The archive reader converts the currency code while it reads each row, so the display sees only what the reader chose to keep. ".repeat(4).trim();
 record.findings[1].what = LONG;
+const LONG_END = LONG.slice(-40);
 const THEMED_URL = render("themed", record);
 const RU = { ...structuredClone(record), language: "ru" }, RU_URL = render("ru", RU);
 // A continuation of the themed review: the same diff, its first block carried, two replies to earlier comments.
@@ -180,6 +181,13 @@ test("Decisions shows each card once with a side panel of its context, not a cop
     const panel = await text(page, "#ctx-decisions");
     if (!/Context for F2/.test(panel) || (await page.locator("#ctx-decisions .choice").count())) return `the panel is not the context: ${panel.slice(0, 120)}`;
     return (await page.locator("#ctx-decisions .excerpt").count()) > 0 || "the panel shows no code for F2";
+  }));
+
+test("a finding's and an idea's text show whole on their card, where the owner answers them",
+  "a finding's text was cut at three lines with no way to open it, so the owner answered without its last sentences (the page's audit, 2026-11-29)",
+  cased(THEMED_URL + "#decisions", {}, async (page) => {
+    const cards = await page.evaluate(() => ["f2", "i1"].map((k) => { const p = document.querySelector(`#card-${k} .card-text`); return { k, cut: p.scrollHeight > p.clientHeight + 1, text: p.innerText }; }));
+    return cards.every((c) => !c.cut) && cards[0].text.endsWith(LONG_END) || JSON.stringify(cards.map(({ k, cut, text }) => ({ k, cut, end: text.slice(-60) })));
   }));
 
 test("a decision made in the code's margin shows in Decisions, and j walks the decisions with code",
