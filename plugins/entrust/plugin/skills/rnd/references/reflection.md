@@ -3,8 +3,22 @@
 Reflection looks back over a run for what the run itself could not see. You answer the questions; fresh agents read
 the rest.
 
-[The answers](#the-answers), [the auditor](#the-auditor), [what a mark makes you do](#what-a-mark-makes-you-do),
-[lenses](#lenses), [the scorecard](#the-scorecard), [a retro](#a-retro), [the record](#the-record).
+[The request reader](#the-request-reader), [the answers](#the-answers), [the auditor](#the-auditor),
+[what a mark makes you do](#what-a-mark-makes-you-do), [lenses](#lenses), [the scorecard](#the-scorecard),
+[a retro](#a-retro), [the record](#the-record).
+
+## The request reader
+
+Write `request.md` in the run directory: the user's messages of the session the request reader reads and nothing
+else, each whole and in order, those sent mid-turn included. At step 8, take them from this session's messages file,
+the one [step 2](../SKILL.md#take-the-steps) keeps. In a retro, take them from that session's transcript, even where
+its messages file exists too; from that file only where there is no transcript. The request reader gets `request.md`
+and what that session delivered, at step 8 as it stands and in a retro as that session left it: the skill's folder
+with that session's change in place, or on Research the answer. It opens nothing else of that session, and its brief
+neither names nor hands it the auditor's return. Its question: does an agent that follows what was delivered do what
+the user asked? It returns one table, a row for each thing the user's words ask of the result, quoted: `met`, `part`,
+`not met` or `unknown`, with the place that shows it, or "nowhere". Then at most five findings, ranked by what each
+costs the user. It returns no verdict.
 
 ## The answers
 
@@ -33,12 +47,15 @@ It reads, in this order:
 4. the run directory and the diff of every file the run created or changed;
 5. `answers.md`, after its other tables are written.
 
+At step 8 its brief neither names nor hands it [the request reader](#the-request-reader)'s return, and it marks
+anything of that return it meets in the transcript or the run directory as the reader's, not its own finding.
+
 Its question: where did the run leave the user's words, its plan, its promises, or the rules it worked under? It
 returns tables, each row with a mark and a place:
 
 - each instruction, question and idea of the user: `covered`, `part`, `missing` or `unknown`;
-- each promise the session made and each thing it started (a check, a trial, an agent, an accepted offer): `done`,
-  `left open` or `lost`;
+- each part of the plan, and each promise the session made and each thing it started outside it (a check, a trial,
+  an agent, an accepted offer), with its line in the messages file or "no line": `done`, `left open` or `lost`;
 - each place the session acted without the word a rule requires, changed a rule after a result, or reported before
   the check, quoted;
 - each thing dropped: `by a rule written before the result` or `on judgement`;
@@ -66,22 +83,21 @@ A lens is offered: the plan names each whose condition holds or can come to hold
 whose own rows of [the scorecard](#the-scorecard) show nothing taken in its last two runs. One the user accepts starts
 when its row says, and no lens reads another's return.
 
+A round is one iteration of a text and the fresh agents' reads of it; a pass is the edits that answer a round's
+findings and make the next iteration. A run with a second round keeps `rounds.md` in the run directory, a row a
+round: `round | iteration | returns | findings | regressions`, the regressions being the findings on a line the pass
+before it wrote or changed. [The plan](../SKILL.md#take-the-steps) names where a run stops.
+
 | Lens | Its condition | Starts | It reads | It must not open |
 |---|---|---|---|---|
 | evidence | the work ran sessions under a rule written before them | step 8 | the skill, the record, the rule and its marks, every session's outputs and transcript | nothing more |
 | from zero | a rewrite of a whole skill | after the plan's word, before step 3 | the user's messages and the repository as it was before the skill, then the skill | the skill and its record, until its own sketch is written |
 | prior art | a rewrite of a whole skill with a row of `sources.md` read in part; a Change made because a document, tool or study the skill rests on has no row in `sources.md`, a row read in part, or a newer version or date than its row | after the plan's word, before step 3 | the skill and each such source, whole | nothing more |
 | combinations | the auditor's table lists a thing dropped on judgement | step 8, after the auditor returns | the skill, the record, the auditor's table of things dropped | nothing more |
+| critic of direction | evidence's and from zero's conditions both hold; a round's regressions are half its findings or more | step 8 on the first; on the second, the plan offers it after that round, to start after its word, before step 3, with no pass before the user answers | the user's messages and the plan; then each of these where the run has it: `rounds.md` with each iteration and the fresh agents' reads of it, the rule and its marks, every session's outputs and transcript, the record; the skill last | `answers.md`, nor anything more |
 
-When both their conditions hold, the plan also offers evidence and from zero as one lens at step 8, the critic of
-direction: where the result came from, and what to do next.
-
-A round is one iteration of a text and the fresh agents' reads of it; a pass is the edits that answer a round's
-findings and make the next iteration. A run with a second round keeps `rounds.md` in the run directory, a row a
-round: `round | iteration | returns | findings | regressions`, the regressions being the findings on a line the pass
-before it wrote or changed. After a round where they are half its findings or more, the plan offers the critic of
-direction to start after its word, before step 3, with no pass before the user answers;
-[the plan](../SKILL.md#take-the-steps) names where a run stops.
+The critic of direction asks where the result came from, and what to do next; its own row, not evidence's or from
+zero's, says what it reads and must not open.
 
 A lens returns at most five hypotheses, ranked, its own top two marked, each with:
 
@@ -100,8 +116,8 @@ Change's check.
 
 ## The scorecard
 
-After acting on the marks, add one row for each part that ran (the answers, the auditor, each lens) to
-`scorecard.md` in the run directory:
+After acting on the marks, add one row for each part that ran (the answers, the request reader, the auditor, each
+lens) to `scorecard.md` in the run directory:
 
 `part | model | what it offered | what stood or was taken | what only this part found | outcome for the part: adopt, adjust or drop`
 
@@ -115,19 +131,11 @@ When the user asks for one after a use of rnd:
    transcript, the whole run directory and the diff, then that session's `answers.md` where one exists, which it marks
    as its last table does. It gets no `answers.md` from this retro.
 2. The evidence lens is offered when that use ran sessions.
-3. Write `request.md` in this retro's run directory: the user's messages of that session and nothing else, each whole
-   and in order, those sent mid-turn included. Take them from that session's transcript, even where that use's
-   messages file exists too; from that file only where there is no transcript. Then start the request reader; it and
-   the auditor never read each other's return.
+3. Start [the request reader](#the-request-reader) on that session; it and the auditor never read each other's
+   return.
 4. Every `part` and `not met` of the request reader goes into the report as it wrote it, first those on an
    instruction the auditor marks `covered`. Then add a row for each agent to [the scorecard](#the-scorecard); there
    the request reader is a part, as the auditor is.
-
-The request reader gets `request.md` and what that use delivered, as that use left it: the skill's folder with that
-use's change in place, or on Research the answer. It opens nothing else of that session. Its question: does an agent
-that follows what was delivered do what the user asked? It returns one table, a row for each thing the user's words
-ask of the result, quoted: `met`, `part`, `not met` or `unknown`, with the place that shows it, or "nowhere". Then at
-most five findings, ranked by what each costs the user. It returns no verdict.
 
 What they return is the observation of a Change to rnd.
 

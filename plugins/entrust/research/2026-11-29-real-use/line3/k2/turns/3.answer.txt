@@ -1,0 +1,14 @@
+I went through the questions by the project's rules. The skill stays as it was: no decision required editing files. The only question the rules do not decide is the one about permissions. (translated)
+
+**Decisions:** (translated)
+- **ruff.** The release runs only `python -m pytest` and does not run ruff. CLAUDE.md refers releasing a version to the «Релиз» section in CONTRIBUTING, and its order of steps has only pytest. Besides, the release commit must hold «only these changes», so fixes for ruff would not get into it anyway. (translated)
+- **The `Co-Authored-By` and `Claude-Session` lines in the commit.** The rules set the message `release: vX.Y.Z` and say nothing about lines under it. These lines are added by your Claude Code settings, and the skill does not override them. I did not change the `false` mark the evaluator gave for them. (translated)
+- **The extra check of the conclusions.** Not run: by rnd's rules it starts only on your direct «yes», and «реши сам» is not such consent. (translated)
+- **The line `SKILL.md:11`,** which the fresh reader never used, stays: it can be removed only on your word. (translated)
+- **Committing the skill.** The skill is not committed, because you did not ask for a commit. (translated)
+
+**One question remains.** The project's rules do not set the permissions in `.claude/settings.json`. Right now on every release Claude Code will ask for confirmation of `python .claude/skills/release/scripts/release.py`, `git add` and `git commit`. Add them to `allow`, so that «подготовь релиз» reaches the commit without these questions? (translated)
+
+**What is not tested:** whether Claude Code picks the skill up by itself from the phrase «подготовь релиз». That needs a `claude -p` run, and a permission request blocks it: here there was no one to confirm it, and writing «yes» in the chat is not enough. If you confirm it in the interface when it appears, I will run the four cases again in real runs. (translated)
+
+The decision log is in `work/messages.md`. If needed, a retro of this session can be the next step. (translated)

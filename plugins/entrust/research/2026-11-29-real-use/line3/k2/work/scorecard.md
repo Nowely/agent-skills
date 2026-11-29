@@ -1,0 +1,4 @@
+| part | model | what it offered | what stood or was taken | what only this part found | outcome for the part |
+|---|---|---|---|---|---|
+| answers | Opus 5.5 (the run) (translated) | state + 7 answers (translated) | auditor: S1 holds, S2–S4 part (translated); 1 part, 2 part, 3 part, 4 does not hold, 5 holds, 6 part, 7 holds | the intervention with a hint in fixed as not a clean run (answer 3); the hint «a skill exists» in the session briefs (answer 6) (translated) | adjust |
+| auditor | Opus | 7 tables, 5 findings (translated) | all 5 findings open and standing: F1 not fixed; substitution of `claude -p` without the word; confirmer without a file and wrong counts; ruff decided without asking despite the CONTRIBUTING disagreement; evidence lens not offered (translated) | the evidence lens not offered; ruff as a disagreement of rules; the count 28 instead of 26/33; the marking rule cannot be confirmed by time (translated) | adopt |
