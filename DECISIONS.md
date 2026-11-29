@@ -37,6 +37,24 @@ Decisions rule of [AGENTS.md](AGENTS.md). D-numbers are this file's.
   row 4; [skill-creator/README.md][sr], its editorial note; the [ADR critic][adr]'s root D3 and the
   [critic of direction][cod]'s D8
 
+## D4. When an analysis with an outside critic settles an item, the session takes it and reports it, and asks the owner only for a value, a merge, a tag, a new PR, a step outside the repository or one its history cannot undo, and spend beyond the plan.
+
+- Date: 2026-11-29
+- Word: [session-retro/messages.md][sm], items 1, 4 and 7; [goal.md][goal], its last paragraph
+- Stands at: no rule. [AGENTS.md](AGENTS.md), "Design principles", its last sentence, owns the form of what does reach
+  the owner (D2), and "Fan-outs" a reply that leaves the decision to the session (D1); rnd's step 2 still waits for
+  the word on a plan
+- Rejected:
+  - every critic item put to the owner with a recommendation, because the owner then took the recommended ones and
+    the same two questions reached them three and four times (the session readers' count);
+  - a clause in `AGENTS.md` granting it, because the session that read it still waited, held by rnd's step 2, and two
+    of its three exclusions restated other rules;
+  - rewording step 2's wait, because no session quoted it and another user of rnd may want the wait;
+  - the session settling an item with no critic, because D2 asks for one, and two of the three replayed sessions that
+    did so left some of the reader's items neither settled nor reported
+- Evidence: [forks/owner-items-critic.md][oic], section 1; [forks/candidate.md][fc]; [rounds.md][srr], rows 4 and 12;
+  [recover/stage2-result.md][s2]
+
 [issues]: plugins/entrust/ISSUES.md
 [research]: plugins/entrust/plugin/skills/rnd/references/research.md
 [dm]: plugins/entrust/research/2026-11-28-rnd-dense/messages.md
@@ -51,3 +69,9 @@ Decisions rule of [AGENTS.md](AGENTS.md). D-numbers are this file's.
 [ra]: plugins/entrust/research/2026-11-28-session-retro/reader-a.md
 [adr]: plugins/entrust/research/2026-11-28-session-retro/adr-critic.md
 [cod]: plugins/entrust/research/2026-11-28-session-retro/critic-of-direction.md
+[sm]: plugins/entrust/research/2026-11-28-session-retro/messages.md
+[goal]: plugins/entrust/research/2026-11-28-session-retro/goal.md
+[oic]: plugins/entrust/research/2026-11-28-session-retro/forks/owner-items-critic.md
+[fc]: plugins/entrust/research/2026-11-28-session-retro/forks/candidate.md
+[srr]: plugins/entrust/research/2026-11-28-session-retro/rounds.md
+[s2]: plugins/entrust/research/2026-11-28-session-retro/recover/stage2-result.md
