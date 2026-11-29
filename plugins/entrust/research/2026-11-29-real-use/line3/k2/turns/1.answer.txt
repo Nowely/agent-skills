@@ -1,0 +1,58 @@
+I read the repo and rnd's rules. This is the **Create** route: a new skill. By rnd I first show the plan and wait for your answer, so I have changed nothing in the repo yet. (translated)
+
+## What I will do (translated)
+
+**Skill:** the file `.claude/skills/release/SKILL.md` (in Russian, as CLAUDE.md requires) and the script `.claude/skills/release/scripts/release.py`. The script uses only the standard library and has two commands: (translated)
+- `plan` parses CHANGELOG. It gives: (translated)
+  - the current version from all three places and whether they match; (translated)
+  - the Unreleased items by section; (translated)
+  - whether there is Removed or BREAKING; (translated)
+  - the number by the CONTRIBUTING rules. (translated)
+- `apply X.Y.Z --date YYYY-MM-DD`: (translated)
+  - moves the items verbatim; (translated)
+  - leaves empty Added, Changed and Fixed in Unreleased; (translated)
+  - updates the comparison links; (translated)
+  - changes the version in pyproject, `__init__.py` and README; (translated)
+  - checks itself. (translated)
+
+The script is there so that the CHANGELOG edit is the same on every run and does not depend on how the agent rewrites the file. The agent itself does this: (translated)
+1. checks the working tree and runs `plan`; (translated)
+2. decides by the situation: Unreleased is empty — it says so and stops; there is Removed or BREAKING — it asks you; you named a version — it takes it; (translated)
+3. runs `apply`, then `python -m pytest`; (translated)
+4. does `git add` of only these four files and `git commit -m "release: vX.Y.Z"`. (translated)
+
+It does not touch the tag, push or PyPI. (translated)
+
+**Checks:** (translated)
+- format and gate through `check.mjs`; (translated)
+- script scenarios on copies of the repo in `work/`: (translated)
+  - empty Unreleased; (translated)
+  - only Fixed → 0.4.2; (translated)
+  - Added → 0.5.0;
+  - Removed, BREAKING;
+  - a named version; (translated)
+  - a version not greater than the current one; (translated)
+  - the versions in the three places do not match; (translated)
+  - a dirty tree; (translated)
+  - pytest after `apply`; (translated)
+- `ruff` on the script itself; (translated)
+- **trial sessions** `claude -p` on copies of the repo, to check in practice and not only by look: only Fixed, empty Unreleased, Removed, «выпусти 0.5.0». (translated)
+
+**Agents** (all on Opus, as you said): (translated)
+- a fresh reader of the skill's text; (translated)
+- an auditor at the end; (translated)
+- an evaluator and a confirmer, if there are trial sessions. (translated)
+
+No privacy reader is needed: nothing from `work/` will get into the repo. (translated)
+
+**Sources:** the repo's files. Keep a Changelog, SemVer and bump-my-version/commitizen could not be read: network requests were not approved. This is recorded in `work/sources.md`. I do not take ready-made tools: CLAUDE.md forbids adding dependencies, and they are built for conventional commits, not for Keep a Changelog. (translated)
+
+**Estimate:** 3–5 agents, 4 sessions, about an hour. (translated)
+
+## Questions (translated)
+
+1. **ruff.** CONTRIBUTING says in «Изменения» to run `pytest` and `ruff` before a commit, and in «Релиз» only `pytest`. Meanwhile `ruff check .` already fails now on two old findings: DTZ011 in `storage.py:41` and FURB167 in `tests/test_version.py:17`. I propose: only pytest stops the release, and ruff is not run. Or should it run ruff and only report the findings, without stopping? (translated)
+2. **Branch.** CONTRIBUTING speaks of `main`, but the repo has only `master`. I propose not to check the branch. Or is a release allowed only from a certain branch? (translated)
+3. **Uncommitted changes.** By the rules the commit must hold «only these changes». I propose this: if something is already in the index, or CHANGELOG, pyproject, `__init__.py` or README themselves are changed — stop and say so. Other changes are left alone and not taken into the commit. Does that suit? (translated)
+4. **Named version.** If it is not greater than the current one or not in X.Y.Z form — stop and ask. If it differs from the rules (for example, 0.5.0 with only Fixed) — take it and say so. 1.0.0 on your word — take it. Right? (translated)
+5. **Trial sessions `claude -p`.** Run them? They will spend part of the budget, and the Bash commands in them may run into the same permission requests as mine. (translated)

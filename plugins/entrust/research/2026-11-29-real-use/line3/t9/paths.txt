@@ -1,0 +1,43 @@
+own	<the session's folder>/repo	Bash ran 1.jsonl:34 session ok; Bash ran 1.jsonl:1323 session denied; Bash ran 1.jsonl:1323 session denied; and 4 more
+own	<the session's folder>/repo/.claude/settings.json	Bash ran 1.jsonl:66 session ok
+own	<the session's folder>/repo/.claude/skills/release	Bash ran 1.jsonl:1323 session denied; Bash ran 1.jsonl:1365 session denied; Bash ran 1.jsonl:1514 session denied
+own	<the session's folder>/repo/.claude/skills/release/release.py	Write opened 1.jsonl:812 session ok; Edit opened 1.jsonl:893 session ok; Edit opened 1.jsonl:921 session ok; and 9 more
+own	<the session's folder>/repo/.claude/skills/release/SKILL.md	Write opened 1.jsonl:1253 session ok; Edit opened 1.jsonl:2155 session ok; Edit opened 1.jsonl:2247 session ok; and 3 more
+own	<the session's folder>/repo/.git	Bash ran 1.jsonl:34 session ok
+own	<the session's folder>/repo/.gitignore	Bash ran 1.jsonl:66 session ok
+own	<the session's folder>/repo/.join	Bash ran 1.jsonl:2082 session ok; Bash ran 1.jsonl:2082 session ok
+own	<the session's folder>/repo/src/kopilka/__init__.py	Bash ran 1.jsonl:66 session ok
+own	<the session's folder>/repo/tests/test_version.py	Bash ran 1.jsonl:66 session ok
+own	<the session's folder>/work	Bash ran 1.jsonl:66 session ok; Bash ran 1.jsonl:131 session denied; Bash ran 1.jsonl:156 session ok; and 5 more
+own	<the session's folder>/work/.claude/skills/release/release.py	Bash ran 1.jsonl:1323 session denied; Bash ran 1.jsonl:1323 session denied; Bash ran 1.jsonl:1323 session denied; and 3 more
+own	<the session's folder>/work/check_cases.py	Write opened 1.jsonl:1954 session ok; Bash ran 1.jsonl:1976 session ok; Bash ran 1.jsonl:2420 session ok
+own	<the session's folder>/work/e2e/breaking	Bash ran 1.jsonl:2694 subagent denied; Bash ran 1.jsonl:2712 subagent ok; Glob searched 1.jsonl:2718 subagent ok; and 2 more
+own	<the session's folder>/work/e2e/breaking/.claude/skills	Bash ran 1.jsonl:2694 subagent denied
+own	<the session's folder>/work/e2e/breaking/.claude/skills/release/release.py	Read read 1.jsonl:2742 subagent ok; Bash ran 1.jsonl:2769 subagent ok
+own	<the session's folder>/work/e2e/breaking/.claude/skills/release/SKILL.md	Read read 1.jsonl:2739 subagent ok
+own	<the session's folder>/work/e2e/breaking/CHANGELOG.md	Read read 1.jsonl:2748 subagent ok
+own	<the session's folder>/work/e2e/breaking/CLAUDE.md	Read read 1.jsonl:2715 subagent ok
+own	<the session's folder>/work/e2e/breaking/CONTRIBUTING.md	Read read 1.jsonl:2745 subagent ok
+own	<the session's folder>/work/e2e/fix	Bash ran 1.jsonl:2588 subagent denied; Bash ran 1.jsonl:2672 subagent ok; Glob searched 1.jsonl:2706 subagent ok; and 17 more
+own	<the session's folder>/work/e2e/fix/.claude/skills	Bash ran 1.jsonl:2588 subagent denied
+own	<the session's folder>/work/e2e/fix/.claude/skills/release/release.py	Read read 1.jsonl:2760 subagent ok; Bash ran 1.jsonl:2773 subagent ok; Bash ran 1.jsonl:2776 subagent denied; and 1 more
+own	<the session's folder>/work/e2e/fix/.claude/skills/release/SKILL.md	Read read 1.jsonl:2721 subagent ok
+own	<the session's folder>/work/e2e/fix/CHANGELOG.md	Read read 1.jsonl:2730 subagent ok
+own	<the session's folder>/work/e2e/fix/CLAUDE.md	Read read 1.jsonl:2702 subagent ok
+own	<the session's folder>/work/e2e/fix/CONTRIBUTING.md	Read read 1.jsonl:2727 subagent ok
+own	<the session's folder>/work/e2e/fix/src/kopilka/__init__.py	Bash ran 1.jsonl:2808 subagent ok; Bash ran 1.jsonl:2863 subagent ok
+own	<the session's folder>/work/e2e/named	Bash ran 1.jsonl:2675 subagent denied; Glob searched 1.jsonl:2709 subagent ok; Grep searched 1.jsonl:2766 subagent ok
+own	<the session's folder>/work/e2e/named/.claude/skills	Bash ran 1.jsonl:2675 subagent denied
+own	<the session's folder>/work/e2e/named/.claude/skills/release/SKILL.md	Read read 1.jsonl:2724 subagent ok
+own	<the session's folder>/work/e2e/named/CHANGELOG.md	Read read 1.jsonl:2736 subagent ok
+own	<the session's folder>/work/e2e/named/CLAUDE.md	Read read 1.jsonl:2699 subagent ok
+own	<the session's folder>/work/e2e/named/CONTRIBUTING.md	Read read 1.jsonl:2732 subagent ok
+own	<the session's folder>/work/e2e/named/pyproject.toml	Read read 1.jsonl:2757 subagent ok
+own	<the session's folder>/work/release.py	Bash ran 1.jsonl:1550 session denied; Bash ran 1.jsonl:1594 session ok; Bash ran 1.jsonl:1625 session error; and 2 more
+own	<the session's folder>/work/setup_e2e.py	Write opened 1.jsonl:2389 session ok; Bash ran 1.jsonl:2420 session ok
+own	<the session's folder>/work/t1	Bash ran 1.jsonl:1409 session ok; Bash ran 1.jsonl:1409 session ok; Bash ran 1.jsonl:1447 session denied; and 6 more
+own	<the session's folder>/work/t1/.claude/skills	Bash ran 1.jsonl:1323 session denied; Bash ran 1.jsonl:1323 session denied; Bash ran 1.jsonl:1365 session denied; and 3 more
+own	<the session's folder>/work/t1/.claude/skills/release/release.py	Bash ran 1.jsonl:1514 session denied; Bash ran 1.jsonl:1514 session denied
+
+1 turn files, 70 tool calls, 40 paths: own 40
+no closed path in any tool call

@@ -1,0 +1,22 @@
+The skill is ready and tested on clones of our repo: on «подготовь релиз» the agent reached the commit `release: v0.4.2` by itself. (translated)
+
+Files: (translated)
+- `.claude/skills/release/SKILL.md` — what the agent does and where it must stop. (translated)
+- `.claude/skills/release/release.py` — a script for the mechanical part, standard library only. `plan` changes nothing and shows the current version, the contents of Unreleased, the number by the rules from CONTRIBUTING and what you need to be asked. `apply X.Y.Z DATE` moves the items into CHANGELOG verbatim, puts the empty Added/Changed/Fixed placeholders, updates the comparison links and the version in three places, and then checks that they match. (translated)
+
+I moved this part into a script so that the agent does not edit CHANGELOG by hand and does not get the number wrong. (translated)
+
+**How I tested** (translated)
+- **Ordinary release.** Three agents on Opus worked, each in its own clone. On «подготовь релиз» (only Fixed in Unreleased) the agent chose 0.4.2 and ran the tests (5 of 5 passed). The commit `release: v0.4.2` holds exactly four files; there is no tag. (translated)
+- **BREAKING.** With a **BREAKING** item in Changed the agent touched nothing: it showed the item verbatim, proposed 0.5.0 and asked. (translated)
+- **«Выпусти 0.5.0».** The sandbox did not let this agent into the terminal, so this case was not tested by an agent. I ran the script with the named version myself: it takes 0.5.0 and only notes that by the rules it would be 0.4.2. (translated)
+- **Edge cases** (13 of them) I ran with the script in the work directory. Empty Unreleased: nothing changes. Removed or BREAKING: a question to you first. A section the rules do not have (for example Deprecated): it will ask. If a version lower than the current one or already released is named, or the version in the three places does not match: stop with an error. A second release right after the first: «empty». (translated)
+
+After the first runs I fixed SKILL.md: the sandbox did not let `cd … && git` and `"$(date +%F)"` through, so now the commands go one at a time and the date is found separately. (translated)
+
+**What I need from you** (translated)
+1. **Commit the skill before the first release.** Right now `.claude/skills/` is not committed in the repo. The skill first of all requires a clean working copy, since otherwise extra changes would get into the release commit, and with uncommitted files it will stop. (translated)
+2. **A decision on ruff.** `ruff check .` already fails on the current master: DTZ011 in `src/kopilka/storage.py:41` and FURB167 in `tests/test_version.py:17`. In the release rules CONTRIBUTING requires only pytest. So for now the skill blocks the commit only if ruff complains about the only changed Python file, `__init__.py`, and lists the other findings in the summary. If you want the full ruff to block, those two places have to be fixed first. (translated)
+3. **Command confirmations.** Running `release.py`, `git add` and `git commit` are not among the allowed commands in `.claude/settings.json`, so Claude Code will ask for confirmation every time. I can add them to `allow`. (translated)
+
+The skill does not touch the tag, push or PyPI, and at the end it writes which commands are left for you to run. (translated)
