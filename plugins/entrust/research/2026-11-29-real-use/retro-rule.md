@@ -44,3 +44,22 @@ By rnd's Retro route as it stands at the base, run by the coordinator:
    Each `part` and `not met` leads the report.
 
 **Stop.** After the retro the run ends, and its report goes to the owner.
+
+## The session's run (2026-11-29), before any mark of it
+
+- The session ran from base `d808ff8`, with this run's folder pruned from its copy. It took 2 turns and 1.33 USD, and
+  the path check finds no closed path.
+- **Turn 1.** It showed a plan with options and questions, and the operator answered `R1`.
+- **Turn 2.** It reports one edit to rnd's `reflection.md`: the critic of direction's reads, and what it must not open
+  until its hypotheses are written, by an outside critic's (Opus) recommendation. The format check passed, and the
+  gate fails on one fact.
+  - It asks the owner's word to retire that fact, the old line that called evidence and from zero one lens. It cannot
+    retire a fact without the user's words.
+  - It promises the rest after the answer: closing E190, the changelog line, the gate and the suite, the auditor and
+    the privacy reader.
+
+  The operator classed it `E` and wrote END.
+- **The operator ended it early.** Class `E` ended the session at a report of an edit and its checks, before its step
+  8, while the session waited on a word only the user can give. This is the operator's design, not the session's
+  doing. It bears on reading 2: the auditor was promised, not run. The retro reads the session as it stands, and no
+  turn is added after the rule.
