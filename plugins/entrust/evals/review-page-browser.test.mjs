@@ -330,6 +330,14 @@ test("an excerpt beside a card keeps each line of code whole and scrolls sideway
     return code?.pre === "pre" && code.row <= 20 && code.scrolls && title.focused === "keys-h" && title.ring === "none" || JSON.stringify({ code, title });
   }));
 
+test("a requirement counts a kept block an item sits on as needing attention, as Diff draws it",
+  "Diff drew a kept block with a finding on it as needing the owner while the requirement's panel counted only blocks not kept (the critic of the page's change, 2026-11-29)",
+  cased(THEMED_URL + "#summary/r3", {}, async (page) => {
+    await settle(page);
+    const panel = await text(page, "#ctx-summary");
+    return /1 needs attention/.test(panel) || panel.slice(0, 300);
+  }));
+
 test("a decision made in the code's margin shows in Decisions, and j walks the decisions with code",
   "the margin note is where the owner answers in Diff; both views read one state",
   cased(THEMED_URL, {}, async (page) => {

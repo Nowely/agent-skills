@@ -98,7 +98,7 @@ function rowAt(place) {
   }
   return null;
 }
-for (const c of ITEMS) { const at = rowAt(c.ref.place); c.placeRow = at; c.placeBlock = at?.row[3] || null; }
+for (const c of ITEMS) c.placeRow = rowAt(c.ref.place);
 // A line's key in the page: its file and its side's number; the export names it by path, side and number.
 const lkOf = (fi, r) => `${fi}:${r[0] === 2 ? "-" + r[1] : "+" + r[2]}`;
 const anchorOfLk = (lk) => { const [fi, side] = lk.split(":"); return { path: F[+fi].path, side: side[0] === "-" ? "base" : "head", line: +side.slice(1) }; };
@@ -948,7 +948,7 @@ function placeExcerpt(place, row) {
 }
 function excerptList(ids, key, first = 3) {
   if (!ids.length) return `<p class="muted">${esc(L("p.no-block"))}</p>`;
-  const sorted = [...ids].sort((a, b) => (blk(a).verdict === "keep") - (blk(b).verdict === "keep") || ORDER.indexOf(blk(a)) - ORDER.indexOf(blk(b)));
+  const sorted = [...ids].sort((a, b) => !attn(blk(a)) - !attn(blk(b)) || ORDER.indexOf(blk(a)) - ORDER.indexOf(blk(b)));
   const shown = S.more[key] ? sorted : sorted.slice(0, first);
   return shown.map((id) => excerptHtml(id)).join("") + (sorted.length > shown.length ? `<button class="btn sm" data-act="more" data-more="${esc(key)}">${esc(P("p.more.blocks", sorted.length - shown.length))}</button>` : "");
 }
@@ -956,7 +956,7 @@ function excerptList(ids, key, first = 3) {
 // by unit, one line each, those that need attention first. A row opens its excerpt in place, one at a time, so the
 // requirement stays in view; a route's step whose block does not serve the requirement itself is shown aside.
 function codeMap(r) {
-  const key = "req" + r.id, mine = new Set(r.blocks), seen = new Set(), attention = (id) => blk(id).verdict !== "keep";
+  const key = "req" + r.id, mine = new Set(r.blocks), seen = new Set(), attention = (id) => attn(blk(id));
   const at = (id) => { const i = ORDER.indexOf(blk(id)); return i < 0 ? 1e9 : i; };
   const row = (id, text, step) => {
     const b = blk(id), open = S.cmap[key] === id;
@@ -1092,7 +1092,6 @@ function cardHtml(c) {
   body += `<p class="leaving-note small">${esc(L("p.card.leaving"))}</p>`;
   const foot = [];
   if (c.blocks.length) foot.push(`<span class="lbl">${esc(L("p.diff"))}</span><span>${esc(P("p.count.blocks", c.blocks.length))}</span><button class="btn sm quiet" data-act="item-diff" data-key="${esc(c.key)}">${esc(L("p.show-in-diff"))}</button>`);
-  else if (c.placeBlock) foot.push(`<span class="lbl">${esc(L("p.at"))}</span>${chip("b", c.placeBlock)}`);
   if (foot.length) body += `<div class="card-foot">${foot.join("")}</div>`;
   const compact = `<div class="compact"><span class="card-id">${c.label}</span><span class="ctitle">${prose(itemTitle(c))}</span><span class="answer" data-compact-answer="${esc(c.key)}">${esc(compactAnswer(st))}</span><span class="status" data-status="${esc(c.key)}">${tagHtml(st)}</span><button class="btn sm quiet" data-act="selcard" data-key="${esc(c.key)}">${esc(L("p.change"))}</button></div>`;
   return `<article class="card selectable${settled ? " settled" : ""}${sel ? " sel open-full" : ""}${r.parent ? " child" : ""}" id="card-${esc(c.key)}" data-card="${esc(c.key)}" data-sel="card:${esc(c.key)}" tabindex="-1" aria-label="${esc(`${c.label}: ${itemTitle(c).slice(0, 120)}`)}">${compact}<div class="full">${body}</div></article>`;
@@ -1279,12 +1278,12 @@ function summaryPanel(sel) {
       <div class="psec"><p class="muted small">${esc(L("p.summary.select"))}</p></div>`);
   }
   if (sel.startsWith("req:")) {
-    const r = reqById.get(sel.slice(4)), fs = [...new Set([...r.broken, ...r.untested])], attn = r.blocks.filter((id) => blk(id).verdict !== "keep").length;
+    const r = reqById.get(sel.slice(4)), fs = [...new Set([...r.broken, ...r.untested])], need = r.blocks.filter((id) => attn(blk(id))).length;
     return panelWrap(esc(`${L("requirement")} R${r.id} · ${L("source." + r.source)}${r.established ? "" : ` · ${L("req.to-confirm")}`}`), prose(r.text), `
       <div class="psec"><h3>${esc(L("p.req.stated"))}</h3><p>${srcItems(r.sources)}</p>${r.screens.map(screenBox).join("")}</div>
       ${fs.length ? `<div class="psec"><h3>${esc(L("findings"))}</h3>${fs.map((f) => miniItem(itemByKey.get("f" + f))).join("")}</div>` : ""}
       <div class="psec"><h3>${esc(L("p.related"))}</h3>${relations("r", r.id)}</div>
-      <div class="psec"><h3>${esc(L("p.diff"))} · ${esc(P("p.count.blocks", r.blocks.length))}${attn ? ` · ${esc(P("p.count.attention", attn))}` : ""}${r.blocks.length ? `<button class="btn sm" data-act="req-diff" data-req="${esc(r.id)}">${esc(L("p.show-in-diff"))}</button>` : ""}</h3>${r.blocks.length ? codeMap(r) : `<p class="muted">${esc(L("p.no-block"))}</p>`}</div>`);
+      <div class="psec"><h3>${esc(L("p.diff"))} · ${esc(P("p.count.blocks", r.blocks.length))}${need ? ` · ${esc(P("p.count.attention", need))}` : ""}${r.blocks.length ? `<button class="btn sm" data-act="req-diff" data-req="${esc(r.id)}">${esc(L("p.show-in-diff"))}</button>` : ""}</h3>${r.blocks.length ? codeMap(r) : `<p class="muted">${esc(L("p.no-block"))}</p>`}</div>`);
   }
   if (sel.startsWith("route:")) return flowPanel(sel);
   if (sel.startsWith("step:")) {
