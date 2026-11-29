@@ -2179,7 +2179,7 @@ function goCard(key, { focus = false } = {}) {
 function openAnswer(card) {
   const key = card.dataset.card, c = itemByKey.get(key);
   if (!optionsOf(c).length) return $(`#card-${key} textarea[data-act="text"]`)?.focus();
-  ($(`#card-${key} .full input[data-act="pick"]:checked`) ?? $(`#card-${key} .full input[data-act="pick"]`))?.focus();
+  ($(`#card-${key} .full [data-act="pick"]:is(:checked, [aria-checked="true"], [aria-pressed="true"])`) ?? $(`#card-${key} .full [data-act="pick"]`))?.focus();
 }
 function goDetails(sub, sel) { S.sub.details = sub; S.sel.details = sel; showTab("details"); if (S.rendered.details) renderDetailBody(); $(`[data-sel="${CSS.escape(sel)}"]`, $("#panel-details"))?.scrollIntoView({ block: "center" }); }
 function go(spec) {
@@ -2731,6 +2731,12 @@ document.addEventListener("keydown", (e) => {
   e.preventDefault();
   const i = +t.dataset.route, k = Math.max(0, Math.min(D.routes[i].steps.length - 1, +t.dataset.k + d));
   select("summary", `route:${i}:s:${k}`); $(`#flow-${i} [data-act="flow-step"][data-k="${k}"]`)?.focus();
+});
+document.addEventListener("keydown", (e) => {
+  const t = e.target, d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+  if (!d || !t.classList?.contains("pill") || e.altKey || e.ctrlKey || e.metaKey) return;
+  const all = $$(".pill", t.closest(".pills"));
+  e.preventDefault(); all[(all.indexOf(t) + d + all.length) % all.length].focus();
 });
 window.addEventListener("hashchange", () => route(location.hash));
 

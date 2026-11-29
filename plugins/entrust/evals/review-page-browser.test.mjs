@@ -368,6 +368,18 @@ test("Decisions says the selected card's place as soon as it opens, and the last
     return /^Decision 1 of 8$/.test(pos) && /Nothing is left open/.test(toast) && !/\.\./.test(toast) || JSON.stringify({ pos, toast });
   }));
 
+test("Enter on a card whose answer is a row of buttons opens it, and the arrow keys move between its buttons without answering",
+  "with findings and ideas answered by buttons, Enter on their card did nothing and the arrows no longer moved between the answers (the second critic of the page's change, 2026-11-29)",
+  cased(THEMED_URL + "#decisions/f1", {}, async (page) => {
+    await settle(page);
+    await page.focus("#card-f1"); await page.keyboard.press("Enter"); await settle(page);
+    const first = await page.evaluate(() => document.activeElement.dataset.opt ?? document.activeElement.tagName);
+    await page.keyboard.press("ArrowRight"); await settle(page);
+    const second = await page.evaluate(() => document.activeElement.dataset.opt ?? document.activeElement.tagName);
+    const answer = await page.evaluate(() => document.querySelector('#card-f1 [data-answer="f1"]').innerText.trim());
+    return first === "fix" && second === "leave" && answer === "" || JSON.stringify({ first, second, answer });
+  }));
+
 test("a decision made in the code's margin shows in Decisions, and j walks the decisions with code",
   "the margin note is where the owner answers in Diff; both views read one state",
   cased(THEMED_URL, {}, async (page) => {
