@@ -6,7 +6,7 @@ description: >-
   here or in a subagent.
 disable-model-invocation: true
 metadata:
-  version: "0.52.3"
+  version: "0.53.0"
 license: MIT
 ---
 

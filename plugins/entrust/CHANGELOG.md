@@ -3,7 +3,7 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
-## Unreleased
+## 0.53.0 — 2026-11-29
 
 - review's page puts a finding, question or idea that no block names on the block owning a changed line its place
   names, and draws a kept block an item sits on as one that needs the owner. A finding about a missing test, placed on a
