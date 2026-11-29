@@ -420,11 +420,11 @@ tr.findhit td.cd { outline: 2px solid var(--accent); outline-offset: -2px; }
 .pop-menu .mi-id { font: 600 12px var(--mono); color: var(--text-2); }
 .pop-menu .mi .muted { font-size: 12px; font-variant-numeric: tabular-nums; }
 
-.frame.code { grid-template-columns: var(--tree-w) minmax(0, 1fr); }
-.frame.code.no-tree { grid-template-columns: 36px minmax(0, 1fr); }
-.frame.code.ctx { grid-template-columns: var(--tree-w) minmax(0, 1fr) var(--ctx-w); }
-.frame.code.no-tree.ctx { grid-template-columns: 36px minmax(0, 1fr) var(--ctx-w); }
-.frame.code .panel, .frame.code .tree, .tree-rail { top: calc(var(--hdr) + var(--tbar)); height: calc(100vh - var(--hdr) - var(--tbar)); }
+.frame.diff { grid-template-columns: var(--tree-w) minmax(0, 1fr); }
+.frame.diff.no-tree { grid-template-columns: 36px minmax(0, 1fr); }
+.frame.diff.ctx { grid-template-columns: var(--tree-w) minmax(0, 1fr) var(--ctx-w); }
+.frame.diff.no-tree.ctx { grid-template-columns: 36px minmax(0, 1fr) var(--ctx-w); }
+.frame.diff .panel, .frame.diff .tree, .tree-rail { top: calc(var(--hdr) + var(--tbar)); height: calc(100vh - var(--hdr) - var(--tbar)); }
 .tree-rail { position: sticky; border-right: 1px solid var(--border); background: var(--surface); }
 .rail-btn { appearance: none; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; padding: 12px 0; border: 0; background: none; color: var(--text-2); font: 500 12.5px var(--sans); cursor: pointer; }
 .rail-btn span { writing-mode: vertical-rl; }
@@ -661,11 +661,11 @@ dialog::backdrop { background: rgba(10, 14, 20, .35); }
   .toolbar { flex-wrap: wrap; padding: 6px 12px; row-gap: 6px; }
 }
 @media (max-width: 1150px) {
-  .frame.code, .frame.code.ctx { grid-template-columns: minmax(0, 1fr); }
-  .frame.code .tree { position: fixed; left: 0; z-index: 35; width: min(320px, 85vw); box-shadow: var(--pop-shadow); }
-  .frame.code .panel { position: fixed; right: 0; z-index: 35; width: min(var(--ctx-w), 90vw); box-shadow: var(--pop-shadow); }
-  .frame.code .tree, .frame.code .panel { top: var(--ov-top, calc(var(--hdr) + var(--tbar))); height: calc(100vh - var(--ov-top, calc(var(--hdr) + var(--tbar)))); }
-  .frame.code.no-tree, .frame.code.no-tree.ctx { grid-template-columns: 36px minmax(0, 1fr); }
+  .frame.diff, .frame.diff.ctx { grid-template-columns: minmax(0, 1fr); }
+  .frame.diff .tree { position: fixed; left: 0; z-index: 35; width: min(320px, 85vw); box-shadow: var(--pop-shadow); }
+  .frame.diff .panel { position: fixed; right: 0; z-index: 35; width: min(var(--ctx-w), 90vw); box-shadow: var(--pop-shadow); }
+  .frame.diff .tree, .frame.diff .panel { top: var(--ov-top, calc(var(--hdr) + var(--tbar))); height: calc(100vh - var(--ov-top, calc(var(--hdr) + var(--tbar)))); }
+  .frame.diff.no-tree, .frame.diff.no-tree.ctx { grid-template-columns: 36px minmax(0, 1fr); }
   .toolbar input[type="search"] { width: 140px; }
   .statrow { grid-template-columns: auto auto minmax(160px, 1fr); }
   .statrow .cta { grid-column: 1 / -1; justify-content: flex-start; }

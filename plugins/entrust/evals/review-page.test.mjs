@@ -70,7 +70,7 @@ test("each file's code is in the page once, in its <noscript>, as rows the runti
   assert.ok(runtime.includes(ROW) && runtime.includes('if (line === "<tbody>")'), "the runtime no longer reads the shape this test checks");
   const rowRe = new RegExp(ROW.slice(1, -1));
   files.forEach((file, fi) => {
-    const text = html.match(new RegExp(`<noscript id="code-${fi}">([\\s\\S]*?)</noscript>`))?.[1];
+    const text = html.match(new RegExp(`<noscript id="diff-${fi}">([\\s\\S]*?)</noscript>`))?.[1];
     assert.ok(text, `file ${fi} has no <noscript>`);
     const hunks = [];
     for (const line of text.split("\n")) {
@@ -198,7 +198,7 @@ test("without JavaScript the page is the whole report: the summary, every decisi
   assert.ok(report.split('id="decisions/q4"')[1].includes("Move it to a display unit"), "the child does not say under which variant of its parent it applies");
   // Every block's verdict stands before its first line, in its file's diff.
   for (const b of model.blocks) {
-    const fi = model.blockFile[b.id], line = part(`code-${fi}`).match(new RegExp(`<tr class="bn v-${b.verdict}" id="code/b${b.id}">.*`))?.[0];
+    const fi = model.blockFile[b.id], line = part(`diff-${fi}`).match(new RegExp(`<tr class="bn v-${b.verdict}" id="diff/b${b.id}">.*`))?.[0];
     assert.ok(line?.includes(`<b>${CATALOGS.en[`verdict.${b.verdict}`].toLowerCase()}</b>`), `B${b.id} has no verdict line`);
   }
   for (const text of ["The archive reader converts the code.", "readArchive", "The reader should not convert.", "Open the list.", "The list", "The suite ran on the working copy.", THEMED.diff.sha256])
@@ -233,7 +233,7 @@ test("without JavaScript each requirement's state and each unit's lines by verdi
 });
 
 test("the page carries its runtime, its styles, its catalog and each row's code once, on the themed record and on a mixed diff", () => {
-  const codeOf = (html) => [...html.matchAll(/<noscript id="code-\d+">[\s\S]*?<\/noscript>/g)].map((m) => m[0]);
+  const codeOf = (html) => [...html.matchAll(/<noscript id="diff-\d+">[\s\S]*?<\/noscript>/g)].map((m) => m[0]);
   const once = (html, text, what) => assert.equal(html.split(text).length, 2, `${what} is in the page other than once`);
   const { html } = draw(THEMED, diffText), island = islandOf(html);
   once(html, fs.readFileSync(RUNTIME, "utf8").trim(), "the runtime");

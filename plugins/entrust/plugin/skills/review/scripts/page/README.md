@@ -26,7 +26,7 @@ drives it in Chromium, locally only.
   done) and for the comments, each counting the cards it lists, and the selected card's place among them beside the
   sub-tabs, which stay in view; a side panel adds the card's place, sources and related items. A tab's name says what
   its number counts.
-- **Code** is the diff with the open decisions in its margin and kept code folded. A finding, question or idea sits on
+- **Diff** is the diff with the open decisions in its margin and kept code folded. A finding, question or idea sits on
   the blocks that name it, else on the block that owns a changed line its place names (`page.mjs` decides it once), and a
   kept block an item sits on is drawn as one that needs the owner: j and k walk the open decisions,
   a decided block shrinks to one line, a file can be marked «Viewed», which folds it unless an open decision is in
@@ -66,8 +66,8 @@ drives it in Chromium, locally only.
 - **Without JavaScript, and in print.** The page holds the report as a document: the summary, every card as text,
   each file's whole diff with every block's verdict, and the details; the diff's code is in the page once. It prints
   the summary and every decision with the owner's answer, from the browser's Print or the export dialog.
-- **Links** reach a tab and an item: `#summary/r1`, `#decisions/f3`, `#decisions/comments`, `#code/b12`,
-  `#code/line/<file index>:<+new or -old line>`, `#details/<tab>/<row>`.
+- **Links** reach a tab and an item: `#summary/r1`, `#decisions/f3`, `#decisions/comments`, `#diff/b12`,
+  `#diff/line/<file index>:<+new or -old line>`, `#details/<tab>/<row>`.
 - **Syntax.** Code is highlighted at render time by a vendored Shiki bundle (`scripts/vendor/shiki.mjs`, pinned
   `@shikijs` 4.6.0, the JavaScript regex engine — no WASM, no network): each token's pair of GitHub theme colours is
   a class, pre-adjusted to ≥4.5:1 on the page's code, added and removed backgrounds of both themes. The old and the

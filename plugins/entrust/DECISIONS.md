@@ -150,6 +150,22 @@ What the owner decided among options for entrust, with each option refused and w
   a turn of the user's and the owner ranks reflection first
 - Evidence: [cold/result.md](research/2026-11-28-session-retro/cold/result.md), C6; [refl2/audit.md](research/2026-11-28-session-retro/refl2/audit.md), finding 1 (the line is untested)
 
+## D13. review's page calls the tab of changed lines «Diff» in both languages, with its links, its key and its names renamed with it.
+
+- Date: 2026-11-29
+- Word: the owner's approval, in the session that audited the page, of the audit plan's recommendations, the rename
+  among them, and their word in that session that backward compatibility and leftovers do not matter
+- Stands at: review's [page/README.md][page], «Diff» and «Links»; the key `g` then `f`
+- Rejected: «Изменения» / «Changes», because the page calls the change under review «Изменение» / «Change» (the
+  Summary panel's heading, «Карта изменений») and «Change» is also the button that changes an answer, so one word
+  would name two things; «Файлы» / «Files», because «Показать в файлах» says less than a place in the diff, and the
+  tab shows changed lines, not files; keeping «Code» / «Код», because the tab holds docs, config, styles and assets
+  and none of the unchanged code, which the page itself calls «not in the diff»; keeping `#code` links and `g c`
+  beside the new name, because the owner said compatibility does not matter, and one name for one thing is cleaner
+- Evidence: [labels.mjs][labels]: `p.skip` «Skip to diff», `p.gap` «not in the diff», `p.report.diff` «Saved diff»,
+  `change` and `p.change`; an outside critic (Fable) recommended «Diff» on the same grounds and keeping the old links,
+  which the owner's word on compatibility answers
+
 [agents]: ../../AGENTS.md
 [issues]: ISSUES.md
 [skill]: plugin/skills/rnd/SKILL.md
@@ -176,3 +192,5 @@ What the owner decided among options for entrust, with each option refused and w
 [rm1]: research/2026-11-28-session-retro/recover/marks.md
 [dir]: research/2026-11-28-session-retro/direction/critic.md
 [rdf]: research/2026-11-28-rnd-dense/07-fresh-reader-answered.md
+[page]: plugin/skills/review/scripts/page/README.md
+[labels]: plugin/skills/review/scripts/labels.mjs

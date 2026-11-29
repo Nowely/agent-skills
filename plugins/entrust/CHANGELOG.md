@@ -26,6 +26,9 @@ forensics remain in the repository references and release notes.
 - review's page writes a line comment's place as the record writes places, «path:3 (base)» and «path:12-14», in the
   export and the list of comments; it wrote «path:−3» with a minus sign and ranges with an en dash, which no reader of
   the record parses.
+- review's page calls the tab of changed lines «Diff» in English and in Russian (D13): it holds docs, config,
+  styles and assets beside code, and the page already called its content the diff. Its links are `#diff/...`, its key
+  `g` then `f`, and the names in the page's code follow; links to `#code/...` no longer open it.
 
 ## 0.52.2 — 2026-11-29
 

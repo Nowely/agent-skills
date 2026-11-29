@@ -101,7 +101,7 @@ function fileMarkup(fi, file, hunks, blocks, blockLine) {
     if (r[0]) { if (r[3]) seen.add(r[3]); last = r[3]; }
     return line + row(r);
   }).join("\n");
-  return `<noscript id="code-${fi}"><section class="sfile"><h3>${esc(file.path)}</h3><table class="diff">
+  return `<noscript id="diff-${fi}"><section class="sfile"><h3>${esc(file.path)}</h3><table class="diff">
 ${hunks.map((list) => { last = 0; return `<tbody>\n${rows(list)}\n</tbody>`; }).join("\n")}
 </table></section></noscript>`;
 }

@@ -174,8 +174,8 @@ test("the page opens on Summary with Start review, and every deep link lands on 
   "a link to an item, a line or a sub-tab is how the owner, the export and a colleague point at one place",
   cased(THEMED_URL, {}, async (page) => {
     if (await page.getAttribute("#tab-summary", "aria-selected") !== "true" || (await page.locator(".btn.primary:visible").count()) !== 1) return "not on Summary with one primary button";
-    for (const [hash, tab, check] of [["#decisions/f1", "decisions", "#card-f1.sel"], ["#code/b2", "code", "#note-2.sel"], ["#decisions/comments", "decisions", '[data-sub="comments"][aria-selected="true"]'],
-      ["#summary/r1", "summary", '[data-sel="req:1"].sel'], ["#details/challenges/chal:0", "details", '[data-sel="chal:0"].sel'], ["#code/line/1:+3", "code", 'tr.r[data-lk="1:+3"]']]) {
+    for (const [hash, tab, check] of [["#decisions/f1", "decisions", "#card-f1.sel"], ["#diff/b2", "diff", "#note-2.sel"], ["#decisions/comments", "decisions", '[data-sub="comments"][aria-selected="true"]'],
+      ["#summary/r1", "summary", '[data-sel="req:1"].sel'], ["#details/challenges/chal:0", "details", '[data-sel="chal:0"].sel'], ["#diff/line/1:+3", "diff", 'tr.r[data-lk="1:+3"]']]) {
       await page.goto(THEMED_URL + hash); await page.waitForSelector(".tabbar"); await settle(page); await page.waitForTimeout(150);
       if (await page.getAttribute(`#tab-${tab}`, "aria-selected") !== "true") return `${hash} did not open ${tab}`;
       if (!(await page.locator(check).count())) return `${hash} did not reach ${check}`;
@@ -204,7 +204,7 @@ test("a finding's fix has one name on its card and in the code's margin, in Engl
   async () => {
     const out = [];
     for (const [url, word] of [[THEMED_URL, "Proposed fix"], [RU_URL, "Предлагаемое исправление"]]) {
-      const o = await open(url + "#code/b2");
+      const o = await open(url + "#diff/b2");
       try {
         await o.page.waitForTimeout(300);
         const margin = await text(o.page, "#note-2 .ni-fix");
@@ -242,7 +242,7 @@ test("Decisions says where the owner is and what is left: each sub-tab counts th
 
 test("«Viewed» never hides an open decision: a file that holds one stays open, after a reload too, and one with none folds away",
   "«v» on a file folded it with its open decision inside, while its header still said one was open (the page's audit, 2026-11-29)",
-  cased(THEMED_URL + "#code", {}, async (page) => {
+  cased(THEMED_URL + "#diff", {}, async (page) => {
     await page.waitForTimeout(300);
     // test/archive.test.js (file 1) holds the open F1; marking it viewed keeps F1's note in view
     await page.click('#file-1 [data-act="viewed"]'); await settle(page);
@@ -251,7 +251,7 @@ test("«Viewed» never hides an open decision: a file that holds one stays open,
     const reloaded = { viewed: await page.locator("#file-1.viewed").count(), collapsed: await page.locator("#file-1.collapsed").count() };
     // with F1 decided, the same mark folds the file
     await page.click('#file-1 [data-act="viewed"]'); await settle(page);
-    await page.goto(THEMED_URL + "#code/b2"); await page.waitForSelector(".tabbar"); await page.waitForTimeout(300); await page.keyboard.press("f"); await settle(page);
+    await page.goto(THEMED_URL + "#diff/b2"); await page.waitForSelector(".tabbar"); await page.waitForTimeout(300); await page.keyboard.press("f"); await settle(page);
     await page.click('#file-1 [data-act="viewed"]'); await settle(page);
     const done = await page.locator("#file-1.collapsed").count();
     return !open.collapsed && open.note && reloaded.viewed === 1 && !reloaded.collapsed && done === 1 || JSON.stringify({ open, reloaded, done });
@@ -259,7 +259,7 @@ test("«Viewed» never hides an open decision: a file that holds one stays open,
 
 test("the files have one order, the tree's — directories first, m2 before m10 — in the tree, the code, the walk, Shift+J and the page without JavaScript",
   "the tree was sorted by name and the code ran in the diff's order, so j and Shift+J jumped about the tree (the page's audit, 2026-11-29)",
-  cased(ORDER_URL + "#code", {}, async (page) => {
+  cased(ORDER_URL + "#diff", {}, async (page) => {
     await page.waitForTimeout(300);
     const want = "b/c/x.js,b/m2.js,b/m10.js,a.js";
     const path = (fi) => ["a.js", "b/c/x.js", "b/m10.js", "b/m2.js"][+fi];
@@ -274,7 +274,7 @@ test("the files have one order, the tree's — directories first, m2 before m10 
 
 test("a line comment's place is written as the record writes places, in the export and in the list of comments",
   "the export wrote a removed line as «path:−3» with a minus sign and a range with an en dash, a place no reader of the record parses (the page's audit, 2026-11-29)",
-  cased(THEMED_URL + "#code", {}, async (page) => {
+  cased(THEMED_URL + "#diff", {}, async (page) => {
     await page.waitForTimeout(300);
     await page.click('#files .lnb[data-lk="0:-3"]'); await settle(page);
     await page.keyboard.type("Why removed?"); await page.keyboard.press("Control+Enter"); await settle(page);
@@ -285,9 +285,9 @@ test("a line comment's place is written as the record writes places, in the expo
   }));
 
 test("a decision made in the code's margin shows in Decisions, and j walks the decisions with code",
-  "the margin note is where the owner answers in Code; both views read one state",
+  "the margin note is where the owner answers in Diff; both views read one state",
   cased(THEMED_URL, {}, async (page) => {
-    await page.keyboard.press("g"); await page.keyboard.press("c"); await page.waitForTimeout(200);
+    await page.keyboard.press("g"); await page.keyboard.press("f"); await page.waitForTimeout(200);
     await page.keyboard.press("j"); await page.waitForTimeout(400);
     const pos = await text(page, "#pos");
     if (!/Decision 1 of/.test(pos)) return `j did not reach the first decision: ${pos}`;
@@ -299,16 +299,16 @@ test("a decision made in the code's margin shows in Decisions, and j walks the d
     return tags.filter((t) => t === "Decided").length === 1 || `Decisions does not show the margin decision: ${tags.join(", ")}`;
   }));
 
-test("an item whose place is a changed line no block names sits on the block that owns that line: its note in Code, the walk, the counts and the page without JavaScript",
-  "a finding at a kept block was missing from Code, whose walk then said every decision with code was decided while it stayed open (the page's audit, 2026-11-29)",
-  cased(THEMED_URL + "#code", {}, async (page) => {
+test("an item whose place is a changed line no block names sits on the block that owns that line: its note in Diff, the walk, the counts and the page without JavaScript",
+  "a finding at a kept block was missing from the diff tab, whose walk then said every decision with code was decided while it stayed open (the page's audit, 2026-11-29)",
+  cased(THEMED_URL + "#diff", {}, async (page) => {
     await page.waitForTimeout(300);
     // F2, Q3 and I1 are placed on src/invoices/archive.js, lines the kept B1 owns; F1 and Q1, Q5 are named by B2 and B3
     const onKept = await page.locator('#note-1 [data-item]').evaluateAll((els) => els.map((e) => e.dataset.item).join(","));
-    const badge = await text(page, "#badge-code"), steps = [];
+    const badge = await text(page, "#badge-diff"), steps = [];
     for (let i = 0; i < 6; i++) { await page.keyboard.press("j"); await page.waitForTimeout(250); steps.push(await text(page, "#pos")); }
     const o = await open(THEMED_URL, { js: false });
-    let plain; try { plain = (await o.page.evaluate(() => document.querySelector('.sfile tr.bn[id="code/b1"]')?.textContent ?? "")).replace(/\s+/g, " "); } finally { await o.close(); }
+    let plain; try { plain = (await o.page.evaluate(() => document.querySelector('.sfile tr.bn[id="diff/b1"]')?.textContent ?? "")).replace(/\s+/g, " "); } finally { await o.close(); }
     return onKept === "f2,q3,i1" && badge === "6" && /Decision 6 of 6/.test(steps[5]) && /F2, Q3, I1/.test(plain) || JSON.stringify({ onKept, badge, steps, plain });
   }));
 
@@ -337,7 +337,7 @@ test("Start review, then j, moves to the next card and types nothing",
 
 test("c on a line number opens an empty comment field, and the comment is listed under Decisions › Comments",
   "the key that opened the field was typed into it",
-  cased(THEMED_URL + "#code", {}, async (page) => {
+  cased(THEMED_URL + "#diff", {}, async (page) => {
     await page.waitForTimeout(300);
     await page.locator("#files .lnb").first().focus(); await page.keyboard.press("c"); await settle(page);
     if (await page.locator("#lc-input").inputValue() !== "") return "the field did not open empty";
@@ -351,7 +351,7 @@ test("g then a letter switches tabs, and Shift+K right after Shift+J steps back 
   cased(THEMED_URL, {}, async (page) => {
     await page.keyboard.press("g"); await page.keyboard.press("d"); await settle(page);
     if (await page.getAttribute("#tab-decisions", "aria-selected") !== "true") return "g d did not open Decisions";
-    await page.keyboard.press("g"); await page.keyboard.press("c"); await page.waitForTimeout(300);
+    await page.keyboard.press("g"); await page.keyboard.press("f"); await page.waitForTimeout(300);
     const top = () => page.evaluate(() => { const bar = document.querySelector(".toolbar").getBoundingClientRect().bottom; return [...document.querySelectorAll("#files .file")].find((s) => s.getBoundingClientRect().bottom > bar + 10)?.dataset.f; });
     // In the attention view the three files that wait for the owner are shown: Shift+J reaches the second, Shift+K the first.
     const a = await top();
@@ -378,7 +378,7 @@ test("o then Esc changes nothing: no answer is cleared, focus returns to the car
       } finally { await o.close(); }
     }
     // In the code's margin: F1 answered by key, then o and Esc on its note.
-    const o = await open(THEMED_URL + "#code/b2"), page = o.page;
+    const o = await open(THEMED_URL + "#diff/b2"), page = o.page;
     try {
       await page.waitForTimeout(400);
       // the decided block shrinks to one line; open it, then o and Esc on its note
@@ -445,7 +445,7 @@ test("review 2: no report key acts while a dialog is open",
 
 test("review 3: «v» marks the file just chosen in the tree, not the file of an earlier selected block",
   "file actions went to the previously selected block's file",
-  cased(THEMED_URL + "#code/b2", {}, async (page) => {
+  cased(THEMED_URL + "#diff/b2", {}, async (page) => {
     await page.waitForTimeout(400);
     await page.click('#tree [data-act="gofile"][data-f="2"]'); await page.waitForTimeout(500);
     await page.keyboard.press("v"); await settle(page);
@@ -495,11 +495,11 @@ test("review 6: a filtered list drops a card once the action that took it out is
 test("review 7: the newest explicit choice wins over an older filter that would hide it",
   "after the kept-blocks filter from Coverage, R1's «Show in Code» landed with «Any requirement»",
   cased(THEMED_URL + "#details/coverage", {}, async (page) => {
-    await page.click('[data-act="set-code"][data-set="assumed"]'); await page.waitForTimeout(400);
+    await page.click('[data-act="set-diff"][data-set="assumed"]'); await page.waitForTimeout(400);
     await page.goto(THEMED_URL + "#summary/r1"); await page.waitForSelector(".tabbar"); await settle(page);
-    await page.click('#ctx-summary [data-act="req-code"]'); await page.waitForTimeout(500);
+    await page.click('#ctx-summary [data-act="req-diff"]'); await page.waitForTimeout(500);
     const req = await page.getAttribute('#req-pop [aria-pressed="true"]', "data-req"), tokens = await text(page, "#unit-token").catch(() => "");
-    return req === "1" && !/Kept/.test(tokens) && /code\/b2/.test(page.url()) || `requirement «${req}», tokens «${tokens}», ${page.url()}`;
+    return req === "1" && !/Kept/.test(tokens) && /diff\/b2/.test(page.url()) || `requirement «${req}», tokens «${tokens}», ${page.url()}`;
   }));
 
 test("review 8: a file's header and tree mark count a deferred item as deferred, never as decided",
@@ -507,7 +507,7 @@ test("review 8: a file's header and tree mark count a deferred item as deferred,
   cased(THEMED_URL + "#decisions/f1", {}, async (page) => {
     await page.click('#card-f1 [data-act="defer"]'); await page.locator('#card-f1 textarea[data-act="reason"]').fill("later");
     await page.click('#card-f1 [data-act="defer-save"]');
-    await page.keyboard.press("g"); await page.keyboard.press("c"); await page.click('[data-act="mode"][data-mode="all"]'); await page.waitForTimeout(300);
+    await page.keyboard.press("g"); await page.keyboard.press("f"); await page.click('[data-act="mode"][data-mode="all"]'); await page.waitForTimeout(300);
     const header = await text(page, "#file-1 .meta"), mark = await page.getAttribute('#tree [data-f="1"] .mark', "title");
     return /1 deferred/.test(header) && !/decided/.test(header) && /deferred/.test(mark) && !/decided/.test(mark) || `header «${header}», mark «${mark}»`;
   }));
@@ -532,11 +532,11 @@ test("review 10: the Summary's verdict bar and its legend are in one unit, or bo
 
 test("review 11: the sticky file header sits right below the toolbar as the toolbar grows with a filter token, at 1160 px, where the bar holds one row before the token in any font",
   "the toolbar's height was measured once, so a toolbar that wrapped after a filter token hid the file header; at 1024 px a wider font wrapped the bar before the token, and the units table ran under the context panel (CI's first browser run)",
-  cased(BIG_URL + "#code", { viewport: { width: 1160, height: 800 } }, async (page) => {
+  cased(BIG_URL + "#diff", { viewport: { width: 1160, height: 800 } }, async (page) => {
     await page.waitForTimeout(300);
     const before = await page.evaluate(() => document.querySelector(".toolbar").offsetHeight);
     await page.goto(BIG_URL + "#details/structure"); await page.waitForSelector(".tabbar");
-    await page.click('#det-body [data-act="unit-code"]'); await page.waitForTimeout(500);
+    await page.click('#det-body [data-act="unit-diff"]'); await page.waitForTimeout(500);
     // a file well down the page, scrolled to 60 px above the toolbar's bottom: its header sticks right there
     const r = await page.evaluate(() => {
       const bar = document.querySelector(".toolbar"), file = document.querySelectorAll("#files .file")[3];
@@ -553,9 +553,9 @@ test("review 11b: a units table wider than its column scrolls inside it, never u
     await settle(page);
     const r = await page.evaluate(() => { const w = document.querySelector("#det-body .tbl-scroll"), a = document.querySelector("#ctx-details").getBoundingClientRect();
       return { right: Math.round(w.getBoundingClientRect().right), panel: Math.round(a.left), scrolls: w.scrollWidth > w.clientWidth }; });
-    await page.click('#det-body [data-act="unit-code"]', { timeout: 3000 }); await settle(page);
+    await page.click('#det-body [data-act="unit-diff"]', { timeout: 3000 }); await settle(page);
     const tab = await page.evaluate(() => document.querySelector('.tabbar [aria-selected="true"]')?.textContent.trim());
-    return r.right <= r.panel && r.scrolls && /^Code/.test(tab ?? "") || JSON.stringify({ ...r, tab });
+    return r.right <= r.panel && r.scrolls && /^Diff/.test(tab ?? "") || JSON.stringify({ ...r, tab });
   }));
 
 test("review 12: the keys help opens at its top, and the sub-tabs at 1024 px show every tab",
@@ -622,11 +622,11 @@ test("review 18: an address that opens Comments clears the selected card from th
 test("review 13: Back returns from a cross-entity jump, and j steps leave no history",
   "every place replaced the address, so Back left the page",
   cased(THEMED_URL + "#decisions/f1", {}, async (page) => {
-    await page.click('#card-f1 [data-act="item-code"]'); await page.waitForTimeout(400);
+    await page.click('#card-f1 [data-act="item-diff"]'); await page.waitForTimeout(400);
     const there = page.url();
     await page.keyboard.press("j"); await page.waitForTimeout(300); await page.keyboard.press("k"); await page.waitForTimeout(300);
     await page.goBack(); await page.waitForTimeout(300);
-    return /code\/b2$/.test(there) && /decisions\/f1$/.test(page.url()) && await page.getAttribute("#tab-decisions", "aria-selected") === "true" || `${there} → back → ${page.url()}`;
+    return /diff\/b2$/.test(there) && /decisions\/f1$/.test(page.url()) && await page.getAttribute("#tab-decisions", "aria-selected") === "true" || `${there} → back → ${page.url()}`;
   }));
 
 // ---- the feedback on PR #108: each a case that fails on 0.43.0
@@ -655,7 +655,7 @@ test("feedback 3: at 1024 px the top bar fits on every tab, in English and in Ru
     for (const url of [THEMED_URL, RU_URL]) {
       const o = await open(url + "#decisions/q1", { viewport: { width: 1024, height: 800 } });
       try {
-        const wide = async (when) => { for (const tab of ["summary", "decisions", "code", "details"]) {
+        const wide = async (when) => { for (const tab of ["summary", "decisions", "diff", "details"]) {
           await o.page.click(`#tab-${tab}`); await settle(o.page);
           const m = await o.page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
           if (m[0] > m[1]) out.push({ url: url.slice(-20), when, tab, m });
@@ -668,23 +668,23 @@ test("feedback 3: at 1024 px the top bar fits on every tab, in English and in Ru
     return !out.length || JSON.stringify(out);
   });
 
-// The themed record with its conditional question Q4 on a block of its own, so it counts in the Code tab.
+// The themed record with its conditional question Q4 on a block of its own, so it counts in the Diff tab.
 const CHILD_URL = render("child-block", (() => { const r = structuredClone(record); r.blocks[1] = { ...r.blocks[1], questions: [4] }; return r; })());
-test("the Code tab's open count follows a parent's answer that restores a conditional question, as a fresh load counts it",
+test("the Diff tab's open count follows a parent's answer that restores a conditional question, as a fresh load counts it",
   "the badge was counted from the walk before the walk was rebuilt, so it kept the count from before the answer",
   cased(CHILD_URL + "#decisions", {}, async (page) => {
     await page.locator('#card-q3 input[data-opt="status-quo"]').check(); await settle(page);
     await page.click("#tab-summary"); await settle(page); await page.click("#tab-decisions"); await settle(page);
     await page.locator('#card-q3 input[data-opt="extend"]').check(); await settle(page);
-    const live = await text(page, "#badge-code");
+    const live = await text(page, "#badge-diff");
     await page.reload(); await page.waitForSelector(".tabbar"); await settle(page);
-    const fresh = await text(page, "#badge-code");
+    const fresh = await text(page, "#badge-diff");
     return live === fresh || `live ${live}, after a reload ${fresh}`;
   }));
 
 test("feedback 4: Esc closes the purpose menu and says so to assistive technology, as a click outside it does",
   "Esc hid the menu and left aria-expanded true",
-  cased(THEMED_URL + "#code", {}, async (page) => {
+  cased(THEMED_URL + "#diff", {}, async (page) => {
     await page.click("#purpose-btn"); const opened = await page.getAttribute("#purpose-btn", "aria-expanded");
     await page.keyboard.press("Escape");
     const hidden = await page.locator("#purpose-pop .pop-menu").isHidden(), after = await page.getAttribute("#purpose-btn", "aria-expanded");
@@ -705,7 +705,7 @@ test("feedback 1: every group heading counts the open cards listed under it, aft
 
 test("feedback 2: under a filter, a question's note in the code says how many blocks one answer covers in all and how many the filter shows",
   "the note counted only the blocks the filter left, so one answer seemed to cover less than it does",
-  cased(BIG_URL + "#code", {}, async (page) => {
+  cased(BIG_URL + "#diff", {}, async (page) => {
     await page.fill("#file-q", "part7.js"); await page.waitForTimeout(400);
     const all = big.blocks.filter((b) => b.questions?.includes(1)).length, shown = big.blocks.filter((b) => b.questions?.includes(1) && b.path.endsWith("part7.js")).length;
     const note = await text(page, '.note-item[data-item="q1"] .pills');
@@ -763,7 +763,7 @@ test("feedback 6: with JavaScript a long path in a card's text wraps too, and no
     const out = [];
     for (const width of [1440, 1280, 1024]) {
       const o = await open(LONG_URL + "#decisions", { viewport: { width, height: 900 } });
-      try { for (const tab of ["summary", "decisions", "code", "details"]) {
+      try { for (const tab of ["summary", "decisions", "diff", "details"]) {
         await o.page.click(`#tab-${tab}`); await settle(o.page);
         const m = await o.page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
         if (m[0] > m[1]) out.push({ width, tab, m });
@@ -821,13 +821,13 @@ const MULTI = (() => {
 const MULTI_URL = render("multiple", MULTI);
 test("a decision whose variants combine takes several: checkboxes on the card and in the code, its child applies while a listed variant is among them, and the export names them all",
   "a decision could take one variant only, so a combination had to be written in the owner's own words",
-  cased(MULTI_URL + "#code/b3", {}, async (page) => {
+  cased(MULTI_URL + "#diff/b3", {}, async (page) => {
     await settle(page);
-    const pills = await page.locator('#panel-code [data-choice="q3"] [data-act="pick"]:not([data-opt=""])').evaluateAll((els) => els.map((el) => el.getAttribute("role")));
-    const codeHint = await text(page, '#panel-code [data-choice="q3"]');
+    const pills = await page.locator('#panel-diff [data-choice="q3"] [data-act="pick"]:not([data-opt=""])').evaluateAll((els) => els.map((el) => el.getAttribute("role")));
+    const codeHint = await text(page, '#panel-diff [data-choice="q3"]');
     // in the code's margin the note stays after the first variant, so a second can be taken there too
-    await page.click('#panel-code [data-choice="q3"] [data-opt="status-quo"]'); await settle(page);
-    await page.click('#panel-code [data-choice="q3"] [data-opt="extend"]', { timeout: 3000 }); await settle(page);
+    await page.click('#panel-diff [data-choice="q3"] [data-opt="status-quo"]'); await settle(page);
+    await page.click('#panel-diff [data-choice="q3"] [data-opt="extend"]', { timeout: 3000 }); await settle(page);
     const codeAnswer = await page.evaluate(() => [...document.querySelectorAll('[data-answer="q3"]')].map((el) => el.textContent).join("|"));
     await page.evaluate(() => localStorage.clear());
     await page.goto(MULTI_URL + "#decisions/q3"); await page.waitForSelector(".tabbar"); await settle(page);
@@ -879,18 +879,18 @@ test("without JavaScript a decision whose variants combine says so, and marks ea
 
 // ---- record values as text
 // ---- reading space and controls (PR 109: C1, C3, C4, C5)
-test("the Code toolbar's controls share one height and one type size, and none is a native select",
+test("the Diff toolbar's controls share one height and one type size, and none is a native select",
   "buttons, the segment, the menus and the filter differed in height and type, and the selects' menus were the system's",
-  cased(THEMED_URL + "#code", {}, async (page) => {
+  cased(THEMED_URL + "#diff", {}, async (page) => {
     const m = await page.evaluate(() => [...document.querySelectorAll(".toolbar > *:not(.findbar)")].filter((e) => e.getClientRects().length && e.id !== "unit-token" && e.id !== "pos")
       .map((e) => { const c = e.matches("button, input") ? e : e.querySelector("button, input"); return { h: Math.round(e.getBoundingClientRect().height), fs: getComputedStyle(c).fontSize }; }));
-    const selects = await page.locator("#panel-code select").count();
+    const selects = await page.locator("#panel-diff select").count();
     return m.length > 5 && new Set(m.map((x) => x.h)).size === 1 && new Set(m.map((x) => x.fs)).size === 1 && !selects || JSON.stringify({ m, selects });
   }));
 
 test("the requirement filter is a menu with every requirement's whole text; picking one filters the code and says so on its button",
   "a native select cut each requirement to 48 characters",
-  cased(THEMED_URL + "#code", {}, async (page) => {
+  cased(THEMED_URL + "#diff", {}, async (page) => {
     await page.click("#req-btn");
     const items = await page.locator('#req-pop [data-act="req-pick"]').allInnerTexts(), whole = items.some((t) => t.includes(record.requirements[0].text));
     await page.locator('#req-pop [data-act="req-pick"][data-req="1"]').click(); await settle(page);
@@ -906,22 +906,22 @@ test("the requirement filter is a menu with every requirement's whole text; pick
     return whole && /R1/.test(btn) && !open && focused === "req-btn" && closed && last === "3" && second === "1" && left || JSON.stringify({ items, btn, open, focused, closed, last, second, left });
   }));
 
-test("× at the top right closes the keys, the export and the Code panel, whether a block is selected or not",
+test("× at the top right closes the keys, the export and the Diff panel, whether a block is selected or not",
   "a text Close sat among the export's actions, and the Code panel had none while nothing was selected",
-  cased(THEMED_URL + "#code", {}, async (page) => {
+  cased(THEMED_URL + "#diff", {}, async (page) => {
     const r = {};
     await page.click('[data-act="keys"]'); await page.click("#keys-dialog .x"); r.keys = await page.locator("#keys-dialog").evaluate((d) => d.open);
     await page.click('.mh-right [data-act="export"]'); await page.click("#export-dialog .x"); r.export = await page.locator("#export-dialog").evaluate((d) => d.open);
-    await page.click('.toolbar [data-act="ctx"]'); await page.click("#ctx-code .x"); r.empty = await page.locator("#ctx-code").isVisible();
+    await page.click('.toolbar [data-act="ctx"]'); await page.click("#ctx-diff .x"); r.empty = await page.locator("#ctx-diff").isVisible();
     await settle(page); r.focus = await page.evaluate(() => document.activeElement?.dataset.act);
-    await page.goto(THEMED_URL + "#code/b2"); await page.waitForSelector(".tabbar"); await settle(page);
-    await page.click('.toolbar [data-act="ctx"]'); await page.click("#ctx-code .x"); r.selected = await page.locator("#ctx-code").isVisible();
+    await page.goto(THEMED_URL + "#diff/b2"); await page.waitForSelector(".tabbar"); await settle(page);
+    await page.click('.toolbar [data-act="ctx"]'); await page.click("#ctx-diff .x"); r.selected = await page.locator("#ctx-diff").isVisible();
     return !r.keys && !r.export && !r.empty && !r.selected && r.focus === "ctx" || JSON.stringify(r);
   }));
 
 test("the file tree hides from its own head and comes back from the rail beside the code, focus following",
   "the toolbar's «Files» button hid the tree, and what it did was not obvious",
-  cased(THEMED_URL + "#code", {}, async (page) => {
+  cased(THEMED_URL + "#diff", {}, async (page) => {
     await page.waitForSelector('#tree [data-act="tree"]', { state: "visible" }); await page.click('#tree [data-act="tree"]'); await settle(page);
     const hidden = !(await page.locator("#tree").isVisible()) && await page.locator("#tree-rail").isVisible(), f1 = await page.evaluate(() => document.activeElement?.closest("#tree-rail") !== null);
     await page.reload(); await page.waitForSelector(".tabbar"); await settle(page);
@@ -935,7 +935,7 @@ test("the file tree hides from its own head and comes back from the rail beside 
 
 test("a long path takes one line in the tree and in the file header, the file's name whole and the full path in the title",
   "a long path took seven lines in the tree and four above the diff",
-  cased(LONG_URL + "#code", {}, async (page) => {
+  cased(LONG_URL + "#diff", {}, async (page) => {
     const m = await page.evaluate(() => {
       const row = document.querySelector('#tree [data-act="gofile"]'), path = document.querySelector(".fh .path"), name = path.querySelector("b");
       return { row: Math.round(row.getBoundingClientRect().height), path: Math.round(path.getBoundingClientRect().height), title: path.title, nameCut: name.scrollWidth > name.clientWidth,
@@ -1147,10 +1147,10 @@ test("old and unknown test revisions are not shown as confirmed here, and a skip
 test("code context follows actual branch links, grouped triggers stay selected, and a direct step link reveals its node",
   "the array's next step invented a branch, a grouped trigger lost selection, and a deep-linked step stayed below the viewport",
   async () => {
-    const branch = await open(BRANCH_URL + "#code/b2"), flow = await open(FLOW_URL + "#summary/route2"), direct = await open(FLOW_URL + "#summary/route1/step4", { viewport: { width: 1440, height: 900 } });
+    const branch = await open(BRANCH_URL + "#diff/b2"), flow = await open(FLOW_URL + "#summary/route2"), direct = await open(FLOW_URL + "#summary/route1/step4", { viewport: { width: 1440, height: 900 } });
     try {
-      if (!(await branch.page.locator("#ctx-code").isVisible())) await branch.page.click('.toolbar [data-act="ctx"]');
-      const panel = await text(branch.page, "#ctx-code"), section = panel.slice(panel.indexOf("Branch step"));
+      if (!(await branch.page.locator("#ctx-diff").isVisible())) await branch.page.click('.toolbar [data-act="ctx"]');
+      const panel = await text(branch.page, "#ctx-diff"), section = panel.slice(panel.indexOf("Branch step"));
       await flow.page.click('#flow-1 [data-act="flow-view"][data-view="flow"]'); await settle(flow.page);
       await flow.page.click('#flow-1 button.flow-lbl[data-j="1"]'); await settle(flow.page);
       await flow.page.click('#ctx-summary [data-act="flow-link"][data-j="2"]'); await settle(flow.page);
@@ -1298,7 +1298,7 @@ test("a Russian flow, its step, link and transition panels, its table, a check's
   async () => {
     // the record's words, its diff's and the code's names the script found are the change's own
     const own = new Set(`${JSON.stringify(FLOWS_RU)}\n${diff}\n${GROUND}`.match(/[A-Za-z]{2,}/g)), english = new Map();
-    const scan = (where, words) => { for (const w of words.replace(/\b[QFRBI]\d+\b|\b[0-9a-f]{7,64}\b|\b(Ctrl|Shift|Enter|Esc|JSON|PDF|JavaScript)\b/g, " ").match(/[A-Za-z]{2,}/g) ?? []) if (!own.has(w) && !english.has(w)) english.set(w, where); };
+    const scan = (where, words) => { for (const w of words.replace(/\b[QFRBI]\d+\b|\b[0-9a-f]{7,64}\b|\b(Ctrl|Shift|Enter|Esc|JSON|PDF|JavaScript|Diff)\b/g, " ").match(/[A-Za-z]{2,}/g) ?? []) if (!own.has(w) && !english.has(w)) english.set(w, where); };
     const seen = (page) => page.evaluate(() => [document.body.innerText, ...[...document.querySelectorAll("[aria-label], [title], [placeholder]")].flatMap((el) => ["aria-label", "title", "placeholder"].map((a) => el.getAttribute(a) ?? ""))].join("\n"));
     const o = await open(FLOW_RU_URL), page = o.page;
     try {
@@ -1318,32 +1318,32 @@ test("a Russian flow, its step, link and transition panels, its table, a check's
 
 test("a kept block's panel says what the record knows about it — what it does, its unit with its jobs, the requirements it serves in words and its place in a route — not a bare «Kept code»",
   "selecting kept code showed the verdict, not what the code is for",
-  cased(THEMED_URL + "#code", {}, async (page) => {
+  cased(THEMED_URL + "#diff", {}, async (page) => {
     await page.click('.toolbar .seg [data-mode="all"]'); await settle(page);
-    await page.goto(THEMED_URL + "#code/b1"); await page.waitForSelector(".tabbar"); await settle(page);
-    if (!(await page.locator("#ctx-code").isVisible())) await page.click('.toolbar [data-act="ctx"]');
+    await page.goto(THEMED_URL + "#diff/b1"); await page.waitForSelector(".tabbar"); await settle(page);
+    if (!(await page.locator("#ctx-diff").isVisible())) await page.click('.toolbar [data-act="ctx"]');
     await settle(page);
-    const panel = await text(page, "#ctx-code");
-    await page.click('#ctx-code [data-act="goroute"]'); await settle(page);
+    const panel = await text(page, "#ctx-diff");
+    await page.click('#ctx-diff [data-act="goroute"]'); await settle(page);
     const routed = await page.getAttribute("#tab-summary", "aria-selected") === "true" && await page.locator("#panel-summary .route-row.sel").count() === 1;
     return /Converts the code/.test(panel) && /About this code/.test(panel) && /readArchive/.test(panel) && /reads the archive/.test(panel) && /A requirement that fails/.test(panel)
       && /step 1 of 2/.test(panel) && !/Kept code/.test(panel) && routed || JSON.stringify({ panel: panel.slice(0, 600), routed });
   }));
 
-test("a block's reason for one verdict shows beside the verdict: in its note in Code, in its panel, in an excerpt and in the page without JavaScript",
+test("a block's reason for one verdict shows beside the verdict: in its note in Diff, in its panel, in an excerpt and in the page without JavaScript",
   "the reason a reviewer gave for one verdict over many lines reached the critic but never the owner, who reads the same lines (PR 119)",
-  cased(WHOLE_URL + "#code", {}, async (page) => {
-    // each block with a note in Code says why its lines are one decision: the block to fix, and the kept one the items sit on
+  cased(WHOLE_URL + "#diff", {}, async (page) => {
+    // each block with a note in Diff says why its lines are one decision: the block to fix, and the kept one the items sit on
     const note = await text(page, '#note-2 .note-whole'), notes = await page.locator(".note-whole").count();
-    await page.goto(WHOLE_URL + "#code/b1"); await page.waitForSelector(".tabbar"); await settle(page);
-    if (!(await page.locator("#ctx-code").isVisible())) await page.click('.toolbar [data-act="ctx"]');
+    await page.goto(WHOLE_URL + "#diff/b1"); await page.waitForSelector(".tabbar"); await settle(page);
+    if (!(await page.locator("#ctx-diff").isVisible())) await page.click('.toolbar [data-act="ctx"]');
     await settle(page);
-    const panel = await text(page, "#ctx-code");
+    const panel = await text(page, "#ctx-diff");
     await page.goto(WHOLE_URL + "#summary/route1/step1"); await page.waitForSelector(".tabbar"); await settle(page);
     const excerpt = await page.locator('#ctx-summary .excerpt[data-ex="1"] .ex-whole').isVisible();
     const o = await open(WHOLE_URL, { js: false });
     // the files sit in closed sections, so their text is read whole, not as shown
-    let plain; try { plain = (await o.page.evaluate(() => document.querySelector('.sfile tr.bn[id="code/b1"]')?.textContent ?? "")).replace(/\s+/g, " "); } finally { await o.close(); }
+    let plain; try { plain = (await o.page.evaluate(() => document.querySelector('.sfile tr.bn[id="diff/b1"]')?.textContent ?? "")).replace(/\s+/g, " "); } finally { await o.close(); }
     return /^One decision ?one test$/.test(note) && panel.includes(`One decision ${WHOLE}`) && excerpt && notes === 2 && plain.includes(`One decision: ${WHOLE}`)
       || JSON.stringify({ note, panel: panel.slice(0, 400), excerpt, notes, plain });
   }));
@@ -1370,7 +1370,7 @@ const marked = (page) => page.evaluate(() => (typeof CSS !== "undefined" && CSS.
 
 test("selected code on one line takes a comment from «Comment» below the selection: the comment keeps its characters and words, quotes them, and marks them in place after a reload",
   "a comment could only name a whole line, so the owner had to copy the words they meant into it",
-  cased(THEMED_URL + "#code", {}, async (page) => {
+  cased(THEMED_URL + "#diff", {}, async (page) => {
     await page.click('.toolbar .seg [data-mode="all"]'); await settle(page);
     const words = await selectIn(page, { from: { lk: "0:+4", at: 9 }, to: { lk: "0:+4", at: 17 } });
     await page.waitForSelector("#sel-adder:not([hidden])");
@@ -1388,7 +1388,7 @@ test("selected code on one line takes a comment from «Comment» below the selec
 
 test("a selection over two lines of one side takes one comment drawn below its last line; across a removed and an added line, or two files, it is refused with a word",
   "a comment on a five-line expression named only its first line, and a selection across sides or files has no single place",
-  cased(THEMED_URL + "#code", {}, async (page) => {
+  cased(THEMED_URL + "#diff", {}, async (page) => {
     await page.click('.toolbar .seg [data-mode="all"]'); await settle(page);
     await selectIn(page, { from: { lk: "0:+2", at: 3 }, to: { lk: "0:-3", at: 4 } });
     await page.waitForSelector("#sel-adder:not([hidden])");
@@ -1457,9 +1457,9 @@ test("a continuation offers the answers this browser kept for the previous repor
     const showable = await page.locator('#panel-decisions .cmt [data-act="goline"]').count();
     await page.goto(NEXT_URL + "#details/coverage"); await page.waitForSelector(".tabbar"); await settle(page);
     const coverage = await text(page, "#panel-details");
-    await page.goto(NEXT_URL + "#code/b1"); await page.waitForSelector(".tabbar"); await settle(page);
-    if (!(await page.locator("#ctx-code").isVisible())) await page.click('.toolbar [data-act="ctx"]');
-    const panel = await text(page, "#ctx-code");
+    await page.goto(NEXT_URL + "#diff/b1"); await page.waitForSelector(".tabbar"); await settle(page);
+    if (!(await page.locator("#ctx-diff").isVisible())) await page.click('.toolbar [data-act="ctx"]');
+    const panel = await text(page, "#ctx-diff");
     return /2 answers you gave on the previous version/.test(offer) && q3 === "Decided" && f1 === "Decided" && f2 === "Decided" && focus === "tab-decisions" && !again && kept === "f1,f2,q3"
       && /Replies to your comments on the previous review/.test(replies) && /Why convert here\?/.test(replies) && /src\/old\.js:9/.test(replies) && showable === 0 && count === "2"
       && /1 kept block was carried from the previous review/.test(coverage) && /Carried\s*from the previous review/.test(panel) || JSON.stringify({ offer, q3, f1, f2, focus, again, kept, replies: replies.slice(0, 300), count, showable, coverage: coverage.slice(0, 200), panel: panel.slice(0, 300) });
@@ -1489,8 +1489,8 @@ test("a hostile id or name of any kind stays text on every tab, in every panel, 
         await scan(page, "summary");
         await each(page, "summary", "#panel-summary [data-sel]");
         await page.click("#tab-decisions"); await settle(page); await each(page, "decisions", "#dec-list .card .card-head");
-        await page.click("#tab-code"); await settle(page); await page.click('[data-act="mode"][data-mode="all"]'); await settle(page); await scan(page, "code");
-        await each(page, "code", "#files .note");
+        await page.click("#tab-diff"); await settle(page); await page.click('[data-act="mode"][data-mode="all"]'); await settle(page); await scan(page, "diff");
+        await each(page, "diff", "#files .note");
         await page.click("#tab-details"); await settle(page);
         for (const sub of await page.locator('#panel-details [data-act="xsub"]').evaluateAll((els) => els.map((el) => el.dataset.sub))) {
           await page.click(`#panel-details [data-act="xsub"][data-sub="${sub}"]`); await settle(page); await scan(page, `details/${sub}`);
@@ -1661,7 +1661,7 @@ test("answers, an own answer, a deferral, comments, «Viewed» and the theme sur
     await page.click('#card-f1 [data-act="defer"]'); await page.locator('#card-f1 textarea[data-act="reason"]').fill("after the release"); await page.click('#card-f1 [data-act="defer-save"]');
     await page.locator('#card-f2 [data-anchor="f2/what"] .pc-btn').click({ force: true }); await page.locator(".pc-input").fill("unclear"); await page.click('[data-act="pc-save"]');
     await page.click("#theme-btn"); await page.click('#theme-pop [data-theme="light"]');
-    await page.keyboard.press("g"); await page.keyboard.press("c"); await page.waitForTimeout(300);
+    await page.keyboard.press("g"); await page.keyboard.press("f"); await page.waitForTimeout(300);
     await page.locator('#files [data-act="viewed"]').first().check();
     const keys = await page.evaluate(() => Object.keys(localStorage));
     await page.reload(); await page.waitForSelector(".tabbar"); await page.goto(THEMED_URL + "#decisions"); await page.waitForSelector(".tabbar"); await settle(page);
@@ -1727,7 +1727,7 @@ test("the export is one schema-9 payload behind the preview, the text and the JS
   cased(THEMED_URL + "#decisions/q3", {}, async (page) => {
     await page.locator('#card-q3 input[data-opt="status-quo"]').check();
     await page.locator('#card-q3 [data-anchor="q3/text"] .pc-btn').click({ force: true }); await page.locator(".pc-input").fill("say why"); await page.click('[data-act="pc-save"]');
-    await page.goto(THEMED_URL + "#code/line/0:+4"); await page.waitForSelector(".tabbar"); await page.waitForTimeout(300);
+    await page.goto(THEMED_URL + "#diff/line/0:+4"); await page.waitForSelector(".tabbar"); await page.waitForTimeout(300);
     await page.keyboard.press("c"); await page.keyboard.type("check this"); await page.keyboard.press("Control+Enter"); await settle(page);
     const p = await payload(page), t = await exported(page);
     const q3 = p.items.find((x) => x.item === "q3");
@@ -1779,7 +1779,7 @@ test("the print holds every decision whole with the owner's answer and no screen
     await page.emulateMedia({ media: "screen" });
     await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
     const q3 = THEMED.questions[2], must = [...q3.variants.flatMap((v) => [v.text, ...v.consequences.map((x) => x.text)]), q3.recommendation.text, LONG];
-    const missing = must.filter((t) => !owner.text.includes(t)), screen = ["Show all", "See the table", "select a row", "Click a line number", "Start review", "Show in Code", "Answer here"].filter((t) => owner.text.includes(t));
+    const missing = must.filter((t) => !owner.text.includes(t)), screen = ["Show all", "See the table", "select a row", "Click a line number", "Start review", "Show in Diff", "Answer here"].filter((t) => owner.text.includes(t));
     await page.goto(THEMED_URL + "#details/report"); await page.waitForSelector(".tabbar"); await settle(page);
     const section = await page.locator('#det-body [data-act="print"]').count();
     await page.evaluate(() => { window.print = () => window.dispatchEvent(new Event("beforeprint")); });
@@ -1804,10 +1804,10 @@ test("printing with the picture viewer open prints the report, not the viewer, a
 test("the Russian page speaks Russian on every tab, in its toasts, dialogs, export and print and without JavaScript: no English word but the record's own",
   "every word the page writes is in both catalogs; an English literal in the runtime or the document would reach a Russian reader",
   async () => {
-    // The record's words, its key names among them, and its diff's are its own; ids, digests, keys and JavaScript are names.
+    // The record's words, its key names among them, and its diff's are its own; ids, digests, keys, JavaScript and the Diff tab are names.
     const own = new Set(`${JSON.stringify(RU)}\n${diff}`.match(/[A-Za-z]{2,}/g)), english = new Map();
     const scan = (where, text) => {
-      for (const word of text.replace(/\b[QFRBI]\d+\b|\b[0-9a-f]{7,64}\b|\b(Ctrl|Shift|Enter|Esc|JSON|PDF|JavaScript)\b/g, " ").match(/[A-Za-z]{2,}/g) ?? [])
+      for (const word of text.replace(/\b[QFRBI]\d+\b|\b[0-9a-f]{7,64}\b|\b(Ctrl|Shift|Enter|Esc|JSON|PDF|JavaScript|Diff)\b/g, " ").match(/[A-Za-z]{2,}/g) ?? [])
         if (!own.has(word) && !english.has(word)) english.set(word, where);
     };
     // what a reader sees, hears from a screen reader, or types into
@@ -1817,7 +1817,7 @@ test("the Russian page speaks Russian on every tab, in its toasts, dialogs, expo
     const o = await open(RU_URL), page = o.page, errors = [];
     try {
       const go = async (hash) => { await page.evaluate((h) => { location.hash = h; }, hash); await page.waitForTimeout(250); await settle(page); };
-      for (const hash of ["summary", "decisions", "code", ...["structure", "mechanisms", "scenarios", "checks", "challenges", "screens", "coverage", "report"].map((x) => `details/${x}`)]) {
+      for (const hash of ["summary", "decisions", "diff", ...["structure", "mechanisms", "scenarios", "checks", "challenges", "screens", "coverage", "report"].map((x) => `details/${x}`)]) {
         await go(hash); scan(hash, await seen(page));
       }
       await go("details/structure"); await page.click('[data-act="sview"][data-view="graph"]'); await settle(page); scan("the units' graph", await seen(page));
@@ -1854,7 +1854,7 @@ test("the large record opens fast, keeps its DOM bounded while scrolling, lands 
     const o = await open(BIG_URL), page = o.page;
     try {
       const timing = await page.evaluate(() => Math.round(performance.getEntriesByType("navigation")[0].domContentLoadedEventEnd));
-      await page.click("#tab-code"); await page.click('[data-act="mode"][data-mode="all"]'); await page.waitForTimeout(300);
+      await page.click("#tab-diff"); await page.click('[data-act="mode"][data-mode="all"]'); await page.waitForTimeout(300);
       // Each scrolled frame gives back the rows of files more than 6,000 px from the view, so once a frame has passed no
       // drawn file lies beyond that; a file here is about 3,750 px and 2,000 elements, so at most five are drawn at once.
       let peak = 0, far = 0;
