@@ -7,6 +7,13 @@ forensics remain in the repository references and release notes.
 
 - The package suite counts `DECISIONS.md`, the plugin's new record of the owner's decisions, among the working files no
   installed directory may carry, as it counts the ledger and the changelog.
+- rnd's research method has a confirmatory comparison's rule read once, before the first measured run, by a fresh
+  critic of the rule, a new `default` row of the Agents table on the strongest model, asking whether anything but the
+  intervention would decide an outcome or the verdict or leave either undecided; each change it gives is taken or
+  answered beside the rule. Such a critic found three faults in round 13's draft rule that would have decided the merge
+  on things not rnd's, and seven in the fork test's. Runs are compared within one evaluator's confirmed pass, never
+  against marks another evaluator gave: E168's shipped text was marked 31/1/0 by one evaluator and 27/5/0 by another,
+  and the fork test's two passes gave HEAD's F2 items `false` and `part`.
 
 ## 0.52.0 — 2026-11-28
 
