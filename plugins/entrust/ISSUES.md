@@ -34,7 +34,9 @@ that closed E190 and E195 found this, and the first marked the base as holding i
 
 **Issue text.** For the critic of direction's second start, rnd has two offer times: the step-2 plan, which names
 each lens whose condition can come to hold, and the plan after a round, which its row names. Say which offers it, and
-what "the plan" is after step 3 has begun.
+what "the plan" is after step 3 has begun. No step starts it then either: the lines that start a lens are step 3's
+opening and step 8 (`rnd/SKILL.md:103`, `:129`), and a round ends after step 3 has begun (a third request reader,
+`research/2026-11-29-real-use/final/request-reader.md`, finding 2).
 
 ## E194. Lines of rnd that two fresh readers stopped at, guessed at or read two ways on a retro request
 
