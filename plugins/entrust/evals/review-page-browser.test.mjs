@@ -348,6 +348,49 @@ test("Tab immediately after Show in Diff enters the selected item",
     return focused === "i10" || `immediate Tab reached ${focused ?? "outside an item"}`;
   }));
 
+test("a pending search does not take focus back after j selects a decision",
+  "the search restored its input focus even when another navigation had cancelled its landing",
+  cased(WALK_TIE_URL + "#diff", { init: () => {
+    const frame = window.requestAnimationFrame;
+    window.requestAnimationFrame = (cb) => frame((time) => setTimeout(() => cb(time), 80));
+  } }, async (page) => {
+    await page.click('[data-act="find-open"]'); await page.fill("#find-q", "export"); await page.waitForTimeout(300);
+    await page.click('[data-act="find-next"]'); await page.keyboard.press("j"); await page.waitForTimeout(700);
+    const focused = await page.evaluate(() => document.activeElement.closest("[data-item]")?.dataset.item ?? null);
+    await page.keyboard.press("f"); await settle(page);
+    const query = await page.locator("#find-q").inputValue(), item = (await payload(page)).items.find((x) => x.item === "f1");
+    return focused === "f1" && query === "export" && item?.status === "decided" || JSON.stringify({ focused, query, item });
+  }));
+
+test("a pending landing does not scroll a focused answer button away after Tab",
+  "the scroll continued toward the heading after the owner had tabbed to a visible control",
+  cased(TALL_IDEA_URL + "#decisions/i10", { viewport: { width: 1024, height: 640 }, init: () => {
+    const frame = window.requestAnimationFrame;
+    window.requestAnimationFrame = (cb) => frame((time) => setTimeout(() => cb(time), 120));
+  } }, async (page) => {
+    await page.click('#ctx-decisions [data-act="item-diff"]');
+    for (let i = 0; i < 3; i++) await page.keyboard.press("Tab");
+    await page.waitForTimeout(800);
+    const focus = await page.evaluate(() => { const el = document.activeElement, r = el.getBoundingClientRect(); return {
+      item: el.closest("[data-item]")?.dataset.item, act: el.dataset.act,
+      visible: Boolean(el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))),
+    }; });
+    return focus.item === "i10" && focus.act === "pick" && focus.visible || JSON.stringify(focus);
+  }));
+
+test("a pending file landing does not steal focus after Tab moves on",
+  "the file header was focused asynchronously after the owner had already tabbed to another tree entry",
+  cased(WALK_TIE_URL + "#diff", { init: () => {
+    const frame = window.requestAnimationFrame;
+    window.requestAnimationFrame = (cb) => frame((time) => setTimeout(() => cb(time), 120));
+  } }, async (page) => {
+    await page.locator('#tree [data-act="gofile"]').first().click(); await page.keyboard.press("Tab");
+    const before = await page.evaluate(() => ({ act: document.activeElement.dataset.act, file: document.activeElement.dataset.f }));
+    await page.waitForTimeout(800);
+    const after = await page.evaluate(() => ({ act: document.activeElement.dataset.act, file: document.activeElement.dataset.f }));
+    return before.act === "gofile" && JSON.stringify(before) === JSON.stringify(after) || JSON.stringify({ before, after });
+  }));
+
 test("an idea's proposal and its recorded source are available beside its Diff answer",
   "the margin and its context showed only the title while letting the owner accept the idea",
   cased(MANY_IDEAS_URL + "#diff/b1", {}, async (page) => {

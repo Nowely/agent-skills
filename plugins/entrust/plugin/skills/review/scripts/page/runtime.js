@@ -1939,7 +1939,7 @@ function goLine(lk, { hl = "lnsel" } = {}) {
   const tr = () => $(`#file-${fi} tr.r[data-lk="${CSS.escape(lk)}"]`);
   // the line lands in the middle of the space below the toolbar
   const mid = () => Math.round((innerHeight + toolbarBottom()) / 2) - 10;
-  return landOn(tr, mid()).then((landed) => { const el = landed && tr(); if (!el) return; $$("#files tr.findhit").forEach((x) => x.classList.remove("findhit")); el.classList.add(hl); if (hl === "lnsel") setTimeout(() => el.classList.remove("lnsel"), 1600); if (hl === "lnsel") $(".lnb", el)?.focus({ preventScroll: true }); });
+  return landOn(tr, mid()).then((landed) => { const el = landed && tr(); if (!el) return false; $$("#files tr.findhit").forEach((x) => x.classList.remove("findhit")); el.classList.add(hl); if (hl === "lnsel") setTimeout(() => el.classList.remove("lnsel"), 1600); if (hl === "lnsel") $(".lnb", el)?.focus({ preventScroll: true }); return true; });
 }
 function spy() {
   const tree = $("#tree"); if (!tree || S.tab !== "diff") return;
@@ -2651,7 +2651,10 @@ function findStep(dir) {
   if (!m.length) return findCount();
   S.find.i = (S.find.i + dir + m.length) % m.length;
   findCount();
-  goLine(m[S.find.i].lk, { hl: "findhit" }).then(() => $("#find-q")?.focus({ preventScroll: true }));
+  const focused = document.activeElement;
+  goLine(m[S.find.i].lk, { hl: "findhit" }).then((landed) => {
+    if (landed && S.tab === "diff" && S.find.open && document.activeElement === focused) $("#find-q")?.focus({ preventScroll: true });
+  });
 }
 // the Decisions sub-tabs' height, as they wrap: a card scrolled to keeps its head below them
 function syncDbar() { const b = $(".dec-bar"); if (b?.offsetHeight) document.documentElement.style.setProperty("--dbar", b.offsetHeight + "px"); }
@@ -2671,6 +2674,7 @@ function currentItem() {
   return null;
 }
 document.addEventListener("keydown", (e) => {
+  if (e.key === "Tab") LANDING++;
   // A dialog takes the keyboard: no report key acts behind it.
   if (document.querySelector("dialog[open]")) return;
   const t = e.target, typing = typingTarget(t);
