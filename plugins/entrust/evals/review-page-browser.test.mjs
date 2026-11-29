@@ -87,6 +87,12 @@ const MANY_IDEAS = (() => {
   return r;
 })();
 const MANY_IDEAS_URL = render("many-ideas", MANY_IDEAS);
+const TALL_IDEA = (() => {
+  const r = structuredClone(MANY_IDEAS);
+  r.ideas[9].text = "A long proposal with evidence. ".repeat(240);
+  return r;
+})();
+const TALL_IDEA_URL = render("tall-idea", TALL_IDEA);
 const CONDITIONAL_PLACE = (() => {
   const r = structuredClone(record);
   r.questions[3].at = "test/archive.test.js:4";
@@ -158,6 +164,14 @@ const WALK_ORDER_URL = (() => {
       ...(i === 0 ? { verdict: "keep" } : { verdict: "fix", findings: [i === 3 ? 2 : 1] }) })) };
   return render("walk-order", r, bytes, false);
 })();
+const WALK_TIE_URL = (() => {
+  const bytes = ORDER_PATHS.map((p) => `diff --git a/${p} b/${p}\nnew file mode 100644\n--- /dev/null\n+++ b/${p}\n@@ -0,0 +1 @@\n+export const x = 1;\n`).join("");
+  const r = { ...structuredClone(big), title: "Two findings on a block", diff: { file: "source.diff", sha256: createHash("sha256").update(bytes).digest("hex") }, units: [], questions: [],
+    findings: [{ ...big.findings[0], id: 1, at: "b/m2.js:1" }, { ...big.findings[1], id: 2, at: "b/c/x.js:1" }],
+    blocks: ORDER_PATHS.map((p, i) => ({ path: p, added: "1", does: "Exports x.", serves: [1],
+      ...(i === 0 ? { verdict: "keep" } : { verdict: "fix", findings: i === 1 ? [2] : i === 3 ? [1, 2] : [1] }) })) };
+  return render("walk-tie", r, bytes, false);
+})();
 // A file whose path runs far past the width of a desktop window, with no space or hyphen to break at, named as the
 // file, as a place and as code in a finding's title, text and fix.
 const LONG_PATH = `src/${"aDirectoryWhoseNameRunsOnAndOn/".repeat(6)}AndAFileWhoseNameIsLongAsWell.js`;
@@ -216,6 +230,66 @@ test("a key never answers an off-screen item within a visible block",
     await page.keyboard.press("f"); await settle(page);
     const after = (await payload(page)).items.find((x) => x.item === "i10");
     return after?.status === "decided" && after.option === "take" || JSON.stringify(after);
+  }));
+
+test("x clears an answer shown in the selected block's collapsed summary",
+  "the visible completed summary has no individual item node, so the visibility guard stopped x",
+  cased(WALK_ORDER_URL + "#decisions/f1", {}, async (page) => {
+    await page.click('#ctx-decisions [data-act="item-diff"]'); await page.waitForTimeout(300);
+    await page.keyboard.press("f"); await settle(page);
+    if (!(await page.locator("#note-2.done-line").isVisible())) return "the answered block did not collapse";
+    await page.keyboard.press("x"); await settle(page);
+    const item = (await payload(page)).items.find((x) => x.item === "f1");
+    return item?.status === "open" || JSON.stringify(item);
+  }));
+
+test("x first opens a collapsed block with several answers, then clears only the selected one",
+  "a collapsed summary can hide which of several answers the key would clear",
+  cased(WALK_TIE_URL + "#diff", {}, async (page) => {
+    await page.keyboard.press("j"); await page.waitForTimeout(200);
+    await page.keyboard.press("j"); await page.waitForTimeout(200);
+    await page.keyboard.press("f"); await settle(page);
+    await page.keyboard.press("j"); await page.waitForTimeout(200);
+    await page.keyboard.press("f"); await settle(page);
+    if (!(await page.locator("#note-4.done-line").isVisible())) return "both findings did not collapse";
+    await page.keyboard.press("x"); await page.waitForTimeout(300);
+    const afterFirst = await text(page, '#note-4 [data-item="f2"] [data-status="f2"]');
+    if (afterFirst !== "Decided") return `first x changed the answer: ${afterFirst}`;
+    await page.keyboard.press("x"); await settle(page);
+    const items = (await payload(page)).items, f1 = items.find((x) => x.item === "f1"), f2 = items.find((x) => x.item === "f2");
+    return f1?.status === "decided" && f2?.status === "open" || JSON.stringify({ f1, f2 });
+  }));
+
+test("a click on an idea's own text selects that idea for the keyboard",
+  "clicking an idea's text selected the first open item of the block instead",
+  cased(MANY_IDEAS_URL + "#diff/b1", { viewport: { width: 1440, height: 1000 } }, async (page) => {
+    await page.locator('#note-1 [data-item="i2"] .ni-fix').click(); await page.keyboard.press("f"); await settle(page);
+    const items = (await payload(page)).items, idea = items.find((x) => x.item === "i2");
+    return idea?.status === "decided" && idea.option === "take" || JSON.stringify(idea);
+  }));
+
+test("a visible middle of a long idea cannot authorize a key while its title is off-screen",
+  "the item container intersected the viewport even when both its title and answer buttons were out of view",
+  cased(TALL_IDEA_URL + "#decisions/i10", { viewport: { width: 1024, height: 640 } }, async (page) => {
+    await page.click('#ctx-decisions [data-act="item-diff"]'); await page.waitForTimeout(300);
+    await page.evaluate(() => window.scrollBy(0, 650)); await settle(page);
+    const bounds = await page.locator('#note-1 [data-item="i10"]').evaluate((el) => ({
+      title: el.querySelector(".ni-title").getBoundingClientRect().bottom,
+      answer: el.querySelector('[data-act="pick"]').getBoundingClientRect().top, viewport: innerHeight,
+    }));
+    if (!(bounds.title < 0 && bounds.answer > bounds.viewport)) return `test did not hide both ends: ${JSON.stringify(bounds)}`;
+    await page.keyboard.press("f"); await page.waitForTimeout(300);
+    const item = (await payload(page)).items.find((x) => x.item === "i10");
+    return item?.status === "open" || JSON.stringify(item);
+  }));
+
+test("Show in Diff places keyboard focus within the selected item",
+  "the next Tab returned to a control in the block header instead of the chosen idea",
+  cased(MANY_IDEAS_URL + "#decisions/i10", { viewport: { width: 1024, height: 640 } }, async (page) => {
+    await page.click('#ctx-decisions [data-act="item-diff"]'); await page.waitForTimeout(300);
+    await page.keyboard.press("Tab");
+    const focused = await page.evaluate(() => document.activeElement.closest("[data-item]")?.dataset.item ?? null);
+    return focused === "i10" || `Tab reached ${focused ?? "outside an item"}`;
   }));
 
 test("an idea's proposal and its recorded source are available beside its Diff answer",
@@ -361,6 +435,18 @@ test("«Viewed» never hides an open decision: a file that holds one stays open,
     await page.goto(THEMED_URL + "#diff"); await page.waitForSelector(".tabbar"); await page.waitForTimeout(300);
     const reopened = await page.locator("#file-1.collapsed").count();
     return !open.collapsed && open.note && reloaded.viewed === 1 && !reloaded.collapsed && done === 1 && reopened === 0 || JSON.stringify({ open, reloaded, done, reopened });
+  }));
+
+test("j follows the visible order of findings within each shared block",
+  "equal block positions inherited the order of each finding's first block instead of the order drawn in this block",
+  cased(WALK_TIE_URL + "#diff", {}, async (page) => {
+    const positions = [];
+    for (let i = 0; i < 3; i++) {
+      await page.keyboard.press("j"); await page.waitForTimeout(250);
+      positions.push({ hash: new URL(page.url()).hash, pos: await text(page, "#pos") });
+    }
+    return positions[0].hash === "#diff/b2" && positions[1].hash === "#diff/b4" && /Decision 2 of 2/.test(positions[1].pos)
+      && positions[2].hash === "#diff/b4" && /Decision 1 of 2/.test(positions[2].pos) || JSON.stringify(positions);
   }));
 
 test("j follows file order even when one finding belongs to non-adjacent blocks",
@@ -519,9 +605,9 @@ test("a decision made in the code's margin shows in Decisions, and j walks the d
     await page.keyboard.press("j"); await page.waitForTimeout(400);
     const pos = await text(page, "#pos");
     if (!/Decision 1 of/.test(pos)) return `j did not reach the first decision: ${pos}`;
-    const focused = await page.evaluate(() => document.activeElement.id);
-    if (!/^note-/.test(focused)) return `j did not focus the note: ${focused}`;
-    await page.locator(`#${focused} [data-act="pick"]`).first().click(); await settle(page);
+    const focused = await page.evaluate(() => ({ note: document.activeElement.closest(".note")?.id, item: document.activeElement.closest("[data-item]")?.dataset.item }));
+    if (!focused.note || !focused.item) return `j did not focus the selected item: ${JSON.stringify(focused)}`;
+    await page.locator(`#${focused.note} [data-item="${focused.item}"] [data-act="pick"]`).first().click(); await settle(page);
     await page.keyboard.press("g"); await page.keyboard.press("d"); await settle(page);
     const tags = await page.locator("#dec-list .card .full .card-head [data-status]").allInnerTexts();
     return tags.filter((t) => t === "Decided").length === 1 || `Decisions does not show the margin decision: ${tags.join(", ")}`;

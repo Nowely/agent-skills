@@ -1469,16 +1469,21 @@ const attnText = (a) => [a.open && L("p.file.open", n(a.open), P("p.count.of-dec
 let WALK_CACHE = null;
 const invalidateWalk = () => { WALK_CACHE = null; WALK_F = null; };
 const compareBlocks = (a, b) => { const x = firstPos[a], y = firstPos[b]; return RANK[x[0]] - RANK[y[0]] || x[1] - y[1] || x[2] - y[2]; };
+const compareItemsInBlock = (bid, a, b) => {
+  const items = blockItems(blk(bid));
+  return items.findIndex((c) => c.key === a.key) - items.findIndex((c) => c.key === b.key);
+};
+const compareWalk = (a, b) => compareBlocks(a.blocks[0], b.blocks[0]) || compareItemsInBlock(a.blocks[0], a.c, b.c);
 // the walk: decisions with code, each with its blocks as positions; one unit for «open» everywhere
 function walkAll() {
   if (WALK_CACHE) return WALK_CACHE;
   const list = ITEMS.filter((c) => c.blocks.length && applicable(c)).map((c) => ({ c, blocks: c.blocks.filter((id) => firstPos[id]).sort(compareBlocks) })).filter((x) => x.blocks.length);
-  list.sort((a, b) => compareBlocks(a.blocks[0], b.blocks[0]));
+  list.sort(compareWalk);
   return (WALK_CACHE = list);
 }
 // the walk under the current filters, cached until a decision or a filter changes
 let WALK_F = null;
-function walk() { return WALK_F ?? (WALK_F = walkAll().map((x) => ({ c: x.c, blocks: x.blocks.filter((id) => fileMatches(blk(id).file) && inFilters(blk(id))) })).filter((x) => x.blocks.length).sort((a, b) => compareBlocks(a.blocks[0], b.blocks[0]))); }
+function walk() { return WALK_F ?? (WALK_F = walkAll().map((x) => ({ c: x.c, blocks: x.blocks.filter((id) => fileMatches(blk(id).file) && inFilters(blk(id))) })).filter((x) => x.blocks.length).sort(compareWalk)); }
 // estimated heights account for wrapping: characters per line come from the code column's real width
 let CPL = 90;
 function measureCpl() {
@@ -1576,11 +1581,11 @@ function noteItem(c, b) {
   if (!answersHere(c, b)) {
     const opts = optionsOf(c);
     const hint = `${opts.length ? `${kbd("1")}–${kbd(String(opts.length))} ${esc(L("p.hint.choose"))} · ` : ""}${kbd("o")} ${esc(L(opts.length ? "p.hint.other" : "p.hint.answer"))} · ${kbd("d")} ${esc(L("p.hint.defer"))}`;
-    return `<div class="note-item" data-item="${esc(c.key)}"><div class="ni-head">${chip(c.type, r.id)}<span class="ni-title clamp1">${prose(itemTitle(c))}</span>${posText}<span class="status" data-status="${esc(c.key)}">${tagHtml(st)}</span></div>${idea}<div class="answer-line" data-answer="${esc(c.key)}">${answerHtml(st)}</div><div class="pills"><button class="pill" data-act="answer-here" data-b="${b.id}" data-key="${esc(c.key)}">${esc(L("p.answer-here"))}</button><span class="muted small">${esc(P("p.one-answer", all))}${shown < all ? ` · ${esc(P("p.one-answer.shown", shown))}` : ""}</span><span class="key-hint small muted">${hint}</span></div></div>`;
+    return `<div class="note-item" data-item="${esc(c.key)}" tabindex="-1"><div class="ni-head">${chip(c.type, r.id)}<span class="ni-title clamp1">${prose(itemTitle(c))}</span>${posText}<span class="status" data-status="${esc(c.key)}">${tagHtml(st)}</span></div>${idea}<div class="answer-line" data-answer="${esc(c.key)}">${answerHtml(st)}</div><div class="pills"><button class="pill" data-act="answer-here" data-b="${b.id}" data-key="${esc(c.key)}">${esc(L("p.answer-here"))}</button><span class="muted small">${esc(P("p.one-answer", all))}${shown < all ? ` · ${esc(P("p.one-answer.shown", shown))}` : ""}</span><span class="key-hint small muted">${hint}</span></div></div>`;
   }
   const sub = c.kind === "finding" ? `<b>${esc(L("p.fix.proposed"))}:</b> ${prose(r.fix)}` : c.kind === "decision" && r.recommendation ? `<b>${esc(L("p.recommendation"))}</b> ${recommendedTexts(r).length ? `<span class="rec-pick">${recommendedTexts(r).map((t) => prose(t)).join(" + ")}</span> — ` : ""}${prose(r.recommendation.text)}` : "";
-  if (st.state !== "open") return `<div class="note-item" data-item="${esc(c.key)}"><div class="ni-head">${chip(c.type, r.id)}<span class="ni-title">${prose(itemTitle(c))}</span>${posText}<span class="status" data-status="${esc(c.key)}">${tagHtml(st)}</span></div>${idea}<div class="answer-line" data-answer="${esc(c.key)}">${answerHtml(st)}</div>${choiceHtml(c, "note")}</div>`;
-  return `<div class="note-item" data-item="${esc(c.key)}"><div class="ni-head">${chip(c.type, r.id)}<span class="ni-title clamp2">${prose(itemTitle(c))}</span>${posText}<span class="status" data-status="${esc(c.key)}">${tagHtml(st)}</span></div>
+  if (st.state !== "open") return `<div class="note-item" data-item="${esc(c.key)}" tabindex="-1"><div class="ni-head">${chip(c.type, r.id)}<span class="ni-title">${prose(itemTitle(c))}</span>${posText}<span class="status" data-status="${esc(c.key)}">${tagHtml(st)}</span></div>${idea}<div class="answer-line" data-answer="${esc(c.key)}">${answerHtml(st)}</div>${choiceHtml(c, "note")}</div>`;
+  return `<div class="note-item" data-item="${esc(c.key)}" tabindex="-1"><div class="ni-head">${chip(c.type, r.id)}<span class="ni-title clamp2">${prose(itemTitle(c))}</span>${posText}<span class="status" data-status="${esc(c.key)}">${tagHtml(st)}</span></div>
     ${sub ? `<p class="ni-fix clamp">${sub}</p>` : ""}${idea}<div class="answer-line" data-answer="${esc(c.key)}">${answerHtml(st)}</div>${choiceHtml(c, "note")}</div>`;
 }
 function doneHtml(b) {
@@ -1782,7 +1787,8 @@ function step(dir, byItem = false, { quiet = false } = {}) {
   const open = (x) => isOpen(x.c);
   if (!list.some(open)) return quiet ? undefined : toast(L("p.pos.all-done"));
   if (!byItem) {
-    const positions = list.flatMap((x) => x.blocks.map((bid) => ({ c: x.c, bid }))).sort((a, b) => compareBlocks(a.bid, b.bid));
+    const positions = list.flatMap((x) => x.blocks.map((bid) => ({ c: x.c, bid }))).sort((a, b) => compareBlocks(a.bid, b.bid)
+      || compareItemsInBlock(a.bid, a.c, b.c));
     let at = S.cur ? positions.findIndex((x) => x.c.key === S.cur.key && x.bid === S.cur.bid) : -1;
     if (at < 0) at = dir > 0 ? -1 : 0;
     for (let n = 1; n <= positions.length; n++) {
@@ -1839,6 +1845,7 @@ function goBlock(bid, { key = null, focus = false, scroll = true } = {}) {
   if (!fileMatches(b.file) || !inFilters(b)) { resetFilters(); changed = true; }
   if (S.diff.mode === "attention" && !attn(b) && !showsWhole(b.file)) { S.diff.mode = "all"; changed = true; }
   if (S.diff.collapsed.has(b.file)) { S.diff.collapsed.delete(b.file); changed = true; }
+  if (key && isDone(b)) { S.diff.doneOpen.add(bid); changed = true; }
   if (changed) rerenderDiff();
   const items = blockItems(b);
   S.cur = key ? { key, bid } : items.length ? { key: (items.find(isOpen) ?? items[0]).key, bid } : null;
@@ -1846,8 +1853,8 @@ function goBlock(bid, { key = null, focus = false, scroll = true } = {}) {
   select("diff", bid);
   const home = () => $(`#note-${bid}`) ?? $(`#file-${b.file} tr[data-b="${bid}"]`);
   const target = () => (key && $(`#note-${bid} [data-item="${CSS.escape(key)}"]`)) || home();
-  if (scroll) landOn(target, toolbarBottom() + 44).then(() => { if (focus) home()?.focus({ preventScroll: true }); });
-  else if (focus) home()?.focus({ preventScroll: true });
+  if (scroll) landOn(target, toolbarBottom() + 44).then(() => { if (focus) target()?.focus({ preventScroll: true }); });
+  else if (focus) target()?.focus({ preventScroll: true });
 }
 function redrawNote(bid) {
   const el = $(`#note-${bid}`); if (!el) return;
@@ -2372,7 +2379,8 @@ document.addEventListener("click", (e) => {
   const card = e.target.closest(".card[data-card]");
   if (card && S.tab === "decisions") return select("decisions", "card:" + card.dataset.card);
   const note = e.target.closest(".note[data-b]");
-  if (note) { const bid = +note.dataset.b, it = blockItems(blk(bid)); S.cur = it.length ? { key: (it.find(isOpen) ?? it[0]).key, bid } : null; return select("diff", bid); }
+  if (note) { const bid = +note.dataset.b, it = blockItems(blk(bid)), hit = e.target.closest("[data-item]")?.dataset.item;
+    S.cur = it.length ? { key: (it.find((c) => c.key === hit) ?? it.find(isOpen) ?? it[0]).key, bid } : null; return select("diff", bid); }
   const tr = e.target.closest("#files tr.r[data-b]");
   if (tr && tr.dataset.b && !window.getSelection()?.toString()) { const bid = +tr.dataset.b, it = blockItems(blk(bid)); S.cur = it.length ? { key: (it.find(isOpen) ?? it[0]).key, bid } : null; return select("diff", bid); }
 });
@@ -2584,7 +2592,10 @@ new MutationObserver(queueMark).observe(app, { childList: true, subtree: true })
 
 let gAt = 0;
 function keyTarget() {
-  if (S.tab === "diff" && S.cur) return $(`#note-${S.cur.bid} [data-item="${CSS.escape(S.cur.key)}"]`);
+  if (S.tab === "diff" && S.cur) {
+    const note = $(`#note-${S.cur.bid}`), item = note && $(`[data-item="${CSS.escape(S.cur.key)}"]`, note);
+    return item ? $(".ni-head", item) : note?.classList.contains("done-line") && blockItems(blk(S.cur.bid)).length === 1 ? note : null;
+  }
   if (S.tab === "decisions" && S.sel.decisions) return $(`#card-${S.sel.decisions.slice(5)}`);
   return null;
 }
