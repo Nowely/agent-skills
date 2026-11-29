@@ -1059,7 +1059,7 @@ function choiceInner(c, where) {
   const type = several ? "checkbox" : "radio", group = several ? "group" : "radiogroup";
   let body = "";
   if (!opts.length) body = textField(c);
-  else if (where === "card") {
+  else if (where === "card" && opts.some((o) => o.sub)) {
     const name = `ch-${c.key}-${S.uid}`;
     body = `${several ? `<p class="muted small">${esc(L("p.choose-several"))}</p>` : ""}<div class="opts" role="${group}" aria-label="${esc(L("p.answer-to", c.label))}">${opts.map((o, i) => `<label class="opt${chosen(o) ? " on" : ""}"><input type="${type}" name="${esc(name)}" data-act="pick" data-key="${esc(c.key)}" data-opt="${esc(o.id)}"${chosen(o) ? " checked" : ""}><span class="ol">${prose(o.label)}${o.rec ? `<span class="rec-mark">${esc(L("p.recommended"))}</span>` : ""}</span><span class="key">${o.key ?? i + 1}</span>${o.sub ? `<span class="os">${prose(o.sub)}</span>` : ""}</label>`).join("")}
       ${several ? `<button type="button" class="opt opt-other${own ? " on" : ""}" aria-pressed="${own}" data-act="pick" data-key="${esc(c.key)}" data-opt=""><span></span><span class="ol">${esc(L("p.text.other"))}</span><span class="key">o</span></button>`
@@ -1329,7 +1329,7 @@ function renderDecisions() {
 function updateSubCounts() {
   for (const t of DEC_TABS) {
     const k = subCount(t), el = $(`[data-subcount="${t.id}"]`), heading = $(`[data-groupcount="${t.id}"]`);
-    if (el) { el.textContent = n(k); el.title = t.id === "comments" ? P("p.count.comments", k) : P("p.count.items", k); }
+    if (el) { el.textContent = n(k); el.title = t.id === "comments" ? P("p.count.comments", k) : P("p.count.items", k); el.parentElement.classList.toggle("empty", !k); }
     if (heading) heading.textContent = P("p.count.open", ITEMS.filter(t.test).filter(isOpen).length);
   }
   const p = progress(), el = $("#dec-note");

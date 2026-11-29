@@ -284,6 +284,19 @@ test("a line comment's place is written as the record writes places, in the expo
     return out.includes("src/invoices/archive.js:3 (base): Why removed?") && listed.startsWith("src/invoices/archive.js:3 (base)") || JSON.stringify({ out: out.slice(-200), listed });
   }));
 
+test("a finding and an idea are answered on the card with the row of buttons the margin has; a decision's described variants stay rows; an empty sub-tab reads as empty",
+  "a finding's card spent three full-width rows on «Fix it», «Leave it» and «Other» where the margin had one row of buttons, and five sub-tabs at 0 looked like the rest (the page's audit, 2026-11-29)",
+  cased(THEMED_URL + "#decisions", {}, async (page) => {
+    const pills = await page.locator("#card-f1 .choice .pills .pill").count(), rows = await page.locator("#card-f1 .choice .opt").count();
+    const variants = await page.locator("#card-q3 .choice .opt").count();
+    const height = await page.evaluate(() => document.querySelector("#card-f1 .choice .pills").getBoundingClientRect().height);
+    await page.click('#card-f1 [data-act="pick"][data-opt="fix"]'); await settle(page);
+    const answered = await text(page, '#card-f1 [data-answer="f1"]');
+    const empty = await page.locator('#dec-seg [data-sub="comments"].empty').count(), full = await page.locator('#dec-seg [data-sub="all"].empty').count();
+    return pills === 3 && rows === 0 && variants === 3 && height < 40 && /Fix it/.test(answered) && empty === 1 && full === 0
+      || JSON.stringify({ pills, rows, variants, height, answered, empty, full });
+  }));
+
 test("a decision made in the code's margin shows in Decisions, and j walks the decisions with code",
   "the margin note is where the owner answers in Diff; both views read one state",
   cased(THEMED_URL, {}, async (page) => {
@@ -398,7 +411,7 @@ test("Undo says so when the answer it would take back has changed since, and the
     const o = await open(THEMED_URL + "#decisions/f1"), page = o.page;
     try {
       await page.keyboard.press("f"); await settle(page);
-      await page.locator('#card-f1 input[data-opt="leave"]').check(); await settle(page);
+      await page.click('#card-f1 [data-act="pick"][data-opt="leave"]'); await settle(page);
       await page.keyboard.press("u"); await settle(page);
       const superseded = { toast: await text(page, "#toast"), f1: await text(page, '#card-f1 [data-answer="f1"]') };
       await page.click('[data-sub="fact"]'); await page.click("#card-q1"); await settle(page);
@@ -427,7 +440,7 @@ test("review 1: Undo takes back the one keyed answer, and a later answer to anot
   "Undo restored a snapshot of all answers, so undoing F1 also wiped the later answer to I1",
   cased(THEMED_URL + "#decisions/f1", {}, async (page) => {
     await page.keyboard.press("f"); await settle(page);
-    await page.locator('#card-i1 input[data-opt="take"]').check(); await settle(page);
+    await page.click('#card-i1 [data-act="pick"][data-opt="take"]'); await settle(page);
     await page.keyboard.press("u"); await settle(page);
     const f1 = await statusOf(page, "f1"), i1 = await statusOf(page, "i1"), progress = await text(page, "#progress");
     return f1 === "Open" && i1 === "Decided" && /Decided 1 of 5/.test(progress) || `after Undo: F1 ${f1}, I1 ${i1}, ${progress}`;
@@ -1840,7 +1853,7 @@ test("the Russian page speaks Russian on every tab, in its toasts, dialogs, expo
       // the toasts: a key out of view, an answer, Undo, Undo of an answer changed since
       await go("decisions/f1"); await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await settle(page);
       for (const [where, act] of [["a key out of view", () => page.keyboard.press("f")], ["a keyed answer", () => page.keyboard.press("f")], ["Undo", () => page.keyboard.press("u")],
-        ["an answer changed since", async () => { await page.keyboard.press("f"); await page.locator('#card-f1 input[data-opt="leave"]').check(); await page.keyboard.press("u"); }]]) {
+        ["an answer changed since", async () => { await page.keyboard.press("f"); await page.click('#card-f1 [data-act="pick"][data-opt="leave"]'); await page.keyboard.press("u"); }]]) {
         await act(); await settle(page); scan(where, await seen(page));
       }
       await page.click('#card-f2 [data-act="defer"]'); await settle(page); scan("a deferral's reason", await seen(page));

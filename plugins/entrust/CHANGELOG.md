@@ -37,6 +37,9 @@ forensics remain in the repository references and release notes.
 - review's page sets its type on five sizes, 12, 13, 15, 17 and 22 px, named once beside the colours, where thirteen
   sizes from 10.5 to 20 px had made hierarchy a matter of half pixels; body text is 15 px. Prose keeps to about 76
   characters a line, where verdicts, cards and options ran to 125.
+- review's page answers a finding or an idea on its card with the row of buttons the code's margin has; a decision
+  whose variants say what each changes keeps them as rows. A finding's card spent three full-width rows on «Fix it»,
+  «Leave it» and «Other». An empty sub-tab of Decisions reads as empty.
 
 ## 0.52.2 — 2026-11-29
 
