@@ -11,6 +11,10 @@ Paraphrased in English by the coordinator from the owner's messages, never verba
 4. The owner doubted that everything but text quality is solved, and asked for three things before believing it: a
    pass over all the goals, not only the latest, since something may be forgotten; the reflection; and a critic of
    direction.
+5. The owner: reflection is very useful even now, so it may be worth recommending not only on Create but always; when
+   to run it is the question. Perhaps also before the session's output, as a judge of completion. Such a role may
+   already exist, and what is needed is to keep it all in notes, as an md or json document.
+6. The owner gave the word for a critic of architecture on it.
 
 ## Promised or started outside the plan
 
