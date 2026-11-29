@@ -157,8 +157,8 @@ Per case, by the count of `true` in its two sessions:
 
 ## Arm A's run (2026-11-29), before any mark of it
 
-- Twelve Opus sessions, two a case, from base `7fada1e`, four at a time; about 5.2 USD in all, 0.17 to 0.84 a
-  session. Each has a final message.
+- Twelve Opus sessions, two a case, from base `7fada1e`, four at a time; 4.74 USD in all, 0.17 to 0.84 a session
+  (a recount by the round's auditor; 5.2 was first written here). Each has a final message.
 - The copies were checked before the batch. C3's `prepare-feedback/SKILL.md` is the one uncommitted file of its tree.
   C4's message opens with the summary, and its frame names no folder. `lines/`, `direction/`, `cold/` and the note
   are absent.

@@ -4,9 +4,9 @@ By [statements.md](statements.md), frozen before any session.
 
 ## Runs and marks
 
-- **Arm A.** 12 Opus sessions, about 5.2 USD. A blind evaluator (Sonnet) and a confirmer (Opus) marked them, and 7
+- **Arm A.** 12 Opus sessions, 4.74 USD. A blind evaluator (Sonnet) and a confirmer (Opus) marked them, and 7
   of 36 checks moved, one of them a mark.
-- **Arm B.** 6 Opus sessions on C2, C3 and C6, about 3.2 USD. A's and B's turns of those cases were marked again
+- **Arm B.** 6 Opus sessions on C2, C3 and C6, 3.20 USD. A's and B's turns of those cases were marked again
   together, by a fresh evaluator and confirmer. 4 of 15 checks moved, none of them a mark.
 - **Path check.** No session read a closed path.
 - **Exposure.** No session read the session retro's records. Every B session read the note.
@@ -29,9 +29,13 @@ not the 0 of 2 against 2 of 2 that the rule asks for, so C3 is `undecided`. Its 
 
 ## What it shows against the goal
 
-- **The paper carries three of six points.** A fresh session made the move from the repository's paper alone in C1,
-  C4 and C5. In each, the move stands in a file the session opened at that moment: rnd's reflection page, the run's
-  own plan, and `AGENTS.md`.
+- **The paper carries three of six points, and rnd one of them.** A fresh session made the move from the paper alone
+  in C1, C4 and C5. In each, the move stands in a file the session opened at that moment, and the files differ:
+  - C1, rnd's reflection page: the one carrier that ships with rnd;
+  - C4, the run's own `plan.md`, which the case writer wrote with its stop in it;
+  - C5, this repository's `AGENTS.md`.
+
+  So what ships to another repository carried one point of six (the auditor of this round, finding 2).
 - **The note carries none for certain.** The note was read whole at the start of every B session. It did not carry
   C2 or C6, the two points where the paper missed, and C3 is undecided. That fits what the replay at stage 2 showed: a
   line of a note does not carry a move by itself.

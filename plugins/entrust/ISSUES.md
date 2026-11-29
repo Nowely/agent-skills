@@ -27,6 +27,19 @@ and its prepare-feedback step. The rest bear on lines neither change wrote. Amon
 each `stops`, `guesses` and `two readings` mark in the two returns to a change by rnd's own steps, or record why it
 needs none, and rule on the `idle` marks by D11's standard (`DECISIONS.md` beside this file).
 
+## E190. What the critic of direction reads stands nowhere
+
+**Evidence, level 2.** The Agents table sends the lens's brief to "Lenses" in `rnd/references/reflection.md`. That
+section gives the reads of the four tabled lenses and none for the critic of direction, which is a sentence below the
+table. In the cold-start test, both C1 sessions offered the critic from the round paragraph alone, so the offer needs no
+row (`research/2026-11-28-session-retro/cold/result.md`). One of them wrote the critic's reads from its own frame. The
+round's auditor marked that as the issue's real ground (`research/2026-11-28-session-retro/refl2/audit.md`,
+finding 3).
+
+**Issue text.** rnd offers the critic of direction without a row, as the cold-start test showed, but it names nothing
+the critic reads or must not open, so a session writes that brief from its own frame. Decide whether the critic's
+reads get one line beside its sentence, or the lens table a row.
+
 ## E188. A session given rnd from a copy still runs the repository's copy of its gate
 
 **Evidence, level 3.** `rnd/SKILL.md` names the format check and the gate as `node "<skill-dir>/scripts/check.mjs"`,
