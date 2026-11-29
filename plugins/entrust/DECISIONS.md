@@ -44,7 +44,7 @@ What the owner decided among options for entrust, with each option refused and w
 
 - Date: 2026-11-28
 - Word: [rnd-dense/messages.md][dm] items 9 and 10; [session-retro/messages.md][tm] item 1
-- Stands at: no rule
+- Stands at: [AGENTS.md][agents], "Research runs", for the owner's number of rounds; the rest: no rule
 - Rejected: a frozen landing rule as the release gate, because v1, v2 and v3 each did not land by it and the owner
   approved proceeding past v3; a cost bound in the decision rule, because it failed by 0.004 USD, within what one more
   tool call moves, and the owner waived it; freezing the text to ship it, because quality is the aim
