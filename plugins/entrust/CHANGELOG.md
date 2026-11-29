@@ -17,7 +17,7 @@ forensics remain in the repository references and release notes.
 - review's page says where the owner is and what is left. A sub-tab of Decisions counts the cards it lists, where
   «All 0» stood over three; the selected card's place («Decision 4 of 8») stays in view beside the sub-tabs, as Code
   already said it; a tab's accessible name says what its number counts; and with nothing left open the last answer
-  says so and «Start review» becomes «Export answers», where «Continue review» had nothing to continue.
+  given by a key says so on a line of its own and «Start review» becomes «Export answers», where «Continue review» had nothing to continue.
 - review's page no longer folds away a file marked «Viewed» while an open decision is in it, after a reload or an
   answer taken back too; the mark had hidden the decision while the file's header still said it was open.
 - review's page gives the files one order, the tree's — directories first, m2 before m10 — and draws, walks, steps by

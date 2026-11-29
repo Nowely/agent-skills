@@ -286,7 +286,7 @@ const progress = () => DR.progress(ITEMS, state);
 const requestWords = (p) => p.requests && L("p.progress.requests", n(p.answered), n(p.requests));
 const progressWords = (p) => [p.choices && L("p.progress", n(p.decided), n(p.choices)), requestWords(p)].filter(Boolean);
 
-// ---------------------------------------------------------------- chips and relations: links by id, from explicit record fields only
+// ---------------------------------------------------------------- chips and relations: links by id, from the record's fields and, for an item's blocks, its place
 const chip = (kind, id) => {
   const label = { f: "F", q: "Q", i: "I", b: "B", r: "R", m: "M" }[kind] + id;
   const href = kind === "b" ? `#diff/b${hashPart(id)}` : kind === "r" ? `#summary/r${hashPart(id)}` : kind === "m" ? `#details/mechanisms/mech:${+id - 1}` : `#decisions/${kind}${hashPart(id)}`;
@@ -349,11 +349,11 @@ const itemTitle = (c) => c.ref.title ?? c.ref.text;
 // ---------------------------------------------------------------- toast and the honest clipboard
 let toastTimer = null;
 let undoFn = null;
-function toast(text, undo = null) {
+function toast(text, undo = null, next = "") {
   let el = $("#toast");
   if (!el) { el = document.createElement("div"); el.id = "toast"; el.className = "toast"; el.setAttribute("role", "status"); document.body.append(el); }
   undoFn = undo;
-  el.innerHTML = `<span>${esc(text)}</span>${undo ? `<button class="btn sm" data-act="undo">${esc(L("p.undo"))} ${kbd("u")}</button>` : ""}`;
+  el.innerHTML = `<span>${esc(text)}${next ? `<span class="toast-next">${esc(next)}</span>` : ""}</span>${undo ? `<button class="btn sm" data-act="undo">${esc(L("p.undo"))} ${kbd("u")}</button>` : ""}`;
   el.hidden = false;
   clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; undoFn = null; }, undo ? 7000 : 2600);
 }
@@ -371,12 +371,13 @@ const snapshot = (key) => { const keys = familyOf(itemByKey.get(key)); return { 
 function announce(c, snap) {
   const st = statusOf(c), after = entriesOf(snap.keys);
   const what = st.state === "decided" || st.state === "answered" ? st.answer : st.state === "deferred" ? L("p.toast.deferred", st.answer) : st.state === "open" ? L("p.toast.cleared") : st.label;
+  // the last answer and what comes next are two lines, whatever the answer ends with
   const next = st.state !== "open" && !progress().open ? L("p.all-done") : "";
-  toast(next ? `${c.label}: ${String(what).replace(/\.$/, "")}. ${next}` : `${c.label}: ${what}`, () => {
+  toast(`${c.label}: ${what}`, () => {
     const next = DR.undo(ITEMS, state, c.key, snap.before, after);
     if (next === state) return toast(L("p.toast.superseded", c.label));
     setState(next); S.field[c.key] = snap.field; afterChange(c.key, { structural: true }); toast(L("p.toast.undone", c.label));
-  });
+  }, next);
 }
 function refText(fi, side, num, end = num) {
   const rev = side === "-" ? D.passport?.base : D.passport?.head;

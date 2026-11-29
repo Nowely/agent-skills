@@ -686,7 +686,6 @@ dialog::backdrop { background: rgba(10, 14, 20, .35); }
   .col { padding: 16px; }
   .files { padding: 10px; }
   .toolbar { position: static; }
-  .dec-bar { position: static; }
   .fh { top: var(--hdr); }
   .twocol { grid-template-columns: 1fr; }
   .note, .lc, .cont, .done-line { margin-left: 8px; }
@@ -725,6 +724,7 @@ dialog::backdrop { background: rgba(10, 14, 20, .35); }
 .dialog-in h2 { font-size: var(--fs-l); margin-bottom: 10px; }
 /* a dialog's title takes focus so a screen reader starts there; it is no control, so it draws no ring */
 .dialog-head h2:focus { outline: none; }
+.toast-next { display: block; margin-top: 2px; }
 .dialog-head { display: flex; align-items: center; gap: 12px; margin: -6px -10px 8px 0; }
 .dialog-head h2 { flex: 1; margin: 0; }
 .dialog-head form { margin: 0; }

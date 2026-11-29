@@ -351,7 +351,7 @@ test("a key answers only a card in view: one under the sticky sub-tabs is brough
   }));
 
 test("Decisions says the selected card's place as soon as it opens, and the last answer and the next step read as two sentences",
-  "the place was blank until the first step, and a variant ending in a full stop gave «..» before «Nothing is left open» (the verifier of the page's change, 2026-11-29)",
+  "the place was blank until the first step, and an answer ending in a full stop gave «..» before «Nothing is left open», one ending in «?» gave «?.» (the verifiers and critics of the page's change, 2026-11-29)",
   cased(THEMED_URL + "#decisions", {}, async (page) => {
     await settle(page);
     const pos = await text(page, "#dec-pos");
@@ -362,10 +362,10 @@ test("Decisions says the selected card's place as soon as it opens, and the last
     // the last answer typed, ending in a full stop
     for (const key of ["q1", "q2", "q5"]) {
       await page.goto(THEMED_URL + "#decisions/" + key); await page.waitForSelector(".tabbar"); await settle(page);
-      await page.keyboard.press("o"); await page.keyboard.type("seen."); await page.keyboard.press("Control+Enter"); await settle(page);
+      await page.keyboard.press("o"); await page.keyboard.type(key === "q5" ? "Why?" : "seen."); await page.keyboard.press("Control+Enter"); await settle(page);
     }
-    const toast = await text(page, "#toast");
-    return /^Decision 1 of 8$/.test(pos) && /Nothing is left open/.test(toast) && !/\.\./.test(toast) || JSON.stringify({ pos, toast });
+    const toast = await page.evaluate(() => [document.querySelector("#toast > span").firstChild.textContent, document.querySelector("#toast .toast-next")?.textContent ?? ""]);
+    return /^Decision 1 of 8$/.test(pos) && toast[0] === "Q5: Why?" && /^Nothing is left open/.test(toast[1]) || JSON.stringify({ pos, toast });
   }));
 
 test("Enter on a card whose answer is a row of buttons opens it, and the arrow keys move between its buttons without answering",
