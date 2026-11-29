@@ -3,7 +3,7 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
-## Unreleased
+## 0.52.3 — 2026-11-29
 
 - rnd's request reader runs at step 8 of a Create or a Change too, before `answers.md`, on the session's messages file
   and the delivery as it stands, and each finding that stands and each `part`, `not met` and `unknown` row it returns
