@@ -7,7 +7,7 @@ description: >-
   change to a skill's text, explaining how a skill works, running existing evals with no question to decide,
   collecting feedback from sessions, or improving a text written for people.
 metadata:
-  version: "0.52.0"
+  version: "0.52.1"
 license: MIT
 ---
 
@@ -55,8 +55,10 @@ Each is fresh: it wrote none of the work, gets paths and no summary, and never t
 |---|---|---|---|---|
 | fresh reader | Create; a Change that adds a step, a route or a file | default | strongest | [writing.md](references/writing.md#the-fresh-reader) |
 | dispositions reader | the gate reports a disposition answered that no dispositions reader has read | default | ordinary | step 7 |
+| critic of the rule | the work runs a confirmatory comparison | default | strongest | [research.md](references/research.md#record-before-the-measured-runs) |
 | evaluator, then confirmer | the work runs sessions whose outcomes are marked | default | ordinary | [research.md](references/research.md#assess) |
 | auditor | Create; the evaluator's row holds; the fresh reader runs twice; the user gave an instruction after the plan's word; the user asks | default | ordinary | [reflection.md](references/reflection.md#the-auditor) |
+| request reader | a retro | default | strongest | [reflection.md](references/reflection.md#a-retro) |
 | privacy reader | a file of the run directory, or a passage attributed to the user, is to enter the repository or leave the machine | default | strongest | [reflection.md](references/reflection.md#the-record) |
 | a lens | its row in [reflection.md](references/reflection.md#lenses) holds | offer | strongest | [reflection.md](references/reflection.md#lenses) |
 

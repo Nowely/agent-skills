@@ -2,7 +2,7 @@
 
 Claude Code plugin marketplace `nowely`. One plugin per `plugins/<name>/`: its installed part is
 `plugins/<name>/plugin/` (manifest, skills, README, LICENSE, package.json), and its working part sits beside
-it — `CHANGELOG.md`, `evals/`, `ISSUES.md`, and `research/`. Release tags
+it — `CHANGELOG.md`, `DECISIONS.md`, `evals/`, `ISSUES.md`, and `research/`. Release tags
 are `<name>@X.Y.Z`.
 
 For agent-skill research, evaluation or development, see [`entrust:rnd`](plugins/entrust/plugin/skills/rnd/SKILL.md).
@@ -13,6 +13,14 @@ For agent-skill research, evaluation or development, see [`entrust:rnd`](plugins
   repository itself goes in a root `ISSUES.md`, created when the first one appears): file:line evidence,
   an evidence level, and wording that can become an issue unchanged. Do not fix a defect in the change
   that records it. Remove the entry when the fix lands and the changelog names it.
+- **Decisions go in the plugin's [`DECISIONS.md`](plugins/entrust/DECISIONS.md)** (`plugins/<name>/DECISIONS.md`; one
+  about the repository itself in a root `DECISIONS.md`, created when the first one appears) when the owner chose among
+  options and a later session would propose a rejected one again. An entry is `## D<n>.` and the decision in one
+  sentence, then its date, the owner's word by address, where it stands (the rule's file and heading, or "no rule"),
+  each rejected option with why it lost, and the records that carry the evidence. It links a rule, a message and a
+  result and restates none; where it and the rule disagree, the rule stands and the entry is a defect. It is written
+  in the change that applies the decision, read for privacy; a decision that reverses it replaces it and names it
+  among its rejected options. The analysis behind a recommendation to the owner opens the file first.
 - **Evidence levels**, wherever a claim about behaviour is made: 1 — the line resolves; 2 — an
   independent reader of the code would say the same; 3 — the behaviour was made to happen. A claim about
   a lifecycle (what stays, what is removed, what a continuation sees) is level 3 or a guess. A line resolves
@@ -26,8 +34,9 @@ For agent-skill research, evaluation or development, see [`entrust:rnd`](plugins
   a whole under `research/<date>-<slug>/`. A run of rnd is one when it has a file for
   [the skill's record](plugins/entrust/plugin/skills/rnd/references/reflection.md#the-record); with none it leaves no
   folder. Every iteration of a document is its own numbered file, never
-  overwritten; a round is frozen once its critics launch; `rounds.md` beside them records the findings and
-  the regression count of each round; a script resolves paths from its own location, the home or the temp
+  overwritten; a [round](plugins/entrust/plugin/skills/rnd/references/reflection.md#lenses) is frozen once its
+  critics launch, and rnd's `rounds.md` sits beside the iterations; a script resolves paths from its own location,
+  the home or the temp
   directory. Record as you go: each round's evidence — iterations, judges' and readers' returns, trial statements
   and marks — enters the run's folder, read for privacy, and is committed before the next round starts; a scratch
   directory is not a record.
@@ -58,7 +67,8 @@ For agent-skill research, evaluation or development, see [`entrust:rnd`](plugins
   corresponding adapter; use them only for that host or VCS. Preserve a portable path when the workflow does not
   require a particular implementation.
 - **Fan-outs**: state the agent count and the models before spawning, and wait for the word.
-  A plan the owner approved that names its agents with their models is that word; an approved plan is one the owner
+  A plan the owner approved that names its agents with their models is that word, as is a reply to that plan that
+  leaves the decision to the session; an approved plan is one the owner
   saw after its last change.
 - **Flags**: a new flag, header field or option is born only with a sentence that names who sets it, why the
   default cannot decide, and what breaks without it; when that sentence cannot be written, the default decides.

@@ -1,0 +1,142 @@
+# Decisions: entrust
+
+What the owner decided among options for entrust, with each option refused and why, kept by the Decisions rule of
+[AGENTS.md][agents]. D-numbers are this file's.
+
+## D1. A skill's text is dense and structured: every word carries weight, steps are numbered, one condition a bullet, a table for each choice, and the model is trusted even at a small cost in a run's score.
+
+- Date: 2026-11-28
+- Word: [rnd-dense/messages.md][dm] items 1 to 4, and item 13, rows 16 and 17
+- Stands at: rnd's [writing.md][writing], "What earns a line", "Dense" and "Structured"
+- Rejected: a caveat for each critic's or judge's finding, because the body grew from 9,221 to 19,825 characters over
+  47 commits, most of its lines entering on a paper objection, with no outcome measured after v3; dense prose, because
+  it does not help; a size check as the measure, because the text's quality and structure decide
+- Evidence: [rnd-research/returns/11-direction-critic.md][rdc], sections 1 and 3; [rnd-dense/rounds.md][dr], rounds 1,
+  2 and 4; the [ADR critic][adr]'s D1 and the [critic of direction][cod]'s D7
+
+## D2. A reader's finding on paper is a hypothesis: a text is tested in sessions under a rule written first, and the fresh reader reads it once.
+
+- Date: 2026-11-28
+- Word: [rnd-dense/messages.md][dm] items 17 and 19
+- Stands at: rnd's [reflection.md][reflection], "Lenses", for a round whose regressions are half its findings or more;
+  rnd's [writing.md][writing], "What earns a line" and "The fresh reader", which names no second read;
+  [research.md][research], "Record before the measured runs"
+- Rejected: rewording until a fresh reader finds nothing, because the lines to change went 20, 26 and 19, 14 of round
+  12's 19 on lines the previous pass wrote, and sessions then hit 2 of those 19; answering only the findings that
+  change behaviour before any session, because choosing them was a guess and the three a critic would choose each
+  needed a value from the owner
+- Evidence: [rnd-dense/rounds.md][dr], rounds 10 to 13; [critic-of-direction-round12.md][cd12], "What the records show"
+  and "The options judged"; [ISSUES.md][issues], E186; the [ADR critic][adr]'s D2 and the [critic of direction][cod]'s
+  D1
+
+## D3. Reflection is part of rnd: the answers, the auditor, the lenses, the scorecard and a retro, 17 of the old page's 20 parts.
+
+- Date: 2026-11-28
+- Word: [rnd-dense/messages.md][dm] items 7, 12 and 13, rows 32 to 34; [session-retro/messages.md][tm] item 6
+- Stands at: rnd's [reflection.md][reflection]; [SKILL.md][skill], step 8 and the auditor's row of "Agents"
+- Rejected: retiring it under the standing word of item 7, because that word was stretched to Create and Research,
+  which no test covered; returning the scorecard alone, because 17 of the 20 parts had a run or the owner's words
+  behind them; returning all 20, because the sealed answers do the planted false items' work, items 9 and 10 leave out
+  the scorecard's tokens and minutes, and the Agents and lens tables own the steps by route
+- Evidence: [rnd-dense/rounds.md][dr], rounds 8 and 9 and "Audit at delivery"; [architecture-critic-reflection.md][ar],
+  "The parts"; the [ADR critic][adr]'s D3 and the [critic of direction][cod]'s D6 and D7
+
+## D4. A rule written before the runs says what they show, and the owner decides the release: a cost or landing clause the session set for itself does not bind it, and a text is not frozen to ship, its rounds bounded by the owner's number when they give one.
+
+- Date: 2026-11-28
+- Word: [rnd-dense/messages.md][dm] items 9 and 10; [session-retro/messages.md][tm] item 1
+- Stands at: rnd's [reflection.md][reflection], "Lenses", for the user's number of rounds; the rest: no rule
+- Rejected: a frozen landing rule as the release gate, because v1, v2 and v3 each did not land by it and the owner
+  approved proceeding past v3; a cost bound in the decision rule, because it failed by 0.004 USD, within what one more
+  tool call moves, and the owner waived it; freezing the text to ship it, because quality is the aim
+- Evidence: [skill-creator/README.md][sr], its Result, Version 2 and Version 3 paragraphs; [rnd-dense/rounds.md][dr],
+  "Round 2: the held-out test" and "Round 4: the text as it ships"; [critic-of-direction-round12.md][cd12],
+  "Recommendation"; the [ADR critic][adr]'s D4 and the [critic of direction][cod]'s D4
+
+## D5. Spend is planned as a rough estimate of agents, sessions and time, with no price and no token limit; a sample is as large as the decision needs, and one session a side speaks for its case only.
+
+- Date: 2026-11-28
+- Word: [rnd-dense/messages.md][dm] item 10 and item 13, rows 6 and 20; [rnd-research/messages.md][rm], the direction
+  comment and "The selection check's size"
+- Stands at: rnd's [SKILL.md][skill], step 2, and [research.md][research], "Report"; the sample's size: no rule
+- Rejected: prices and token limits enforced, because they cause friction; a fixed twenty-session selection check,
+  because its size was excessive and unexplained and selection is not critical when a result on one model does not
+  hold on others; a large measure for a small difference, because v3's 72 downstream runs found no margin; one run
+  read as a verdict on the skill, because a single exploratory run is evidence about that run
+- Evidence: [skill-creator/12-v3.md][s3], "The checks"; [rnd-dense/rounds.md][dr], the Limits of rounds 2, 4 and 7; the
+  [ADR critic][adr]'s D5 and the [critic of direction][cod]'s D4 and D8
+
+## D6. The weightier the decision, the stronger the model.
+
+- Date: 2026-11-28
+- Word: [rnd-dense/messages.md][dm] item 6, with item 10
+- Stands at: rnd's [SKILL.md][skill], "Agents"
+- Rejected: every role on the cheap tier, because the quality critic moved down found 7 of 21 holding objections
+  against a rule of 16, and the case choice and the blind marks ran lighter than their weight; the strongest tier
+  throughout, because spend is to be rational
+- Evidence: [skill-creator/13-next.md][sn], "Results of items 2, 3, 5 and 6", Experiment A; [rnd-dense/rounds.md][dr],
+  "Audit at delivery"; the [ADR critic][adr]'s D6
+
+## D7. The run directory is temporary and outside the repository; `sources.md`, `scorecard.md` and `rounds.md` enter the skill's record from it through the privacy reader where the repository's rules keep one, and a run of rnd is a research run only when it has such a file.
+
+- Date: 2026-11-28
+- Word: [rnd-dense/messages.md][dm] items 16 and 18
+- Stands at: rnd's [SKILL.md][skill], "Terms", and [reflection.md][reflection], "The record"; [AGENTS.md][agents],
+  "Research runs"
+- Rejected: the run directory where the repository's rules put the run, the coordinator's leaning, because its
+  messages and base copy would be written into a committed folder before any privacy read; every Create and Change a
+  research run, because the research index would become a log of edits that the commit and the changelog own; a later
+  run writing `effect` into an earlier run's scorecard, because the run that tests a hypothesis reports its result and
+  an earlier run's file is frozen
+- Evidence: [round 11's brief][a11b], with the coordinator's analysis sealed before the critic returned; the
+  [first][a11] and [third][a11c] architecture critics of round 11; [rnd-dense/rounds.md][dr], round 11; the
+  [ADR critic][adr]'s D7 and the [critic of direction][cod]'s D5
+
+## D8. Behaviour a session must show is carried by a narrow agent with one question, a plan row or a command, not by a sentence that asks for it.
+
+- Date: 2026-11-28
+- Word: [rnd-dense/messages.md][dm] item 5
+- Stands at: rnd's [writing.md][writing], "A concern beside the work"; [SKILL.md][skill], "Agents"
+- Rejected: a sentence in step 4 naming the judges as parts of the plan, because the session put them as a question,
+  started none, and the sentence was taken out; a line in the body for each skipped duty, because the gate's command
+  ran in 18 of 19 recorded Change sessions while the close-out the body asked for was written in 1 of 19
+- Evidence: [rnd-research/README.md][rr], "The trials of Change and Create";
+  [rnd-research/returns/11-direction-critic.md][rdc], section 1; [ISSUES.md][issues], E183; the
+  [critic of direction][cod]'s D2
+
+## D9. The round, its regressions and the stop after a round with half or more are rnd's; `AGENTS.md` says only where this repository keeps the records.
+
+- Date: 2026-11-29
+- Word: [session-retro/messages.md][tm] item 7
+- Stands at: rnd's [reflection.md][reflection], "Lenses" and "The record"; [AGENTS.md][agents], "Research runs"
+- Rejected: the clause in `AGENTS.md` that sent such a round to the critic of direction, because a session following
+  rnd in another repository never reads it; a second start of the critic "when the fresh reader runs twice", because
+  the test did not need it and it dropped the offer's condition; a `default` start of the critic, because no words of
+  the owner name it
+- Evidence: [forks/candidate.md](research/2026-11-28-session-retro/forks/candidate.md);
+  [forks/addendum.md](research/2026-11-28-session-retro/forks/addendum.md) and its marks; the
+  [portable critic](research/2026-11-28-session-retro/forks/portable-critic.md); the
+  [candidate's critic](research/2026-11-28-session-retro/forks/candidate-critic.md), section 1
+
+[agents]: ../../AGENTS.md
+[issues]: ISSUES.md
+[skill]: plugin/skills/rnd/SKILL.md
+[writing]: plugin/skills/rnd/references/writing.md
+[research]: plugin/skills/rnd/references/research.md
+[reflection]: plugin/skills/rnd/references/reflection.md
+[dm]: research/2026-11-28-rnd-dense/messages.md
+[dr]: research/2026-11-28-rnd-dense/rounds.md
+[ar]: research/2026-11-28-rnd-dense/returns/architecture-critic-reflection.md
+[a11b]: research/2026-11-28-rnd-dense/returns/architecture-critic-round11-brief.md
+[a11]: research/2026-11-28-rnd-dense/returns/architecture-critic-round11.md
+[a11c]: research/2026-11-28-rnd-dense/returns/architecture-critic-round11c.md
+[cd12]: research/2026-11-28-rnd-dense/returns/critic-of-direction-round12.md
+[rm]: research/2026-11-28-rnd-research/messages.md
+[rr]: research/2026-11-28-rnd-research/README.md
+[rdc]: research/2026-11-28-rnd-research/returns/11-direction-critic.md
+[sr]: research/2026-11-26-skill-creator/README.md
+[s3]: research/2026-11-26-skill-creator/12-v3.md
+[sn]: research/2026-11-26-skill-creator/13-next.md
+[tm]: research/2026-11-28-session-retro/messages.md
+[adr]: research/2026-11-28-session-retro/adr-critic.md
+[cod]: research/2026-11-28-session-retro/critic-of-direction.md
