@@ -8,9 +8,10 @@ forensics remain in the repository references and release notes.
 - rnd's request reader runs at step 8 of a Create or a Change too, before `answers.md`, on the session's messages file
   and the delivery as it stands, and each finding that stands and each `part`, `not met` and `unknown` row it returns
   is answered with a change or named in the report. Its brief is a section of its own in `references/reflection.md`,
-  which the Agents table, step 8 and the retro link. There neither the reader's brief nor the auditor's hands it the
-  other's return, and the auditor marks what it meets of the reader's return in the transcript as the reader's. The
-  scorecard counts the reader as a part wherever it runs. Beside what was promised or started and is
+  which the Agents table, step 8 and the retro link. At step 8 neither the reader's brief nor the auditor's hands it
+  the other's return, and the auditor's own section has it mark what it meets of the reader's return in the transcript
+  or the run directory as the reader's; in a retro the two still never read each other's return. The scorecard counts
+  the reader as a part wherever it runs. Beside what was promised or started and is
   left open, the last report names each part of the plan, and each thing promised or started outside it, that step 2's
   file, where it exists, does not mark done. In one real use the full route passed and only the retro's request reader
   found two `part` rows about the text; in another the last report said nothing was open while two offers were
