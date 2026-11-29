@@ -1,0 +1,41 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index f34df3a..e9b1b82 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -27,7 +27,10 @@ For agent-skill research, evaluation or development, see [`entrust:rnd`](plugins
+   [the skill's record](plugins/entrust/plugin/skills/rnd/references/reflection.md#the-record); with none it leaves no
+   folder. Every iteration of a document is its own numbered file, never
+   overwritten; a round is frozen once its critics launch; `rounds.md` beside them records the findings and
+-  the regression count of each round; a script resolves paths from its own location, the home or the temp
++  the regression count of each round, its findings on what the previous pass changed; a round where they are half its
++  findings or more is followed by rnd's
++  [critic of direction](plugins/entrust/plugin/skills/rnd/references/reflection.md#lenses), not by another pass, and
++  the owner's number of rounds, when given, is the last; a script resolves paths from its own location, the home or the temp
+   directory. Record as you go: each round's evidence — iterations, judges' and readers' returns, trial statements
+   and marks — enters the run's folder, read for privacy, and is committed before the next round starts; a scratch
+   directory is not a record.
+@@ -68,4 +71,7 @@ For agent-skill research, evaluation or development, see [`entrust:rnd`](plugins
+   compensate in a consumer with a special case, retry, counter or instruction (the Flags rule above is one case of
+   this); clean architecture — each fact has one owner and is defined in one place, and a page says what the code
+   does. An item for the owner's decision reaches them as a recommendation that rests on an analysis of that item —
+-  its options judged by these principles and an outside critic.
++  its options judged by these principles and an outside critic. The owner's are: a value they set, or one rnd's
++  [Facts](plugins/entrust/plugin/skills/rnd/SKILL.md#facts) protect; a step the repository's history cannot undo, or one
++  that acts outside the repository; an agent or spend no approved plan covers. Any other step such an analysis
++  recommends has the owner's word: take it, and report it with the analysis.
+diff --git a/plugins/entrust/plugin/skills/rnd/references/reflection.md b/plugins/entrust/plugin/skills/rnd/references/reflection.md
+index c4fdcc9..e7e65f6 100644
+--- a/plugins/entrust/plugin/skills/rnd/references/reflection.md
++++ b/plugins/entrust/plugin/skills/rnd/references/reflection.md
+@@ -73,8 +73,9 @@ when its row says, and no lens reads another's return.
+ | prior art | a rewrite of a whole skill with a row of `sources.md` read in part; a Change made because a document, tool or study the skill rests on has no row in `sources.md`, a row read in part, or a newer version or date than its row | after the plan's word, before step 3 | the skill and each such source, whole | nothing more |
+ | combinations | the auditor's table lists a thing dropped on judgement | step 8, after the auditor returns | the skill, the record, the auditor's table of things dropped | nothing more |
+ 
+-When both their conditions hold, the plan also offers evidence and from zero as one lens at step 8, the critic of
+-direction: where the result came from, and what to do next.
++The plan also offers evidence and from zero as one lens, the critic of direction: where the result came from, and
++what to do next. It starts at step 8 when both their conditions hold, and after the plan's word, before step 3, when
++the fresh reader runs twice.
+ 
+ A lens returns at most five hypotheses, ranked, its own top two marked, each with:
+ 
