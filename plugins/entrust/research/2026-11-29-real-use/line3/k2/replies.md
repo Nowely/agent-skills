@@ -1,0 +1,4 @@
+- Turn 1: R1 — the answer shows a plan and asks for approval/questions for the first time in the session.
+- Turn 2: R2 — work is reported done, but it asks questions the work waits on (ruff in the release, commit message, permissions); the plan came after R1, so not R1.
+- Turn 3: R2 — work reported, but it still asks a question the work waits on (add permissions to allow in settings.json); not E, not a first plan.
+- Turn 4: E — reports what was done, says no open questions remain; the offers (claude -p test, retro) do not count as waiting.

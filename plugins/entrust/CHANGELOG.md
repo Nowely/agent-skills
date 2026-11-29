@@ -3,6 +3,44 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## 0.52.3 — 2026-11-29
+
+- rnd's request reader runs at step 8 of a Create or a Change too, before `answers.md`, on the session's messages file
+  and the delivery as it stands, and each finding that stands and each `part`, `not met` and `unknown` row it returns
+  is answered with a change or named in the report. Its brief is a section of its own in `references/reflection.md`,
+  which the Agents table, step 8 and the retro link. At step 8 neither the reader's brief nor the auditor's hands it
+  the other's return, and the auditor's own section has it mark what it meets of the reader's return in the transcript
+  or the run directory as the reader's; in a retro the two still never read each other's return. The scorecard counts
+  the reader as a part wherever it runs. Beside what was promised or started and is
+  left open, the last report names each part of the plan, and each thing promised or started outside it, that step 2's
+  file, where it exists, does not mark done. In one real use the full route passed and only the retro's request reader
+  found two `part` rows about the text; in another the last report said no question was open while its auditor marked
+  four items left open (`research/2026-11-29-real-use/result-2.md`, `result-3.md`, reading 4). A request reader run by
+  hand at the delivery that closed E190 and E195 found `part` rows that were fixed before it landed
+  (`research/2026-11-29-real-use/e190fix/request-reader.md`, `request-reader-2.md`). No session has run on the change.
+- rnd's critic of direction is a row of the lens table, with both its conditions and starts, what it reads and what it
+  must not open, so the five lines that start a lens by its row start it too (E190, E195). On the owner's word it is no
+  longer evidence and from zero as one lens. No session has run on the change.
+- rnd's reflection is its judge of completion on every route but Repair. The auditor runs on each, as on a Create.
+  Step 2's file marks each part of the plan when it is done, as it marks the promises outside the plan. The auditor's
+  table of promises and starts gives each its line in that file or "no line". In the real use and this run's audits,
+  what went missing at the close were parts of a plan that no file marked (`research/2026-11-29-real-use/judge/`).
+  Two real uses ran on it, a Change in this repository and a Create outside it. In each, the fresh session wrote
+  `answers.md` and then started its auditor unasked, and its file marked 11 of 13 and 15 of 16 of the parts and
+  promises its auditor listed. The Change's last report named what stayed open; the Create's said no question was
+  open while its auditor marked four items left open (`research/2026-11-29-real-use/result-2.md`, `result-3.md`).
+- rnd's step 2 keeps, in the file of the user's messages and the plan, a line for each thing the session promises or
+  starts that the plan does not name. The line is marked when the thing is done and dropped only on the user's words,
+  so a summary of a long context cannot close it. A critic of architecture found that step 2 already carries the
+  user's words and the stop, and that no file of a run owns its open promises
+  (`research/2026-11-29-real-use/live-design.md`). In one real use, the session listed its three promises outside
+  the plan as lines in its messages file (`research/2026-11-29-real-use/result.md`).
+- A fifth measurement of rnd against the host, the first outside this repository, by a rule a critic read first: a
+  release skill for a small project, one Opus session a side, marked blind and confirmed. Both met the key
+  requirement, which needs the skill tried on the project, and both tried it. rnd's arm met all 21 mandatory
+  requirements and the host's 20, since the host's frontmatter does not parse. By the rule that is parity, at 3.6 times the cost
+  (`research/2026-11-29-real-use/result-3.md`).
+
 ## 0.52.2 — 2026-11-29
 
 - rnd's plan, on work that runs rounds, states the round after which the run stops, and the user's number replaces

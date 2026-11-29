@@ -150,6 +150,59 @@ What the owner decided among options for entrust, with each option refused and w
   a turn of the user's and the owner ranks reflection first
 - Evidence: [cold/result.md](research/2026-11-28-session-retro/cold/result.md), C6; [refl2/audit.md](research/2026-11-28-session-retro/refl2/audit.md), finding 1 (the line is untested)
 
+## D13. The asks a pass over all goals found dropped without the owner's word are closed, or made readings of the next real uses, each by the recommendation it carries.
+
+- Date: 2026-11-29
+- Word: [real-use/messages.md](research/2026-11-29-real-use/messages.md) item 9
+- Stands at: no rule; the fourteen rows and what becomes of each are [goals-2.md](research/2026-11-29-real-use/pass/goals-2.md), section 4
+- Rejected: leaving the rows as found, because the owner's doubt that something was forgotten was exactly this; a
+  critic for each row, because their harm is hypothetical and closing is a real option by minimalism; a line in rnd
+  that reads earlier runs' asks at the plan, because it is a second owner of what the ledger holds, and another user
+  of rnd has no earlier runs
+- Evidence: [pass/direction.md](research/2026-11-29-real-use/pass/direction.md), sections 2 and 3; [pass/goals.md](research/2026-11-29-real-use/pass/goals.md), section 2
+
+## D14. Fewer decisions reaching the owner is not a central aim of rnd: it gets no line, no measurement and no candidate of its own.
+
+- Date: 2026-11-29
+- Word: [real-use/messages.md](research/2026-11-29-real-use/messages.md) item 10
+- Stands at: no rule
+- Rejected: a carrier for it in rnd, because the owner judged it not worth much effort, and root D4 already rejected
+  three carriers on evidence; a count of questions that sends a candidate on a miss, for the same reason. A count
+  taken in a run's readings is recorded and leads nowhere
+- Evidence: [pass/direction.md](research/2026-11-29-real-use/pass/direction.md), section 3; [result-2.md](research/2026-11-29-real-use/result-2.md), reading 8
+
+## D15. rnd is for reflection, the facts it keeps and the record, at an outcome no worse than the host's; its gain over the host is measured again only when a decision needs it.
+
+- Date: 2026-11-29
+- Word: [real-use/messages.md](research/2026-11-29-real-use/messages.md) items 11 and 12
+- Stands at: no rule. A later real use reads cost beside its result, and a part of rnd goes when a use shows it idle
+  (D16)
+- Rejected: measuring the gain further, on harder cases or more sessions a side, because no reachable result changes
+  a decision about values, and the marks read files and do not see reflection; cutting rnd to the parts a run has
+  shown to carry, because its cost sits in reflection's agents, the owner's first aim, once cut and returned (D3), and
+  no record gives a cost per part to cut by
+- Evidence: [result-3.md](research/2026-11-29-real-use/result-3.md); [line3/parity-critic.md](research/2026-11-29-real-use/line3/parity-critic.md); [pass/direction.md](research/2026-11-29-real-use/pass/direction.md), section 4, test 4
+
+## D16. One session's finding is enough to change rnd, above all when the change is potentially useful.
+
+- Date: 2026-11-29
+- Word: [real-use/messages.md](research/2026-11-29-real-use/messages.md) item 14
+- Stands at: no rule
+- Rejected: waiting for a finding to repeat in a second or third session before a line lands, because several
+  sessions a finding make every comparison very costly, and then a single session has no point
+- Evidence: [result-2.md](research/2026-11-29-real-use/result-2.md) and [result-3.md](research/2026-11-29-real-use/result-3.md), whose findings waited under the old practice
+
+## D17. rnd's critic of direction is a row of the lens table, no longer evidence and from zero as one lens; its condition keeps naming both lenses.
+
+- Date: 2026-11-29
+- Word: [real-use/messages.md](research/2026-11-29-real-use/messages.md) items 8 and 13
+- Stands at: rnd's [reflection.md](plugin/skills/rnd/references/reflection.md), "Lenses", the critic of direction's row
+- Rejected: keeping the claim that the critic is evidence and from zero as one lens, because it left unsaid whether
+  those two rows' own limits bind the critic, which two request readers marked `part`; reads and seals beside the
+  sentences that offer it, with the five lines that start a lens by its row naming the critic too, because "when a
+  lens starts" would then have two owners
+- Evidence: [result-2.md](research/2026-11-29-real-use/result-2.md); [e190fix/](research/2026-11-29-real-use/e190fix/writer-return.md)
+
 [agents]: ../../AGENTS.md
 [issues]: ISSUES.md
 [skill]: plugin/skills/rnd/SKILL.md

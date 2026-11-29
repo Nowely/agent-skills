@@ -7,7 +7,7 @@ description: >-
   change to a skill's text, explaining how a skill works, running existing evals with no question to decide,
   collecting feedback from sessions, or improving a text written for people.
 metadata:
-  version: "0.52.2"
+  version: "0.52.3"
 license: MIT
 ---
 
@@ -58,8 +58,8 @@ Each is fresh: it wrote none of the work, gets paths and no summary, and never t
 | dispositions reader | the gate reports a disposition answered that no dispositions reader has read | default | ordinary | step 7 |
 | critic of the rule | the work runs a confirmatory comparison | default | strongest | [research.md](references/research.md#record-before-the-measured-runs) |
 | evaluator, then confirmer | the work runs sessions whose outcomes are marked | default | ordinary | [research.md](references/research.md#assess) |
-| auditor | Create; a Change; a retro; the evaluator's row holds; the user gave an instruction after the plan's word; the user asks | default | ordinary | [reflection.md](references/reflection.md#the-auditor) |
-| request reader | a retro | default | strongest | [reflection.md](references/reflection.md#a-retro) |
+| auditor | every route but Repair; the user asks | default | ordinary | [reflection.md](references/reflection.md#the-auditor) |
+| request reader | Create; Change; a retro | default | strongest | [reflection.md](references/reflection.md#the-request-reader) |
 | privacy reader | a file of the run directory, or a passage attributed to the user, is to enter the repository or leave the machine | default | strongest | [reflection.md](references/reflection.md#the-record) |
 | a lens | its row in [reflection.md](references/reflection.md#lenses) holds | offer | strongest | [reflection.md](references/reflection.md#lenses) |
 
@@ -84,9 +84,10 @@ else the user's.
 1. **Read the repository's agent instructions** (`AGENTS.md`, `CLAUDE.md` and the files their links open). Where
    they differ from these steps, they win.
 2. **Plan, then wait.** Save the user's messages, and the plan you show them, in a file in the run directory, each as
-   it comes. The run directory is private: before anything of it enters the repository or leaves the machine, start
-   the privacy reader on it and wait for its marks. Say what you will do and why, and show a short plan with its
-   questions:
+   it comes. Add to it each thing you promise or start that the plan does not name, one line when you say it; mark
+   each part of the plan and each such line when it is done, and drop one only on the user's words. The run
+   directory is private: before anything of it enters the repository or leaves the machine, start the privacy reader
+   on it and wait for its marks. Say what you will do and why, and show a short plan with its questions:
    - the checks;
    - each agent whose condition holds or can come to hold in the planned work, as its row starts it, with its model;
    - on Create, each source read before the plan and what it gives, by
@@ -120,9 +121,12 @@ else the user's.
    line stand at the place its disposition names, or do the user's quoted words ask for that very line to go? It
    marks each disposition `holds` or `does not hold`. Restore each `does not hold`, or put it to the user as a
    question. Rerun step 6; it, not a second reader, checks what you restored.
-8. **Reflect**: when the auditor's row holds, write `answers.md` as
-   [reflection.md](references/reflection.md#the-answers) says, then start the auditor; start each lens the user
-   accepted whose row starts it at step 8; then add the run's rows to
+8. **Reflect**: when the request reader's row holds, start it on this session as
+   [its brief](references/reflection.md#the-request-reader) says. Open each finding it returns at its place, and
+   answer each that stands, and each `part`, `not met` and `unknown` row, with a change, after which steps 4 and 6
+   run again where the route takes them, or name it in the report. Then, when the auditor's row holds, write
+   `answers.md` as [reflection.md](references/reflection.md#the-answers) says, then start the auditor; start each lens
+   the user accepted whose row starts it at step 8; then add the run's rows to
    [the scorecard](references/reflection.md#the-scorecard).
 9. **Report**:
    - for Research, the answer and the evidence it rests on;
@@ -130,6 +134,7 @@ else the user's.
    - what was checked, and how it came out;
    - each agent's marks, or why it did not run;
    - objections still open;
-   - what was promised or started and is left open;
+   - what was promised or started and is left open, and, where step 2's file exists, each part of the plan and each
+     thing promised or started outside it that the file does not mark done;
    - what did not run;
    - on Create and Change, that [a retro](references/reflection.md#a-retro) on this session can follow.

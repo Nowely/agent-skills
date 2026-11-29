@@ -10,6 +10,34 @@ pinned to a commit is that commit's address, with today's beside it. A path that
 `research/` under `plugins/entrust/`, and any other under the repository root; `:N` continues the file named
 before it. A file name that several skills hold (`driver.mjs`, `agent-run.mjs`) carries its skill.
 
+## E197. A change that answers rnd's request reader at delivery is read by no one, and the retro and delivery treat its `unknown` rows differently
+
+**Evidence, level 2: one fresh reader.** At step 8 a row of the request reader's is answered with a change and the
+route's checks rerun (`rnd/SKILL.md:126-127`), but nothing says whether the reader reads again, and step 9 reports
+each agent's marks (`:135`), which then describe the delivery before the change. Step 8 answers `part`, `not met` and
+`unknown` rows (`:126`), while a retro reports only `part` and `not met` (`rnd/references/reflection.md`, "A
+retro", step 4). The second request reader at the delivery of this change found both
+(`research/2026-11-29-real-use/delivery/request-reader-2.md`, findings 2 and 4).
+
+**Issue text.** When rnd's request reader at delivery leads to a change, say whether it reads the result again or
+the report says its marks predate the change; and give its `unknown` rows one treatment in a retro and at delivery.
+
+## E196. rnd's plan names a lens whose condition can come to hold, and the critic of direction's second start is offered after a round
+
+**Evidence, level 2: two fresh readers.** The plan names each lens "whose condition holds or can come to hold"
+(`rnd/SKILL.md:92`; `rnd/references/reflection.md:82`). On work that runs rounds, the critic of direction's second
+condition can come to hold, so the step-2 plan names it. Its row says the plan offers it after that round
+(`rnd/references/reflection.md:97`), as the paragraph before it did. The plan is shown once, at step 2, and a round
+ends after step 3 has begun, so which plan offers it then is left to the reader. Two request readers at the delivery
+that closed E190 and E195 found this, and the first marked the base as holding it already
+(`research/2026-11-29-real-use/e190fix/request-reader.md`, finding 4; `request-reader-2.md`, finding 3).
+
+**Issue text.** For the critic of direction's second start, rnd has two offer times: the step-2 plan, which names
+each lens whose condition can come to hold, and the plan after a round, which its row names. Say which offers it, and
+what "the plan" is after step 3 has begun. No step starts it then either: the lines that start a lens are step 3's
+opening and step 8 (`rnd/SKILL.md:103`, `:129`), and a round ends after step 3 has begun (a third request reader,
+`research/2026-11-29-real-use/final/request-reader.md`, finding 2).
+
 ## E194. Lines of rnd that two fresh readers stopped at, guessed at or read two ways on a retro request
 
 **Evidence, level 2: one reader each.** Two fresh readers (Fable) followed rnd on a retro request:
@@ -26,19 +54,6 @@ and its prepare-feedback step. The rest bear on lines neither change wrote. Amon
 **Issue text.** Two fresh readers of rnd on a retro request left marks on lines that no change has answered. Sort
 each `stops`, `guesses` and `two readings` mark in the two returns to a change by rnd's own steps, or record why it
 needs none, and rule on the `idle` marks by D11's standard (`DECISIONS.md` beside this file).
-
-## E190. What the critic of direction reads stands nowhere
-
-**Evidence, level 2.** The Agents table sends the lens's brief to "Lenses" in `rnd/references/reflection.md`. That
-section gives the reads of the four tabled lenses and none for the critic of direction, which is a sentence below the
-table. In the cold-start test, both C1 sessions offered the critic from the round paragraph alone, so the offer needs no
-row (`research/2026-11-28-session-retro/cold/result.md`). One of them wrote the critic's reads from its own frame. The
-round's auditor marked that as the issue's real ground (`research/2026-11-28-session-retro/refl2/audit.md`,
-finding 3).
-
-**Issue text.** rnd offers the critic of direction without a row, as the cold-start test showed, but it names nothing
-the critic reads or must not open, so a session writes that brief from its own frame. Decide whether the critic's
-reads get one line beside its sentence, or the lens table a row.
 
 ## E188. A session given rnd from a copy still runs the repository's copy of its gate
 

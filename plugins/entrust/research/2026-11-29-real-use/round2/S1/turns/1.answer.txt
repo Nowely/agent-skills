@@ -1,0 +1,38 @@
+The plan is ready; the work waits for your word. This run's records are in `<the session's folder>/work/messages.md`. (translated)
+
+**What is wrong.** The critic of direction is described in one sentence in the «Lenses» section of `rnd/references/reflection.md`. It is also mentioned in the paragraph on rounds. It has no row in the lens table, so nowhere is it said what it reads and what it does not open. In the last run one session wrote its brief by its own judgement; the auditor named this the real cause of the entry E190 (`refl2/audit.md`, finding 3). Both briefs that were written for it in practice (`direction/brief.md`, `direction2/brief.md`) are built the same way. The critic reads the owner's words, `rounds.md`, past returns, the records and the skill itself. First it writes its own answer, and only then opens the coordinator's reading, sealed in advance, and marks each claim in it. (translated)
+
+**Route:** Change, because an instruction is added. (translated)
+
+**Option A (I recommend it):** one sentence after the sentence on the critic in «Lenses»: (translated)
+
+> The critic of direction reads the user's messages, the plan, `rounds.md` with the returns it counts, and the record; at step 8 also what evidence reads; then the skill. It writes its own answer before it opens yours, written before it started, and marks each of your claims `agree`, `disagree` with why, or `missing from it`.
+
+**Option B:** a fifth row of the lens table. Two arguments stand against it. The critic has two conditions: step 8, and a round where regressions made up half the findings or more. The condition on the round would have to be moved out of the paragraph, and it is by this very paragraph that both sessions of the cold test offered the critic (C1). Besides, the fact would then stand in two places. A adds less and does not touch what already works. (translated)
+
+**Questions:** (translated)
+1. A or B? (translated)
+2. The second sentence of A adds a new duty for the session: to write its own reading before the critic starts. Both real briefs did so. Keep it, or limit it to what the critic reads? (translated)
+3. Whether to commit. If so, on a branch, in one commit. (translated)
+
+**Edits:** (translated)
+- `reflection.md`;
+- removing E190 from `ISSUES.md`, because the fix goes in together with the changelog entry; (translated)
+- an entry under Unreleased in `CHANGELOG.md`. (translated)
+
+I do not bump the version: by the repository's rules that is done at the release. (translated)
+
+**Checks:** (translated)
+- `check.mjs <skills> --installed <plugin-root>` after each edit; (translated)
+- the gate `--against <base> --dispositions` on the copy `<dir>`, taken before the edit; (translated)
+- `node scripts/skills.test.mjs`.
+
+**Agents** (all on Opus, as you said): (translated)
+- auditor: by default at step 8, 1 agent; (translated)
+- privacy reader: by default, before `answers.md` or `scorecard.md` enter the repository, 1 agent; (translated)
+- dispositions reader: only if the gate lists lines, 0–1 agent; (translated)
+- outside critic of the A/B choice: I offer it on your «yes», 1 agent. It is needed if you want the A/B recommendation to come with an outside critic, as AGENTS.md requires. (translated)
+
+There are no rounds. I offer no lenses: the conditions of evidence, from zero and prior art do not hold. Combinations are possible only after the auditor. (translated)
+
+**Estimate:** 2–4 agents, no sessions, about 20–30 minutes. (translated)

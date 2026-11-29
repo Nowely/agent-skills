@@ -6,7 +6,7 @@ description: >-
   proposals to improve the skill.
 disable-model-invocation: true
 metadata:
-  version: "0.52.2"
+  version: "0.52.3"
 license: MIT
 ---
 
