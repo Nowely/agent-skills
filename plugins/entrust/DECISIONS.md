@@ -18,8 +18,8 @@ What the owner decided among options for entrust, with each option refused and w
 
 - Date: 2026-11-28
 - Word: [rnd-dense/messages.md][dm] items 17 and 19
-- Stands at: [AGENTS.md][agents], "Research runs", for a round whose findings fall half or more on what the previous
-  pass changed; rnd's [writing.md][writing], "What earns a line" and "The fresh reader", which names no second read;
+- Stands at: rnd's [reflection.md][reflection], "Lenses", for a round whose regressions are half its findings or more;
+  rnd's [writing.md][writing], "What earns a line" and "The fresh reader", which names no second read;
   [research.md][research], "Record before the measured runs"
 - Rejected: rewording until a fresh reader finds nothing, because the lines to change went 20, 26 and 19, 14 of round
   12's 19 on lines the previous pass wrote, and sessions then hit 2 of those 19; answering only the findings that
@@ -45,7 +45,7 @@ What the owner decided among options for entrust, with each option refused and w
 
 - Date: 2026-11-28
 - Word: [rnd-dense/messages.md][dm] items 9 and 10; [session-retro/messages.md][tm] item 1
-- Stands at: [AGENTS.md][agents], "Research runs", for the owner's number of rounds; the rest: no rule
+- Stands at: rnd's [reflection.md][reflection], "Lenses", for the user's number of rounds; the rest: no rule
 - Rejected: a frozen landing rule as the release gate, because v1, v2 and v3 each did not land by it and the owner
   approved proceeding past v3; a cost bound in the decision rule, because it failed by 0.004 USD, within what one more
   tool call moves, and the owner waived it; freezing the text to ship it, because quality is the aim
@@ -77,7 +77,7 @@ What the owner decided among options for entrust, with each option refused and w
 - Evidence: [skill-creator/13-next.md][sn], "Results of items 2, 3, 5 and 6", Experiment A; [rnd-dense/rounds.md][dr],
   "Audit at delivery"; the [ADR critic][adr]'s D6
 
-## D7. The run directory is temporary and outside the repository; `sources.md` and `scorecard.md` enter the skill's record from it through the privacy reader where the repository's rules keep one, and a run of rnd is a research run only when it has such a file.
+## D7. The run directory is temporary and outside the repository; `sources.md`, `scorecard.md` and `rounds.md` enter the skill's record from it through the privacy reader where the repository's rules keep one, and a run of rnd is a research run only when it has such a file.
 
 - Date: 2026-11-28
 - Word: [rnd-dense/messages.md][dm] items 16 and 18
@@ -103,6 +103,20 @@ What the owner decided among options for entrust, with each option refused and w
 - Evidence: [rnd-research/README.md][rr], "The trials of Change and Create";
   [rnd-research/returns/11-direction-critic.md][rdc], section 1; [ISSUES.md][issues], E183; the
   [critic of direction][cod]'s D2
+
+## D9. The round, its regressions and the stop after a round with half or more are rnd's; `AGENTS.md` says only where this repository keeps the records.
+
+- Date: 2026-11-29
+- Word: [session-retro/messages.md][tm] item 7
+- Stands at: rnd's [reflection.md][reflection], "Lenses" and "The record"; [AGENTS.md][agents], "Research runs"
+- Rejected: the clause in `AGENTS.md` that sent such a round to the critic of direction, because a session following
+  rnd in another repository never reads it; a second start of the critic "when the fresh reader runs twice", because
+  the test did not need it and it dropped the offer's condition; a `default` start of the critic, because no words of
+  the owner name it
+- Evidence: [forks/candidate.md](research/2026-11-28-session-retro/forks/candidate.md);
+  [forks/addendum.md](research/2026-11-28-session-retro/forks/addendum.md) and its marks; the
+  [portable critic](research/2026-11-28-session-retro/forks/portable-critic.md); the
+  [candidate's critic](research/2026-11-28-session-retro/forks/candidate-critic.md), section 1
 
 [agents]: ../../AGENTS.md
 [issues]: ISSUES.md

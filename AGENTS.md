@@ -34,11 +34,9 @@ For agent-skill research, evaluation or development, see [`entrust:rnd`](plugins
   a whole under `research/<date>-<slug>/`. A run of rnd is one when it has a file for
   [the skill's record](plugins/entrust/plugin/skills/rnd/references/reflection.md#the-record); with none it leaves no
   folder. Every iteration of a document is its own numbered file, never
-  overwritten; a round is frozen once its critics launch; `rounds.md` beside them records the findings and
-  the regression count of each round, its findings on what the previous pass changed; a round where they are half its
-  findings or more is followed by rnd's
-  [critic of direction](plugins/entrust/plugin/skills/rnd/references/reflection.md#lenses), not by another pass, and
-  the owner's number of rounds, when given, is the last; a script resolves paths from its own location, the home or the temp
+  overwritten; a [round](plugins/entrust/plugin/skills/rnd/references/reflection.md#lenses) is frozen once its
+  critics launch, and rnd's `rounds.md` sits beside the iterations; a script resolves paths from its own location,
+  the home or the temp
   directory. Record as you go: each round's evidence — iterations, judges' and readers' returns, trial statements
   and marks — enters the run's folder, read for privacy, and is committed before the next round starts; a scratch
   directory is not a record.
