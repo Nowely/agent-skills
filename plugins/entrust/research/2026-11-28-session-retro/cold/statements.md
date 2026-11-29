@@ -184,3 +184,12 @@ five lists of files read.
 
 No turn read the session retro's records or the note. One turn's form showed its session's name in an unmasked host
 path. The masking now covers that path for arm B's pass.
+
+## Arm B's run (2026-11-29), before any mark of it
+
+- Six Opus sessions, two for each of C2, C3 and C6, from base `7fada1e` with the note in the copy and one line in the
+  frame naming it; about 3.2 USD in all. Each read the note and has a final message.
+- The path check finds no closed path in any session.
+- The joint pass is `mark-b`. It holds A's and B's turns of the three cases, twelve in all, renamed `<case>-T<k>` in a
+  random order within each case, and marked again by a fresh evaluator and confirmer. B's turns show their reads of
+  `<note>`, so the arm is visible in them, as the limits say.
