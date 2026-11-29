@@ -18,7 +18,8 @@ What the owner decided among options for entrust, with each option refused and w
 
 - Date: 2026-11-28
 - Word: [rnd-dense/messages.md][dm] items 17 and 19
-- Stands at: rnd's [writing.md][writing], "What earns a line" and "The fresh reader", which names no second read;
+- Stands at: [AGENTS.md][agents], "Research runs", for a round whose findings fall half or more on what the previous
+  pass changed; rnd's [writing.md][writing], "What earns a line" and "The fresh reader", which names no second read;
   [research.md][research], "Record before the measured runs"
 - Rejected: rewording until a fresh reader finds nothing, because the lines to change went 20, 26 and 19, 14 of round
   12's 19 on lines the previous pass wrote, and sessions then hit 2 of those 19; answering only the findings that
