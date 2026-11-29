@@ -37,3 +37,5 @@ item 13).
    well, and so what a compaction keeps and what its summary says.
 10. The owner's idea: knowing what a compaction loses of the current experience, build a mechanism against it, for
     example a subagent started right after the compaction to recover what was lost.
+11. The owner does not want to be bound to one host, so no hooks, at least for now: a mechanism against what a
+    compaction loses must work on any host.
