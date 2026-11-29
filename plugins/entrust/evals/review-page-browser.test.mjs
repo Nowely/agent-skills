@@ -298,15 +298,22 @@ test("a finding and an idea are answered on the card with the row of buttons the
   }));
 
 test("a card reached by a link or by j shows its head below the sub-tabs that stay in view",
-  "with the sub-tabs kept in view, a card scrolled to its top put its id, kind and state under them",
-  cased(THEMED_URL + "#decisions/f2", {}, async (page) => {
-    await settle(page);
-    const gap = () => page.evaluate(() => document.querySelector("#dec-list .card.sel .card-head").getBoundingClientRect().top - document.querySelector(".dec-bar").getBoundingClientRect().bottom);
-    const linked = await gap();
-    await page.keyboard.press("j"); await page.waitForTimeout(300);
-    const walked = await gap();
-    return linked >= 0 && walked >= 0 || JSON.stringify({ linked, walked });
-  }));
+  "with the sub-tabs kept in view, a card scrolled to its top put its id, kind and state under them, and at 1024 px the sub-tabs wrap to two rows",
+  async () => {
+    const out = [];
+    for (const [url, viewport] of [[THEMED_URL, VIEW], [RU_URL, { width: 1024, height: 768 }]]) {
+      const o = await open(url + "#decisions/f2", { viewport }), page = o.page;
+      try {
+        await settle(page); await page.waitForTimeout(200);
+        const gap = () => page.evaluate(() => document.querySelector("#dec-list .card.sel .card-head").getBoundingClientRect().top - document.querySelector(".dec-bar").getBoundingClientRect().bottom);
+        const linked = await gap();
+        await page.keyboard.press("j"); await page.waitForTimeout(300);
+        const walked = await gap();
+        if (linked < 0 || walked < 0 || o.errors.length) out.push(JSON.stringify({ width: viewport.width, linked, walked, errors: o.errors }));
+      } finally { await o.close(); }
+    }
+    return !out.length || out.join("; ");
+  });
 
 test("an excerpt beside a card keeps each line of code whole and scrolls sideways at 1024 px, and a dialog's title takes focus without a ring",
   "at 1024 px the context panel wrapped every line of code into two to four rows, and the keys dialog drew a focus ring round its title as round a field (the page's audit, 2026-11-29)",

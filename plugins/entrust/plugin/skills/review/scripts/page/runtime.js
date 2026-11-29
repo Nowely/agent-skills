@@ -1322,6 +1322,7 @@ function renderDecisions() {
     <div class="dec-bar"><div class="seg" role="tablist" aria-label="${esc(L("p.sub.label"))}" id="dec-seg">${DEC_TABS.map((t) => `<button role="tab" data-act="dsub" data-sub="${t.id}" aria-selected="${S.sub.decisions === t.id}"><span>${esc(t.label)}</span><span class="count" data-subcount="${t.id}"></span></button>`).join("")}</div><span class="dec-pos" id="dec-pos" aria-live="polite"></span></div>
     <p class="muted small" id="dec-note"></p>
     <div id="dec-list"></div></div><aside class="panel" id="ctx-decisions" aria-label="${esc(L("p.context"))}"></aside></div>`;
+  syncDbar(); new ResizeObserver(syncDbar).observe($(".dec-bar"));
   renderDecList();
   if (!S.sel.decisions) { const first = $$("#dec-list .card").find((el) => isOpen(itemByKey.get(el.dataset.card))); if (first) { S.sel.decisions = "card:" + first.dataset.card; first.classList.add("sel", "open-full"); } }
   renderPanel("decisions");
@@ -2617,6 +2618,8 @@ function findStep(dir) {
   goLine(m[S.find.i].lk, { hl: "findhit" }).then(() => $("#find-q")?.focus({ preventScroll: true }));
 }
 // the sticky offsets follow the toolbar's real height (the find bar adds a row)
+// the Decisions sub-tabs' height, as they wrap: a card scrolled to keeps its head below them
+function syncDbar() { const b = $(".dec-bar"); if (b?.offsetHeight) document.documentElement.style.setProperty("--dbar", b.offsetHeight + "px"); }
 function syncTbar() { TB = null; const t = $(".toolbar"); if (t) document.documentElement.style.setProperty("--tbar", t.offsetHeight + "px"); syncOverlay(); }
 // In a narrow window the tree and the panel float over the code: they start where the toolbar ends, wherever the page is scrolled.
 function syncOverlay() { const t = $(".toolbar"); if (t) document.documentElement.style.setProperty("--ov-top", Math.max(0, Math.round(t.getBoundingClientRect().bottom)) + "px"); }

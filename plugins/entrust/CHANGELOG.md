@@ -40,7 +40,7 @@ forensics remain in the repository references and release notes.
 - review's page answers a finding or an idea on its card with the row of buttons the code's margin has; a decision
   whose variants say what each changes keeps them as rows. A finding's card spent three full-width rows on «Fix it»,
   «Leave it» and «Other». An empty sub-tab of Decisions reads as empty, and a card reached by a link or by j shows its
-  head below the sub-tabs that stay in view.
+  head below the sub-tabs that stay in view, however many rows they wrap to.
 - review's page keeps each line of code in an excerpt whole and scrolls it sideways, where a 360 px context panel
   wrapped every line into two to four rows, and a dialog's title takes focus without drawing a ring round it as round
   a field.
