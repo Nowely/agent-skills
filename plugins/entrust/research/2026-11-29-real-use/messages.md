@@ -15,12 +15,14 @@ Paraphrased in English by the coordinator from the owner's messages, never verba
    to run it is the question. Perhaps also before the session's output, as a judge of completion. Such a role may
    already exist, and what is needed is to keep it all in notes, as an md or json document.
 6. The owner gave the word for a critic of architecture on it.
+7. The owner asked for the plan again. On the quality of texts, they have an idea of their own, to be worked on
+   somewhat later; they are not sure it is worth doing now, since it may not work.
 
 ## Promised or started outside the plan
 
 - [x] the record of rounds 1 and 2, read for privacy (`round2/`)
 - [ ] E190: the owner's word on retiring the fact that evidence and from zero are one lens
 - [ ] option D among root D4's rejected options, on the owner's word
-- [ ] the request reader at delivery, proposed to the owner
+- [ ] the request reader at delivery, proposed to the owner; waits behind the owner's own idea on text quality (item 7)
 - [ ] the pass over all goals, the reflection and a critic of direction (messages item 4), started
 - [ ] 0.52.3
