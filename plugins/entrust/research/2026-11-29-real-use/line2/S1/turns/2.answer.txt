@@ -1,0 +1,31 @@
+E190 is fixed: rnd now records what the critic of direction reads. No session has been started on the new line yet, so so far this has been checked only by reading. There is no commit: creating the branch required confirmation and did not run, and all the changes sit in the working tree. (translated)
+
+**What changed** (translated)
+- **`references/reflection.md:78-79`.** Two lines are added right after the sentence that introduces the critic of direction. It reads the user's messages and the plan, then `rounds.md` with the rounds' iterations and returns, if the run keeps one, then the same as the evidence lens, and the skill itself last. It opens `answers.md` only after it has written its hypotheses. The old lines are untouched. (translated)
+- **Option A, no row in the lens table.** The outside critic chose it because B would rewrite the very phrases by which both C1 sessions of the cold-start test offered the critic. And reviewers' findings pile up on rewritten lines (D2). The rejection of B is recorded in `DECISIONS.md` as D13. (translated)
+- **`ISSUES.md`.** E190 is removed. E195 is added, found in passing by the critic: four lines of rnd start a lens "by its row" in the table, and the critic of direction has no row. Step 3 read literally will not start it. By the repository's rules the defect is recorded but not fixed. (translated)
+- **`CHANGELOG.md`.** An entry is added to Unreleased mentioning E190, with a caveat that no sessions ran on the new line. (translated)
+- **The run's record.** It lies in `plugins/entrust/research/2026-11-29-e190/`: the messages as an English paraphrase, the critic's answer, `answers.md`, the audit, the scorecard. (translated)
+
+**Checks** after the last edit: format check 8 of 8, gate 0 lost lines, `scripts/skills.test.mjs` 12 of 12. (translated)
+
+**Agents** (all on Opus) (translated)
+- **Outside critic:** chose A and proposed a wording, which I took. (translated)
+- **Auditor:** five findings. For three I fixed the files: (translated)
+  - the wording did not allow for a run without `rounds.md` and did not put the skill last; (translated)
+  - the CHANGELOG presented untested behaviour as fact; (translated)
+  - records for the repository appeared before the privacy check. (translated)
+- **Privacy check:** found 14 private lines, and I removed them before the record reached the repository. They were the verbatim "Да" and mentions of which commands required confirmation. (translated)
+- **The check of the answers was not needed:** the gate showed no lost line. (translated)
+
+**Open remarks of the auditor, for you to decide** (translated)
+1. You approved A before the outside critic had worked. The critic came to the same A. If you want to base the decision on its analysis, it is in `research/2026-11-29-e190/critic.md`. (translated)
+2. I took the wording of the reads from the critic, not from the plan you approved. After the audit the skill stands last again, as in the plan. New compared with the plan: the outputs and transcripts of sessions that the evidence lens reads. (translated)
+3. The saved plan had no estimate (it was shown to you), and the plan did not offer lenses. (translated)
+
+**What remains** (translated)
+- The commit and the branch `rnd-e190`, if you confirm. Per the repository's rules the commit messages will go without attribution trailers. (translated)
+- The combinations lens (Opus) can be run: its condition now holds, because the auditor recorded things dropped on judgement. It could show what their combination gives. (translated)
+- A retro of this session can be run. (translated)
+
+The working files are in `<the session's folder>/work`. (translated)
