@@ -3,6 +3,12 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## Unreleased
+
+- The research runs' messages files rest their paraphrases of the owner on the owner's word that messages may be
+  saved without asking, in English and never verbatim. One file had cited an item that approved only requirement
+  rows (E193), and another had said its paraphrases awaited a word never recorded (E189).
+
 ## 0.52.1 — 2026-11-29
 
 - rnd's retro gains a request reader, a `default` row of the Agents table on the strongest model. The session writes

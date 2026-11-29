@@ -66,7 +66,8 @@ Paraphrased by the coordinator from the owner's messages and approved by the own
 
 ## 2026-11-28, on rounds 10 and 11
 
-Paraphrased by the coordinator from the owner's messages; item 13 allows paraphrase.
+Paraphrased in English by the coordinator from the owner's messages, never verbatim, as the owner allows
+(`../2026-11-28-session-retro/messages.md` item 16).
 
 16. On the two questions round 10 left open, the owner took the architecture critic's recommendations ([returns/architecture-critic-round11.md](returns/architecture-critic-round11.md)), which the coordinator brought back because they differed from its own leaning: the run directory is always a temporary folder outside the repository; `sources.md` and `scorecard.md` are written there and enter the record of the skill the run makes or changes, through the privacy reader, where the repository's rules keep one; a fact is one in `<dir>`. The duty of a sources row rewritten when its source is read again is kept as prior art reading the latest row of each source. Whether every Create is a research run in AGENTS.md's sense stays open, and AGENTS.md is not changed.
 17. The owner took the second architecture critic's recommendations ([returns/architecture-critic-round11b.md](returns/architecture-critic-round11b.md)): on a new skill no prior art lens runs, and on a rewrite only for a `sources.md` row read in part; the fresh reader reads once, and a marked line is changed by what earns a line, with no 'until it reads one way'; combinations starts at step 8, after the auditor returns, on the plan's yes; step 1 is unchanged. The owner asked that what reaches them be recommendations already discussed with a critic.
@@ -74,6 +75,7 @@ Paraphrased by the coordinator from the owner's messages; item 13 allows paraphr
 
 ## 2026-11-28, on round 12
 
-Paraphrased by the coordinator from the owner's messages; item 13 allows paraphrase.
+Paraphrased in English by the coordinator from the owner's messages, never verbatim, as the owner allows
+(`../2026-11-28-session-retro/messages.md` item 16).
 
 19. The owner approved the critic of direction's plan for round 13 ([returns/critic-of-direction-round12.md](returns/critic-of-direction-round12.md)): stop rewording, write the rule first, run three sessions on the text as it stands, and merge on that rule. Later the owner judged that critic useful, and asked that it be called somewhat more often, so that a run does not get stuck in a fixation and moves on to productive work.

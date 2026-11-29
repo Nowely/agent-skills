@@ -1,7 +1,6 @@
 # The owner's words for the session retro
 
-Paraphrased by the coordinator from the owner's messages; the owner allows paraphrase (`../2026-11-28-rnd-dense/messages.md`
-item 13).
+Paraphrased in English by the coordinator from the owner's messages, never verbatim, as the owner allows (item 16).
 
 ## 2026-11-28
 
@@ -45,3 +44,5 @@ item 13).
 14. The owner asked the coordinator not to think about the tag and the release, and to put out one more intermediate
     version soon.
 15. The owner allowed a patch version for it.
+16. The owner allows their messages to be saved in the records without asking, so long as it is not verbatim and is in
+    English.

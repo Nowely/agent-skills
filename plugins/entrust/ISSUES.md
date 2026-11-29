@@ -10,21 +10,6 @@ pinned to a commit is that commit's address, with today's beside it. A path that
 `research/` under `plugins/entrust/`, and any other under the repository root; `:N` continues the file named
 before it. A file name that several skills hold (`driver.mjs`, `agent-run.mjs`) carries its skill.
 
-## E193. Two messages files rest their paraphrases on an item that approves only requirement rows
-
-**Evidence, level 1.** These lines say the owner allows paraphrase by item 13 of the dense run's messages file:
-- `research/2026-11-28-session-retro/messages.md:3-4`;
-- `research/2026-11-28-rnd-dense/messages.md:69` and `:77`.
-
-Item 13 (`research/2026-11-28-rnd-dense/messages.md:41`) approves recording three requirement rows in
-`requirements.md`, and says nothing of paraphrasing the owner's messages. Found by the privacy reader of pull request
-123's records. It is the same kind as E189: a record states a permission that the record it cites does not give.
-
-**Issue text.** The session retro's and the dense run's messages files cite item 13 as the owner's leave to
-paraphrase their messages, but item 13 approves three requirement rows only. Ask the owner whether paraphrases of their
-messages may stand in tracked records. Then cite that word, or cut each file to the facts the owner made public
-elsewhere.
-
 ## E192. A retro has no route in rnd, and its first step stops on the user
 
 **Evidence, level 3 for the first two, level 2 for the rest.** A fresh reader (Fable) followed rnd at the retro
@@ -69,18 +54,6 @@ on the fork test's owner items (`research/2026-11-28-session-retro/forks/owner-i
 **Issue text.** rnd starts each lens by its row in the lens table, and the critic of direction has none. Decide whether it
 becomes a row (its condition, its start, what it reads and must not open) or the lines that key on a row name the
 sentence that defines it.
-
-## E189. The rnd-research run's messages file still says its paraphrases wait for the owner's word
-
-**Evidence, level 1.** `research/2026-11-28-rnd-research/messages.md:3` says the dated entries are paraphrases "kept
-here pending the owner's word at the release package"; no record in that run or a later one gives that word, though
-PR 120, which added the file, was merged on the owner's decision. `DECISIONS.md` entry D5 of entrust cites one of those
-entries (`:42`), whose substance is also in the approved form at `research/2026-11-28-rnd-dense/messages.md:42`. Found by
-the privacy reader of the first decision records, 2026-11-28.
-
-**Issue text.** A tracked record states that its paraphrases of the owner's words await the owner's approval, and none
-is recorded. Decide whether the merge of PR 120 approved them, and either record that word or move the entries the
-later records cite to an approved file.
 
 ## E188. A session given rnd from a copy still runs the repository's copy of its gate
 
