@@ -1,6 +1,6 @@
 # Messages
 
-The owner's direction comment on PR 120, verbatim, is public. The dated entries after it are the owner's decisions in the review session, paraphrased by the coordinator and kept here pending the owner's word at the release package.
+The owner's direction comment on PR 120, verbatim, is public. The dated entries after it are the owner's decisions in the review session, paraphrased in English by the coordinator, never verbatim, as the owner allows (`../2026-11-28-session-retro/messages.md` item 16).
 
 - URL: https://github.com/Nowely/agent-skills/pull/120#issuecomment-7238644242
 - Date: 2026-11-28, 11:34 UTC

@@ -37,6 +37,46 @@ Decisions rule of [AGENTS.md](AGENTS.md). D-numbers are this file's.
   row 4; [skill-creator/README.md][sr], its editorial note; the [ADR critic][adr]'s root D3 and the
   [critic of direction][cod]'s D8
 
+## D4. When an analysis with an outside critic settles an item, the session takes it and reports it, and asks the owner only for a value, a merge, a tag, a new PR, a step outside the repository or one its history cannot undo, and spend beyond the plan.
+
+- Date: 2026-11-29
+- Word: [session-retro/messages.md][sm], items 1, 4 and 7; [goal.md][goal], its last paragraph
+- Stands at: no rule. [AGENTS.md](AGENTS.md), "Design principles", its last sentence, owns the form of what does reach
+  the owner (D2), and "Fan-outs" a reply that leaves the decision to the session (D1); rnd's step 2 still waits for
+  the word on a plan
+- Rejected:
+  - every critic item put to the owner with a recommendation, because the owner then took the recommended ones and
+    the same two questions reached them three and four times (the session readers' count);
+  - a clause in `AGENTS.md` granting it, because the session that read it still waited, held by rnd's step 2, and two
+    of its three exclusions restated other rules;
+  - rewording step 2's wait, because no session quoted it and another user of rnd may want the wait;
+  - the session settling an item with no critic, because D2 asks for one, and two of the three replayed sessions that
+    did so left some of the reader's items neither settled nor reported
+- Evidence: [forks/owner-items-critic.md][oic], section 1; [forks/candidate.md][fc]; [rounds.md][srr], rows 4 and 12;
+  [recover/stage2-result.md][s2]
+
+## D5. A session is not replaced by a new one without need, and when the usage quota fills it goes on after the reset; while compaction loses experience, a session does not compact ahead of the quota's end.
+
+- Date: 2026-11-29
+- Word: [session-retro/messages.md][sm], item 18
+- Stands at: no rule. The coordinator's practice; a host's means of resuming belong in its adapter
+- Rejected:
+  - a fresh session at a limit, because it loses the task in hand with the context, the container and the harness,
+    and the session readers count it proposed four times;
+  - compacting ahead of the quota's end to spend less quota at a cold start, the owner's own reason for the future,
+    deferred because a summary drops standing words, reasons and debts and three lapses followed such drops
+- Evidence: [recover/compaction-reader.md][cr], sections 2 to 4; [recover/experience-note.md][en], RC8;
+  [recover/stage2-result.md][s2]
+
+## D6. "The coordinator writes no skill text" stays the owner's practice and is not a rule.
+
+- Date: 2026-11-29
+- Word: [session-retro/messages.md][sm], item 20
+- Stands at: no rule
+- Rejected: a rule in `AGENTS.md` or rnd, because no run has shown what the practice prevents, and a rule with no
+  result behind it is a line for minimalism to remove
+- Evidence: [recover/experience-note.md][en], DB3; the [critic of direction][dirc], section 2
+
 [issues]: plugins/entrust/ISSUES.md
 [research]: plugins/entrust/plugin/skills/rnd/references/research.md
 [dm]: plugins/entrust/research/2026-11-28-rnd-dense/messages.md
@@ -51,3 +91,12 @@ Decisions rule of [AGENTS.md](AGENTS.md). D-numbers are this file's.
 [ra]: plugins/entrust/research/2026-11-28-session-retro/reader-a.md
 [adr]: plugins/entrust/research/2026-11-28-session-retro/adr-critic.md
 [cod]: plugins/entrust/research/2026-11-28-session-retro/critic-of-direction.md
+[sm]: plugins/entrust/research/2026-11-28-session-retro/messages.md
+[goal]: plugins/entrust/research/2026-11-28-session-retro/goal.md
+[oic]: plugins/entrust/research/2026-11-28-session-retro/forks/owner-items-critic.md
+[fc]: plugins/entrust/research/2026-11-28-session-retro/forks/candidate.md
+[srr]: plugins/entrust/research/2026-11-28-session-retro/rounds.md
+[s2]: plugins/entrust/research/2026-11-28-session-retro/recover/stage2-result.md
+[cr]: plugins/entrust/research/2026-11-28-session-retro/recover/compaction-reader.md
+[en]: plugins/entrust/research/2026-11-28-session-retro/recover/experience-note.md
+[dirc]: plugins/entrust/research/2026-11-28-session-retro/direction/critic.md

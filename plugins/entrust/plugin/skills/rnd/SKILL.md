@@ -7,7 +7,7 @@ description: >-
   change to a skill's text, explaining how a skill works, running existing evals with no question to decide,
   collecting feedback from sessions, or improving a text written for people.
 metadata:
-  version: "0.52.1"
+  version: "0.52.2"
 license: MIT
 ---
 
@@ -19,6 +19,7 @@ license: MIT
 | Change | an instruction added, removed, moved or reworded; a script's behaviour changed; an edit the request does not name | all |
 | Repair | an edit the request names that alters no instruction and no script's behaviour: a typo, a link | 1, 3, 4, 6, 9; a line the gate lists makes it a Change: return to step 2 |
 | Research | a question about a skill: whether it works, meets its requirements or beats another, or why it failed; changes no file | 1, 2, the work by [the research method](references/research.md), 8, 9 |
+| Retro | a retro of a use of rnd; edits no skill | 1, 2, the work by [a retro](references/reflection.md#a-retro), 9 |
 
 ## Terms
 
@@ -57,7 +58,7 @@ Each is fresh: it wrote none of the work, gets paths and no summary, and never t
 | dispositions reader | the gate reports a disposition answered that no dispositions reader has read | default | ordinary | step 7 |
 | critic of the rule | the work runs a confirmatory comparison | default | strongest | [research.md](references/research.md#record-before-the-measured-runs) |
 | evaluator, then confirmer | the work runs sessions whose outcomes are marked | default | ordinary | [research.md](references/research.md#assess) |
-| auditor | Create; the evaluator's row holds; the fresh reader runs twice; the user gave an instruction after the plan's word; the user asks | default | ordinary | [reflection.md](references/reflection.md#the-auditor) |
+| auditor | Create; a Change; a retro; the evaluator's row holds; the user gave an instruction after the plan's word; the user asks | default | ordinary | [reflection.md](references/reflection.md#the-auditor) |
 | request reader | a retro | default | strongest | [reflection.md](references/reflection.md#a-retro) |
 | privacy reader | a file of the run directory, or a passage attributed to the user, is to enter the repository or leave the machine | default | strongest | [reflection.md](references/reflection.md#the-record) |
 | a lens | its row in [reflection.md](references/reflection.md#lenses) holds | offer | strongest | [reflection.md](references/reflection.md#lenses) |
@@ -92,6 +93,8 @@ else the user's.
      [the research method](references/research.md#review-prior-work), saved to `sources.md` as
      [the record](references/reflection.md#the-record) says;
    - on a rewrite, each section and page that goes, by heading, saved in the messages file with the user's word on it;
+   - on work that runs [rounds](references/reflection.md#lenses), the round after which the run stops; the user's
+     number replaces yours;
    - a rough estimate: how many agents and sessions, and about how long; no price and no token limit.
 
    Wait for the user's word; an approval that already covers the plan stands, and the request to do the work is not

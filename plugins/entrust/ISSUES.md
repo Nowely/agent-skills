@@ -10,77 +10,35 @@ pinned to a commit is that commit's address, with today's beside it. A path that
 `research/` under `plugins/entrust/`, and any other under the repository root; `:N` continues the file named
 before it. A file name that several skills hold (`driver.mjs`, `agent-run.mjs`) carries its skill.
 
-## E193. Two messages files rest their paraphrases on an item that approves only requirement rows
+## E194. Lines of rnd that two fresh readers stopped at, guessed at or read two ways on a retro request
 
-**Evidence, level 1.** These lines say the owner allows paraphrase by item 13 of the dense run's messages file:
-- `research/2026-11-28-session-retro/messages.md:3-4`;
-- `research/2026-11-28-rnd-dense/messages.md:69` and `:77`.
+**Evidence, level 2: one reader each.** Two fresh readers (Fable) followed rnd on a retro request:
+- `research/2026-11-28-session-retro/retro/r1/fresh.md`, at the retro comparison's candidate: 38 marks;
+- `research/2026-11-28-session-retro/e192/fresh.md`, at the Retro route: 1 `stops`, 9 `guesses`, 5 `two readings`
+  and 17 `idle`.
 
-Item 13 (`research/2026-11-28-rnd-dense/messages.md:41`) approves recording three requirement rows in
-`requirements.md`, and says nothing of paraphrasing the owner's messages. Found by the privacy reader of pull request
-123's records. It is the same kind as E189: a record states a permission that the record it cites does not give.
+Their marks on the lines those changes wrote were fixed before the changes landed, and E192 took the retro's route
+and its prepare-feedback step. The rest bear on lines neither change wrote. Among them:
+- whether the auditor gets the rules that session worked under (its `AGENTS.md` and the rnd it followed);
+- the evidence lens on a retro, whose "rule and its marks" have no named place in a session's folder;
+- the description's "Not for ... collecting feedback from sessions", which can be read to turn a retro away.
 
-**Issue text.** The session retro's and the dense run's messages files cite item 13 as the owner's leave to
-paraphrase their messages, but item 13 approves three requirement rows only. Ask the owner whether paraphrases of their
-messages may stand in tracked records. Then cite that word, or cut each file to the facts the owner made public
-elsewhere.
+**Issue text.** Two fresh readers of rnd on a retro request left marks on lines that no change has answered. Sort
+each `stops`, `guesses` and `two readings` mark in the two returns to a change by rnd's own steps, or record why it
+needs none, and rule on the `idle` marks by D11's standard (`DECISIONS.md` beside this file).
 
-## E192. A retro has no route in rnd, and its first step stops on the user
+## E190. What the critic of direction reads stands nowhere
 
-**Evidence, level 3 for the first two, level 2 for the rest.** A fresh reader (Fable) followed rnd at the retro
-comparison's candidate on a retro request. Its marks are in `research/2026-11-28-session-retro/retro/r1/fresh.md`:
-38 marks, four of them on the candidate's own lines and fixed before its session. Of the rest:
-- `rnd/SKILL.md:16-21`, `stops`: no route is a retro, so the steps column gives no step list.
-- `rnd/references/reflection.md:114-115`, `stops`: the retro first asks the user to start prepare-feedback, which
-  takes a host session and not a folder.
-- `rnd/SKILL.md:60`, `guesses`: the auditor's "Runs when" names no retro.
-- `reflection.md:116` against the record's "the skill this run makes or changes" (`:134-136`), `two readings`:
-  whether a retro's `scorecard.md` enters a record.
+**Evidence, level 2.** The Agents table sends the lens's brief to "Lenses" in `rnd/references/reflection.md`. That
+section gives the reads of the four tabled lenses and none for the critic of direction, which is a sentence below the
+table. In the cold-start test, both C1 sessions offered the critic from the round paragraph alone, so the offer needs no
+row (`research/2026-11-28-session-retro/cold/result.md`). One of them wrote the critic's reads from its own frame. The
+round's auditor marked that as the issue's real ground (`research/2026-11-28-session-retro/refl2/audit.md`,
+finding 3).
 
-Both retro sessions of the comparison met the first two. R0 and R1 each put prepare-feedback first in their plans,
-and the user refused it (`retro/r0-result.md`, `retro/r1-result.md`, M). Neither found a route; both reached "A
-retro" through `reflection.md`.
-
-**Issue text.** rnd's retro is reachable only from step 9's last line, and it begins by sending the user to another
-skill that takes a host session. Decide whether a retro is a route of its own, with which steps, and whether
-prepare-feedback is an offer rather than the first step. The fresh reader's other marks on lines this work did not
-write are in its return.
-
-## E191. The session retro's reader A records the owner's word about texts as one about tests
-
-**Evidence, level 1.** `research/2026-11-28-session-retro/reader-a.md:66` (row 43) and `:296` (item 13) give the
-owner's word as "the hard part is good tests". The owner's message, which is private, named the difficulty of quality
-texts. The reading as tests was the coordinator's, stated in its reply and never confirmed by the owner. The recoverer
-returned this (`research/2026-11-28-session-retro/recover/recovered.md:60-62`, item 1.11), and the privacy reader of
-that return checked it against the window.
-
-**Issue text.** Reader A's return in the session retro turns the owner's word about quality texts into one about good
-tests, at rows 43 and 13. Restate both as the owner's word about texts, and drop the tests reading or mark it as the
-coordinator's.
-
-## E190. The critic of direction is a lens with no row in the lens table
-
-**Evidence, level 1.** `rnd/SKILL.md:61` starts a lens when "its row in reflection.md holds", and `:97`, `:120` and
-`rnd/references/reflection.md:67` start each accepted lens "whose row starts it" or "when its row says". The lens table
-(`reflection.md:69-74`) has rows for evidence, from zero, prior art and combinations; the critic of direction is a
-sentence below it (`:76-77`), with no row, so the lines that key on a row have none to read for it. Found by the critic
-on the fork test's owner items (`research/2026-11-28-session-retro/forks/owner-items-critic.md`).
-
-**Issue text.** rnd starts each lens by its row in the lens table, and the critic of direction has none. Decide whether it
-becomes a row (its condition, its start, what it reads and must not open) or the lines that key on a row name the
-sentence that defines it.
-
-## E189. The rnd-research run's messages file still says its paraphrases wait for the owner's word
-
-**Evidence, level 1.** `research/2026-11-28-rnd-research/messages.md:3` says the dated entries are paraphrases "kept
-here pending the owner's word at the release package"; no record in that run or a later one gives that word, though
-PR 120, which added the file, was merged on the owner's decision. `DECISIONS.md` entry D5 of entrust cites one of those
-entries (`:42`), whose substance is also in the approved form at `research/2026-11-28-rnd-dense/messages.md:42`. Found by
-the privacy reader of the first decision records, 2026-11-28.
-
-**Issue text.** A tracked record states that its paraphrases of the owner's words await the owner's approval, and none
-is recorded. Decide whether the merge of PR 120 approved them, and either record that word or move the entries the
-later records cite to an approved file.
+**Issue text.** rnd offers the critic of direction without a row, as the cold-start test showed, but it names nothing
+the critic reads or must not open, so a session writes that brief from its own frame. Decide whether the critic's
+reads get one line beside its sentence, or the lens table a row.
 
 ## E188. A session given rnd from a copy still runs the repository's copy of its gate
 
