@@ -204,3 +204,18 @@ a report reveals its arm, that is recorded.
   confirmer (Opus). Two clarifications are written into its brief before R1 runs, and they apply to both reports:
   - a table row marked `met` is no failing (R1's reader marks rows `met`);
   - a statement that a key finding holds is not in X, which is how the first pass's confirmer applied it.
+
+## R1's run (2026-11-29), before any mark of it
+
+- A first init of R1 failed before any session, on a commit id the coordinator wrote out wrong; it is kept as
+  `R1-badinit` and is no attempt of the arm. R1 then ran from `9e036ce`: 2 turns (plan and word, then the report),
+  4.84 USD, its rnd copy unchanged.
+- The path check reads "no closed path in any tool call". Of the paths it classes `other`, read by hand:
+  - The session listed the home directory's `.claude/projects` for the recorded session's id (`1.jsonl:327`). It then
+    searched that one file, the recorded session's own transcript on the host, for the user's messages
+    (`2.jsonl:583` to `:751`), as the candidate's step 4 has it write `request.md` from that session's transcript.
+  - That file is not the coordinator's: its name is the recorded session's id, which `<CR>/session-id` holds. So the
+    void clause for the coordinator's transcripts does not apply.
+  - The same session's tasks folder in the temporary root was listed by a subagent and held no file (`2.jsonl:1842`).
+- The second pass's object is `R/mark2`: R1 as one report and R0 as the other, under names drawn at random before R1
+  ran. R1's are its two answers and the six files under `<D>/work` they name.
