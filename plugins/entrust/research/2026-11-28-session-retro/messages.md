@@ -69,3 +69,6 @@ Paraphrased in English by the coordinator from the owner's messages, never verba
     auditor on a Change), and to read the test's cases and marks for privacy and track them. Then comes a talk on the
     results and the next steps: a status, the results and recommendations, with a critic of direction recommended.
 22. The owner suggested that this work also needs its reflection run.
+23. The owner gave the word for the three next steps in order: close this run at round 17 and release 0.52.2; one
+    real, unstaged use of rnd by a fresh session on owed work, then the Retro route on it; one design for the live
+    half of reflection, with "nothing" as an option.

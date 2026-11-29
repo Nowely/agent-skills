@@ -53,3 +53,6 @@ not the 0 of 2 against 2 of 2 that the rule asks for, so C3 is `undecided`. Its 
 - The note was named in B's frame, so B tested its content and not its reach.
 - B's turns showed their arm through their reads of the note.
 - C3's split rests on one ambiguous turn.
+
+C3 is closed as `undecided`, with no rerun (round 18): one more split is likely, and root D4 records the owner's
+word either way.

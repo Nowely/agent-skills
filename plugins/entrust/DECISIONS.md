@@ -139,6 +139,17 @@ What the owner decided among options for entrust, with each option refused and w
   reader's marks over-report (E186: 2 of 13 reached marks hit)
 - Evidence: [rnd-dense/07-fresh-reader-answered.md][rdf]; [ISSUES.md](ISSUES.md), E186
 
+## D12. rnd's auditor runs on every Change, as on a Create.
+
+- Date: 2026-11-29
+- Word: [session-retro/messages.md][tm] items 20 and 21
+- Stands at: rnd's [SKILL.md](plugin/skills/rnd/SKILL.md), "Agents", the auditor's row
+- Rejected: the auditor on a Change only when sessions were marked or the user asked, because in the cold-start test
+  no fresh session that finished a Change with no sessions offered a reflection, with the note or without it (C6), and
+  the owner had asked for reflection unasked three to five times; an offer in place of a default, because an offer is
+  a turn of the user's and the owner ranks reflection first
+- Evidence: [cold/result.md](research/2026-11-28-session-retro/cold/result.md), C6; [refl2/audit.md](research/2026-11-28-session-retro/refl2/audit.md), finding 1 (the line is untested)
+
 [agents]: ../../AGENTS.md
 [issues]: ISSUES.md
 [skill]: plugin/skills/rnd/SKILL.md

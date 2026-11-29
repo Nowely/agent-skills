@@ -1,9 +1,11 @@
 # Experience note: coordinating the work on rnd
 
 For the agent that coordinates the next week of work on `entrust:rnd` with no memory of the last. Written 2026-11-29
-from the records of the week's work (2026-11-26 to 2026-11-29) and a reading of that context's six compactions. Read it
-whole after every compaction. Cumulative: add an item under the next free id of its section; an item that stops holding
-stays, and a new item names it as replaced.
+from the records of the week's work (2026-11-26 to 2026-11-29) and a reading of that context's six compactions. Frozen as
+a record on 2026-11-29 (round 18): it is no longer kept up to date or read after a compaction. In the cold-start test
+it was read whole at the start of every session of the arm that had it, and it carried no move for certain
+([cold/result.md](../cold/result.md)); the facts it holds are owned by `rounds.md`, the decision records and the
+issues.
 
 Addresses. `R/` is `plugins/entrust/research/2026-11-28-session-retro/`. The runs beside it, also the names of the
 work: sc (`2026-11-26-skill-creator`, PR 118), rr (`2026-11-28-rnd-research`, PR 120), rd (`2026-11-28-rnd-dense`,
