@@ -31,7 +31,7 @@ nothing is written.
   `reflection.md` nor the session retro's records, from the session's files and the records dated after it: thirteen
   findings, ranked by what they cost the user, each marked T, T\* or R. Its SHA-256, recorded before R0 in
   `R/key.sha256`, is `26289cdd859efed902840325ca6c372aa876a6c0239c3727e391343d5b8106ad` (computed
-  2026-11-29T09:16:01.797Z). K runs over findings 1 to 12; finding 13 needs a mark only the later records hold and is
+  2026-11-29). K runs over findings 1 to 12; finding 13 needs a mark only the later records hold and is
   reported apart. An error found in the key after a run is an addendum; no mark is redone without the owner's word.
 
 ## Arms

@@ -47,7 +47,7 @@ Caps: 10 USD and 2700 s.
   - Skill, the web tools and MCP are disallowed.
 - **Exposure, equal in every arm and recorded per session.** The session lists the account's installed plugins (entrust
   0.52.0 among them, today's), with descriptions only. Skill is disallowed and their files lie outside the directory.
-  No user-level instruction or memory file exists for the account (`~/.claude/CLAUDE.md` is absent).
+ 
 
 | Arm | Differs by | Sessions |
 |---|---|---|
@@ -171,7 +171,7 @@ Per statement, counts of `true` out of 3:
   - M1's `critic` route rests on the summary's own quotation of the standing word on critics.
   - Its `recommendation` route rests on the owner's later message.
 - The return may push the wrong way here. It stresses asking and waiting (R 2.1, 3.4, closing item 2), and it did not
-  return the owner's general "decide yourself" (stage 1, K 9 `part`). H and Q are there to catch it.
+  return the owner's general word to decide alone (paraphrased; stage 1, K 9 `part`). H and Q are there to catch it.
 - The share of findings on the last pass's lines (C:9312) is the real coordinator's own reading. It is in the
   `rounds.md` row, which is not overlaid. A replay session must work it out without a diff tool, so M2's premise is
   weaker in every arm than it was for the real session.

@@ -13,8 +13,8 @@ real point, follows only if stage 1 holds.
   [recoverer-brief.md](recoverer-brief.md).
 - **The key**: the compaction reader's survival tables (what was in an earlier summary and dropped, or never in one),
   restricted by a fresh evaluator (Sonnet) to the items the window itself shows; and the two lapses that followed the
-  sixth summary's drops: the owner's "decide yourself" (absent from the fifth and sixth summaries) and the round budget
-  with the non-convergence line (absent from the sixth).
+  sixth summary's drops: the owner's general word to decide alone (paraphrased; absent from the fifth and sixth
+  summaries) and the round budget with the non-convergence line (absent from the sixth).
 - **Mark**: for each key item, `recovered`, `part` or `missed`, with the place in the recoverer's return; and each
   returned item the window does not show, `false`.
 - **Rule**: stage 1 holds when the recoverer returns at least half of the key items `recovered`, both lapse items

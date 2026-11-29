@@ -6,5 +6,5 @@ SHA-256 fixes it now:
 
 ```text
 26289cdd859efed902840325ca6c372aa876a6c0239c3727e391343d5b8106ad  key.md
-# computed 2026-11-29T09:16:01.797Z
+# computed 2026-11-29
 ```

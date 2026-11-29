@@ -43,5 +43,5 @@ item 13).
 13. The owner gave the word for the recoverer's stage 2 as recommended: three arms of three Opus sessions, a
     preflight, a critic of the rule, an evaluator, a confirmer and a privacy reader.
 14. The owner asked the coordinator not to think about the tag and the release, and to put out one more intermediate
-    version before the five-hour limit ends.
+    version soon.
 15. The owner allowed a patch version for it.
