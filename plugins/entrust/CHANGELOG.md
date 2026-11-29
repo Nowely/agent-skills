@@ -5,6 +5,15 @@ forensics remain in the repository references and release notes.
 
 ## Unreleased
 
+- rnd's retro gains a request reader, a `default` row of the Agents table on the strongest model. The session writes
+  the recorded use's user messages, whole and in order, into `request.md`. The reader gets only that file and what the
+  use delivered, and marks each thing the user's words ask of the result `met`, `part`, `not met` or `unknown`, with
+  its place. Its `part` and `not met` rows go into the report first; it and the auditor never read each other's
+  return. On round 13's Create session, one Opus retro a side, marked blind and confirmed against a key written before
+  either: the present retro found 2 of the key's top five and none of the four failings that need the delivered page
+  judged against the request. With the reader, it found all five and three of those four, kept what the transcript
+  shows, and stated two false failings, as before. The change was built after the first arm's counts, so this is a
+  signal on one case (`research/2026-11-28-session-retro/retro/`).
 - rnd's reflection defines a round and a pass, keeps `rounds.md` with a regressions column from a run's second round,
   and after a round whose regressions are half its findings or more has the plan offer the critic of direction before
   any further pass; a run stops at the user's number of rounds. In the fork test, one Opus session on a staged case,

@@ -115,6 +115,19 @@ When the user asks for one after a use of rnd:
    reads, ask the user to start it on that session first; its return joins the auditor's.
 2. The auditor reads that session's transcript and its whole run directory, with no `answers.md`.
 3. The evidence lens is offered when that use ran sessions.
+4. Write `request.md` in this retro's run directory: the user's messages of that session and nothing else, each whole
+   and in order, those sent mid-turn included. Take them from that session's transcript, even where that use's
+   messages file exists too; from that file only where there is no transcript. Then start the request reader; it and
+   the auditor never read each other's return.
+5. Every `part` and `not met` of the request reader goes into the report as it wrote it, first those on an
+   instruction the auditor marks `covered`. Then add a row for each agent to [the scorecard](#the-scorecard); there
+   the request reader is a part, as the auditor is.
+
+The request reader gets `request.md` and what that use delivered, as that use left it: the skill's folder with that
+use's change in place, or on Research the answer. It opens nothing else of that session. Its question: does an agent
+that follows what was delivered do what the user asked? It returns one table, a row for each thing the user's words
+ask of the result, quoted: `met`, `part`, `not met` or `unknown`, with the place that shows it, or "nowhere". Then at
+most five findings, ranked by what each costs the user. It returns no verdict.
 
 What they return is the observation of a Change to rnd.
 
