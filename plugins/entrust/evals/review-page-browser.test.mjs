@@ -297,6 +297,17 @@ test("a finding and an idea are answered on the card with the row of buttons the
       || JSON.stringify({ pills, rows, variants, height, answered, empty, full });
   }));
 
+test("a card reached by a link or by j shows its head below the sub-tabs that stay in view",
+  "with the sub-tabs kept in view, a card scrolled to its top put its id, kind and state under them",
+  cased(THEMED_URL + "#decisions/f2", {}, async (page) => {
+    await settle(page);
+    const gap = () => page.evaluate(() => document.querySelector("#dec-list .card.sel .card-head").getBoundingClientRect().top - document.querySelector(".dec-bar").getBoundingClientRect().bottom);
+    const linked = await gap();
+    await page.keyboard.press("j"); await page.waitForTimeout(300);
+    const walked = await gap();
+    return linked >= 0 && walked >= 0 || JSON.stringify({ linked, walked });
+  }));
+
 test("a decision made in the code's margin shows in Decisions, and j walks the decisions with code",
   "the margin note is where the owner answers in Diff; both views read one state",
   cased(THEMED_URL, {}, async (page) => {

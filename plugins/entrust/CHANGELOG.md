@@ -39,7 +39,8 @@ forensics remain in the repository references and release notes.
   characters a line, where verdicts, cards and options ran to 125.
 - review's page answers a finding or an idea on its card with the row of buttons the code's margin has; a decision
   whose variants say what each changes keeps them as rows. A finding's card spent three full-width rows on «Fix it»,
-  «Leave it» and «Other». An empty sub-tab of Decisions reads as empty.
+  «Leave it» and «Other». An empty sub-tab of Decisions reads as empty, and a card reached by a link or by j shows its
+  head below the sub-tabs that stay in view.
 
 ## 0.52.2 — 2026-11-29
 
