@@ -10,6 +10,21 @@ pinned to a commit is that commit's address, with today's beside it. A path that
 `research/` under `plugins/entrust/`, and any other under the repository root; `:N` continues the file named
 before it. A file name that several skills hold (`driver.mjs`, `agent-run.mjs`) carries its skill.
 
+## E193. Two messages files rest their paraphrases on an item that approves only requirement rows
+
+**Evidence, level 1.** These lines say the owner allows paraphrase by item 13 of the dense run's messages file:
+- `research/2026-11-28-session-retro/messages.md:3-4`;
+- `research/2026-11-28-rnd-dense/messages.md:69` and `:77`.
+
+Item 13 (`research/2026-11-28-rnd-dense/messages.md:41`) approves recording three requirement rows in
+`requirements.md`, and says nothing of paraphrasing the owner's messages. Found by the privacy reader of pull request
+123's records. It is the same kind as E189: a record states a permission that the record it cites does not give.
+
+**Issue text.** The session retro's and the dense run's messages files cite item 13 as the owner's leave to
+paraphrase their messages, but item 13 approves three requirement rows only. Ask the owner whether paraphrases of their
+messages may stand in tracked records. Then cite that word, or cut each file to the facts the owner made public
+elsewhere.
+
 ## E192. A retro has no route in rnd, and its first step stops on the user
 
 **Evidence, level 3 for the first two, level 2 for the rest.** A fresh reader (Fable) followed rnd at the retro
