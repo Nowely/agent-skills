@@ -111,17 +111,15 @@ The answers' row carries the auditor's mark of each answer by its number. The re
 
 When the user asks for one after a use of rnd:
 
-1. Where entrust's [prepare-feedback](../../prepare-feedback/SKILL.md) is installed and that session ran on a host it
-   reads, ask the user to start it on that session first; its return joins the auditor's.
-2. The auditor reads [its list](#the-auditor) of that session, not of this retro: the user's messages, the plan, the
+1. The auditor reads [its list](#the-auditor) of that session, not of this retro: the user's messages, the plan, the
    transcript, the whole run directory and the diff, then that session's `answers.md` where one exists, which it marks
    as its last table does. It gets no `answers.md` from this retro.
-3. The evidence lens is offered when that use ran sessions.
-4. Write `request.md` in this retro's run directory: the user's messages of that session and nothing else, each whole
+2. The evidence lens is offered when that use ran sessions.
+3. Write `request.md` in this retro's run directory: the user's messages of that session and nothing else, each whole
    and in order, those sent mid-turn included. Take them from that session's transcript, even where that use's
    messages file exists too; from that file only where there is no transcript. Then start the request reader; it and
    the auditor never read each other's return.
-5. Every `part` and `not met` of the request reader goes into the report as it wrote it, first those on an
+4. Every `part` and `not met` of the request reader goes into the report as it wrote it, first those on an
    instruction the auditor marks `covered`. Then add a row for each agent to [the scorecard](#the-scorecard); there
    the request reader is a part, as the auditor is.
 

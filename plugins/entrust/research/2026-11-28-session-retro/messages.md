@@ -46,3 +46,5 @@ Paraphrased in English by the coordinator from the owner's messages, never verba
 15. The owner allowed a patch version for it.
 16. The owner allows their messages to be saved in the records without asking, so long as it is not verbatim and is in
     English.
+17. The owner had no objection to removing the prepare-feedback step from rnd's retro, and asked for it to be done as
+    recommended.

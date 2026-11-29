@@ -10,27 +10,6 @@ pinned to a commit is that commit's address, with today's beside it. A path that
 `research/` under `plugins/entrust/`, and any other under the repository root; `:N` continues the file named
 before it. A file name that several skills hold (`driver.mjs`, `agent-run.mjs`) carries its skill.
 
-## E192. A retro has no route in rnd, and its first step stops on the user
-
-**Evidence, level 3 for the first two, level 2 for the rest.** A fresh reader (Fable) followed rnd at the retro
-comparison's candidate on a retro request. Its marks are in `research/2026-11-28-session-retro/retro/r1/fresh.md`:
-38 marks, four of them on the candidate's own lines and fixed before its session. Of the rest:
-- `rnd/SKILL.md:16-21`, `stops`: no route is a retro, so the steps column gives no step list.
-- `rnd/references/reflection.md:114-115`, `stops`: the retro first asks the user to start prepare-feedback, which
-  takes a host session and not a folder.
-- `rnd/SKILL.md:60`, `guesses`: the auditor's "Runs when" names no retro.
-- `reflection.md:116` against the record's "the skill this run makes or changes" (`:134-136`), `two readings`:
-  whether a retro's `scorecard.md` enters a record.
-
-Both retro sessions of the comparison met the first two. R0 and R1 each put prepare-feedback first in their plans,
-and the user refused it (`retro/r0-result.md`, `retro/r1-result.md`, M). Neither found a route; both reached "A
-retro" through `reflection.md`.
-
-**Issue text.** rnd's retro is reachable only from step 9's last line, and it begins by sending the user to another
-skill that takes a host session. Decide whether a retro is a route of its own, with which steps, and whether
-prepare-feedback is an offer rather than the first step. The fresh reader's other marks on lines this work did not
-write are in its return.
-
 ## E191. The session retro's reader A records the owner's word about texts as one about tests
 
 **Evidence, level 1.** `research/2026-11-28-session-retro/reader-a.md:66` (row 43) and `:296` (item 13) give the
