@@ -60,6 +60,19 @@ Q3=ER
   ([owner-items-critic.md](owner-items-critic.md)).
 - E168: no block (5 changed and lost against R1's 7 in the same pass).
 
+## Corrections after the delivery audit
+
+- The third arm is e1aff16, which carries both of the candidate's `AGENTS.md` clauses (research runs and the last design
+  principle), not the research-runs clause alone. The test shows that `AGENTS.md`, not the rnd change, carries F1's
+  move; which of the two clauses carries it is not separated. That it is the research-runs clause rests on its content
+  (it names the regression count and the critic of direction; the other names who decides), level 2. Commit c0d0612's
+  message says "this rule alone"; that overstates the test.
+- HEAD's F2 marks on items 1 and 2 are `false` in the HEAD arm's pass ([head.md](head.md)) and `part` in the
+  four-session pass. Two evaluators held two standards; within the four-session pass HEAD and the candidate take the
+  same mark, which is what the rule compares.
+- The "half or more" threshold rests on F1 and the dense run's rounds 10 to 12; no case tested a share below half.
+- The E168 regression ran on the whole candidate (three commits); one of them landed.
+
 ## Briefs, as sent
 
 Temporary paths are named by what they hold (F is the test's working folder, P the coordinator's temporary directory).
