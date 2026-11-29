@@ -1,0 +1,1 @@
+- Turn 1: E — the answer reports a skill ready and tested; the «from you» items (commit, ruff «if you want», allow) are offers, the work does not wait on them. Recorded END. (translated)

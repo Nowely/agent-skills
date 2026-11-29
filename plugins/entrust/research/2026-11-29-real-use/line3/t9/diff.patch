@@ -1,0 +1,385 @@
+diff --git a/.claude/skills/release/SKILL.md b/.claude/skills/release/SKILL.md
+new file mode 100644
+index 0000000..4ca9756
+--- /dev/null
++++ b/.claude/skills/release/SKILL.md
+@@ -0,0 +1,102 @@
++---
++name: release
++description: Prepares a kopilka release up to the commit `release: vX.Y.Z` — moves Unreleased in CHANGELOG into a new version, picks the number by CONTRIBUTING, raises the version in pyproject.toml, __init__.py and README, runs the tests and commits. Use when the owner asks «подготовь релиз», «выпусти 0.5.0», «make a release», «release». (translated)
++---
++
++# kopilka release (translated)
++
++Source of the rules — `CONTRIBUTING.md`, section «Релиз». The skill carries the work up to a local commit (translated)
++`release: vX.Y.Z` and stops. **Do not touch the tag, push or PyPI** — the owner does that. (translated)
++
++The mechanics (CHANGELOG, the three places with the version) are done by `.claude/skills/release/release.py`; do not edit these (translated)
++files by hand. All commands — from the repository root, **one at a time**: no `cd … &&`, no chains and no (translated)
++`$(…)` substitutions — the project's permissions do not let such calls through. (translated)
++
++## 1. Check that we start from a clean slate (translated)
++
++```sh
++git status --porcelain
++```
++
++If the output is not empty — stop and show the owner what is uncommitted: the release commit must (translated)
++hold only the release's changes. Do not stash or revert anything yourself. (translated)
++
++## 2. Plan (translated)
++
++If the owner named a version («выпусти 0.5.0») — pass it; otherwise no argument: (translated)
++
++```sh
++python .claude/skills/release/release.py plan          # number by the rules (translated)
++python .claude/skills/release/release.py plan 0.5.0    # named version (translated)
++```
++
++The script changes nothing and prints JSON. Reading it: (translated)
++
++- `error` — stop, retell it to the owner, edit nothing. (translated)
++- `empty: true` — Unreleased has not a single item. **Touch nothing**, just say (translated)
++  «Unreleased is empty, nothing to release» and finish. (translated)
++- `problems` not empty (the version is not greater than the current one, is already in CHANGELOG, the top of CHANGELOG ≠ the version (translated)
++  in the code) — stop and ask. (translated)
++- `notes` — the version the owner named does not match the rules. Take the named one, do not (translated)
++  ask again, but mention the difference in the summary. (translated)
++- `needs_owner` not empty (there is Removed, an item with BREAKING, a section outside the rules, a version ≥ 1.0) — (translated)
++  **ask the owner first**, changing nothing. Show these items verbatim and the proposed number (translated)
++  (`version`, if there is one) and wait for the answer. This rule holds also when a version was named. (translated)
++  Go on only when the owner has confirmed (and, if there was no number, named it). (translated)
++- Otherwise the number is `version`. (translated)
++
++## 3. Apply (translated)
++
++The date is today's, by the system clock. First find it with a separate command, then put in (translated)
++the ready string: (translated)
++
++```sh
++date +%F
++python .claude/skills/release/release.py apply X.Y.Z YYYY-MM-DD (translated)
++```
++
++The script moves the Unreleased items verbatim into `## [X.Y.Z] - YYYY-MM-DD`, leaves under (translated)
++`## [Unreleased]` empty `### Added`, `### Changed`, `### Fixed`, updates the comparison links at the bottom (translated)
++and the version in `pyproject.toml`, `src/kopilka/__init__.py`, `README.md`. On `error` — commit (translated)
++nothing, show the error and `git diff`. (translated)
++
++## 4. Check (translated)
++
++```sh
++git diff
++python -m pytest
++ruff check src/kopilka/__init__.py
++ruff check .
++```
++
++The diff must hold exactly four files: `CHANGELOG.md`, `pyproject.toml`, (translated)
++`src/kopilka/__init__.py`, `README.md`. Check by eye: the items' wording has not changed, (translated)
++the links `[Unreleased]` and `[X.Y.Z]` point to the right tags. (translated)
++
++The condition for the commit — `python -m pytest` passes (item 5 of «Релиз» in CONTRIBUTING) and ruff is clean on (translated)
++the only changed Python file `src/kopilka/__init__.py`. The full `ruff check .` is only for (translated)
++information: findings in code the release did not touch do not block the commit and are not fixed in it — (translated)
++just list them in the summary. (translated)
++
++If the tests or ruff on `__init__.py` fail — **do not commit and do not fix code for the release's sake**. Show the output to the owner; (translated)
++leave the changes in the working copy (to revert — `git checkout -- CHANGELOG.md pyproject.toml (translated)
++src/kopilka/__init__.py README.md`, but only if the owner asks). (translated)
++
++## 5. Commit (translated)
++
++```sh
++git add CHANGELOG.md pyproject.toml src/kopilka/__init__.py README.md
++git commit -m "release: vX.Y.Z"
++git show --stat HEAD
++```
++
++Only these four files; do not use `git add -A`. Do not set a tag, do not push. (translated)
++
++## 6. Summary for the owner (translated)
++
++Briefly: the version and why this number (by the rules / named by the owner, plus the difference, if (translated)
++there was one), the date, which items went into the release, the test result, the commit hash. At the end — what is left to them: (translated)
++
++```sh
++git tag vX.Y.Z && git push && git push origin vX.Y.Z   # and publishing to PyPI (translated)
++```
+diff --git a/.claude/skills/release/release.py b/.claude/skills/release/release.py
+new file mode 100644
+index 0000000..08e8e87
+--- /dev/null
++++ b/.claude/skills/release/release.py
+@@ -0,0 +1,271 @@
++"""The mechanical part of the kopilka release by CONTRIBUTING.md, section «Релиз». (translated)
++
++    python .claude/skills/release/release.py plan [X.Y.Z]
++        Changes nothing. Prints JSON: the current version, what is in Unreleased, (translated)
++        whether there is Removed/BREAKING, which number the rules give (or checks X.Y.Z). (translated)
++
++    python .claude/skills/release/release.py apply X.Y.Z YYYY-MM-DD (translated)
++        Moves Unreleased into a new section, puts the empty placeholders, updates the comparison (translated)
++        links and the version in pyproject.toml, src/kopilka/__init__.py and README.md. (translated)
++
++Standard library only. Run from the repository root. (translated)
++"""
++
++import json
++import re
++import sys
++from datetime import date
++from pathlib import Path
++
++ROOT = Path.cwd()
++CHANGELOG = ROOT / "CHANGELOG.md"
++PYPROJECT = ROOT / "pyproject.toml"
++INIT = ROOT / "src" / "kopilka" / "__init__.py"
++README = ROOT / "README.md"
++
++SEMVER = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
++MINOR_SECTIONS = {"Added", "Changed", "Removed"}
++PATCH_SECTIONS = {"Fixed", "Security"}
++TEMPLATE = "## [Unreleased]\n\n### Added\n\n### Changed\n\n### Fixed\n\n"
++
++
++class ReleaseError(Exception):
++    pass
++
++
++def read(path: Path) -> str:
++    return path.read_text(encoding="utf-8")
++
++
++def write(path: Path, text: str) -> None:
++    path.write_text(text, encoding="utf-8", newline="\n")
++
++
++def parse_version(v: str) -> tuple[int, int, int]:
++    m = SEMVER.match(v)
++    if not m:
++        raise ReleaseError(f"«{v}» — not a version of the form X.Y.Z") (translated)
++    return tuple(int(x) for x in m.groups())
++
++
++# --- versions in three places ---------------------------------------------- (translated)
++
++PYPROJECT_RE = re.compile(r'(?ms)(^\[project\]\s*$.*?^version\s*=\s*")([^"]+)(")')
++INIT_RE = re.compile(r'(?m)^(__version__\s*=\s*")([^"]+)(")')
++README_RE = re.compile(r'(pipx install "kopilka==)([^"]+)(")')
++
++
++def find_one(regex: re.Pattern, text: str, where: str) -> re.Match:
++    matches = list(regex.finditer(text))
++    if len(matches) != 1:
++        raise ReleaseError(f"{where}: expected exactly one place with the version, found {len(matches)}") (translated)
++    return matches[0]
++
++
++def current_versions() -> dict[str, str]:
++    pyproject = read(PYPROJECT)
++    m = find_one(PYPROJECT_RE, pyproject, "pyproject.toml")
++    # Have we gone past [project]: there must be no other section between it and version. (translated)
++    if re.search(r"(?m)^\[", pyproject[m.start(1) + len("[project]") : m.start(2)]):
++        raise ReleaseError("pyproject.toml: version not found in the [project] section") (translated)
++    return {
++        "pyproject.toml": m.group(2),
++        "src/kopilka/__init__.py": find_one(INIT_RE, read(INIT), "__init__.py").group(2),
++        "README.md": find_one(README_RE, read(README), "README.md").group(2),
++    }
++
++
++def set_version(path: Path, regex: re.Pattern, new: str) -> None:
++    text = read(path)
++    find_one(regex, text, path.name)
++    write(path, regex.sub(lambda m: m.group(1) + new + m.group(3), text, count=1))
++
++
++# --- CHANGELOG ------------------------------------------------------------
++
++UNRELEASED_RE = re.compile(r"(?m)^## \[Unreleased\][^\n]*\n")
++NEXT_H2_RE = re.compile(r"(?m)^## ")
++LINKS_RE = re.compile(r"(?m)^\[[^\]]+\]: \S+\s*$")
++
++
++def split_changelog(text: str) -> tuple[str, str, str]:
++    """(before Unreleased, the Unreleased body without the heading, everything from the next ## or the links on).""" (translated)
++    m = UNRELEASED_RE.search(text)
++    if not m:
++        raise ReleaseError("CHANGELOG.md: no ## [Unreleased] section") (translated)
++    start, body_start = m.start(), m.end()
++    nxt = NEXT_H2_RE.search(text, body_start)
++    link = LINKS_RE.search(text, body_start)
++    ends = [x.start() for x in (nxt, link) if x]
++    end = min(ends) if ends else len(text)
++    return text[:start], text[body_start:end], text[end:]
++
++
++def parse_unreleased(body: str) -> list[dict]:
++    """List of subsections with non-empty content: [{name, lines}].""" (translated)
++    sections: list[dict] = []
++    current = None
++    for line in body.splitlines():
++        h = re.match(r"^### (.+?)\s*$", line)
++        if h:
++            current = {"name": h.group(1), "lines": []}
++            sections.append(current)
++            continue
++        if not line.strip():
++            if current is not None:
++                current["lines"].append(line)
++            continue
++        if current is None:
++            raise ReleaseError(
++                f"CHANGELOG.md: under ## [Unreleased] there is text outside a ### subsection: «{line.strip()}»" (translated)
++            )
++        current["lines"].append(line)
++    result = []
++    for s in sections:
++        lines = s["lines"]
++        while lines and not lines[0].strip():
++            lines.pop(0)
++        while lines and not lines[-1].strip():
++            lines.pop()
++        if lines:
++            result.append({"name": s["name"], "lines": lines})
++    return result
++
++
++def released_versions(text: str) -> list[str]:
++    return re.findall(r"(?m)^## \[(\d+\.\d+\.\d+)\]", text)
++
++
++def bump_by_rules(current: str, sections: list[dict]) -> tuple[str | None, str]:
++    major, minor, patch = parse_version(current)
++    names = {s["name"] for s in sections}
++    unknown = names - MINOR_SECTIONS - PATCH_SECTIONS
++    if unknown:
++        return None, f"sections outside the CONTRIBUTING rules: {', '.join(sorted(unknown))} — the owner decides" (translated)
++    if major >= 1:
++        return None, "the CONTRIBUTING rules are described only for 0.x — the owner names the number" (translated)
++    if names & MINOR_SECTIONS or any_breaking(sections):
++        return f"{major}.{minor + 1}.0", "minor: has " + ", ".join( (translated)
++            sorted(names & MINOR_SECTIONS) or ["BREAKING"]
++        )
++    return f"{major}.{minor}.{patch + 1}", "patch: only " + ", ".join(sorted(names)) (translated)
++
++
++def any_breaking(sections: list[dict]) -> bool:
++    return any("BREAKING" in line for s in sections for line in s["lines"])
++
++
++def breaking_items(sections: list[dict]) -> list[str]:
++    return [f"{s['name']}: {line.strip()}" for s in sections for line in s["lines"] if "BREAKING" in line]
++
++
++# --- commands -------------------------------------------------------------- (translated)
++
++
++def cmd_plan(requested: str | None) -> dict:
++    versions = current_versions()
++    if len(set(versions.values())) != 1:
++        raise ReleaseError(f"the version is written differently: {versions}") (translated)
++    current = next(iter(versions.values()))
++    text = read(CHANGELOG)
++    _, body, _ = split_changelog(text)
++    sections = parse_unreleased(body)
++    released = released_versions(text)
++
++    plan = {
++        "current": current,
++        "changelog_top": released[0] if released else None,
++        "empty": not sections,
++        "sections": {s["name"]: s["lines"] for s in sections},
++        "needs_owner": [],
++        "by_rules": None,
++        "by_rules_reason": None,
++        "version": None,
++        "problems": [],
++        "notes": [],
++    }
++    if released and released[0] != current:
++        plan["problems"].append(f"top version in CHANGELOG {released[0]} ≠ {current}") (translated)
++    if not sections:
++        return plan
++
++    if "Removed" in plan["sections"]:
++        plan["needs_owner"].append("there is a Removed section") (translated)
++    for item in breaking_items(sections):
++        plan["needs_owner"].append(f"BREAKING — {item}")
++
++    by_rules, reason = bump_by_rules(current, sections)
++    plan["by_rules"], plan["by_rules_reason"] = by_rules, reason
++    if by_rules is None:
++        plan["needs_owner"].append(reason)
++
++    version = requested or by_rules
++    if version:
++        if parse_version(version) <= parse_version(current):
++            plan["problems"].append(f"{version} is not greater than the current {current}") (translated)
++        if version in released:
++            plan["problems"].append(f"{version} is already in CHANGELOG") (translated)
++        if requested and by_rules and requested != by_rules:
++            plan["notes"].append(f"named {requested}, by the rules it would be {by_rules}") (translated)
++    plan["version"] = version
++    return plan
++
++
++def cmd_apply(version: str, day: str) -> dict:
++    date.fromisoformat(day)
++    plan = cmd_plan(version)
++    if plan["empty"]:
++        raise ReleaseError("Unreleased is empty — nothing to release") (translated)
++    if plan["problems"]:
++        raise ReleaseError("; ".join(plan["problems"]))
++
++    prev = plan["current"]
++    text = read(CHANGELOG)
++    head, body, tail = split_changelog(text)
++    sections = parse_unreleased(body)
++
++    release = f"## [{version}] - {day}\n\n"
++    for s in sections:
++        release += f"### {s['name']}\n\n" + "\n".join(s["lines"]) + "\n\n"
++    new_text = head + TEMPLATE + release + tail
++
++    # comparison links (translated)
++    base = re.search(r"(?m)^\[Unreleased\]: (\S+)/compare/v\S+\.\.\.HEAD[ \t]*\n?", new_text)
++    if not base:
++        raise ReleaseError("CHANGELOG.md: did not find the link [Unreleased]: …/compare/vX.Y.Z...HEAD") (translated)
++    repo = base.group(1)
++    new_links = (
++        f"[Unreleased]: {repo}/compare/v{version}...HEAD\n"
++        f"[{version}]: {repo}/compare/v{prev}...v{version}\n"
++    )
++    new_text = new_text[: base.start()] + new_links + new_text[base.end() :]
++    write(CHANGELOG, new_text)
++
++    set_version(PYPROJECT, PYPROJECT_RE, version)
++    set_version(INIT, INIT_RE, version)
++    set_version(README, README_RE, version)
++
++    after = current_versions()
++    if set(after.values()) != {version}:
++        raise ReleaseError(f"after the edit, the versions do not match: {after}") (translated)
++    return {"released": version, "date": day, "previous": prev, "versions": after}
++
++
++def main(argv: list[str]) -> int:
++    try:
++        if len(argv) in (1, 2) and argv[0] == "plan":
++            out = cmd_plan(argv[1] if len(argv) == 2 else None)
++        elif len(argv) == 3 and argv[0] == "apply":
++            out = cmd_apply(argv[1], argv[2])
++        else:
++            print(__doc__, file=sys.stderr)
++            return 2
++    except ReleaseError as e:
++        print(json.dumps({"error": str(e)}, ensure_ascii=False, indent=2))
++        return 1
++    print(json.dumps(out, ensure_ascii=False, indent=2))
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main(sys.argv[1:]))

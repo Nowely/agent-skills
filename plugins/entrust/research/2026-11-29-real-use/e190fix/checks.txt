@@ -1,0 +1,33 @@
+$ node plugins/entrust/plugin/skills/rnd/scripts/check.mjs plugins/entrust/plugin/skills/rnd
+FAIL  12. every relative link stays among the files installed with the skill
+      ../codex/SKILL.md:193: ../../README.md leaves the installed folders
+FAIL  plugins/entrust/plugin/skills/rnd: 7 of 8 rules passed, 4 file(s) read; name 3/64, description 521/1024, body 124/499 lines
+exit 1
+
+$ node plugins/entrust/plugin/skills/rnd/scripts/check.mjs plugins/entrust/plugin/skills/rnd --installed plugins/entrust/plugin
+ok    plugins/entrust/plugin/skills/rnd: 8 of 8 rules passed, 4 file(s) read; name 3/64, description 521/1024, body 124/499 lines
+exit 0
+
+$ node plugins/entrust/plugin/skills/rnd/scripts/check.mjs plugins/entrust/plugin/skills/rnd --against <the change's scratch folder>/base --dispositions <the change's scratch folder>/dispositions.md
+ok    plugins/entrust/plugin/skills/rnd against <the change's scratch folder>/base: 0 line(s) lost, 4 answered by a disposition
+exit 0
+
+$ ... the same gate with --installed plugins/entrust/plugin
+ok    plugins/entrust/plugin/skills/rnd against <the change's scratch folder>/base: 0 line(s) lost, 4 answered by a disposition
+exit 0
+
+$ node scripts/skills.test.mjs
+ok    1. name uses lowercase letters, digits and hyphens only (open specification)
+ok    2. description plus when_to_use is at most 1,536 characters (Claude Code's listing cuts the rest)
+ok    3. SKILL.md's body is under 500 lines (open specification)
+ok    4. SKILL.md's body is within 5,000 tokens, which the open specification recommends and Claude Code keeps through a compaction: 20,001 characters as it counts them
+ok    5. a linked file links each section after its line 100 from its first 100 lines (Anthropic's guide: a file is previewed)
+ok    6. every file SKILL.md reaches is linked from SKILL.md itself (open specification: references one level deep)
+ok    7. no backslash in a link target (Anthropic's guide)
+ok    8. every relative link opens, its anchor included
+ok    9. name is the folder's name, at most 64 characters, with no hyphen at an end or doubled (open specification)
+ok    10. description is present and at most 1,024 characters (open specification)
+ok    11. every file under the skill's references/ is linked from SKILL.md
+ok    12. every relative link stays among the files installed with the skill
+78 pages read, 16 skills; 12 of 12 passed
+exit 0
