@@ -171,6 +171,18 @@ What the owner decided among options for entrust, with each option refused and w
   taken in a run's readings is recorded and leads nowhere
 - Evidence: [pass/direction.md](research/2026-11-29-real-use/pass/direction.md), section 3; [result-2.md](research/2026-11-29-real-use/result-2.md), reading 8
 
+## D15. rnd is for reflection, the facts it keeps and the record, at an outcome no worse than the host's; its gain over the host is measured again only when a decision needs it.
+
+- Date: 2026-11-29
+- Word: [real-use/messages.md](research/2026-11-29-real-use/messages.md) items 11 and 12
+- Stands at: no rule. A later real use reads cost beside its result, and a part of rnd goes only when two uses show
+  it idle
+- Rejected: measuring the gain further, on harder cases or more sessions a side, because no reachable result changes
+  a decision about values, and the marks read files and do not see reflection; cutting rnd to the parts a run has
+  shown to carry, because its cost sits in reflection's agents, the owner's first aim, once cut and returned (D3), and
+  no record gives a cost per part to cut by
+- Evidence: [result-3.md](research/2026-11-29-real-use/result-3.md); [line3/parity-critic.md](research/2026-11-29-real-use/line3/parity-critic.md); [pass/direction.md](research/2026-11-29-real-use/pass/direction.md), section 4, test 4
+
 [agents]: ../../AGENTS.md
 [issues]: ISSUES.md
 [skill]: plugin/skills/rnd/SKILL.md

@@ -25,6 +25,10 @@ Paraphrased in English by the coordinator from the owner's messages, never verba
    and as the word for line 3's two sessions and six agents with those two models changed.
 10. The owner: do not dwell on fewer decisions reaching the owner. It is not worth much effort and is not a central
     problem.
+11. The owner chose option A on line 3's question: rnd is for reflection, the facts it keeps and the record, at an
+    outcome no worse than the host's, and the comparison with the host stops (`line3/parity-critic.md`).
+12. The owner: comparing with the host is not a bad idea in general, and parity is fine; a fifth run of it now seems
+    more than was needed.
 
 ## Promised or started outside the plan
 
@@ -36,3 +40,5 @@ Paraphrased in English by the coordinator from the owner's messages, never verba
 - [ ] 0.52.3
 - [x] the plan of the whole, line 1: the ledger brought up to date (`pass/goals-2.md`) and the dropped asks put to the owner (item 9); the closing words in entrust's DECISIONS.md
 - [ ] the models of rnd's Agents table for the privacy reader and the evaluator, after item 9: put to the owner whether rnd's table follows
+- [ ] the coordinator's own reflection on lines 1 to 3 (`answers.md`, then an auditor), owed and not yet run
+- [ ] line 3's public copies: the privacy reader on Sonnet was stopped by the model's safeguards; rerun on Opus
