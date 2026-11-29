@@ -521,7 +521,7 @@ function updateChrome() {
 
 // ---------------------------------------------------------------- tabs, selection, routing
 function showTab(id, { push = true } = {}) {
-  if (S.tab !== id) { S.scroll[S.tab] = window.scrollY; closeMenus(); }
+  if (S.tab !== id) { S.scroll[S.tab] = window.scrollY; closeMenus(); LANDING++; }
   const changed = S.tab !== id;
   S.tab = id;
   for (const t of TABS) {
@@ -1825,15 +1825,19 @@ function stepFile(dir) {
   goFile(target);
 }
 // land exactly on an element: scroll, let the files above draw, and correct until it stays put
+let LANDING = 0;
 async function landOn(getEl, offset) {
+  const ticket = ++LANDING;
   let stable = 0;
   for (let k = 0; k < 40 && stable < 2; k++) {
-    const el = getEl(); if (!el) return;
-    const d = el.getBoundingClientRect().top - offset, y = window.scrollY;
+    if (ticket !== LANDING) return false;
+    const el = getEl(); if (!el) return false;
+    const d = el.getBoundingClientRect().top - (typeof offset === "function" ? offset() : offset), y = window.scrollY;
     if (Math.abs(d) <= 1) stable++; else { window.scrollBy(0, d); stable = window.scrollY === y ? stable + 1 : 0; }
     if (fillVisible()) stable = 0; // a file drawn near the view can move the target: measure again
     await frame();
   }
+  return ticket === LANDING;
 }
 // where the code area starts below the sticky bars; measured once, again after a resize or the find bar toggles
 let TB = null;
@@ -1853,8 +1857,9 @@ function goBlock(bid, { key = null, focus = false, scroll = true } = {}) {
   select("diff", bid);
   const home = () => $(`#note-${bid}`) ?? $(`#file-${b.file} tr[data-b="${bid}"]`);
   const target = () => (key && $(`#note-${bid} [data-item="${CSS.escape(key)}"]`)) || home();
-  if (scroll) landOn(target, toolbarBottom() + 44).then(() => { if (focus) target()?.focus({ preventScroll: true }); });
-  else if (focus) target()?.focus({ preventScroll: true });
+  if (focus) target()?.focus({ preventScroll: true });
+  if (scroll) landOn(target, () => toolbarBottom() + ($(`#file-${b.file} .fh`)?.offsetHeight ?? 0) + 6);
+  else LANDING++;
 }
 function redrawNote(bid) {
   const el = $(`#note-${bid}`); if (!el) return;
@@ -1876,7 +1881,7 @@ function goFile(fi) {
   if (!fileShown(fi)) { if (!fileMatches(fi)) { S.diff.q = ""; S.diff.purposes = new Set(D.purposes); } S.diff.pinned.add(fi); rerenderDiff(); }
   if (S.diff.collapsed.has(fi) && !S.viewed.has(fi)) { S.diff.collapsed.delete(fi); rerenderDiff(); }
   fill(fi);
-  landOn(() => $(`#file-${fi}`), toolbarBottom() + 6).then(() => $(`#file-${fi} .fold-btn`)?.focus({ preventScroll: true }));
+  landOn(() => $(`#file-${fi}`), toolbarBottom() + 6).then((landed) => { if (landed) $(`#file-${fi} .fold-btn`)?.focus({ preventScroll: true }); });
 }
 // The menus — the toolbar's and the theme's — close here alone, whatever closes them, and say so to assistive technology; the button of a menu
 // that was open is returned, so Esc can give it focus back. A click inside a menu keeps that menu open.
@@ -1934,7 +1939,7 @@ function goLine(lk, { hl = "lnsel" } = {}) {
   const tr = () => $(`#file-${fi} tr.r[data-lk="${CSS.escape(lk)}"]`);
   // the line lands in the middle of the space below the toolbar
   const mid = () => Math.round((innerHeight + toolbarBottom()) / 2) - 10;
-  return landOn(tr, mid()).then(() => { const el = tr(); if (!el) return; $$("#files tr.findhit").forEach((x) => x.classList.remove("findhit")); el.classList.add(hl); if (hl === "lnsel") setTimeout(() => el.classList.remove("lnsel"), 1600); if (hl === "lnsel") $(".lnb", el)?.focus({ preventScroll: true }); });
+  return landOn(tr, mid()).then((landed) => { const el = landed && tr(); if (!el) return; $$("#files tr.findhit").forEach((x) => x.classList.remove("findhit")); el.classList.add(hl); if (hl === "lnsel") setTimeout(() => el.classList.remove("lnsel"), 1600); if (hl === "lnsel") $(".lnb", el)?.focus({ preventScroll: true }); });
 }
 function spy() {
   const tree = $("#tree"); if (!tree || S.tab !== "diff") return;
@@ -2594,6 +2599,7 @@ let gAt = 0;
 function keyTarget() {
   if (S.tab === "diff" && S.cur) {
     const note = $(`#note-${S.cur.bid}`), item = note && $(`[data-item="${CSS.escape(S.cur.key)}"]`, note);
+    if (item && document.activeElement?.matches?.('[data-act="pick"]') && document.activeElement.closest("[data-item]") === item) return document.activeElement;
     return item ? $(".ni-head", item) : note?.classList.contains("done-line") && blockItems(blk(S.cur.bid)).length === 1 ? note : null;
   }
   if (S.tab === "decisions" && S.sel.decisions) return $(`#card-${S.sel.decisions.slice(5)}`);
@@ -2602,7 +2608,9 @@ function keyTarget() {
 function inView(el) {
   if (!el || !el.isConnected) return false;
   // what the sticky bars cover is out of view: the toolbar in Diff, the sub-tabs in Decisions
-  const r = el.getBoundingClientRect(), top = S.tab === "diff" ? toolbarBottom() : S.tab === "decisions" ? $(".dec-bar")?.getBoundingClientRect().bottom ?? 48 : 48;
+  const r = el.getBoundingClientRect(), header = S.tab === "diff" ? el.closest(".file")?.querySelector(".fh") : null;
+  const top = S.tab === "diff" ? Math.max(toolbarBottom(), header && getComputedStyle(header).position === "sticky" ? header.getBoundingClientRect().bottom : 0)
+    : S.tab === "decisions" ? $(".dec-bar")?.getBoundingClientRect().bottom ?? 48 : 48;
   return r.bottom > top + 8 && r.top < innerHeight - 8;
 }
 function bringIntoView(c) {

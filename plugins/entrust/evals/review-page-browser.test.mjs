@@ -260,6 +260,22 @@ test("x first opens a collapsed block with several answers, then clears only the
     return f1?.status === "decided" && f2?.status === "open" || JSON.stringify({ f1, f2 });
   }));
 
+test("x does not clear a completed answer hidden behind the sticky file header",
+  "the visibility guard counted the file header's area as visible",
+  cased(BIG_URL + "#decisions/f2", { viewport: { width: 1024, height: 640 } }, async (page) => {
+    await page.click('#ctx-decisions [data-act="item-diff"]'); await page.waitForTimeout(300);
+    const bid = new URL(page.url()).hash.match(/\/b(\d+)$/)?.[1], note = page.locator(`#note-${bid}`);
+    await page.keyboard.press("f"); await page.waitForTimeout(250);
+    await note.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - document.querySelector(".toolbar").getBoundingClientRect().bottom));
+    await settle(page);
+    const hidden = await note.evaluate((el) => { const r = el.getBoundingClientRect(); return [1, r.height / 2, r.height - 1]
+      .every((y) => document.elementFromPoint(r.x + 10, r.y + y)?.closest(".fh")); });
+    if (!hidden) return "test did not cover the completed summary";
+    await page.keyboard.press("x"); await page.waitForTimeout(300);
+    const first = (await payload(page)).items.find((x) => x.item === "f2");
+    return first?.status === "decided" && first.option === "fix" || JSON.stringify(first);
+  }));
+
 test("a click on an idea's own text selects that idea for the keyboard",
   "clicking an idea's text selected the first open item of the block instead",
   cased(MANY_IDEAS_URL + "#diff/b1", { viewport: { width: 1440, height: 1000 } }, async (page) => {
@@ -283,6 +299,34 @@ test("a visible middle of a long idea cannot authorize a key while its title is 
     return item?.status === "open" || JSON.stringify(item);
   }));
 
+test("a sticky file header does not make a covered idea heading visible to a key",
+  "the heading was below the toolbar but entirely behind the sticky file header",
+  cased(TALL_IDEA_URL + "#decisions/i10", { viewport: { width: 1024, height: 640 } }, async (page) => {
+    await page.click('#ctx-decisions [data-act="item-diff"]'); await page.waitForTimeout(300);
+    const heading = page.locator('#note-1 [data-item="i10"] .ni-head');
+    await heading.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - document.querySelector(".toolbar").getBoundingClientRect().bottom));
+    await settle(page);
+    const hidden = await heading.evaluate((el) => { const r = el.getBoundingClientRect(); return [1, r.height / 2, r.height - 1]
+      .every((y) => document.elementFromPoint(r.x + 2, r.y + y)?.closest(".fh")); });
+    if (!hidden) return "test did not cover the idea heading";
+    await page.keyboard.press("f"); await page.waitForTimeout(300);
+    const item = (await payload(page)).items.find((x) => x.item === "i10");
+    return item?.status === "open" || JSON.stringify(item);
+  }));
+
+test("a visible focused answer button can use its shortcut even when a long idea's heading is off-screen",
+  "the keyboard guard looked only at the heading, even when the owner focused the answer itself",
+  cased(TALL_IDEA_URL + "#decisions/i10", { viewport: { width: 1024, height: 640 } }, async (page) => {
+    await page.click('#ctx-decisions [data-act="item-diff"]'); await page.waitForTimeout(300);
+    const button = page.locator('#note-1 [data-item="i10"] [data-act="pick"][data-opt="take"]');
+    await button.scrollIntoViewIfNeeded(); await button.focus(); await settle(page);
+    const visible = await button.evaluate((el) => { const r = el.getBoundingClientRect(); return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); });
+    if (!visible) return "test did not expose the answer button";
+    await page.keyboard.press("f"); await settle(page);
+    const item = (await payload(page)).items.find((x) => x.item === "i10");
+    return item?.status === "decided" && item.option === "take" || JSON.stringify(item);
+  }));
+
 test("Show in Diff places keyboard focus within the selected item",
   "the next Tab returned to a control in the block header instead of the chosen idea",
   cased(MANY_IDEAS_URL + "#decisions/i10", { viewport: { width: 1024, height: 640 } }, async (page) => {
@@ -290,6 +334,18 @@ test("Show in Diff places keyboard focus within the selected item",
     await page.keyboard.press("Tab");
     const focused = await page.evaluate(() => document.activeElement.closest("[data-item]")?.dataset.item ?? null);
     return focused === "i10" || `Tab reached ${focused ?? "outside an item"}`;
+  }));
+
+test("Tab immediately after Show in Diff enters the selected item",
+  "asynchronous scrolling set focus only after Tab had already left the item",
+  cased(MANY_IDEAS_URL + "#decisions/i10", { init: () => {
+    const frame = window.requestAnimationFrame;
+    window.requestAnimationFrame = (cb) => frame((time) => setTimeout(() => cb(time), 100));
+  } }, async (page) => {
+    await page.click('#ctx-decisions [data-act="item-diff"]');
+    await page.keyboard.press("Tab");
+    const focused = await page.evaluate(() => document.activeElement.closest("[data-item]")?.dataset.item ?? null);
+    return focused === "i10" || `immediate Tab reached ${focused ?? "outside an item"}`;
   }));
 
 test("an idea's proposal and its recorded source are available beside its Diff answer",
@@ -436,6 +492,25 @@ test("«Viewed» never hides an open decision: a file that holds one stays open,
     const reopened = await page.locator("#file-1.collapsed").count();
     return !open.collapsed && open.note && reloaded.viewed === 1 && !reloaded.collapsed && done === 1 && reopened === 0 || JSON.stringify({ open, reloaded, done, reopened });
   }));
+
+test("rapid j presses keep the last selected item and answer only that item",
+  "an earlier asynchronous scroll returned focus to a different item after the last key",
+  async () => {
+    for (const delay of [0, 10]) {
+      const o = await open(WALK_TIE_URL + "#diff");
+      try {
+        for (let i = 0; i < 3; i++) { await o.page.keyboard.press("j"); if (delay) await o.page.waitForTimeout(delay); }
+        await o.page.waitForTimeout(400);
+        const focused = await o.page.evaluate(() => document.activeElement.closest("[data-item]")?.dataset.item ?? null);
+        if (focused !== "f2" || new URL(o.page.url()).hash !== "#diff/b4") return `delay ${delay}: ${focused} ${o.page.url()}`;
+        await o.page.keyboard.press("f"); await settle(o.page);
+        const items = (await payload(o.page)).items, f1 = items.find((x) => x.item === "f1"), f2 = items.find((x) => x.item === "f2");
+        if (f1?.status !== "open" || f2?.status !== "decided") return JSON.stringify({ delay, f1, f2 });
+        if (o.errors.length) return o.errors.join("; ");
+      } finally { await o.close(); }
+    }
+    return true;
+  });
 
 test("j follows the visible order of findings within each shared block",
   "equal block positions inherited the order of each finding's first block instead of the order drawn in this block",
