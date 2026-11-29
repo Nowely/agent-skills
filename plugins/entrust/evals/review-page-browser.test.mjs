@@ -338,6 +338,36 @@ test("a requirement counts a kept block an item sits on as needing attention, as
     return /1 needs attention/.test(panel) || panel.slice(0, 300);
   }));
 
+test("a key answers only a card in view: one under the sticky sub-tabs is brought into view first",
+  "the sticky sub-tabs covered a card whose answer a key then wrote unseen (the critic of the page's change, 2026-11-29)",
+  cased(THEMED_URL + "#decisions/f2", {}, async (page) => {
+    await settle(page);
+    // the card's foot just under the bar, the rest of it above the window
+    await page.evaluate(() => { const bar = document.querySelector(".dec-bar").getBoundingClientRect(), c = document.querySelector("#card-f2").getBoundingClientRect(); window.scrollBy(0, c.bottom - (bar.top + bar.height / 2)); });
+    await settle(page);
+    await page.keyboard.press("f"); await settle(page);
+    const toast = await text(page, "#toast"), answer = await page.evaluate(() => document.querySelector('#card-f2 [data-answer="f2"]').innerText.trim());
+    return /out of view/.test(toast) && answer === "" || JSON.stringify({ toast, answer });
+  }));
+
+test("Decisions says the selected card's place as soon as it opens, and the last answer and the next step read as two sentences",
+  "the place was blank until the first step, and a variant ending in a full stop gave «..» before «Nothing is left open» (the verifier of the page's change, 2026-11-29)",
+  cased(THEMED_URL + "#decisions", {}, async (page) => {
+    await settle(page);
+    const pos = await text(page, "#dec-pos");
+    for (const [key, press] of [["f1", "f"], ["f2", "f"], ["i1", "f"], ["q3", "1"]]) {
+      await page.goto(THEMED_URL + "#decisions/" + key); await page.waitForSelector(".tabbar"); await settle(page);
+      await page.keyboard.press(press); await settle(page);
+    }
+    // the last answer typed, ending in a full stop
+    for (const key of ["q1", "q2", "q5"]) {
+      await page.goto(THEMED_URL + "#decisions/" + key); await page.waitForSelector(".tabbar"); await settle(page);
+      await page.keyboard.press("o"); await page.keyboard.type("seen."); await page.keyboard.press("Control+Enter"); await settle(page);
+    }
+    const toast = await text(page, "#toast");
+    return /^Decision 1 of 8$/.test(pos) && /Nothing is left open/.test(toast) && !/\.\./.test(toast) || JSON.stringify({ pos, toast });
+  }));
+
 test("a decision made in the code's margin shows in Decisions, and j walks the decisions with code",
   "the margin note is where the owner answers in Diff; both views read one state",
   cased(THEMED_URL, {}, async (page) => {

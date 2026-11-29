@@ -371,7 +371,8 @@ const snapshot = (key) => { const keys = familyOf(itemByKey.get(key)); return { 
 function announce(c, snap) {
   const st = statusOf(c), after = entriesOf(snap.keys);
   const what = st.state === "decided" || st.state === "answered" ? st.answer : st.state === "deferred" ? L("p.toast.deferred", st.answer) : st.state === "open" ? L("p.toast.cleared") : st.label;
-  toast(`${c.label}: ${what}${st.state !== "open" && !progress().open ? `. ${L("p.all-done")}` : ""}`, () => {
+  const next = st.state !== "open" && !progress().open ? L("p.all-done") : "";
+  toast(next ? `${c.label}: ${String(what).replace(/\.$/, "")}. ${next}` : `${c.label}: ${what}`, () => {
     const next = DR.undo(ITEMS, state, c.key, snap.before, after);
     if (next === state) return toast(L("p.toast.superseded", c.label));
     setState(next); S.field[c.key] = snap.field; afterChange(c.key, { structural: true }); toast(L("p.toast.undone", c.label));
@@ -1323,7 +1324,7 @@ function renderDecisions() {
     <div id="dec-list"></div></div><aside class="panel" id="ctx-decisions" aria-label="${esc(L("p.context"))}"></aside></div>`;
   syncDbar(); new ResizeObserver(syncDbar).observe($(".dec-bar"));
   renderDecList();
-  if (!S.sel.decisions) { const first = $$("#dec-list .card").find((el) => isOpen(itemByKey.get(el.dataset.card))); if (first) { S.sel.decisions = "card:" + first.dataset.card; first.classList.add("sel", "open-full"); } }
+  if (!S.sel.decisions) { const first = $$("#dec-list .card").find((el) => isOpen(itemByKey.get(el.dataset.card))); if (first) { S.sel.decisions = "card:" + first.dataset.card; first.classList.add("sel", "open-full"); decPos(); } }
   renderPanel("decisions");
 }
 // Every count of Decisions — the sub-tabs, the group headings of All and the note — is written here, from subCount.
@@ -1357,6 +1358,7 @@ function decPos() {
   const el = $("#dec-pos"); if (!el) return;
   const cards = $$("#dec-list .card"), i = cards.findIndex((c) => "card:" + c.dataset.card === S.sel.decisions);
   el.innerHTML = i < 0 ? "" : L("p.pos.decision", `<b>${n(i + 1)}</b>`, `<b>${n(cards.length)}</b>`);
+  syncDbar();
 }
 // After the list changes, the selection, the panel, the URL and the next key agree with it: a card the list no
 // longer shows is no longer selected.
@@ -2575,7 +2577,8 @@ function keyTarget() {
 }
 function inView(el) {
   if (!el || !el.isConnected) return false;
-  const r = el.getBoundingClientRect(), top = S.tab === "diff" ? toolbarBottom() : 48;
+  // what the sticky bars cover is out of view: the toolbar in Diff, the sub-tabs in Decisions
+  const r = el.getBoundingClientRect(), top = S.tab === "diff" ? toolbarBottom() : S.tab === "decisions" ? $(".dec-bar")?.getBoundingClientRect().bottom ?? 48 : 48;
   return r.bottom > top + 8 && r.top < innerHeight - 8;
 }
 function bringIntoView(c) {
