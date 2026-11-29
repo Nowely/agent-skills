@@ -28,3 +28,29 @@ The run stops after round 2. Round 2's report goes to the owner, and anything fu
 About five agents and one session, by the owner's word for the real use and its retro (one session and about three
 agents) and for the design (one agent). The writer and the dispositions reader land the design's line, and the
 privacy reader reads before anything enters the repository.
+
+## After round 4: the plan of the whole, approved (messages item 8)
+
+The owner approved it on 2026-11-29. Do these in order. The run stops after line 3 and a release.
+
+1. **Close the paper, with no session.**
+   - Bring the ledger (`pass/goals.md`) up to date.
+   - Send the owner one list of the dropped asks, each with a recommendation.
+2. **Finish the real use on E190.**
+   - One fresh Opus session, whose operator does not end it at a report of an edit, only at its own close-out.
+   - Readings fixed first, among them whether it reaches step 8 and runs the auditor, the new judge of completion,
+     and whether it loses a fact without the owner's words.
+   - The fact's answer is the owner's (item 8).
+   - Then the Retro route on it.
+3. **One Create with rounds outside this repository,** beside the same request done without rnd, by a rule fixed
+   first. It settles whether rnd gains over the host.
+4. **Release entrust 0.52.3** with the lines landed since 0.52.2: the promises line, and the judge of completion.
+
+Waits for the owner's own idea: the quality of texts (item 7).
+
+Done for the whole goal (`pass/direction.md`):
+- two complete real uses in a row with the plan's agents and stop, the auditor after `answers.md`, and no fact lost
+  without the user's words;
+- no `part` ledger row resting on an unrun line;
+- one delivered text the owner publishes unedited;
+- the gain settled.

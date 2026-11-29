@@ -52,6 +52,9 @@ Decisions rule of [AGENTS.md](AGENTS.md). D-numbers are this file's.
   - rewording step 2's wait, because no session quoted it and another user of rnd may want the wait;
   - the session settling an item with no critic, because D2 asks for one, and two of the three replayed sessions that
     did so left some of the reader's items neither settled nor reported
+  - option D, a plan that starts a critic saying what its return changes, because in rnd every return already has
+    its stated effect, and the grant is this repository's value, not the portable skill's (the real-use run's
+    `live-design.md`, section 1)
 - Evidence: [forks/owner-items-critic.md][oic], section 1; [forks/candidate.md][fc]; [rounds.md][srr], rows 4 and 12;
   [recover/stage2-result.md][s2]
 

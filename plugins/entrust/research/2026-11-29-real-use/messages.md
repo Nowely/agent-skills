@@ -17,6 +17,9 @@ Paraphrased in English by the coordinator from the owner's messages, never verba
 6. The owner gave the word for a critic of architecture on it.
 7. The owner asked for the plan again. On the quality of texts, they have an idea of their own, to be worked on
    somewhat later; they are not sure it is worth doing now, since it may not work.
+8. The owner: do it by the coordinator's plan and release a new version, and compact the context first. Taken with
+   it, as recommended: E190 retires only the claim that evidence and from zero are one lens, and the condition keeps
+   naming both lenses; option D joins root D4's rejected options.
 
 ## Promised or started outside the plan
 
