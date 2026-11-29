@@ -54,3 +54,14 @@ Paraphrased in English by the coordinator from the owner's messages, never verba
     quota fills, the work goes on in the current session, which holds a task still to be solved.
 19. The owner: a separate requirements file read at the plan is not needed, since the coordinator already records the
     owner's words in the messages files; that debt is closed. The owner asked for the critic of direction.
+20. The owner gave the word for the cold-start test of the goal (about 5 agents and 10 to 20 Opus sessions), and
+    took the recommended values:
+    - the threshold of half or more stays;
+    - the model by weight stays, and goal item 4 is closed;
+    - the auditor on a Change with no sessions stays as it is until the test shows a miss;
+    - the number of rounds is named in the first plan, to be tested;
+    - "the coordinator writes no skill text" stays a practice and does not become a rule;
+    - the recoverer is closed as a mechanism;
+    - the lines that round 10's fresh reader marked idle stay, and that debt is closed;
+    - goal item 5 is deferred until after the test;
+    - goal item 6 and the text-quality comparison are deferred, as a separate line of work after the test.

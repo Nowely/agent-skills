@@ -68,6 +68,15 @@ Decisions rule of [AGENTS.md](AGENTS.md). D-numbers are this file's.
 - Evidence: [recover/compaction-reader.md][cr], sections 2 to 4; [recover/experience-note.md][en], RC8;
   [recover/stage2-result.md][s2]
 
+## D6. "The coordinator writes no skill text" stays the owner's practice and is not a rule.
+
+- Date: 2026-11-29
+- Word: [session-retro/messages.md][sm], item 20
+- Stands at: no rule
+- Rejected: a rule in `AGENTS.md` or rnd, because no run has shown what the practice prevents, and a rule with no
+  result behind it is a line for minimalism to remove
+- Evidence: [recover/experience-note.md][en], DB3; the [critic of direction][dirc], section 2
+
 [issues]: plugins/entrust/ISSUES.md
 [research]: plugins/entrust/plugin/skills/rnd/references/research.md
 [dm]: plugins/entrust/research/2026-11-28-rnd-dense/messages.md
@@ -90,3 +99,4 @@ Decisions rule of [AGENTS.md](AGENTS.md). D-numbers are this file's.
 [s2]: plugins/entrust/research/2026-11-28-session-retro/recover/stage2-result.md
 [cr]: plugins/entrust/research/2026-11-28-session-retro/recover/compaction-reader.md
 [en]: plugins/entrust/research/2026-11-28-session-retro/recover/experience-note.md
+[dirc]: plugins/entrust/research/2026-11-28-session-retro/direction/critic.md

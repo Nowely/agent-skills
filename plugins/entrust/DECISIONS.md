@@ -118,6 +118,26 @@ What the owner decided among options for entrust, with each option refused and w
   [portable critic](research/2026-11-28-session-retro/forks/portable-critic.md); the
   [candidate's critic](research/2026-11-28-session-retro/forks/candidate-critic.md), section 1
 
+## D10. The recoverer is not a carrier of behaviour: what a fresh agent recovers after a compaction is material for an observable condition and a move in rnd, not a note a session is given.
+
+- Date: 2026-11-29
+- Word: [session-retro/messages.md][tm] item 20
+- Stands at: no rule
+- Rejected:
+  - the recovered return inline after the summary, because in the replay it changed how sessions asked but not into
+    the owner's form, a critic and then a recommendation, and no session in any arm stated an end to the passes;
+  - a further stage of the recoverer, because a host-neutral trigger is a line in rnd or nothing
+- Evidence: [recover/stage2-result.md][s2r]; [recover/marks.md][rm1]; the [critic of direction][dir], section 3
+
+## D11. Lines a fresh reader marked idle on one request stay.
+
+- Date: 2026-11-29
+- Word: [session-retro/messages.md][tm] item 20
+- Stands at: rnd's [writing.md][writing], "The fresh reader": an `idle` line goes only on the user's word
+- Rejected: removing round 10's idle lines, because a line idle on one request is not idle on another, and a fresh
+  reader's marks over-report (E186: 2 of 13 reached marks hit)
+- Evidence: [rnd-dense/07-fresh-reader-answered.md][rdf]; [ISSUES.md](ISSUES.md), E186
+
 [agents]: ../../AGENTS.md
 [issues]: ISSUES.md
 [skill]: plugin/skills/rnd/SKILL.md
@@ -140,3 +160,7 @@ What the owner decided among options for entrust, with each option refused and w
 [tm]: research/2026-11-28-session-retro/messages.md
 [adr]: research/2026-11-28-session-retro/adr-critic.md
 [cod]: research/2026-11-28-session-retro/critic-of-direction.md
+[s2r]: research/2026-11-28-session-retro/recover/stage2-result.md
+[rm1]: research/2026-11-28-session-retro/recover/marks.md
+[dir]: research/2026-11-28-session-retro/direction/critic.md
+[rdf]: research/2026-11-28-rnd-dense/07-fresh-reader-answered.md
