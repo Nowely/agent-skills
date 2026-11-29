@@ -162,7 +162,9 @@ export function page(review, files, model, { syntax, directory } = {}) {
   const placedOn = (at) => {
     const p = placeOf(at);
     if (p?.file == null) return [];
-    for (let line = p.line; line <= p.end; line++) {
+    const lines = files[p.file].hunks.flat().filter((l) => l.kind === (p.base ? "del" : "add"))
+      .map((l) => p.base ? l.old : l.new).filter((line) => line >= p.line && line <= p.end).sort((a, b) => a - b);
+    for (const line of lines) {
       const owner = model.owner.get(`${files[p.file].path}\n${p.base ? "-" : "+"}${line}`);
       if (owner !== undefined) return [owner + 1];
     }

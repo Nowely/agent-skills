@@ -78,6 +78,28 @@ record.findings[1].what = LONG;
 const LONG_END = LONG.slice(-40);
 const THEMED_URL = render("themed", record);
 const RU = { ...structuredClone(record), language: "ru" }, RU_URL = render("ru", RU);
+const MANY_IDEAS = (() => {
+  const r = structuredClone(record);
+  r.ideas = Array.from({ length: 10 }, (_, i) => ({
+    title: `Idea ${i + 1}`, at: "src/invoices/archive.js:2", text: `Proposal ${i + 1}.`,
+    sources: [{ ref: "/requirements/0" }],
+  }));
+  return r;
+})();
+const MANY_IDEAS_URL = render("many-ideas", MANY_IDEAS);
+const CONDITIONAL_PLACE = (() => {
+  const r = structuredClone(record);
+  r.questions[3].at = "test/archive.test.js:4";
+  return r;
+})();
+const CONDITIONAL_PLACE_URL = render("conditional-place", CONDITIONAL_PLACE);
+const LONG_QUOTE = (() => {
+  const r = structuredClone(record);
+  r.routes = [{ title: "A long unchanged line", steps: [{ block: 1, role: "Starts." },
+    { at: "src/main.js:4", quote: "aVeryLongIdentifier".repeat(35), role: "Continues.", via: "the call" }] }];
+  return r;
+})();
+const LONG_QUOTE_URL = render("long-quote", LONG_QUOTE);
 // A continuation of the themed review: the same diff, its first block carried, two replies to earlier comments.
 const PREV_KEY = createHash("sha256").update(JSON.stringify(record)).digest("hex").slice(0, 10);
 const NEXT = { ...structuredClone(record), title: "Where the conversion lives, again",
@@ -128,6 +150,14 @@ const ORDER_URL = (() => {
     blocks: ORDER_PATHS.map((p, i) => ({ path: p, added: "1", does: "Exports x.", serves: [1], verdict: "fix", findings: [i + 1] })) };
   return render("order", r, bytes, false);
 })();
+const WALK_ORDER_URL = (() => {
+  const bytes = ORDER_PATHS.map((p) => `diff --git a/${p} b/${p}\nnew file mode 100644\n--- /dev/null\n+++ b/${p}\n@@ -0,0 +1 @@\n+export const x = 1;\n`).join("");
+  const r = { ...structuredClone(big), title: "Shared finding", diff: { file: "source.diff", sha256: createHash("sha256").update(bytes).digest("hex") }, units: [], questions: [],
+    findings: [{ ...big.findings[0], id: 1, at: "b/c/x.js:1" }, { ...big.findings[1], id: 2, at: "b/m2.js:1" }],
+    blocks: ORDER_PATHS.map((p, i) => ({ path: p, added: "1", does: "Exports x.", serves: [1],
+      ...(i === 0 ? { verdict: "keep" } : { verdict: "fix", findings: [i === 3 ? 2 : 1] }) })) };
+  return render("walk-order", r, bytes, false);
+})();
 // A file whose path runs far past the width of a desktop window, with no space or hyphen to break at, named as the
 // file, as a place and as code in a finding's title, text and fix.
 const LONG_PATH = `src/${"aDirectoryWhoseNameRunsOnAndOn/".repeat(6)}AndAFileWhoseNameIsLongAsWell.js`;
@@ -170,6 +200,77 @@ const cased = (url, options, fn) => async () => {
 };
 
 // ---- the tabs, deep links and the panels
+test("a key never answers an off-screen item within a visible block",
+  "Show in Diff landed on the block instead of the chosen idea, and f answered the hidden idea",
+  cased(MANY_IDEAS_URL + "#decisions/i10", { viewport: { width: 1024, height: 640 } }, async (page) => {
+    await page.click('#ctx-decisions [data-act="item-diff"]'); await page.waitForTimeout(400);
+    const item = page.locator('#note-1 [data-item="i10"]');
+    const shown = () => item.evaluate((el) => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; });
+    if (!await shown()) return "Show in Diff left the selected idea outside the viewport";
+    await page.evaluate(() => window.scrollTo(0, 0)); await settle(page);
+    if (await shown()) return "test did not move the idea out of view";
+    await page.keyboard.press("f"); await settle(page);
+    await page.waitForFunction(() => { const r = document.querySelector('#note-1 [data-item="i10"]')?.getBoundingClientRect(); return r && r.top >= 0 && r.bottom <= innerHeight; });
+    const before = await text(page, '#note-1 [data-item="i10"] [data-status="i10"]');
+    if (before !== "Open" || !await shown()) return `first key did not reveal the unanswered idea: ${before}`;
+    await page.keyboard.press("f"); await settle(page);
+    const after = (await payload(page)).items.find((x) => x.item === "i10");
+    return after?.status === "decided" && after.option === "take" || JSON.stringify(after);
+  }));
+
+test("an idea's proposal and its recorded source are available beside its Diff answer",
+  "the margin and its context showed only the title while letting the owner accept the idea",
+  cased(MANY_IDEAS_URL + "#diff/b1", {}, async (page) => {
+    const item = page.locator('#note-1 [data-item="i10"]');
+    const words = await item.innerText(), source = await item.locator('[data-go="r:1"]').count();
+    if (!(await page.locator("#ctx-diff").isVisible())) await page.click('.toolbar [data-act="ctx"]');
+    const panel = await text(page, "#ctx-diff");
+    return words.includes("Proposal 10.") && source === 1 && panel.includes("Proposal 10.") || JSON.stringify({ words, source, panel: panel.slice(-700) });
+  }));
+
+test("a long unchanged-code quote in a flow stays on one line and scrolls horizontally",
+  "the flow's quoted unchanged code wrapped even though the changed-code excerpts did not",
+  cased(LONG_QUOTE_URL + "#summary/route1/step2", { viewport: { width: 1024, height: 800 } }, async (page) => {
+    const r = await page.locator("#ctx-summary .quote-line").evaluate((el) => ({
+      whiteSpace: getComputedStyle(el).whiteSpace, client: el.clientWidth, scroll: el.scrollWidth,
+    }));
+    return r.whiteSpace === "pre" && r.scroll > r.client || JSON.stringify(r);
+  }));
+
+test("a Decisions sub-tab's accessible name says what its count represents in both languages",
+  "the count's title was not part of the tab's accessible name",
+  async () => {
+    const en = await open(THEMED_URL + "#decisions"), ru = await open(RU_URL + "#decisions");
+    try {
+      const english = await en.page.getByRole("tab", { name: /All.*8 items/ }).count();
+      const russian = await ru.page.getByRole("tab", { name: /Все.*8 пунктов/ }).count();
+      const comments = await en.page.getByRole("tab", { name: /Comments.*0 comments/ }).count();
+      return english === 1 && russian === 1 && comments === 1 || JSON.stringify({ english, russian, comments });
+    } finally { await en.close(); await ru.close(); }
+  });
+
+test("Show all files clears a requirement filter that was hiding files",
+  "the button selected All without clearing the requirement filter, so it left the same files hidden",
+  cased(THEMED_URL + "#summary/r3", {}, async (page) => {
+    await page.click('#ctx-summary [data-act="req-diff"]'); await settle(page);
+    const before = await page.locator("#files .file").count();
+    await page.click("#files .hidden-note button"); await settle(page);
+    const after = await page.locator("#files .file").count(), requirement = await text(page, "#req-btn");
+    return before === 1 && after === 3 && /any/i.test(requirement) && !(await page.locator("#files .hidden-note").count())
+      || JSON.stringify({ before, after, requirement });
+  }));
+
+test("Show in Diff opens a not-applicable question's known block without answering it",
+  "the jump searched only applicable decisions, so an available link did nothing",
+  cased(CONDITIONAL_PLACE_URL + "#decisions/q3", {}, async (page) => {
+    await page.locator('#card-q3 [data-opt="status-quo"]').check(); await settle(page);
+    await page.goto(CONDITIONAL_PLACE_URL + "#decisions/q4"); await page.waitForSelector(".tabbar"); await settle(page);
+    if (!/Not applicable/.test(await text(page, "#card-q4 .status"))) return "the child is not in the not-applicable state";
+    await page.click('#ctx-decisions [data-act="item-diff"]'); await settle(page);
+    const url = new URL(page.url()).hash, item = (await payload(page)).items.find((x) => x.item === "q4");
+    return url === "#diff/b2" && item?.status === "not-applicable" || JSON.stringify({ url, item });
+  }));
+
 test("the page opens on Summary with Start review, and every deep link lands on its tab and item",
   "a link to an item, a line or a sub-tab is how the owner, the export and a colleague point at one place",
   cased(THEMED_URL, {}, async (page) => {
@@ -260,6 +361,22 @@ test("«Viewed» never hides an open decision: a file that holds one stays open,
     await page.goto(THEMED_URL + "#diff"); await page.waitForSelector(".tabbar"); await page.waitForTimeout(300);
     const reopened = await page.locator("#file-1.collapsed").count();
     return !open.collapsed && open.note && reloaded.viewed === 1 && !reloaded.collapsed && done === 1 && reopened === 0 || JSON.stringify({ open, reloaded, done, reopened });
+  }));
+
+test("j follows file order even when one finding belongs to non-adjacent blocks",
+  "the walk exhausted one finding's blocks before reaching an earlier block of another finding",
+  cased(WALK_ORDER_URL + "#diff", {}, async (page) => {
+    const got = [];
+    for (let i = 0; i < 3; i++) { await page.keyboard.press("j"); await page.waitForTimeout(250); got.push(new URL(page.url()).hash); }
+    return got.join(",") === "#diff/b2,#diff/b4,#diff/b3" || got.join(",");
+  }));
+
+test("the filtered walk starts at the first visible file even when a finding has a hidden earlier block",
+  "filtering left the finding ordered by a block outside the filter",
+  cased(WALK_ORDER_URL + "#diff", {}, async (page) => {
+    await page.fill("#file-q", "b/m"); await page.waitForTimeout(250); await page.keyboard.press("Escape");
+    await page.keyboard.press("j"); await page.waitForTimeout(250);
+    return new URL(page.url()).hash === "#diff/b4" || page.url();
   }));
 
 test("the files have one order, the tree's — directories first, m2 before m10 — in the tree, the code, the walk, Shift+J and the page without JavaScript",

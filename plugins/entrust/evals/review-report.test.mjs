@@ -68,6 +68,17 @@ test("check and render refuse a question without kind",
     return true;
   });
 
+test("render handles an idea whose address is beyond the changed lines without hanging or attaching it",
+  "a number beyond the safe integer limit made the placement loop stop advancing",
+  () => {
+    const r = structuredClone(REVIEW);
+    r.ideas[0].at = "src/invoices/archive.js:9007199254740992";
+    fs.writeFileSync(data, JSON.stringify(r));
+    const result = spawnSync(process.execPath, [SCRIPT, "render", data], { cwd: repo, encoding: "utf8", timeout: 3000 });
+    if (result.status !== 0) return `render did not finish: ${result.error?.message ?? result.stderr}`;
+    return dataOf(fs.readFileSync(html, "utf8")).ideas[0].blocks.length === 0 || "idea was attached to a block";
+  });
+
 test("a record without questions checks and renders, and both renderings read it as no questions",
   "the contract leaves questions optional and check accepts the record, so a render that requires the list crashes on a valid review",
   () => {
