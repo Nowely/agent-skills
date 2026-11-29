@@ -15,13 +15,15 @@ child question applies under in the page's data — has that one owner; the runt
 only word it. `evals/review-page.test.mjs` checks what the file carries, and `evals/review-page-browser.test.mjs`
 drives it in Chromium, locally only.
 
-- **Summary** opens the page: the verdict, the recommendation and its steps, «How it works» — the record's routes,
+- **Summary** opens the page: the verdict, its first sentence the page's largest words, the recommendation and its
+  steps, «Start review», then one line of the requirements' states, those to confirm apart, and the lines by the
+  reviewer's verdict (the change's size is in the masthead), «How it works» — the record's routes,
   each opening under its row as a flow the page lays out from the record's order and links, no coordinates in the
   record: a step selected shows its place, value, code and evidence beside it, a link its words and evidence, and the
   arrow keys walk the steps; a route of states opens as its transition table, its diagram one click away; each step
   is read or confirmed by a test with its run and quoted assertion, never more than the record names — the
-  requirements, established apart from those to confirm, with one status each, the coverage limits and «Start
-  review», which goes to the first open item, or with nothing open is «Export answers».
+  requirements, established apart from those to confirm, with one status each, and the coverage limits. «Start
+  review» goes to the first open item, or with nothing open is «Export answers».
 - **Decisions** shows every question, finding and idea as one card, with sub-tabs by kind, by state (deferred,
   done) and for the comments, each counting the cards it lists, and the selected card's place among them beside the
   sub-tabs, which stay in view; a side panel adds the card's place, sources and related items. A tab's name says what

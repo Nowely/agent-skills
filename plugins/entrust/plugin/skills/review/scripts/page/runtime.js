@@ -464,7 +464,7 @@ const dialogHead = (id, title) => `<div class="dialog-head"><h2 id="${id}" tabin
 function renderShell() {
   const c = D.counters;
   app.innerHTML = `
-  <header class="masthead"><div class="mh-main"><div class="kicker"><span>${esc(L("kind"))}</span><span class="sep" aria-hidden="true">/</span><span>${esc(P("p.count.files", c.files))}</span><span class="sep" aria-hidden="true">·</span><span>${esc(L("p.count.lines", n(c.lines.added), n(c.lines.removed)))}</span><span class="sep" aria-hidden="true">·</span><span>${esc(P("p.count.blocks", c.blocks))}</span></div>
+  <header class="masthead"><div class="mh-main"><div class="kicker"><span>${esc(L("kind"))}</span><span class="sep" aria-hidden="true">/</span><span>${esc(P("p.count.files", c.files))}${c.addedFiles || c.removedFiles ? ` (${esc([c.addedFiles && P("p.count.new", c.addedFiles), c.removedFiles && P("p.count.deleted", c.removedFiles)].filter(Boolean).join(", "))})` : ""}</span><span class="sep" aria-hidden="true">·</span><span>${esc(L("p.count.lines", n(c.lines.added), n(c.lines.removed)))}</span><span class="sep" aria-hidden="true">·</span><span>${esc(P("p.count.blocks", c.blocks))}</span></div>
     <h1>${esc(D.title)}</h1></div>
     <div class="mh-right"><button class="btn sm" data-act="export" aria-haspopup="dialog">${esc(L("p.export"))}</button><div class="pop" id="theme-pop"><button class="btn sm icon menu-btn" data-act="theme-menu" aria-expanded="false" aria-haspopup="true" id="theme-btn"></button>
       <div class="pop-menu theme-menu" hidden role="group" aria-label="${esc(L("p.theme.menu"))}">${["light", "dark", "auto"].map((t) => `<button class="mi" data-act="theme-pick" data-theme="${t}" aria-pressed="false"><span>${ICON[t]}</span><span>${esc(L({ light: "p.theme.item.light", dark: "p.theme.item.dark", auto: "p.theme.item.auto" }[t]))}</span></button>`).join("")}</div></div></div></header>
@@ -1186,12 +1186,12 @@ function reqStatus(r) {
   if (r.untested.length) notes.push(`<div class="req-note need"><b>${esc(L("p.req.no-test"))}</b>${chips("f", r.untested)}</div>`);
   return reqPrimary(r).html + notes.join("");
 }
+// The requirements' states in one line, those to confirm apart: an author's claim that fails is not the task failing.
 function reqLine() {
-  const c = { met: 0, fail: 0, unchecked: 0, permission: 0 };
-  for (const r of D.requirements) c[reqPrimary(r).key]++;
   const WORD = { met: "p.reqline.met", fail: "p.reqline.fail", unchecked: "p.reqline.unchecked", permission: "p.reqline.permission" };
-  const parts = Object.entries(c).filter(([, k]) => k).map(([kind, k]) => P(WORD[kind], k));
-  return `<b>${esc(P("p.reqline", D.requirements.length))}</b> <span>${esc(parts.join(" · "))}</span><a href="#summary-reqs" data-act="to-reqs" class="small">${esc(L("p.reqline.table"))}</a>`;
+  const words = (list) => { const c = { met: 0, fail: 0, unchecked: 0, permission: 0 }; for (const r of list) c[reqPrimary(r).key]++; return Object.entries(c).filter(([, k]) => k).map(([kind, k]) => P(WORD[kind], k)).join(" · "); };
+  const groups = reqGroups().map(([head, list]) => `<span class="rq">${head ? `<span class="muted">${esc(head)}</span> ` : ""}${esc(words(list))}</span>`).join("");
+  return `<b>${esc(P("p.reqline", D.requirements.length))}</b>${groups}<a href="#summary-reqs" data-act="to-reqs" class="small">${esc(L("p.reqline.table"))}</a>`;
 }
 const summaryProgress = () => { const p = progress(); return `${p.choices ? `<b>${esc(L("p.progress.of", n(p.decided), n(p.choices)))}</b>` : ""}<span>${esc([p.choices && L("p.progress.decided"), requestWords(p), p.deferred && P("p.count.deferred", p.deferred)].filter(Boolean).join(" · "))}</span>`; };
 function firstOpenItem() { return REVIEW_ORDER.find(isOpen); }
@@ -1205,18 +1205,18 @@ function summaryHtml() {
   const notChecked = [...D.coverageStructured.filter((x) => x.kind === "not_checked").map((x) => `<li>${prose(x.text)} ${srcList(x.sources)}</li>`),
     ...D.requirements.filter((r) => r.not_checked).map((r) => `<li>${chip("r", r.id)} ${prose(r.not_checked)}</li>`)];
   const requests = ITEMS.filter(isRequest);
-  const status = [c.addedFiles && P("p.count.new", c.addedFiles), c.removedFiles && P("p.count.deleted", c.removedFiles)].filter(Boolean).join(" · ");
-  return `<div class="statrow">
-      <div class="stat"><b>${esc(P("p.count.files", c.files))}</b>${status ? `<span>${esc(status)}</span>` : ""}</div>
-      <div class="stat"><b><span class="add">+${n(c.lines.added)}</span> <span class="del">−${n(c.lines.removed)}</span></b><span>${esc(L("p.lines"))}</span></div>
-      <div class="stat"><b>${esc(P("p.count.blocks", c.blocks))}</b>${shareBar(shares)}<div class="legend">${["keep", "fix", "remove", "question"].map((k) => `<span><i class="s-${k}"></i>${esc(L("p.verdict.reviewer"))} ${esc(verdictWord(k))} ${esc(L("p.legend", P("p.count.blocks", c.verdicts[k] ?? 0), P("p.count.lines-n", shares[k])))}</span>`).join("")}</div><p class="muted small">${esc(L("p.legend.note"))}</p></div>
-      <div class="cta"><div class="stat" id="sum-progress">${summaryProgress()}</div><button class="btn primary" id="start-btn" data-act="start">${esc(L("p.start"))}</button></div>
-      <div class="reqline">${reqLine()}</div>
-    </div>
+  const verdicts = ["keep", "fix", "remove", "question"].filter((k) => c.verdicts[k]);
+  return `<section class="verdict-block">
     <div class="section-h"><h2>${esc(L("verdict"))}</h2></div>
     ${textBlockPc(D.verdict, "verdict")}
     <div class="rec"><h3>${esc(L("recommendation"))}</h3>${pcWrap("recommendation/text", `<p class="pf">${prose(D.recommendation)}</p>`)}
       ${D.steps.length ? `<ol class="steps">${D.steps.map((s, i) => `<li data-sel="step:${i}" data-act="sel" tabindex="0">${pcWrap(`step.${i + 1}/text`, `<span><span class="pf">${prose(s.text)}</span>${s.findings.length ? ` ${chips("f", s.findings)}` : ""}</span>`)}</li>`).join("")}</ol>` : ""}</div>
+    <div class="next"><button class="btn primary" id="start-btn" data-act="start">${esc(L("p.start"))}</button><div class="stat" id="sum-progress">${summaryProgress()}</div></div>
+    </section>
+    <div class="glance">
+      <div class="reqline">${reqLine()}</div>
+      <div class="lines-by"><span class="lb-label">${esc(L("p.lines-by"))}</span>${shareBar(shares)}<div class="legend">${verdicts.map((k) => `<span><i class="s-${k}"></i>${esc(verdictWord(k))} ${esc(L("p.legend", P("p.count.blocks", c.verdicts[k]), P("p.count.lines-n", shares[k])))}</span>`).join("")}</div></div>
+    </div>
     ${D.routes.length ? `<div class="section-h" id="summary-routes"><h2>${esc(L("routes"))}</h2><span class="muted">${esc(L("p.routes.note"))}</span></div>
     <ul class="routes" id="sum-routes">${routesHtml()}</ul>` : ""}${groundHtml()}
     <div class="section-h" id="summary-reqs"><h2>${esc(L("requirements"))}</h2><span class="muted">${esc(L("p.req.note"))}</span></div>

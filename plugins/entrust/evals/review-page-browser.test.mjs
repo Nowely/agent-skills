@@ -523,10 +523,22 @@ test("review 9: an entered answer stays «Answered», unverified, in its compact
       || `tag ${tag}; compact «${compact}»; progress «${progress}»; waiting «${waiting}»`;
   }));
 
+test("Summary opens with the verdict, its recommendation and the next step; the change's size is said once, in the masthead, and the requirements to confirm are counted apart",
+  "a card of file, line and block counts came first and repeated the masthead, the verdict sat below it at body size, the legend listed verdicts with no lines, and «1 fails» beside «does its task» hid that an author's claim failed (the page's audit, 2026-11-29)",
+  cased(THEMED_URL, {}, async (page) => {
+    const order = await page.evaluate(() => [".lead", ".rec", "#start-btn", ".glance", "#summary-reqs"].map((s) => document.querySelector(`#panel-summary ${s}`)?.getBoundingClientRect().top ?? -1));
+    const lead = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector("#panel-summary .lead")).fontSize));
+    const legend = await page.locator(".glance .legend > span").allInnerTexts(), reqs = await text(page, ".glance .reqline"), kicker = await text(page, ".kicker");
+    const counted = await page.locator("#panel-summary .stat b").allInnerTexts();
+    return order.every((y, i) => y >= 0 && (i === 0 || y > order[i - 1])) && lead >= 20 && legend.length === 3 && !legend.some((t) => /remove|Reviewer/.test(t))
+      && /Established/.test(reqs) && /To confirm/.test(reqs) && /3 files \(2 new\)/.test(kicker) && counted.length === 1
+      || JSON.stringify({ order, lead, legend, reqs, kicker, counted });
+  }));
+
 test("review 10: the Summary's verdict bar and its legend are in one unit, or both are labelled",
   "the bar measured lines while the legend counted blocks",
   cased(THEMED_URL, {}, async (page) => {
-    const legend = await text(page, ".statrow .legend");
+    const legend = await text(page, ".glance .legend");
     return /keep 1 block, 3 lines/.test(legend) && /fix 1 block, 8 lines/.test(legend) && /question 1 block, 13 lines/.test(legend) || `legend «${legend}»`;
   }));
 

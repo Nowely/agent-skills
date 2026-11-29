@@ -29,6 +29,11 @@ forensics remain in the repository references and release notes.
 - review's page calls the tab of changed lines «Diff» in English and in Russian (D13): it holds docs, config,
   styles and assets beside code, and the page already called its content the diff. Its links are `#diff/...`, its key
   `g` then `f`, and the names in the page's code follow; links to `#code/...` no longer open it.
+- review's page opens Summary with the verdict, its first sentence the page's largest words, then the recommendation
+  and «Start review»; one line then gives the requirements' states, those to confirm apart, and the lines by the
+  reviewer's verdict, verdicts with no lines left out. A card of file, line and block counts had come first and
+  repeated the masthead, which now names new and deleted files, and «1 fails» beside «does its task» hid that the
+  failing one was an author's claim.
 
 ## 0.52.2 — 2026-11-29
 
