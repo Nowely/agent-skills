@@ -31,6 +31,8 @@ Paraphrased in English by the coordinator from the owner's messages, never verba
     more than was needed.
 13. The owner: close E190 and E195 before the release; and include the request reader at delivery, not only in a
     retro. The question of rnd's models for the privacy reader and the evaluator was not answered.
+14. The owner: a change may land on one session's finding, above all when it is potentially useful. Requiring
+    several sessions makes comparing very costly, and would leave no point in running a single session.
 
 ## Promised or started outside the plan
 
@@ -45,3 +47,4 @@ Paraphrased in English by the coordinator from the owner's messages, never verba
 - [ ] the coordinator's own reflection on lines 1 to 3 (`answers.md`, then an auditor), owed and not yet run
 - [ ] line 3's public copies: the privacy reader on Sonnet was stopped by the model's safeguards; rerun on Opus
 - [ ] E190 and E195, closed before the release (item 13): a writer (Opus), the gate, the request reader (Fable)
+- [ ] after item 14: the last report lists each line of step 2's file still open, the line-3 finding, in the same change as the request reader at delivery

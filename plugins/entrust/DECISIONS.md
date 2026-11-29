@@ -175,13 +175,22 @@ What the owner decided among options for entrust, with each option refused and w
 
 - Date: 2026-11-29
 - Word: [real-use/messages.md](research/2026-11-29-real-use/messages.md) items 11 and 12
-- Stands at: no rule. A later real use reads cost beside its result, and a part of rnd goes only when two uses show
-  it idle
+- Stands at: no rule. A later real use reads cost beside its result, and a part of rnd goes when a use shows it idle
+  (D16)
 - Rejected: measuring the gain further, on harder cases or more sessions a side, because no reachable result changes
   a decision about values, and the marks read files and do not see reflection; cutting rnd to the parts a run has
   shown to carry, because its cost sits in reflection's agents, the owner's first aim, once cut and returned (D3), and
   no record gives a cost per part to cut by
 - Evidence: [result-3.md](research/2026-11-29-real-use/result-3.md); [line3/parity-critic.md](research/2026-11-29-real-use/line3/parity-critic.md); [pass/direction.md](research/2026-11-29-real-use/pass/direction.md), section 4, test 4
+
+## D16. One session's finding is enough to change rnd, above all when the change is potentially useful.
+
+- Date: 2026-11-29
+- Word: [real-use/messages.md](research/2026-11-29-real-use/messages.md) item 14
+- Stands at: no rule
+- Rejected: waiting for a finding to repeat in a second or third session before a line lands, because several
+  sessions a finding make every comparison very costly, and then a single session has no point
+- Evidence: [result-2.md](research/2026-11-29-real-use/result-2.md) and [result-3.md](research/2026-11-29-real-use/result-3.md), whose findings waited under the old practice
 
 [agents]: ../../AGENTS.md
 [issues]: ISSUES.md
