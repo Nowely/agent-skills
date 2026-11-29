@@ -3,7 +3,7 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
-## Unreleased
+## 0.53.1 — 2026-11-30
 
 - In Diff, a key acts only on the selected item's visible heading, not on a different item or on the middle of an
   off-screen one. A heading or completed summary behind the sticky file header is not visible; a focused answer
