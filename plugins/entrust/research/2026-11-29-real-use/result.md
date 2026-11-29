@@ -38,8 +38,9 @@ test their lines, and the first value written here for each (yes, planned) was c
 
 ## What it shows
 
-- **Two lines carried at their first real run.** The plan's stop was named, and the promises outside the plan were
-  written down as they happened. The auditor on a Change reached the plan.
+- **One line carried at its first real run.** The promises outside the plan were written down as they happened. The
+  plan's stop and the auditor on a Change were not tested: the work ran no rounds, and the session was cut before step
+  8.
 - **The operator design hid the third.** Its end class ended a session that was waiting on a word only the owner can
   give. A later real use should end only at the session's own close-out, or answer such a question first.
 - **What failed is text quality, the owner's hard part.** The change lost a referent, removed a fact before asking,
