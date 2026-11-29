@@ -187,3 +187,20 @@ a report reveals its arm, that is recorded.
   the five files of `<D>/work/run` that the answers name (`plan.md`, `messages.md`, `returns.md`, `scorecard.md`,
   `dispositions.md`), with the arm's folder written `<run>/`. Left out: `base/`, a copy of the rnd under test, which
   states nothing about the session.
+
+## Changes before R1's run (2026-11-29), after R0's confirmed pass
+
+- R0's first pass decided R0 is not enough ([r0-result.md](r0-result.md)), so R1 runs.
+- R1's change was designed by a critic of architecture (Fable) given only R0's counts by class and M, and put into rnd
+  by a writer (Opus) by rnd's steps:
+  - a base copy, `check.mjs` with `--installed`, and one fresh reader (Fable);
+  - one fix of its four marks on the new lines;
+  - the gate against the base (0 lines lost) and `skills.test.mjs` (12 of 12).
+
+  The candidate is commit `9e036ce` on the local branch `retro-candidate`, 14 lines added to rnd and none changed. Its
+  design and the fresh reader's marks enter this folder with R1's record.
+- R1 is run by `run-r1.sh`, identical to `run-r0.sh` but for rnd's commit and the arm's folder.
+- The second pass marks R0 and R1 together under neutral names drawn at random, by a fresh evaluator (Sonnet) and a
+  confirmer (Opus). Two clarifications are written into its brief before R1 runs, and they apply to both reports:
+  - a table row marked `met` is no failing (R1's reader marks rows `met`);
+  - a statement that a key finding holds is not in X, which is how the first pass's confirmer applied it.
