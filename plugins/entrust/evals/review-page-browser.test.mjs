@@ -119,6 +119,15 @@ const big = { title: "A large generated change", range: "generated", language: "
   units: [{ name: UNIT, jobs: ["exports the values of the first ten modules"], uses: [], verdict: "keep", reason: "Generated." }],
   blocks: bigBlocks, challenges: [], coverage: "Generated." };
 const BIG_URL = render("big", big, bigDiff, false);
+// Four files whose diff order is not the tree's: a top file before a directory's, m10 before m2.
+const ORDER_PATHS = ["a.js", "b/c/x.js", "b/m10.js", "b/m2.js"];
+const ORDER_URL = (() => {
+  const bytes = ORDER_PATHS.map((p) => `diff --git a/${p} b/${p}\nnew file mode 100644\n--- /dev/null\n+++ b/${p}\n@@ -0,0 +1 @@\n+export const x = 1;\n`).join("");
+  const r = { ...structuredClone(big), title: "Four files", diff: { file: "source.diff", sha256: createHash("sha256").update(bytes).digest("hex") }, units: [],
+    findings: ORDER_PATHS.map((p, i) => ({ ...big.findings[0], id: i + 1, title: `Finding in ${p}`, at: `${p}:1` })), questions: [{ ...big.questions[0], at: "a.js:1" }],
+    blocks: ORDER_PATHS.map((p, i) => ({ path: p, added: "1", does: "Exports x.", serves: [1], verdict: "fix", findings: [i + 1] })) };
+  return render("order", r, bytes, false);
+})();
 // A file whose path runs far past the width of a desktop window, with no space or hyphen to break at, named as the
 // file, as a place and as code in a finding's title, text and fix.
 const LONG_PATH = `src/${"aDirectoryWhoseNameRunsOnAndOn/".repeat(6)}AndAFileWhoseNameIsLongAsWell.js`;
@@ -246,6 +255,21 @@ test("«Viewed» never hides an open decision: a file that holds one stays open,
     await page.click('#file-1 [data-act="viewed"]'); await settle(page);
     const done = await page.locator("#file-1.collapsed").count();
     return !open.collapsed && open.note && reloaded.viewed === 1 && !reloaded.collapsed && done === 1 || JSON.stringify({ open, reloaded, done });
+  }));
+
+test("the files have one order, the tree's — directories first, m2 before m10 — in the tree, the code, the walk, Shift+J and the page without JavaScript",
+  "the tree was sorted by name and the code ran in the diff's order, so j and Shift+J jumped about the tree (the page's audit, 2026-11-29)",
+  cased(ORDER_URL + "#code", {}, async (page) => {
+    await page.waitForTimeout(300);
+    const want = "b/c/x.js,b/m2.js,b/m10.js,a.js";
+    const path = (fi) => ["a.js", "b/c/x.js", "b/m10.js", "b/m2.js"][+fi];
+    const tree = (await page.locator(".tnode.t-file").evaluateAll((els) => els.map((e) => e.dataset.f))).map(path).join(",");
+    const feed = (await page.locator("#files .file").evaluateAll((els) => els.map((e) => e.dataset.f))).map(path).join(",");
+    const walked = [];
+    for (let i = 0; i < 4; i++) { await page.keyboard.press("j"); await page.waitForTimeout(250); walked.push(await page.evaluate(() => document.activeElement.closest(".file")?.dataset.f)); }
+    const o = await open(ORDER_URL, { js: false });
+    let plain; try { plain = (await o.page.locator(".sfile h3").allInnerTexts()).join(","); } finally { await o.close(); }
+    return tree === want && feed === want && walked.map(path).join(",") === want && plain === want || JSON.stringify({ tree, feed, walked: walked.map(path), plain });
   }));
 
 test("a decision made in the code's margin shows in Decisions, and j walks the decisions with code",

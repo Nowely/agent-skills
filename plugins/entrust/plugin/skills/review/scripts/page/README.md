@@ -29,9 +29,11 @@ drives it in Chromium, locally only.
 - **Code** is the diff with the open decisions in its margin and kept code folded. A finding, question or idea sits on
   the blocks that name it, else on the block that owns a changed line its place names (`page.mjs` decides it once), and a
   kept block an item sits on is drawn as one that needs the owner: j and k walk the open decisions,
-  a decided block shrinks to one line, a file can be marked «Viewed», which folds it unless an open decision is in it, and the code can be filtered by requirement,
-  unit and purpose and searched in every file. The file tree hides from its own head and comes back from the rail
-  beside the code; a tree entry and a file header are one line each, the full path in the title. Purpose comes from the path alone: `__tests__/`, `*.test.*`,
+  a decided block shrinks to one line, a file can be marked «Viewed», which folds it unless an open decision is in
+  it, and the code can be filtered by requirement, unit and purpose and searched in every file. The file tree hides from its own head and comes back from the rail
+  beside the code; a tree entry and a file header are one line each, the full path in the title. The files have one
+  order, the tree's (`page.mjs`): directories first, names compared as people read numbers, which the code, the walk,
+  the keys, find and the page without JavaScript follow. Purpose comes from the path alone: `__tests__/`, `*.test.*`,
   `*.spec.*`, `*.browser.mjs`, `__stories__/*.stories.*` are tests; `.scss/.css/.less/.sass/.styl` styles;
   pictures, fonts and `assets/`, `icons/`, `keysets/` assets; `.md/.mdx/.rst/.txt` and changelog/readme/license
   docs; `package.json`, lock files, `tsconfig*`, `a.yaml`, `.eslintrc` and the like config; the rest production. A

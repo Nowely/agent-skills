@@ -20,6 +20,9 @@ forensics remain in the repository references and release notes.
   says so and «Start review» becomes «Export answers», where «Continue review» had nothing to continue.
 - review's page no longer folds away a file marked «Viewed» while an open decision is in it, after a reload too; the
   mark had hidden the decision while the file's header still said it was open.
+- review's page gives the files one order, the tree's — directories first, m2 before m10 — and draws, walks, steps by
+  Shift+J and finds in it, as does the page without JavaScript. The tree was sorted by name and the code ran in the
+  diff's order, so j and Shift+J jumped about the tree.
 
 ## 0.52.2 — 2026-11-29
 

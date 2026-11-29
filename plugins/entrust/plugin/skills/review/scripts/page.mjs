@@ -31,6 +31,24 @@ function placer(files) {
   };
 }
 
+// One order of the files for every view of the diff, the tree's: a directory's subdirectories first, then its files,
+// names compared as people read numbers (m2 before m10). The page draws, walks and finds in it, and so does the reader
+// without JavaScript.
+function treeOrder(files) {
+  const byName = new Intl.Collator("en", { numeric: true }).compare, root = { dirs: new Map(), files: [] };
+  files.forEach((f, fi) => {
+    let node = root;
+    for (const part of f.path.split("/").slice(0, -1)) { if (!node.dirs.has(part)) node.dirs.set(part, { dirs: new Map(), files: [] }); node = node.dirs.get(part); }
+    node.files.push(fi);
+  });
+  const order = [], visit = (node) => {
+    for (const name of [...node.dirs.keys()].sort(byName)) visit(node.dirs.get(name));
+    order.push(...node.files.sort((a, b) => byName(files[a].path, files[b].path)));
+  };
+  visit(root);
+  return order;
+}
+
 // The screens a list of sources cites, by their index: their pictures are shown beside the claim.
 const screensCited = (list) => [...new Set((list ?? []).map((x) => /^\/screens\/(\d+)$/.exec(String(x?.ref))?.[1]).filter((i) => i !== undefined).map(Number))];
 
@@ -213,6 +231,7 @@ export function page(review, files, model, { syntax, directory } = {}) {
     previous: previousAnswers(review, directory),
     replies: (review.replies ?? []).map((x) => ({ comment: x.comment, place: x.place, text: x.text, at: x.at ?? null, quote: x.quote ?? null, sources: sources(x.sources) })),
     purposes: PURPOSES, purposeCounts: model.purpose.counts,
+    order: treeOrder(files),
     files: files.map((f, fi) => ({ path: f.path, status: model.files[fi].status, purpose: model.files[fi].purpose,
       add: f.hunks.flat().filter((l) => l.kind === "add").length, del: f.hunks.flat().filter((l) => l.kind === "del").length })),
   };
@@ -231,7 +250,7 @@ ${STYLE}${syntax?.css ?? ""}
 <body>
 <div id="app"></div>
 ${doc.report}
-${files.map((f, fi) => fileMarkup(fi, f, hunks[fi], data.blocks, doc.blockLine)).join("\n")}
+${data.order.map((fi) => fileMarkup(fi, files[fi], hunks[fi], data.blocks, doc.blockLine)).join("\n")}
 ${doc.details}
 <script type="application/json" id="data">${json}</script>
 <script>

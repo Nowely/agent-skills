@@ -70,6 +70,8 @@ const blk = (id) => B[id - 1];
 const reqById = new Map(D.requirements.map((r) => [r.id, r]));
 const fileByPath = new Map(F.map((f, fi) => [f.path, fi]));
 const fileBlocks = F.map(() => []);
+// each file's rank in the one order page.mjs gave the files: the tree's, which the feed, the walk, the keys and find follow
+const RANK = []; D.order.forEach((fi, r) => { RANK[fi] = r; });
 for (const b of B) fileBlocks[b.file].push(b);
 const ITEMS = DR.itemsOf(D), itemByKey = new Map();
 const refs = { q: D.questions, f: D.findings, i: D.ideas };
@@ -83,7 +85,7 @@ const blockItems = (b) => [...b.findings.map((f) => "f" + f), ...b.questions.map
 const attn = (b) => b.verdict !== "keep" || blockItems(b).length > 0;
 const firstPos = {};
 F.forEach((f, fi) => f.hunks.forEach((h, hi) => h.rows.forEach((r, ri) => { if (r[3] && !firstPos[r[3]]) firstPos[r[3]] = [fi, hi, ri]; })));
-const ORDER = B.filter((b) => firstPos[b.id]).sort((a, b) => { const x = firstPos[a.id], y = firstPos[b.id]; return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; });
+const ORDER = B.filter((b) => firstPos[b.id]).sort((a, b) => { const x = firstPos[a.id], y = firstPos[b.id]; return RANK[x[0]] - RANK[y[0]] || x[1] - y[1] || x[2] - y[2]; });
 function rowAt(place) {
   if (!place || place.file == null) return null;
   const f = F[place.file];
@@ -1453,15 +1455,14 @@ function fileAttn(fi) {
 }
 const attnText = (a) => [a.open && L("p.file.open", n(a.open), P("p.count.of-decisions", a.total)), a.by.decided && P("p.count.decided", a.by.decided),
   a.by.answered && P("p.count.answered", a.by.answered), a.by.deferred && P("p.count.deferred", a.by.deferred), a.by.na && P("p.count.na", a.by.na)].filter(Boolean).join(" · ");
-// files in the diff's order: a file's index is its rank
-const fileOrder = () => F.map((_, fi) => fi);
+const fileOrder = () => D.order;
 let WALK_CACHE = null;
 const invalidateWalk = () => { WALK_CACHE = null; WALK_F = null; };
 // the walk: decisions with code, each with its blocks as positions; one unit for «open» everywhere
 function walkAll() {
   if (WALK_CACHE) return WALK_CACHE;
   const pos = (bid) => firstPos[bid];
-  const cmp = (a, b) => { const x = pos(a), y = pos(b); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; };
+  const cmp = (a, b) => { const x = pos(a), y = pos(b); return RANK[x[0]] - RANK[y[0]] || x[1] - y[1] || x[2] - y[2]; };
   const list = ITEMS.filter((c) => c.blocks.length && applicable(c)).map((c) => ({ c, blocks: c.blocks.filter((id) => firstPos[id]).sort(cmp) })).filter((x) => x.blocks.length);
   list.sort((a, b) => cmp(a.blocks[0], b.blocks[0]));
   return (WALK_CACHE = list);
@@ -1738,7 +1739,7 @@ function renderTree() {
   };
   {
     const walkTree = (node, depth, prefix) => {
-      for (const [k, v] of [...node.dirs].sort()) {
+      for (const [k, v] of node.dirs) {
         const [name, inner] = compress(k, v), path = prefix + name + "/", closed = S.code.dirsClosed.has(path);
         html += `<button class="tnode t-dir" style="--d:${depth}" data-act="dir" data-dir="${esc(path)}" aria-expanded="${!closed}"><span class="caret">${ICON.chevron}</span><span class="tn-name">${esc(name)}/</span></button>`;
         if (!closed) walkTree(inner, depth + 1, path);
@@ -2588,7 +2589,7 @@ function findIndex() {
 const FIND_LIMIT = 5000;
 function runFind() {
   const q = S.find.q.trim().toLowerCase();
-  S.find.matches = q.length < 2 ? [] : findIndex().filter((x) => x.text.includes(q)).sort((a, b) => a.fi - b.fi || a.hi - b.hi || a.ri - b.ri).slice(0, FIND_LIMIT);
+  S.find.matches = q.length < 2 ? [] : findIndex().filter((x) => x.text.includes(q)).sort((a, b) => RANK[a.fi] - RANK[b.fi] || a.hi - b.hi || a.ri - b.ri).slice(0, FIND_LIMIT);
   S.find.i = -1; findCount();
 }
 function findCount() {
