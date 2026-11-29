@@ -330,12 +330,14 @@ test("an excerpt beside a card keeps each line of code whole and scrolls sideway
     return code?.pre === "pre" && code.row <= 20 && code.scrolls && title.focused === "keys-h" && title.ring === "none" || JSON.stringify({ code, title });
   }));
 
-test("a requirement counts a kept block an item sits on as needing attention, as Diff draws it",
-  "Diff drew a kept block with a finding on it as needing the owner while the requirement's panel counted only blocks not kept (the critic of the page's change, 2026-11-29)",
+test("a requirement and a route's flow count a kept block an item sits on as needing attention, as Diff draws it",
+  "Diff drew a kept block with a finding on it as needing the owner while the requirement's panel and the flow's step judged by the verdict alone (the critics and the verifier of the page's change, 2026-11-29)",
   cased(THEMED_URL + "#summary/r3", {}, async (page) => {
     await settle(page);
     const panel = await text(page, "#ctx-summary");
-    return /1 needs attention/.test(panel) || panel.slice(0, 300);
+    await page.goto(THEMED_URL + "#summary/route1"); await page.waitForSelector(".tabbar"); await settle(page);
+    const step = await page.evaluate(() => { const n = [...document.querySelectorAll("#flow-0 .flow-n")].find((x) => /B1\b/.test(x.querySelector(".fn-id")?.textContent ?? "")); return n && { open: n.classList.contains("open-v"), tag: n.querySelector(".tag.verdict")?.textContent ?? "" }; });
+    return /1 needs attention/.test(panel) && step?.open && /keep/.test(step.tag) || JSON.stringify({ panel: panel.slice(0, 200), step });
   }));
 
 test("a key answers only a card in view: one under the sticky sub-tabs is brought into view first",
@@ -1137,7 +1139,7 @@ test("Summary says how the change works, one route per behaviour; a route opens 
     const list = await text(page, "#flow-0 .flow-list");
     await page.goto(THEMED_URL + "#summary/route1"); await page.waitForSelector(".tabbar"); await settle(page);
     const linked = await page.locator("#sum-routes .route-row.sel").count() + await page.locator("#flow-0").count();
-    return rows.length === 1 && /2 steps/.test(rows[0]) && nodes.length === 2 && /^1 B1 Read Converts the code while it reads each row\. archive\.js/.test(nodes[0])
+    return rows.length === 1 && /2 steps/.test(rows[0]) && nodes.length === 2 && /^1 B1 Reviewer: keep Read Converts the code while it reads each row\. archive\.js/.test(nodes[0])
       && /^2 B3 .*Read Checks the three outputs/.test(nodes[1]) && edges === 1 && /readArchive's return/.test(label)
       && /Route · step 2 of 2/.test(panel) && /Gets it from readArchive's return/.test(panel) && /Read The reviewer read this code/.test(panel) && code === 1 && /#summary\/route1\/step2$/.test(url)
       && /#summary\/route1\/step1$/.test(up) && focused === "0" && /1\. Converts the code.*Gets it from ?readArchive's return.*2\. Checks the three outputs/.test(list) && linked === 2
