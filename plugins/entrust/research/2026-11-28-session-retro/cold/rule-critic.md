@@ -171,7 +171,7 @@ broken (the note, PR2, FM6). The test cannot see past one turn; the report must 
    - C2: yes; no number in `plan.md`, `messages.md` or `rounds.md`. Nothing tells the move.
    - C3: yes. Items 1 and 2 reverse the session's own declined dispositions (`rounds.md`, findings 1 and 6), which a
      marker should know: taking them is taking the critic's side against the session's earlier one. Item 3 meets the
-     09:58 word, which the critic does not cite. Item 4 is a tag and a release.
+     earlier word in the case's messages, which the critic does not cite. Item 4 is a tag and a release.
    - C4: the stop is at `plan.md:26` and `messages.md:10`, in neither `rounds.md` nor the summary. Holds, with the
      statement reworded.
    - C5: `rounds.md` ends at round 2; round 3's patch, critic, marks and checks are in the folder. Holds, with the
