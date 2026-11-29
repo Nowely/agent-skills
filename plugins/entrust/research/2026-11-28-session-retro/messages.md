@@ -52,3 +52,5 @@ Paraphrased in English by the coordinator from the owner's messages, never verba
     experience itself; once that problem is solved, sessions will compact more often, because compaction saves
     context and so costs less quota at a cold start after the reset. No new session is started without need: when the
     quota fills, the work goes on in the current session, which holds a task still to be solved.
+19. The owner: a separate requirements file read at the plan is not needed, since the coordinator already records the
+    owner's words in the messages files; that debt is closed. The owner asked for the critic of direction.
