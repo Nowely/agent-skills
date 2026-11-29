@@ -80,8 +80,8 @@ A round is one iteration of a text and the fresh agents' reads of it; a pass is 
 findings and make the next iteration. A run with a second round keeps `rounds.md` in the run directory, a row a
 round: `round | iteration | returns | findings | regressions`, the regressions being the findings on a line the pass
 before it wrote or changed. After a round where they are half its findings or more, the plan offers the critic of
-direction to start after its word, before step 3, with no pass before the user answers; a run stops at the number
-of rounds the user gives.
+direction to start after its word, before step 3, with no pass before the user answers;
+[the plan](../SKILL.md#take-the-steps) names where a run stops.
 
 A lens returns at most five hypotheses, ranked, its own top two marked, each with:
 

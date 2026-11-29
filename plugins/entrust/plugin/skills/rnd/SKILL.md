@@ -58,7 +58,7 @@ Each is fresh: it wrote none of the work, gets paths and no summary, and never t
 | dispositions reader | the gate reports a disposition answered that no dispositions reader has read | default | ordinary | step 7 |
 | critic of the rule | the work runs a confirmatory comparison | default | strongest | [research.md](references/research.md#record-before-the-measured-runs) |
 | evaluator, then confirmer | the work runs sessions whose outcomes are marked | default | ordinary | [research.md](references/research.md#assess) |
-| auditor | Create; a retro; the evaluator's row holds; the fresh reader runs twice; the user gave an instruction after the plan's word; the user asks | default | ordinary | [reflection.md](references/reflection.md#the-auditor) |
+| auditor | Create; a Change; a retro; the evaluator's row holds; the user gave an instruction after the plan's word; the user asks | default | ordinary | [reflection.md](references/reflection.md#the-auditor) |
 | request reader | a retro | default | strongest | [reflection.md](references/reflection.md#a-retro) |
 | privacy reader | a file of the run directory, or a passage attributed to the user, is to enter the repository or leave the machine | default | strongest | [reflection.md](references/reflection.md#the-record) |
 | a lens | its row in [reflection.md](references/reflection.md#lenses) holds | offer | strongest | [reflection.md](references/reflection.md#lenses) |
@@ -93,6 +93,8 @@ else the user's.
      [the research method](references/research.md#review-prior-work), saved to `sources.md` as
      [the record](references/reflection.md#the-record) says;
    - on a rewrite, each section and page that goes, by heading, saved in the messages file with the user's word on it;
+   - on work that runs [rounds](references/reflection.md#lenses), the round after which the run stops; the user's
+     number replaces yours;
    - a rough estimate: how many agents and sessions, and about how long; no price and no token limit.
 
    Wait for the user's word; an approval that already covers the plan stands, and the request to do the work is not

@@ -5,6 +5,12 @@ forensics remain in the repository references and release notes.
 
 ## Unreleased
 
+- rnd's plan, on work that runs rounds, states the round after which the run stops, and the user's number replaces
+  the session's; `reflection.md` points to it. In the cold-start test, no fresh session at the start of a second round
+  stated a stop, with the note of experience or without it (C2).
+- rnd's auditor runs on every Change, as on a Create, so step 8 writes `answers.md` and starts it there too. In the
+  cold-start test, no fresh session that finished a Change with no sessions offered a reflection, with the note or
+  without it (C6).
 - E190 is closed with no change. Two fresh sessions given a run whose rounds did not converge offered the critic
   of direction from rnd's round paragraph alone, with no row for it in the lens table (the cold-start test, C1).
 - rnd has a Retro route: steps 1 and 2, the work by "A retro", and step 9, editing no skill. The auditor's row names
