@@ -14,6 +14,10 @@ forensics remain in the repository references and release notes.
 - review's page names a finding's fix «Proposed fix» in the code's margin as on its card; the margin said «Fix», and
   in Russian «Рекомендация», the word of the reviewer's recommendation on a choice. The Russian printout calls the fix
   «Исправление», and the page writes «diff» one way.
+- review's page says where the owner is and what is left. A sub-tab of Decisions counts the cards it lists, where
+  «All 0» stood over three; the selected card's place («Decision 4 of 8») stays in view beside the sub-tabs, as Code
+  already said it; a tab's accessible name says what its number counts; and with nothing left open the last answer
+  says so and «Start review» becomes «Export answers», where «Continue review» had nothing to continue.
 
 ## 0.52.2 — 2026-11-29
 

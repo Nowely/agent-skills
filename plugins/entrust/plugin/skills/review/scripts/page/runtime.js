@@ -368,7 +368,7 @@ const snapshot = (key) => { const keys = familyOf(itemByKey.get(key)); return { 
 function announce(c, snap) {
   const st = statusOf(c), after = entriesOf(snap.keys);
   const what = st.state === "decided" || st.state === "answered" ? st.answer : st.state === "deferred" ? L("p.toast.deferred", st.answer) : st.state === "open" ? L("p.toast.cleared") : st.label;
-  toast(`${c.label}: ${what}`, () => {
+  toast(`${c.label}: ${what}${st.state !== "open" && !progress().open ? `. ${L("p.all-done")}` : ""}`, () => {
     const next = DR.undo(ITEMS, state, c.key, snap.before, after);
     if (next === state) return toast(L("p.toast.superseded", c.label));
     setState(next); S.field[c.key] = snap.field; afterChange(c.key, { structural: true }); toast(L("p.toast.undone", c.label));
@@ -498,14 +498,19 @@ function applyTheme() {
 function updateChrome() {
   const p = progress();
   const codeOpen = walkAll().filter((x) => isOpen(x.c)).length;
-  const set = (id, v, title) => { const el = $("#badge-" + id); el.hidden = v === null; if (v !== null) { el.textContent = n(v); el.title = title; } };
+  const set = (id, v, title) => {
+    const el = $("#badge-" + id), label = TABS.find((t) => t.id === id).label;
+    el.hidden = v === null; if (v !== null) { el.textContent = n(v); el.title = title; }
+    $("#tab-" + id).setAttribute("aria-label", v === null ? label : `${label}, ${title}`);
+  };
   set("decisions", p.open, P("p.count.open", p.open)); set("code", codeOpen, P("p.count.open-code", codeOpen)); set("summary", null); set("details", null);
   const viewed = `<span class="sep" aria-hidden="true">·</span><span>${esc(L("p.progress.viewed", n(S.viewed.size), n(F.length)))}</span>`;
   // the bar keeps to its first part, the choices decided, so it fits beside the tabs; its title holds every part
   const words = progressWords(p);
   $("#progress").innerHTML = `<span title="${esc(words.join(" · "))}">${esc(words[0] ?? "")}</span>${p.choices ? `<span class="pbar" role="progressbar" aria-label="${esc(L("p.status.decided"))}" aria-valuemin="0" aria-valuemax="${p.choices}" aria-valuenow="${p.decided}"><span style="width:${(100 * p.decided / p.choices).toFixed(1)}%"></span></span>` : ""}${viewed}`;
   const so = $("#sum-progress"); if (so) so.innerHTML = summaryProgress();
-  const sb = $("#start-btn"); if (sb) sb.textContent = L(p.done || p.deferred ? "p.continue" : "p.start");
+  // with nothing left open, what comes next is the export
+  const sb = $("#start-btn"); if (sb) sb.textContent = L(!p.open ? "p.export" : p.done || p.deferred ? "p.continue" : "p.start");
   if (S.rendered.decisions) updateSubCounts();
 }
 
@@ -587,6 +592,7 @@ function select(tab, sel, { scroll = false, collapsePrev = false } = {}) {
     // a decided card shrinks to one row only when the owner moves on by keyboard, never under the pointer
     if (prev && prev !== sel) { const pc = $(`#card-${prev.slice(5)}`); if (pc && collapsePrev) pc.classList.remove("open-full"); }
     if (sel) $(`#card-${sel.slice(5)}`)?.classList.add("open-full");
+    decPos();
   }
   if (tab === "summary") syncFlow(sel);
   if (tab !== "code" || S.code.ctx) renderPanel(tab);
@@ -1188,7 +1194,7 @@ const summaryProgress = () => { const p = progress(); return `${p.choices ? `<b>
 function firstOpenItem() { return REVIEW_ORDER.find(isOpen); }
 function startReview() {
   const c = firstOpenItem();
-  if (!c) return toast(L("p.start.none"));
+  if (!c) return openExport();
   goCard(c.key, { focus: true });
 }
 function summaryHtml() {
@@ -1302,14 +1308,14 @@ const DEC_TABS = [
   // done as decisions.mjs counts it: an answered request is here too, under its «Answered» tag
   { id: "done", label: L("p.sub.done"), test: (c) => DR.done(ITEMS, state, c.key) },
 ];
+// A sub-tab's number is the cards it lists; a group heading in All counts its open cards apart.
 function subCount(t) {
   if (t.id === "comments") return comments().length + D.replies.length;
-  const list = ITEMS.filter(t.test);
-  return ["deferred", "done"].includes(t.id) ? list.length : list.filter(isOpen).length;
+  return ITEMS.filter(t.test).length;
 }
 function renderDecisions() {
   $("#panel-decisions").innerHTML = `<div class="frame"><div class="col">
-    <div class="seg" role="tablist" aria-label="${esc(L("p.sub.label"))}" id="dec-seg">${DEC_TABS.map((t) => `<button role="tab" data-act="dsub" data-sub="${t.id}" aria-selected="${S.sub.decisions === t.id}"><span>${esc(t.label)}</span><span class="count" data-subcount="${t.id}"></span></button>`).join("")}</div>
+    <div class="dec-bar"><div class="seg" role="tablist" aria-label="${esc(L("p.sub.label"))}" id="dec-seg">${DEC_TABS.map((t) => `<button role="tab" data-act="dsub" data-sub="${t.id}" aria-selected="${S.sub.decisions === t.id}"><span>${esc(t.label)}</span><span class="count" data-subcount="${t.id}"></span></button>`).join("")}</div><span class="dec-pos" id="dec-pos" aria-live="polite"></span></div>
     <p class="muted small" id="dec-note"></p>
     <div id="dec-list"></div></div><aside class="panel" id="ctx-decisions" aria-label="${esc(L("p.context"))}"></aside></div>`;
   renderDecList();
@@ -1320,8 +1326,8 @@ function renderDecisions() {
 function updateSubCounts() {
   for (const t of DEC_TABS) {
     const k = subCount(t), el = $(`[data-subcount="${t.id}"]`), heading = $(`[data-groupcount="${t.id}"]`);
-    if (el) { el.textContent = n(k); el.title = t.id === "comments" ? P("p.count.comments", k) : ["deferred", "done"].includes(t.id) ? P("p.count.items", k) : P("p.count.open", k); }
-    if (heading) heading.textContent = P("p.count.open", k);
+    if (el) { el.textContent = n(k); el.title = t.id === "comments" ? P("p.count.comments", k) : P("p.count.items", k); }
+    if (heading) heading.textContent = P("p.count.open", ITEMS.filter(t.test).filter(isOpen).length);
   }
   const p = progress(), el = $("#dec-note");
   const parts = [P("p.count.open", p.open), P("p.count.decided", p.decided), p.answered && P("p.count.answered", p.answered), p.deferred && P("p.count.deferred", p.deferred)].filter(Boolean).join(" · ");
@@ -1340,7 +1346,13 @@ function renderDecList() {
       : `<div class="empty"><strong>${esc(L("p.empty"))}</strong>${esc(L(sub.id === "done" ? "p.empty.done" : sub.id === "deferred" ? "p.empty.deferred" : "p.empty.none"))}</div>`;
   }
   $("#dec-list").innerHTML = html;
-  updateSubCounts();
+  updateSubCounts(); decPos();
+}
+// Where the selected card stands among the cards listed, as Code says where its decision stands in the walk.
+function decPos() {
+  const el = $("#dec-pos"); if (!el) return;
+  const cards = $$("#dec-list .card"), i = cards.findIndex((c) => "card:" + c.dataset.card === S.sel.decisions);
+  el.innerHTML = i < 0 ? "" : L("p.pos.decision", `<b>${n(i + 1)}</b>`, `<b>${n(cards.length)}</b>`);
 }
 // After the list changes, the selection, the panel, the URL and the next key agree with it: a card the list no
 // longer shows is no longer selected.

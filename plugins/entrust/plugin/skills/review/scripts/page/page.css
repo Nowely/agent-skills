@@ -676,6 +676,7 @@ dialog::backdrop { background: rgba(10, 14, 20, .35); }
   .col { padding: 16px; }
   .files { padding: 10px; }
   .toolbar { position: static; }
+  .dec-bar { position: static; }
   .fh { top: var(--hdr); }
   .twocol { grid-template-columns: 1fr; }
   .note, .lc, .cont, .done-line { margin-left: 8px; }
@@ -692,6 +693,9 @@ dialog::backdrop { background: rgba(10, 14, 20, .35); }
 .unit-cell { width: 24%; }
 .fold-go { margin-left: auto; }
 .seg-gap { margin-bottom: 16px; }
+/* Decisions: the sub-tabs and where the selected card stands stay in view as the list scrolls */
+.dec-bar { position: sticky; top: var(--hdr); z-index: 20; display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; margin: -10px 0 4px; padding: 10px 0 8px; background: var(--bg); }
+.dec-pos { margin-left: auto; font-size: 13px; color: var(--text-2); white-space: nowrap; }
 .box-gap { margin-bottom: 14px; }
 .intro { margin: 0 0 12px; }
 .screen-h { font-size: 14px; color: var(--text); }

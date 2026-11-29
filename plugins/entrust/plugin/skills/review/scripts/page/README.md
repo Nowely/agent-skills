@@ -21,9 +21,11 @@ drives it in Chromium, locally only.
   arrow keys walk the steps; a route of states opens as its transition table, its diagram one click away; each step
   is read or confirmed by a test with its run and quoted assertion, never more than the record names — the
   requirements, established apart from those to confirm, with one status each, the coverage limits and «Start
-  review», which goes to the first open item.
+  review», which goes to the first open item, or with nothing open is «Export answers».
 - **Decisions** shows every question, finding and idea as one card, with sub-tabs by kind, by state (deferred,
-  done) and for the comments; a side panel adds the card's place, sources and related items.
+  done) and for the comments, each counting the cards it lists, and the selected card's place among them beside the
+  sub-tabs, which stay in view; a side panel adds the card's place, sources and related items. A tab's name says what
+  its number counts.
 - **Code** is the diff with the open decisions in its margin and kept code folded. A finding, question or idea sits on
   the blocks that name it, else on the block that owns a changed line its place names (`page.mjs` decides it once), and a
   kept block an item sits on is drawn as one that needs the owner: j and k walk the open decisions,

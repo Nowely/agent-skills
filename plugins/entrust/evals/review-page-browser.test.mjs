@@ -207,6 +207,30 @@ test("a finding's fix has one name on its card and in the code's margin, in Engl
     return !out.length || out.join("; ");
   });
 
+test("Decisions says where the owner is and what is left: each sub-tab counts the cards it lists, the selected card its place among them, each tab's name its number, and with nothing open the next step is the export",
+  "«All 0» stood over three cards, a long list gave no place, a screen reader heard «Decisions 8» with no word for it, and the last answer left «Continue review» with nothing to continue (the page's audit, 2026-11-29)",
+  cased(THEMED_URL + "#decisions/f2", {}, async (page) => {
+    await settle(page);
+    const all = await text(page, '[data-subcount="all"]'), cards = await page.locator("#dec-list .card").count();
+    const pos = await text(page, "#dec-pos"), tab = await page.getAttribute("#tab-decisions", "aria-label");
+    // the themed record's requests Q1, Q2 and Q5 take an answer; its choices Q3, F1, F2 and I1 a key (Q4 retires with Q3's first variant)
+    for (const key of ["q1", "q2", "q5"]) {
+      await page.goto(THEMED_URL + "#decisions/" + key); await page.waitForSelector(".tabbar"); await settle(page);
+      await page.keyboard.press("o"); await page.keyboard.type("seen"); await page.keyboard.press("Control+Enter"); await settle(page);
+    }
+    for (const [key, press] of [["q3", "1"], ["f1", "f"], ["f2", "f"], ["i1", "f"]]) {
+      await page.goto(THEMED_URL + "#decisions/" + key); await page.waitForSelector(".tabbar"); await settle(page);
+      await page.keyboard.press(press); await settle(page);
+    }
+    const toast = await text(page, "#toast"), allAfter = await text(page, '[data-subcount="all"]');
+    await page.goto(THEMED_URL + "#summary"); await page.waitForSelector(".tabbar"); await settle(page);
+    const button = await text(page, "#start-btn");
+    await page.click("#start-btn"); await settle(page);
+    const exporting = await page.locator("dialog[open]").count();
+    return all === String(cards) && cards === 8 && allAfter === "8" && /^Decision 4 of 8$/.test(pos) && tab === "Decisions, 8 open" && /Nothing is left open/.test(toast)
+      && button === "Export answers" && exporting === 1 || JSON.stringify({ all, allAfter, cards, pos, tab, toast, button, exporting });
+  }));
+
 test("a decision made in the code's margin shows in Decisions, and j walks the decisions with code",
   "the margin note is where the owner answers in Code; both views read one state",
   cased(THEMED_URL, {}, async (page) => {
