@@ -5,6 +5,8 @@ forensics remain in the repository references and release notes.
 
 ## Unreleased
 
+- E190 is closed with no change. Two fresh sessions given a run whose rounds did not converge offered the critic
+  of direction from rnd's round paragraph alone, with no row for it in the lens table (the cold-start test, C1).
 - rnd has a Retro route: steps 1 and 2, the work by "A retro", and step 9, editing no skill. The auditor's row names
   a retro, and the retro's auditor reads its list of that session, not of the retro. A retro's `scorecard.md` belongs
   to the record of the skill that use made or changed, in the repository the user names, and stays in the run

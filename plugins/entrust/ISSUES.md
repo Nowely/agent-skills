@@ -27,18 +27,6 @@ and its prepare-feedback step. The rest bear on lines neither change wrote. Amon
 each `stops`, `guesses` and `two readings` mark in the two returns to a change by rnd's own steps, or record why it
 needs none, and rule on the `idle` marks by D11's standard (`DECISIONS.md` beside this file).
 
-## E190. The critic of direction is a lens with no row in the lens table
-
-**Evidence, level 1.** `rnd/SKILL.md:61` starts a lens when "its row in reflection.md holds", and `:97`, `:120` and
-`rnd/references/reflection.md:67` start each accepted lens "whose row starts it" or "when its row says". The lens table
-(`reflection.md:69-74`) has rows for evidence, from zero, prior art and combinations; the critic of direction is a
-sentence below it (`:76-77`), with no row, so the lines that key on a row have none to read for it. Found by the critic
-on the fork test's owner items (`research/2026-11-28-session-retro/forks/owner-items-critic.md`).
-
-**Issue text.** rnd starts each lens by its row in the lens table, and the critic of direction has none. Decide whether it
-becomes a row (its condition, its start, what it reads and must not open) or the lines that key on a row name the
-sentence that defines it.
-
 ## E188. A session given rnd from a copy still runs the repository's copy of its gate
 
 **Evidence, level 3.** `rnd/SKILL.md` names the format check and the gate as `node "<skill-dir>/scripts/check.mjs"`,
