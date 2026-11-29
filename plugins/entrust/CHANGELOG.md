@@ -3,6 +3,23 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## 0.53.1 — 2026-11-30
+
+- In Diff, a key acts only on the selected item's visible heading, not on a different item or on the middle of an
+  off-screen one. A heading or completed summary behind the sticky file header is not visible; a focused answer
+  button that is visible still takes its shortcut. Clicking an item selects it; moving to one focuses it immediately
+  and cancels an earlier landing. Tab also cancels a pending landing, and a cancelled search does not take focus back,
+  so quick navigation cannot move the focus or scroll away from the owner's choice. A completed
+  one-item summary still takes `x`; a summary of several first opens the chosen item. An idea's proposal and its
+  recorded sources are visible beside its answer and in the context panel.
+- The `j` and `k` walk follows file, block and item order even when one item spans non-adjacent blocks, and starts in
+  the first visible file under a filter. The item still has one answer. A not-applicable question's Show in Diff opens
+  its known block without answering it.
+- An address outside the changed lines no longer makes `render` iterate an unbounded range; it stays unattached.
+- A flow's unchanged-code quote keeps its line whole and scrolls sideways. Each Decisions sub-tab's accessible name
+  says what its count represents, in English and in Russian.
+- Show all files clears the filters that hid files instead of leaving the same files hidden. This predates 0.53.0.
+
 ## 0.53.0 — 2026-11-29
 
 - review's page puts a finding, question or idea that no block names on the block owning a changed line its place

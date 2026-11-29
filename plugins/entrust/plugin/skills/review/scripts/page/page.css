@@ -274,7 +274,7 @@ button.flow-lbl[aria-current="true"] { outline: 2px solid var(--accent); outline
 .flow-table tr.sel td { background: var(--accent-bg); }
 .ev-list { display: grid; gap: 6px; }
 .ev-list .lbl { margin-right: 6px; }
-.quote-line { margin: 0; padding: 6px 10px; font: var(--fs-xs)/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; background: var(--code-bg); }
+.quote-line { margin: 0; padding: 6px 10px; font: var(--fs-xs)/1.5 var(--mono); white-space: pre; overflow-x: auto; background: var(--code-bg); }
 .flow-nav { display: flex; justify-content: space-between; gap: 8px; }
 .check-status { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .check-results { margin: 6px 0 8px; }
