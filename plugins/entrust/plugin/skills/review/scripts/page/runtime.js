@@ -1715,6 +1715,8 @@ function refillFiles(fis) {
 }
 function refreshDiffFor(c) {
   invalidateWalk();
+  // a viewed file opens again when an answer taken back leaves a decision in it open: the mark never hides one
+  for (const fi of new Set(c.blocks.map((id) => blk(id).file))) if (S.viewed.has(fi) && fileAttn(fi).open && S.diff.collapsed.delete(fi)) $(`#file-${fi}`)?.classList.remove("collapsed");
   refillFiles(c.blocks.map((id) => blk(id).file));
   renderTree();
   if (S.diff.ctx && S.sel.diff) renderPanel("diff");

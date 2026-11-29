@@ -240,8 +240,8 @@ test("Decisions says where the owner is and what is left: each sub-tab counts th
       && button === "Export answers" && exporting === 1 || JSON.stringify({ all, allAfter, cards, pos, tab, toast, button, exporting });
   }));
 
-test("«Viewed» never hides an open decision: a file that holds one stays open, after a reload too, and one with none folds away",
-  "«v» on a file folded it with its open decision inside, while its header still said one was open (the page's audit, 2026-11-29)",
+test("«Viewed» never hides an open decision: a file that holds one stays open, after a reload and after an answer is taken back, and one with none folds away",
+  "«v» on a file folded it with its open decision inside, while its header still said one was open (the page's audit, 2026-11-29), and an answer taken back left it folded (its critic)",
   cased(THEMED_URL + "#diff", {}, async (page) => {
     await page.waitForTimeout(300);
     // test/archive.test.js (file 1) holds the open F1; marking it viewed keeps F1's note in view
@@ -254,7 +254,12 @@ test("«Viewed» never hides an open decision: a file that holds one stays open,
     await page.goto(THEMED_URL + "#diff/b2"); await page.waitForSelector(".tabbar"); await page.waitForTimeout(300); await page.keyboard.press("f"); await settle(page);
     await page.click('#file-1 [data-act="viewed"]'); await settle(page);
     const done = await page.locator("#file-1.collapsed").count();
-    return !open.collapsed && open.note && reloaded.viewed === 1 && !reloaded.collapsed && done === 1 || JSON.stringify({ open, reloaded, done });
+    // F1's answer taken back in Decisions: the viewed file opens again in Diff, as a reload would draw it
+    await page.goto(THEMED_URL + "#decisions/f1"); await page.waitForSelector(".tabbar"); await settle(page);
+    await page.click('#card-f1 [data-act="clear"]'); await settle(page);
+    await page.goto(THEMED_URL + "#diff"); await page.waitForSelector(".tabbar"); await page.waitForTimeout(300);
+    const reopened = await page.locator("#file-1.collapsed").count();
+    return !open.collapsed && open.note && reloaded.viewed === 1 && !reloaded.collapsed && done === 1 && reopened === 0 || JSON.stringify({ open, reloaded, done, reopened });
   }));
 
 test("the files have one order, the tree's — directories first, m2 before m10 — in the tree, the code, the walk, Shift+J and the page without JavaScript",
