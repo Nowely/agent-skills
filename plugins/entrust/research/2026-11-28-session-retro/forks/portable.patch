@@ -1,0 +1,26 @@
+diff --git a/plugins/entrust/plugin/skills/rnd/references/reflection.md b/plugins/entrust/plugin/skills/rnd/references/reflection.md
+index c4fdcc9..b86c888 100644
+--- a/plugins/entrust/plugin/skills/rnd/references/reflection.md
++++ b/plugins/entrust/plugin/skills/rnd/references/reflection.md
+@@ -76,6 +76,13 @@ when its row says, and no lens reads another's return.
+ When both their conditions hold, the plan also offers evidence and from zero as one lens at step 8, the critic of
+ direction: where the result came from, and what to do next.
+ 
++A round is one iteration of a text and the fresh agents' reads of it; a pass is the edits that answer a round's
++findings and make the next iteration. A run with a second round keeps `rounds.md` in the run directory, a row a
++round: `round | iteration | returns | findings | regressions`, the regressions being the findings on a line the pass
++before it wrote or changed. After a round where they are half its findings or more, the plan offers the critic of
++direction to start after its word, before step 3, with no pass before the user answers; a run stops at the number
++of rounds the user gives.
++
+ A lens returns at most five hypotheses, ranked, its own top two marked, each with:
+ 
+ - the change;
+@@ -118,6 +125,7 @@ The skill's record is where the repository's rules keep the research of the skil
+ keep none, they stay in the run directory. On a Create, the sources go to `sources.md`, one row each: `source |
+ version or date | read on | whole or in part | what it gives`. A run that reads a source again gives it a new row in
+ its own `sources.md`, and prior art's condition reads the latest row of each source.
++`rounds.md` enters the record or stays as they do.
+ 
+ The privacy reader reads whole each file of the run directory, and each passage attributed to the user, that is to
+ enter the repository or leave the machine. Its question: does any line carry what the user has not already made

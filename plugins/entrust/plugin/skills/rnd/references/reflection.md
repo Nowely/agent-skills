@@ -76,6 +76,13 @@ when its row says, and no lens reads another's return.
 When both their conditions hold, the plan also offers evidence and from zero as one lens at step 8, the critic of
 direction: where the result came from, and what to do next.
 
+A round is one iteration of a text and the fresh agents' reads of it; a pass is the edits that answer a round's
+findings and make the next iteration. A run with a second round keeps `rounds.md` in the run directory, a row a
+round: `round | iteration | returns | findings | regressions`, the regressions being the findings on a line the pass
+before it wrote or changed. After a round where they are half its findings or more, the plan offers the critic of
+direction to start after its word, before step 3, with no pass before the user answers; a run stops at the number
+of rounds the user gives.
+
 A lens returns at most five hypotheses, ranked, its own top two marked, each with:
 
 - the change;
@@ -108,6 +115,19 @@ When the user asks for one after a use of rnd:
    reads, ask the user to start it on that session first; its return joins the auditor's.
 2. The auditor reads that session's transcript and its whole run directory, with no `answers.md`.
 3. The evidence lens is offered when that use ran sessions.
+4. Write `request.md` in this retro's run directory: the user's messages of that session and nothing else, each whole
+   and in order, those sent mid-turn included. Take them from that session's transcript, even where that use's
+   messages file exists too; from that file only where there is no transcript. Then start the request reader; it and
+   the auditor never read each other's return.
+5. Every `part` and `not met` of the request reader goes into the report as it wrote it, first those on an
+   instruction the auditor marks `covered`. Then add a row for each agent to [the scorecard](#the-scorecard); there
+   the request reader is a part, as the auditor is.
+
+The request reader gets `request.md` and what that use delivered, as that use left it: the skill's folder with that
+use's change in place, or on Research the answer. It opens nothing else of that session. Its question: does an agent
+that follows what was delivered do what the user asked? It returns one table, a row for each thing the user's words
+ask of the result, quoted: `met`, `part`, `not met` or `unknown`, with the place that shows it, or "nowhere". Then at
+most five findings, ranked by what each costs the user. It returns no verdict.
 
 What they return is the observation of a Change to rnd.
 
@@ -118,6 +138,7 @@ The skill's record is where the repository's rules keep the research of the skil
 keep none, they stay in the run directory. On a Create, the sources go to `sources.md`, one row each: `source |
 version or date | read on | whole or in part | what it gives`. A run that reads a source again gives it a new row in
 its own `sources.md`, and prior art's condition reads the latest row of each source.
+`rounds.md` enters the record or stays as they do.
 
 The privacy reader reads whole each file of the run directory, and each passage attributed to the user, that is to
 enter the repository or leave the machine. Its question: does any line carry what the user has not already made

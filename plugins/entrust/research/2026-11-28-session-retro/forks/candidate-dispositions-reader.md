@@ -1,0 +1,5 @@
+# Dispositions reader marks
+
+1. "The plan also offers evidence and from zero as one lens, the critic of direction" (base reflection.md:76, disposition: reflection.md:76): does not hold. The words stand at candwt reflection.md:76, but base line 76 opens "When both their conditions hold, the plan also offers ...", so the offer itself is conditional on both lenses' conditions (sessions under a prior rule, and a rewrite of a whole skill). In candwt the sentence has no condition: the plan offers the critic unconditionally. "Both their conditions" now gates only the step-8 start (line 77), and the second start ("when the fresh reader runs twice") has another condition. The condition on the offer stands nowhere. Nothing in the owner's messages asks for it to go.
+
+2. "It starts at step 8 when both their conditions hold" (base :76, disposition: reflection.md:77): holds. Candwt reflection.md:77 reads "It starts at step 8 when both their conditions hold", with the same step and the same condition. It adds a second start, after the plan's word and before step 3.

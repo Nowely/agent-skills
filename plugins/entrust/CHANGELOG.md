@@ -3,6 +3,33 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## 0.52.1 — 2026-11-29
+
+- rnd's retro gains a request reader, a `default` row of the Agents table on the strongest model. The session writes
+  the recorded use's user messages, whole and in order, into `request.md`. The reader gets only that file and what the
+  use delivered, and marks each thing the user's words ask of the result `met`, `part`, `not met` or `unknown`, with
+  its place. Its `part` and `not met` rows go into the report first; it and the auditor never read each other's
+  return. On round 13's Create session, one Opus retro a side, marked blind and confirmed against a key written before
+  either: the present retro found 2 of the key's top five and none of the four failings that need the delivered page
+  judged against the request. With the reader, it found all five and three of those four, kept what the transcript
+  shows, and stated two false failings, as before. The change was built after the first arm's counts, so this is a
+  signal on one case (`research/2026-11-28-session-retro/retro/`).
+- rnd's reflection defines a round and a pass, keeps `rounds.md` with a regressions column from a run's second round,
+  and after a round whose regressions are half its findings or more has the plan offer the critic of direction before
+  any further pass; a run stops at the user's number of rounds. In the fork test, one Opus session on a staged case,
+  the current rnd planned another pass at that point; with this text, and no repository rule naming the stop, the
+  session offered the critic instead. The repository still asked for the regression count, so this shows rnd carries
+  the count's consequence, not that it works where no rule keeps rounds (`research/2026-11-28-session-retro/forks/`).
+- The package suite counts `DECISIONS.md`, the plugin's new record of the owner's decisions, among the working files no
+  installed directory may carry, as it counts the ledger and the changelog.
+- rnd's research method has a confirmatory comparison's rule read once, before the first measured run, by a fresh
+  critic of the rule, a new `default` row of the Agents table on the strongest model, asking whether anything but the
+  intervention would decide an outcome or the verdict or leave either undecided; each change it gives is taken or
+  answered beside the rule. Such a critic found three faults in round 13's draft rule that would have decided the merge
+  on things not rnd's, and seven in the fork test's. Runs are compared within one evaluator's confirmed pass, never
+  against marks another evaluator gave: E168's shipped text was marked 31/1/0 by one evaluator and 27/5/0 by another,
+  and the fork test's two passes gave HEAD's F2 items `false` and `part`.
+
 ## 0.52.0 — 2026-11-28
 
 - rnd is rewritten dense: its body is about 8,200 characters, from about 19,900, and its reference pages are

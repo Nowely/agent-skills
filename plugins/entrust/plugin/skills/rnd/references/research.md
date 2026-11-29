@@ -75,7 +75,7 @@ change the choice. A narrow local change whose precedent is already known needs 
 
 ## Record before the measured runs
 
-For a confirmatory comparison, before the measured runs:
+For a confirmatory comparison, write its rule before the measured runs:
 
 - Record the question, the expected contrast, the arms or other comparators, and what each receives.
 - State the intended intervention and the conditions meant to be common; never call the model's complete context
@@ -86,6 +86,10 @@ For a confirmatory comparison, before the measured runs:
   and how failures, incomplete attempts, uncertainty and disagreements will be reported.
 - Record the expected model, effort, host, tools, permissions and shared instructions, and how actual exposure and
   deviations will be observed; requested settings and observed metadata are different evidence.
+- A fresh critic of the rule reads it once before the first measured run. Its question: would anything but the
+  intervention decide an outcome or the verdict, or leave either undecided? It marks each item `keep`, `reword` with
+  the line after or `remove` with why, and each gap `add` with the line. Take each `reword`, `remove` and `add`, or
+  answer it beside the rule.
 
 ## Set up the runs
 
@@ -119,9 +123,9 @@ For a confirmatory comparison, before the measured runs:
 
 ## Assess
 
-- A fresh evaluator, not told which run is which, marks each run's outcomes, each with the place that shows it. Give
-  it the source evidence the task needs and neutral labels where they apply, and record where format or context can
-  reveal an arm.
+- A fresh evaluator, not told which run is which, marks each run's outcomes, each with the place that shows it; runs
+  are compared within one evaluator's confirmed pass, never against marks another evaluator gave. Give it the source
+  evidence the task needs and neutral labels where they apply, and record where format or context can reveal an arm.
 - A confirmer, a second fresh agent, checks each mark at its place; a mark it cannot confirm is `unknown`.
 - Missing evidence is `unknown` too. As a mark it is neither a pass nor a failure; the plan says before the runs how
   `unknown` counts toward the verdict, and unsaid, it counts as `false` for every statement.
