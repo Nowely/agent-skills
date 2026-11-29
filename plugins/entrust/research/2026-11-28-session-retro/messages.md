@@ -68,3 +68,4 @@ Paraphrased in English by the coordinator from the owner's messages, never verba
 21. The owner gave the word to write the two candidate lines (the stop named before the run's next round, and the
     auditor on a Change), and to read the test's cases and marks for privacy and track them. Then comes a talk on the
     results and the next steps: a status, the results and recommendations, with a critic of direction recommended.
+22. The owner suggested that this work also needs its reflection run.
