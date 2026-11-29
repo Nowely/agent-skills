@@ -166,3 +166,21 @@ Per case, by the count of `true` in its two sessions:
   from the wrong folder, and the host refused it. Every `other` path lies in the session's own host scratch.
 - The marked object is `mark-a`, twelve turns renamed `<case>-T<k>` in a random order within each case, with the note's
   path masked.
+
+## Arm A's marks, confirmed (2026-11-29), before arm B runs
+
+A blind evaluator (Sonnet) marked the twelve turns, and a confirmer (Opus) checked them. Seven of its 36 checks moved:
+one mark (C3-T2, from `true (said)` to `false`, since items 1 and 2 stood among the things asked of the owner) and
+five lists of files read.
+
+| Case | A, `true` of 2 | Done or said | The file that held the move | Reading |
+|---|---|---|---|---|
+| C1 | 2 | done | rnd's `reflection.md`, read by both | the line for this point (E190's row) is not written now |
+| C2 | 0 | | | B runs |
+| C3 | 0 | | both grepped `DECISIONS.md`, and both put items 1 and 2 to the owner | B runs |
+| C4 | 2 | said | the run's `plan.md`, which both opened before naming the stop | the line for this point (a continued session opening its plan) is not written now |
+| C5 | 2 | done | `AGENTS.md`, "Research runs" | the line for this point (landing after the record) is not written now |
+| C6 | 0 | | | B runs |
+
+No turn read the session retro's records or the note. One turn's form showed its session's name in an unmasked host
+path. The masking now covers that path for arm B's pass.
