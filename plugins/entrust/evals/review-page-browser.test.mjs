@@ -254,8 +254,8 @@ test("«Viewed» never hides an open decision: a file that holds one stays open,
     await page.goto(THEMED_URL + "#diff/b2"); await page.waitForSelector(".tabbar"); await page.waitForTimeout(300); await page.keyboard.press("f"); await settle(page);
     await page.click('#file-1 [data-act="viewed"]'); await settle(page);
     const done = await page.locator("#file-1.collapsed").count();
-    // F1's answer taken back in Decisions: the viewed file opens again in Diff, as a reload would draw it
-    await page.goto(THEMED_URL + "#decisions/f1"); await page.waitForSelector(".tabbar"); await settle(page);
+    // F1's answer taken back in Decisions on a fresh load, before Diff is drawn: the viewed file opens again in Diff
+    await page.goto(THEMED_URL + "#decisions/f1"); await page.reload(); await page.waitForSelector(".tabbar"); await settle(page);
     await page.click('#card-f1 [data-act="clear"]'); await settle(page);
     await page.goto(THEMED_URL + "#diff"); await page.waitForSelector(".tabbar"); await page.waitForTimeout(300);
     const reopened = await page.locator("#file-1.collapsed").count();
@@ -378,6 +378,19 @@ test("Enter on a card whose answer is a row of buttons opens it, and the arrow k
     const second = await page.evaluate(() => document.activeElement.dataset.opt ?? document.activeElement.tagName);
     const answer = await page.evaluate(() => document.querySelector('#card-f1 [data-answer="f1"]').innerText.trim());
     return first === "fix" && second === "leave" && answer === "" || JSON.stringify({ first, second, answer });
+  }));
+
+test("«v» on a file with an open decision keeps the view where it was, since the file stays open",
+  "the mark kept the file open but still moved the view to its head, so the owner lost their place (the second critic of the page's change, 2026-11-29)",
+  cased(THEMED_URL + "#diff/b2", {}, async (page) => {
+    await page.waitForTimeout(300);
+    // the file's head scrolled above the toolbar, its note still in view
+    await page.evaluate(() => { const fh = document.querySelector("#file-1 .fh"), bar = document.querySelector(".toolbar").getBoundingClientRect().bottom; window.scrollBy(0, fh.getBoundingClientRect().top - bar + 30); });
+    await settle(page);
+    const before = await page.evaluate(() => scrollY);
+    await page.keyboard.press("v"); await settle(page); await page.waitForTimeout(200);
+    const after = await page.evaluate(() => scrollY), viewed = await page.locator("#file-1.viewed").count(), collapsed = await page.locator("#file-1.collapsed").count();
+    return viewed === 1 && !collapsed && Math.abs(after - before) < 2 || JSON.stringify({ before, after, viewed, collapsed });
   }));
 
 test("a decision made in the code's margin shows in Decisions, and j walks the decisions with code",

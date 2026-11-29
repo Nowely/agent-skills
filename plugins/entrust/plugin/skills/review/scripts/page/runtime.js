@@ -1166,6 +1166,8 @@ function syncItem(key, structural) {
     box.innerHTML = choiceInner(c, box.dataset.where);
     if (had) $$("[data-act]", box).find((el) => el.dataset.act + "|" + (el.dataset.opt ?? "") === had)?.focus();
   }
+  // a decision opened again opens again a viewed file it sits in: the mark never hides it, whether Diff is drawn or not
+  if (isOpen(c)) for (const fi of new Set(c.blocks.map((id) => blk(id).file))) if (S.viewed.has(fi)) S.diff.collapsed.delete(fi);
   if (S.rendered.diff) refreshDiffFor(c);
 }
 
@@ -1715,8 +1717,7 @@ function refillFiles(fis) {
 }
 function refreshDiffFor(c) {
   invalidateWalk();
-  // a viewed file opens again when an answer taken back leaves a decision in it open: the mark never hides one
-  for (const fi of new Set(c.blocks.map((id) => blk(id).file))) if (S.viewed.has(fi) && fileAttn(fi).open && S.diff.collapsed.delete(fi)) $(`#file-${fi}`)?.classList.remove("collapsed");
+  for (const fi of new Set(c.blocks.map((id) => blk(id).file))) $(`#file-${fi}`)?.classList.toggle("collapsed", S.diff.collapsed.has(fi));
   refillFiles(c.blocks.map((id) => blk(id).file));
   renderTree();
   if (S.diff.ctx && S.sel.diff) renderPanel("diff");
@@ -1940,7 +1941,7 @@ function setViewed(fi, on) {
   const sec = $(`#file-${fi}`);
   if (sec) { sec.classList.toggle("viewed", on); sec.classList.toggle("collapsed", S.diff.collapsed.has(fi)); $(".fh", sec).innerHTML = fileHeader(fi); if (!S.diff.collapsed.has(fi)) fill(fi); }
   renderTree(); updateChrome(); save();
-  if (on && sec && sec.getBoundingClientRect().top < toolbarBottom()) landOn(() => $(`#file-${fi}`), toolbarBottom() + 6);
+  if (on && sec && S.diff.collapsed.has(fi) && sec.getBoundingClientRect().top < toolbarBottom()) landOn(() => $(`#file-${fi}`), toolbarBottom() + 6);
 }
 // line numbers: one tab stop per file, arrows between lines
 function rovingInit(body) { const first = $(".lnb", body); if (first) first.tabIndex = 0; }
