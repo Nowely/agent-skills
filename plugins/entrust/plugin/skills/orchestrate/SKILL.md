@@ -33,7 +33,7 @@ user conversation and the synthesis; agents do the work.
    brief, and its `scope` is your temporary directory. In Claude Code, load the
    [claude adapter](../claude/SKILL.md) (`entrust:claude`) first.
 2. Compose the [default team](#the-default-team) and show the card [plan.md](references/plan.md#the-card) defines,
-   naming `<scope>/card.md` in it; plan.md's index says when to read its other sections.
+   naming `<scope>/card.md` in it as a short link labelled `card.md`; plan.md's index says when to read its other sections.
    Wait for approval unless the user already authorised that scope and allocation. A model, route, scope or right
    outside the approved card needs a new decision; commits and publication need their own authority.
 3. At approval write the card to `card.md`, then append each decision with its reason. On a re-invocation, or when

@@ -15,20 +15,22 @@ When to read each section:
 
 ## The card
 
-Show the card in the user's language as peer headings, with nested lists where they clarify the work. Put each
-agent on its own numbered line, model and effort before its one role; do not combine roles on a line. Order models from weaker to stronger within
-those of a family's stated tiers; do not invent an order across families. The display order does not set launch
-order. Name conditional agents and their condition separately from those running, so the count stays clear.
-Recommend the balanced profile by default; name speed or quality only when it materially changes the allocation,
-with the approval that selects it. Include:
+Start the card in the user's language with one sentence on its goal, then use peer headings. Put independent
+actions or results in separate list items; when one action answers several questions, put the action in a parent item
+and each question beneath it. State each condition and verification criterion once. Put each agent on its own
+numbered line, model and effort before its one role; do not combine roles on a line. Order models from weaker to stronger within those of a family's
+stated tiers; do not invent an order across families. The display order does not set launch order. Name conditional
+agents and their condition separately from those running, so the count stays clear.
+Use the balanced profile by default without naming it; name speed or quality only when it materially changes the
+allocation, with the approval that selects it. Include the information below; its labels are not required section names:
 
 - Work: deliverables, ownership, interfaces and completion criteria.
 - Team: the coordinator's role and each agent's role, one model display name and policy coverage in one place;
-  whether the architecture critic runs and which of its triggers holds; always the verifier, the plan critic before
-  several workers, and its conditional second read with any team; name one the user dropped as dropped at the user's
-  word. Do not restate the coordinator's model or call it unknown. Show each agent's and continuation's effort or
-  confirmed inheritance under the orchestration policy; a provider ID only when it disambiguates, a route only when
-  it differs from the host's native one.
+  always the verifier and the plan critic before several workers. Name the architecture critic and its trigger when
+  it runs; name the conditional second read when it can be required within the planned work, with its condition.
+  Name a role the user explicitly dropped as dropped at the user's word. Do not restate the coordinator's model or
+  call it unknown. Show each agent's and continuation's effort or confirmed inheritance under the orchestration
+  policy; a provider ID only when it disambiguates, a route only when it differs from the host's native one.
 - Writes: allowed directories, temporary artifacts, any isolated worktrees and network constraints.
 - Checks: who verifies what and which evidence decides; only when the plan has an external route, or a usage window
   is near its limit: the adapter status's source and freshness, the OpenCode model list's source (Desktop or the whole
@@ -57,7 +59,7 @@ native delegation needs no external adapter merely because a model has the same 
 ## Larger teams and profiles
 
 Beyond the default team, a comparison or a design takes 2 to 4 agents, and complex work 5 or more, launched in
-batches, all within the orchestrate page's alive-at-once bound. The card recommends one of these profiles:
+batches, all within the orchestrate page's alive-at-once bound. The profiles guide allocation:
 
 | Profile | Allocation |
 |---|---|
