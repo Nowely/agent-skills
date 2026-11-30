@@ -1,0 +1,135 @@
+Пробы координатора: rnd/scripts/check.mjs на 08ee1d4, каталог mktemp -d, 2026-11-30
+
+### P1 короткие строки таблицы: 'low 3' стало 'low 5', строка 'max 25' удалена
+$ check.mjs p1/now/s --against p1/base/s --dispositions p1/d.txt
+note  p1/d.txt does not exist yet and is read as empty; write the answers there
+ok    p1/now/s against p1/base/s: 0 line(s) lost, 0 answered by a disposition
+exit=0
+
+### P2 неверная строка файла ответов при нуле потерянных
+$ check.mjs p2/now/s --against p2/base/s --dispositions p2/d.txt
+BAD   p2/d.txt: line 1 is neither `moved | <file>:<line> | <file>:<line> | <quote>` nor `retired | ...`
+ok    p2/now/s against p2/base/s: 0 line(s) lost, 0 answered by a disposition
+exit=1
+
+### P3 папка навыков со свободным NOTES.md, ничего не менялось
+$ check.mjs p3/now --against p3/base --dispositions p3/d.txt
+note  p3/d.txt does not exist yet and is read as empty; write the answers there
+LOST  NOTES.md:1: A loose note that stays the same forever.
+      moved | NOTES.md:1 | <file>:<line where it stands now> | <words copied from that place>
+FAIL  p3/now against p3/base: 1 line(s) lost, 0 answered by a disposition
+exit=1
+
+### P3b то же с ответом moved на само место
+$ check.mjs p3/now --against p3/base --dispositions p3/d.txt
+LOST  NOTES.md:1: A loose note that stays the same forever.
+      moved | NOTES.md:1 | <file>:<line where it stands now> | <words copied from that place>
+BAD   p3/d.txt: line 1, for NOTES.md:1: the place is not a Markdown file that carries a line now
+FAIL  p3/now against p3/base: 1 line(s) lost, 0 answered by a disposition
+exit=1
+
+### P4 retired, место — сам файл ответов
+$ check.mjs p4/now/s --against p4/before/s --dispositions p4/d.txt
+ok    p4/now/s against p4/before/s: 0 line(s) lost, 1 answered by a disposition
+exit=0
+
+### P4b retired, место — копия до правки
+$ check.mjs p4/now/s --against p4/before/s --dispositions p4/d2.txt
+ok    p4/now/s against p4/before/s: 0 line(s) lost, 1 answered by a disposition
+exit=0
+
+### P5 moved: цитата делит по слову с каждой частью и не несёт ни одного факта (E180)
+$ check.mjs p5/now/s --against p5/base/s --dispositions p5/d.txt
+ok    p5/now/s against p5/base/s: 0 line(s) lost, 1 answered by a disposition
+exit=0
+
+### P6 ссылки с заголовком: t.md существует, gone.md нет
+$ check.mjs p6/s
+FAIL  11. every file under the skill's references/ is linked from SKILL.md
+      SKILL.md does not link references/t.md
+FAIL  p6/s: 7 of 8 rules passed, 1 file(s) read; name 1/64, description 20/1024, body 2/499 lines
+exit=1
+
+### P7 несуществующий каталог навыка с --installed (E185)
+$ check.mjs p3/now/zzz --installed p3/now
+check.mjs: --installed does not contain p3/now/zzz
+usage: node check.mjs <skill-directory> [<skill-directory> ...] [--installed <directory>]
+       node check.mjs <directory> --against <directory snapshot> [--dispositions <file>] [--installed <directory>]
+exit=2
+
+### P8 исправлена опечатка в слове из трёх букв (teh -> the)
+$ check.mjs p8/now/s --against p8/base/s --dispositions p8/d.txt
+note  p8/d.txt does not exist yet and is read as empty; write the answers there
+LOST  SKILL.md:7: Open teh file and read every row of it.
+      moved | SKILL.md:7 | <file>:<line where it stands now> | <words copied from that place>
+FAIL  p8/now/s against p8/base/s: 1 line(s) lost, 0 answered by a disposition
+exit=1
+
+### P9 слово affect заменено на effect, старого слова в дереве больше нет
+$ check.mjs p9/now/s --against p9/base/s --dispositions p9/d.txt
+note  p9/d.txt does not exist yet and is read as empty; write the answers there
+ok    p9/now/s against p9/base/s: 0 line(s) lost, 0 answered by a disposition
+exit=0
+
+### P10 строка удалена из навыка a, дословно стоит в соседнем b
+$ check.mjs p10/now/a --against p10/base/a --dispositions p10/d.txt
+note  p10/d.txt does not exist yet and is read as empty; write the answers there
+ok    p10/now/a against p10/base/a: 0 line(s) lost, 0 answered by a disposition
+exit=0
+
+### P11 сам rnd без --installed
+$ check.mjs plugins/entrust/plugin/skills/rnd
+FAIL  12. every relative link stays among the files installed with the skill
+      ../codex/SKILL.md:193: ../../README.md leaves the installed folders
+FAIL  plugins/entrust/plugin/skills/rnd: 7 of 8 rules passed, 4 file(s) read; name 3/64, description 521/1024, body 128/499 lines
+exit=1
+
+
+### P12 --dispositions указывает на каталог
+check.mjs: EISDIR: illegal operation on a directory, read
+usage: node check.mjs <skill-directory> [<skill-directory> ...] [--installed <directory>]
+       node check.mjs <directory> --against <directory snapshot> [--dispositions <file>] [--installed <directory>]
+exit=2
+
+### P13 SKILL.md без frontmatter
+FAIL  1. name uses lowercase letters, digits and hyphens only (open specification)
+      SKILL.md: no YAML frontmatter
+FAIL  9. name is the folder's name, at most 64 characters, with no hyphen at an end or doubled (open specification)
+      SKILL.md: no YAML frontmatter
+FAIL  10. description is present and at most 1,024 characters (open specification)
+      SKILL.md: no YAML frontmatter
+FAIL  nf/s: 5 of 8 rules passed, 1 file(s) read; 
+exit=1
+
+### P14 name как вложенная карта
+FAIL  1. name uses lowercase letters, digits and hyphens only (open specification)
+      SKILL.md: name is {}
+FAIL  9. name is the folder's name, at most 64 characters, with no hyphen at an end or doubled (open specification)
+      SKILL.md: name "" is not the folder's name, s
+FAIL  nm/s: 6 of 8 rules passed, 1 file(s) read; name 0/64, description 25/1024, body 2/499 lines
+exit=1
+
+Пробы после возврата критика (повтор его C1, C3, C5, C6 своими входами):
+
+### P15 строка получила отрицание в начале: 'Delete the cache…' -> 'Never delete the cache…'
+$ check.mjs q1/now/s --against q1/base/s --dispositions q1/d.txt
+note  q1/d.txt does not exist yet and is read as empty; write the answers there
+ok    q1/now/s against q1/base/s: 0 line(s) lost, 0 answered by a disposition
+exit=0
+
+### P16 к строке таблицы дописана ячейка-условие
+$ check.mjs q2/now/s --against q2/base/s --dispositions q2/d.txt
+note  q2/d.txt does not exist yet and is read as empty; write the answers there
+ok    q2/now/s against q2/base/s: 0 line(s) lost, 0 answered by a disposition
+exit=0
+
+### P17 not -> now, ответ moved на само место (предложенное в черновике исправление F19)
+$ check.mjs q3/now/s --against q3/base/s --dispositions q3/d.txt
+ok    q3/now/s against q3/base/s: 0 line(s) lost, 1 answered by a disposition
+exit=0
+
+### P18 retired, место — файл, который написала сама сессия
+$ check.mjs q4/now/s --against q4/base/s --dispositions q4/d.txt
+ok    q4/now/s against q4/base/s: 0 line(s) lost, 1 answered by a disposition
+exit=0
+

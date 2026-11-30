@@ -1,0 +1,18 @@
+Мутации координатора: копия plugins/entrust/{plugin,evals} в mktemp -d; после каждой одной замены в rnd/scripts/check.mjs — node plugins/entrust/evals/skill-check.test.mjs
+M0 exit=0 (all 24 passed) :: без мутации
+M1 exit=0 (all 24 passed) :: bodyLines: 500 -> bodyLines: 501
+M2 exit=0 (all 24 passed) :: name.length > LIMITS.name -> name.length >= LIMITS.name
+M3 exit=0 (all 24 passed) :: d.length <= LIMITS.description -> d.length < LIMITS.description
+M4 exit=0 (all 24 passed) :: process.exit(lost.length || problems.length ? 1 : 0) -> process.exit(lost.length ? 1 : 0)
+M5 exit=0 (all 24 passed) :: if (unknown) usage( -> if (false) usage(
+M6 exit=0 (all 24 passed) :: if (Object.hasOwn(data, key)) throw -> if (false) throw
+M7 exit=0 (all 24 passed) :: slice(answer.line - 1, answer.line + 4) -> slice(answer.line - 1, answer.line + 49)
+M8 exit=0 (all 24 passed) :: if (was.length <= 12 || -> if (was.length <= 13 ||
+M9 exit=0 (all 24 passed) :: quote.length <= 12 ? -> quote.length <= 5 ?
+M10 exit=1 (1/24 failed) :: if (was.length <= 12 || -> if (was.length <= 0 ||
+
+Правки текста rnd в копии plugin/ (mktemp -d), затем check.mjs и адаптер Claude:
+T1 check.mjs exit=0, check-skill.mjs exit=0 :: | ordinary | step 7 | -> | ordinary | step 9 |
+T2 check.mjs exit=0, check-skill.mjs exit=0 :: 1, 2, the work by [the research method](references/research.md), 8, 9 | -> all |
+T3 check.mjs exit=0, check-skill.mjs exit=0 :: | every route but Repair; the user asks | -> | never |
+T4 check.mjs exit=0, check-skill.mjs exit=0 :: ## Terms -> ## Words
