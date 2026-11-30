@@ -18,7 +18,7 @@ import { check, edgesOf, hasLanes, laneOf, modelOf, routeMatrix, weightOverview,
 import { page } from "../plugin/skills/review/scripts/page.mjs";
 import { createSyntax, highlight } from "../plugin/skills/review/scripts/highlight.mjs";
 import { parseDiff } from "../plugin/skills/review/scripts/diff.mjs";
-import { candidatesOf, checkoutOf, checkQuotes, driftOf, entriesOf } from "../plugin/skills/review/scripts/ground.mjs";
+import { candidatesOf, checkoutOf, checkQuotes, citationsOf, driftOf, entriesOf } from "../plugin/skills/review/scripts/ground.mjs";
 
 const { cases: TESTS, test } = registry();
 const SKILL = path.join(ROOT, "skills", "review"), SCRIPT = path.join(SKILL, "scripts", "report.mjs");
@@ -444,7 +444,7 @@ test("check refuses a malformed flow: a step with both or neither of a block and
       ["stops, and the route goes on from it", (r, f) => { delete f.links; f.steps.forEach((s, k) => { if (k) s.via = "the call"; }); f.steps[1].stops = { finding: 2 }; delete f.steps[3].stops; }],
       ["stops names one finding or one question", (r, f) => { f.steps[3].stops = { finding: 2, question: 1 }; }],
       ['confirmedBy names no "ran" coverage statement', (r, f) => { f.steps[1].confirmedBy[0] = { ref: "/coverageStructured/1" }; }],
-      ["confirmedBy quotes no assertion", (r, f) => { f.steps[1].confirmedBy[1] = { at: "test/archive.test.js:5" }; }],
+      ["confirmedBy quotes nothing that shows it", (r, f) => { f.steps[1].confirmedBy[1] = { at: "test/archive.test.js:5" }; }],
       ["step 4 is on no link", (r, f) => { f.links.pop(); }],
       ["names finding 9, which is not listed", (r, f) => { f.steps[3].stops = { finding: 9 }; }],
       ["confirmedBy cites coverage statement 2, which is not_checked, not a run", (r, f) => { f.steps[1].confirmedBy.push({ ref: "/coverageStructured/1" }); }],
@@ -652,7 +652,7 @@ test("the printout names who acts at a step and sets the routes in lanes side by
 // one from a directory of old records.
 const CITATIONS = [
   { at: "docs/ledger.md:4", cites: "src/invoices/archive.js:2", quote: "readArchive at src/invoices/archive.js:2 converts", in: [3, 6] },
-  { at: "src/use.js:7", cites: "test/archive.test.js:12", quote: "// see test/archive.test.js:12", beyond: true },
+  { at: "src/use.js:7", cites: "test/archive.test.js:12", quote: "// see test/archive.test.js:12", beyond: true, lines: 8 },
   { at: "notes/old/log.md:2", cites: "test/outputs.test.js:3", quote: "outputs.test.js:3 checks it", in: [1, 2] }];
 const cited = (edit, ground = { citations: CITATIONS, citations_more: 0 }) => {
   const dir = fs.mkdtempSync(path.join(run, "cited-")), r = structuredClone(REVIEW);
@@ -672,9 +672,9 @@ test("check reads the places ground found citing the diff's lines, marks each on
     if (first.errors.length) return first.errors.join("; ");
     const c = first.ground?.citations, words = (w) => w.filter((x) => /outside the diff/.test(x));
     const want = { found: 3, files: 3, beyond: 1, more: 0, list: [
-      { at: "docs/ledger.md:4", cites: "src/invoices/archive.js:2", quote: CITATIONS[0].quote, in: [3, 6], beyond: false, followed: false },
-      { at: "src/use.js:7", cites: "test/archive.test.js:12", quote: CITATIONS[1].quote, in: null, beyond: true, followed: false },
-      { at: "notes/old/log.md:2", cites: "test/outputs.test.js:3", quote: CITATIONS[2].quote, in: [1, 2], beyond: false, followed: false }] };
+      { at: "docs/ledger.md:4", cites: "src/invoices/archive.js:2", quote: CITATIONS[0].quote, in: [3, 6], beyond: false, lines: null, followed: false },
+      { at: "src/use.js:7", cites: "test/archive.test.js:12", quote: CITATIONS[1].quote, in: null, beyond: true, lines: 8, followed: false },
+      { at: "notes/old/log.md:2", cites: "test/outputs.test.js:3", quote: CITATIONS[2].quote, in: [1, 2], beyond: false, lines: null, followed: false }] };
     if (JSON.stringify(c) !== JSON.stringify(want)) return `citations: ${JSON.stringify(c)}`;
     const both = ["2 places in 2 files outside the diff cite lines it adds, and nothing in the record follows them (docs/ledger.md 1; notes/old/log.md 1)",
       "1 places outside the diff cite a line past the end of its file, and nothing in the record follows them (src/use.js:7 cites test/archive.test.js:12, past the end of test/archive.test.js, which has 8 lines)"];
@@ -697,10 +697,91 @@ test("check reads the places ground found citing the diff's lines, marks each on
     if (words(lines.warnings).length !== 1 || !words(lines.warnings)[0].startsWith("1 places outside the diff cite a line past the end")) return `lines followed: ${JSON.stringify(lines.warnings)}`;
     const all = cited((r) => { r.ideas[0].at = "docs/ledger.md:3"; r.coverageStructured[0].text = "`notes/old/` and `src/use.js` were not followed."; });
     if (words(all.warnings).length) return `all followed: ${JSON.stringify(all.warnings)}`;
+    // a citation past the end without the file's length names none
+    const unsized = cited(undefined, { citations: [{ ...CITATIONS[1], lines: undefined }] }).warnings.find((w) => /past the end/.test(w));
+    if (!unsized?.includes("past the end of test/archive.test.js)")) return `no length: ${unsized}`;
     // a ground.json without citations gives no list; an empty one an empty list; one past the limit says how many more
     const none = cited(undefined, {}), empty = cited(undefined, { citations: [], citations_more: 0 }), more = cited(undefined, { citations: CITATIONS, citations_more: 5 });
     return none.ground.citations === null && JSON.stringify(empty.ground.citations) === '{"found":0,"files":0,"beyond":0,"more":0,"list":[]}' && !words(empty.warnings).length
       && more.ground.citations.more === 5 || JSON.stringify({ none: none.ground.citations, empty: empty.ground.citations, warnings: empty.warnings, more: more.ground.citations.more });
+  });
+
+test("ground lists the places in the repository that cite the diff's lines by a path or its tail, with a page's section and a file's length past its end, and leaves out a base name two files share, a file outside the diff and a line the diff adds; check's warnings go as the record follows them",
+  "the ledger entries that cite a skill's lines were found by search, by hand: one cited line 191 of a file of 140 lines (design-v1 C3)",
+  () => {
+    const dir = fs.mkdtempSync(path.join(run, "cites-")), repoDir = path.join(dir, "repo"), out = path.join(dir, "out"), lone = path.join(dir, "lone");
+    const put = (files) => { for (const [f, t] of Object.entries(files)) { const p = path.join(repoDir, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, t); } };
+    const git = (...a) => spawnSync("git", ["-C", repoDir, "-c", "user.email=t@example.com", "-c", "user.name=t", ...a], { encoding: "utf8" });
+    for (const d of [repoDir, out, lone]) fs.mkdirSync(d, { recursive: true });
+    git("init", "-q");
+    put({ "vendor/SKILL.md": "# Vendor\nline 2\nline 3\n" });
+    git("add", "-A"); git("commit", "-qm", "base");
+    put({ "plugins/x/skill/SKILL.md": "# Skill\n\n## Step\nRun run.mjs:2 and wait.\nDone.\n", "plugins/x/skill/run.mjs": "export const a = 1;\nexport const b = 2;\nexport const c = 3;\n",
+      "plugins/x/skill/lone.md": "# Lone\nnobody cites this\n",
+      "ISSUES.md": "# Issues\n\n## The step waits\nThe step at skill/SKILL.md:3 waits for nothing; see also vendor/SKILL.md:1.\nIt stands.\n## Another\nNothing here.\n```\n# not a heading\n```\nAlso skill/SKILL.md:5 again.\n",
+      "src/use.js": "export const use = 1;\n// see plugins/x/skill/run.mjs:9-10 for the rest\n", "notes.md": "SKILL.md:2 is the plan\nvendor/SKILL.md:9 is gone, and vendor is not in the diff\n" });
+    git("add", "-A"); git("commit", "-qm", "head");
+    const record = (where, pathspec, blocks) => {
+      const diffText = git("diff", "--no-color", "--no-ext-diff", "-U3", "HEAD~1..HEAD", "--", pathspec).stdout;
+      fs.writeFileSync(path.join(where, "source.diff"), diffText);
+      const r = { ...twoUnits(diffText, blocks.map(([p, added]) => ({ path: p, added, does: "A part of the skill.", serves: [1], verdict: "keep" }))), units: [] };
+      fs.writeFileSync(path.join(where, "review.json"), JSON.stringify(r));
+      return { r, file: path.join(where, "review.json"), files: parseDiff(diffText) };
+    };
+    const main = record(out, "plugins/x/skill", [["plugins/x/skill/SKILL.md", "1-5"], ["plugins/x/skill/lone.md", "1-2"], ["plugins/x/skill/run.mjs", "1-3"]]);
+    const g = report("ground", main.file, repoDir), saved = JSON.parse(fs.readFileSync(path.join(out, "ground.json"), "utf8"));
+    const want = [
+      { at: "ISSUES.md:4", cites: "plugins/x/skill/SKILL.md:3", quote: "The step at skill/SKILL.md:3 waits for nothing; see also vendor/SKILL.md:1.", in: [3, 5] },
+      { at: "ISSUES.md:11", cites: "plugins/x/skill/SKILL.md:5", quote: "Also skill/SKILL.md:5 again.", in: [6, 11] },
+      { at: "src/use.js:2", cites: "plugins/x/skill/run.mjs:9-10", quote: "// see plugins/x/skill/run.mjs:9-10 for the rest", beyond: true, lines: 3 }];
+    if (JSON.stringify(saved.citations) !== JSON.stringify(want) || saved.citations_more !== 0) return `ground.json: ${JSON.stringify({ citations: saved.citations, more: saved.citations_more, err: g.stderr })}`;
+    if (!g.stdout.includes("3 places outside the diff cite its lines, 1 past the end of a file, 3 followed by nothing in the record;")) return `closing line: ${g.stdout}`;
+    const warned = ["warning: 2 places in 1 files outside the diff cite lines it adds, and nothing in the record follows them (ISSUES.md 2)",
+      "warning: 1 places outside the diff cite a line past the end of its file, and nothing in the record follows them (src/use.js:2 cites plugins/x/skill/run.mjs:9-10, past the end of plugins/x/skill/run.mjs, which has 3 lines)"];
+    if (warned.some((w) => !g.stderr.includes(w))) return `warnings: ${g.stderr}`;
+    // a finding at the first citing line and an idea in the second's section follow both; a coverage statement the third
+    const again = (edit) => { const r = structuredClone(main.r); edit(r); fs.writeFileSync(main.file, JSON.stringify(r)); return report("check", main.file, repoDir); };
+    const finding = { id: 1, title: "A stale step", direction: "behavior", evidence: "read", at: "ISSUES.md:4", what: "It says the step waits for nothing.", shown_by: "The step.", fix: "Correct the entry." };
+    const one = again((r) => { r.findings = [finding]; });
+    if (one.status !== 0 || !one.stderr.includes("warning: 1 places in 1 files outside the diff cite lines it adds")) return `one followed: ${one.stderr}`;
+    const lines = again((r) => { r.findings = [finding]; r.ideas = [{ title: "Another", text: "The second entry.", at: "ISSUES.md:7" }]; });
+    if (lines.status !== 0 || /cite lines it adds/.test(lines.stderr) || !/cite a line past the end/.test(lines.stderr)) return `lines followed: ${lines.stderr}`;
+    const all = again((r) => { r.findings = [finding]; r.ideas = [{ title: "Another", text: "The second entry.", at: "ISSUES.md:7" }];
+      r.coverageStructured = [{ kind: "not_checked", text: "`src/use.js` cites an older layout; not followed.", sources: [{ ref: "/requirements/0" }] }]; });
+    if (all.status !== 0 || /outside the diff/.test(all.stderr)) return `all followed: ${all.stderr}`;
+    // the list stops at its limit and counts the rest; with no commit there is no list; a diff no file cites has an empty one
+    const checkout = checkoutOf(repoDir), capped = citationsOf(main.files, checkout, { limit: 1 });
+    if (capped.citations.length !== 1 || capped.more !== 2 || citationsOf(main.files, { root: repoDir, sha: null }) !== null) return `limit: ${JSON.stringify(capped)}`;
+    const quiet = record(lone, "plugins/x/skill/lone.md", [["plugins/x/skill/lone.md", "1-2"]]), q = report("ground", quiet.file, repoDir);
+    const empty = JSON.parse(fs.readFileSync(path.join(lone, "ground.json"), "utf8"));
+    return q.status === 0 && JSON.stringify(empty.citations) === "[]" && empty.citations_more === 0 && !/outside the diff/.test(q.stderr) || `uncited: ${q.stderr} ${JSON.stringify(empty.citations)}`;
+  });
+
+test("a recorded session confirms a step as a run does: a ran statement whose source is the session's record passes, the printout gives what ran, at which revision, by whom and where, and a session at an earlier revision is a run on other code",
+  "on a skill's text a test of behaviour is a session: the table of which session ran on which text reached no field, and the page called a run a test (design-v1 C2)",
+  () => {
+    const session = (revision) => render((r) => { Object.assign(r, structuredClone(THEMED));
+      r.coverageStructured.push({ kind: "ran", text: "A session followed the route on the skill's text.", revision, by: "a session of the owner", where: "research/real-use/result-2.md",
+        sources: [{ at: "research/real-use/result-2.md:14", quote: "the session waited for the word" }] });
+      r.routes[0].steps[1].confirmedBy = [{ ref: "/coverageStructured/2" }, { at: "research/real-use/result-2.md:14", quote: "the session waited for the word" }]; });
+    const here = session("HEAD");
+    if (here.status !== 0 || /confirmedBy/.test(here.stderr)) return `at the head: ${here.status} ${here.stderr}`;
+    const want = ["(Confirmed by a run: coverageStructured 3; research/real-use/result-2.md:14 “the session waited for the word”)",
+      "- Ran: A session followed the route on the skill's text. @ HEAD; by a session of the owner; in research/real-use/result-2.md"];
+    if (want.some((w) => !here.stdout.includes(w))) return `printout: ${here.stdout.slice(here.stdout.indexOf("## How it works"), here.stdout.indexOf("## Verdict"))}`;
+    const earlier = session("8a98edf");
+    return earlier.status === 0 && earlier.stderr.includes("route 1 step 2: confirmedBy cites a run at 8a98edf, not the reviewed head HEAD: the page shows it as a run on other code")
+      && earlier.stdout.includes("(Run on other code: coverageStructured 3;") || `earlier: ${earlier.status} ${earlier.stderr}`;
+  });
+
+test("carry keeps who acts at a step of a route it carries",
+  "a carried route that lost its actors would fall out of its lanes and the matrix on the next revision (design-v1 C1)",
+  () => {
+    const before = RATE(2), prev = { ...twoUnits(before, [{ path: "src/b.js", added: "1", unit: "rate", does: "The rate.", serves: [1], verdict: "keep" },
+      { path: "src/a.js", added: "1-2", unit: "total", does: "The total.", serves: [1], verdict: "keep" }]),
+      routes: [{ title: "A total", requirements: [1], steps: [{ block: 1, actor: "user", role: "Gives the rate." }, { block: 2, actor: "totals agent", role: "Totals it.", via: "the import" }] }] };
+    const c = continuation("actor-carry", prev, before, before), steps = c.record.routes?.[0]?.steps ?? [];
+    return steps.map((s) => s.actor).join() === "user,totals agent" || JSON.stringify(c.record.routes);
   });
 
 test("the printout lists the places outside the diff that cite its lines and that the record does not follow, by citing file, and marks one past a file's end",
@@ -738,7 +819,7 @@ test("ground reads every quote at its place in the repository — check then ref
     const g = report("ground", path.join(out, "review.json"), repoDir), saved = JSON.parse(fs.readFileSync(path.join(out, "ground.json"), "utf8"));
     const kinds = saved.candidates.map((c) => `${c.kind} ${c.name} ${c.at}`).sort();
     const want = ["call total src/use.js:2", "case two src/a.js:4", "function total src/a.js:2", "listener keydown src/a.js:6"];
-    if (g.status !== 0 || JSON.stringify(kinds) !== JSON.stringify(want) || !/4 places found in the changed code, 0 on no route; 0 of 2 route steps in production code it did not find; 1 quotes read/.test(g.stdout)) return JSON.stringify({ status: g.status, out: g.stdout, err: g.stderr, kinds });
+    if (g.status !== 0 || JSON.stringify(kinds) !== JSON.stringify(want) || !/4 places found in the changed code, 0 on no route; 0 of 2 route steps in production code it did not find; 0 places outside the diff cite its lines, 0 past the end of a file, 0 followed by nothing in the record; 1 quotes read/.test(g.stdout)) return JSON.stringify({ status: g.status, out: g.stdout, err: g.stderr, kinds });
     // without a route, check names what the script found; a quote not at its place is refused, saying what is there
     write({ ...routed, routes: [] });
     const bare = report("check", path.join(out, "review.json"), repoDir);

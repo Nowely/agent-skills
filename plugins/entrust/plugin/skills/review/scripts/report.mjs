@@ -6,7 +6,8 @@
 //   node report.mjs lines <diff | review.json>   print every changed line of a diff, or of a record's saved diff, with its address
 //   node report.mjs comparisons <review.json> [<base-root> <head-root>]   emit the independent reader's source inventory as JSON
 //   node report.mjs ground <review.json> <repo>   read every quote at its place in the repository, list the entry points
-//                                          the changed code makes, and save them beside the record for check and render
+//                                          the changed code makes and the places outside the diff that cite its lines,
+//                                          and save them beside the record for check and render
 //   node report.mjs check <review.json> [<repo>]    validate without writing HTML
 //   node report.mjs render <review.json> [<repo>]   check the review; write <review>.html beside it and print the report
 //
@@ -20,7 +21,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { address, blank, changedLines, numberOf, parseDiff } from "./diff.mjs";
 import { comparisons } from "./comparisons.mjs";
-import { candidatesOf, checkoutOf, driftOf, placeOf, GROUND } from "./ground.mjs";
+import { candidatesOf, checkoutOf, citationsOf, driftOf, placeOf, GROUND } from "./ground.mjs";
 import { labelsOf, languageOf } from "./labels.mjs";
 import { createSyntax } from "./highlight.mjs";
 import { page } from "./page.mjs";
@@ -300,13 +301,18 @@ try {
     // The checkout at its commit: every line the diff adds must stand there, or this is not the reviewed state.
     const checkout = checkoutOf(repo), drift = driftOf(files, checkout, review.passport?.head);
     if (drift) throw new Error(`${checkout.root}${checkout.sha ? ` at ${checkout.sha.slice(0, 12)}` : ""} is not the reviewed state: ${drift}. Check out the reviewed head and run ground again`);
-    if (!checkout.sha) console.error(`warning: ${checkout.root} is no git checkout: its files are read as they are now, and no callers are listed`);
+    if (!checkout.sha) console.error(`warning: ${checkout.root} is no git checkout: its files are read as they are now, and no callers or citations of its lines are listed`);
     if (!review.passport?.head && files.every((f) => !f.hunks.flat().some((l) => l.kind === "add"))) console.error("warning: the diff has no added lines and names no reviewed head; the checkout's revision is not established");
-    fs.writeFileSync(path.join(directory, GROUND), `${JSON.stringify({ diff_sha256: review.diff.sha256, repo: checkout.root, sha: checkout.sha, candidates: candidatesOf(files, checkout) }, null, 1)}\n`);
+    const cites = citationsOf(files, checkout);
+    fs.writeFileSync(path.join(directory, GROUND), `${JSON.stringify({ diff_sha256: review.diff.sha256, repo: checkout.root, sha: checkout.sha, candidates: candidatesOf(files, checkout),
+      ...(cites ? { citations: cites.citations, citations_more: cites.more } : {}) }, null, 1)}\n`);
     const { errors, warnings, ground } = check(review, files, directory, checkout.root);
     for (const warning of warnings) console.error(`warning: ${warning}`);
     if (errors.length) console.error(`Fix these ${errors.length} and run check again:\n${errors.map((e) => `- ${e}`).join("\n")}`);
-    console.log(`${GROUND}: ${ground?.found ?? 0} places found in the changed code, ${ground?.unlisted.length ?? 0} on no route; ${ground?.unseen?.length ?? 0} of ${ground?.steps ?? 0} route steps in production code it did not find; ${ground?.checked ?? 0} quotes read at their places, ${ground?.skipped ?? 0} not read (another revision, a base line, or no file).`);
+    const c = ground?.citations;
+    console.log(`${GROUND}: ${ground?.found ?? 0} places found in the changed code, ${ground?.unlisted.length ?? 0} on no route; ${ground?.unseen?.length ?? 0} of ${ground?.steps ?? 0} route steps in production code it did not find; `
+      + `${c ? `${c.found}${c.more ? ` (and ${c.more} more not listed)` : ""} places outside the diff cite its lines, ${c.beyond} past the end of a file, ${c.list.filter((x) => !x.followed).length} followed by nothing in the record; ` : ""}`
+      + `${ground?.checked ?? 0} quotes read at their places, ${ground?.skipped ?? 0} not read (another revision, a base line, or no file).`);
     process.exit(errors.length ? 1 : 0);
   } else if (["render", "check"].includes(command) && argument) {
     const bytes = fs.readFileSync(argument), review = JSON.parse(bytes.toString("utf8")), directory = path.dirname(path.resolve(argument));

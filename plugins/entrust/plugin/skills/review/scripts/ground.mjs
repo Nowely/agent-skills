@@ -3,6 +3,11 @@
 // and their callers, dispatch cases, listeners, handlers, routes — matched against the record's routes. The script's
 // list is never complete: static search misses calls made through names it cannot see, and finds functions that are no
 // behaviour. What it is for is the disagreement: a quote that is not where it says, and a place no route follows.
+// It also lists the places outside the diff that cite the diff's lines as `path:line` — a ledger's entry, a note, a
+// comment — for the record to follow or to say it did not. That search has its limits: it reads `path:line` only, so a
+// decision that names a heading is not found; it cannot tell a citation of an earlier revision from one of this one; a
+// citation of an unchanged line that insertions above have moved is not found; a bare base name that several tracked
+// files share, and a path written relative to the citing file with ./ or ../, name no file and are left out.
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
@@ -438,6 +443,48 @@ export function onRoute(c, review, owner) {
     || [...text(r).matchAll(/([\w./-]+:\d+(?:-\d+)?)/g)].some((m) => same(m[1])) || (c.kind !== "call" && named(code(r))));
 }
 
+// The places in the repository's tracked text files at the reviewed commit that cite a line the diff adds, or a line
+// past the end of a file of the diff, as `path:line` or `path:line-line`; a line the diff adds cites nothing outside it.
+// One search, at the commit, for the base names of the diff's files, each followed by a colon; a token's path names a
+// file when it is that tracked path or a tail of exactly one at a `/`. A citation keeps its line as its quote, and in a
+// page the section it stands in, from its heading to the line before the next, where a place of the record follows it;
+// one past the end keeps the file's length. Callers are not listed without a commit, nor are these: null then. `limit` bounds the list,
+// as `perName` and `calls` bound the candidates, and `more` counts what it left out.
+export function citationsOf(files, checkout, { limit = 2000 } = {}) {
+  if (!checkout.sha) return null;
+  const tree = git(checkout.root, ["ls-tree", "-r", "-z", "--name-only", checkout.sha]);
+  const bases = [...new Set(files.map((f) => path.posix.basename(f.path)))];
+  const hits = git(checkout.root, ["grep", "-n", "-I", "-F", "--full-name", ...bases.flatMap((b) => ["-e", `${b}:`]), checkout.sha, "--"]);
+  if (tree.status !== 0 || ![0, 1].includes(hits.status)) return null;
+  const tracked = tree.stdout.split("\0").filter(Boolean), read = reader(path.resolve(checkout.root), checkout.sha), named = new Map();
+  const fileOf = (p) => { if (!named.has(p)) { const all = tracked.filter((t) => t === p || t.endsWith(`/${p}`)); named.set(p, all.length === 1 ? all[0] : null); } return named.get(p); };
+  const inDiff = new Set(files.map((f) => f.path)), added = new Set(files.flatMap((f) => f.hunks.flat().filter((l) => l.kind === "add").map((l) => `${f.path}:${l.new}`)));
+  const token = new RegExp(`([\\w.@/-]*(?:${bases.map((b) => b.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})):(\\d+)(?:-(\\d+))?`, "g");
+  const rows = (hits.status === 0 ? hits.stdout.split("\n") : []).map((row) => /^[^:]+:(.+?):(\d+):(.*)$/.exec(row)).filter((m) => m && !added.has(`${m[1]}:${m[2]}`));
+  const length = (p) => { const lines = read(p); return lines && (lines.at(-1) === "" ? lines.length - 1 : lines.length); };
+  // A page's headings, outside its fenced blocks: a citation's section runs from the one above it to the next.
+  const headings = new Map(), sectionOf = (p, n) => {
+    if (!headings.has(p)) { let fence = false; headings.set(p, (read(p) ?? []).flatMap((t, k) => { if (/^\s*(```|~~~)/.test(t)) fence = !fence; return !fence && /^#{1,6}\s/.test(t) ? [k + 1] : []; })); }
+    const all = headings.get(p), next = all.find((h) => h > n);
+    return [all.filter((h) => h <= n).at(-1) ?? 1, (next ?? length(p) + 1) - 1];
+  };
+  read.many([...new Set(rows.flatMap((m) => [m[1], ...[...m[3].matchAll(token)].map((t) => fileOf(t[1])).filter((p) => p && inDiff.has(p))]))]);
+  const citations = [], seen = new Set();
+  let more = 0;
+  for (const [, at, n, text] of rows) for (const t of text.matchAll(token)) {
+    const file = fileOf(t[1]), from = +t[2], to = Math.max(from, +(t[3] ?? t[2])), size = file && inDiff.has(file) ? length(file) : null;
+    if (size === null) continue;
+    let adds = false;
+    for (let k = from; k <= Math.min(to, size) && !adds; k++) adds = added.has(`${file}:${k}`);
+    const cites = `${file}:${from}${to > from ? `-${to}` : ""}`, key = `${at}:${n}\n${cites}`;
+    if ((!adds && from <= size) || seen.has(key)) continue;
+    seen.add(key);
+    if (citations.length >= limit) { more++; continue; }
+    citations.push({ at: `${at}:${n}`, cites, quote: text.trim().slice(0, 160), ...(purposeOfPath(at) === "docs" ? { in: sectionOf(at, +n) } : {}), ...(adds ? {} : { beyond: true, lines: size }) });
+  }
+  return { citations, more };
+}
+
 // The places outside the diff that `ground` found citing its lines, each marked whether the record follows it: a place
 // the record names anywhere (an `at`) lies in the citing file and overlaps the citation's section, from its heading to
 // the next, or its line where it has none; or a coverage statement names in backticks the citing file or a directory
@@ -453,7 +500,7 @@ export function followedCitations(g, review) {
   const list = g.citations.map((c) => {
     const p = placeOf(c?.at ?? ""), span = p && (Array.isArray(c.in) ? { path: p.path, from: c.in[0], to: c.in[1] } : p);
     const followed = Boolean(p) && (places.some((q) => overlaps(q, span)) || named.some((n) => p.path === n || p.path.startsWith(n.endsWith("/") ? n : `${n}/`)));
-    return { at: c?.at, cites: c?.cites, quote: c?.quote ?? "", in: Array.isArray(c?.in) ? c.in : null, beyond: c?.beyond === true, followed };
+    return { at: c?.at, cites: c?.cites, quote: c?.quote ?? "", in: Array.isArray(c?.in) ? c.in : null, beyond: c?.beyond === true, lines: Number.isInteger(c?.lines) ? c.lines : null, followed };
   });
   return { found: list.length, files: new Set(list.map((c) => placeOf(c.at ?? "")?.path ?? c.at)).size, beyond: list.filter((c) => c.beyond).length,
     more: Number.isInteger(g.citations_more) ? g.citations_more : 0, list };

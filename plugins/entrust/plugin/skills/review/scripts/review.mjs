@@ -627,8 +627,9 @@ export function check(review, files, directory, trustedRepo) {
     sourceFaults(who, x?.sources, `/replies/${index}`);
   });
 
-  // A test that asserts a step, a link or a check: the run that shows it, a `ran` coverage statement by ref, and the
-  // assertion itself, quoted at its place. Without both the claim is read, and the page never shows it as tested.
+  // A run that confirms a step, a link or a check — a test, or for a skill's text a recorded session: the run, a `ran`
+  // coverage statement by ref, and the line that shows it, quoted at its place — a test's assertion, or the line of the
+  // session's record. Without both the claim is read, and the page never shows it as confirmed.
   const confirmations = (who, list) => {
     if (list === undefined) return;
     if (!filled(list)) { errors.push(`${who}: confirmedBy lists nothing; leave it out, or name the run and the assertion`); return; }
@@ -639,12 +640,12 @@ export function check(review, files, directory, trustedRepo) {
       if (!m) { errors.push(`${who}: confirmedBy cites ${s.ref}; it cites runs and assertions only`); continue; }
       if (c && c.kind !== "ran") { errors.push(`${who}: confirmedBy cites coverage statement ${+m[1] + 1}, which is ${c.kind}, not a run`); continue; }
       if (c && !text(c.revision)) warnings.push(`${who}: confirmedBy cites a run that names no revision: say what code it ran on`);
-      else if (c && text(head) && !sameRevision(c.revision, head)) warnings.push(`${who}: confirmedBy cites a run at ${c.revision}, not the reviewed head ${head}: the page shows it as tested at another revision`);
+      else if (c && text(head) && !sameRevision(c.revision, head)) warnings.push(`${who}: confirmedBy cites a run at ${c.revision}, not the reviewed head ${head}: the page shows it as a run on other code`);
       else if (c && !text(head)) warnings.push(`${who}: confirmedBy cites a run at ${c.revision}, but the reviewed head is unknown: the page cannot establish that the revisions match`);
     }
     if (!objects.some((s) => { const m = /^\/coverageStructured\/(\d+)$/.exec(String(s.ref ?? "")); return m && review.coverageStructured?.[+m[1]]?.kind === "ran"; }))
       errors.push(`${who}: confirmedBy names no "ran" coverage statement: cite the run, as {"ref": "/coverageStructured/N"}`);
-    if (!objects.some((s) => s.ref === undefined && text(s.at) && text(s.quote))) errors.push(`${who}: confirmedBy quotes no assertion: cite the test's line that asserts it, with its quote`);
+    if (!objects.some((s) => s.ref === undefined && text(s.at) && text(s.quote))) errors.push(`${who}: confirmedBy quotes nothing that shows it: cite the line that shows it — a test's assertion, or the line of a session's record — with its quote`);
   };
   // A route follows one behaviour through the code in the order it runs: each step at a block of the diff, or at
   // unchanged code it passes through, quoted; its role there; and how each step gets what the one before produced —
@@ -786,14 +787,12 @@ export function check(review, files, directory, trustedRepo) {
       warnings.push(`${unlisted.length} of ${found.length} places the script found in the changed code are on no route (${unlisted.slice(0, 6).map((c) => `${c.kind} ${c.name} at ${c.at}`).join("; ")}${unlisted.length > 6 ? "; …" : ""}): follow those that are behaviour through more than one place, or leave them`);
     const { unseen, of } = unseenSteps(review, all, owner);
     // The places outside the diff that cite its lines, each followed by the record or not: those that cite a line the
-    // diff adds, and those that cite a line past the end of its file, each answered apart. An added file's length is
-    // in the diff; another's is not, and the warning names none.
+    // diff adds, and those that cite a line past the end of its file, each answered apart.
     const citations = followedCitations(g, review);
     const loose = (citations?.list ?? []).filter((c) => !c.followed), inRange = loose.filter((c) => !c.beyond), past = loose.filter((c) => c.beyond);
     const byFile = [...inRange.map((c) => placeOf(c.at)?.path ?? c.at).reduce((m, f) => m.set(f, (m.get(f) ?? 0) + 1), new Map())];
     if (inRange.length) warnings.push(`${inRange.length} places in ${byFile.length} files outside the diff cite lines it adds, and nothing in the record follows them (${byFile.slice(0, 6).map(([f, n]) => `${f} ${n}`).join("; ")}${byFile.length > 6 ? "; …" : ""}): name each place in a finding, a question, an idea or a source, or say in a coverage statement which were not followed, naming their files or a directory that holds them in backticks`);
-    const lengthOf = (p) => { const f = files.find((x) => x.path === p); return f?.status === "A" ? f.hunks.flat().filter((l) => l.kind === "add").length : null; };
-    if (past.length) warnings.push(`${past.length} places outside the diff cite a line past the end of its file, and nothing in the record follows them (${past.slice(0, 6).map((c) => { const p = placeOf(c.cites)?.path ?? c.cites, n = lengthOf(p); return `${c.at} cites ${c.cites}, past the end of ${p}${n === null ? "" : `, which has ${n} lines`}`; }).join("; ")}${past.length > 6 ? `; ${past.length - 6} more` : ""}): a citation of a line that is not there is a finding about the citing file; or name the file in backticks in a coverage statement`);
+    if (past.length) warnings.push(`${past.length} places outside the diff cite a line past the end of its file, and nothing in the record follows them (${past.slice(0, 6).map((c) => `${c.at} cites ${c.cites}, past the end of ${placeOf(c.cites)?.path ?? c.cites}${c.lines === null ? "" : `, which has ${c.lines} lines`}`).join("; ")}${past.length > 6 ? `; ${past.length - 6} more` : ""}): a citation of a line that is not there is a finding about the citing file; or name the file in backticks in a coverage statement`);
     ground = { found: found.length, unlisted, unseen, steps: of, checked: quotes.checked, skipped: quotes.skipped, citations };
   }
   return { errors, warnings, owner, ground };
