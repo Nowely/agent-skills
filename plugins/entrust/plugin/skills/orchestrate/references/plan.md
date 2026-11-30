@@ -15,28 +15,46 @@ When to read each section:
 
 ## The card
 
-Start the card in the user's language with one sentence on its goal, then use peer headings. Put independent
-actions or results in separate list items; when one action answers several questions, put the action in a parent item
-and each question beneath it. State each condition and verification criterion once. Put each agent on its own
-numbered line, model and effort before its one role; do not combine roles on a line. Order models from weaker to stronger within those of a family's
+Start the card in the user's language with one sentence on its goal. Use short bold labels for peer sections; brief
+content may follow a label on the same line. Number the main steps and nest related details beneath them.
+When one action answers several questions, put each question beneath that action in its own subitem.
+Give independent actions, results and constraints separate items, grouping related constraints. Start each action with
+a specific verb in the natural form for the language (the infinitive in Russian). State each condition and verification
+criterion once. Number agents separately, one per line, with model and effort before one short role name from its
+skill's catalogue. Add a brief task only when needed to make its responsibility clear. Order models from weaker to stronger within a family's
 stated tiers; do not invent an order across families. The display order does not set launch order. Name conditional
 agents and their condition separately from those running, so the count stays clear.
 Use the balanced profile by default without naming it; name speed or quality only when it materially changes the
-allocation, with the approval that selects it. Include the information below; its labels are not required section names:
+allocation, with the approval that selects it. When approval is needed, ask for it without a separate heading.
+Include the information below; its labels are not required section names:
 
 - Work: deliverables, ownership, interfaces and completion criteria.
 - Team: the coordinator's role and each agent's role, one model display name and policy coverage in one place;
   always the verifier and the plan critic before several workers. Name the architecture critic and its trigger when
   it runs; name the conditional second read when it can be required within the planned work, with its condition.
   Name a role the user explicitly dropped as dropped at the user's word. Do not restate the coordinator's model or
-  call it unknown. Show each agent's and continuation's effort or confirmed inheritance under the orchestration
-  policy; a provider ID only when it disambiguates, a route only when it differs from the host's native one.
+  call it unknown. Show each agent's and continuation's concrete effort under the orchestration policy, not
+  `inherited`. If the inherited value is unknown, propose a concrete effort for approval without presenting it as
+  confirmed. A provider ID only when it disambiguates, a route only when it differs from the host's native one.
 - Writes: allowed directories, temporary artifacts, any isolated worktrees and network constraints.
 - Checks: who verifies what and which evidence decides; only when the plan has an external route, or a usage window
   is near its limit: the adapter status's source and freshness, the OpenCode model list's source (Desktop or the whole
   catalogue), the quota windows and the exact launch validation.
 
 Show worker concurrency only when it affects parallel work; count nested workers by the host's rules.
+
+A plan to check a CSV export might use these two lists.
+
+> **Investigation**
+>
+> 1. Trace how the export orders its columns.
+>    - Where is the default order defined?
+>    - Which settings can override it?
+>
+> **Team**
+>
+> 1. **Terra `high`** — `worker`
+> 2. **Terra `high`** — `verifier`
 
 ## Composition
 
