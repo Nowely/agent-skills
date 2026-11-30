@@ -246,17 +246,16 @@ Keep the stage ledgers beside the frozen draft for attribution and efficient rep
     such as Markdown, and a script's in any other. The reviewer sets it where that default is wrong, at a wait for
     the user or an agent, because no line names its actor mechanically; without it the page cannot draw that step in
     its lane or mark it in the matrix. A route with an `actor` is drawn in lanes, the user's, the session's, the
-    agents' and the scripts', and is warned of while no step of it is the user's: write the step where the session
-    waits for the user's word or reports to them; a route that never does keeps the warning. The blocks that two such
-    routes take as the session's steps are the columns of a matrix of route by step on Summary. A route of `states`
-    takes none.
+    agents' and the scripts'. The blocks that two such routes take as the session's steps are the columns of a
+    matrix of route by step on Summary. A route of `states` takes none.
   - `confirmedBy`, on a step or a link, cites the run that shows it: a `ran` coverage statement by `ref`, and the
     line that shows it, `at` its place with its `quote`, which is a test's assertion or the line of a recorded
     session's record or marks where the session does it. For a session, the statement's `revision` is the revision
     of the skill it ran on. Without it a step is read, and the page never shows it as confirmed by a run; a run
     that shows something else does not confirm it. A run at another revision than the passport's head is warned of
     and shown as run on other code; if either revision is missing, the match is unknown. A step `at` a line this
-    diff changes is warned of: name its block. A route above 12 steps is warned of.
+    diff changes is warned of: name its block. A route above 12 steps is warned of: follow a shorter part of it, or
+    split it.
 - **Challenges.** The points the review page says to record: `from` (`target`, `critic` or `verifier`; a difference
   between the two targets is from `target`; for a point two raise, the first, the note naming the other; `reviewer`
   for a candidate of your own you set aside on a place in the code, always `rejected`, so the owner sees it was

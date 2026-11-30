@@ -15,8 +15,7 @@ forensics remain in the repository references and release notes.
   in a file of prose is the session's and any other a script's. The page draws a route with an actor in lanes, beside
   Flow and List, and the routes in lanes as a matrix of route by step on Summary; the printout gives each step's actor
   and the matrix. `check` refuses an actor on a `states` route, a reserved word spelt another way and two spellings of
-  one agent, and warns of a route in lanes with no step of the user's. A record without `actor` is drawn and printed as
-  before.
+  one agent. A record without `actor` is drawn and printed as before.
 - A recorded session confirms a route's step through `confirmedBy`, as a test does: a `ran` statement of what the
   session did, at the revision of the skill it ran on, and the line of its record that shows the step. So the flow's
   evidence words say a run where they said a test, «Confirmed by a run» for «Confirmed by a test» and «Подтверждено

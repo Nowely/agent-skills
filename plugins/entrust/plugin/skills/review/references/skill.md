@@ -1,8 +1,9 @@
 # A skill reviewed as a whole
 
 A skill reviewed as a whole is a change that adds every line of its folder, in the ordinary record, and its scripts
-are reviewed as code. This page gives only what differs from a review of code. The skill's pages are measured by
-[rnd's writing page](../../rnd/references/writing.md), as code is by [the design standard](design-standard.md).
+are reviewed as code. This page gives only what differs from a review of code. The skill's pages are read against
+[rnd's writing page](../../rnd/references/writing.md), the copy this link opens, as code is read against
+[the design standard](design-standard.md).
 
 ## The diff, the task and the blocks
 
@@ -10,16 +11,17 @@ are reviewed as code. This page gives only what differs from a review of code. T
   `git diff $(git hash-object -t tree /dev/null) <head> -- <skill-folder>`. `range` names the command, and
   `passport.base` the empty tree.
 - The task is the owner's words on what the skill is for, with the decisions recorded about it and the project rules
-  that name it, saved and quoted as [the data contract](report-data.md#making-it) says. The skill's own text, its
+  that name it, each quoted as [the data contract](report-data.md#making-it) says. The skill's own text, its
   description included, is the change, not the task.
-- When none of these is saved, ask for them in the plan: without them every requirement is one to confirm, and most
-  blocks become questions.
-- Divide each block `scaffold` writes in a page down to one decision: a numbered step, a table row, a list item.
+- When the request does not give the owner's words on what the skill is for, ask for them in the plan; without them
+  most blocks become questions.
+- Divide each block `scaffold` writes in a page down to one decision, a numbered step, a table row or a list item,
+  as far as its lines allow.
 
 ## Routes
 
 One route per row of the skill's route table, or, for a skill without one, per behaviour as
-[Routes](report-data.md#fields) says. Its steps, in the order the route takes them:
+[Routes](report-data.md#fields) says. Its steps, one for each of these it meets, in the order it meets them:
 
 | What the route meets | Its step |
 |---|---|
