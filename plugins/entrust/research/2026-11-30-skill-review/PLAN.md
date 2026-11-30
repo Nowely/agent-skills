@@ -37,7 +37,10 @@ D4, with an outside critic on each choice.
 | 11-30 06:15 | iteration 2 design (v1) by the architect | done, not yet committed | `iter2/design-v1.md` (run directory) |
 | 11-30 06:15–06:35 | plan critic P2 on iteration 2: change, five objections applied | done | `iter2/p2/`, `iter2/writers-amend.md` (run directory) |
 | 11-30 06:35 | the run's repository pinned: a worktree at `08ee1d4` outside the repository; protocol and goal amended | done | `v0/run.md`, `goal-3.md` amendments (run directory) |
-| 11-30 06:40 | writers T (text) and R (interface, step 2) | running | review's pages and scripts |
+| 11-30 06:40–07:40 | writers T (text), R (interface, then citations), P (page: Lanes, matrix, citations) | done | commits 39ffd0e, db9c30c, 33eca36, dd42092 |
+| 11-30 07:40–07:55 | fresh reader F1, gate (exit 0, 22 moved, 1 retired on the owner's word), dispositions reader R2, plan critic's second read P2b and one round of answers | done | commits a119616, 89aa996 |
+| 11-30 07:55 | verifier V2: K2.1–K2.4 hold | done | `iter2/v2/` (run directory) |
+| 11-30 08:01 | one review run of review v1 on rnd (v1 extracted at 89aa996, the worktree at 08ee1d4) | running | `iter2/review/` (run directory) |
 
 ## Next, in order
 
