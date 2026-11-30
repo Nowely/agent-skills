@@ -896,7 +896,7 @@ function matrixHtml() {
       c.scripts.length && `<span class="mx-m l-script" title="${esc(`${L("p.matrix.script")}: ${steps(c.scripts)}`)}">${ICON_SCRIPT}</span>`,
       c.back && `<span class="mx-m back" title="${esc(L("p.matrix.back"))}">${ICON_BACK}</span>`,
       c.items && `<span class="mx-m items" title="${esc(P("p.count.items", c.items))}">${n(c.items)}</span>`].filter(Boolean);
-    const words = [r.title, L("p.route.of", n(c.step + 1), n(r.steps.length)), s.role, confirmedOf(s) && L(testedHere(s) ? "p.flow.confirmed" : "p.flow.confirmed-other")].filter(Boolean).join(" · ");
+    const words = [r.title, L("p.route.of", n(c.step + 1), n(r.steps.length)), s.role, confirmedOf(s) && L(testedHere(s) ? "p.flow.confirmed" : confirmedOf(s).runs.some((r) => r.here === null) ? "p.flow.confirmed-unknown" : "p.flow.confirmed-other")].filter(Boolean).join(" · ");
     return `<td class="mx-c"><button class="mx-step${tone(s)}" data-act="flow-step" data-route="${i}" data-k="${c.step}" aria-current="${S.sel.summary === `route:${i}:s:${c.step}`}" aria-label="${esc(words)}" title="${esc(words)}"><span class="mx-dot"></span>${marks.length ? `<span class="mx-marks">${marks.join("")}</span>` : ""}</button></td>`;
   };
   const head = m.columns.map((id) => { const b = blk(id), does = b.does ?? ""; return `<th scope="col" class="mx-ch"><span class="mx-b">B${id}</span><span class="mx-place" title="${esc(b.path)}">${esc(`${splitPath(b.path)[1]} ${b.where}`)}</span><span class="mx-does" title="${esc(does)}">${prose(does.length > 44 ? does.slice(0, 42) + "…" : does)}</span></th>`; }).join("");
@@ -905,7 +905,7 @@ function matrixHtml() {
   const key = (mark, word) => `<span class="mx-key">${mark}${esc(word)}</span>`;
   const legend = [key(`<span class="mx-dot"></span>`, L("p.matrix.step")), key(`<span class="mx-ring"></span>`, L("p.matrix.off")), key(`<span class="mx-m l-user">‖</span>`, L("p.matrix.user")),
     key(`<span class="mx-m l-script">${ICON_SCRIPT}</span>`, L("p.matrix.script")), key(`<span class="mx-m back">${ICON_BACK}</span>`, L("p.matrix.back")),
-    key(`<span class="mx-m items">2</span>`, L("p.matrix.items")), key(`<span class="mx-dot ok"></span>`, L("p.flow.confirmed")), key(`<span class="mx-dot warn"></span>`, L("p.flow.confirmed-other"))];
+    key(`<span class="mx-m items">2</span>`, L("p.matrix.items")), key(`<span class="mx-dot ok"></span>`, L("p.flow.confirmed")), key(`<span class="mx-dot warn"></span>`, L("p.flow.confirmed-other")), key(`<span class="mx-dot warn"></span>`, L("p.flow.confirmed-unknown"))];
   // each agent the routes start, by the letters its cells show
   const named = agents.size ? `<span class="mx-key mx-agents"><span class="lbl">${esc(L("p.matrix.agent"))}</span>${[...agents].map(([name, short]) => `<span class="mx-key"><span class="mx-m l-agent">${esc(short)}</span>${esc(name)}</span>`).join("")}</span>` : "";
   return `<section class="mx-card" id="sum-matrix" aria-labelledby="mx-title"><div class="mx-head"><h3 id="mx-title">${esc(L("p.matrix.title"))}</h3><span class="muted small">${esc(L("p.matrix.note"))}</span></div>

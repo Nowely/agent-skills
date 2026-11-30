@@ -117,7 +117,7 @@ export const LANES = ["user", "session", "agent", "script"];
 export function laneOf(step, review) {
   if (step?.actor !== undefined) return ACTORS.includes(step.actor) ? step.actor : "agent";
   const file = step?.block !== undefined ? review.blocks?.[step.block - 1]?.path : placeOf(step?.at ?? "")?.path ?? step?.at;
-  return typeof file === "string" && purposeOfPath(file) === "docs" ? "session" : "script";
+  return typeof file === "string" && (/\.(?:md|mdx|rst|txt)$/i.test(file) || purposeOfPath(file) === "docs") ? "session" : "script";
 }
 // A route is drawn in lanes when a step of it names who acts; a route of states has no actors.
 export const hasLanes = (route) => route?.kind !== "states" && Array.isArray(route?.steps) && route.steps.some((s) => s?.actor !== undefined);
@@ -137,7 +137,7 @@ export function edgesOf(route) {
 }
 // The routes that have lanes, side by side at the session's steps they share: a column per block that is a step of the
 // session in two or more of them, in block order; a row per such route that takes one of those blocks, in record order,
-// by its index. A cell is null where the route has no step at the column's block; else it is the route's first step
+// by its index. A cell is null where the route has no session step at the column's block; else it is the route's first session step
 // there (zero-based), the steps of the user, the agents and the scripts an edge joins to it, whether an edge returns to
 // it, how many findings and questions it names, and whether a run confirms it. Null when fewer than two rows or two
 // columns are left: there is nothing to set side by side.
@@ -149,7 +149,7 @@ export function routeMatrix(review) {
   const rows = routes.map(({ route, index, lanes }) => {
     const edges = edgesOf(route);
     const cells = columns.map((b) => {
-      const step = route.steps.findIndex((s) => s.block === b), s = route.steps[step];
+      const step = route.steps.findIndex((s, k) => s.block === b && lanes[k] === "session"), s = route.steps[step];
       if (step < 0) return null;
       const joined = [...new Set(edges.filter((e) => !e.self && (e.from === step || e.to === step)).map((e) => e.from === step ? e.to : e.from))]
         .filter((k) => lanes[k] !== "session").sort((x, y) => x - y);
@@ -786,11 +786,12 @@ export function check(review, files, directory, trustedRepo) {
     const { unseen, of } = unseenSteps(review, all, owner);
     // The places outside the diff that cite its lines, each followed by the record or not: those that cite a line the
     // diff adds, and those that cite a line past the end of its file, each answered apart.
+    if (g.sha && !Array.isArray(g.citations)) warnings.push("citation search not confirmed: ground has no confirmed list; run report.mjs ground again");
     const citations = followedCitations(g, review);
     const loose = (citations?.list ?? []).filter((c) => !c.followed), inRange = loose.filter((c) => !c.beyond), past = loose.filter((c) => c.beyond);
     const byFile = [...inRange.map((c) => c.file).reduce((m, f) => m.set(f, (m.get(f) ?? 0) + 1), new Map())];
     if (inRange.length) warnings.push(`${inRange.length} places in ${byFile.length} files outside the diff cite lines it adds, and nothing in the record follows them (${byFile.slice(0, 6).map(([f, n]) => `${f} ${n}`).join("; ")}${byFile.length > 6 ? "; …" : ""}): name each place in a finding, a question, an idea or a source, or say in a coverage statement which were not followed, naming their files or a directory that holds them in backticks`);
-    if (past.length) warnings.push(`${past.length} places outside the diff cite a line past the end of its file, and nothing in the record follows them (${past.slice(0, 6).map((c) => `${c.at} cites ${c.cites}, past the end of ${placeOf(c.cites)?.path ?? c.cites}${c.lines === null ? "" : `, which has ${c.lines} lines`}`).join("; ")}${past.length > 6 ? `; ${past.length - 6} more` : ""}): a citation of a line that is not there is a finding about the citing file; or name the file in backticks in a coverage statement`);
+    if (past.length) warnings.push(`${past.length} places outside the diff cite a line past the end of its file, and nothing in the record follows them (${past.slice(0, 6).map((c) => `${c.at} cites ${c.cites}, past the end of ${placeOf(c.cites)?.path ?? c.cites}${c.lines === null ? "" : `, which has ${c.lines} lines`}`).join("; ")}${past.length > 6 ? `; ${past.length - 6} more` : ""}): the line is absent at the checked revision: check the cited revision and context before treating the citing file as defective, or name the file in backticks in a coverage statement`);
     ground = { found: found.length, unlisted, unseen, steps: of, checked: quotes.checked, skipped: quotes.skipped, citations };
   }
   return { errors, warnings, owner, ground };

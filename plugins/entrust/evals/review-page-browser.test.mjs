@@ -1862,6 +1862,17 @@ const SKILL = skillFixture("en"), SKILL_RU = skillFixture("ru");
 const SKILL_URL = render("skill", SKILL.record, SKILL.bytes, false, { "ground.json": JSON.stringify(SKILL.ground) });
 const SKILL_RU_URL = render("skill-ru", SKILL_RU.record, SKILL_RU.bytes, false, { "ground.json": JSON.stringify(SKILL_RU.ground) });
 
+const SKILL_UNKNOWN = skillFixture("en");
+delete SKILL_UNKNOWN.record.passport;
+const SKILL_UNKNOWN_URL = render("skill-unknown", SKILL_UNKNOWN.record, SKILL_UNKNOWN.bytes, false, { "ground.json": JSON.stringify(SKILL_UNKNOWN.ground) });
+test("the matrix names an unknown run revision without calling it other code",
+  "a missing reviewed revision was labeled as a known mismatch",
+  cased(SKILL_UNKNOWN_URL + "#summary", {}, async (page) => {
+    const cell = page.locator('#sum-matrix tbody tr:nth-child(1) td.mx-c:nth-of-type(4) button');
+    const label = await cell.getAttribute("aria-label"), legend = await text(page, "#sum-matrix .mx-legend");
+    return /Run; revision match unknown/.test(label) && /Run; revision match unknown/.test(legend) && !/Run on other code/.test(label) || JSON.stringify({ label, legend });
+  }));
+
 test("a route that says who acts opens in lanes: a column for each who acts in it, in the order user, session, agent, script, each step in its lane's column and an agent by its name; no edge touches a step but its own two; a step's panel says who acts, by the record's word or by its file's lane",
   "the record held the order of a skill's steps and nothing of who acts, so the user's word and an agent the session starts read as any other step (review v1, C1; mock-up frame b)",
   cased(SKILL_URL + "#summary/route1", {}, async (page) => {
@@ -1906,6 +1917,7 @@ test("the routes that say who acts stand side by side: a row for each, a column 
       const short = (r, c) => page.locator(`${cell(r, c)} .mx-m.l-agent`).evaluate((e) => [e.textContent, e.title.split(" · ")[0]]);
       const [fresh, final] = [await short(1, 4), await short(2, 5)];
       const here = await page.locator(`${cell(1, 4)} button`).getAttribute("class"), other = await page.locator(`${cell(2, 4)} button`).getAttribute("class");
+      const otherLabel = await page.locator(`${cell(2, 4)} button`).getAttribute("aria-label"), otherTitle = await page.locator(`${cell(2, 4)} button`).getAttribute("title");
       const rings = await page.locator("#sum-matrix tbody tr:nth-child(3) .mx-ring").count(), ringButtons = await page.locator(`${cell(3, 1)} button, ${cell(3, 3)} button`).count();
       const confirmed = await page.locator("#sum-matrix tbody .mx-conf").allInnerTexts(), legend = await text(page, "#sum-matrix .mx-legend");
       await page.click(`${cell(1, 4)} button`); await settle(page);
@@ -1918,11 +1930,12 @@ test("the routes that say who acts stand side by side: a row for each, a column 
       });
       return cols.join() === "B2,B3,B4,B5,B6" && rows.join("|") === "Create a note|Change a note|Repair after a bad call"
         && check === "l-agent,l-script,back,items 1" && plan === "l-user,items 1" && /fresh reader/.test(agent) && /\bok\b/.test(here) && /\bwarn\b/.test(other)
+        && /Run on other code/.test(otherLabel) && /Run on other code/.test(otherTitle) && /Run on other code/.test(legend)
         && fresh[1] === "fresh reader" && final[1] === "final reader" && fresh[0] !== final[0]
         && rings === 2 && ringButtons === 0 && confirmed.join("|") === "1 of 18|0 of 19|0 of 10" && /fresh reader/.test(legend) && /final reader/.test(legend)
         && /#summary\/route1\/step6$/.test(url) && current === "5" && lanes > 0 && selected === "true" && /Route · step 6 of 9 Runs the check\./.test(panel)
         && narrow.scrolls && narrow.page && narrow.stays && !phone.errors.length
-        || JSON.stringify({ cols, rows, check, plan, agent, fresh, final, here, other, rings, ringButtons, confirmed, legend, url, current, lanes, selected, panel: panel.slice(0, 200), narrow, errors: phone.errors });
+        || JSON.stringify({ cols, rows, check, plan, agent, fresh, final, here, other, otherLabel, otherTitle, rings, ringButtons, confirmed, legend, url, current, lanes, selected, panel: panel.slice(0, 200), narrow, errors: phone.errors });
     } finally { await o.close(); await phone.close(); }
   });
 

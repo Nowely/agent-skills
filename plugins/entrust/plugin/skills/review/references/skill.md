@@ -42,8 +42,10 @@ Routes that take the same step name the same block, so that the page's matrix of
 
 ## Citations
 
-With every line added, `ground` lists each place outside the skill that cites one of its lines by `path:line`, such
+For added lines, `ground` lists the places it finds outside the skill that cite its lines by `path:line`, such
 as an entry of a ledger of defects or a record of earlier work. Read each, or name in a coverage statement the files
 or folders left unread, such as the records of earlier revisions. A defect a place states that still holds at the
 head is a finding or a question sourced at that place. [Making it](report-data.md#making-it) says when a citation
-counts as followed.
+counts as followed. `ground` lists at most 2,000 citations and reports how many more it found; paths that are ambiguous
+or cannot be resolved are omitted. Look for other relevant external sources the list may miss; read them or name what was
+not checked and the search limits in coverage.

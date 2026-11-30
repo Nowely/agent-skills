@@ -596,6 +596,27 @@ test("a route's edges are its links, one per pair of steps, or its steps in orde
     return routeMatrix(bare) === null && routeMatrix(narrow) === null || `bare ${JSON.stringify(routeMatrix(bare))}, narrow ${JSON.stringify(routeMatrix(narrow))}`;
   });
 
+test("prose under tests and assets defaults to the session lane, unless an actor is named",
+  "directory classifications for code must not turn prose into a script step",
+  () => {
+    const review = SKILL_ROUTES();
+    const steps = [{ at: "skill/tests/notes.md:1" }, { at: "skill/assets/readme.md:1" }, { at: "skill/tests/notes.md:1", actor: "script" }];
+    return JSON.stringify(steps.map((step) => laneOf(step, review))) === '["session","session","script"]' || JSON.stringify(steps.map((step) => laneOf(step, review)));
+  });
+
+test("matrix cells choose the first session step and leave routes with only other actors empty",
+  "a shared block could open a user step or appear in a route without a session step",
+  () => {
+    const review = SKILL_ROUTES();
+    review.routes = [
+      { title: "A", steps: [{ block: 1, actor: "user" }, { block: 1, actor: "session" }, { block: 1, actor: "session" }, { block: 3, actor: "session" }] },
+      { title: "B", steps: [{ block: 1, actor: "session" }, { block: 3, actor: "session" }] },
+      { title: "C", steps: [{ block: 1, actor: "user" }, { block: 3, actor: "session" }] },
+    ];
+    const matrix = routeMatrix(review);
+    return matrix.rows[0].cells[0].step === 1 && matrix.rows[2].cells[0] === null || JSON.stringify(matrix);
+  });
+
 // A route of the themed record in lanes: the owner's word, the session's conversion, an agent that reads the outputs.
 const LANED = () => ({ title: "A word, then the conversion", requirements: [1], steps: [
   { block: 2, actor: "user", role: "The owner says to go." },
@@ -661,6 +682,20 @@ const cited = (edit, ground = { citations: CITATIONS, citations_more: 0 }) => {
   fs.writeFileSync(path.join(dir, "ground.json"), JSON.stringify({ diff_sha256: r.diff.sha256, repo: dir, sha: null, candidates: [], ...ground }));
   return { dir, ...check(r, parseDiff(fs.readFileSync(patch, "utf8")), dir) };
 };
+
+test("a citation beyond the checked revision asks for its revision and context before judging the citing source",
+  "a valid historical citation was called a defect without identifying its revision",
+  () => {
+    const warning = cited().warnings.find((w) => w.includes("src/use.js:7 cites")) ?? "";
+    return warning.includes("checked revision") && warning.includes("cited revision and context") && !warning.includes("is a finding about the citing file") || warning;
+  });
+
+test("the skill describes citation search as a bounded list of places found",
+  "ground cannot find every external citation or resolve every ambiguous path",
+  () => {
+    const text = fs.readFileSync(path.join(SKILL, "references/skill.md"), "utf8");
+    return text.includes("places it finds") && text.includes("2,000") && text.includes("ambiguous") && text.includes("other relevant external sources") && text.includes("search limits in coverage") || "citation coverage is not described";
+  });
 
 test("check reads the places ground found citing the diff's lines, marks each one the record follows, and warns apart of those that cite an added line and those that cite past a file's end",
   "four of v0's six findings on a skill's pages were ledger entries citing its lines, found by search; one cited line 191 of a file of 140 lines (design-v1 C3)",
@@ -754,6 +789,100 @@ test("ground lists the places in the repository that cite the diff's lines by a 
     const quiet = record(lone, "plugins/x/skill/lone.md", [["plugins/x/skill/lone.md", "1-2"]]), q = report("ground", quiet.file, repoDir);
     const empty = JSON.parse(fs.readFileSync(path.join(lone, "ground.json"), "utf8"));
     return q.status === 0 && JSON.stringify(empty.citations) === "[]" && empty.citations_more === 0 && !/outside the diff/.test(q.stderr) || `uncited: ${q.stderr} ${JSON.stringify(empty.citations)}`;
+  });
+
+test("citation search reads Git paths with non-ASCII characters, colons and spaces without losing ordinary matches",
+  "Git quotes non-ASCII paths and colon-separated output is ambiguous; a newline path cannot be read by the batch reader",
+  () => {
+    const dir = fs.mkdtempSync(path.join(run, "citation-paths-")), git = (...args) => spawnSync("git", ["-C", dir, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", ...args], { encoding: "utf8" });
+    git("init", "-q"); fs.writeFileSync(path.join(dir, "base"), "base\n"); git("add", "-A"); git("commit", "-qm", "base");
+    fs.writeFileSync(path.join(dir, "target.md"), "# Target\n");
+    const names = ["confirmed.md", "Данные.md", "notes:1:overview.md", "space notes.md"];
+    for (const name of names) fs.writeFileSync(path.join(dir, name), "target.md:1\n");
+    git("add", "-A"); git("commit", "-qm", "head");
+    const files = parseDiff(git("diff", "HEAD~1..HEAD", "--", "target.md").stdout), result = citationsOf(files, checkoutOf(dir));
+    const actual = result?.citations.map((c) => c.at).sort(), expected = names.map((name) => `${name}:1`).sort();
+    if (JSON.stringify(actual) !== JSON.stringify(expected)) return `paths: ${JSON.stringify(result)}`;
+    fs.writeFileSync(path.join(dir, "line\nbreak.md"), "target.md:1\n"); git("add", "-A"); git("commit", "-qm", "newline");
+    const oldError = console.error, warnings = [];
+    let newline;
+    try { console.error = (...args) => warnings.push(args.join(" ")); newline = citationsOf(files, checkoutOf(dir)); }
+    finally { console.error = oldError; }
+    return newline === null && warnings.some((w) => /citation search not confirmed/.test(w)) || `newline: ${JSON.stringify(newline)} ${warnings.join(" ")}`;
+  });
+
+test("citation search does not claim a complete list when Git reports a diagnostic or cannot run",
+  "grep can return either success with partial results or no-match on a missing blob, and old ground data must not survive a rerun",
+  () => {
+    const dir = fs.mkdtempSync(path.join(run, "citation-failure-")), repoDir = path.join(dir, "repo");
+    fs.mkdirSync(repoDir);
+    const git = (...args) => spawnSync("git", ["-C", repoDir, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", ...args], { encoding: "utf8" });
+    git("init", "-q"); fs.writeFileSync(path.join(repoDir, "base"), "base\n"); git("add", "-A"); git("commit", "-qm", "base");
+    fs.writeFileSync(path.join(repoDir, "target.md"), "# Target\n");
+    fs.writeFileSync(path.join(repoDir, "silent.md"), "# Silent\n");
+    fs.writeFileSync(path.join(repoDir, "citing.md"), "target.md:1\n");
+    fs.writeFileSync(path.join(repoDir, "damaged.md"), "an unrelated unique blob\n");
+    git("add", "-A"); git("commit", "-qm", "head");
+    const make = (name) => {
+      const out = path.join(dir, name); fs.mkdirSync(out);
+      const diffText = git("diff", "--no-color", "HEAD~1..HEAD", "--", `${name}.md`).stdout;
+      const r = { ...twoUnits(diffText, [{ path: `${name}.md`, added: "1", does: "A page.", serves: [1], verdict: "keep" }]), units: [] };
+      fs.writeFileSync(path.join(out, "source.diff"), diffText); fs.writeFileSync(path.join(out, "review.json"), JSON.stringify(r));
+      return { out, file: path.join(out, "review.json") };
+    };
+    const target = make("target"), silent = make("silent");
+    const call = (command, f, env = {}) => spawnSync(process.execPath, [SCRIPT, command, f.file, repoDir], { encoding: "utf8", env: { ...process.env, ...env } });
+    const saved = (f) => JSON.parse(fs.readFileSync(path.join(f.out, "ground.json"), "utf8"));
+    const problems = [];
+    const first = call("ground", target), empty = call("ground", silent);
+    if (first.status !== 0 || saved(target).citations?.length !== 1 || empty.status !== 0 || JSON.stringify(saved(silent).citations) !== "[]" || /citation search.*not confirmed/i.test(empty.stderr)) problems.push("clean search or no-match");
+    const traced = call("ground", silent, { GIT_TRACE: "1" });
+    if (traced.status !== 0 || !/citation search.*not confirmed/i.test(traced.stderr) || !/git grep/i.test(traced.stderr) || !/trace:/i.test(traced.stderr) || "citations" in saved(silent)) problems.push(`trace: ${traced.stderr}`);
+    const oid = git("rev-parse", "HEAD:damaged.md").stdout.trim(), blob = path.join(repoDir, ".git", "objects", oid.slice(0, 2), oid.slice(2)), bytes = fs.readFileSync(blob);
+    fs.unlinkSync(blob);
+    for (const [f, expectedStatus] of [[target, 0], [silent, 1]]) {
+      const native = git("grep", "-n", "-I", "-F", "--full-name", "-e", `${path.basename(f.file === target.file ? "target.md" : "silent.md")}:`, "HEAD", "--");
+      const result = call("ground", f), value = saved(f), checked = call("check", f);
+      if (native.status !== expectedStatus || !native.stderr || result.status !== 0 || !result.stderr.includes(oid) || !/unable to read/.test(result.stderr) || !/citation search.*not confirmed/i.test(result.stderr) || "citations" in value || !Array.isArray(value.candidates) || !/citation search.*not confirmed/i.test(checked.stderr)) problems.push(`missing blob ${expectedStatus}: native=${native.status}, ground=${result.stderr}, check=${checked.stderr}`);
+    }
+    fs.writeFileSync(blob, bytes);
+    const realGit = spawnSync("which", ["git"], { encoding: "utf8" }).stdout.trim(), bin = path.join(dir, "bin"); fs.mkdirSync(bin);
+    const shim = path.join(bin, "git"), writeShim = (body) => fs.writeFileSync(shim, `#!/bin/sh\n${body}\n`, { mode: 0o755 });
+    const checkout = checkoutOf(repoDir), files = parseDiff(fs.readFileSync(path.join(target.out, "source.diff"), "utf8"));
+    writeShim(`if [ "$3" = cat-file ]; then echo simulated-reader-failure >&2; exit 7; fi\nexec "${realGit}" "$@"`);
+    const oldPath = process.env.PATH, oldError = console.error, diagnostics = [];
+    let failedRead;
+    try {
+      process.env.PATH = `${bin}:${oldPath}`;
+      console.error = (...args) => diagnostics.push(args.join(" "));
+      failedRead = citationsOf(files, checkout);
+    } finally { process.env.PATH = oldPath; console.error = oldError; }
+    if (failedRead !== null || !diagnostics.join("\n").includes("simulated-reader-failure")) problems.push(`cat-file: ${JSON.stringify(failedRead)} ${diagnostics.join(" ")}`);
+    for (const [label, body] of [["missing", 'while IFS= read -r line; do printf "%s missing\\n" "$line"; done'], ["truncated", 'printf "abc blob 100\\nshort"']]) {
+      writeShim(`if [ "$3" = cat-file ]; then ${body}; exit 0; fi\nexec "${realGit}" "$@"`);
+      const messages = [];
+      let result;
+      try {
+        process.env.PATH = `${bin}:${oldPath}`;
+        console.error = (...args) => messages.push(args.join(" "));
+        result = citationsOf(files, checkout);
+      } finally { process.env.PATH = oldPath; console.error = oldError; }
+      if (result !== null || !messages.length) problems.push(`cat-file ${label}: ${JSON.stringify(result)} ${messages.join(" ")}`);
+    }
+    writeShim(`if [ "$3" = ls-tree ]; then echo simulated-tree-diagnostic >&2; exit 7; fi\nexec "${realGit}" "$@"`);
+    const failedTree = call("ground", target, { PATH: `${bin}:${process.env.PATH}` });
+    if (failedTree.status !== 0 || !/ls-tree/i.test(failedTree.stderr) || !/simulated-tree-diagnostic/.test(failedTree.stderr) || "citations" in saved(target)) problems.push(`ls-tree: ${failedTree.stderr}`);
+    writeShim(`if [ "$3" = ls-tree ]; then kill -TERM $$; fi\nexec "${realGit}" "$@"`);
+    const signalled = call("ground", target, { PATH: `${bin}:${process.env.PATH}` });
+    if (signalled.status !== 0 || !/ls-tree/i.test(signalled.stderr) || !/SIGTERM/.test(signalled.stderr) || "citations" in saved(target)) problems.push(`signal: ${signalled.stderr}`);
+    writeShim(`if [ "$3" = ls-tree ]; then /bin/rm "$0"; fi\nexec "${realGit}" "$@"`);
+    const failedSpawn = call("ground", target, { PATH: bin });
+    if (failedSpawn.status !== 0 || !/grep/i.test(failedSpawn.stderr) || !/ENOENT/.test(failedSpawn.stderr) || "citations" in saved(target)) problems.push(`spawn: ${failedSpawn.stderr}`);
+    const old = saved(target); delete old.citations; fs.writeFileSync(path.join(target.out, "ground.json"), JSON.stringify(old));
+    if (!/citation search.*not confirmed/i.test(call("check", target).stderr)) problems.push("legacy SHA without citations");
+    old.sha = null; fs.writeFileSync(path.join(target.out, "ground.json"), JSON.stringify(old));
+    if (/citation search.*not confirmed/i.test(call("check", target).stderr)) problems.push("no-SHA ground");
+    return !problems.length || problems.join("\n");
   });
 
 test("a recorded session confirms a step as a run does: a ran statement whose source is the session's record passes, the printout gives what ran, at which revision, by whom and where, and a session at an earlier revision is a run on other code",

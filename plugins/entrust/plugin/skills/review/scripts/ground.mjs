@@ -50,7 +50,8 @@ export function checkoutOf(dir) {
 // file, and a line keeps no carriage return. `many` reads a list of files at the commit in one git process.
 const linesOf = (text) => text.split("\n").map((l) => l.replace(/\r$/, ""));
 function reader(root, sha) {
-  const cache = new Map();
+  const cache = new Map(), diagnostics = new Map();
+  let failed = false;
   const inside = (rel) => { const abs = path.resolve(root, rel); return abs !== root && abs.startsWith(root + path.sep) ? path.relative(root, abs).split(path.sep).join("/") : null; };
   const many = (rels) => {
     const want = [...new Set(rels)].filter((rel) => !cache.has(rel));
@@ -58,15 +59,23 @@ function reader(root, sha) {
     const ok = want.filter((rel) => { const at = inside(rel); if (!at || /\n/.test(at)) { cache.set(rel, null); return false; } return true; });
     if (!ok.length) return;
     const r = spawnSync("git", ["-C", root, "cat-file", "--batch"], { input: ok.map((rel) => `${sha}:${inside(rel)}\n`).join(""), maxBuffer: 1024 * 1024 * 1024 });
+    if (r.status !== 0 || r.signal || r.error || r.stderr?.length) {
+      failed = true;
+      console.error(`warning: git cat-file --batch status ${r.status}${r.signal ? `, signal ${r.signal}` : ""}${r.error ? `, ${r.error}` : ""}${r.stderr?.length ? `\n${r.stderr.toString("utf8").trimEnd()}` : ""}`);
+    }
     const out = r.status === 0 ? r.stdout : Buffer.alloc(0);
     let at = 0;
     for (const rel of ok) {
       const eol = out.indexOf(10, at);
-      if (eol < 0) { cache.set(rel, null); continue; }
-      const head = out.subarray(at, eol).toString("utf8").split(" ");
+      if (eol < 0) { diagnostics.set(rel, `incomplete output: ${out.subarray(at).toString("utf8")}`); cache.set(rel, null); continue; }
+      const line = out.subarray(at, eol).toString("utf8"), head = line.split(" ");
       at = eol + 1;
-      if (head.length !== 3) { cache.set(rel, null); continue; }
+      if (head.length !== 3) { diagnostics.set(rel, line); cache.set(rel, null); continue; }
       const size = +head[2];
+      if (!Number.isSafeInteger(size) || size < 0 || at + size >= out.length || out[at + size] !== 10) {
+        diagnostics.set(rel, `incomplete output after ${line}`); cache.set(rel, null); at = out.length; continue;
+      }
+      if (head[1] !== "blob") diagnostics.set(rel, line);
       cache.set(rel, head[1] === "blob" ? linesOf(out.subarray(at, at + size).toString("utf8")) : null);
       at += size + 1;
     }
@@ -83,6 +92,8 @@ function reader(root, sha) {
     return lines;
   };
   read.many = many;
+  read.failed = () => failed;
+  read.diagnostic = (rel) => diagnostics.get(rel);
   return read;
 }
 
@@ -462,13 +473,36 @@ export function citationsOf(files, checkout, { limit = 2000 } = {}) {
   if (!checkout.sha) return null;
   const tree = git(checkout.root, ["ls-tree", "-r", "-z", "--name-only", checkout.sha]);
   const bases = [...new Set(files.map((f) => path.posix.basename(f.path)))];
-  const hits = git(checkout.root, ["grep", "-n", "-I", "-F", "--full-name", ...bases.flatMap((b) => ["-e", `${b}:`]), checkout.sha, "--"]);
-  if (tree.status !== 0 || ![0, 1].includes(hits.status)) return null;
+  const hits = git(checkout.root, ["grep", "-z", "-n", "-I", "-F", "--full-name", ...bases.flatMap((b) => ["-e", `${b}:`]), checkout.sha, "--"]);
+  let unconfirmed = false;
+  for (const [name, result, statuses] of [["ls-tree", tree, [0]], ["grep", hits, [0, 1]]]) {
+    if (result.error || result.signal || !statuses.includes(result.status) || result.stderr) {
+      console.error(`warning: citation search not confirmed: git ${name} status ${result.status}${result.signal ? `, signal ${result.signal}` : ""}${result.error ? `, ${result.error}` : ""}${result.stderr ? `\n${result.stderr.trimEnd()}` : ""}`);
+      unconfirmed = true;
+    }
+  }
+  if (unconfirmed) return null;
   const tracked = tree.stdout.split("\0").filter(Boolean), read = reader(path.resolve(checkout.root), checkout.sha), named = new Map();
   const fileOf = (p) => { if (!named.has(p)) { const all = tracked.filter((t) => t === p || t.endsWith(`/${p}`)); named.set(p, all.length === 1 ? all[0] : null); } return named.get(p); };
   const inDiff = new Set(files.map((f) => f.path)), added = new Set(files.flatMap((f) => f.hunks.flat().filter((l) => l.kind === "add").map((l) => `${f.path}:${l.new}`)));
   const token = new RegExp(`([\\w.@/-]*(?:${bases.map((b) => b.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})):(\\d+)(?:-(\\d+))?`, "g");
-  const rows = (hits.status === 0 ? hits.stdout.split("\n") : []).map(grepRow).filter((m) => m && !added.has(`${m[1]}:${m[2]}`));
+  // With -z, Git separates the revision:path and line number with NULs, then ends the text with a newline.
+  const rows = [], output = hits.stdout, prefix = `${checkout.sha}:`;
+  for (let at = 0; at < output.length;) {
+    const endPath = output.indexOf("\0", at), endNumber = output.indexOf("\0", endPath + 1), endText = output.indexOf("\n", endNumber + 1);
+    const name = endPath < 0 ? "" : output.slice(at, endPath), n = endNumber < 0 ? "" : output.slice(endPath + 1, endNumber);
+    if (endPath < 0 || endNumber < 0 || endText < 0 || !name.startsWith(prefix) || !/^[1-9]\d*$/.test(n)) {
+      console.error("warning: citation search not confirmed: git grep returned incomplete or unrecognised output");
+      return null;
+    }
+    const rel = name.slice(prefix.length);
+    if (!added.has(`${rel}:${n}`)) rows.push([null, rel, n, output.slice(endNumber + 1, endText)]);
+    at = endText + 1;
+  }
+  if (hits.status === 0 && !output.length) {
+    console.error("warning: citation search not confirmed: git grep returned no output with status 0");
+    return null;
+  }
   const length = (p) => { const lines = read(p); return lines && (lines.at(-1) === "" ? lines.length - 1 : lines.length); };
   // A page's headings: a citation's section runs from the one above it to the next.
   const headings = new Map(), sectionOf = (p, n) => {
@@ -476,7 +510,12 @@ export function citationsOf(files, checkout, { limit = 2000 } = {}) {
     const all = headings.get(p), next = all.find((h) => h > n);
     return [all.filter((h) => h <= n).at(-1) ?? 1, (next ?? length(p) + 1) - 1];
   };
-  read.many([...new Set(rows.flatMap((m) => [m[1], ...[...m[3].matchAll(token)].map((t) => fileOf(t[1])).filter((p) => p && inDiff.has(p))]))]);
+  const required = [...new Set(rows.flatMap((m) => [m[1], ...[...m[3].matchAll(token)].map((t) => fileOf(t[1])).filter((p) => p && inDiff.has(p))]))];
+  read.many(required);
+  for (const rel of required) if (!read(rel)) {
+    console.error(`warning: citation search not confirmed: git cat-file could not read ${rel}: ${read.diagnostic(rel) ?? "no output"}`);
+    return null;
+  }
   const citations = [], seen = new Set();
   let more = 0;
   for (const [, at, n, text] of rows) for (const t of text.matchAll(token)) {
@@ -490,6 +529,7 @@ export function citationsOf(files, checkout, { limit = 2000 } = {}) {
     if (citations.length >= limit) { more++; continue; }
     citations.push({ at: `${at}:${n}`, cites, quote: text.trim().slice(0, 160), ...(purposeOfPath(at) === "docs" ? { in: sectionOf(at, +n) } : {}), ...(adds ? {} : { beyond: true, lines: size }) });
   }
+  if (read.failed()) return null;
   return { citations, more };
 }
 
