@@ -41,6 +41,10 @@ and [visual evidence](#visual-evidence) for pictures.
    production code where the script found no entry point stands on the review's reading alone, and the verifier
    confirms it by reading. Run it before the checking agents get the printout, which lists
    those places for them.
+   It also saves `citations`: each place outside the diff's added lines that cites, as `path:line`, a line the diff
+   adds or one past the end of its file, with the citing line, and in `citations_more` how many more it found than it
+   lists. This list too is found by script and not complete; the printout gives the citations the record does not
+   follow.
 4. `node "<skill-dir>/scripts/report.mjs" check <out>/review.json <repo>` until it passes. The repository argument
    authorizes reading that checkout, not a path chosen by `ground.json`. Without it, quotes are checked beside the
    record only and a warning says the repository was not checked. It checks the fields, the
@@ -48,6 +52,11 @@ and [visual evidence](#visual-evidence) for pictures.
    about a large block given one verdict without `whole`, about kept blocks that serve no requirement or only requirements to confirm no
    question asks about, and about a kept unit holding an open block; for the decision-card fields, about an
    external source without a quote, a historical picture without a revision, a `ran` statement on an external source without a revision, and a card thin without broken links.
+   With a `ground.json`, it warns while a citation is not followed, and names apart each such citation of a line past
+   the end of its file. A citation is followed when a place the record names (`at`) is at the citing line or, in a
+   file of prose such as Markdown, anywhere under the heading that holds it; or when a coverage statement names in
+   backticks the citing file or a folder that holds it. Answer the warnings with a finding, a question, an idea or a
+   source at the citing place, or with a coverage statement that names the files not followed.
    It cannot check that the words are true, nor that a place named to reject a challenge refutes it.
 5. Read the record itself back as a whole, not the printout, which gives no block's lines: the verdict,
    `now`, `target`, units, mechanism decisions and steps describe one solution; a removal leaves no orphaned state;
@@ -113,7 +122,8 @@ of the same diff, so the owner's answers to the items it leaves unchanged come w
                  { "path": "src/a.js", "added": "20-24", "unit": "storeUpload",
                    "does": "...", "serves": [], "verdict": "question", "questions": [1] }],
       "routes": [{ "title": "an upload gets its thumbnails", "requirements": [2],
-                   "steps": [{ "block": 1, "role": "picks the sizes", "value": "[64, 256]" },
+                   "steps": [{ "at": "src/form.js:8", "quote": "onDrop(files)", "role": "drops a picture", "actor": "user" },
+                             { "block": 1, "role": "picks the sizes", "value": "[64, 256]", "via": "the file onDrop passes, src/form.js:9" },
                              { "block": 2, "role": "writes each size", "via": "the sizes storeUpload returns, src/a.js:16" },
                              { "at": "src/store.js:40", "quote": "return put(key, bytes)", "role": "stores each file", "via": "write's call, src/a.js:22" }] }],
       "challenges": [{ "from": "target", "point": "...", "outcome": "rejected", "at": "path:line", "note": "what that place shows" }],
@@ -184,8 +194,8 @@ Keep the stage ledgers beside the frozen draft for attribution and efficient rep
 - **Checks.** Manual scenarios grounded in the code: `from`, `do`, `expect`, `requirements`. Proposals, not runs. A
   gap a test can assert goes to the author as a finding in the `tests` direction; a check may still cover it for a
   person who wants to see it. Optional: `route`, the point of a flow it exercises (`{"route": n, "step": n}`, or
-  `"link": n`, not both). For a step or a transition no test confirms, a check is a charter: what to try there and
-  what to look for, not a script of every keystroke. `confirmedBy`, as on a route, when a test asserts the same scenario; `observations`, the
+  `"link": n`, not both). For a step or a transition no run confirms, a check is a charter: what to try there and
+  what to look for, not a script of every keystroke. `confirmedBy`, as on a route, when a run shows the same scenario; `observations`, the
   results the owner's export carried, each a `result` (`pass`, `fail`, `could-not-run` or `observed`), `diff` (the
   export's `diff_sha256`, which names the diff it was made on), `revision` when the export names one, its
   `conditions` and `note` as written, and `by` when someone other than the owner made it. An observation belongs to
@@ -230,11 +240,23 @@ Keep the stage ledgers beside the frozen draft for attribution and efficient rep
   - `stops`, on a step the path does not leave, names the finding (a defect) or the question (open) that says whether
     it should go on: `{"finding": id}` or `{"question": n}`. `findings` and `questions` on any step name what the
     review found or asks there without ending the path.
-  - `confirmedBy`, on a step or a link, cites the test that asserts it: the run, a `ran` coverage statement by `ref`,
-    and the assertion, `at` its place with its `quote`. Without it a step is read, and the page never shows it as
-    tested; a test that asserts something else does not confirm it. A run at another revision than the passport's
-    head is warned of and shown as tested on other code; if either revision is missing, the match is unknown. A step `at` a line this diff changes is
-    warned of: name its block. A route above 12 steps is warned of.
+  - `actor`, on a step, names who acts there: `user`, the user (a word or an answer the session waits for, the report
+    they get); `session`, the session that follows the text; `script`, a script that runs; any other text, a fresh
+    agent the session starts, by the name the text gives it. A step without it is the session's in a file of prose
+    such as Markdown, and a script's in any other. The reviewer sets it where that default is wrong, at a wait for
+    the user or an agent, because no line names its actor mechanically; without it the page cannot draw that step in
+    its lane or mark it in the matrix. A route with an `actor` is drawn in lanes, the user's, the session's, the
+    agents' and the scripts', and is warned of while no step of it is the user's: write the step where the session
+    waits for the user's word or reports to them; a route that never does keeps the warning. The blocks that two such
+    routes take as the session's steps are the columns of a matrix of route by step on Summary. A route of `states`
+    takes none.
+  - `confirmedBy`, on a step or a link, cites the run that shows it: a `ran` coverage statement by `ref`, and the
+    line that shows it, `at` its place with its `quote`, which is a test's assertion or the line of a recorded
+    session's record or marks where the session does it. For a session, the statement's `revision` is the revision
+    of the skill it ran on. Without it a step is read, and the page never shows it as confirmed by a run; a run
+    that shows something else does not confirm it. A run at another revision than the passport's head is warned of
+    and shown as run on other code; if either revision is missing, the match is unknown. A step `at` a line this
+    diff changes is warned of: name its block. A route above 12 steps is warned of.
 - **Challenges.** The points the review page says to record: `from` (`target`, `critic` or `verifier`; a difference
   between the two targets is from `target`; for a point two raise, the first, the note naming the other; `reviewer`
   for a candidate of your own you set aside on a place in the code, always `rejected`, so the owner sees it was

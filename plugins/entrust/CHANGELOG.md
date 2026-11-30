@@ -3,6 +3,30 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## Unreleased
+
+- review reviews a skill as a whole. Its new page, `references/skill.md`, says what differs from a review of code:
+  the skill's folder against the empty tree as the diff, the owner's words as the task, a page's blocks divided to a
+  step, a table row or a list item, a route for each row of the skill's route table with the user's waits, the agents
+  it starts and the commands it runs as steps, and the outside places that cite its lines. A review of rnd by 0.53.1
+  left who waits, which agent starts and which script runs as words in a step's role, and found the ledger entries
+  that cite rnd's lines only by search.
+- A route's step may name its `actor`: `user`, `session`, `script`, or a fresh agent by its name; without it a step
+  in a file of prose is the session's and any other a script's. The page draws a route with an actor in lanes, beside
+  Flow and List, and the routes in lanes as a matrix of route by step on Summary; the printout gives each step's actor
+  and the matrix. `check` refuses an actor on a `states` route, a reserved word spelt another way and two spellings of
+  one agent, and warns of a route in lanes with no step of the user's. A record without `actor` is drawn and printed as
+  before.
+- A recorded session confirms a route's step through `confirmedBy`, as a test does: a `ran` statement of what the
+  session did, at the revision of the skill it ran on, and the line of its record that shows the step. So the flow's
+  evidence words say a run where they said a test, «Confirmed by a run» for «Confirmed by a test» and «Подтверждено
+  запуском» for «Подтверждено тестом»: the one change every review shows.
+- `ground` saves in `ground.json` the places outside the diff that cite, as `path:line`, a line the diff adds or one
+  past the end of its file. `check` warns until the record follows each, by a place under the citing line's heading
+  or a coverage statement that names the file or its folder; the page lists them on Summary beside the entry points
+  the script found, and a step's panel lists those that cite its block. A review of a change that no tracked file
+  cites so sees nothing new.
+
 ## 0.53.2 — 2026-11-30
 
 - orchestrate presents plans with short bold section labels and nested lists, and lists each agent by model and effort before its

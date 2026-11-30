@@ -1,0 +1,47 @@
+# A skill reviewed as a whole
+
+A skill reviewed as a whole is a change that adds every line of its folder, in the ordinary record, and its scripts
+are reviewed as code. This page gives only what differs from a review of code. The skill's pages are measured by
+[rnd's writing page](../../rnd/references/writing.md), as code is by [the design standard](design-standard.md).
+
+## The diff, the task and the blocks
+
+- The diff is the skill's folder against the empty tree; with git,
+  `git diff $(git hash-object -t tree /dev/null) <head> -- <skill-folder>`. `range` names the command, and
+  `passport.base` the empty tree.
+- The task is the owner's words on what the skill is for, with the decisions recorded about it and the project rules
+  that name it, saved and quoted as [the data contract](report-data.md#making-it) says. The skill's own text, its
+  description included, is the change, not the task.
+- When none of these is saved, ask for them in the plan: without them every requirement is one to confirm, and most
+  blocks become questions.
+- Divide each block `scaffold` writes in a page down to one decision: a numbered step, a table row, a list item.
+
+## Routes
+
+One route per row of the skill's route table, or, for a skill without one, per behaviour as
+[Routes](report-data.md#fields) says. Its steps, in the order the route takes them:
+
+| What the route meets | Its step |
+|---|---|
+| a numbered step it takes | at that step's block |
+| a wait for the user's word, a question to the user, a report to them | at that line's block, `actor` `user` |
+| a fresh agent started | at the agent's row or brief, `actor` the agent's name as the text gives it |
+| a command run | a further step, at the block of the command's entry in the script |
+| a return to an earlier step, a loop, a turn on a script's exit status | a link, its condition in `via` |
+| a numbered step it skips | none |
+
+Routes that take the same step name the same block, so that the page's matrix of route by step can join them.
+
+## Evidence
+
+- What a page makes an agent do is shown only by a session that followed it. A claim of it that rests on reading the
+  page is `read`.
+- A recorded session confirms the steps it shows through `confirmedBy`, as [Routes](report-data.md#fields) says.
+
+## Citations
+
+With every line added, `ground` lists each place outside the skill that cites one of its lines by `path:line`, such
+as an entry of a ledger of defects or a record of earlier work. Read each, or name in a coverage statement the files
+or folders left unread, such as the records of earlier revisions. A defect a place states that still holds at the
+head is a finding or a question sourced at that place. [Making it](report-data.md#making-it) says when a citation
+counts as followed.
