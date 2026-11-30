@@ -97,3 +97,23 @@ in a code span answered `moved`, a changed constant in a script, a typo-tolerate
 - The nine questions of the v0 review, on its page ([iter1/review/response.md](iter1/review/response.md)).
 - Whether the owner's answers on a review page count as their word for `retired` in rnd's gate (the architect's
   question; not needed before iteration 3).
+
+## The owner's review comment on PR #128 (2026-11-30 11:36), to answer in the next session
+
+[The comment](https://github.com/Nowely/agent-skills/pull/128#issuecomment) reviewed `19739f3`. Session's reading,
+not yet acted on:
+
+- Code of v1, to fix with tests (all hold on reading): F1 a matrix cell may select another actor's step (the
+  coordinator kept it as designed; the reproduction refutes that); F16 the past-the-end warning blames the citing file
+  though the scanner cannot tell the cited revision; F19 skill.md says "every place" for a capped, partial search;
+  F20 a failed `git grep` reads as no citations; F21 the matrix shows an unknown revision as other code; F22 Markdown
+  under `tests/` or `assets/` falls into the script lane, against the contract.
+- Record, as errata without changing frozen data: 7 put `task.md`/`discussion.md` beside v0's record; 8, 9, 16 v0's
+  wrong test line, overstated comparison and shifted witness; 10, 11 mock-up build inputs (`mockups.js` was not
+  copied; paths are run-local); 12 goal-1/2 call the paraphrase verbatim; 13 E183, E202, E200 wording; 14 README stale
+  and linking `issues-draft.md`; 15 `printout-final.txt` not committed; 17 one audit line; 18 relative links in the
+  frozen task files.
+- The pre-existing focusable `li` without a role (runtime.js:917): an ISSUES entry.
+- For the owner: Q3 (is the paraphrase of the goal right) and Q4 (does "scripts by meaning" set review depth or only
+  presentation).
+- "The browser suite did not run" holds for that review's environment; here it ran 141 of 141 (`iter2/v2/ledger.md`).
