@@ -95,7 +95,7 @@ ${s.missing ? `<p>${esc(t("not-compared"))}: ${prose(s.missing)}</p>` : ""}`;
   const cited = (g) => {
     if (!g?.list.length) return "";
     const byFile = new Map();
-    for (const x of g.list) { const f = x.at.slice(0, x.at.lastIndexOf(":")); byFile.set(f, [...(byFile.get(f) ?? []), x]); }
+    for (const x of g.list) byFile.set(x.file, [...(byFile.get(x.file) ?? []), x]);
     const counts = [t.count("p.count.places", g.found), t.count("p.count.files", g.files), g.beyond && t("p.ground.beyond", g.beyond), g.list.some((x) => !x.followed) && t("p.ground.unfollowed", g.list.filter((x) => !x.followed).length)].filter(Boolean).join(" · ");
     return `<h3>${esc(t("p.ground.cited"))}: ${esc(counts)}</h3><p class="muted">${esc(t("p.ground.citations-note"))}</p><ul>${[...byFile].map(([f, list]) => `<li><code>${esc(f)}</code> (${list.length})<ul>${list.map((x) => `<li><code>${esc(x.at)}</code> → <code>${esc(x.cites)}</code>${x.beyond ? ` (${esc(t("ground.beyond"))}${typeof x.lines === "number" ? `; ${esc(t("p.ground.lines", x.lines))}` : ""})` : ""} · ${esc(t(x.followed ? "p.ground.followed" : "p.ground.not-followed"))}: ${esc(x.quote)}</li>`).join("")}</ul></li>`).join("")}</ul>${g.more ? `<p class="muted">${esc(t("p.ground.more", g.more))}</p>` : ""}`;
   };

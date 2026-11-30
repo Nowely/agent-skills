@@ -116,7 +116,7 @@ export const ACTORS = ["user", "session", "script"];
 export const LANES = ["user", "session", "agent", "script"];
 export function laneOf(step, review) {
   if (step?.actor !== undefined) return ACTORS.includes(step.actor) ? step.actor : "agent";
-  const file = step?.block !== undefined ? review.blocks?.[step.block - 1]?.path : /^(.+?):\d+(?:-\d+)?$/.exec(String(step?.at ?? ""))?.[1] ?? step?.at;
+  const file = step?.block !== undefined ? review.blocks?.[step.block - 1]?.path : placeOf(step?.at ?? "")?.path ?? step?.at;
   return typeof file === "string" && purposeOfPath(file) === "docs" ? "session" : "script";
 }
 // A route is drawn in lanes when a step of it names who acts; a route of states has no actors.
@@ -712,8 +712,6 @@ export function check(review, files, directory, trustedRepo) {
       confirmations(lw, l?.confirmedBy);
     });
     if (links) steps.forEach((_, k) => { if (!links.some((l) => l?.from === k + 1 || l?.to === k + 1)) errors.push(`${who} step ${k + 1} is on no link`); });
-    if (hasLanes(route) && !steps.some((s) => laneOf(s, review) === "user"))
-      warnings.push(`${who} says who acts and has no step of the user: write the step where the session waits for the user's word or reports to them; a route that never does keeps this warning`);
   });
   // A check a person runs, as the record keeps it: the point of a route it exercises, the test that asserts the same,
   // and what the owner observed earlier — each result at the revision and in the conditions it was made in, never
@@ -790,7 +788,7 @@ export function check(review, files, directory, trustedRepo) {
     // diff adds, and those that cite a line past the end of its file, each answered apart.
     const citations = followedCitations(g, review);
     const loose = (citations?.list ?? []).filter((c) => !c.followed), inRange = loose.filter((c) => !c.beyond), past = loose.filter((c) => c.beyond);
-    const byFile = [...inRange.map((c) => placeOf(c.at)?.path ?? c.at).reduce((m, f) => m.set(f, (m.get(f) ?? 0) + 1), new Map())];
+    const byFile = [...inRange.map((c) => c.file).reduce((m, f) => m.set(f, (m.get(f) ?? 0) + 1), new Map())];
     if (inRange.length) warnings.push(`${inRange.length} places in ${byFile.length} files outside the diff cite lines it adds, and nothing in the record follows them (${byFile.slice(0, 6).map(([f, n]) => `${f} ${n}`).join("; ")}${byFile.length > 6 ? "; …" : ""}): name each place in a finding, a question, an idea or a source, or say in a coverage statement which were not followed, naming their files or a directory that holds them in backticks`);
     if (past.length) warnings.push(`${past.length} places outside the diff cite a line past the end of its file, and nothing in the record follows them (${past.slice(0, 6).map((c) => `${c.at} cites ${c.cites}, past the end of ${placeOf(c.cites)?.path ?? c.cites}${c.lines === null ? "" : `, which has ${c.lines} lines`}`).join("; ")}${past.length > 6 ? `; ${past.length - 6} more` : ""}): a citation of a line that is not there is a finding about the citing file; or name the file in backticks in a coverage statement`);
     ground = { found: found.length, unlisted, unseen, steps: of, checked: quotes.checked, skipped: quotes.skipped, citations };

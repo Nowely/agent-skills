@@ -797,7 +797,7 @@ function flowPanel(sel) {
     const nav = (d, word) => k + d >= 0 && k + d < total ? `<button class="btn sm" data-act="flow-step" data-route="${p.i}" data-k="${k + d}">${esc(word)}</button>` : `<span></span>`;
     return panelWrap(esc(`${L("p.route")} · ${L("p.route.of", n(k + 1), n(total))}`), prose(s.role), `<div class="psec"><p class="small">${back}</p><dl class="kv">
       <dt>${esc(L("p.place"))}</dt><dd>${b ? `${chip("b", b.id)} <span class="mono small">${slashBreaks(b.path)}</span> <span class="muted small">${esc(b.where)}</span>` : `<span class="mono small">${slashBreaks(s.at)}</span>`}</dd>
-      ${s.lane ? `<dt>${esc(L("p.flow.actor"))}</dt><dd><span class="fn-actor l-${s.lane}">${esc(L("p.lane." + s.lane))}</span>${s.lane === "agent" ? ` ${esc(s.actor)}` : ""}${s.actor === null ? ` <span class="muted small">${esc(L("p.flow.actor-default"))}</span>` : ""}</dd>` : ""}
+      ${s.lane ? `<dt>${esc(L("p.flow.actor"))}</dt><dd><span class="fn-actor l-${s.lane}">${esc(L("p.lane." + s.lane))}</span>${s.lane === "agent" ? ` ${esc(s.actor)}` : ""}</dd>` : ""}
       ${s.value ? `<dt>${esc(L("route.value"))}</dt><dd class="mono small">${prose(s.value)}</dd>` : ""}${!r.links && k && s.via ? `<dt>${esc(L("route.via"))}</dt><dd>${prose(s.via)}</dd>` : ""}</dl>
       ${ins.length ? `<h3 class="gap-top">${esc(L("p.flow.arrives"))}</h3><ul class="plain">${linkRows(ins, (l) => L("p.flow.from-step", n(l.from)))}</ul>` : ""}
       ${outs.length ? `<h3 class="gap-top">${esc(L("p.flow.leaves"))}</h3><ul class="plain">${linkRows(outs, (l) => L("p.flow.to-step", n(l.to)))}</ul>` : ""}</div>
@@ -847,12 +847,12 @@ function groundHtml() {
 // end of its file.
 const citeTags = (c) => `${c.followed ? `<span class="tag ok">${esc(L("p.ground.followed"))}</span>` : `<span class="tag warn">${esc(L("p.ground.not-followed"))}</span>`}${c.beyond ? ` <span class="tag bad">${esc(L("ground.beyond"))}</span>${typeof c.lines === "number" ? ` <span class="muted small">${esc(L("p.ground.lines", n(c.lines)))}</span>` : ""}` : ""}`;
 const citedPlace = (c) => c.place?.file != null && !c.beyond ? `<a class="linkbtn mono small" href="#diff/line/${c.place.file}:+${c.place.line}">${esc(c.cites)}</a>` : `<span class="mono small muted">${esc(c.cites)}</span>`;
-const citeItem = (c, { file = true } = {}) => `<li class="cite"><div class="cite-h"><span class="mono small">${esc(file ? c.at : `:${cutLast(c.at, ":")[1]}`)}</span> <span class="muted small">→</span> ${citedPlace(c)} ${citeTags(c)}</div><div class="mono small sub cite-q">${esc(c.quote)}</div></li>`;
+const citeItem = (c, { file = true } = {}) => `<li class="cite"><div class="cite-h"><span class="mono small">${esc(file ? c.at : c.at.slice(c.file.length))}</span> <span class="muted small">→</span> ${citedPlace(c)} ${citeTags(c)}</div><div class="mono small sub cite-q">${esc(c.quote)}</div></li>`;
 const unfollowedFirst = (list) => [...list].sort((a, b) => a.followed - b.followed);
 function citedHtml(cites) {
   if (!cites?.list.length) return "";
   const byFile = new Map();
-  for (const c of cites.list) { const f = cutLast(c.at, ":")[0]; byFile.set(f, [...(byFile.get(f) ?? []), c]); }
+  for (const c of cites.list) byFile.set(c.file, [...(byFile.get(c.file) ?? []), c]);
   const loose = (list) => list.filter((c) => !c.followed).length;
   const files = [...byFile].sort(([, a], [, b]) => (loose(b) > 0) - (loose(a) > 0));
   const counts = [P("p.count.places", cites.found), P("p.count.files", cites.files), cites.beyond && L("p.ground.beyond", n(cites.beyond)), loose(cites.list) && L("p.ground.unfollowed", n(loose(cites.list)))].filter(Boolean).join(" · ");
@@ -870,19 +870,29 @@ const routeEvidence = (r) => { const items = [...r.steps.map((s, k) => ["s", k, 
 // The routes that say who acts, side by side, above their rows: a row per route, a column per step of the session
 // two or more of them share, each cell the route's step there — who else acts at it, a return into it, what was found
 // or asked there and the run that confirms it — opening the step in its route's flow; an empty cell is a ring.
-const shortName = (name) => name.trim().split(/\s+/).map((w) => w[0]).join("").slice(0, 3).toUpperCase();
+// Each agent of the matrix by the initials of its name, a number after them where two agents' initials are the same.
+const initials = (name) => name.trim().split(/\s+/).map((w) => w[0]).join("").slice(0, 3).toUpperCase();
+function shortNames(names) {
+  const short = new Map(), taken = new Set();
+  for (const name of names) {
+    const base = initials(name), shared = names.filter((x) => initials(x) === base).length > 1;
+    let k = 1, s = shared ? base + k : base;
+    while (taken.has(s)) s = base + ++k;
+    taken.add(s); short.set(name, s);
+  }
+  return short;
+}
 const ICON_SCRIPT = svg("M3 4.5l3 3-3 3M8 11.5h5"), ICON_BACK = svg("M6 3.5L3 6.5l3 3M3 6.5h6.5a3.5 3.5 0 0 1 0 7H7");
 function matrixHtml() {
   const m = D.matrix; if (!m) return "";
   const steps = (ks) => ks.map((k) => n(k + 1)).join(", ");
   const tone = (s) => !confirmedOf(s) ? "" : testedHere(s) ? " ok" : " warn";
-  const agents = new Map();
+  const agents = shortNames([...new Set(m.rows.flatMap((row) => row.cells.flatMap((c) => c?.agents.map((a) => a.name) ?? [])))]);
   const cell = (i, c) => {
     if (!c) return `<td class="mx-c"><span class="mx-ring" role="img" aria-label="${esc(L("p.matrix.off"))}" title="${esc(L("p.matrix.off"))}"></span></td>`;
     const r = D.routes[i], s = r.steps[c.step];
-    for (const a of c.agents) agents.set(a.name, shortName(a.name));
     const marks = [c.users.length && `<span class="mx-m l-user" title="${esc(`${L("p.matrix.user")}: ${steps(c.users)}`)}">‖</span>`,
-      ...c.agents.map((a) => `<span class="mx-m l-agent" title="${esc(`${a.name} · ${L("p.matrix.agent")}: ${n(a.k + 1)}`)}">${esc(shortName(a.name))}</span>`),
+      ...c.agents.map((a) => `<span class="mx-m l-agent" title="${esc(`${a.name} · ${L("p.matrix.agent")}: ${n(a.k + 1)}`)}">${esc(agents.get(a.name))}</span>`),
       c.scripts.length && `<span class="mx-m l-script" title="${esc(`${L("p.matrix.script")}: ${steps(c.scripts)}`)}">${ICON_SCRIPT}</span>`,
       c.back && `<span class="mx-m back" title="${esc(L("p.matrix.back"))}">${ICON_BACK}</span>`,
       c.items && `<span class="mx-m items" title="${esc(P("p.count.items", c.items))}">${n(c.items)}</span>`].filter(Boolean);

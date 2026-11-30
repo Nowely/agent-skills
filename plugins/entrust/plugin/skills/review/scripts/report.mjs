@@ -21,7 +21,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { address, blank, changedLines, numberOf, parseDiff } from "./diff.mjs";
 import { comparisons } from "./comparisons.mjs";
-import { candidatesOf, checkoutOf, citationsOf, driftOf, placeOf, GROUND } from "./ground.mjs";
+import { candidatesOf, checkoutOf, citationsOf, driftOf, GROUND, HEADING } from "./ground.mjs";
 import { labelsOf, languageOf } from "./labels.mjs";
 import { createSyntax } from "./highlight.mjs";
 import { page } from "./page.mjs";
@@ -76,7 +76,7 @@ function markdown(review, { blocks, requirements, units, target, mechanisms, sce
     return `${c.step + 1}${marks.length ? ` (${marks.join("; ")})` : ""}`; };
   // The places outside the diff that cite its lines and that nothing in the record follows, by the file that cites.
   const loose = (ground?.citations?.list ?? []).filter((c) => !c.followed);
-  const citing = [...loose.reduce((m, c) => { const f = placeOf(c.at)?.path ?? c.at; return m.set(f, [...(m.get(f) ?? []), c]); }, new Map())];
+  const citing = [...loose.reduce((m, c) => m.set(c.file, [...(m.get(c.file) ?? []), c]), new Map())];
   const resultWord = (r) => ({ pass: t("check.result.pass"), fail: t("check.result.fail"), "could-not-run": t("check.result.could-not-run"), observed: t("check.result.observed") })[r];
   return [
     ...(review.passport ? [`${t("passport")}: ${(review.passport.links ?? []).map((l) => `${l.label} (${l.url})`).join("; ")}${review.passport.links?.length ? "; " : ""}`
@@ -169,7 +169,7 @@ function scaffold(input, target) {
     for (const line of hunk) {
       const run = runs.at(-1), last = run.at(-1);
       if (line.kind === "ctx") { if (run.length) runs.push([]); continue; }
-      const starts = prose ? run.some((l) => !blank(l)) && /^#{1,6}\s/.test(line.text) : last && blank(last) && !blank(line) && /^\S/.test(line.text);
+      const starts = prose ? run.some((l) => !blank(l)) && HEADING.test(line.text) : last && blank(last) && !blank(line) && /^\S/.test(line.text);
       if (starts) runs.push([line]); else run.push(line);
     }
     return runs.filter((run) => run.some((line) => !blank(line))).map((run) => {

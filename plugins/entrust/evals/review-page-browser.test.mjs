@@ -1779,7 +1779,8 @@ test("a Russian flow, its step, link and transition panels, its table, a check's
 
 // ---- who acts, the routes side by side and the places that cite the diff (review v1)
 // A skill reviewed as an all-added change: its page, an agent's brief and its check script. Three routes say who acts —
-// the user's word, a fresh reader and an auditor the session starts, the script it runs and the returns on its exits —
+// the user's word, a fresh reader and a final reader the session starts, whose initials are the same, the script it
+// runs and the returns on its exits —
 // and one route through the script says nothing of it. What `ground` saved lists five places outside the diff that cite
 // its lines: one the record follows by an idea at its section, two by a coverage statement naming their directory, one
 // past the end of the page and one nothing follows.
@@ -1798,7 +1799,7 @@ function skillFixture(language) {
   const P = { skill: "skills/notes/SKILL.md", brief: "skills/notes/references/brief.md", check: "skills/notes/scripts/check.mjs" };
   const bytes = added(P.skill, SKILL) + added(P.brief, BRIEF) + added(P.check, CHECK), sha = createHash("sha256").update(bytes).digest("hex");
   // a Russian reviewer names the agents in Russian
-  const fresh = language === "ru" ? "свежий читатель" : "fresh reader", auditor = language === "ru" ? "аудитор" : "auditor";
+  const fresh = language === "ru" ? "свежий читатель" : "fresh reader", auditor = language === "ru" ? "аудитор" : "final reader";
   const ran = [{ ref: "/coverageStructured/0" }, { at: "logs/session-1.md:14", quote: "check exits 0" }], older = [{ ref: "/coverageStructured/1" }, { at: "logs/session-0.md:9", quote: "check exits 1" }];
   const r = {
     title: "The notes skill, whole", range: "4b825dc..HEAD", language, diff: { file: "source.diff", sha256: sha },
@@ -1861,7 +1862,7 @@ const SKILL = skillFixture("en"), SKILL_RU = skillFixture("ru");
 const SKILL_URL = render("skill", SKILL.record, SKILL.bytes, false, { "ground.json": JSON.stringify(SKILL.ground) });
 const SKILL_RU_URL = render("skill-ru", SKILL_RU.record, SKILL_RU.bytes, false, { "ground.json": JSON.stringify(SKILL_RU.ground) });
 
-test("a route that says who acts opens in lanes: a column for each who acts in it, in the order user, session, agent, script, each step in its lane's column and an agent by its name; no edge touches a step but its own two; a step's panel says who acts, by the record's word or by its file",
+test("a route that says who acts opens in lanes: a column for each who acts in it, in the order user, session, agent, script, each step in its lane's column and an agent by its name; no edge touches a step but its own two; a step's panel says who acts, by the record's word or by its file's lane",
   "the record held the order of a skill's steps and nothing of who acts, so the user's word and an agent the session starts read as any other step (review v1, C1; mock-up frame b)",
   cased(SKILL_URL + "#summary/route1", {}, async (page) => {
     const views = await page.locator('#flow-0 [data-act="flow-view"]').evaluateAll((els) => els.map((e) => `${e.dataset.view}:${e.getAttribute("aria-pressed")}`));
@@ -1887,7 +1888,7 @@ test("a route that says who acts opens in lanes: a column for each who acts in i
     }
     return views.join() === "flow:false,list:false,lanes:true" && heads === "User,Session,Agent,Script" && heads2.join("|") === "User,Session,Agent,Script|User,Session,Script"
       && !misplaced.length && Object.values(found).every((x) => !x.length) && /fresh reader/.test(agent) && /Who acts Agent fresh reader/.test(agentPanel)
-      && /Who acts Session by its file: the record names no one/.test(sessionPanel) && asFlow > 0 && lanesLeft === 0
+      && /Who acts Session Leads on by/.test(sessionPanel) && asFlow > 0 && lanesLeft === 0
       || JSON.stringify({ views, heads, heads2, misplaced, found, agent, agentPanel: agentPanel.slice(0, 400), sessionPanel: sessionPanel.slice(0, 400), asFlow, lanesLeft });
   }));
 
@@ -1901,6 +1902,9 @@ test("the routes that say who acts stand side by side: a row for each, a column 
       const marks = (r, c) => page.locator(`${cell(r, c)} .mx-m`).evaluateAll((els) => els.map((e) => e.classList.contains("items") ? `items ${e.textContent}` : e.classList[1]).join());
       // Create at its check: the fresh reader leads into it, it runs the script, the script returns into it, a question asks there, a run at the head confirms it
       const check = await marks(1, 4), plan = await marks(1, 2), agent = await page.locator(`${cell(1, 4)} .mx-m.l-agent`).getAttribute("title");
+      // two agents whose initials are the same keep letters of their own, each with its whole name in its title
+      const short = (r, c) => page.locator(`${cell(r, c)} .mx-m.l-agent`).evaluate((e) => [e.textContent, e.title.split(" · ")[0]]);
+      const [fresh, final] = [await short(1, 4), await short(2, 5)];
       const here = await page.locator(`${cell(1, 4)} button`).getAttribute("class"), other = await page.locator(`${cell(2, 4)} button`).getAttribute("class");
       const rings = await page.locator("#sum-matrix tbody tr:nth-child(3) .mx-ring").count(), ringButtons = await page.locator(`${cell(3, 1)} button, ${cell(3, 3)} button`).count();
       const confirmed = await page.locator("#sum-matrix tbody .mx-conf").allInnerTexts(), legend = await text(page, "#sum-matrix .mx-legend");
@@ -1914,10 +1918,11 @@ test("the routes that say who acts stand side by side: a row for each, a column 
       });
       return cols.join() === "B2,B3,B4,B5,B6" && rows.join("|") === "Create a note|Change a note|Repair after a bad call"
         && check === "l-agent,l-script,back,items 1" && plan === "l-user,items 1" && /fresh reader/.test(agent) && /\bok\b/.test(here) && /\bwarn\b/.test(other)
-        && rings === 2 && ringButtons === 0 && confirmed.join("|") === "1 of 18|0 of 19|0 of 10" && /fresh reader/.test(legend) && /auditor/.test(legend)
+        && fresh[1] === "fresh reader" && final[1] === "final reader" && fresh[0] !== final[0]
+        && rings === 2 && ringButtons === 0 && confirmed.join("|") === "1 of 18|0 of 19|0 of 10" && /fresh reader/.test(legend) && /final reader/.test(legend)
         && /#summary\/route1\/step6$/.test(url) && current === "5" && lanes > 0 && selected === "true" && /Route · step 6 of 9 Runs the check\./.test(panel)
         && narrow.scrolls && narrow.page && narrow.stays && !phone.errors.length
-        || JSON.stringify({ cols, rows, check, plan, agent, here, other, rings, ringButtons, confirmed, legend, url, current, lanes, selected, panel: panel.slice(0, 200), narrow, errors: phone.errors });
+        || JSON.stringify({ cols, rows, check, plan, agent, fresh, final, here, other, rings, ringButtons, confirmed, legend, url, current, lanes, selected, panel: panel.slice(0, 200), narrow, errors: phone.errors });
     } finally { await o.close(); await phone.close(); }
   });
 

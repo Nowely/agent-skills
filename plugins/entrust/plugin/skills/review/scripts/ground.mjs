@@ -15,6 +15,10 @@ import { address } from "./diff.mjs";
 import { purposeOfPath, sameRevision } from "./review.mjs";
 
 const git = (dir, args) => spawnSync("git", ["-C", dir, ...args], { encoding: "utf8", maxBuffer: 512 * 1024 * 1024 });
+// A line of `git grep -n <commit>`: its path, its line number and its text.
+const grepRow = (row) => /^[^:]+:(.+?):(\d+):(.*)$/.exec(row);
+// A Markdown heading: where scaffold divides a page into blocks, and where a citation's section begins.
+export const HEADING = /^#{1,6}\s/;
 // The text without its whitespace, but whitespace inside a quoted string is kept: `"a b"` is not `"ab"`. `open` is the
 // string the text begins in, when it begins inside one.
 function strip(s, open = "") {
@@ -82,19 +86,23 @@ function reader(root, sha) {
   return read;
 }
 
-// Every {at, quote} in the record that claims the reviewed code or the files beside the record. A reply's place is in
-// the previous review's diff, and the previous record and the comparison inventory have their own: none is read here.
-export function quotedPlaces(review) {
+// Every entry of the record that names a place, `at`, with where it stands in the record: the places the record claims
+// in the reviewed code or the files beside it. A reply's place is in the previous review's diff, and the previous record
+// and the comparison inventory have their own: none of theirs is taken.
+function placesIn(review) {
   const out = [], SKIP = new Set(["diff", "replies", "previous", "comparisonReview"]);
   const walk = (v, where) => {
     if (Array.isArray(v)) return v.forEach((x, i) => walk(x, `${where}/${i}`));
     if (!v || typeof v !== "object") return;
-    if (typeof v.at === "string" && typeof v.quote === "string" && v.quote.trim()) out.push({ who: where || "/", at: v.at, quote: v.quote, revision: typeof v.revision === "string" ? v.revision : null });
+    if (typeof v.at === "string") out.push({ who: where || "/", item: v });
     for (const [k, x] of Object.entries(v)) if (!SKIP.has(k)) walk(x, `${where}/${k}`);
   };
   walk(review, "");
   return out;
 }
+// Every {at, quote} of those places, each to be read at its place.
+export const quotedPlaces = (review) => placesIn(review).filter(({ item }) => typeof item.quote === "string" && item.quote.trim())
+  .map(({ who, item }) => ({ who, at: item.at, quote: item.quote, revision: typeof item.revision === "string" ? item.revision : null }));
 
 // The string a text is inside at position p, read from its start: "" or the quote character that opened it.
 function openAt(s, p) {
@@ -371,7 +379,7 @@ export function candidatesOf(files, checkout, { perName = 12, calls = 120 } = {}
     // a call: the name, or a member of one object, `m.total(`, `this.save(`; never one deeper in a chain
     CALL.re = new RegExp(`(?<![\\w$.])((?:[A-Za-z_$][\\w$]*\\.)?)(${names.join("|")})\\s*\\(`, "g");
     const per = new Map();
-    const rows = (r.status === 0 ? r.stdout.split("\n") : []).map((row) => /^[^:]+:(.+?):(\d+):(.*)$/.exec(row)).filter((m) => m && running(m[1]));
+    const rows = (r.status === 0 ? r.stdout.split("\n") : []).map(grepRow).filter((m) => m && running(m[1]));
     const added = new Set(files.flatMap((f) => f.hunks.flat().filter((l) => l.kind === "add").map((l) => `${f.path}:${l.new}`)));
     const hits = rows.filter((m) => !added.has(`${m[1]}:${m[2]}`)).flatMap((m) => callsIn(m[3], /\.py$/.test(m[1])).map((hit) => ({ m, hit }))).filter(({ m, hit }) => definitionIn(m[3]) !== hit[2]);
     read.many(hits.map(({ m }) => m[1]));
@@ -460,11 +468,11 @@ export function citationsOf(files, checkout, { limit = 2000 } = {}) {
   const fileOf = (p) => { if (!named.has(p)) { const all = tracked.filter((t) => t === p || t.endsWith(`/${p}`)); named.set(p, all.length === 1 ? all[0] : null); } return named.get(p); };
   const inDiff = new Set(files.map((f) => f.path)), added = new Set(files.flatMap((f) => f.hunks.flat().filter((l) => l.kind === "add").map((l) => `${f.path}:${l.new}`)));
   const token = new RegExp(`([\\w.@/-]*(?:${bases.map((b) => b.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})):(\\d+)(?:-(\\d+))?`, "g");
-  const rows = (hits.status === 0 ? hits.stdout.split("\n") : []).map((row) => /^[^:]+:(.+?):(\d+):(.*)$/.exec(row)).filter((m) => m && !added.has(`${m[1]}:${m[2]}`));
+  const rows = (hits.status === 0 ? hits.stdout.split("\n") : []).map(grepRow).filter((m) => m && !added.has(`${m[1]}:${m[2]}`));
   const length = (p) => { const lines = read(p); return lines && (lines.at(-1) === "" ? lines.length - 1 : lines.length); };
-  // A page's headings, outside its fenced blocks: a citation's section runs from the one above it to the next.
+  // A page's headings: a citation's section runs from the one above it to the next.
   const headings = new Map(), sectionOf = (p, n) => {
-    if (!headings.has(p)) { let fence = false; headings.set(p, (read(p) ?? []).flatMap((t, k) => { if (/^\s*(```|~~~)/.test(t)) fence = !fence; return !fence && /^#{1,6}\s/.test(t) ? [k + 1] : []; })); }
+    if (!headings.has(p)) headings.set(p, (read(p) ?? []).flatMap((t, k) => HEADING.test(t) ? [k + 1] : []));
     const all = headings.get(p), next = all.find((h) => h > n);
     return [all.filter((h) => h <= n).at(-1) ?? 1, (next ?? length(p) + 1) - 1];
   };
@@ -485,24 +493,22 @@ export function citationsOf(files, checkout, { limit = 2000 } = {}) {
   return { citations, more };
 }
 
-// The places outside the diff that `ground` found citing its lines, each marked whether the record follows it: a place
-// the record names anywhere (an `at`) lies in the citing file and overlaps the citation's section, from its heading to
-// the next, or its line where it has none; or a coverage statement names in backticks the citing file or a directory
-// that holds it, as onRoute reads a route's words for a name. Counted as listed, with those found past the limit and not
-// listed; null when `ground` listed none, as it did not before it looked for them.
+// The places outside the diff that `ground` found citing its lines, each with its citing file and marked whether the
+// record follows it: a place the record claims (an `at`, as placesIn takes them) lies in the citing file and overlaps
+// the citation's section, from its heading to the next, or its line where it has none; or a coverage statement names in
+// backticks the citing file or a directory that holds it, as onRoute reads a route's words for a name. Counted as
+// listed, with those found past the limit and not listed; null when `ground` listed none, as it did not before it looked.
 export function followedCitations(g, review) {
   if (!Array.isArray(g?.citations)) return null;
-  const places = [];
-  const walk = (v) => { if (Array.isArray(v)) return v.forEach(walk); if (!v || typeof v !== "object") return; const p = typeof v.at === "string" && placeOf(v.at); if (p) places.push(p); Object.values(v).forEach(walk); };
-  walk(review);
+  const places = placesIn(review).map(({ item }) => placeOf(item.at)).filter(Boolean);
   const named = (Array.isArray(review.coverageStructured) ? review.coverageStructured : [])
     .flatMap((c) => typeof c?.text === "string" ? [...c.text.matchAll(/`([^`]+)`/g)].map((m) => m[1].trim()).filter(Boolean) : []);
   const list = g.citations.map((c) => {
     const p = placeOf(c?.at ?? ""), span = p && (Array.isArray(c.in) ? { path: p.path, from: c.in[0], to: c.in[1] } : p);
     const followed = Boolean(p) && (places.some((q) => overlaps(q, span)) || named.some((n) => p.path === n || p.path.startsWith(n.endsWith("/") ? n : `${n}/`)));
-    return { at: c?.at, cites: c?.cites, quote: c?.quote ?? "", in: Array.isArray(c?.in) ? c.in : null, beyond: c?.beyond === true, lines: Number.isInteger(c?.lines) ? c.lines : null, followed };
+    return { at: c?.at, file: p?.path ?? c?.at, cites: c?.cites, quote: c?.quote ?? "", in: Array.isArray(c?.in) ? c.in : null, beyond: c?.beyond === true, lines: Number.isInteger(c?.lines) ? c.lines : null, followed };
   });
-  return { found: list.length, files: new Set(list.map((c) => placeOf(c.at ?? "")?.path ?? c.at)).size, beyond: list.filter((c) => c.beyond).length,
+  return { found: list.length, files: new Set(list.map((c) => c.file)).size, beyond: list.filter((c) => c.beyond).length,
     more: Number.isInteger(g.citations_more) ? g.citations_more : 0, list };
 }
 

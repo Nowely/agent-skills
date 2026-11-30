@@ -603,11 +603,11 @@ const LANED = () => ({ title: "A word, then the conversion", requirements: [1], 
   { block: 3, actor: "outputs reader", role: "Reads the outputs.", via: "readArchive's return, test/outputs.test.js:3" }] });
 const checkLaned = (edit) => { const r = structuredClone(THEMED); r.routes = [LANED()]; edit?.(r, r.routes[0]); fs.writeFileSync(data, JSON.stringify(r)); return report("check", data); };
 
-test("check refuses an actor that is no name, a reserved word written otherwise, one agent by two names and an actor in a route of states, and warns of a route in lanes where the user never acts",
+test("check refuses an actor that is no name, a reserved word written otherwise, one agent by two names and an actor in a route of states",
   "a lane drawn from a slip — «User» as an agent, one agent as two — shows an actor the skill does not have (design-v1 C1)",
   () => {
     const base = checkLaned();
-    if (base.status !== 0 || /has no step of the user/.test(base.stderr)) return `the route in lanes: ${base.status} ${base.stderr}`;
+    if (base.status !== 0) return `the route in lanes: ${base.status} ${base.stderr}`;
     const cases = [
       ['route 1 step 1: actor names who acts there — "user", "session", "script" or the agent the session starts', (r, f) => { f.steps[0].actor = " "; }],
       ["route 1 step 2: actor names who acts there", (r, f) => { f.steps[1].actor = 3; }],
@@ -620,10 +620,7 @@ test("check refuses an actor that is no name, a reserved word written otherwise,
     ];
     const wrong = cases.map(([want, edit], i) => [want, i, checkLaned(edit)]).filter(([want, , r]) => r.status !== 1 || !r.stderr.includes(want))
       .map(([want, i, r]) => `case ${i + 1} (${want}): ${r.status} ${r.stderr.slice(0, 400)}`);
-    if (wrong.length) return wrong.join("\n");
-    const warned = checkLaned((r, f) => { delete f.steps[0].actor; });
-    return warned.status === 0 && warned.stderr.includes("warning: route 1 says who acts and has no step of the user: write the step where the session waits for the user's word or reports to them")
-      || `no warning: ${warned.status} ${warned.stderr}`;
+    return !wrong.length || wrong.join("\n");
   });
 
 test("the printout names who acts at a step and sets the routes in lanes side by side at the steps they share; a record with no actor prints its routes as before",
@@ -672,9 +669,9 @@ test("check reads the places ground found citing the diff's lines, marks each on
     if (first.errors.length) return first.errors.join("; ");
     const c = first.ground?.citations, words = (w) => w.filter((x) => /outside the diff/.test(x));
     const want = { found: 3, files: 3, beyond: 1, more: 0, list: [
-      { at: "docs/ledger.md:4", cites: "src/invoices/archive.js:2", quote: CITATIONS[0].quote, in: [3, 6], beyond: false, lines: null, followed: false },
-      { at: "src/use.js:7", cites: "test/archive.test.js:12", quote: CITATIONS[1].quote, in: null, beyond: true, lines: 8, followed: false },
-      { at: "notes/old/log.md:2", cites: "test/outputs.test.js:3", quote: CITATIONS[2].quote, in: [1, 2], beyond: false, lines: null, followed: false }] };
+      { at: "docs/ledger.md:4", file: "docs/ledger.md", cites: "src/invoices/archive.js:2", quote: CITATIONS[0].quote, in: [3, 6], beyond: false, lines: null, followed: false },
+      { at: "src/use.js:7", file: "src/use.js", cites: "test/archive.test.js:12", quote: CITATIONS[1].quote, in: null, beyond: true, lines: 8, followed: false },
+      { at: "notes/old/log.md:2", file: "notes/old/log.md", cites: "test/outputs.test.js:3", quote: CITATIONS[2].quote, in: [1, 2], beyond: false, lines: null, followed: false }] };
     if (JSON.stringify(c) !== JSON.stringify(want)) return `citations: ${JSON.stringify(c)}`;
     const both = ["2 places in 2 files outside the diff cite lines it adds, and nothing in the record follows them (docs/ledger.md 1; notes/old/log.md 1)",
       "1 places outside the diff cite a line past the end of its file, and nothing in the record follows them (src/use.js:7 cites test/archive.test.js:12, past the end of test/archive.test.js, which has 8 lines)"];
@@ -689,7 +686,9 @@ test("check reads the places ground found citing the diff's lines, marks each on
       ["false,false,true", (r) => { r.coverageStructured[0].text = "`notes/old/` holds records of earlier revisions; their citations were not followed."; }],
       ["false,false,true", (r) => { r.coverageStructured[0].text = "Not followed: `notes/old`."; }],
       ["false,false,false", (r) => { r.coverageStructured[0].text = "Not followed: `notes/ol`."; }],
-      ["false,true,false", (r) => { r.coverageStructured[0].text = "`src/use.js` cites an older revision."; }]];
+      ["false,true,false", (r) => { r.coverageStructured[0].text = "`src/use.js` cites an older revision."; }],
+      // a reply's places are of the previous review, as check reads its quotes: they follow nothing here
+      ["false,false,false", (r) => { r.replies = [{ comment: "Is the ledger right?", place: "B1", text: "It is.", sources: [{ at: "docs/ledger.md:4", quote: "readArchive at src/invoices/archive.js:2 converts" }] }]; }]];
     const wrong = cases.map(([want, edit], i) => [want, i, followed(edit)]).filter(([want, , got]) => want !== got).map(([want, i, got]) => `case ${i + 1}: ${got}, not ${want}`);
     if (wrong.length) return wrong.join("\n");
     // each warning goes when what it names is followed
@@ -718,7 +717,7 @@ test("ground lists the places in the repository that cite the diff's lines by a 
     git("add", "-A"); git("commit", "-qm", "base");
     put({ "plugins/x/skill/SKILL.md": "# Skill\n\n## Step\nRun run.mjs:2 and wait.\nDone.\n", "plugins/x/skill/run.mjs": "export const a = 1;\nexport const b = 2;\nexport const c = 3;\n",
       "plugins/x/skill/lone.md": "# Lone\nnobody cites this\n",
-      "ISSUES.md": "# Issues\n\n## The step waits\nThe step at skill/SKILL.md:3 waits for nothing; see also vendor/SKILL.md:1.\nIt stands.\n## Another\nNothing here.\n```\n# not a heading\n```\nAlso skill/SKILL.md:5 again.\n",
+      "ISSUES.md": "# Issues\n\n## The step waits\nThe step at skill/SKILL.md:3 waits for nothing; see also vendor/SKILL.md:1.\nIt stands.\n## Another\nNothing here.\nAlso skill/SKILL.md:5 again.\n",
       "src/use.js": "export const use = 1;\n// see plugins/x/skill/run.mjs:9-10 for the rest\n", "notes.md": "SKILL.md:2 is the plan\nvendor/SKILL.md:9 is gone, and vendor is not in the diff\n" });
     git("add", "-A"); git("commit", "-qm", "head");
     const record = (where, pathspec, blocks) => {
@@ -732,7 +731,7 @@ test("ground lists the places in the repository that cite the diff's lines by a 
     const g = report("ground", main.file, repoDir), saved = JSON.parse(fs.readFileSync(path.join(out, "ground.json"), "utf8"));
     const want = [
       { at: "ISSUES.md:4", cites: "plugins/x/skill/SKILL.md:3", quote: "The step at skill/SKILL.md:3 waits for nothing; see also vendor/SKILL.md:1.", in: [3, 5] },
-      { at: "ISSUES.md:11", cites: "plugins/x/skill/SKILL.md:5", quote: "Also skill/SKILL.md:5 again.", in: [6, 11] },
+      { at: "ISSUES.md:8", cites: "plugins/x/skill/SKILL.md:5", quote: "Also skill/SKILL.md:5 again.", in: [6, 8] },
       { at: "src/use.js:2", cites: "plugins/x/skill/run.mjs:9-10", quote: "// see plugins/x/skill/run.mjs:9-10 for the rest", beyond: true, lines: 3 }];
     if (JSON.stringify(saved.citations) !== JSON.stringify(want) || saved.citations_more !== 0) return `ground.json: ${JSON.stringify({ citations: saved.citations, more: saved.citations_more, err: g.stderr })}`;
     if (!g.stdout.includes("3 places outside the diff cite its lines, 1 past the end of a file, 3 followed by nothing in the record;")) return `closing line: ${g.stdout}`;
