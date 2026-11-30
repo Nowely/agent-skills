@@ -40,7 +40,25 @@ D4, with an outside critic on each choice.
 | 11-30 06:40–07:40 | writers T (text), R (interface, then citations), P (page: Lanes, matrix, citations) | done | commits 39ffd0e, db9c30c, 33eca36, dd42092 |
 | 11-30 07:40–07:55 | fresh reader F1, gate (exit 0, 22 moved, 1 retired on the owner's word), dispositions reader R2, plan critic's second read P2b and one round of answers | done | commits a119616, 89aa996 |
 | 11-30 07:55 | verifier V2: K2.1–K2.4 hold | done | `iter2/v2/` (run directory) |
-| 11-30 08:01 | one review run of review v1 on rnd (v1 extracted at 89aa996, the worktree at 08ee1d4) | running | `iter2/review/` (run directory) |
+| 11-30 08:01–09:01 | one review run of review v1 on rnd: 60 min, 2,734,271 tokens (v0: 59 min, 2,813,848); 264 blocks, 59 requirements, 25 findings, 10 questions, 13 ideas | done | [iter2/review/](iter2/review/) (`response.md`, `review.html`) |
+| 11-30 09:00–11:40 | quota exhausted; resumed | — | |
+| 11-30 11:45 | the measure, v1 against v0: steps with `actor` 0 → 54; page steps confirmed by a run 0 → 4; places citing rnd listed by `ground` 0 → 1,699; blocks typed by hand 123 → 247 | done | [iter2/m25/measure.md](iter2/m25/measure.md) |
+| 11-30 11:50 | iteration 2 drafts committed after a scan for the owner's words; the privacy reader stopped to save quota, so the gate files and the plan critics' returns stay in the run directory | done | `iter2/` |
+
+## Where the run stopped (weekly quota nearly spent)
+
+Left, in order, for the next session:
+
+1. M1 (fields of the mock-up frames drawn from the record, on the v0 and v1 pages): a Sonnet counter was running
+   (`iter2/m1/count.md` in the run directory).
+2. Iteration 2's reflection: request reader (Fable, one row per requirement T1–T12 of `goal-1.md`), `answers.md`,
+   auditor (Sonnet), critic of direction (Fable), scorecard.
+3. A privacy read of what stays in the run directory (`iter2/gate/`, `iter2/r2/`, `iter2/p2/`, `iter2/p2b/`,
+   `decisions.md` items 21 on, `messages.md`, `metrics.md`), then commit.
+4. Iteration 3, not started: meaning-preserving rewrites. Its ground is in the v1 review's critic (`iter2/review/
+   checks/critic.md`, point 5): rnd's gate sees only text that disappears; an added "Never", a condition appended to a
+   cell or a row cut from one of two tables pass with 0 lost.
+5. The version bump of entrust, its own commit, at the PR's last iteration; the PR then leaves draft.
 
 ## Next, in order
 
