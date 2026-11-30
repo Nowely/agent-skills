@@ -1,0 +1,130 @@
+# Developing the `review` skill so it can review a skill (2026-11-30)
+
+A development run of `entrust:review`, led by [`entrust:rnd`](../../plugin/skills/rnd/SKILL.md) and
+`entrust:orchestrate`. This page is the index of the run so far: iteration 1 is done and reflected on; iteration 2
+(the change of `review`) has not started.
+
+## What the run asks
+
+The owner's goal, from [request.md](request.md) item 1 (an English paraphrase): develop the review skill so it can
+evaluate a skill and steer its development; reuse some ideas from one of the owner's own projects (a breakdown of each
+text by meaning, an explanation of it, a flow); show it in an interactive report. The aim is to see visually how a
+skill works, what its flow and texts are, to influence its development more deterministically, and to allow
+meaning-preserving rewrites of texts. The precursor references are the terse skill and review itself.
+
+Later messages add the weight on the visual side (item 5), links and scripts in the flows, scripts understood by their
+meaning (item 7), and the owner's word on this run (item 14: the PR and research records go ahead; show the review results of each version at the end; record time and tokens). All messages are in
+[request.md](request.md); the criteria the coordinator wrote from them are [goal-1.md](goal-1.md),
+[goal-2.md](goal-2.md) and [goal-3.md](goal-3.md).
+
+## How it is built
+
+- **Iterations.** Each iteration is one review run of the current `review` version on the skill `rnd` at `08ee1d4`,
+  taken as an all-added change from the empty tree. Iteration 1 is v0, the `review` skill unchanged. Iteration 2 changes
+  `review` (v1) and runs it on the same material, so the two reviews are comparable (n = 1 per version, exploratory).
+- **Frozen before v0 ran.** [v0/run.md](v0/run.md) holds the material (the diff `v0/rnd.diff`, its sha256), the
+  frozen task files [v0/task/task.md](v0/task/task.md) and [v0/task/discussion.md](v0/task/discussion.md) with their
+  digests, review's seven choices as taken (one deviation: no independent target agent, for cost), the metrics per
+  version, and the log of the run. Versions v1 and v2 reuse it and change only the skill's path.
+- **Planning before the run.** An architect (Fable) wrote three plan versions with sketches ([fable-plan/](fable-plan/));
+  an architecture critic ([a1/return.md](a1/return.md), Fable) and a plan critic ([p0/return.md](p0/return.md), Opus)
+  each returned objections that the card took ([card.md](card.md), [decisions.md](decisions.md) items 12 and 13); a
+  scout (Sonnet) read external references ([x1/sources.md](x1/sources.md)).
+- **After each iteration.** rnd's reflection: an answers file, an auditor (Sonnet) and the critic of direction (Fable),
+  then the scorecard.
+- **Figures.** Tokens, durations and tool uses are as the host reported them per agent turn, in
+  [metrics.md](metrics.md); a continued agent's figures are per turn.
+
+## Iteration 1: v0 reviews rnd
+
+**Run.** From [v0/run.md](v0/run.md) and [metrics.md](metrics.md): the reviewer (Fable), four direction helpers
+(behavior, necessity, design: Opus; tests: Sonnet), a critic (Fable) and a verifier (Sonnet). Wall time 59 minutes
+(00:26 to 01:25; the auditor could confirm only the file times: `au1/return.md`, table 5), 9 agent turns of 7 agents
+(the reviewer in 3 turns), 2,813,848 tokens, 6450.8 agent-seconds (107.5 agent-minutes). Outside the run's totals, in
+metrics.md: the gap list, one more turn of the reviewer (467,752 tokens, 421.9 s); the page screenshots and mock-ups,
+one Opus worker (352,183 tokens, 1109.5 s); the orchestrate verifier (115,153 tokens, 78.7 s); the auditor
+(107,174 tokens, 96.3 s); the critic of direction (166,195 tokens, 220.6 s).
+
+**Record.** From [iter1/review/review.json](iter1/review/review.json) and
+[iter1/review/response.md](iter1/review/response.md): 126 blocks, 45 requirements, 18 findings, 9 questions to the
+owner, 12 ideas; 16 challenges in review.json (the count is the auditor's, `au1/return.md` table 5; `v0/run.md` gives 8 accepted and 1 to the owner). Findings by evidence in review.json: 11 `ran`, 4 `judgment`, 3 `read`;
+by direction: behavior 7, design 5, necessity 3, tests 3. `check` exit 0 with one answered warning, `render` exit 0.
+
+**Verdict.** The recommendation is "fix in place" (`response.md`): no blocking defect; one of the owner's words
+unmet (a question on past experience in reflection), one by text (one condition to a line in steps 2 and 8), two in
+doubt. In the review's own words, the gate of `check.mjs` accepts in two places what the script knows itself, which
+the review ran.
+
+**What the findings are.** The 11 `ran` findings all sit in `check.mjs` or its suite; the CD1 critic counts them in
+[iter1/cd1/return.md](iter1/cd1/return.md) and reads this as the review working as a code review on the one script.
+They are drafted for the ledger in [issues-draft.md](issues-draft.md).
+
+**Where to look.** The interactive page is [iter1/review/review.html](iter1/review/review.html) (one file, offline);
+its ten screenshots are `iter1/g1/shots/r01` to `r10`. The mock-ups of the views the gap list says the page lacks
+([iter1/review/gaps.md](iter1/review/gaps.md)) are [iter1/g1/mockups.html](iter1/g1/mockups.html), six frames (a to f)
+in light and dark in `iter1/g1/shots/m-*.png`; [iter1/g1/notes.md](iter1/g1/notes.md) says what each frame shows,
+its data source and what is empty. The mock-ups are labelled as such: their flows are the worker's reading of rnd,
+not the review's output.
+
+**Pictures.** The screenshots were taken at 2880 px wide and are downscaled here to at most 1440 px, in PNG with a
+reduced palette (the stage was kept under 8 MB); `m-e-*` are further reduced to 960 px.
+
+## What the reflection said
+
+- **Auditor** ([iter1/au1/return.md](iter1/au1/return.md)): on the owner's instructions, 10 covered, 9 part, 2 missing
+  (determinism, breaking text without changing meaning), 1 unknown, and the pull request still ahead; on the coordinator's
+  answers file, 5 hold and 5 part; two figures recounted (145 quote fields in review.json, 16 inventory rows and 49
+  decisions). About 54 percent of the spend went to a review of rnd's text against an owner whose weight is on the visual side.
+- **Critic of direction** ([iter1/cd1/return.md](iter1/cd1/return.md)): the value of v0 came from code directions on
+  the one script and from inputs made outside review (the task files, the ledger as an answer clue); as a view of a
+  skill v0 gave a description per block and nothing of the flow, agents, sessions or links, and the gap question named
+  its categories beforehand. Five hypotheses, top two: who acts on a route step (lanes and matrix derived from routes)
+  and recorded sessions as a confirmation (`confirmedBy`).
+- **Scorecard** ([scorecard.md](scorecard.md)): the answers file, the auditor and the critic of direction each
+  marked `adopt`.
+
+## What iteration 2 takes
+
+From [decisions.md](decisions.md) items 18 and 19:
+
+- from the auditor: the trial shows the gate misses lost facts (a code span, a limit in a script, a typo-tolerant
+  `xhigh` to `high`), which is the condition the architecture critic set for designing fact fates; the visual views
+  exist only as mock-ups, so v1 must carry real views. Meaning-preserving rewrites and determinism are not covered yet.
+- from the critic of direction: 1 one actor per route step with lanes and matrix derived, 2 recorded sessions through
+  `confirmedBy`, 3 reverse links found by script, 4 freeze the v1-against-v0 measure first, taken under the owner's
+  standing word; 5 (a blind walk) not taken. The auditor's meaning-preserving rewrites go to iteration 3.
+- still open: the owner's decision on the nine questions of the review, and the draft pull request.
+
+## Files
+
+| Path | What |
+|---|---|
+| [request.md](request.md) | The owner's messages, whole and in order. |
+| [messages.md](messages.md) | The owner's messages with the coordinator's relays between them, and what was promised outside the plan. |
+| [plan-1.md](plan-1.md), [plan-2.md](plan-2.md), [plan-3.md](plan-3.md), [plan-4.md](plan-4.md) | The coordinator's plans shown to the owner; plan 4 is the card shown for approval. |
+| [card.md](card.md) | The approved card, with the changes after the two critics. |
+| [goal-1.md](goal-1.md), [goal-2.md](goal-2.md), [goal-3.md](goal-3.md) | The goal and acceptance criteria, whole, per iteration, and as amended after the architecture critic. |
+| [decisions.md](decisions.md) | The decision log, items 1 to 19. |
+| [metrics.md](metrics.md) | Tokens, duration and tool uses per agent turn, raw and derived. |
+| [scorecard.md](scorecard.md) | Each reflection part and its outcome, iteration 1. |
+| [issues-draft.md](issues-draft.md) | Draft entries for `plugins/entrust/ISSUES.md` from the review's `ran` findings, and two address corrections. |
+| [fable-plan/](fable-plan/) | The architect's three plans ([plan.md](fable-plan/plan.md), [plan-v2.md](fable-plan/plan-v2.md), [plan-v3.md](fable-plan/plan-v3.md)), their sketch pages (`sketches*.html`) and 13 sketch PNGs. |
+| [a1/return.md](a1/return.md) | The architecture critic's return. |
+| [p0/return.md](p0/return.md) | The plan critic's return. |
+| [x1/sources.md](x1/sources.md) | The scout's table of 22 external references. |
+| [v0/run.md](v0/run.md) | The review run protocol frozen before v0 ran, with the run log. |
+| [v0/rnd.diff](v0/rnd.diff) | The frozen diff: rnd at `08ee1d4` as an all-added change. |
+| [v0/task/task.md](v0/task/task.md), [v0/task/discussion.md](v0/task/discussion.md) | The frozen task files the reviewer reads. |
+| [iter1/u1-plan.md](iter1/u1-plan.md) | The review plan the reviewer was given. |
+| [iter1/gaps-question.md](iter1/gaps-question.md) | The one question that produced the gap list. |
+| [iter1/answers.md](iter1/answers.md) | The coordinator's answers about the iteration's state, written without opening a file. |
+| [iter1/review/review.json](iter1/review/review.json), [review.html](iter1/review/review.html), [review.diff](iter1/review/review.diff) | The review record, its page, and the diff it was made from. |
+| [iter1/review/response.md](iter1/review/response.md), [printout.txt](iter1/review/printout.txt) | The reviewer's response to the owner (in Russian) and the record's printout. |
+| [iter1/review/gaps.md](iter1/review/gaps.md) | What the record and page could not express, by category. |
+| [iter1/review/ground.json](iter1/review/ground.json), [comparisons.json](iter1/review/comparisons.json), [comparison/](iter1/review/comparison/) | The script's list of places, and the comparison of structure, paths and decisions. |
+| [iter1/review/helpers/](iter1/review/helpers/) | The four direction helpers' briefs and returns, the common brief and the reviewer's leads. |
+| [iter1/review/critic/](iter1/review/critic/), [verifier/](iter1/review/verifier/) | The critic's return, and the verifier's return with its two quote-checking scripts. |
+| [iter1/review/logs/](iter1/review/logs/) | The reviewer's runs and mutants, and the render and comparison error logs. |
+| [iter1/g1/](iter1/g1/) | The worker's notes, the mock-ups page with its build and screenshot scripts and stylesheet, and `shots/` (10 page screenshots, 12 mock-up screenshots). |
+| [iter1/v1o/](iter1/v1o/) | The orchestrate verifier's ledger and its Playwright script. |
+| [iter1/au1/return.md](iter1/au1/return.md), [iter1/cd1/return.md](iter1/cd1/return.md) | The auditor's and the critic of direction's returns. |
