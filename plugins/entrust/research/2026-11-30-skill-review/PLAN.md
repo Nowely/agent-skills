@@ -35,7 +35,9 @@ D4, with an outside critic on each choice.
 | 11-30 ~02:00–06:13 | quota exhausted; resumed after the reset | — | decisions.md item 21 (next commit) |
 | 11-30 06:20 | iteration 1 record and ISSUES committed, privacy-read; draft PR | done | PR [#128](https://github.com/Nowely/agent-skills/pull/128) |
 | 11-30 06:15 | iteration 2 design (v1) by the architect | done, not yet committed | `iter2/design-v1.md` (run directory) |
-| 11-30 06:15 | plan critic P2 on iteration 2 | running | `iter2/p2/` (run directory) |
+| 11-30 06:15–06:35 | plan critic P2 on iteration 2: change, five objections applied | done | `iter2/p2/`, `iter2/writers-amend.md` (run directory) |
+| 11-30 06:35 | the run's repository pinned: a worktree at `08ee1d4` outside the repository; protocol and goal amended | done | `v0/run.md`, `goal-3.md` amendments (run directory) |
+| 11-30 06:40 | writers T (text) and R (interface, step 2) | running | review's pages and scripts |
 
 ## Next, in order
 
