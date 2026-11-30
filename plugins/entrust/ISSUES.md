@@ -10,6 +10,15 @@ pinned to a commit is that commit's address, with today's beside it. A path that
 `research/` under `plugins/entrust/`, and any other under the repository root; `:N` continues the file named
 before it. A file name that several skills hold (`driver.mjs`, `agent-run.mjs`) carries its skill.
 
+## E198. The live gate drops extended launcher plan rows
+
+**Evidence, level 2.** `orchestrate/scripts/agent-run.mjs:543-551` accepts five- and six-field agent rows, and
+`:604-606` writes an extended row with six fields to the registered plan. `evals/lib/gate-checks.mjs:199-202`
+keeps only rows with five fields, so `planRecord` discards the extended row before the live gate reconciles agents.
+
+**Issue text.** Read both launcher plan formats in the live gate so registered agents in extended rows are included
+in the checks of the card and launches.
+
 ## E197. A change that answers rnd's request reader at delivery is read by no one, and the retro and delivery treat its `unknown` rows differently
 
 **Evidence, level 2: one fresh reader.** At step 8 a row of the request reader's is answered with a change and the

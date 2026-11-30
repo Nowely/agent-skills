@@ -107,7 +107,7 @@ counted; the host's capacity and the user's limits cap both further.
 
 Before a fan-out, check one assembled brief's input paths, output rights and completion criteria. Verify with an
 agent that wrote nothing of what it checks: give it the requirements in the user's words, the plan critic's objections
-and acceptance checks (without one, the card's checks row), and the raw artifacts. If a worker defended an addition
+and acceptance checks (without one, the card's checks), and the raw artifacts. If a worker defended an addition
 with a test, give the verifier the test and that defence as a claim to check, not the rest of the writer's return;
 on read-only work, give it the workers' findings as claims to re-derive, never their judgement that they hold.
 Give it and the workers the resolved

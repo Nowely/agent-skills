@@ -3,6 +3,12 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## Unreleased
+
+- orchestrate presents plans with peer headings and nested lists, and lists each agent by model and effort before its
+  role, ordered within the model family's tiers. The live gate checks registered agent IDs without requiring fixed
+  section labels, so it no longer reports missing labels; it counts numbered agents beside tables and effort text.
+
 ## 0.53.1 — 2026-11-30
 
 - In Diff, a key acts only on the selected item's visible heading, not on a different item or on the middle of an

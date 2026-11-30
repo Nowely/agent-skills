@@ -15,15 +15,24 @@ When to read each section:
 
 ## The card
 
-Write four rows in the user's language. Recommend the balanced profile by default; name speed or
-quality only when it materially changes the allocation, with the approval that selects it.
+Show the card in the user's language as peer headings, with nested lists where they clarify the work. Put each
+agent on its own numbered line, model and effort before its one role; do not combine roles on a line. Order models from weaker to stronger within
+those of a family's stated tiers; do not invent an order across families. The display order does not set launch
+order. Name conditional agents and their condition separately from those running, so the count stays clear.
+Recommend the balanced profile by default; name speed or quality only when it materially changes the allocation,
+with the approval that selects it. Include:
 
-| Row | Contents |
-| --- | --- |
-| work | deliverables, ownership, interfaces and completion criteria |
-| team | coordinator role and each agent's role, one model display name and policy coverage in one place; whether the architecture critic runs and which of its triggers holds; always the verifier, the plan critic before several workers, and its conditional second read with any team, one the user dropped named as dropped at the user's word; do not restate the coordinator's model or call it unknown; show each agent's and continuation's effort or confirmed inheritance under the orchestration policy; a provider ID only when it disambiguates, a route only when it differs from the host's native one |
-| writes | allowed directories, temporary artifacts, any isolated worktrees and network constraints |
-| checks | who verifies what and which evidence decides; only when the plan has an external route, or a usage window is near its limit: the adapter status's source and freshness, the OpenCode model list's source (Desktop or the whole catalogue), the quota windows and the exact launch validation |
+- Work: deliverables, ownership, interfaces and completion criteria.
+- Team: the coordinator's role and each agent's role, one model display name and policy coverage in one place;
+  whether the architecture critic runs and which of its triggers holds; always the verifier, the plan critic before
+  several workers, and its conditional second read with any team; name one the user dropped as dropped at the user's
+  word. Do not restate the coordinator's model or call it unknown. Show each agent's and continuation's effort or
+  confirmed inheritance under the orchestration policy; a provider ID only when it disambiguates, a route only when
+  it differs from the host's native one.
+- Writes: allowed directories, temporary artifacts, any isolated worktrees and network constraints.
+- Checks: who verifies what and which evidence decides; only when the plan has an external route, or a usage window
+  is near its limit: the adapter status's source and freshness, the OpenCode model list's source (Desktop or the whole
+  catalogue), the quota windows and the exact launch validation.
 
 Show worker concurrency only when it affects parallel work; count nested workers by the host's rules.
 

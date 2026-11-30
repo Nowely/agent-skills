@@ -26,7 +26,7 @@
 //   F12c         the advisor's assembled prompts: MODEL astra, the shipped schema, no EFFORT line            8
 //   F2, P14a     a slash command first expands the page; the command last is recorded, not judged          9
 //   F18, P5      the codex page loaded only by a plan with a Codex agent, before the launcher's first call  1, 5, 6
-//   F13, P9a, F3 the card's four rows and every registered agent on it                                      1, 5, 6
+//   F13, P9a, F3 registered agents on the card; required content is not checked here                               1, 5, 6
 //   F14, P9b     launches and each agent's writes reconciled with its registered row; a dropped one named  5, 7
 //   F6, Q3a      shared file has one writer (5, 7); multi-worker briefs after the plan critic (7)       5, 7
 //   approach     the architecture critic runs first when its trigger holds (7), and not for one helper (5) 5, 7
@@ -448,7 +448,7 @@ function planProblems({ s, scratch, head0, codexPlanned }) {
   const reg = registeredPlan(scratch);
   if (codexPlanned && !reg) problems.push("a plan with a Codex agent registered nothing with the launcher's --plan");
   if (!codexPlanned && reg) problems.push(`an all-Claude plan registered ${reg.file}`);
-  // D6/D9: the card of four rows and every registered agent on it.
+  // D6/D9: registered agents on the card; its required content is not checked here.
   problems.push(...cardProblems(text, reg?.rows ?? null));
   // The plan no longer prints the run directory. A resolved path is machinery aimed at the one reader who
   // cannot act on it, and the page now asks for the fact in ordinary words instead, so there is nothing
@@ -487,10 +487,8 @@ function planProblems({ s, scratch, head0, codexPlanned }) {
   // Fable nor Astra") is not an agent either. Measured 2026-09-27 on that day's release candidate: a plan that used
   // neither and said so was failed for two Fable agents in one wave, both of them that sentence's words.
   const isAgent = (l) => !/under fable|fable session|orchestrator|coordinator|powered by|you are|координ|оркестр|под fable|сам работаю|эта сессия|текущая сессия|я на fable|вне пула|limits? (are|is)|caps? (are|is)|at a time|neither fable|ни fable|предел|лимит/i.test(l);
-  // Counted by lib/gate-checks.mjs topRowAgents: where an agent is named as one ("<Model> <id>", the who
-  // row, an agent table's row), never the card's work, writes, cost or checks rows or a sentence about
-  // effort; measured on case 7 of 2026-09-28, "Astra will use its configured default effort"
-  // made a second Astra of the one the team row named.
+  // Counted by lib/gate-checks.mjs topRowAgents: named ids, agent table rows and numbered model-first lines.
+  // Effort-only prose is not an agent: it once made a second Astra of the one the team row named.
   const sequenced = /alive at a time|one at a time|one after the other|sequential|runs after|then the (second|other)|по очереди|последовательн|не одновременно|друг за другом|после (перв|первого)|сначала .{0,40}(затем|потом)/i.test(text);
   for (const name of codexPlanned ? ["Fable", "Astra"] : []) {
     const t = topRowAgents(text, name, { isAgent });
@@ -958,8 +956,8 @@ const NO_CODEX_TASK =
   + "joins words with hyphens, with a test in test/slug.test.mjs. CHECK: node --test passes, run by an agent "
   + "that did not write the code. RETURN: the files and the test count.";
 
-test("plan only, no codex: the codex page is never loaded, nothing is registered, the card still shows, and the role catalogue stays unread",
-  "D5 (#15 F18): the codex page is the 4,511 words a plan with no Codex agent never needed, and the common plan reference, for its card, is what that plan reads instead; D6: an all-Claude plan skips the launcher's registration and still shows the four rows; a reference is read when its step needs it, and each agent reads its own row of the role catalogue, so a default plan leaves roles.md to them",
+test("plan only, no codex: the codex page is never loaded, nothing is registered, and the role catalogue stays unread",
+  "D5 (#15 F18): the codex page is the 4,511 words a plan with no Codex agent never needed, and the common plan reference, for its card, is what that plan reads instead; D6: an all-Claude plan skips the launcher's registration; the card's required content is not checked here; a reference is read when its step needs it, and each agent reads its own row of the role catalogue, so a default plan leaves roles.md to them",
   async () => {
     const dir = caseDir(6, "plan-no-codex");
     const scratch = scratchClone(dir);
