@@ -532,7 +532,7 @@ function showTab(id, { push = true } = {}) {
   if (!S.rendered[id]) { RENDER[id](); S.rendered[id] = true; }
   if (changed) window.scrollTo(0, S.scroll[id] ?? 0);
   if (id === "diff") requestAnimationFrame(fillVisible);
-  if (id === "summary" && FLOW.route !== null && flowView(FLOW.route) === "flow") requestAnimationFrame(() => drawFlow(FLOW.route));
+  if (id === "summary" && FLOW.route !== null && drawn(FLOW.route)) requestAnimationFrame(() => drawFlow(FLOW.route));
   updateChrome();
   if (push) setHash();
 }
@@ -609,11 +609,14 @@ function select(tab, sel, { scroll = false, collapsePrev = false } = {}) {
 // A route opens under its row in Summary as a flow the page lays out from the record's order and links alone — each
 // step in a row below every step that leads to it, a link back drawn at the side — so the record holds no coordinates.
 // Selecting a step opens its context beside the flow, which stays in view. A route of states opens as its transition
-// table, the diagram one click away. A step shows the evidence the record names for it and no more: read code, or a
-// test that confirms it with its run and its quoted assertion; a step where the path stops names its finding or question.
+// table, the diagram one click away; a route that says who acts opens in lanes, a column for each who acts. A step shows
+// the evidence the record names for it and no more: read code, or a run that confirms it with the line that shows it;
+// a step where the path stops names its finding or question.
 const FLOW = { route: null, view: {} };
 const routeOf = (sel) => { const m = /^route:(\d+)(?::(s|l):(\d+))?$/.exec(sel ?? ""); return m && D.routes[+m[1]] ? { i: +m[1], kind: m[2] ?? null, k: m[3] === undefined ? null : +m[3] } : null; };
-const flowView = (i) => FLOW.view[i] ?? (D.routes[i].kind === "states" ? "list" : "flow");
+const flowView = (i) => FLOW.view[i] ?? (D.routes[i].kind === "states" ? "list" : D.routes[i].lanes ? "lanes" : "flow");
+// a view drawn as a diagram, whose edges are laid over the steps once they stand
+const drawn = (i) => flowView(i) !== "list";
 const confirmedOf = (x) => x.confirmedBy && x.confirmedBy.runs.length ? x.confirmedBy : null;
 const testedHere = (x) => Boolean(confirmedOf(x)?.runs.some((run) => run.here));
 const evidenceTag = (x) => !confirmedOf(x) ? `<span class="tag neutral ev">${esc(L("p.flow.read"))}</span>`
@@ -623,18 +626,11 @@ const stepPlace = (s) => { if (s.block !== null) { const b = blk(s.block); retur
 const stopRef = (s) => s.stops.finding !== null ? `F${s.stops.finding}` : `Q${s.stops.question}`;
 const stopKey = (s) => s.stops.finding !== null ? "f" + s.stops.finding : "q" + s.stops.question;
 const whoWhere = (c) => [c.by && L("coverage.by", c.by), c.where && L("coverage.where", c.where)].filter(Boolean).map((t) => ` <span class="muted small">· ${esc(t)}</span>`).join("");
-// The edges as drawn: one per link, or one per step in order. Links between the same two steps are one edge; a link
-// that returns to a step on the way to it is drawn at the side and does not set a row.
-function flowEdges(r) {
-  const raw = r.links ? r.links.map((l, j) => ({ from: l.from - 1, to: l.to - 1, js: [j] })) : r.steps.slice(1).map((_, k) => ({ from: k, to: k + 1, js: [] }));
-  const byPair = new Map();
-  for (const e of raw) { const key = `${e.from}>${e.to}`; if (byPair.has(key)) byPair.get(key).js.push(...e.js); else byPair.set(key, e); }
-  const edges = [...byPair.values()], n = r.steps.length, out = Array.from({ length: n }, () => []), seen = new Array(n).fill(0);
-  for (const e of edges) if (e.from === e.to) e.self = true; else out[e.from].push(e);
-  const visit = (v) => { seen[v] = 1; for (const e of out[v]) { if (seen[e.to] === 1) e.back = true; else if (!seen[e.to]) visit(e.to); } seen[v] = 2; };
-  for (let v = 0; v < n; v++) if (!seen[v]) visit(v);
-  return edges;
-}
+// Who acts at a step, in words: an agent by its name, else its lane's word.
+const actorWord = (s) => s.lane === "agent" ? s.actor : L("p.lane." + s.lane);
+// A route's edges are the page data's, as review.mjs derives them: one per link, or one per step in order, links
+// between the same two steps one edge, a link that returns to a step on the way to it marked `back`; a back edge is
+// drawn at the side and does not set a row.
 // Rows by the longest path to each step. Each row starts in the order the steps run; then, as dagre does, sweeps down
 // and up order each row by the mean place of its neighbours in the row before, and the ordering with the fewest
 // crossings between neighbouring rows is kept — the order the steps run while nothing is gained. Edges that span
@@ -673,17 +669,26 @@ function flowRows(r, edges) {
 }
 function flowNode(i, k) {
   const r = D.routes[i], s = r.steps[k], b = s.block !== null ? blk(s.block) : null, cur = S.sel.summary === `route:${i}:s:${k}`;
-  return `<button class="flow-n${s.stops ? " stops" : ""}${b && attn(b) ? " open-v" : ""}" data-act="flow-step" data-route="${i}" data-k="${k}" aria-current="${cur}">
-    <span class="fn-top"><span class="fn-num">${n(k + 1)}</span>${b ? `<span class="fn-id">B${b.id}</span>${attn(b) ? verdictTag(b.verdict) : ""}` : `<span class="fn-id muted">${esc(L("p.flow.unchanged"))}</span>`}${evidenceTag(s)}</span>
+  return `<button class="flow-n${s.lane ? ` l-${s.lane}` : ""}${s.stops ? " stops" : ""}${b && attn(b) ? " open-v" : ""}" data-act="flow-step" data-route="${i}" data-k="${k}" aria-current="${cur}">
+    <span class="fn-top"><span class="fn-num">${n(k + 1)}</span>${s.actor !== null ? `<span class="fn-actor l-${s.lane}">${esc(actorWord(s))}</span>` : ""}${b ? `<span class="fn-id">B${b.id}</span>${attn(b) ? verdictTag(b.verdict) : ""}` : `<span class="fn-id muted">${esc(L("p.flow.unchanged"))}</span>`}${evidenceTag(s)}</span>
     <span class="fn-role">${prose(s.role)}</span>${s.value ? `<span class="fn-value">${prose(s.value)}</span>` : ""}
     <span class="fn-place" title="${esc(s.block !== null ? blk(s.block).path : s.at)}">${esc(stepPlace(s))}</span>${s.findings.length || s.questions.length ? `<span class="fn-items">${[...s.findings.map((f) => `F${f}`), ...s.questions.map((q) => `Q${q}`)].map(esc).join(" ")}</span>` : ""}${s.stops ? `<span class="fn-stop">${esc(L("route.stops"))} · ${esc(stopRef(s))}</span>` : ""}</button>`;
 }
 function flowCard(i) {
-  const r = D.routes[i], view = flowView(i), states = r.kind === "states", words = { flow: L("p.flow.view.flow"), list: L("p.flow.view.list") };
-  const body = view === "list" ? flowList(i) : `<div class="flow-scroll"><div class="flow-canvas">${flowRows(r, flowEdges(r)).map((row) => `<div class="flow-row">${row.map((k) => flowNode(i, k)).join("")}</div>`).join("")}<svg class="flow-svg" aria-hidden="true"></svg></div></div>`;
+  const r = D.routes[i], view = flowView(i), states = r.kind === "states", words = { flow: L("p.flow.view.flow"), list: L("p.flow.view.list"), lanes: L("p.flow.view.lanes") };
+  const body = view === "list" ? flowList(i) : view === "lanes" ? flowLanes(i) : `<div class="flow-scroll"><div class="flow-canvas">${flowRows(r, r.edges).map((row) => `<div class="flow-row">${row.map((k) => flowNode(i, k)).join("")}</div>`).join("")}<svg class="flow-svg" aria-hidden="true"></svg></div></div>`;
   return `<div class="flow-card" id="flow-${i}" data-route="${i}"><div class="flow-head">${states ? `<span class="lbl">${esc(L("p.flow.states"))}</span>` : ""}
-    <div class="seg" role="group" aria-label="${esc(L("p.flow.view"))}">${["flow", "list"].map((v) => `<button data-act="flow-view" data-route="${i}" data-view="${v}" aria-pressed="${view === v}">${esc(words[v])}</button>`).join("")}</div>
-    ${closeX(`data-act="flow-close" data-route="${i}"`, L("p.flow.close"))}</div>${body}<p class="muted small flow-note">${esc(states ? L("p.flow.note.states") : L("p.flow.note"))}</p></div>`;
+    <div class="seg" role="group" aria-label="${esc(L("p.flow.view"))}">${["flow", "list", ...(r.lanes ? ["lanes"] : [])].map((v) => `<button data-act="flow-view" data-route="${i}" data-view="${v}" aria-pressed="${view === v}">${esc(words[v])}</button>`).join("")}</div>
+    ${closeX(`data-act="flow-close" data-route="${i}"`, L("p.flow.close"))}</div>${body}<p class="muted small flow-note">${esc(states ? L("p.flow.note.states") : view === "lanes" ? L("p.flow.note.lanes") : L("p.flow.note"))}</p></div>`;
+}
+// The same rows in lanes: a column for each who acts in the route — the user, the session, the agents it starts, the
+// scripts it runs, in that order — each step in its lane's column, the rows and edges the flow's. The cells of a row
+// share its height, so an edge between two rows runs in the gap between them whatever lanes it crosses.
+function flowLanes(i) {
+  const r = D.routes[i], present = D.laneOrder.filter((lane) => r.steps.some((s) => s.lane === lane));
+  const head = present.map((lane) => `<div class="lane-h l-${lane}">${esc(L("p.lane." + lane))}</div>`).join("");
+  const cells = flowRows(r, r.edges).map((row) => present.map((lane) => `<div class="lane-c l-${lane}">${row.filter((k) => r.steps[k].lane === lane).map((k) => flowNode(i, k)).join("")}</div>`).join("")).join("");
+  return `<div class="flow-scroll"><div class="flow-canvas lanes" style="--lanes:${present.length}">${head}${cells}<svg class="flow-svg" aria-hidden="true"></svg></div></div>`;
 }
 // The edges drawn over the laid-out steps: down to the next row, at the side when a link goes back, a loop for a
 // state that stays. A link's words sit on its edge; a link of the record is a button that opens it.
@@ -698,7 +703,7 @@ function drawFlow(i) {
   // the empty gaps only: out of its step's top or bottom, along the gap, down or up beyond every step in the rows it
   // spans, along the gap above its target and into the target's top — so it touches no step but its two ends and can
   // never seem to lead into a step it passes. A state that stays loops over its own top.
-  const edges = flowEdges(r), rank = [];
+  const edges = r.edges, rank = [];
   flowRows(r, edges).forEach((row, x) => row.forEach((k) => { rank[k] = x; }));
   const aside = (e) => !e.self && (e.back || rank[e.to] - rank[e.from] > 1);
   canvas.style.paddingRight = edges.some(aside) ? `${200 + 18 * edges.filter(aside).length}px` : "72px";
@@ -770,8 +775,8 @@ function flowList(i) {
   if (!r.links) return `<ul class="plain flow-list">${r.steps.map((s, k) => `<li>${k && s.via ? `<div class="flow-via small"><span class="lbl">${esc(L("route.via"))}</span>${prose(s.via)}</div>` : ""}${row(s, k)}</li>`).join("")}</ul>`;
   return `<ul class="plain flow-list">${r.steps.map((s, k) => `<li>${row(s, k)}${r.links.map((l, j) => [l, j]).filter(([l]) => l.from === k + 1).map(([l, j]) => `<div class="flow-out small">→ ${link(l, j, `${n(l.to)}. ${prose(r.steps[l.to - 1].role)}`)} <span class="muted">${prose(l.via)}</span></div>`).join("")}</li>`).join("")}</ul>`;
 }
-// What shows a step or a link: the code read, or a test that confirms it — its run, with who ran it and where, and the
-// assertion quoted at its place.
+// What shows a step or a link: the code read, or a run that confirms it — the run, with who ran it and where, and the
+// line that shows it quoted at its place: a test's assertion, or the line of a session's record.
 function evidenceHtml(x) {
   const c = confirmedOf(x);
   if (!c) return `<p>${evidenceTag(x)} <span class="small sub">${esc(L("p.flow.read-note"))}</span></p>`;
@@ -792,12 +797,14 @@ function flowPanel(sel) {
     const nav = (d, word) => k + d >= 0 && k + d < total ? `<button class="btn sm" data-act="flow-step" data-route="${p.i}" data-k="${k + d}">${esc(word)}</button>` : `<span></span>`;
     return panelWrap(esc(`${L("p.route")} · ${L("p.route.of", n(k + 1), n(total))}`), prose(s.role), `<div class="psec"><p class="small">${back}</p><dl class="kv">
       <dt>${esc(L("p.place"))}</dt><dd>${b ? `${chip("b", b.id)} <span class="mono small">${slashBreaks(b.path)}</span> <span class="muted small">${esc(b.where)}</span>` : `<span class="mono small">${slashBreaks(s.at)}</span>`}</dd>
+      ${s.lane ? `<dt>${esc(L("p.flow.actor"))}</dt><dd><span class="fn-actor l-${s.lane}">${esc(L("p.lane." + s.lane))}</span>${s.lane === "agent" ? ` ${esc(s.actor)}` : ""}${s.actor === null ? ` <span class="muted small">${esc(L("p.flow.actor-default"))}</span>` : ""}</dd>` : ""}
       ${s.value ? `<dt>${esc(L("route.value"))}</dt><dd class="mono small">${prose(s.value)}</dd>` : ""}${!r.links && k && s.via ? `<dt>${esc(L("route.via"))}</dt><dd>${prose(s.via)}</dd>` : ""}</dl>
       ${ins.length ? `<h3 class="gap-top">${esc(L("p.flow.arrives"))}</h3><ul class="plain">${linkRows(ins, (l) => L("p.flow.from-step", n(l.from)))}</ul>` : ""}
       ${outs.length ? `<h3 class="gap-top">${esc(L("p.flow.leaves"))}</h3><ul class="plain">${linkRows(outs, (l) => L("p.flow.to-step", n(l.to)))}</ul>` : ""}</div>
       <div class="psec"><h3>${esc(L("p.flow.evidence"))}</h3>${evidenceHtml(s)}</div>
       ${s.findings.length || s.questions.length ? `<div class="psec"><h3>${esc(L("p.flow.found"))}</h3>${[...s.findings.map((f) => "f" + f), ...s.questions.map((q) => "q" + q)].filter((key) => itemByKey.has(key)).map((key) => miniItem(itemByKey.get(key))).join("")}</div>` : ""}
       ${s.stops ? `<div class="psec"><h3>${esc(L("route.stops"))}</h3><p class="small sub">${esc(L("p.flow.stops-note"))}</p>${itemByKey.has(stopKey(s)) ? miniItem(itemByKey.get(stopKey(s))) : ""}</div>` : ""}
+      ${b ? citedBy(b.id) : ""}
       <div class="psec"><h3>${esc(L("p.diff"))}</h3>${code}</div>${checkLinks(checksOn(p.i, (x) => x.step === k + 1))}
       <div class="psec flow-nav">${nav(-1, L("p.flow.prev"))}${nav(1, L("p.flow.next"))}</div>`);
   }
@@ -811,7 +818,7 @@ function flowPanel(sel) {
       ${same.length > 1 ? `<div class="psec"><h3>${esc(L("p.flow.triggers"))}</h3><ul class="plain">${same.map(([x, j]) => `<li>${j === p.k ? `<b>${prose(x.via)}</b>` : `<button class="linkbtn" data-act="flow-link" data-route="${p.i}" data-j="${j}">${prose(x.via)}</button>`} ${evidenceTag(x)}</li>`).join("")}</ul></div>` : ""}
       ${checkLinks(checksOn(p.i, (x) => x.link === p.k + 1))}`);
   }
-  // what a test confirms here, of what the review listed, and the steps and links only read: where a test or a check belongs
+  // what a run confirms here, of what the review listed, and the steps and links only read: where a run or a check belongs
   const ev = routeEvidence(r), unchanged = r.steps.filter((s) => s.block === null).length, stops = r.steps.filter((s) => s.stops).length;
   const readOnly = ev.items.filter(([, , x]) => !testedHere(x)).map(([kind, k, x]) => kind === "s"
     ? `<li><button class="linkbtn" data-act="flow-step" data-route="${p.i}" data-k="${k}">${n(k + 1)}. ${prose(x.role)}</button> ${evidenceTag(x)}</li>`
@@ -831,12 +838,70 @@ function groundHtml() {
   // the other side: steps on a route the script found no entry point for, each a way into its step
   const unseen = g.unseen?.length ? `<details class="ground ground-unseen"><summary>${esc(L("ground.unseen", n(g.unseen.length), n(g.steps)))}</summary><p class="muted small">${esc(L("p.ground.unseen-note"))}</p>
     <ul class="plain ground-list">${g.unseen.map((u) => `<li><a class="linkbtn" href="#summary/route${u.route + 1}/step${u.step + 1}">${prose(D.routes[u.route].title)} · ${n(u.step + 1)}. ${prose(D.routes[u.route].steps[u.step].role)}</a><div class="mono small sub">${esc(u.block ? `B${u.block} ${u.at}` : u.at)}</div></li>`).join("")}</ul></details>` : "";
-  if (!g.unlisted.length) return unseen;
-  return `<details class="ground"><summary>${esc(L("ground.unlisted", n(g.unlisted.length), n(g.found)))}</summary><p class="muted small">${esc(L("p.ground.note"))}</p>
-    <ul class="plain ground-list">${g.unlisted.map((c) => `<li><span class="tag neutral">${esc(kinds[c.kind] ?? c.kind)}</span> <code>${esc(c.name)}</code> ${c.place?.file != null && !c.place.base ? `<a class="linkbtn mono small" href="#diff/line/${c.place.file}:+${c.place.line}">${esc(c.at)}</a>` : `<span class="mono small muted">${esc(c.at)}</span>`}<div class="mono small sub">${esc(c.quote)}</div></li>`).join("")}</ul></details>` + unseen;
+  const unlisted = g.unlisted.length ? `<details class="ground"><summary>${esc(L("ground.unlisted", n(g.unlisted.length), n(g.found)))}</summary><p class="muted small">${esc(L("p.ground.note"))}</p>
+    <ul class="plain ground-list">${g.unlisted.map((c) => `<li><span class="tag neutral">${esc(kinds[c.kind] ?? c.kind)}</span> <code>${esc(c.name)}</code> ${c.place?.file != null && !c.place.base ? `<a class="linkbtn mono small" href="#diff/line/${c.place.file}:+${c.place.line}">${esc(c.at)}</a>` : `<span class="mono small muted">${esc(c.at)}</span>`}<div class="mono small sub">${esc(c.quote)}</div></li>`).join("")}</ul></details>` : "";
+  return unlisted + unseen + citedHtml(g.citations);
 }
-// How much of a route a test confirms: of the steps and links the review listed — not of all the code allows.
+// The places outside the diff that cite its lines, by the file that cites them, those the record does not follow
+// first: each citing line with its words, the line it cites opening in Diff, and a mark when that line is past the
+// end of its file.
+const citeTags = (c) => `${c.followed ? `<span class="tag ok">${esc(L("p.ground.followed"))}</span>` : `<span class="tag warn">${esc(L("p.ground.not-followed"))}</span>`}${c.beyond ? ` <span class="tag bad">${esc(L("ground.beyond"))}</span>${typeof c.lines === "number" ? ` <span class="muted small">${esc(L("p.ground.lines", n(c.lines)))}</span>` : ""}` : ""}`;
+const citedPlace = (c) => c.place?.file != null && !c.beyond ? `<a class="linkbtn mono small" href="#diff/line/${c.place.file}:+${c.place.line}">${esc(c.cites)}</a>` : `<span class="mono small muted">${esc(c.cites)}</span>`;
+const citeItem = (c, { file = true } = {}) => `<li class="cite"><div class="cite-h"><span class="mono small">${esc(file ? c.at : `:${cutLast(c.at, ":")[1]}`)}</span> <span class="muted small">→</span> ${citedPlace(c)} ${citeTags(c)}</div><div class="mono small sub cite-q">${esc(c.quote)}</div></li>`;
+const unfollowedFirst = (list) => [...list].sort((a, b) => a.followed - b.followed);
+function citedHtml(cites) {
+  if (!cites?.list.length) return "";
+  const byFile = new Map();
+  for (const c of cites.list) { const f = cutLast(c.at, ":")[0]; byFile.set(f, [...(byFile.get(f) ?? []), c]); }
+  const loose = (list) => list.filter((c) => !c.followed).length;
+  const files = [...byFile].sort(([, a], [, b]) => (loose(b) > 0) - (loose(a) > 0));
+  const counts = [P("p.count.places", cites.found), P("p.count.files", cites.files), cites.beyond && L("p.ground.beyond", n(cites.beyond)), loose(cites.list) && L("p.ground.unfollowed", n(loose(cites.list)))].filter(Boolean).join(" · ");
+  return `<details class="ground ground-cited"><summary>${esc(L("p.ground.cited"))}: ${esc(counts)}</summary><p class="muted small">${esc(L("p.ground.citations-note"))}</p>
+    <ul class="plain ground-list">${files.map(([f, list]) => `<li><details class="cite-file"><summary><span class="mono small">${slashBreaks(f)}</span> <span class="count">${n(list.length)}</span>${loose(list) ? ` <span class="tag warn">${esc(L("p.ground.unfollowed", n(loose(list))))}</span>` : ""}</summary>
+      <ul class="plain cite-list">${unfollowedFirst(list).map((c) => citeItem(c, { file: false })).join("")}</ul></details></li>`).join("")}</ul>${cites.more ? `<p class="muted small">${esc(L("p.ground.more", n(cites.more)))}</p>` : ""}</details>`;
+}
+// The places outside the diff that cite a block's lines, in the panel of a step at that block.
+function citedBy(bid) {
+  const list = unfollowedFirst((D.ground?.citations?.list ?? []).filter((c) => c.block === bid));
+  return list.length ? `<div class="psec"><h3>${esc(L("p.cited-by"))} <span class="count">${n(list.length)}</span></h3><ul class="plain cite-list">${list.map((c) => citeItem(c)).join("")}</ul></div>` : "";
+}
+// How much of a route a run confirms: of the steps and links the review listed — not of all the code allows.
 const routeEvidence = (r) => { const items = [...r.steps.map((s, k) => ["s", k, s]), ...(r.links ?? []).map((l, j) => ["l", j, l])]; return { items, tested: items.filter(([, , x]) => testedHere(x)) }; };
+// The routes that say who acts, side by side, above their rows: a row per route, a column per step of the session
+// two or more of them share, each cell the route's step there — who else acts at it, a return into it, what was found
+// or asked there and the run that confirms it — opening the step in its route's flow; an empty cell is a ring.
+const shortName = (name) => name.trim().split(/\s+/).map((w) => w[0]).join("").slice(0, 3).toUpperCase();
+const ICON_SCRIPT = svg("M3 4.5l3 3-3 3M8 11.5h5"), ICON_BACK = svg("M6 3.5L3 6.5l3 3M3 6.5h6.5a3.5 3.5 0 0 1 0 7H7");
+function matrixHtml() {
+  const m = D.matrix; if (!m) return "";
+  const steps = (ks) => ks.map((k) => n(k + 1)).join(", ");
+  const tone = (s) => !confirmedOf(s) ? "" : testedHere(s) ? " ok" : " warn";
+  const agents = new Map();
+  const cell = (i, c) => {
+    if (!c) return `<td class="mx-c"><span class="mx-ring" role="img" aria-label="${esc(L("p.matrix.off"))}" title="${esc(L("p.matrix.off"))}"></span></td>`;
+    const r = D.routes[i], s = r.steps[c.step];
+    for (const a of c.agents) agents.set(a.name, shortName(a.name));
+    const marks = [c.users.length && `<span class="mx-m l-user" title="${esc(`${L("p.matrix.user")}: ${steps(c.users)}`)}">‖</span>`,
+      ...c.agents.map((a) => `<span class="mx-m l-agent" title="${esc(`${a.name} · ${L("p.matrix.agent")}: ${n(a.k + 1)}`)}">${esc(shortName(a.name))}</span>`),
+      c.scripts.length && `<span class="mx-m l-script" title="${esc(`${L("p.matrix.script")}: ${steps(c.scripts)}`)}">${ICON_SCRIPT}</span>`,
+      c.back && `<span class="mx-m back" title="${esc(L("p.matrix.back"))}">${ICON_BACK}</span>`,
+      c.items && `<span class="mx-m items" title="${esc(P("p.count.items", c.items))}">${n(c.items)}</span>`].filter(Boolean);
+    const words = [r.title, L("p.route.of", n(c.step + 1), n(r.steps.length)), s.role, confirmedOf(s) && L(testedHere(s) ? "p.flow.confirmed" : "p.flow.confirmed-other")].filter(Boolean).join(" · ");
+    return `<td class="mx-c"><button class="mx-step${tone(s)}" data-act="flow-step" data-route="${i}" data-k="${c.step}" aria-current="${S.sel.summary === `route:${i}:s:${c.step}`}" aria-label="${esc(words)}" title="${esc(words)}"><span class="mx-dot"></span>${marks.length ? `<span class="mx-marks">${marks.join("")}</span>` : ""}</button></td>`;
+  };
+  const head = m.columns.map((id) => { const b = blk(id), does = b.does ?? ""; return `<th scope="col" class="mx-ch"><span class="mx-b">B${id}</span><span class="mx-place" title="${esc(b.path)}">${esc(`${splitPath(b.path)[1]} ${b.where}`)}</span><span class="mx-does" title="${esc(does)}">${prose(does.length > 44 ? does.slice(0, 42) + "…" : does)}</span></th>`; }).join("");
+  const rows = m.rows.map((row) => { const r = D.routes[row.route], ev = routeEvidence(r);
+    return `<tr><th scope="row" class="mx-rh"><button class="linkish" data-act="goroute" data-route="${row.route}">${prose(r.title)}</button></th>${row.cells.map((c) => cell(row.route, c)).join("")}<td class="mx-conf">${esc(L("p.matrix.confirmed", n(ev.tested.length), n(ev.items.length)))}</td></tr>`; }).join("");
+  const key = (mark, word) => `<span class="mx-key">${mark}${esc(word)}</span>`;
+  const legend = [key(`<span class="mx-dot"></span>`, L("p.matrix.step")), key(`<span class="mx-ring"></span>`, L("p.matrix.off")), key(`<span class="mx-m l-user">‖</span>`, L("p.matrix.user")),
+    key(`<span class="mx-m l-script">${ICON_SCRIPT}</span>`, L("p.matrix.script")), key(`<span class="mx-m back">${ICON_BACK}</span>`, L("p.matrix.back")),
+    key(`<span class="mx-m items">2</span>`, L("p.matrix.items")), key(`<span class="mx-dot ok"></span>`, L("p.flow.confirmed")), key(`<span class="mx-dot warn"></span>`, L("p.flow.confirmed-other"))];
+  // each agent the routes start, by the letters its cells show
+  const named = agents.size ? `<span class="mx-key mx-agents"><span class="lbl">${esc(L("p.matrix.agent"))}</span>${[...agents].map(([name, short]) => `<span class="mx-key"><span class="mx-m l-agent">${esc(short)}</span>${esc(name)}</span>`).join("")}</span>` : "";
+  return `<section class="mx-card" id="sum-matrix" aria-labelledby="mx-title"><div class="mx-head"><h3 id="mx-title">${esc(L("p.matrix.title"))}</h3><span class="muted small">${esc(L("p.matrix.note"))}</span></div>
+    <div class="mx-scroll"><table class="mx"><thead><tr><th scope="col" class="mx-rh">${esc(L("p.route"))}</th>${head}<th scope="col" class="mx-conf">${esc(L("p.flow.confirmed"))}</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="mx-legend">${legend.join("")}${named}</div></section>`;
+}
 // The routes in Summary: one row each, the open one with its flow beneath.
 function routesHtml() {
   return D.routes.map((r, i) => `<li class="route-row${S.sel.summary?.startsWith(`route:${i}`) && routeOf(S.sel.summary)?.i === i ? " sel" : ""}" data-sel="route:${i}" data-act="sel" tabindex="0"><span class="route-t">${prose(r.title)}</span>${r.kind === "states" ? `<span class="tag neutral">${esc(L("p.flow.states"))}</span>` : ""}<span class="muted small">${esc(P("p.count.steps", r.steps.length))}</span><span class="muted small">${esc(L("p.flow.tested-of", n(routeEvidence(r).tested.length), n(routeEvidence(r).items.length)))}</span>${r.requirements.length ? chips("r", r.requirements) : ""}</li>${FLOW.route === i ? `<li class="route-flow">${flowCard(i)}</li>` : ""}`).join("");
@@ -844,11 +909,12 @@ function routesHtml() {
 function renderRoutes() {
   const ul = $("#sum-routes"); if (!ul) return;
   ul.innerHTML = routesHtml();
-  if (FLOW.route !== null && flowView(FLOW.route) === "flow") drawFlow(FLOW.route);
+  if (FLOW.route !== null && drawn(FLOW.route)) drawFlow(FLOW.route);
 }
 // A route selected, or a step or link of it: its flow opens, and stays open while its parts are walked.
 function syncFlow(sel) {
   const p = routeOf(sel);
+  $$("#sum-matrix .mx-step").forEach((el) => el.setAttribute("aria-current", String(sel === `route:${el.dataset.route}:s:${el.dataset.k}`)));
   if (p && FLOW.route !== p.i) { FLOW.route = p.i; return renderRoutes(); }
   if (FLOW.route === null) return;
   const card = $(`#flow-${FLOW.route}`); if (!card) return renderRoutes();
@@ -1222,7 +1288,7 @@ function summaryHtml() {
       <div class="lines-by"><span class="lb-label">${esc(L("p.lines-by"))}</span>${shareBar(shares)}<div class="legend">${verdicts.map((k) => `<span><i class="s-${k}"></i>${esc(verdictWord(k))} ${esc(L("p.legend", P("p.count.blocks", c.verdicts[k]), P("p.count.lines-n", shares[k])))}</span>`).join("")}</div></div>
     </div>
     ${D.routes.length ? `<div class="section-h" id="summary-routes"><h2>${esc(L("routes"))}</h2><span class="muted">${esc(L("p.routes.note"))}</span></div>
-    <ul class="routes" id="sum-routes">${routesHtml()}</ul>` : ""}${groundHtml()}
+    ${matrixHtml()}<ul class="routes" id="sum-routes">${routesHtml()}</ul>` : ""}${groundHtml()}
     <div class="section-h" id="summary-reqs"><h2>${esc(L("requirements"))}</h2><span class="muted">${esc(L("p.req.note"))}</span></div>
     <table class="tbl"><thead><tr><th>#</th><th>${esc(L("requirement"))}</th><th>${esc(L("status"))}</th><th class="num">${esc(L("p.diff"))}</th></tr></thead><tbody>
     ${reqGroups().map(([head, list]) => (head ? `<tr class="grp"><th colspan="4">${esc(head)} <span class="muted">${n(list.length)}</span></th></tr>` : "") + list.map((r) => `<tr class="selectable" data-sel="req:${esc(r.id)}" data-act="sel" tabindex="0"><td class="id">R${esc(r.id)}</td><td>${prose(r.text)}<div class="why"><b>${esc(L("source"))}</b>${esc(L("source." + r.source))}${r.sources.length ? ` · <span class="srcs">${srcItems(r.sources)}</span>` : ""}</div>${!r.established && askedIn(r.id).length ? `<div class="why"><b>${esc(L("p.req.asked-in"))}</b>${chips("q", askedIn(r.id))}</div>` : ""}${r.doubt ? `<div class="why"><b>${esc(L("p.req.doubt"))}</b>${prose(r.doubt)}</div>` : ""}</td><td class="req-status">${reqStatus(r)}</td>
@@ -1239,7 +1305,7 @@ function summaryHtml() {
 function renderSummary() {
   $("#panel-summary").innerHTML = `<div class="frame"><div class="col">${summaryHtml()}</div><aside class="panel" id="ctx-summary" aria-label="${esc(L("p.context"))}"></aside></div>`;
   renderPanel("summary");
-  if (FLOW.route !== null && flowView(FLOW.route) === "flow") drawFlow(FLOW.route);
+  if (FLOW.route !== null && drawn(FLOW.route)) drawFlow(FLOW.route);
 }
 // Where a requirement comes from decides whether it binds; the ones to confirm are listed apart, each with the questions that ask about it.
 const askedIn = (id) => D.questions.filter((q) => refsIn([q.context.flatMap((x) => x.sources), q.variants.flatMap((v) => v.consequences.flatMap((x) => x.sources)), q.recommendation?.sources ?? [], q.zones.flatMap((z) => z.sources)], "r").includes(id)).map((q) => q.id);
@@ -2760,7 +2826,7 @@ window.addEventListener("scroll", () => {
   spyQueued = true;
   requestAnimationFrame(() => { spyQueued = false; spy(); releaseFar(); syncOverlay(); });
 }, { passive: true });
-window.addEventListener("resize", () => { if (S.rendered.diff) { measureCpl(); syncTbar(); } if (S.tab === "summary" && FLOW.route !== null && flowView(FLOW.route) === "flow") drawFlow(FLOW.route); });
+window.addEventListener("resize", () => { if (S.rendered.diff) { measureCpl(); syncTbar(); } if (S.tab === "summary" && FLOW.route !== null && drawn(FLOW.route)) drawFlow(FLOW.route); });
 // the arrow keys walk a flow's steps in their order, from the step that has the focus
 document.addEventListener("keydown", (e) => {
   const t = e.target, d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];

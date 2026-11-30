@@ -283,6 +283,71 @@ details.ground { margin-top: 10px; border: 1px solid var(--border); border-radiu
 details.ground summary { cursor: pointer; font-weight: 500; }
 .ground-list { display: grid; gap: 8px; margin-top: 8px; }
 .route-nav { margin-top: 4px; display: flex; gap: 6px; align-items: center; font-size: var(--fs-xs); color: var(--text-3); }
+/* who acts: the user, the session, an agent it starts, a script it runs; each lane keeps one hue, on a node, a tag and a mark */
+.fn-actor { display: inline-flex; align-items: center; height: 18px; padding: 0 7px; border-radius: 9px; font-size: var(--fs-xs); font-weight: 600; border: 1px solid var(--neutral-bd); color: var(--neutral); background: var(--neutral-bg); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fn-actor.l-user { color: var(--q); background: var(--q-bg); border-color: var(--q-bd); }
+.fn-actor.l-agent { color: var(--accent-strong); background: var(--accent-bg); border-color: var(--accent-border); }
+.fn-actor.l-script { color: var(--ok); background: var(--ok-bg); border-color: var(--ok-bd); }
+.flow-n.l-user { border-color: var(--q-bd); }
+.flow-n.l-agent { border-color: var(--accent-border); }
+.flow-n.l-script { border-color: var(--ok-bd); }
+.flow-n.l-user:hover { border-color: var(--q-line); }
+.flow-n.l-agent:hover { border-color: var(--accent); }
+.flow-n.l-script:hover { border-color: var(--ok); }
+/* the lanes: one grid, a column for each who acts and a row for each of the flow's rows; a row's cells share its
+   height and their padding is the gap the edges between two rows run in */
+.flow-canvas.lanes { display: grid; grid-template-columns: repeat(var(--lanes), auto); gap: 0; padding: 0 72px 0 0; margin-left: -1px; }
+.lane-h { padding: 9px 16px 7px; font-size: var(--fs-xs); font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--text-3); border-bottom: 1px solid var(--border); }
+.lane-c { display: flex; gap: 20px; justify-content: center; padding: 28px 14px; }
+/* a dashed line between lanes; the first lane's lies under the scroll box's edge, a pixel to the left */
+.lane-h, .lane-c { border-left: 1px dashed var(--border); }
+.lane-h.l-user, .lane-c.l-user { background: color-mix(in srgb, var(--q-bg) 55%, var(--surface)); }
+.lane-h.l-agent, .lane-c.l-agent { background: color-mix(in srgb, var(--accent-bg) 45%, var(--surface)); }
+.lane-h.l-script, .lane-c.l-script { background: color-mix(in srgb, var(--ok-bg) 50%, var(--surface)); }
+.lanes .flow-n { width: 204px; }
+.lanes .flow-n.l-user { width: 168px; }
+/* the routes side by side: a row per route, a column per shared step of the session */
+.mx-card { margin: 0 0 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); min-width: 0; }
+.mx-head { display: flex; align-items: baseline; gap: 4px 10px; flex-wrap: wrap; padding: 10px 14px 6px; }
+.mx-head h3 { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--text-2); }
+.mx-scroll { overflow-x: auto; }
+table.mx { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--fs-s); }
+.mx th, .mx td { padding: 6px; border-bottom: 1px solid var(--border); text-align: center; vertical-align: middle; }
+.mx tr:last-child > * { border-bottom: 0; }
+.mx thead th { font-size: var(--fs-xs); font-weight: 600; color: var(--text-3); vertical-align: bottom; background: var(--surface-2); }
+.mx-ch { min-width: 96px; max-width: 150px; }
+.mx-b { display: block; font: 700 var(--fs-xs) var(--mono); color: var(--text); }
+.mx-place { display: block; font: var(--fs-xs) var(--mono); white-space: nowrap; }
+.mx-does { display: block; font-weight: 500; color: var(--text-2); line-height: 1.3; margin-top: 2px; }
+.mx .mx-rh { position: sticky; left: 0; z-index: 1; text-align: left; min-width: 150px; max-width: 220px; background: var(--surface); box-shadow: inset -1px 0 0 var(--border); font-weight: 400; }
+.mx thead .mx-rh { background: var(--surface-2); }
+.mx-rh .linkish { font-weight: 600; text-align: left; text-decoration-color: var(--accent-border); }
+.mx-conf { white-space: nowrap; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.mx-step { appearance: none; display: inline-grid; justify-items: center; gap: 4px; min-width: 44px; min-height: 36px; padding: 5px 6px; border: 1px solid transparent; border-radius: 6px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.mx-step:hover { background: var(--surface-2); border-color: var(--border); }
+.mx-step[aria-current="true"] { background: var(--accent-bg); box-shadow: inset 0 0 0 2px var(--accent); }
+.mx-dot { display: inline-block; width: 13px; height: 13px; border-radius: 50%; background: var(--text); flex: none; }
+.mx-step.ok .mx-dot, .mx-dot.ok { background: var(--ok); box-shadow: 0 0 0 3px var(--ok-bg); }
+.mx-step.warn .mx-dot, .mx-dot.warn { background: var(--warn-line); box-shadow: 0 0 0 3px var(--warn-bg); }
+.mx-ring { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 1.5px dotted var(--text-3); flex: none; }
+.mx-marks { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; max-width: 120px; }
+.mx-m { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 4px; border: 1px solid; font: 700 11px/1 var(--mono); flex: none; }
+.mx-m svg.ic { width: 12px; height: 12px; }
+.mx-m.l-user { color: var(--q); background: var(--q-bg); border-color: var(--q-bd); }
+.mx-m.l-agent { color: var(--accent-strong); background: var(--accent-bg); border-color: var(--accent-border); font-family: var(--sans); }
+.mx-m.l-script { color: var(--ok); background: var(--ok-bg); border-color: var(--ok-bd); }
+.mx-m.back { color: var(--text-2); background: var(--surface); border-style: dashed; border-color: var(--border-strong); }
+.mx-m.items { color: var(--warn); background: var(--warn-bg); border-color: var(--warn-bd); }
+.mx-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 8px 14px 10px; border-top: 1px solid var(--border); font-size: var(--fs-xs); color: var(--text-2); }
+.mx-key { display: inline-flex; align-items: center; gap: 6px; }
+.mx-key.mx-agents { flex-wrap: wrap; gap: 6px 12px; }
+.mx-agents .lbl { margin: 0; }
+/* places outside the diff that cite its lines: by citing file, then each citing line with its words */
+details.cite-file summary { cursor: pointer; }
+.cite-list { display: grid; gap: 6px; margin: 6px 0 2px; }
+.cite-file .cite-list { padding-left: 14px; border-left: 2px solid var(--border); }
+.cite-h { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.cite-q { overflow-wrap: anywhere; }
 
 /* ---------- tables ---------- */
 .tbl { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
@@ -692,6 +757,9 @@ dialog::backdrop { background: rgba(10, 14, 20, .35); }
   .tabbar-in { overflow-x: auto; }
   .progress { display: none; }
   .tbl .hide-sm { display: none; }
+  .mx .mx-rh { min-width: 108px; max-width: 136px; }
+  .mx-ch { min-width: 84px; }
+  .mx-head, .mx-legend { padding-left: 10px; padding-right: 10px; }
 }
 /* ---------- small layout helpers (no inline styles in the runtime) ---------- */
 .cpl-probe { font: var(--fs-s) var(--mono); visibility: hidden; position: absolute; white-space: pre; }

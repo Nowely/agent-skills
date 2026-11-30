@@ -1528,7 +1528,7 @@ const MANY = (() => {
 const OLD_RUN_URL = render("old-run", OLD_RUN), NO_HEAD_URL = render("no-head", NO_HEAD),
   BRANCH_URL = render("branch", BRANCH), MANY_URL = render("many-edges", MANY);
 
-test("a flow passes unchanged code, forks and stops: each step says what shows it — read, or confirmed by a test with its run, who ran it and where, and the quoted assertion — a stop names its finding, and a link opens its own context",
+test("a flow passes unchanged code, forks and stops: each step says what shows it — read, or confirmed by a run, who ran it and where, and the quoted line that shows it — a stop names its finding, and a link opens its own context",
   "a flow that drew every step alike would show read code as tested, and a defect as an end",
   cased(FLOW_URL + "#summary/route1", {}, async (page) => {
     const nodes = await page.locator("#flow-0 .flow-n").evaluateAll((els) => els.map((e) => e.innerText.replace(/\s+/g, " ").trim()));
@@ -1537,8 +1537,8 @@ test("a flow passes unchanged code, forks and stops: each step says what shows i
     await page.click('#flow-0 .flow-n[data-k="1"]'); await settle(page); const confirmed = await text(page, "#ctx-summary");
     await page.click('#flow-0 .flow-n[data-k="3"]'); await settle(page); const stop = await text(page, "#ctx-summary");
     await page.click('#flow-0 button.flow-lbl[data-j="2"]'); await settle(page); const link = await text(page, "#ctx-summary"), url = page.url();
-    return JSON.stringify(rows) === "[1,3]" && labels === 3 && /Unchanged code Confirmed by a test Prints the code as read\. main\.js:4/.test(nodes[1]) && /Stops here · F2/.test(nodes[3]) && /"usd" becomes "USD"/.test(nodes[0])
-      && /Confirmed by a test Run ?The suite ran on the working copy\. at head · by the reviewer · in a local checkout Assertion ?test\/archive\.test\.js:5 assert upper/.test(confirmed) && /print\(row\.code\)/.test(confirmed)
+    return JSON.stringify(rows) === "[1,3]" && labels === 3 && /Unchanged code Confirmed by a run Prints the code as read\. main\.js:4/.test(nodes[1]) && /Stops here · F2/.test(nodes[3]) && /"usd" becomes "USD"/.test(nodes[0])
+      && /Confirmed by a run Run ?The suite ran on the working copy\. at head · by the reviewer · in a local checkout Assertion ?test\/archive\.test\.js:5 assert upper/.test(confirmed) && /print\(row\.code\)/.test(confirmed)
       && /The path ends at this step/.test(stop) && /A defect/.test(stop) && /the legacy path/.test(link) && /From 1\. Converts the code\. To 4\. The legacy reader\./.test(link) && /Q2/.test(link) && /#summary\/route1\/link3$/.test(url)
       || JSON.stringify({ rows, labels, nodes, confirmed: confirmed.slice(0, 700), stop: stop.slice(0, 400), link: link.slice(0, 400), url });
   }));
@@ -1553,10 +1553,10 @@ test("a route of states opens as its transition table, one row per trigger; its 
     await page.click('#flow-1 button.flow-lbl[data-j="1"]'); await settle(page);
     const panel = await text(page, "#ctx-summary");
     return rows === 5 && /States/.test(tag) && edges === 4 && lbls.some((l) => /a click on a header · \+1/.test(l)) && ok === 0 && mixed === 1 && plainLabel === 1 && /Transition/.test(panel)
-      && /Triggers between these steps a click on a header Read the S key Confirmed by a test/.test(panel) || JSON.stringify({ rows, tag, edges, lbls, ok, mixed, plainLabel, panel: panel.slice(0, 500) });
+      && /Triggers between these steps a click on a header Read the S key Confirmed by a run/.test(panel) || JSON.stringify({ rows, tag, edges, lbls, ok, mixed, plainLabel, panel: panel.slice(0, 500) });
   }));
 
-test("a check says what stands behind it, kept apart — proposed and not run, confirmed by a test, observed by the owner at this revision or an earlier one — and the owner's result goes into the export at the reviewed revision, not into the decisions",
+test("a check says what stands behind it, kept apart — proposed and not run, confirmed by a run, observed by the owner at this revision or an earlier one — and the owner's result goes into the export at the reviewed revision, not into the decisions",
   "an owner's observation and a test result read alike, and an old observation could pass for a result on the new revision (PR 119)",
   cased(FLOW_URL + "#details/checks", {}, async (page) => {
     const card = await text(page, '#det-body [data-check-status="0"]'), bare = await text(page, '#det-body [data-check-status="1"]');
@@ -1568,7 +1568,7 @@ test("a check says what stands behind it, kept apart — proposed and not run, c
     const kept = await text(page, '#det-body [data-check-status="0"]');
     await page.click('#det-body [data-sel="check:0"]'); await settle(page); await page.click('#ctx-details [data-act="flow-step"]'); await settle(page);
     const url = page.url();
-    return /Confirmed by a test/.test(card) && /the owner observed at HEAD: pass/.test(card) && /the owner observed at abc123, not this revision: fail/.test(card) && !/Proposed/.test(card) && /Proposed, not run/.test(bare)
+    return /Confirmed by a run/.test(card) && /the owner observed at HEAD: pass/.test(card) && /the owner observed at abc123, not this revision: fail/.test(card) && !/Proposed/.test(card) && /Proposed, not run/.test(bare)
       && /Your result: pass/.test(status) && JSON.stringify(p.checks) === JSON.stringify([{ check: 1, result: "pass", conditions: "Firefox, my data", note: "All upper case." }]) && p.revision === "HEAD"
       && p.progress.done === 0 && /Your check results\n- check 1: pass · Conditions: Firefox, my data — All upper case\./.test(t) && /Your result: pass/.test(kept) && /#summary\/route1\/step2$/.test(url)
       || JSON.stringify({ card, bare, status, checks: p.checks, revision: p.revision, progress: p.progress, t: t.slice(0, 700), kept, url });
@@ -1583,8 +1583,8 @@ test("old and unknown test revisions are not shown as confirmed here, and a skip
       const staticText = await plain.page.evaluate(() => document.body.innerText);
       await old.page.click('[data-act="check-result"][data-result="could-not-run"]'); await settle(old.page);
       const exportedText = await exported(old.page);
-      return /Tested on other code/.test(card) && /not this revision/.test(card) && /Tested; revision match unknown/.test(step)
-        && /Tested on other code/.test(staticText) && /not established on this revision/.test(staticText)
+      return /Run on other code/.test(card) && /not this revision/.test(card) && /Run; revision match unknown/.test(step)
+        && /Run on other code/.test(staticText) && /not established on this revision/.test(staticText)
         && /Your check results\n- check 1: could not run/.test(exportedText) && !/Checks you ran/.test(exportedText)
         || JSON.stringify({ card, step, staticText: staticText.slice(0, 500), exportedText: exportedText.slice(0, 400) });
     } finally { await old.close(); await unknown.close(); await plain.close(); }
@@ -1635,37 +1635,38 @@ test("a flow keeps its edges off the steps they pass, its labels apart, and its 
       const lbls = await boxes(".flow-lbl"), steps = await boxes(".flow-n"), hit = (a, b) => a[0] < b[1] && a[1] > b[0] && a[2] < b[3] && a[3] > b[2];
       overlaps += lbls.flatMap((a, i) => [...lbls.slice(i + 1), ...steps].filter((b) => hit(a, b))).length;
     }
-    return skip.l >= step2.r && /Tested on other code/.test(node) && !/Confirmed by a test/.test(node) && /F1 Q2/.test(first) && /Found or asked here/.test(found) && /A finding/.test(found) && overlaps === 0
+    return skip.l >= step2.r && /Run on other code/.test(node) && !/Confirmed by a run/.test(node) && /F1 Q2/.test(first) && /Found or asked here/.test(found) && /A finding/.test(found) && overlaps === 0
       || JSON.stringify({ step2, skip, node, first, found: found.slice(0, 400), overlaps });
   }));
 
+// Every point along every edge of a drawn flow, every 3 px, against every step's box less a pixel, its own two steps excepted.
+const edgeCrossings = (page, card) => page.evaluate((card) => {
+  const canvas = document.querySelector(`${card} .flow-canvas`), box = canvas.getBoundingClientRect(), out = [];
+  const steps = [...canvas.querySelectorAll(".flow-n")].map((el) => { const r = el.getBoundingClientRect(); return { k: el.dataset.k, l: r.left - box.left + 1, r: r.right - box.left - 1, t: r.top - box.top + 1, b: r.bottom - box.top - 1 }; });
+  for (const p of canvas.querySelectorAll("path.fe")) {
+    const len = p.getTotalLength();
+    for (let at = 0; at <= len; at += 3) {
+      const { x, y } = p.getPointAtLength(at);
+      for (const s of steps) if (s.k !== p.dataset.from && s.k !== p.dataset.to && x > s.l && x < s.r && y > s.t && y < s.b) out.push(`${p.dataset.from}→${p.dataset.to} crosses ${s.k}`);
+    }
+  }
+  return [...new Set(out)];
+}, card);
+// And no edge at the side runs along another edge where it meets a step: merged, the two read as one leading elsewhere.
+const edgesMerged = (page, card) => page.evaluate((card) => {
+  const canvas = document.querySelector(`${card} .flow-canvas`), out = [];
+  const all = [...canvas.querySelectorAll("path.fe")].map((p) => { const len = p.getTotalLength(), pts = []; for (let at = 0; at <= len; at += 2) { const { x, y } = p.getPointAtLength(at); pts.push([x, y]); } return { p, pts, side: / L/.test(p.getAttribute("d")) }; });
+  for (const a of all.filter((e) => e.side)) for (const b of all) {
+    if (a === b) continue;
+    const shared = a.pts.filter(([x, y]) => b.pts.some(([u, v]) => Math.hypot(x - u, y - v) < 1)).length;
+    if (shared > 4) out.push(`${a.p.dataset.from}→${a.p.dataset.to} runs along ${b.p.dataset.from}→${b.p.dataset.to} for ${shared * 2} px`);
+  }
+  return out;
+}, card);
 test("no edge of a flow touches a step but its own two: a link past a row or back up runs through the empty gaps beside the steps, and a state that stays loops over its own top",
   "an edge at the side entered its step level with a neighbour and seemed to lead into it — on the first real review, 6→4 read as 6→5 — and a state's loop lay over the step beside it (PR 119)",
   cased(FLOW_URL + "#summary/route1", {}, async (page) => {
-    // every point along every edge, every 3 px, against every step's box less a pixel, its own two steps excepted
-    const crossings = (card) => page.evaluate((card) => {
-      const canvas = document.querySelector(`${card} .flow-canvas`), box = canvas.getBoundingClientRect(), out = [];
-      const steps = [...canvas.querySelectorAll(".flow-n")].map((el) => { const r = el.getBoundingClientRect(); return { k: el.dataset.k, l: r.left - box.left + 1, r: r.right - box.left - 1, t: r.top - box.top + 1, b: r.bottom - box.top - 1 }; });
-      for (const p of canvas.querySelectorAll("path.fe")) {
-        const len = p.getTotalLength();
-        for (let at = 0; at <= len; at += 3) {
-          const { x, y } = p.getPointAtLength(at);
-          for (const s of steps) if (s.k !== p.dataset.from && s.k !== p.dataset.to && x > s.l && x < s.r && y > s.t && y < s.b) out.push(`${p.dataset.from}→${p.dataset.to} crosses ${s.k}`);
-        }
-      }
-      return [...new Set(out)];
-    }, card);
-    // and no edge at the side runs along another edge where it meets a step: merged, the two read as one leading elsewhere
-    const merged = (card) => page.evaluate((card) => {
-      const canvas = document.querySelector(`${card} .flow-canvas`), out = [];
-      const all = [...canvas.querySelectorAll("path.fe")].map((p) => { const len = p.getTotalLength(), pts = []; for (let at = 0; at <= len; at += 2) { const { x, y } = p.getPointAtLength(at); pts.push([x, y]); } return { p, pts, side: / L/.test(p.getAttribute("d")) }; });
-      for (const a of all.filter((e) => e.side)) for (const b of all) {
-        if (a === b) continue;
-        const shared = a.pts.filter(([x, y]) => b.pts.some(([u, v]) => Math.hypot(x - u, y - v) < 1)).length;
-        if (shared > 4) out.push(`${a.p.dataset.from}→${a.p.dataset.to} runs along ${b.p.dataset.from}→${b.p.dataset.to} for ${shared * 2} px`);
-      }
-      return out;
-    }, card);
+    const crossings = (card) => edgeCrossings(page, card), merged = (card) => edgesMerged(page, card);
     const found = { fork: await crossings("#flow-0"), forkMerged: await merged("#flow-0") };
     await page.goto(FLOW_URL + "#summary/route2"); await page.waitForSelector(".tabbar"); await settle(page);
     await page.click('#flow-1 [data-act="flow-view"][data-view="flow"]'); await settle(page);
@@ -1689,7 +1690,7 @@ test("a flow's rows are ordered to cross the fewest edges, in the order the step
     const found = await text(page, "#panel-summary details.ground summary");
     await page.click("#panel-summary details.ground summary"); await settle(page);
     const list = await text(page, "#panel-summary .ground-list");
-    return JSON.stringify(order) === '["0,1","3,2"]' && !crossed && /1 of 7 listed confirmed by a test/.test(row) && /Not confirmed on this code/.test(panel) && /1 → 3: the test's call/.test(panel)
+    return JSON.stringify(order) === '["0,1","3,2"]' && !crossed && /1 of 7 listed confirmed by a run/.test(row) && /Not confirmed on this code/.test(panel) && /1 → 3: the test's call/.test(panel)
       && /Found by script in the changed code, on no route: 1 of 2/.test(found) && /call printAll src\/print\.js:7 printAll\(rows\)/.test(list) && !/keydown/.test(list)
       || JSON.stringify({ order, ends, row, panel: panel.slice(0, 600), found, list });
   }));
@@ -1746,7 +1747,7 @@ test("without JavaScript a flow's steps at unchanged code, values, links, stops 
     try {
       const t = (await o.page.evaluate(() => document.body.textContent)).replace(/\s+/g, " ");
       const want = ["src/main.js:4 «print(row.code)» (unchanged code): Prints the code as read.", "Value: \"usd\" becomes \"USD\"", "1 → 4: the legacy path (Q2)", "Stops here: F2",
-        "· Confirmed by a test", "The list's states (states)", "2 → 3: the S key · Confirmed by a test", "Observed by the owner at abc123 (another diff): fail — Lower case.",
+        "· Confirmed by a run", "The list's states (states)", "2 → 3: the S key · Confirmed by a run", "Observed by the owner at abc123 (another diff): fail — Lower case.",
         "route 1, step 2", "B1: Reads. (F1, Q2)", "by the reviewer; in a local checkout"];
       const missing = want.filter((w) => !t.includes(w));
       return !missing.length || `missing ${JSON.stringify(missing)}`;
@@ -1773,6 +1774,219 @@ test("a Russian flow, its step, link and transition panels, its table, a check's
       const plain = await open(FLOW_RU_URL, { js: false });
       try { scan("without JavaScript", await plain.page.evaluate(() => document.body.innerText)); } finally { await plain.close(); }
       return !english.size && !o.errors.length || `English words: ${[...english].map(([w, where]) => `${w} (${where})`).join(", ")}${o.errors.length ? `; page errors: ${o.errors.join("; ")}` : ""}`;
+    } finally { await o.close(); }
+  });
+
+// ---- who acts, the routes side by side and the places that cite the diff (review v1)
+// A skill reviewed as an all-added change: its page, an agent's brief and its check script. Three routes say who acts —
+// the user's word, a fresh reader and an auditor the session starts, the script it runs and the returns on its exits —
+// and one route through the script says nothing of it. What `ground` saved lists five places outside the diff that cite
+// its lines: one the record follows by an idea at its section, two by a coverage statement naming their directory, one
+// past the end of the page and one nothing follows.
+function skillFixture(language) {
+  const SKILL = ["---", "name: notes", "description: Writes a note from a request. Use when the user asks for a note.", "---", "# Notes", "",
+    "## Step 1. Read the request", "Read the user's request and the folder it names.", "",
+    "## Step 2. Plan, then wait", "Write the plan and show it. Wait for the user's word before any edit.", "",
+    "## Step 3. Have it read fresh", "Start a fresh reader with the paths only: [its brief](references/brief.md).", "",
+    "## Step 4. Run the check", "Run `node scripts/check.mjs <dir>` until it exits 0.", "",
+    "## Step 5. Report", "Tell the user what changed and what is left open."];
+  const BRIEF = ["# The fresh reader's brief", "", "You get the paths and nothing else.", "Read SKILL.md cold and return each place you had to guess."];
+  const CHECK = ["#!/usr/bin/env node", "// Checks a note's folder: every line of the copy before the edit stands in it.", "import fs from \"node:fs\";", "const dir = process.argv[2];",
+    "if (!dir || !fs.existsSync(dir)) { console.error(\"usage: check.mjs <dir>\"); process.exit(2); }",
+    "const lost = fs.readFileSync(`${dir}/lost.txt`, \"utf8\").split(\"\\n\").filter(Boolean);", "for (const line of lost) console.log(`lost: ${line}`);", "process.exit(lost.length ? 1 : 0);"];
+  const added = (p, lines) => `diff --git a/${p} b/${p}\nnew file mode 100644\n--- /dev/null\n+++ b/${p}\n@@ -0,0 +1,${lines.length} @@\n${lines.map((l) => `+${l}`).join("\n")}\n`;
+  const P = { skill: "skills/notes/SKILL.md", brief: "skills/notes/references/brief.md", check: "skills/notes/scripts/check.mjs" };
+  const bytes = added(P.skill, SKILL) + added(P.brief, BRIEF) + added(P.check, CHECK), sha = createHash("sha256").update(bytes).digest("hex");
+  // a Russian reviewer names the agents in Russian
+  const fresh = language === "ru" ? "свежий читатель" : "fresh reader", auditor = language === "ru" ? "аудитор" : "auditor";
+  const ran = [{ ref: "/coverageStructured/0" }, { at: "logs/session-1.md:14", quote: "check exits 0" }], older = [{ ref: "/coverageStructured/1" }, { at: "logs/session-0.md:9", quote: "check exits 1" }];
+  const r = {
+    title: "The notes skill, whole", range: "4b825dc..HEAD", language, diff: { file: "source.diff", sha256: sha },
+    change: { goal: "A skill that writes a note after the user's word.", parts: ["The page and its steps.", "The fresh reader's brief.", "The check script."], sources: ["TASK-7"] },
+    verdict: "The skill does its task.\n- Step 2 names no word to wait for.", now: "No skill.", target: "The skill as written.", recommendation: "Name the word in step 2.",
+    steps: [{ text: "Name the word the session waits for.", findings: [1] }],
+    requirements: [{ id: 1, text: "A note is written only after the user's word.", source: "task", met: "read", sources: [{ at: "TASK-7", quote: "only after the user's word" }] },
+      { id: 2, text: "A fresh reader reads the text before the check.", source: "task", met: "read", sources: [{ at: "TASK-7", quote: "a fresh reader" }] }],
+    findings: [{ id: 1, title: "Step 2 names no word to wait for", direction: "behavior", evidence: "read", at: `${P.skill}:11`, what: "The session cannot tell a word from a question.", shown_by: "Step 2's text.", fix: "Name the word." }],
+    questions: [{ at: `${P.skill}:17`, text: "What does the session do on exit 2?", kind: "fact", resolver: "author" }],
+    ideas: [{ title: "Close the ledger's entry", at: "plugins/notes/ISSUES.md:10", text: "E4 is this finding." }],
+    blocks: [
+      { path: P.skill, added: "1-5", does: "Names the skill and when it triggers.", serves: [1], verdict: "keep" },
+      { path: P.skill, added: "7-8", does: "Step 1: read the request.", serves: [1], verdict: "keep" },
+      { path: P.skill, added: "10-11", does: "Step 2: plan, then wait for the user's word.", serves: [1], verdict: "fix", findings: [1] },
+      { path: P.skill, added: "13-14", does: "Step 3: start a fresh reader with the paths.", serves: [2], verdict: "keep" },
+      { path: P.skill, added: "16-17", does: "Step 4: run the check until it exits 0.", serves: [1], verdict: "question", questions: [1] },
+      { path: P.skill, added: "19-20", does: "Step 5: report to the user.", serves: [1], verdict: "keep" },
+      { path: P.brief, added: "1-4", does: "The fresh reader's brief.", serves: [2], verdict: "keep" },
+      { path: P.check, added: "1-5", does: "Reads the folder; exits 2 on a bad call.", serves: [1], verdict: "keep" },
+      { path: P.check, added: "6-8", does: "Exits 1 on a lost line, 0 otherwise.", serves: [1], verdict: "keep" }],
+    routes: [
+      { title: "Create a note", requirements: [1, 2], steps: [
+        { block: 2, role: "Reads the request and its folder." }, { block: 3, role: "Plans and shows the plan.", findings: [1] },
+        { block: 3, actor: "user", role: "Gives the word on the plan." }, { block: 4, role: "Starts the fresh reader with the paths." },
+        { block: 7, actor: fresh, role: "Reads the text cold; returns its guesses." }, { block: 5, role: "Runs the check.", questions: [1], confirmedBy: ran },
+        { block: 9, role: "Exits 1 on a lost line, 0 otherwise." }, { block: 6, role: "Reports what changed." }, { block: 6, actor: "user", role: "Reads the report." }],
+        links: [{ from: 1, to: 2, via: "the request" }, { from: 2, to: 3, via: "the plan, shown" }, { from: 3, to: 4, via: "the user's word" },
+          { from: 4, to: 5, via: "the paths, SKILL.md:14" }, { from: 5, to: 6, via: "the guesses it returns" }, { from: 6, to: 7, via: "node scripts/check.mjs <dir>" },
+          { from: 7, to: 6, via: "exit 1: restore and run again" }, { from: 7, to: 8, via: "exit 0" }, { from: 8, to: 9, via: "the report" }] },
+      { title: "Change a note", requirements: [1], steps: [
+        { block: 2, role: "Reads the change asked for." }, { block: 3, role: "Plans the change and shows it." }, { block: 3, actor: "user", role: "Gives the word." },
+        { block: 4, role: "Starts the fresh reader." }, { block: 7, actor: fresh, role: "Reads the changed text cold." }, { block: 5, role: "Runs the check.", confirmedBy: older },
+        { block: 9, role: "Exits 1 on a lost line." }, { block: 6, role: "Reports what changed." }, { block: 6, actor: auditor, role: "Reads the report against the plan." }],
+        links: [{ from: 1, to: 2, via: "the request" }, { from: 2, to: 3, via: "the plan" }, { from: 3, to: 4, via: "the user's word" }, { from: 4, to: 5, via: "the paths" },
+          { from: 5, to: 6, via: "its guesses" }, { from: 6, to: 7, via: "node scripts/check.mjs <dir>" }, { from: 7, to: 6, via: "exit 1" }, { from: 7, to: 8, via: "exit 0" },
+          { from: 8, to: 9, via: "the report" }, { from: 9, to: 8, via: "its marks" }] },
+      { title: "Repair after a bad call", requirements: [1], steps: [
+        { block: 5, role: "Runs the check on the reported folder." }, { block: 8, role: "Exits 2 on a bad call." }, { block: 3, role: "Plans the repair." },
+        { block: 3, actor: "user", role: "Gives the word." }, { block: 6, role: "Reports the repair." }],
+        links: [{ from: 1, to: 2, via: "node scripts/check.mjs" }, { from: 2, to: 3, via: "exit 2: the call was wrong" }, { from: 3, to: 4, via: "the plan" },
+          { from: 4, to: 1, via: "the word: run again" }, { from: 2, to: 5, via: "exit 0" }] },
+      { title: "The check reads the folder", requirements: [1], steps: [{ block: 8, role: "Reads the folder." }, { block: 9, role: "Prints each lost line and exits.", via: "lost, check.mjs:6" }] }],
+    challenges: [], coverage: "The text and the script were read; two recorded sessions ran.",
+    coverageStructured: [
+      { kind: "ran", text: "A recorded session followed the text on a new note.", revision: "HEAD", by: "the owner", where: "logs/session-1.md", sources: [{ at: "logs/session-1.md:1", quote: "session" }] },
+      { kind: "ran", text: "An earlier session, on the text before step 3 was added.", revision: "abc1234", by: "the owner", where: "logs/session-0.md", sources: [{ at: "logs/session-0.md:1", quote: "session" }] },
+      { kind: "read", text: "`research/` holds records of earlier revisions; their citations were not followed.", sources: [{ at: "research/run-1/notes.md:1", quote: "notes" }] }],
+    passport: { repository: "example/skills", base: "4b825dc", head: "HEAD", reviewedAt: "2026-11-30" },
+  };
+  const ground = { diff_sha256: sha, repo: "/nowhere", candidates: [], citations_more: 0, citations: [
+    { at: "plugins/notes/ISSUES.md:12", cites: `${P.skill}:11`, quote: "E4. Step 2 says wait and names no word: skills/notes/SKILL.md:11", in: [10, 14] },
+    { at: "plugins/notes/ISSUES.md:31", cites: `${P.skill}:31`, quote: "E9. The report at skills/notes/SKILL.md:31 lists nothing left open.", in: [30, 33], beyond: true, lines: 20 },
+    { at: "plugins/notes/DECISIONS.md:7", cites: `${P.check}:8`, quote: "D2 stands at skills/notes/scripts/check.mjs:8: exit 1 on a lost line.", in: [5, 9] },
+    { at: "research/run-1/notes.md:40", cites: `${P.skill}:14`, quote: "The fresh reader started at skills/notes/SKILL.md:14 guessed twice.", in: [38, 44] },
+    { at: "research/run-1/notes.md:52", cites: `${P.skill}:17`, quote: "skills/notes/SKILL.md:17 ran three times before exit 0.", in: [50, 56] }] };
+  return { bytes, record: r, ground };
+}
+const SKILL = skillFixture("en"), SKILL_RU = skillFixture("ru");
+const SKILL_URL = render("skill", SKILL.record, SKILL.bytes, false, { "ground.json": JSON.stringify(SKILL.ground) });
+const SKILL_RU_URL = render("skill-ru", SKILL_RU.record, SKILL_RU.bytes, false, { "ground.json": JSON.stringify(SKILL_RU.ground) });
+
+test("a route that says who acts opens in lanes: a column for each who acts in it, in the order user, session, agent, script, each step in its lane's column and an agent by its name; no edge touches a step but its own two; a step's panel says who acts, by the record's word or by its file",
+  "the record held the order of a skill's steps and nothing of who acts, so the user's word and an agent the session starts read as any other step (review v1, C1; mock-up frame b)",
+  cased(SKILL_URL + "#summary/route1", {}, async (page) => {
+    const views = await page.locator('#flow-0 [data-act="flow-view"]').evaluateAll((els) => els.map((e) => `${e.dataset.view}:${e.getAttribute("aria-pressed")}`));
+    const columns = (card) => page.locator(`${card} .lane-h`).evaluateAll((els) => els.map((e) => e.textContent).join());
+    const heads = await columns("#flow-0");
+    // each step's left edge lies in the column of the lane its actor, or else its file, puts it in: a page is the session's, code a script's
+    const want = ["Session", "Session", "User", "Session", "Agent", "Session", "Script", "Session", "User"];
+    const misplaced = await page.evaluate((want) => {
+      const cols = Object.fromEntries([...document.querySelectorAll("#flow-0 .lane-h")].map((h) => { const r = h.getBoundingClientRect(); return [h.textContent, [r.left, r.right]]; }));
+      return [...document.querySelectorAll("#flow-0 .flow-n")].filter((n) => { const [l, r] = cols[want[+n.dataset.k]] ?? [0, 0], x = n.getBoundingClientRect().left; return !(x >= l && x < r); }).map((n) => n.dataset.k);
+    }, want);
+    const found = { create: [...await edgeCrossings(page, "#flow-0"), ...await edgesMerged(page, "#flow-0")] };
+    const agent = await text(page, '#flow-0 .flow-n[data-k="4"]');
+    await page.click('#flow-0 .flow-n[data-k="4"]'); await settle(page); const agentPanel = await text(page, "#ctx-summary");
+    await page.click('#flow-0 .flow-n[data-k="0"]'); await settle(page); const sessionPanel = await text(page, "#ctx-summary");
+    await page.click('#flow-0 [data-act="flow-view"][data-view="flow"]'); await settle(page);
+    const asFlow = await page.locator("#flow-0 .flow-row").count(), lanesLeft = await page.locator("#flow-0 .lane-h").count();
+    // a return from the auditor, and a fork in one lane with a way back to the first step
+    const heads2 = [];
+    for (const [i, name] of [[1, "change"], [2, "repair"]]) {
+      await page.goto(`${SKILL_URL}#summary/route${i + 1}`); await page.waitForSelector(".tabbar"); await settle(page);
+      heads2.push(await columns(`#flow-${i}`)); found[name] = [...await edgeCrossings(page, `#flow-${i}`), ...await edgesMerged(page, `#flow-${i}`)];
+    }
+    return views.join() === "flow:false,list:false,lanes:true" && heads === "User,Session,Agent,Script" && heads2.join("|") === "User,Session,Agent,Script|User,Session,Script"
+      && !misplaced.length && Object.values(found).every((x) => !x.length) && /fresh reader/.test(agent) && /Who acts Agent fresh reader/.test(agentPanel)
+      && /Who acts Session by its file: the record names no one/.test(sessionPanel) && asFlow > 0 && lanesLeft === 0
+      || JSON.stringify({ views, heads, heads2, misplaced, found, agent, agentPanel: agentPanel.slice(0, 400), sessionPanel: sessionPanel.slice(0, 400), asFlow, lanesLeft });
+  }));
+
+test("the routes that say who acts stand side by side: a row for each, a column for each step of the session two of them share; a cell shows who else acts at it, a return into it, what was found there and the run that confirms it, and opens its step in its route's flow; a step a route skips is a ring, not a button; at phone width the table scrolls in its card",
+  "which routes wait for the user, start an agent or run a script at the same step was the mock-up author's reading of the skill, never the record's (review v1, C1; mock-up frame a)",
+  async () => {
+    const o = await open(SKILL_URL + "#summary"), phone = await open(SKILL_URL + "#summary", { viewport: { width: 390, height: 844 } }), page = o.page;
+    try {
+      const cols = await page.locator("#sum-matrix thead .mx-b").allInnerTexts(), rows = await page.locator("#sum-matrix tbody .mx-rh").allInnerTexts();
+      const cell = (r, c) => `#sum-matrix tbody tr:nth-child(${r}) td.mx-c:nth-of-type(${c})`;
+      const marks = (r, c) => page.locator(`${cell(r, c)} .mx-m`).evaluateAll((els) => els.map((e) => e.classList.contains("items") ? `items ${e.textContent}` : e.classList[1]).join());
+      // Create at its check: the fresh reader leads into it, it runs the script, the script returns into it, a question asks there, a run at the head confirms it
+      const check = await marks(1, 4), plan = await marks(1, 2), agent = await page.locator(`${cell(1, 4)} .mx-m.l-agent`).getAttribute("title");
+      const here = await page.locator(`${cell(1, 4)} button`).getAttribute("class"), other = await page.locator(`${cell(2, 4)} button`).getAttribute("class");
+      const rings = await page.locator("#sum-matrix tbody tr:nth-child(3) .mx-ring").count(), ringButtons = await page.locator(`${cell(3, 1)} button, ${cell(3, 3)} button`).count();
+      const confirmed = await page.locator("#sum-matrix tbody .mx-conf").allInnerTexts(), legend = await text(page, "#sum-matrix .mx-legend");
+      await page.click(`${cell(1, 4)} button`); await settle(page);
+      const url = page.url(), current = await page.locator('#flow-0 .flow-n[aria-current="true"]').getAttribute("data-k"), lanes = await page.locator("#flow-0 .lane-h").count();
+      const selected = await page.locator(`${cell(1, 4)} button`).getAttribute("aria-current"), panel = await text(page, "#ctx-summary");
+      // at phone width the table scrolls inside its card, the routes' names stay at its left, and the page does not scroll sideways
+      const narrow = await phone.page.evaluate(() => {
+        const box = document.querySelector("#sum-matrix .mx-scroll"), name = () => document.querySelector("#sum-matrix tbody .mx-rh").getBoundingClientRect().left - box.getBoundingClientRect().left;
+        const before = name(); box.scrollLeft = 200; return { scrolls: box.scrollWidth > box.clientWidth, page: document.scrollingElement.scrollWidth <= innerWidth, stays: Math.abs(name() - before) < 1 };
+      });
+      return cols.join() === "B2,B3,B4,B5,B6" && rows.join("|") === "Create a note|Change a note|Repair after a bad call"
+        && check === "l-agent,l-script,back,items 1" && plan === "l-user,items 1" && /fresh reader/.test(agent) && /\bok\b/.test(here) && /\bwarn\b/.test(other)
+        && rings === 2 && ringButtons === 0 && confirmed.join("|") === "1 of 18|0 of 19|0 of 10" && /fresh reader/.test(legend) && /auditor/.test(legend)
+        && /#summary\/route1\/step6$/.test(url) && current === "5" && lanes > 0 && selected === "true" && /Route · step 6 of 9 Runs the check\./.test(panel)
+        && narrow.scrolls && narrow.page && narrow.stays && !phone.errors.length
+        || JSON.stringify({ cols, rows, check, plan, agent, here, other, rings, ringButtons, confirmed, legend, url, current, lanes, selected, panel: panel.slice(0, 200), narrow, errors: phone.errors });
+    } finally { await o.close(); await phone.close(); }
+  });
+
+test("a record whose routes name no one who acts draws its flows as before: Flow and List, no lanes, no routes side by side, no «Who acts»",
+  "v1 leaves a code review's page as it was but for the words of the evidence (review v1, the writers' amendment 6)",
+  async () => {
+    const flows = await open(FLOW_URL + "#summary/route1/step2"), themed = await open(THEMED_URL + "#summary/route1/step1");
+    try {
+      const views = await flows.page.locator('#flow-0 [data-act="flow-view"]').evaluateAll((els) => els.map((e) => e.dataset.view).join());
+      const themedViews = await themed.page.locator('#flow-0 [data-act="flow-view"]').evaluateAll((els) => els.map((e) => e.dataset.view).join());
+      const extra = await flows.page.locator("#sum-matrix, .lane-h, .fn-actor").count() + await themed.page.locator("#sum-matrix, .lane-h, .fn-actor").count();
+      const panels = await text(flows.page, "#ctx-summary") + await text(themed.page, "#ctx-summary");
+      return views === "flow,list" && themedViews === "flow,list" && extra === 0 && !/Who acts/.test(panels) || JSON.stringify({ views, themedViews, extra, panels: panels.slice(0, 300) });
+    } finally { await flows.close(); await themed.close(); }
+  });
+
+test("the places outside the diff that cite its lines are listed apart under what the script found, by the file that cites them, those the record does not follow first; a cited line opens in Diff and one past its file's end says so; a step's panel names the places that cite its block",
+  "ledger entries that cite a skill's lines were found by search, one of them citing line 191 of a file of 140 (review v1, C3; mock-up frame d)",
+  cased(SKILL_URL + "#summary", {}, async (page) => {
+    const head = await text(page, "#panel-summary details.ground-cited > summary");
+    await page.click("#panel-summary details.ground-cited > summary"); await settle(page);
+    const summaries = page.locator("#panel-summary details.cite-file > summary"), files = await summaries.evaluateAll((els) => els.map((e) => e.textContent.replace(/\s+/g, " ").trim()));
+    for (const s of await summaries.all()) await s.click();
+    const issues = await page.locator("#panel-summary details.cite-file").first().locator(".cite").evaluateAll((els) => els.map((e) => e.innerText.replace(/\s+/g, " ").trim()));
+    const pastLinks = await page.locator('#panel-summary .cite:has-text("SKILL.md:31") a').count();
+    const link = page.locator('#panel-summary .cite a:has-text("check.mjs:8")'), href = await link.getAttribute("href");
+    await link.click(); await settle(page); await page.waitForTimeout(300);
+    const landed = await page.getAttribute("#tab-diff", "aria-selected") === "true" && await page.locator('tr.r[data-lk="2:+8"]').count() === 1;
+    const panelOf = async (hash) => { await page.goto(SKILL_URL + hash); await page.waitForSelector(".tabbar"); await settle(page); return text(page, "#ctx-summary"); };
+    const plan = await panelOf("#summary/route1/step2"), script = await panelOf("#summary/route1/step7"), none = await panelOf("#summary/route1/step1");
+    return head === "Cited from outside the diff: 5 places · 3 files · 1 past the end of a file · 2 not followed by the record"
+      && files.join("|") === "plugins/notes/ISSUES.md 2 1 not followed by the record|plugins/notes/DECISIONS.md 1 1 not followed by the record|research/run-1/notes.md 2"
+      && /^:31 → skills\/notes\/SKILL\.md:31 not followed past the end of its file its file has 20 lines E9\./.test(issues[0]) && /^:12 → skills\/notes\/SKILL\.md:11 followed E4\./.test(issues[1]) && pastLinks === 0
+      && href === "#diff/line/2:+8" && landed && /Cited by 1 plugins\/notes\/ISSUES\.md:12 → skills\/notes\/SKILL\.md:11 followed E4\./.test(plan)
+      && /Cited by 1 plugins\/notes\/DECISIONS\.md:7 → skills\/notes\/scripts\/check\.mjs:8 not followed D2/.test(script) && !/Cited by/.test(none)
+      || JSON.stringify({ head, files, issues, pastLinks, href, landed, plan: plan.slice(plan.indexOf("Cited")), script: script.slice(script.indexOf("Cited")), none: /Cited by/.test(none) });
+  }));
+
+test("without JavaScript a route's step says who acts there, and the places outside the diff that cite its lines are listed by the file that cites them",
+  "a reader without scripts got neither the lanes nor the citations (review v1, C1 and C3)",
+  async () => {
+    const o = await open(SKILL_URL, { js: false });
+    try {
+      const t = (await o.page.evaluate(() => document.body.textContent)).replace(/\s+/g, " ");
+      const want = ["B3: Gives the word on the plan. Who acts: User", "B7: Reads the text cold; returns its guesses. Who acts: fresh reader", "B5: Runs the check. (Q1) · Confirmed by a run",
+        "Cited from outside the diff: 5 places · 3 files · 1 past the end of a file · 2 not followed by the record", "plugins/notes/ISSUES.md (2)",
+        "plugins/notes/ISSUES.md:31 → skills/notes/SKILL.md:31 (past the end of its file; its file has 20 lines) · not followed: E9.", "plugins/notes/DECISIONS.md:7 → skills/notes/scripts/check.mjs:8 · not followed: D2"];
+      const missing = want.filter((w) => !t.includes(w));
+      return !missing.length && !t.includes("B2: Reads the request and its folder. Who acts") || `missing ${JSON.stringify(missing)}`;
+    } finally { await o.close(); }
+  });
+
+test("in Russian the lanes, the routes side by side, «Who acts» and the places that cite the diff speak Russian: no English word but the record's own",
+  "the words of v1's views are new to both catalogs; one left in English would reach a Russian reader",
+  async () => {
+    const own = new Set(`${JSON.stringify(SKILL_RU.record)}\n${SKILL_RU.bytes}\n${JSON.stringify(SKILL_RU.ground)}`.match(/[A-Za-z]{2,}/g)), english = new Map();
+    const scan = (where, words) => { for (const w of words.replace(/\b[QFRBI]\d+\b|\b[0-9a-f]{7,64}\b|\b(Ctrl|Shift|Enter|Esc|JSON|PDF|JavaScript|Diff)\b/g, " ").match(/[A-Za-z]{2,}/g) ?? []) if (!own.has(w) && !english.has(w)) english.set(w, where); };
+    const seen = (page) => page.evaluate(() => [document.body.innerText, ...[...document.querySelectorAll("[aria-label], [title], [placeholder]")].flatMap((el) => ["aria-label", "title", "placeholder"].map((a) => el.getAttribute(a) ?? ""))].join("\n"));
+    const o = await open(SKILL_RU_URL + "#summary"), page = o.page;
+    try {
+      await page.click("#panel-summary details.ground-cited > summary"); for (const s of await page.locator("#panel-summary details.cite-file > summary").all()) await s.click();
+      await settle(page); scan("summary", await seen(page));
+      const go = async (hash) => { await page.evaluate((h) => { location.hash = h; }, hash); await page.waitForTimeout(200); await settle(page); };
+      for (const hash of ["summary/route1", "summary/route1/step1", "summary/route1/step2", "summary/route1/step5", "summary/route2/step9", "summary/route3"]) { await go(hash); scan(hash, await seen(page)); }
+      const plain = await open(SKILL_RU_URL, { js: false });
+      try { scan("without JavaScript", await plain.page.evaluate(() => document.body.innerText)); } finally { await plain.close(); }
+      const lanes = await page.locator("#flow-2 .lane-h").evaluateAll((els) => els.map((e) => e.textContent).join());
+      return !english.size && lanes === "Пользователь,Сессия,Скрипт" && !o.errors.length
+        || `English words: ${[...english].map(([w, where]) => `${w} (${where})`).join(", ")}; lanes ${lanes}${o.errors.length ? `; page errors: ${o.errors.join("; ")}` : ""}`;
     } finally { await o.close(); }
   });
 

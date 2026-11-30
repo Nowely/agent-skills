@@ -10,9 +10,10 @@ owner.
 runtime reads back, and the report as a document (`document.mjs`) in two more. `runtime.js` and `page.css` are its
 client, inlined at render; `../decisions.mjs` keeps the owner's answers and builds the export, and `../labels.mjs`
 holds every word in English and Russian. A fact derived from the record — a requirement's state, a unit's and the
-change's lines by verdict, a screen's provenance in `../review.mjs`'s model, a mechanism's weight and the variants a
-child question applies under in the page's data — has that one owner; the runtime, the document and the printout
-only word it. `evals/review-page.test.mjs` checks what the file carries, and `evals/review-page-browser.test.mjs`
+change's lines by verdict, a screen's provenance in `../review.mjs`'s model, a route's edges, who acts at its steps and
+the routes side by side (`edgesOf`, `laneOf`, `routeMatrix` there), a mechanism's weight and the variants a child
+question applies under in the page's data, the block a citation's line falls in — has that one owner; the runtime,
+the document and the printout only word it. `evals/review-page.test.mjs` checks what the file carries, and `evals/review-page-browser.test.mjs`
 drives it in Chromium, locally only.
 
 - **Summary** opens the page: the verdict, its first sentence the page's largest words, the recommendation and its
@@ -21,7 +22,16 @@ drives it in Chromium, locally only.
   each opening under its row as a flow the page lays out from the record's order and links, no coordinates in the
   record: a step selected shows its place, value, code and evidence beside it, a link its words and evidence, and the
   arrow keys walk the steps; a route of states opens as its transition table, its diagram one click away; each step
-  is read or confirmed by a test with its run and quoted assertion, never more than the record names — the
+  is read or confirmed by a run — a test, or a recorded session for a skill's text — with the line that shows it,
+  never more than the record names. A route whose steps say who acts opens in «Lanes»: the same rows and edges, a
+  column for each who acts in it — the user, the session, an agent by its name, a script — and a step the record
+  names no one for in the session's column in a page and the script's in code; the step's panel says who acts. Above
+  the routes, when two or more of them say who acts, «Routes and steps» sets them side by side: a row per route, a
+  column per step of the session they share, each cell the route's step there with who else an edge joins to it, a
+  return into it, its findings and questions and the run that confirms it, opening the step in its route's flow.
+  Below the routes, what the script found: the places in the changed code no route names, the steps it found no
+  entry point for, and the places outside the diff that cite the diff's lines, by citing file, those the record does
+  not follow first, each cited line opening in Diff; a step's panel lists the places that cite its block. Then the
   requirements, established apart from those to confirm, with one status each, and the coverage limits. «Start
   review» goes to the first open item, or with nothing open is «Export answers».
 - **Decisions** shows every question, finding and idea as one card, with sub-tabs by kind, by state (deferred,
@@ -43,7 +53,7 @@ drives it in Chromium, locally only.
   docs; `package.json`, lock files, `tsconfig*`, `a.yaml`, `.eslintrc` and the like config; the rest production. A
   block whose own `kind` is `test` in a production file counts as tests.
 - **Details** holds the structure, mechanisms, scenarios, checks by hand — each with what stands behind it kept
-  apart: proposed and not run, confirmed by a test, observed by the owner at this revision or an earlier one, and the
+  apart: proposed and not run, confirmed by a run, observed by the owner at this revision or an earlier one, and the
   owner's own result here with its conditions, which goes into the export, not into the decisions — challenges, screens with their
   provenance and what each is about, coverage — what was not checked and the review's limits first, then what ran
   and what was read — and the report's details, with the review a continuation continues.
@@ -68,8 +78,9 @@ drives it in Chromium, locally only.
   time: opening another keeps the first one's text as that paragraph's unsaved draft.
 - **Export.** «Export answers» opens the preview with «Copy text», which says «Copied» only once the clipboard
   confirms and otherwise opens the raw text, selected, and «Download JSON»; the raw text is otherwise shown on request.
-- **Without JavaScript, and in print.** The page holds the report as a document: the summary, every card as text,
-  each file's whole diff with every block's verdict, and the details; the diff's code is in the page once. It prints
+- **Without JavaScript, and in print.** The page holds the report as a document: the summary with each route's steps
+  and who acts at them, every card as text, each file's whole diff with every block's verdict, and the details with
+  the places that cite the diff's lines; the diff's code is in the page once. It prints
   the summary and every decision with the owner's answer, from the browser's Print or the export dialog.
 - **Links** reach a tab and an item: `#summary/r1`, `#decisions/f3`, `#decisions/comments`, `#diff/b12`,
   `#diff/line/<file index>:<+new or -old line>`, `#details/<tab>/<row>`.

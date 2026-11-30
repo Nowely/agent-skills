@@ -10,7 +10,7 @@ import { highlight } from "./highlight.mjs";
 import { esc } from "./text.mjs";
 import { decisionRuntime } from "./decisions.mjs";
 import path from "node:path";
-import { keyOf, observationCurrent, previousOf, sameRevision, sourceOf, weightOverview, PURPOSES, SHOTS } from "./review.mjs";
+import { edgesOf, hasLanes, keyOf, laneOf, observationCurrent, previousOf, routeMatrix, sameRevision, sourceOf, weightOverview, LANES, PURPOSES, SHOTS } from "./review.mjs";
 import { documentOf } from "./page/document.mjs";
 
 const read = (name) => fs.readFileSync(new URL(`./page/${name}`, import.meta.url), "utf8");
@@ -149,8 +149,8 @@ export function page(review, files, model, { syntax, directory } = {}) {
   // A mechanism's weight as the printout words it, by kind, with the blocks it shares.
   const t = labelsOf(review);
   const weightOf = (weight) => weight && { rows: weightOverview(weight, t, language).map((row) => ({ kind: t(`weight.category.${row.kind}`), text: row.text })), shared: weight.shared };
-  // A test that confirms a step, a link or a check, as the page shows it: each run it cites, with who ran it and where,
-  // and each assertion at its place with its quote.
+  // A run that confirms a step, a link or a check, as the page shows it: each run it cites, with who ran it and where,
+  // and each line that shows it at its place with its quote.
   // A run on other code than the reviewed head — another revision, or none named — is shown as such.
   const confirm = (list) => list?.length ? {
     runs: list.map((s) => /^\/coverageStructured\/(\d+)$/.exec(String(s.ref ?? ""))).filter(Boolean).map((m) => review.coverageStructured[+m[1]]).filter((c) => c?.kind === "ran")
@@ -182,10 +182,13 @@ export function page(review, files, model, { syntax, directory } = {}) {
     coverage: review.coverage, coverageStructured: (review.coverageStructured ?? []).map((c) => ({ kind: c.kind, text: c.text, revision: c.revision, by: c.by ?? null, where: c.where ?? null, sources: sources(c.sources) })),
     tradeoffs: (review.tradeoffs ?? []).map((x) => ({ text: x.text, consequence: x.consequence, sources: sources(x.sources) })),
     passport: review.passport ?? null,
-    // what the script found in the changed code and no route names, each at its place in the diff when it is there
+    // what the script found in the changed code and no route names, each at its place in the diff when it is there;
+    // and the places outside the diff that cite its lines, each with the block that owns the cited line and its place
     ground: model.ground ? { found: model.ground.found, checked: model.ground.checked,
       unlisted: model.ground.unlisted.map((c) => ({ kind: c.kind, name: c.name, at: c.at, quote: c.quote, place: placeOf(c.at) })),
-      steps: model.ground.steps ?? 0, unseen: (model.ground.unseen ?? []).map((u) => ({ route: u.route, step: u.step, block: u.block, at: u.at })) } : null,
+      steps: model.ground.steps ?? 0, unseen: (model.ground.unseen ?? []).map((u) => ({ route: u.route, step: u.step, block: u.block, at: u.at })),
+      citations: model.ground.citations ? { ...model.ground.citations,
+        list: model.ground.citations.list.map((c) => ({ ...c, block: placedOn(c.cites)[0] ?? null, place: placeOf(c.cites) })) } : null } : null,
     screens: model.screens.map((s) => ({ name: s.name, match: Boolean(s.match), missing: s.missing, revision: s.revision ?? null, provenance: s.provenance,
       sources: sources(s.sources), differences: s.differences.map((d) => ({ what: d.what, why: d.why, finding: d.finding === undefined ? null : String(d.finding) })),
       // A picture given as a file travels once, in the document's <img data-pic>; the runtime takes it from there.
@@ -213,11 +216,15 @@ export function page(review, files, model, { syntax, directory } = {}) {
       confirmedBy: confirm(c.confirmedBy), observations: (c.observations ?? []).map((o) => ({ result: o.result, revision: o.revision ?? o.diff.slice(0, 12), conditions: o.conditions ?? null,
         note: o.note ?? null, by: o.by ?? null, current: observationCurrent(o, review), sameDiff: o.diff === review.diff.sha256,
         revisionKnown: Boolean(o.revision && review.passport?.head) })) })),
-    routes: (review.routes ?? []).map((r) => ({ title: r.title, kind: r.kind ?? "path", requirements: (r.requirements ?? []).map(String),
+    // a route's steps, each with who acts there when the route says it, and its edges as review.mjs derives them
+    routes: (review.routes ?? []).map((r) => ({ title: r.title, kind: r.kind ?? "path", requirements: (r.requirements ?? []).map(String), lanes: hasLanes(r), edges: edgesOf(r),
       steps: r.steps.map((s) => ({ block: s.block ?? null, at: s.at ?? null, quote: s.quote ?? null, role: s.role, via: s.via ?? "", value: s.value ?? null,
+        actor: s.actor ?? null, lane: hasLanes(r) ? laneOf(s, review) : null,
         stops: s.stops ? { finding: s.stops.finding === undefined ? null : String(s.stops.finding), question: s.stops.question ?? null } : null, confirmedBy: confirm(s.confirmedBy),
         findings: (s.findings ?? []).map(String), questions: s.questions ?? [] })),
       links: r.links ? r.links.map((l) => ({ from: l.from, to: l.to, via: l.via, question: l.question ?? null, confirmedBy: confirm(l.confirmedBy) })) : null })),
+    // the routes that say who acts, side by side at the session's steps they share; the lanes in the order they are drawn
+    matrix: routeMatrix(review), laneOrder: LANES,
     challenges: (review.challenges ?? []).map((c) => ({ ...c, place: placeOf(c.at) })),
     units: model.units.map((u) => ({ name: u.name, jobs: u.jobs ?? [], uses: u.uses, verdict: u.verdict, reason: u.reason, existing: Boolean(u.existing),
       findings: u.findings.map(String), questions: u.questions.map(String), blocks: u.blocks.map((b) => b.id), lines: u.lines })),
