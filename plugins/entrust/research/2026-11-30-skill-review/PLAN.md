@@ -49,8 +49,9 @@ D4, with an outside critic on each choice.
 
 Left, in order, for the next session:
 
-1. M1 (fields of the mock-up frames drawn from the record, on the v0 and v1 pages): a Sonnet counter was running
-   (`iter2/m1/count.md` in the run directory).
+1. Done: M1 counted by one fresh counter on both pages ([iter2/m1/count.md](iter2/m1/count.md)): of 37 fields of
+   mock-up frames (a), (b), (d), v0's page draws 24 from the record and leaves 13 empty, v1's draws all 37; counting only
+   fields that own the fact (not words inside a free-text field), 13 of 37 against 30 of 37.
 2. Iteration 2's reflection: request reader (Fable, one row per requirement T1–T12 of `goal-1.md`), `answers.md`,
    auditor (Sonnet), critic of direction (Fable), scorecard.
 3. A privacy read of what stays in the run directory (`iter2/gate/`, `iter2/r2/`, `iter2/p2/`, `iter2/p2b/`,
