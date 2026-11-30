@@ -20,11 +20,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { address, blank, changedLines, numberOf, parseDiff } from "./diff.mjs";
 import { comparisons } from "./comparisons.mjs";
-import { candidatesOf, checkoutOf, driftOf, GROUND } from "./ground.mjs";
+import { candidatesOf, checkoutOf, driftOf, placeOf, GROUND } from "./ground.mjs";
 import { labelsOf, languageOf } from "./labels.mjs";
 import { createSyntax } from "./highlight.mjs";
 import { page } from "./page.mjs";
-import { check, compact, lineRead, modelOf, mechanismCounts, observationCurrent, ownerOf, sameRevision, sourceOf, staleCarried, weightCountsText, weightOverview, ESTABLISHED, VERDICTS, PURPOSES, SHOTS } from "./review.mjs";
+import { check, compact, lineRead, modelOf, mechanismCounts, observationCurrent, ownerOf, routeMatrix, sameRevision, sourceOf, staleCarried, weightCountsText, weightOverview, ESTABLISHED, VERDICTS, PURPOSES, SHOTS } from "./review.mjs";
 
 const cited = (ids) => ids?.length ? ` (${ids.join(", ")})` : "";
 // What a block or unit rests on: its findings, or for a question the questions it waits on.
@@ -57,16 +57,25 @@ function markdown(review, { blocks, requirements, units, target, mechanisms, sce
   const side = (s) => s ? `${t("edit")}: ${s.edit.join("; ")}. ${t("read")}: ${(s.read ?? []).join("; ") || t("nothing")}.` : t("as-now");
   const written = new Set(units.filter((u) => !u.existing).map((u) => u.name));
   const names = (label, ids) => ids?.length ? ` ${t(label)} ${ids.join(", ")}.` : "";
-  // A test that confirms a step, a link or a check: the run and the quoted assertion, for the verifier to check.
-  const confirmed = (list) => {
-    if (!list?.length) return "";
+  // A run that confirms a step, a link or a check: the run and the quoted line that shows it, for the verifier to check.
+  const evidenceKey = (list) => {
     const runs = list.map((s) => /^\/coverageStructured\/(\d+)$/.exec(String(s.ref ?? ""))).filter(Boolean)
       .map((m) => review.coverageStructured?.[+m[1]]).filter((c) => c?.kind === "ran");
     const head = review.passport?.head;
-    const key = runs.some((c) => sameRevision(c.revision, head)) ? "p.flow.confirmed"
+    return runs.some((c) => sameRevision(c.revision, head)) ? "p.flow.confirmed"
       : runs.some((c) => !c.revision || !head) ? "p.flow.confirmed-unknown" : "p.flow.confirmed-other";
-    return ` (${t(key)}: ${srcs(list)})`;
   };
+  const confirmed = (list) => list?.length ? ` (${t(evidenceKey(list))}: ${srcs(list)})` : "";
+  // The routes that say who acts, side by side at the session's steps they share: each cell is the route's step there,
+  // with the steps of the user, the agents and the scripts an edge joins to it, a return into it, its findings and
+  // questions, and the run that confirms it.
+  const matrix = routeMatrix(review);
+  const cell = (route, c) => { const marks = [...c.users.map((k) => `user ${k + 1}`), ...c.agents.map((a) => `${a.name} ${a.k + 1}`), ...c.scripts.map((k) => `script ${k + 1}`),
+    ...(c.back ? ["↩"] : []), ...(c.items ? [t.count("p.count.items", c.items)] : []), ...(c.confirmed ? [t(evidenceKey(route.steps[c.step].confirmedBy))] : [])];
+    return `${c.step + 1}${marks.length ? ` (${marks.join("; ")})` : ""}`; };
+  // The places outside the diff that cite its lines and that nothing in the record follows, by the file that cites.
+  const loose = (ground?.citations?.list ?? []).filter((c) => !c.followed);
+  const citing = [...loose.reduce((m, c) => { const f = placeOf(c.at)?.path ?? c.at; return m.set(f, [...(m.get(f) ?? []), c]); }, new Map())];
   const resultWord = (r) => ({ pass: t("check.result.pass"), fail: t("check.result.fail"), "could-not-run": t("check.result.could-not-run"), observed: t("check.result.observed") })[r];
   return [
     ...(review.passport ? [`${t("passport")}: ${(review.passport.links ?? []).map((l) => `${l.label} (${l.url})`).join("; ")}${review.passport.links?.length ? "; " : ""}`
@@ -78,13 +87,18 @@ function markdown(review, { blocks, requirements, units, target, mechanisms, sce
     // that confirm them here, and the verifier checks each confirmation against its run and its quoted assertion.
     ...(review.routes?.length ? [`## ${t("routes")}`, ...review.routes.flatMap((r) => [`### ${r.title}${r.kind === "states" ? ` (${t("route.states")})` : ""}${r.requirements?.length ? ` (${t("requirement").toLowerCase()} ${r.requirements.join(", ")})` : ""}`,
       ...r.steps.map((step, k) => `${k + 1}. ${step.block !== undefined ? `B${step.block} \`${blocks[step.block - 1]?.path}:${blocks[step.block - 1]?.where}\`` : `\`${step.at}\` «${step.quote}» (${t("route.unchanged")})`}: ${step.role}`
-        + `${step.value ? ` ${t("route.value")}: ${step.value}` : ""}${step.via ? ` ${t("route.via")}: ${step.via}` : ""}`
+        + `${step.actor !== undefined ? ` ${t("route.actor")}: ${step.actor}` : ""}${step.value ? ` ${t("route.value")}: ${step.value}` : ""}${step.via ? ` ${t("route.via")}: ${step.via}` : ""}`
         + `${step.stops ? ` ${t("route.stops")}: ${step.stops.finding !== undefined ? step.stops.finding : `Q${step.stops.question}`}` : ""}`
         + `${step.findings?.length || step.questions?.length ? ` (${[...(step.findings ?? []).map(String), ...(step.questions ?? []).map((q) => `Q${q}`)].join(", ")})` : ""}${confirmed(step.confirmedBy)}`),
-      ...(r.links ?? []).map((l) => `   ${l.from} → ${l.to}: ${l.via}${l.question !== undefined ? ` (Q${l.question})` : ""}${confirmed(l.confirmedBy)}`)]), ""] : []),
+      ...(r.links ?? []).map((l) => `   ${l.from} → ${l.to}: ${l.via}${l.question !== undefined ? ` (Q${l.question})` : ""}${confirmed(l.confirmedBy)}`)]),
+      ...(matrix ? [`${t("route.matrix")}: ${matrix.columns.map((b) => `B${b}`).join(", ")}`, ...matrix.rows.map((row) => `- ${review.routes[row.route].title}: ${row.cells
+        .map((c, j) => `B${matrix.columns[j]} ${c ? cell(review.routes[row.route], c) : "—"}`).join(" · ")}`)] : []), ""] : []),
     ...(ground?.unlisted.length ? [`${t("ground.unlisted", ground.unlisted.length, ground.found)}:`, ...ground.unlisted.map((c) => `- ${c.kind} \`${c.name}\` \`${c.at}\`: ${c.quote}`), ""] : []),
     // the other side: steps the script found no entry point for, which the verifier confirms by reading
     ...(ground?.unseen?.length ? [`${t("ground.unseen", ground.unseen.length, ground.steps)}:`, ...ground.unseen.map((u) => `- ${review.routes[u.route].title}, ${u.step + 1}. ${u.block ? `B${u.block} ` : ""}\`${u.block ? `${blocks[u.block - 1]?.path}:${blocks[u.block - 1]?.where}` : u.at}\`: ${review.routes[u.route].steps[u.step].role}`), ""] : []),
+    // the places outside the diff that cite its lines and that the record does not follow, for the checking agents
+    ...(citing.length ? [`${t("ground.citations", loose.length, ground.citations.found)}:`, ...citing.map(([f, list]) => `- \`${f}\` (${list.length}): ${list
+      .map((c) => `${c.at.slice(f.length + 1)} → \`${c.cites}\`${c.beyond ? ` (${t("ground.beyond")})` : ""}`).join("; ")}`), ""] : []),
     `## ${t("verdict")}`, review.verdict, `${t("now")}: ${review.now}`, `${t("target")}: ${review.target}`, `${t("recommendation")}: ${review.recommendation}`,
     ...(review.steps ?? []).map((step, index) => `${index + 1}. ${step.text}${cited(step.findings)}`), "",
     `## ${t("findings")}`, ...list(review.findings, (f) => `### ${f.id}. ${f.title} (${word("direction", f.direction)}; ${word("evidence", f.evidence)})\n\`${f.at}\`: ${f.what}`

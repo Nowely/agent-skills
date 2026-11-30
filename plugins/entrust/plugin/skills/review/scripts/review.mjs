@@ -6,7 +6,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { address, blank, changedLines, numberOf, parseDiff } from "./diff.mjs";
 import { comparisonFaults } from "./comparisons.mjs";
-import { checkQuotes, entriesOf, onRoute, readGround, unseenSteps, GROUND } from "./ground.mjs";
+import { checkQuotes, entriesOf, followedCitations, onRoute, placeOf, readGround, unseenSteps, GROUND } from "./ground.mjs";
 
 export const MECHANISM_CHANGES = ["added", "reused", "changed", "removed"];
 export const mechanismCounts = (review) => MECHANISM_CHANGES.map((change) =>
@@ -106,6 +106,61 @@ export function purposeOfPath(p) {
   if (["md", "mdx", "rst", "txt"].includes(ext) || /^(changelog|readme|license)/.test(base)) return "docs";
   if (base === "package.json" || /(^|\/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|npm-shrinkwrap\.json)$/.test(p) || /^tsconfig(\..*)?\.json$/.test(base) || base === "a.yaml" || ["yaml", "yml", "toml", "ini"].includes(ext) || /^(\.eslintrc|\.prettierrc|babel\.config|jest\.config|vite\.config|webpack\.config)/.test(base)) return "config";
   return "production";
+}
+
+// Who acts at a step of a route: the user (a word the session waits for, an answer to a question), the session that
+// follows the text, or a script; any other word is the name of a fresh agent the session starts. A step that names no
+// one is the session's in a page and a script's in code, by its file's purpose. LANES are the four in the order a
+// route's lanes are drawn, every named agent in one.
+export const ACTORS = ["user", "session", "script"];
+export const LANES = ["user", "session", "agent", "script"];
+export function laneOf(step, review) {
+  if (step?.actor !== undefined) return ACTORS.includes(step.actor) ? step.actor : "agent";
+  const file = step?.block !== undefined ? review.blocks?.[step.block - 1]?.path : /^(.+?):\d+(?:-\d+)?$/.exec(String(step?.at ?? ""))?.[1] ?? step?.at;
+  return typeof file === "string" && purposeOfPath(file) === "docs" ? "session" : "script";
+}
+// A route is drawn in lanes when a step of it names who acts; a route of states has no actors.
+export const hasLanes = (route) => route?.kind !== "states" && Array.isArray(route?.steps) && route.steps.some((s) => s?.actor !== undefined);
+// A route's edges as its flow draws them, zero-based: one per link, or one per step in order. Links between the same
+// two steps are one edge, `js` holding their indexes; a link from a step to itself is `self`; an edge that returns to a
+// step on the way to it, found walking the edges depth-first from the first step, is `back`.
+export function edgesOf(route) {
+  const links = Array.isArray(route.links) && route.links.length ? route.links : null;
+  const raw = links ? links.map((l, j) => ({ from: l.from - 1, to: l.to - 1, js: [j] })) : route.steps.slice(1).map((_, k) => ({ from: k, to: k + 1, js: [] }));
+  const byPair = new Map();
+  for (const e of raw) { const key = `${e.from}>${e.to}`; if (byPair.has(key)) byPair.get(key).js.push(...e.js); else byPair.set(key, e); }
+  const edges = [...byPair.values()], n = route.steps.length, out = Array.from({ length: n }, () => []), seen = new Array(n).fill(0);
+  for (const e of edges) if (e.from === e.to) e.self = true; else out[e.from].push(e);
+  const visit = (v) => { seen[v] = 1; for (const e of out[v]) { if (seen[e.to] === 1) e.back = true; else if (!seen[e.to]) visit(e.to); } seen[v] = 2; };
+  for (let v = 0; v < n; v++) if (!seen[v]) visit(v);
+  return edges;
+}
+// The routes that have lanes, side by side at the session's steps they share: a column per block that is a step of the
+// session in two or more of them, in block order; a row per such route that takes one of those blocks, in record order,
+// by its index. A cell is null where the route has no step at the column's block; else it is the route's first step
+// there (zero-based), the steps of the user, the agents and the scripts an edge joins to it, whether an edge returns to
+// it, how many findings and questions it names, and whether a run confirms it. Null when fewer than two rows or two
+// columns are left: there is nothing to set side by side.
+export function routeMatrix(review) {
+  const routes = (Array.isArray(review.routes) ? review.routes : []).map((route, index) => ({ route, index, lanes: hasLanes(route) && route.steps.map((s) => laneOf(s, review)) })).filter((r) => r.lanes);
+  const shared = new Map();
+  for (const { route, lanes } of routes) for (const b of new Set(route.steps.filter((s, k) => lanes[k] === "session" && s.block !== undefined).map((s) => s.block))) shared.set(b, (shared.get(b) ?? 0) + 1);
+  const columns = [...shared].filter(([, n]) => n >= 2).map(([b]) => b).sort((a, b) => a - b);
+  const rows = routes.map(({ route, index, lanes }) => {
+    const edges = edgesOf(route);
+    const cells = columns.map((b) => {
+      const step = route.steps.findIndex((s) => s.block === b), s = route.steps[step];
+      if (step < 0) return null;
+      const joined = [...new Set(edges.filter((e) => !e.self && (e.from === step || e.to === step)).map((e) => e.from === step ? e.to : e.from))]
+        .filter((k) => lanes[k] !== "session").sort((x, y) => x - y);
+      return { step, users: joined.filter((k) => lanes[k] === "user"), agents: joined.filter((k) => lanes[k] === "agent").map((k) => ({ k, name: route.steps[k].actor })),
+        scripts: joined.filter((k) => lanes[k] === "script"), back: edges.some((e) => e.back && e.to === step),
+        items: (Array.isArray(s.findings) ? s.findings.length : 0) + (Array.isArray(s.questions) ? s.questions.length : 0),
+        confirmed: Array.isArray(s.confirmedBy) && s.confirmedBy.length > 0 };
+    });
+    return { route: index, cells };
+  }).filter((row) => row.cells.some(Boolean));
+  return rows.length >= 2 && columns.length >= 2 ? { columns, rows } : null;
 }
 
 // A picture the reviewer was given: an https link stays a link, a file is taken in whole so the page needs nothing beside it.
@@ -599,6 +654,8 @@ export function check(review, files, directory, trustedRepo) {
   const STEP_LIMIT = 12;
   if (review.routes !== undefined && !Array.isArray(review.routes)) errors.push(`"routes" is not a list`);
   const routes = Array.isArray(review.routes) ? review.routes : [];
+  // Who acts at a step, as the reviewer wrote it: a word of ACTORS exactly, or one agent by one name across the record.
+  const squeeze = (s) => s.toLowerCase().replace(/\s+/g, ""), agents = new Map();
   routes.forEach((route, index) => {
     const who = `route ${index + 1}`;
     if (!text(route?.title)) errors.push(`${who} has no "title": name the behaviour it follows`);
@@ -621,6 +678,14 @@ export function check(review, files, directory, trustedRepo) {
         if (file && changedLines(file).some((l) => l.kind === "add" && l.new === +line)) warnings.push(`${w} is at ${step.at}, a line this diff changes: name its block instead`);
       }
       if (!text(step?.role)) errors.push(`${w} has no "role": ${states ? "what the state is" : "what its code does for this behaviour"}`);
+      if (step?.actor !== undefined) {
+        const reserved = text(step.actor) && ACTORS.find((a) => a === squeeze(step.actor)), had = text(step.actor) && agents.get(squeeze(step.actor));
+        if (!text(step.actor)) errors.push(`${w}: actor names who acts there — ${ACTORS.map((a) => `"${a}"`).join(", ")} or the agent the session starts, by its name — or is left out`);
+        else if (states) errors.push(`${w} names an actor, and a state has none: leave "actor" out of a route of states`);
+        else if (reserved && reserved !== step.actor) errors.push(`${w}: actor "${step.actor}" is "${reserved}" written otherwise: write "${reserved}"`);
+        else if (!reserved && !had) agents.set(squeeze(step.actor), { name: step.actor, who: w });
+        else if (!reserved && had.name !== step.actor) errors.push(`${w}: the agent "${step.actor}" and "${had.name}" (${had.who}) differ only by case or spaces: one agent has one name`);
+      }
       if (step?.value !== undefined && !text(step.value)) errors.push(`${w}: value is empty`);
       if (links && step?.via !== undefined) errors.push(`${w} has "via", and the route has links: say it on the link into the step`);
       if (!links && k > 0 && !text(step?.via)) errors.push(`${w} has no "via": how it gets what step ${k} produced, with its place`);
@@ -646,6 +711,8 @@ export function check(review, files, directory, trustedRepo) {
       confirmations(lw, l?.confirmedBy);
     });
     if (links) steps.forEach((_, k) => { if (!links.some((l) => l?.from === k + 1 || l?.to === k + 1)) errors.push(`${who} step ${k + 1} is on no link`); });
+    if (hasLanes(route) && !steps.some((s) => laneOf(s, review) === "user"))
+      warnings.push(`${who} says who acts and has no step of the user: write the step where the session waits for the user's word or reports to them; a route that never does keeps this warning`);
   });
   // A check a person runs, as the record keeps it: the point of a route it exercises, the test that asserts the same,
   // and what the owner observed earlier — each result at the revision and in the conditions it was made in, never
@@ -718,7 +785,16 @@ export function check(review, files, directory, trustedRepo) {
     if (unlisted.length && (routes.length || unlisted.length >= 3))
       warnings.push(`${unlisted.length} of ${found.length} places the script found in the changed code are on no route (${unlisted.slice(0, 6).map((c) => `${c.kind} ${c.name} at ${c.at}`).join("; ")}${unlisted.length > 6 ? "; …" : ""}): follow those that are behaviour through more than one place, or leave them`);
     const { unseen, of } = unseenSteps(review, all, owner);
-    ground = { found: found.length, unlisted, unseen, steps: of, checked: quotes.checked, skipped: quotes.skipped };
+    // The places outside the diff that cite its lines, each followed by the record or not: those that cite a line the
+    // diff adds, and those that cite a line past the end of its file, each answered apart. An added file's length is
+    // in the diff; another's is not, and the warning names none.
+    const citations = followedCitations(g, review);
+    const loose = (citations?.list ?? []).filter((c) => !c.followed), inRange = loose.filter((c) => !c.beyond), past = loose.filter((c) => c.beyond);
+    const byFile = [...inRange.map((c) => placeOf(c.at)?.path ?? c.at).reduce((m, f) => m.set(f, (m.get(f) ?? 0) + 1), new Map())];
+    if (inRange.length) warnings.push(`${inRange.length} places in ${byFile.length} files outside the diff cite lines it adds, and nothing in the record follows them (${byFile.slice(0, 6).map(([f, n]) => `${f} ${n}`).join("; ")}${byFile.length > 6 ? "; …" : ""}): name each place in a finding, a question, an idea or a source, or say in a coverage statement which were not followed, naming their files or a directory that holds them in backticks`);
+    const lengthOf = (p) => { const f = files.find((x) => x.path === p); return f?.status === "A" ? f.hunks.flat().filter((l) => l.kind === "add").length : null; };
+    if (past.length) warnings.push(`${past.length} places outside the diff cite a line past the end of its file, and nothing in the record follows them (${past.slice(0, 6).map((c) => { const p = placeOf(c.cites)?.path ?? c.cites, n = lengthOf(p); return `${c.at} cites ${c.cites}, past the end of ${p}${n === null ? "" : `, which has ${n} lines`}`; }).join("; ")}${past.length > 6 ? `; ${past.length - 6} more` : ""}): a citation of a line that is not there is a finding about the citing file; or name the file in backticks in a coverage statement`);
+    ground = { found: found.length, unlisted, unseen, steps: of, checked: quotes.checked, skipped: quotes.skipped, citations };
   }
   return { errors, warnings, owner, ground };
 }

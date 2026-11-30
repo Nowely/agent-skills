@@ -26,7 +26,7 @@ function strip(s, open = "") {
   return out;
 }
 // A place `path:line` or `path:line-line`; one marked `(base)` is at the base and is not read here.
-const placeOf = (at) => { const m = /^(.+?):(\d+)(?:-(\d+))?$/.exec(String(at).trim()); return m ? { path: m[1], from: +m[2], to: +(m[3] ?? m[2]) } : null; };
+export const placeOf = (at) => { const m = /^(.+?):(\d+)(?:-(\d+))?$/.exec(String(at).trim()); return m ? { path: m[1], from: +m[2], to: +(m[3] ?? m[2]) } : null; };
 const looksLikeFile = (p) => /[/\\]/.test(p) || /\.[A-Za-z0-9]{1,6}$/.test(p);
 
 // The checkout a review was made from: its top level and the commit it is at, or the directory alone when it is no git
@@ -436,6 +436,27 @@ export function onRoute(c, review, owner) {
   const named = (hay) => new RegExp(`(?<![\\w$-])${c.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w$-])`).test(hay);
   return routes.some((r) => (r.steps ?? []).some((s) => blocks.has(s.block - 1) || (s.at && same(s.at)))
     || [...text(r).matchAll(/([\w./-]+:\d+(?:-\d+)?)/g)].some((m) => same(m[1])) || (c.kind !== "call" && named(code(r))));
+}
+
+// The places outside the diff that `ground` found citing its lines, each marked whether the record follows it: a place
+// the record names anywhere (an `at`) lies in the citing file and overlaps the citation's section, from its heading to
+// the next, or its line where it has none; or a coverage statement names in backticks the citing file or a directory
+// that holds it, as onRoute reads a route's words for a name. Counted as listed, with those found past the limit and not
+// listed; null when `ground` listed none, as it did not before it looked for them.
+export function followedCitations(g, review) {
+  if (!Array.isArray(g?.citations)) return null;
+  const places = [];
+  const walk = (v) => { if (Array.isArray(v)) return v.forEach(walk); if (!v || typeof v !== "object") return; const p = typeof v.at === "string" && placeOf(v.at); if (p) places.push(p); Object.values(v).forEach(walk); };
+  walk(review);
+  const named = (Array.isArray(review.coverageStructured) ? review.coverageStructured : [])
+    .flatMap((c) => typeof c?.text === "string" ? [...c.text.matchAll(/`([^`]+)`/g)].map((m) => m[1].trim()).filter(Boolean) : []);
+  const list = g.citations.map((c) => {
+    const p = placeOf(c?.at ?? ""), span = p && (Array.isArray(c.in) ? { path: p.path, from: c.in[0], to: c.in[1] } : p);
+    const followed = Boolean(p) && (places.some((q) => overlaps(q, span)) || named.some((n) => p.path === n || p.path.startsWith(n.endsWith("/") ? n : `${n}/`)));
+    return { at: c?.at, cites: c?.cites, quote: c?.quote ?? "", in: Array.isArray(c?.in) ? c.in : null, beyond: c?.beyond === true, followed };
+  });
+  return { found: list.length, files: new Set(list.map((c) => placeOf(c.at ?? "")?.path ?? c.at)).size, beyond: list.filter((c) => c.beyond).length,
+    more: Number.isInteger(g.citations_more) ? g.citations_more : 0, list };
 }
 
 // The places the script found that enter the change: all but the helpers it keeps as `inner`.

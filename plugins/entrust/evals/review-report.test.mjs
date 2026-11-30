@@ -14,7 +14,7 @@ import { ROOT, registry, runCases, skip, summarize } from "./lib/harness.mjs";
 import { prepare } from "./review/prepare.mjs";
 import { reportFixtures, hostileFixture } from "./review/report-fixtures.mjs";
 import { CATALOGS, LABELS, labelsOf, languageOf } from "../plugin/skills/review/scripts/labels.mjs";
-import { check, modelOf, weightOverview, sourceOf, BLOCK_KINDS, REQUIREMENT_STATES, PROVENANCES, CHALLENGERS, DIRECTIONS, EVIDENCE, MECHANISM_CHANGES, OUTCOMES, SHOTS, SOURCES, UNIT_VERDICTS, VERDICTS, QUESTION_KINDS, COVERAGE_KINDS, PURPOSES, purposeOfPath } from "../plugin/skills/review/scripts/review.mjs";
+import { check, edgesOf, hasLanes, laneOf, modelOf, routeMatrix, weightOverview, sourceOf, ACTORS, LANES, BLOCK_KINDS, REQUIREMENT_STATES, PROVENANCES, CHALLENGERS, DIRECTIONS, EVIDENCE, MECHANISM_CHANGES, OUTCOMES, SHOTS, SOURCES, UNIT_VERDICTS, VERDICTS, QUESTION_KINDS, COVERAGE_KINDS, PURPOSES, purposeOfPath } from "../plugin/skills/review/scripts/review.mjs";
 import { page } from "../plugin/skills/review/scripts/page.mjs";
 import { createSyntax, highlight } from "../plugin/skills/review/scripts/highlight.mjs";
 import { parseDiff } from "../plugin/skills/review/scripts/diff.mjs";
@@ -423,7 +423,7 @@ test("a route may pass through unchanged code, fork, carry a value and stop wher
     if (done.status !== 0) return `refused: ${done.stderr}`;
     const out = done.stdout, part = out.slice(out.indexOf("## How it works"), out.indexOf("## Verdict"));
     const want = ["1. B1 `src/invoices/archive.js:", "Converts the code. Value: \"usd\" becomes \"USD\"",
-      "2. `src/main.js:4` «print(row.code)» (unchanged code): Prints the code as read. (Confirmed by a test: ",
+      "2. `src/main.js:4` «print(row.code)» (unchanged code): Prints the code as read. (Confirmed by a run: ",
       "4. `src/old.js:2` «legacy(row)» (unchanged code): The legacy reader. Stops here: 2", "1 → 2: readArchive's return", "1 → 4: the legacy path (Q1)"];
     const missing = want.filter((w) => !part.includes(w));
     return !missing.length || `missing ${JSON.stringify(missing)} in:\n${part}`;
@@ -478,7 +478,7 @@ test("a check keeps the point of a flow it exercises, the test that asserts the 
     const done = render(good);
     if (done.status !== 0) return `refused: ${done.stderr}`;
     const part = done.stdout.slice(done.stdout.indexOf("## Check by hand"), done.stdout.indexOf("## Check by hand") + 900);
-    if (!part.includes("(route 1, step 2) (Confirmed by a test: ") || !part.includes("Observed by the owner at abc123 (another diff): pass; Chrome 130, the demo data — Upper case in the list.")
+    if (!part.includes("(route 1, step 2) (Confirmed by a run: ") || !part.includes("Observed by the owner at abc123 (another diff): pass; Chrome 130, the demo data — Upper case in the list.")
       || !part.includes("Observed by the author at abc123 (another diff): could not run")) return part;
     const cases = [["has no \"diff\"", (r) => { delete r.checks[0].observations[0].diff; }], ["result is one of", (r) => { r.checks[0].observations[0].result = "ok"; }],
       ["route 1 has no step 7", (r) => { r.checks[0].route.step = 7; }], ["route names route 4, which is not listed", (r) => { r.checks[0].route = { route: 4 }; }],
@@ -503,7 +503,7 @@ test("a confirmation needs a known matching head, and an observation needs both 
       const markup = fs.readFileSync(html, "utf8"), d = dataOf(markup);
       if (d.routes[0].steps[0].confirmedBy.runs[0].here !== (withPassport ? false : null)) return "wrong current-run state";
       if (d.checks[0].observations[0].current) return "old observation marked current";
-      const expected = withPassport ? "Tested on other code" : "Tested; revision match unknown";
+      const expected = withPassport ? "Run on other code" : "Run; revision match unknown";
       if (!markup.includes(expected) || !result.stdout.includes(expected) || !result.stdout.includes("not established on this revision")) return "static or print label missing";
       return true;
     };
@@ -546,6 +546,173 @@ test("carry brings a route's steps at unchanged code with its carried blocks, an
     const c = continuation("flow-carry", prev, before, before), r = c.record.routes?.[0];
     return r && c.record.routes.length === 1 && r.steps.length === 3 && r.steps[2].at === "src/print.js:3" && r.steps[2].stops === undefined && r.links[1].question === undefined && r.links[1].via === "the call"
       || JSON.stringify(c.record.routes);
+  });
+
+// ---- who acts on a step (v1, C1): a skill's routes in lanes, and the steps several routes share
+// A skill's pages and its script, as blocks: three steps of SKILL.md, the script, an agent's brief, a research page.
+const SKILL_ROUTES = () => ({ blocks: [{ path: "skill/SKILL.md" }, { path: "skill/SKILL.md" }, { path: "skill/SKILL.md" }, { path: "skill/scripts/check.mjs" },
+  { path: "skill/references/critic.md" }, { path: "skill/references/research.md" }], routes: [
+  // the session plans, waits for the word, runs the check, which the script does and a critic reads, and returns to it
+  { title: "Change", steps: [{ block: 1, role: "Plans.", findings: [1], questions: [2] }, { block: 2, actor: "user", role: "Says the word." },
+    { block: 3, role: "Runs the check.", confirmedBy: [{ ref: "/coverageStructured/0" }, { at: "run.md:3", quote: "the check ran" }] }, { block: 4, role: "Checks the page." },
+    { block: 5, actor: "critic", role: "Reads the change." }],
+  links: [{ from: 1, to: 2, via: "a" }, { from: 2, to: 3, via: "b" }, { from: 3, to: 4, via: "c" }, { from: 3, to: 5, via: "d" }, { from: 5, to: 3, via: "e" }, { from: 3, to: 4, via: "c, again" }] },
+  { title: "Create", steps: [{ block: 1, actor: "session", role: "Plans." }, { block: 3, role: "Runs the check." }, { block: 6, role: "Researches." }, { block: 4, role: "Checks." }] },
+  // the same steps with no actor: drawn as today, in no lane and in no row
+  { title: "Read only", steps: [{ block: 1, role: "Plans." }, { block: 3, role: "Runs the check." }] },
+  { title: "Research", steps: [{ block: 6, actor: "session", role: "Researches." }, { block: 1, role: "Plans." }, { block: 4, role: "Checks." }] },
+  { title: "Viewer", kind: "states", steps: [{ block: 1, actor: "user", role: "Open." }, { block: 3, role: "Closed." }], links: [{ from: 1, to: 2, via: "x" }, { from: 2, to: 2, via: "stays" }] }] });
+
+test("who acts at a step is its actor, any other name an agent's lane, and with none the session's in a page and a script's in code",
+  "v0's record held the order of a skill's steps and nothing of who acts: every lane of the mock-ups was its author's reading (design-v1 C1)",
+  () => {
+    if (JSON.stringify(ACTORS) !== '["user","session","script"]' || JSON.stringify(LANES) !== '["user","session","agent","script"]') return `the vocabulary: ${ACTORS} / ${LANES}`;
+    const review = SKILL_ROUTES();
+    const cases = [[{ block: 1 }, "session"], [{ block: 4 }, "script"], [{ at: "skill/references/critic.md:3", quote: "x" }, "session"], [{ at: "skill/scripts/check.mjs:3-5", quote: "x" }, "script"],
+      [{ block: 4, actor: "user" }, "user"], [{ block: 4, actor: "session" }, "session"], [{ block: 1, actor: "script" }, "script"], [{ block: 1, actor: "dispositions reader" }, "agent"]];
+    const wrong = cases.filter(([step, lane]) => laneOf(step, review) !== lane).map(([step, lane]) => `${JSON.stringify(step)} is in ${laneOf(step, review)}, not ${lane}`);
+    const lanes = review.routes.map(hasLanes);
+    return !wrong.length && JSON.stringify(lanes) === "[true,true,false,true,false]" || `${wrong.join("\n")} lanes ${JSON.stringify(lanes)}`;
+  });
+
+test("a route's edges are its links, one per pair of steps, or its steps in order; an edge that returns to a step on the way to it is back, and the matrix sets the routes in lanes side by side at the session's steps two of them share",
+  "the matrix's cells were the mock-up author's reading of the skill; drawn from the record, a return into a step is the one the flow draws (writers-amend 5)",
+  () => {
+    const review = SKILL_ROUTES(), word = (e) => `${e.from}>${e.to}:${e.js.join(",")}${e.back ? " back" : ""}${e.self ? " self" : ""}`;
+    const edges = review.routes.map((r) => edgesOf(r).map(word).join(" | "));
+    const want = ["0>1:0 | 1>2:1 | 2>3:2,5 | 2>4:3 | 4>2:4 back", "0>1: | 1>2: | 2>3:", "0>1:", "0>1: | 1>2:", "0>1:0 | 1>1:1 self"];
+    if (JSON.stringify(edges) !== JSON.stringify(want)) return `edges: ${JSON.stringify(edges)}`;
+    const none = { users: [], agents: [], scripts: [], back: false, items: 0, confirmed: false };
+    const expected = { columns: [1, 3, 6], rows: [
+      { route: 0, cells: [{ step: 0, ...none, users: [1], items: 2 }, { step: 2, ...none, users: [1], agents: [{ k: 4, name: "critic" }], scripts: [3], back: true, confirmed: true }, null] },
+      { route: 1, cells: [{ step: 0, ...none }, { step: 1, ...none }, { step: 2, ...none, scripts: [3] }] },
+      { route: 3, cells: [{ step: 1, ...none, scripts: [2] }, null, { step: 0, ...none }] }] };
+    const order = (m) => m && { columns: m.columns, rows: m.rows.map((r) => ({ route: r.route, cells: r.cells.map((c) => c && Object.fromEntries(Object.keys(none).concat("step").sort().map((k) => [k, c[k]]))) })) };
+    const matrix = routeMatrix(review);
+    if (JSON.stringify(order(matrix)) !== JSON.stringify(order(expected))) return `matrix: ${JSON.stringify(matrix)}`;
+    // with no actor there are no lanes and no matrix; with one block two routes share there is one column, and no matrix
+    const bare = SKILL_ROUTES(); for (const r of bare.routes) for (const s of r.steps) delete s.actor;
+    const narrow = SKILL_ROUTES(); narrow.routes = narrow.routes.slice(0, 2); narrow.routes[1].steps.splice(1, 1);
+    return routeMatrix(bare) === null && routeMatrix(narrow) === null || `bare ${JSON.stringify(routeMatrix(bare))}, narrow ${JSON.stringify(routeMatrix(narrow))}`;
+  });
+
+// A route of the themed record in lanes: the owner's word, the session's conversion, an agent that reads the outputs.
+const LANED = () => ({ title: "A word, then the conversion", requirements: [1], steps: [
+  { block: 2, actor: "user", role: "The owner says to go." },
+  { block: 1, actor: "session", role: "Converts the code.", via: "the word, test/archive.test.js:1" },
+  { block: 3, actor: "outputs reader", role: "Reads the outputs.", via: "readArchive's return, test/outputs.test.js:3" }] });
+const checkLaned = (edit) => { const r = structuredClone(THEMED); r.routes = [LANED()]; edit?.(r, r.routes[0]); fs.writeFileSync(data, JSON.stringify(r)); return report("check", data); };
+
+test("check refuses an actor that is no name, a reserved word written otherwise, one agent by two names and an actor in a route of states, and warns of a route in lanes where the user never acts",
+  "a lane drawn from a slip — «User» as an agent, one agent as two — shows an actor the skill does not have (design-v1 C1)",
+  () => {
+    const base = checkLaned();
+    if (base.status !== 0 || /has no step of the user/.test(base.stderr)) return `the route in lanes: ${base.status} ${base.stderr}`;
+    const cases = [
+      ['route 1 step 1: actor names who acts there — "user", "session", "script" or the agent the session starts', (r, f) => { f.steps[0].actor = " "; }],
+      ["route 1 step 2: actor names who acts there", (r, f) => { f.steps[1].actor = 3; }],
+      ['route 1 step 1: actor "User" is "user" written otherwise: write "user"', (r, f) => { f.steps[0].actor = "User"; }],
+      ['route 1 step 2: actor " session" is "session" written otherwise', (r, f) => { f.steps[1].actor = " session"; }],
+      ['route 2 step 2: the agent "Outputs  Reader" and "outputs reader" (route 1 step 3) differ only by case or spaces', (r) => {
+        r.routes.push({ title: "Read again", steps: [{ block: 1, role: "Converts." }, { block: 3, actor: "Outputs  Reader", role: "Reads.", via: "the return" }] }); }],
+      ["route 2 step 1 names an actor, and a state has none", (r) => {
+        r.routes.push({ title: "States", kind: "states", steps: [{ block: 1, actor: "user", role: "Open." }, { block: 3, role: "Closed." }], links: [{ from: 1, to: 2, via: "a click" }] }); }],
+    ];
+    const wrong = cases.map(([want, edit], i) => [want, i, checkLaned(edit)]).filter(([want, , r]) => r.status !== 1 || !r.stderr.includes(want))
+      .map(([want, i, r]) => `case ${i + 1} (${want}): ${r.status} ${r.stderr.slice(0, 400)}`);
+    if (wrong.length) return wrong.join("\n");
+    const warned = checkLaned((r, f) => { delete f.steps[0].actor; });
+    return warned.status === 0 && warned.stderr.includes("warning: route 1 says who acts and has no step of the user: write the step where the session waits for the user's word or reports to them")
+      || `no warning: ${warned.status} ${warned.stderr}`;
+  });
+
+test("the printout names who acts at a step and sets the routes in lanes side by side at the steps they share; a record with no actor prints its routes as before",
+  "the checking agents read the printout, not the page: lanes and a matrix only on the page would be analysis they never see (report.mjs:33-34; writers-amend 6)",
+  () => {
+    const plain = render((r) => Object.assign(r, structuredClone(THEMED)));
+    const was = "## How it works\n### An archived invoice shows its currency in upper case (requirement 1)\n1. B1 `src/invoices/archive.js:+2, 4 -3`: Converts the code while it reads each row.\n"
+      + "2. B3 `test/outputs.test.js:+1-13`: Checks the three outputs of the conversion. Gets it from: readArchive's return, test/outputs.test.js:3\n\n## Verdict";
+    if (plain.status !== 0 || !plain.stdout.includes(was) || THEMED.routes.some(hasLanes) || routeMatrix(THEMED) !== null) return `no actor: ${plain.stderr} ${plain.stdout.slice(plain.stdout.indexOf("## How it works"), plain.stdout.indexOf("## Verdict"))}`;
+    const done = render((r) => { Object.assign(r, structuredClone(THEMED)); r.routes = [LANED(), { title: "The conversion, checked", steps: [
+      { block: 1, actor: "session", role: "Converts the code." },
+      { block: 3, actor: "session", role: "Checks the outputs.", via: "readArchive's return", confirmedBy: [{ ref: "/coverageStructured/0" }, { at: "test/archive.test.js:5", quote: "assert upper" }] },
+      { at: "src/main.js:4", quote: "print(row.code)", actor: "outputs reader", role: "Reads what was printed.", via: "the printed code" }] }];
+      r.routes[0].steps[1].findings = [1]; r.routes[0].steps[2].actor = "session"; });
+    if (done.status !== 0) return `refused: ${done.stderr}`;
+    const part = done.stdout.slice(done.stdout.indexOf("## How it works"), done.stdout.indexOf("## Verdict"));
+    const want = ["1. B2 `test/archive.test.js:+1-8`: The owner says to go. Who acts: user", "3. `src/main.js:4` «print(row.code)» (unchanged code): Reads what was printed. Who acts: outputs reader Gets it from: the printed code",
+      "Routes side by side at the session's steps they share: B1, B3", "- A word, then the conversion: B1 2 (user 1; 1 item) · B3 3",
+      "- The conversion, checked: B1 1 · B3 2 (outputs reader 3; Confirmed by a run)"];
+    const missing = want.filter((w) => !part.includes(w));
+    return !missing.length || `missing ${JSON.stringify(missing)} in:\n${part}`;
+  });
+
+// ---- outside places that cite the diff's lines (v1, C3), as ground lists them in ground.json and check follows them
+// One citation of a line the diff adds from a ledger's section, one of a line past the end of an added file from code,
+// one from a directory of old records.
+const CITATIONS = [
+  { at: "docs/ledger.md:4", cites: "src/invoices/archive.js:2", quote: "readArchive at src/invoices/archive.js:2 converts", in: [3, 6] },
+  { at: "src/use.js:7", cites: "test/archive.test.js:12", quote: "// see test/archive.test.js:12", beyond: true },
+  { at: "notes/old/log.md:2", cites: "test/outputs.test.js:3", quote: "outputs.test.js:3 checks it", in: [1, 2] }];
+const cited = (edit, ground = { citations: CITATIONS, citations_more: 0 }) => {
+  const dir = fs.mkdtempSync(path.join(run, "cited-")), r = structuredClone(REVIEW);
+  r.screens = [];
+  r.coverageStructured = [{ kind: "read", text: "The archive reader, read whole.", sources: [{ ref: "/blocks/0" }] }];
+  edit?.(r);
+  fs.copyFileSync(patch, path.join(dir, "source.diff"));
+  fs.writeFileSync(path.join(dir, "review.json"), JSON.stringify(r));
+  fs.writeFileSync(path.join(dir, "ground.json"), JSON.stringify({ diff_sha256: r.diff.sha256, repo: dir, sha: null, candidates: [], ...ground }));
+  return { dir, ...check(r, parseDiff(fs.readFileSync(patch, "utf8")), dir) };
+};
+
+test("check reads the places ground found citing the diff's lines, marks each one the record follows, and warns apart of those that cite an added line and those that cite past a file's end",
+  "four of v0's six findings on a skill's pages were ledger entries citing its lines, found by search; one cited line 191 of a file of 140 lines (design-v1 C3)",
+  () => {
+    const first = cited();
+    if (first.errors.length) return first.errors.join("; ");
+    const c = first.ground?.citations, words = (w) => w.filter((x) => /outside the diff/.test(x));
+    const want = { found: 3, files: 3, beyond: 1, more: 0, list: [
+      { at: "docs/ledger.md:4", cites: "src/invoices/archive.js:2", quote: CITATIONS[0].quote, in: [3, 6], beyond: false, followed: false },
+      { at: "src/use.js:7", cites: "test/archive.test.js:12", quote: CITATIONS[1].quote, in: null, beyond: true, followed: false },
+      { at: "notes/old/log.md:2", cites: "test/outputs.test.js:3", quote: CITATIONS[2].quote, in: [1, 2], beyond: false, followed: false }] };
+    if (JSON.stringify(c) !== JSON.stringify(want)) return `citations: ${JSON.stringify(c)}`;
+    const both = ["2 places in 2 files outside the diff cite lines it adds, and nothing in the record follows them (docs/ledger.md 1; notes/old/log.md 1)",
+      "1 places outside the diff cite a line past the end of its file, and nothing in the record follows them (src/use.js:7 cites test/archive.test.js:12, past the end of test/archive.test.js, which has 8 lines)"];
+    if (words(first.warnings).length !== 2 || both.some((w) => !first.warnings.some((x) => x.startsWith(w)))) return `warnings: ${JSON.stringify(first.warnings)}`;
+    // a place the record names in the ledger's section follows its citation; one outside the section does not
+    const followed = (edit) => cited(edit).ground.citations.list.map((x) => x.followed).join();
+    const cases = [
+      ["true,false,false", (r) => { r.ideas[0].at = "docs/ledger.md:3"; }],
+      ["false,false,false", (r) => { r.ideas[0].at = "docs/ledger.md:8"; }],
+      ["false,true,false", (r) => { r.findings[0].at = "src/use.js:7"; }],
+      ["false,false,false", (r) => { r.findings[0].at = "src/use.js:8"; }],
+      ["false,false,true", (r) => { r.coverageStructured[0].text = "`notes/old/` holds records of earlier revisions; their citations were not followed."; }],
+      ["false,false,true", (r) => { r.coverageStructured[0].text = "Not followed: `notes/old`."; }],
+      ["false,false,false", (r) => { r.coverageStructured[0].text = "Not followed: `notes/ol`."; }],
+      ["false,true,false", (r) => { r.coverageStructured[0].text = "`src/use.js` cites an older revision."; }]];
+    const wrong = cases.map(([want, edit], i) => [want, i, followed(edit)]).filter(([want, , got]) => want !== got).map(([want, i, got]) => `case ${i + 1}: ${got}, not ${want}`);
+    if (wrong.length) return wrong.join("\n");
+    // each warning goes when what it names is followed
+    const lines = cited((r) => { r.ideas[0].at = "docs/ledger.md:3"; r.coverageStructured[0].text = "`notes/old/` was not followed."; });
+    if (words(lines.warnings).length !== 1 || !words(lines.warnings)[0].startsWith("1 places outside the diff cite a line past the end")) return `lines followed: ${JSON.stringify(lines.warnings)}`;
+    const all = cited((r) => { r.ideas[0].at = "docs/ledger.md:3"; r.coverageStructured[0].text = "`notes/old/` and `src/use.js` were not followed."; });
+    if (words(all.warnings).length) return `all followed: ${JSON.stringify(all.warnings)}`;
+    // a ground.json without citations gives no list; an empty one an empty list; one past the limit says how many more
+    const none = cited(undefined, {}), empty = cited(undefined, { citations: [], citations_more: 0 }), more = cited(undefined, { citations: CITATIONS, citations_more: 5 });
+    return none.ground.citations === null && JSON.stringify(empty.ground.citations) === '{"found":0,"files":0,"beyond":0,"more":0,"list":[]}' && !words(empty.warnings).length
+      && more.ground.citations.more === 5 || JSON.stringify({ none: none.ground.citations, empty: empty.ground.citations, warnings: empty.warnings, more: more.ground.citations.more });
+  });
+
+test("the printout lists the places outside the diff that cite its lines and that the record does not follow, by citing file, and marks one past a file's end",
+  "the checking agents read the printout: a citation list only on the page would be a finding they cannot check (design-v1 C3)",
+  () => {
+    const { dir } = cited((r) => { r.ideas[0].at = "docs/ledger.md:3"; });
+    const done = report("render", path.join(dir, "review.json"));
+    if (done.status !== 0) return done.stderr;
+    const want = ["Places outside the diff that cite its lines and that nothing in the record follows: 2 of 3:", "- `src/use.js` (1): 7 → `test/archive.test.js:12` (past the end of its file)",
+      "- `notes/old/log.md` (1): 2 → `test/outputs.test.js:3`"];
+    const part = done.stdout.slice(done.stdout.indexOf("Places outside the diff"), done.stdout.indexOf("## Verdict")), missing = want.filter((w) => !part.includes(w));
+    return !missing.length && !part.includes("docs/ledger.md") || `missing ${JSON.stringify(missing)} in:\n${part}`;
   });
 
 test("ground reads every quote at its place in the repository — check then refuses one that is not there — and lists the entry points the changed production code makes and its callers, warning of those no route names",
@@ -838,7 +1005,7 @@ test("English and Russian hold the same words, every word the page and the print
     const families = [["verdict.", [...VERDICTS, ...UNIT_VERDICTS]], ["direction.", DIRECTIONS], ["evidence.", EVIDENCE],
       ["source.", SOURCES], ["challenger.", CHALLENGERS], ["outcome.", OUTCOMES], ["question.kind.", QUESTION_KINDS],
       ["purpose.", PURPOSES], ["purpose.rules.", PURPOSES], ["change.", MECHANISM_CHANGES], ["weight.", BLOCK_KINDS], ["weight.category.", BLOCK_KINDS],
-      ["p.req.", REQUIREMENT_STATES], ["p.screen.", PROVENANCES],
+      ["p.req.", REQUIREMENT_STATES], ["p.screen.", PROVENANCES], ["p.lane.", LANES],
       ["coverage.", COVERAGE_KINDS.map((kind) => kind.replace("_", "-"))], ["", SHOTS],
       ...["weight.added.", "weight.removed.", "weight.shared-count.", ...counts.map((key) => `${key}.`)].map((prefix) => [prefix, plurals])];
     const built = families.flatMap(([prefix, values]) => values.map((value) => prefix + value));
@@ -1243,7 +1410,7 @@ test("the page that tells a reviewer what to write names every word the check ac
   "the vocabulary lives in the check; a page that teaches another word sends the reviewer into a refusal",
   () => {
     const page = fs.readFileSync(path.join(SKILL, "references", "report-data.md"), "utf8");
-    const absent = [...VERDICTS, ...UNIT_VERDICTS, ...DIRECTIONS, ...EVIDENCE, ...SOURCES, ...CHALLENGERS, ...OUTCOMES, ...QUESTION_KINDS, ...COVERAGE_KINDS].filter((word) => !page.includes(`\`${word}\``));
+    const absent = [...VERDICTS, ...UNIT_VERDICTS, ...DIRECTIONS, ...EVIDENCE, ...SOURCES, ...CHALLENGERS, ...OUTCOMES, ...QUESTION_KINDS, ...COVERAGE_KINDS, ...ACTORS].filter((word) => !page.includes(`\`${word}\``));
     if (absent.length) return `report-data.md does not name ${absent.join(", ")}`;
     const example = /\n {4}\{\n[\s\S]*?\n {4}\}\n/.exec(page);
     // The example carries the optional fields of the decision cards too; the minimal REVIEW renders without them.
