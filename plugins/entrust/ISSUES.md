@@ -16,6 +16,12 @@ keeps only rows with five fields, so `planRecord` discards the extended row befo
 **Issue text.** Read both launcher plan formats in the live gate so registered agents in extended rows are included
 in the checks of the card and launches.
 
+## E208. A selectable review route is exposed as a list item
+
+**Evidence, level 3.** `review/scripts/page/runtime.js:917` creates a focusable `li` for a route and attaches a click action that opens it. In an isolated Playwright accessibility snapshot it appears as a `listitem`, without an interactive role. The same line is present at base revision `08ee1d47`; screen-reader behaviour was not separately tested.
+
+**Issue text.** Give the route selection an appropriate interactive semantic so assistive technology can identify its action, while preserving route navigation.
+
 ## E207. The gate's exclusion of code spans stands on a rule that rnd no longer has, and a changed value passes as `moved`
 
 **Evidence, level 3.** `rnd/scripts/check.mjs:309` (`parts`) removes backtick spans from a lost line before it counts
@@ -97,11 +103,11 @@ the link `../codex/SKILL.md:193` leaves the installed folders), and with `--inst
 know a host's layout; without it every link to a plugin's shared page breaks rule 12 and a line moved there counts as
 lost.
 
-## E202. rnd's frontmatter reader takes `description: null` and `description: # note` as text of length 4 and 15
+## E202. rnd's frontmatter reader treats `description: null` and a comment-only description as text
 
 **Evidence, level 3, weight low.** The header promises that any other form of the three fields is refused "so that no
 length is counted on a guess" (`rnd/scripts/check.mjs:14-15`). `scalar` (`:102`) refuses leading indicators, `: ` and
-` #`, but `description: null` and `description: # note` pass rule 10 with lengths 4 and 15 (research/2026-11-30-skill-review/iter1/review/logs/reviewer-runs.txt:44-48),
+` #`, but `description: null` and `description: # note` pass rule 10; the exact `description: # note` example was rerun with length 6. The historical log reports 15 but does not preserve its exact input (research/2026-11-30-skill-review/iter1/review/logs/reviewer-runs.txt:44-48),
 though YAML reads both as no value. No skill of the repository has either; the suite is green. A bare empty
 description is already refused by rule 10 (research/2026-11-30-skill-review/iter1/review/logs/reviewer-runs-2.txt:10-12).
 
@@ -119,7 +125,7 @@ of forms not read (`:12`) does not name it. Made to happen: research/2026-11-30-
 **Issue text.** A link with a title passes rule 8 even when its file is missing. Add the form to the list of what is not
 read at `check.mjs:12`, or let `:143` take an optional title after the path.
 
-## E200. The format-check suite pins five behaviours of the gate with no case
+## E200. The format-check suite leaves five gate mutations undetected
 
 **Evidence, level 3.** Mutants of a copy of `check.mjs` in a `mktemp` directory, each run against the 24 cases, all pass
 (research/2026-11-30-skill-review/iter1/review/logs/reviewer-mutants.txt:2-5 and :9; the tests helper ran 32 mutants, 29 of which passed:
@@ -129,7 +135,7 @@ and `:407` deleted. The refusals "is not a file" (`:404`, reachable only for `re
 find" (`:405`) have no case. The one case with an unparsed dispositions line (`evals/skill-check.test.mjs:165`) sits on
 a skill that has lost a line.
 
-**Issue text.** `evals/skill-check.test.mjs` lets five regressions of the gate through. Add cases: an unparsed line
+**Issue text.** `evals/skill-check.test.mjs` lets five gate mutations through. Deleting the copy-from-before refusal changes its diagnostic: the following `files.includes(place)` check still rejects that place. The passing mutants alone do not establish five changed acceptance outcomes. Add cases: an unparsed line
 with nothing lost (`FAIL`, exit 1); a quote at line N+4 passes and at N+5 and N-1 fails; a deleted line of links only
 is not listed; a lost line whose long words are all in code spans, answered with a foreign quote, is lost. Cases for
 `:404` and `:405` too.
@@ -284,14 +290,14 @@ containment check (before `:458`) gives all three answers the same text, and the
 
 ## E183. Change sessions deliver without the judges, the close-out and result.md that step 9 names
 
-**Evidence, level 3.** `rnd/SKILL.md:131` opens Change's step 9, which starts the quality critic, the verifier, the
+**Evidence, level 3.** `rnd/SKILL.md:191-207` at revision `47651104bd0d18482418dea1eb3b6086577a38c2` opens Change's step 9, which starts the quality critic, the verifier, the
 reader of the user's words and writes a close-out and `result.md`. In both trial Change sessions (rounds 8 and 9 of
 `research/2026-11-28-rnd-research/rounds.md`, Sonnet, one session each, a scripted operator) the session ran the
 preservation gate to green and delivered with none of them. A sentence in step 4 that named the judges as parts of the
 plan did not change it: the second session put them as a question and, told to decide by the repository's principles,
 started none, and the sentence was taken out. The cause is read from the plans and the second session's own words, level
-2: the repository's Fan-outs rule (`AGENTS.md:56`, "state the agent count and the models before spawning, and wait for
-the word") ranks above rnd's steps (`rnd/SKILL.md:34`), so a judge becomes an offer. One session a side decides only
+2: the repository's Fan-outs rule (`AGENTS.md:56` at `47651104`, "state the agent count and the models before spawning, and wait for
+the word") ranks above rnd's steps (`rnd/SKILL.md:33-34` at `47651104`), so a judge becomes an offer. One session a side decides only
 about these runs.
 
 **Issue text.** A Change session of `rnd` ends without the judges, the close-out and `result.md` that step 9 requires,

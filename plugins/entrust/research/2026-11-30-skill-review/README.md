@@ -1,8 +1,7 @@
 # Developing the `review` skill so it can review a skill (2026-11-30)
 
 A development run of `entrust:review`, led by [`entrust:rnd`](../../plugin/skills/rnd/SKILL.md) and
-`entrust:orchestrate`. This page is the index of the run so far: iteration 1 is done and reflected on; iteration 2
-(the change of `review`) has not started.
+`entrust:orchestrate`. This page is the index of the run so far: iteration 1 is done and reflected on; iteration 2 changed `review` and its review was completed. Its reflection remains open; see [PLAN.md](PLAN.md).
 
 ## What the run asks
 
@@ -13,7 +12,7 @@ skill works, what its flow and texts are, to influence its development more dete
 meaning-preserving rewrites of texts. The precursor references are the terse skill and review itself.
 
 Later messages add the weight on the visual side (item 5), links and scripts in the flows, scripts understood by their
-meaning (item 7), and the owner's word on this run (item 14: the PR and research records go ahead; show the review results of each version at the end; record time and tokens). All messages are in
+meaning (item 7), and the owner's word on this run (item 14: the PR and research records go ahead; show the review results of each version at the end; record time and tokens). The saved English paraphrase of those messages is in
 [request.md](request.md); the criteria the coordinator wrote from them are [goal-1.md](goal-1.md),
 [goal-2.md](goal-2.md) and [goal-3.md](goal-3.md).
 
@@ -57,7 +56,7 @@ the review ran.
 
 **What the findings are.** The 11 `ran` findings all sit in `check.mjs` or its suite; the CD1 critic counts them in
 [iter1/cd1/return.md](iter1/cd1/return.md) and reads this as the review working as a code review on the one script.
-They are drafted for the ledger in [issues-draft.md](issues-draft.md).
+They were entered in [ISSUES.md](../../ISSUES.md); the original draft is not in this archive.
 
 **Where to look.** The interactive page is [iter1/review/review.html](iter1/review/review.html) (one file, offline);
 its ten screenshots are `iter1/g1/shots/r01` to `r10`. The mock-ups of the views the gap list says the page lacks
@@ -93,13 +92,17 @@ From [decisions.md](decisions.md) items 18 and 19:
 - from the critic of direction: 1 one actor per route step with lanes and matrix derived, 2 recorded sessions through
   `confirmedBy`, 3 reverse links found by script, 4 freeze the v1-against-v0 measure first, taken under the owner's
   standing word; 5 (a blind walk) not taken. The auditor's meaning-preserving rewrites go to iteration 3.
-- still open: the owner's decision on the nine questions of the review, and the draft pull request.
+- at that iteration, still open: the owner's decision on the nine questions of the review, and the draft pull request.
+
+## Corrections and archive limits
+
+[Errata](errata.md) corrects historical claims without changing the frozen records and lists reconstructed inputs and unavailable artifacts. The original owner words behind the goals were not independently available: [request.md](request.md) is an English paraphrase, and the descriptions of goal 1 and 2 as verbatim are inaccurate.
 
 ## Files
 
 | Path | What |
 |---|---|
-| [request.md](request.md) | The owner's messages, whole and in order. |
+| [request.md](request.md) | An English paraphrase of the owner's messages. |
 | [messages.md](messages.md) | The owner's messages with the coordinator's relays between them, and what was promised outside the plan. |
 | [plan-1.md](plan-1.md), [plan-2.md](plan-2.md), [plan-3.md](plan-3.md), [plan-4.md](plan-4.md) | The coordinator's plans shown to the owner; plan 4 is the card shown for approval. |
 | [card.md](card.md) | The approved card, with the changes after the two critics. |
@@ -107,7 +110,7 @@ From [decisions.md](decisions.md) items 18 and 19:
 | [decisions.md](decisions.md) | The decision log, items 1 to 19. |
 | [metrics.md](metrics.md) | Tokens, duration and tool uses per agent turn, raw and derived. |
 | [scorecard.md](scorecard.md) | Each reflection part and its outcome, iteration 1. |
-| [issues-draft.md](issues-draft.md) | Draft entries for `plugins/entrust/ISSUES.md` from the review's `ran` findings, and two address corrections. |
+| [../../ISSUES.md](../../ISSUES.md) | Ledger entries from the review; the historical draft is not in this archive. |
 | [fable-plan/](fable-plan/) | The architect's three plans ([plan.md](fable-plan/plan.md), [plan-v2.md](fable-plan/plan-v2.md), [plan-v3.md](fable-plan/plan-v3.md)), their sketch pages (`sketches*.html`) and 13 sketch PNGs. |
 | [a1/return.md](a1/return.md) | The architecture critic's return. |
 | [p0/return.md](p0/return.md) | The plan critic's return. |
@@ -119,7 +122,7 @@ From [decisions.md](decisions.md) items 18 and 19:
 | [iter1/gaps-question.md](iter1/gaps-question.md) | The one question that produced the gap list. |
 | [iter1/answers.md](iter1/answers.md) | The coordinator's answers about the iteration's state, written without opening a file. |
 | [iter1/review/review.json](iter1/review/review.json), [review.html](iter1/review/review.html), [review.diff](iter1/review/review.diff) | The review record, its page, and the diff it was made from. |
-| [iter1/review/response.md](iter1/review/response.md), [printout.txt](iter1/review/printout.txt) | The reviewer's response to the owner (in Russian) and the record's printout. |
+| [iter1/review/response.md](iter1/review/response.md), [printout.txt](iter1/review/printout.txt) | The reviewer's response to the owner (in Russian) and the pre-critic draft printout; the final printout is absent. |
 | [iter1/review/gaps.md](iter1/review/gaps.md) | What the record and page could not express, by category. |
 | [iter1/review/ground.json](iter1/review/ground.json), [comparisons.json](iter1/review/comparisons.json), [comparison/](iter1/review/comparison/) | The script's list of places, and the comparison of structure, paths and decisions. |
 | [iter1/review/helpers/](iter1/review/helpers/) | The four direction helpers' briefs and returns, the common brief and the reviewer's leads. |
