@@ -16,6 +16,12 @@ keeps only rows with five fields, so `planRecord` discards the extended row befo
 **Issue text.** Read both launcher plan formats in the live gate so registered agents in extended rows are included
 in the checks of the card and launches.
 
+## E209. Carry can assign a kept block to a different occurrence of the same lines
+
+**Evidence, level 3.** `review/scripts/report.mjs:202-215` looks for a block's line sequence in the new diff and accepts it when it occurs there once, taking the first previous block that matches. `review/scripts/review.mjs:229-236,614-619` checks line signatures without distinguishing identical previous blocks. In a same-base continuation, a checked record had separate kept `Wait.` blocks under `# Approval` and `# Response`; after removing the first section, `carry` assigned the surviving `Wait.` the first block's description, `Waits for approval.`, and marked it carried and kept. After the remaining required fields were filled, the new record passed `check`. In the inverse one-to-two case, neither duplicated line was carried. The required manual review of the new diff and record can expose the mismatch; the check does not establish semantic identity.
+
+**Issue text.** A continuation can assign a kept block's description and verdict to a different occurrence when two previous blocks have identical changed lines and only one remains. The surviving block then appears carried with the wrong previous context, and `check` accepts its line signature. Leave ambiguous correspondence for the reviewer to resolve instead of assigning it by order.
+
 ## E208. A selectable review route is exposed as a list item
 
 **Evidence, level 3.** `review/scripts/page/runtime.js:917` creates a focusable `li` for a route and attaches a click action that opens it. In an isolated Playwright accessibility snapshot it appears as a `listitem`, without an interactive role. The same line is present at base revision `08ee1d47`; screen-reader behaviour was not separately tested.
