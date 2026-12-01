@@ -3,6 +3,10 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## Unreleased
+
+- Opening a phase step or transition with the keyboard focuses the revealed answer and scrolls its heading into view.
+
 ## 0.54.0 — 2026-12-01
 
 - Review summaries open with a verdict and route picker. Phased routes show steps, conditions, returns and evidence

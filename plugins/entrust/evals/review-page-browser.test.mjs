@@ -1926,6 +1926,22 @@ test("Summary opens a short verdict and a phase graph; waits, returns and eviden
       && /Next step unknown.*Q2/.test(unknown) || JSON.stringify({ headings, columns, compact, fits, phaseLink, wait, retry, landed, evidence, unknown, legacy });
   }));
 
+test("Keyboard activation moves focus into the phase answer at phone width",
+  "Enter scrolled the inline answer into view but left focus on the transition, so Tab returned to the list",
+  cased(PHASED_URL + "#summary/route1/phase3", { viewport: { width: 390, height: 844 } }, async (page) => {
+    const retry = page.locator(".phase-contents").getByRole("button", { name: /exit 1: restore and run again/ });
+    await retry.press("Enter");
+    const answer = page.locator(".phase-context:not([hidden])");
+    const opening = await answer.evaluate((panel) => {
+      const { top, bottom } = panel.querySelector(".panel-head").getBoundingClientRect();
+      const tabsBottom = document.querySelector(".tabbar").getBoundingClientRect().bottom;
+      return { focused: document.activeElement === panel, headingVisible: top >= tabsBottom && bottom <= innerHeight };
+    });
+    await page.keyboard.press("Tab");
+    const tabInside = await answer.evaluate((panel) => panel.contains(document.activeElement));
+    return opening.focused && opening.headingVisible && tabInside || JSON.stringify({ ...opening, tabInside });
+  }));
+
 const SKILL_UNKNOWN = skillFixture("en");
 delete SKILL_UNKNOWN.record.passport;
 const SKILL_UNKNOWN_URL = render("skill-unknown", SKILL_UNKNOWN.record, SKILL_UNKNOWN.bytes, false, { "ground.json": JSON.stringify(SKILL_UNKNOWN.ground) });

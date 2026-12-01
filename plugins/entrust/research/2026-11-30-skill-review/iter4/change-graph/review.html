@@ -4864,14 +4864,14 @@ document.addEventListener("click", (e) => {
         return row?.scrollIntoView({ block: "center" });
       }
       case "flow-step": case "flow-link": {
-        const wasFocused = document.activeElement === act;
+        const keyboardActivation = e.detail === 0, wasFocused = document.activeElement === act;
         if (S.tab !== "summary") showTab("summary");
         const sel = `route:${act.dataset.route}:${a === "flow-step" ? `s:${act.dataset.k}` : `l:${act.dataset.j}`}`;
         select("summary", sel);
         const card = $(`#flow-${act.dataset.route}`), inline = card && $(".phase-context:not([hidden])", card);
         if (inline) {
-          if (wasFocused && !act.isConnected) inline.focus({ preventScroll: true });
-          inline.scrollIntoView({ block: "nearest" });
+          if (keyboardActivation || (wasFocused && !act.isConnected)) inline.focus({ preventScroll: true });
+          inline.scrollIntoView({ block: keyboardActivation ? "start" : "nearest" });
         } else if (!act.closest(".flow-card")) card?.scrollIntoView({ block: "nearest" });
         return;
       }
