@@ -6,6 +6,7 @@ did not edit its instructions or scripts.
 
 | Report | What it shows |
 |---|---|
+| [Full Change phase graph](change-graph/) | A public-source projection of the archived `rnd@08ee1d47` route. Download the standalone HTML and open it locally for all five phases, 27 actions and 40 transitions. |
 | [Real revisions](comparison/review.html#summary/route1) | `ca5dd728` → `5ef63690`: the authorization rule is preserved, while four details of the old export-validation reference are no longer explicit in the `rnd` route. The step labels are the same. |
 | [Seeded removal](comparison/seeded/review.html#summary/route1) | The same obligation is shown as lost with the old quotation and the area searched after the change, without a change to the step labels. |
 | [Reviewed route](map/review.html#summary/route1) | Four readers received the [assembled map](map/map-before-directions.md) before reading the sources. The final map shows tested script exits separately from branches read in the instructions. |
@@ -43,6 +44,21 @@ passage and relevant obligations from its old cross-reference. The removal is on
 
 The earlier iterations and the original acceptance criteria remain in the [research record](../PLAN.md).
 
+## Check on the saved phase graph
+
+The [phase graph](change-graph/) covers the archived `Change` route. Chromium opened its owner wait, retry,
+evidence and step deep link, and verified the vertical layout at 390 px with no page errors. Rebuilding the
+saved HTML produced the same bytes. This projection does not add a new citation search or a review run.
+
+The CLI regressions cover a typo on a conditional flag instruction and ignore options inside shell comments.
+The standalone script view distinguishes the format check from the gate when supplied the reviewed checkout.
+These checks do not extend to arbitrary parsers. The [whole-skill comparison](whole-skill.md) records the source
+scope of the later revision pair; it is separate from the historical phase graph.
+
+The retained files from the earlier incomplete privacy pass were read in this follow-up. Some inherited
+attributions could not be cleared for republication, so the new graph uses public source evidence and the
+technical route structure only. This does not reconstruct missing historical process records.
+
 ## Reproduce the pages
 
 From the repository root, render a report using its saved record and patch; pass the repository to resolve linked
@@ -52,6 +68,8 @@ the saved patch.
 ```sh
 review=plugins/entrust/plugin/skills/review/scripts/report.mjs
 results=plugins/entrust/research/2026-11-30-skill-review/iter4
+node "$review" check "$results/change-graph/review.json" .
+node "$review" render "$results/change-graph/review.json" . > /dev/null
 node "$review" check "$results/comparison/review.json" .
 node "$review" render "$results/comparison/review.json" .
 node "$review" render "$results/comparison/seeded/review.json" .
