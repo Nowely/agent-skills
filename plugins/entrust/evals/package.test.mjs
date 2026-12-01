@@ -66,7 +66,7 @@ test("every marketplace source is a plugin's installed directory, and holds none
   () => {
     if (!fs.existsSync(CATALOGUE)) return skip("no marketplace above this tree, so there are no sources to resolve");
     const top = path.dirname(path.dirname(CATALOGUE));
-    const WORKING = ["evals", "research", "ISSUES.md", "CHANGELOG.md", "DECISIONS.md"];
+    const WORKING = ["AGENTS.md", "evals", "research", "ISSUES.md", "CHANGELOG.md", "DECISIONS.md"];
     const problems = [];
     const entries = JSON.parse(fs.readFileSync(CATALOGUE, "utf8")).plugins ?? [];
     for (const e of entries) {

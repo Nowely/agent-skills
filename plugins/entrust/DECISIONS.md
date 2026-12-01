@@ -1,7 +1,12 @@
 # Decisions: entrust
 
-What the owner decided among options for entrust, with each option refused and why, kept by the Decisions rule of
-[AGENTS.md][agents]. D-numbers are this file's.
+Owner decisions among options for entrust, kept so later sessions do not re-propose rejected options. D-numbers are
+local to this file.
+
+**Format:** `## D<n>. <one-sentence decision>`, then `Date`, `Word` (link to the owner's decision), `Stands at` (rule
+file and heading, or `no rule`), `Rejected` (each rejected option and why), and `Evidence`. Link rules and records
+rather than restating them; if a decision disagrees with a rule, the rule stands and this entry needs updating. A
+reversal replaces the entry and lists the old decision under `Rejected`. Check privacy before committing.
 
 ## D1. A skill's text is dense and structured: every word carries weight, steps are numbered, one condition a bullet, a table for each choice, and the model is trusted even at a small cost in a run's score.
 
@@ -82,8 +87,8 @@ What the owner decided among options for entrust, with each option refused and w
 
 - Date: 2026-11-28
 - Word: [rnd-dense/messages.md][dm] items 16 and 18
-- Stands at: rnd's [SKILL.md][skill], "Terms", and [reflection.md][reflection], "The record"; [AGENTS.md][agents],
-  "Research runs"
+- Stands at: rnd's [SKILL.md][skill], "Terms", and [reflection.md][reflection], "The record";
+  [AGENTS.md][agents], "Research & privacy", and `plugins/entrust/AGENTS.md`, "Research runs (rnd)"
 - Rejected: the run directory where the repository's rules put the run, the coordinator's leaning, because its
   messages and base copy would be written into a committed folder before any privacy read; every Create and Change a
   research run, because the research index would become a log of edits that the commit and the changelog own; a later
@@ -109,7 +114,8 @@ What the owner decided among options for entrust, with each option refused and w
 
 - Date: 2026-11-29
 - Word: [session-retro/messages.md][tm] item 7
-- Stands at: rnd's [reflection.md][reflection], "Lenses" and "The record"; [AGENTS.md][agents], "Research runs"
+- Stands at: rnd's [reflection.md][reflection], "Lenses" and "The record"; [AGENTS.md][agents], "Research & privacy",
+  and `plugins/entrust/AGENTS.md`, "Research runs (rnd)"
 - Rejected: the clause in `AGENTS.md` that sent such a round to the critic of direction, because a session following
   rnd in another repository never reads it; a second start of the critic "when the fresh reader runs twice", because
   the test did not need it and it dropped the offer's condition; a `default` start of the critic, because no words of
