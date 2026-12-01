@@ -1,0 +1,126 @@
+{
+  "title": "Приёмка PR #128 — перенос решения в следующую запись",
+  "language": "ru",
+  "range": "08ee1d47fc938c27c31a90d1657d6380e5f92825..5ef6369077ed25c0915554e0aed352bbd19946e3 -- plugins/entrust/plugin/skills/rnd/SKILL.md",
+  "diff": {
+    "file": "../comparison/review.diff",
+    "sha256": "1c0641de7aa012ebecdea95eca3249d132e4b94964e2fbd8ec5b7cd64e75f363"
+  },
+  "passport": {
+    "repository": "Nowely/agent-skills",
+    "base": "08ee1d47fc938c27c31a90d1657d6380e5f92825",
+    "head": "5ef6369077ed25c0915554e0aed352bbd19946e3",
+    "reviewedAt": "2026-12-01"
+  },
+  "change": {
+    "goal": "Проверить, как сравнение маршрутов показывает изменение правила внутри шага.",
+    "parts": [
+      "Только шаги 6 и 7 rnd."
+    ],
+    "sources": [
+      "plugins/entrust/research/2026-11-30-skill-review/goal-1.md:42"
+    ]
+  },
+  "verdict": "Контрольная репетиция: правка в сравнении ревизий совпадает с комментарием из пробного экспорта.",
+  "now": "Сравнение двух шагов Change.",
+  "target": "Различить судьбу каждого обязательства.",
+  "recommendation": "Откройте Change и сравните судьбы обязательств.",
+  "requirements": [
+    {
+      "id": 1,
+      "text": "Сравнить две ревизии фрагмента rnd.",
+      "source": "task",
+      "sources": [
+        {
+          "at": "plugins/entrust/research/2026-11-30-skill-review/goal-1.md:42",
+          "quote": "вид изменения на реальной паре ревизий `rnd`"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "source": "discussion",
+      "text": "Убрать прямую ссылку из rnd на review, сохранив сверку с исходной записью.",
+      "met": "read",
+      "sources": [
+        {
+          "at": "export.json:24",
+          "quote": "[Сценарий приёмки] Убрать прямую ссылку из rnd на review, сохранив сверку с исходной записью."
+        }
+      ]
+    }
+  ],
+  "findings": [],
+  "blocks": [
+    {
+      "path": "plugins/entrust/plugin/skills/rnd/SKILL.md",
+      "does": "Версия навыка",
+      "serves": [
+        1
+      ],
+      "verdict": "keep",
+      "added": "10",
+      "removed": "10"
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/rnd/SKILL.md",
+      "does": "Условия гейта",
+      "serves": [
+        1,
+        2
+      ],
+      "verdict": "keep",
+      "added": "118, 119, 120",
+      "removed": "118"
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/rnd/SKILL.md",
+      "does": "Чтение решений",
+      "serves": [
+        1
+      ],
+      "verdict": "keep",
+      "added": "122, 123, 124, 125",
+      "removed": "120, 121, 122"
+    }
+  ],
+  "routes": [
+    {
+      "title": "Change — шаги 6 и 7",
+      "requirements": [
+        1
+      ],
+      "steps": [
+        {
+          "block": 2,
+          "role": "Запустить гейт",
+          "actor": "session"
+        },
+        {
+          "block": 3,
+          "role": "Дать dispositions reader его входы",
+          "actor": "dispositions reader",
+          "via": "Если строка dispositions reader применима."
+        }
+      ]
+    }
+  ],
+  "coverage": "Комментарий задан из сценария приёмки. Не решение реального владельца и не новая правка файла навыка.",
+  "previous": {
+    "record": "../comparison/previous/review.json",
+    "sha256": "613eda321ae70e902b32ac7f6333ec237a83a607abd812c803810e3e27d84846"
+  },
+  "replies": [
+    {
+      "comment": "[Сценарий приёмки] Убрать прямую ссылку из rnd на review, сохранив сверку с исходной записью.",
+      "place": "plugins/entrust/plugin/skills/rnd/SKILL.md:121",
+      "text": "В следующей ревизии нет прямой ссылки; сверка с source record сохранена.",
+      "sources": [
+        {
+          "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:119-120",
+          "quote": "verify its integrity against its matching source record first"
+        }
+      ]
+    }
+  ]
+}

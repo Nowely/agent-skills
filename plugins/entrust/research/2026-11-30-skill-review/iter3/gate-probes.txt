@@ -1,0 +1,13 @@
+case short; before 'Ask first.'; after ''
+ok    fixtures/short/skills/sample against fixtures/short/base: 0 line(s) lost, 0 answered by a disposition
+exit 0
+case typo; before 'Always downgrade on stale results.'; after 'Always downgrade on stale resultx.'
+ok    fixtures/typo/skills/sample against fixtures/typo/base: 0 line(s) lost, 0 answered by a disposition
+exit 0
+case semantic; before 'Always allow automatic edits.'; after 'Always allow automatic exits.'
+ok    fixtures/semantic/skills/sample against fixtures/semantic/base: 0 line(s) lost, 0 answered by a disposition
+exit 0
+case malformed; before 'Carry the original value here.'; after 'Carry the original value here.'
+BAD   fixtures/malformed/dispositions.md: line 1 is neither `moved | <file>:<line> | <file>:<line> | <quote>` nor `retired | ...`
+ok    fixtures/malformed/skills/sample against fixtures/malformed/base: 0 line(s) lost, 0 answered by a disposition
+exit 1

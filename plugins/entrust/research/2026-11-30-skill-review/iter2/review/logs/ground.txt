@@ -1,0 +1,6 @@
+warning: route 1 step 10: confirmedBy cites a run at 57819fb, not the reviewed head 08ee1d4: the page shows it as a run on other code
+warning: route 2 step 7: confirmedBy cites a run at ddd83ad, not the reviewed head 08ee1d4: the page shows it as a run on other code
+warning: route 2 step 11: confirmedBy cites a run at ddd83ad, not the reviewed head 08ee1d4: the page shows it as a run on other code
+warning: route 2 step 12: confirmedBy cites a run at ddd83ad, not the reviewed head 08ee1d4: the page shows it as a run on other code
+warning: 2 of 25 places the script found in the changed code are on no route (call frontmatter at plugins/entrust/plugin/skills/claude/scripts/check-skill.mjs:86; call bodyLines at plugins/entrust/plugin/skills/claude/scripts/check-skill.mjs:90): follow those that are behaviour through more than one place, or leave them
+ground.json: 25 places found in the changed code, 2 on no route; 0 of 40 route steps in production code it did not find; 1699 places outside the diff cite its lines, 37 past the end of a file, 0 followed by nothing in the record; 135 quotes read at their places, 0 not read (another revision, a base line, or no file).

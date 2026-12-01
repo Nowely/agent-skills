@@ -225,6 +225,16 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
   `change` and `p.change`; the outside critic's agreement and its advice to keep the old links, in [PR 126][pr126]'s
   description
 
+## D19. The review summary opens a phase graph for a phased route, with the full route available through its phases.
+
+- Date: 2026-12-01
+- Word: the owner's choice after comparing the Summary layouts, «Граф явно лучше».
+- Stands at: review's [page README][page], «Summary».
+- Rejected: a step-by-step walkthrough as the opening view, because it hides the whole route; the route matrix as
+  the opening view, because it compares shared steps across routes and does not show what happens next.
+- Evidence: the [archived Change route](research/2026-11-30-skill-review/iter3/review-corrected.json) takes 27 steps
+  and 40 links. Its five phases retain the user wait, the return after a loss and the return from the audit.
+
 [agents]: ../../AGENTS.md
 [issues]: ISSUES.md
 [skill]: plugin/skills/rnd/SKILL.md

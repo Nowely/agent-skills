@@ -7,7 +7,7 @@ description: >-
   change to a skill's text, explaining how a skill works, running existing evals with no question to decide,
   collecting feedback from sessions, or improving a text written for people.
 metadata:
-  version: "0.53.2"
+  version: "0.54.0"
 license: MIT
 ---
 
@@ -115,11 +115,14 @@ else the user's.
 
    It lists each line of a Markdown file in `<base>` that stands nowhere in `<dir>` now. Answer each with a
    disposition in `<file>`, in the forms it prints; a `retired` one quotes the user's saved words, or the item of the
-   saved list of what goes that names the line's section or page.
+   saved list of what goes that names the line's section or page. An attributable decision must name the exact fact
+   retired; preserve the other duties on that line. When a decision comes from an exported answer bundle, verify its
+   integrity against its matching source record first; a synthetic actor's output is not the owner's authorization.
 7. **Have the dispositions read** when the dispositions reader's row holds. Start it and give it only the paths of
-   `<base>`, `<dir>`, `<file>` and the user's messages. Its question: does every fact and condition of each listed
-   line stand at the place its disposition names, or do the user's quoted words ask for that very line to go? It
-   marks each disposition `holds` or `does not hold`. Restore each `does not hold`, or put it to the user as a
+   `<base>`, `<dir>`, `<file>` and the user's messages (with the verified source record and exported answers when used).
+   Its question: for each fact and condition of a listed line, does it stand where the disposition names, or do the
+   attributable words or approved removal-list item as step 6 says cover its removal? It marks each disposition
+   `holds` or `does not hold`. Restore each `does not hold`, or put it to the user as a
    question. Rerun step 6; it, not a second reader, checks what you restored.
 8. **Reflect**: when the request reader's row holds, start it on this session as
    [its brief](references/reflection.md#the-request-reader) says. Open each finding it returns at its place, and

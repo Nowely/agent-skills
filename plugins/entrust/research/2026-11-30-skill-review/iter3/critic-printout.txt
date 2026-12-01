@@ -1,0 +1,984 @@
+Паспорт: agent-skills · База 4b825dc642cb6eb9a060e54bf8d69288fbee4904 → Ревизия 08ee1d47fc938c27c31a90d1657d6380e5f92825 · Дата ревью 2026-12-01
+
+## Изменение
+Один установленный навык создаёт и меняет навыки, исследует их без правок и проводит ретроспективу применения.
+- Пять маршрутов и правила делегирования
+- Метод исследования, рефлексия и правила письма
+- Общие проверки формата и лексический гейт сохранения
+Источники: task.md — запрос и принятые формулировки; discussion.md — решения владельца и правила проекта; review.diff — все пять файлов установленного rnd; Шаги и результаты рассмотрены по исходному дереву 08ee1d4; ссылки на отдельные точки при первом чтении и вся историческая папка являются разными уровнями покрытия.
+Требования:
+1. Создавать и развивать навыки в одном общем процессе. (задача; выполнено, проверено по коду, без запуска) — task.md:116 “| R1 | be one skill for creating skills and for developing them, in general, not a skill made from one session or one piece of feedback | the owner's second message in this run | stated |”; plugins/entrust/plugin/skills/rnd/SKILL.md:18 “| Create | a new skill, or a rewrite of a whole one | a rewrite: all; a new skill: all but 6 and 7 |”
+2. Исследовать навык по запросу без правок. (задача; выполнено, проверено по коду, без запуска) — task.md:92 “| 1 | Research and evaluate skills when the request carries no edit. | PR 120 |”; plugins/entrust/plugin/skills/rnd/SKILL.md:21 “| Research | a question about a skill: whether it works, meets its requirements or beats another, or why it failed; changes no file | 1, 2, the work by [the research method](references/research.md), 8, 9 |”
+3. Сохранять сам навык при исследовательском запросе. (задача; выполнено, проверено по коду, без запуска; не проверено: Проверена инструкция, поведение сессии Research на этой ревизии не наблюдалось.) — task.md:93 “| 2 | A research-only request does not authorize changing the skill. | PR 120 |”; plugins/entrust/plugin/skills/rnd/SKILL.md:21 “| Research | a question about a skill: whether it works, meets its requirements or beats another, or why it failed; changes no file | 1, 2, the work by [the research method](references/research.md), 8, 9 |”
+4. Подбирать метод под вопрос: применение, проверка результата или сравнение. (задача; выполнено, проверено по коду, без запуска) — task.md:94 “| 3 | Choose the evidence each question needs: a practical run, an assessment against requirements and a comparison answer different questions. | PR 120 |”; plugins/entrust/plugin/skills/rnd/references/research.md:23 “| what happened in one case | a practical run | none |”; plugins/entrust/plugin/skills/rnd/references/research.md:24 “| does one result meet its requirements | an assessment against them | none |”; plugins/entrust/plugin/skills/rnd/references/research.md:25 “| is there a difference | a comparison | one chosen for this question, never by a universal formula |”
+5. Хранить общую методику в установленном rnd и дать ссылку из правил проекта. (задача; выполнено, проверено по коду, без запуска) — task.md:95 “| 4 | The shared research method lives in the installed `rnd`, found from the repository's rules, not in a separate file of the repository. | PR 120 |”; AGENTS.md:8 “For agent-skill research, evaluation or development, see [`entrust:rnd`](plugins/entrust/plugin/skills/rnd/SKILL.md).”
+6. Продолжать разрешённую практическую проверку при неподходящем контроле. (задача; выполнено, проверено по коду, без запуска) — task.md:11 “The 0.49.0 work showed two related failure modes. An earlier comparison used a contaminated control, limiting its conclusion. In our later Codex pilot, uncertainty about the control was turned into a reason not to run even a useful practical check. The next iteration should preserve the distinction: an unsuitable control limits the comparison, while an independently useful authorized check can still run.”; plugins/entrust/plugin/skills/rnd/references/research.md:112 “authorized artifacts stay available, and an independently authorized practical run keeps its actual permissions.”
+7. Отдельно фиксировать доступность, выбор и фактическую доставку воздействия. (задача; выполнено, проверено по коду, без запуска) — task.md:15 “The evaluation workflow should record what was actually available, selected and delivered; keep failed and unknown outcomes visible; retain mandatory requirements even when every variant fails them; and report quality, harm, time and available cost separately. Reusing a baseline requires comparable conditions. A single exploratory run is useful evidence about that run, not proof of a stable advantage.”; plugins/entrust/plugin/skills/rnd/references/research.md:74 “- Keep availability, selection, delivery and actual influence apart.”
+8. Сохранять неудачи, неизвестные результаты и обязательные требования при общем провале. (задача; выполнено, проверено по коду, без запуска) — task.md:15 “The evaluation workflow should record what was actually available, selected and delivered; keep failed and unknown outcomes visible; retain mandatory requirements even when every variant fails them; and report quality, harm, time and available cost separately. Reusing a baseline requires comparable conditions. A single exploratory run is useful evidence about that run, not proof of a stable advantage.”; plugins/entrust/plugin/skills/rnd/references/research.md:134 “- A demonstrated missed requirement is a failure even when every arm misses it; report absolute compliance apart from”; plugins/entrust/plugin/skills/rnd/references/research.md:116 “- Keep every assigned attempt with its status: incomplete runs, transport failures, repairs, deviations, and”; plugins/entrust/plugin/skills/rnd/references/research.md:129 “- A confirmer, a second fresh agent, checks each mark at its place; a mark it cannot confirm is `unknown`.”
+9. Раздельно сообщать качество, вред, время и доступную стоимость. (задача; выполнено, проверено по коду, без запуска) — task.md:15 “The evaluation workflow should record what was actually available, selected and delivered; keep failed and unknown outcomes visible; retain mandatory requirements even when every variant fails them; and report quality, harm, time and available cost separately. Reusing a baseline requires comparable conditions. A single exploratory run is useful evidence about that run, not proof of a stable advantage.”; plugins/entrust/plugin/skills/rnd/references/research.md:145 “- Report quality and harm apart from time, resource counters and price; infer no price, and add no incompatible”
+10. Переиспользовать контроль только при сопоставимости; вывод пилота ограничивать его случаем. (задача; выполнено, проверено по коду, без запуска) — task.md:15 “The evaluation workflow should record what was actually available, selected and delivered; keep failed and unknown outcomes visible; retain mandatory requirements even when every variant fails them; and report quality, harm, time and available cost separately. Reusing a baseline requires comparable conditions. A single exploratory run is useful evidence about that run, not proof of a stable advantage.”; plugins/entrust/plugin/skills/rnd/references/research.md:69 “- Reuse a control only for a contrast that comparable tasks, context, conditions and assessment support; otherwise”; plugins/entrust/plugin/skills/rnd/references/research.md:147 “- A small pilot shows that a particular event occurred, not a stable comparative effect.”
+11. Передавать дочернему агенту уже одобренный объём работы. (задача; выполнено, проверено по коду, без запуска) — task.md:17 “We will also clarify how an already approved plan is handed to a child agent. A research-only request does not authorize changing the skill. Validation will include practical Codex use, a comparison with an uncertain control, and a nearby ordinary-review request that should not be routed to Research.”; plugins/entrust/plugin/skills/rnd/SKILL.md:73 “- A parent may pass the scope of a plan the user approved. It is the user's word only with the paths of that plan”
+12. Проверить практическую работу Codex, неопределённый контроль и близкий запрос обычного ревью. (задача; не проверено: Искомое сочетание хоста и сценария по доступным материалам не подтверждено.; нет теста: 8) — task.md:98 “| 7 | Validate with a practical Codex use, a comparison with an uncertain control, and a nearby ordinary review request that does not route to Research. | PR 120 |”
+13. Проверить Create и Research позднее на отложенном случае. (задача; не проверено: Читали historical r13/Create@2d5284b. Отложенный Research и переносимость на текущую версию не подтверждены.) — task.md:99 “| 8 | Test the Create and Research routes later on a held-out Create case. | dense 12 |”
+14. Структурировать текст: шаги, условия и таблицы решений. (задача; выполнено, проверено по коду, без запуска) — task.md:43 “2. Skills are structured: numbered steps, one condition per bullet, tables for choices, headings that name what a”; plugins/entrust/plugin/skills/rnd/references/writing.md:25 “- Numbered steps in the order of the work, each with what goes in and what must come out.”
+15. Писать плотно, доверять модели и обобщать известные понятия. (задача; выполнено, проверено по коду, без запуска) — task.md:41 “1. Skills are written dense: every word, sentence and step carries weight; no caveats or hedges, the essence only;”; plugins/entrust/plugin/skills/rnd/references/writing.md:12 “- Trust the model: leave out what it does unprompted, and name a concept it knows instead of explaining it.”
+16. Ограничивать добавления по предложениям читателей. (задача; выполнено, проверено по коду, без запуска) — task.md:45 “3. Prevent the endless addition of caveats from critics and judges; keep balance.”; plugins/entrust/plugin/skills/rnd/references/writing.md:9 “- A reader's finding rewords, moves or removes a line. It adds one only with the run that showed the failure or the”
+17. Делегировать независимый вопрос отдельному агенту. (задача; выполнено, проверено по коду, без запуска) — task.md:48 “5. A concern an agent cannot hold beside its work goes to a subagent with one focused question; a line in the body”; plugins/entrust/plugin/skills/rnd/references/writing.md:33 “1. One focused question, answered from a closed set.”
+18. Выбирать более сильную модель для более весомого решения. (задача; выполнено, проверено по коду, без запуска) — task.md:50 “6. The weightier the decision, the stronger the model.”; plugins/entrust/plugin/skills/rnd/SKILL.md:50 “- The weightier the decision, the stronger the model: a fixed question against files takes the host's ordinary”
+19. Считать утверждённый состав с моделями разрешением на запуск. (задача; выполнено, проверено по коду, без запуска) — task.md:53 “8. Fan-outs: a plan the owner approved that names its agents with their models is the owner's word for them.”; plugins/entrust/plugin/skills/rnd/SKILL.md:48 “- `default`: the plan names it as a part, with its condition and model, and the plan's word starts it. `offer`: the”
+20. Оценивать затраты по порядку величины и без ценовых или токенных пределов. (задача; выполнено, проверено по коду, без запуска) — task.md:58 “10. Prices and token limits are not to be fixated on or enforced, since they cause friction; the aim of spend rules is”; plugins/entrust/plugin/skills/rnd/SKILL.md:99 “- a rough estimate: how many agents and sessions, and about how long; no price and no token limit.”
+21. Указывать условия запуска и предложения свежего читателя. (задача; выполнено, проверено по коду, без запуска) — task.md:79 “- Row 29: the skill states whether it offers or starts a fresh agent to check, mindful of the curse of knowledge.”; plugins/entrust/plugin/skills/rnd/SKILL.md:48 “- `default`: the plan names it as a part, with its condition and model, and the plan's word starts it. `offer`: the”
+22. Свежий агент сопоставляет план и поставку с запросом пользователя. (задача; нарушено: 2) — task.md:80 “- Row 30: a fresh agent checks the plan and the delivery against the user's messages.” Требует пересмотра: Шаг 8 допускает правку после оценки, а Research не входит в условие читателя поставки.
+23. Рефлексию о собственном прогоне выполняет ведущая сессия и предлагает сама. (задача; выполнено, проверено по коду, без запуска) — task.md:106 “| 32 | Reflection runs in the session itself, on its own run, and the session proposes it unasked. | dense 13 |”; plugins/entrust/plugin/skills/rnd/SKILL.md:127 “run again where the route takes them, or name it in the report. Then, when the auditor's row holds, write”; plugins/entrust/plugin/skills/rnd/SKILL.md:140 “- on Create and Change, that [a retro](references/reflection.md#a-retro) on this session can follow.”
+24. Сессия отвечает на вопросы о собственной работе, опыте и состоянии. (задача; выполнено, проверено по коду, без запуска) — task.md:107 “| 33 | The session answers reflection questions, how its past experience and its present state shape its reading among them; the questions that found most stay in the skill, adapted. | dense 13 |”; plugins/entrust/plugin/skills/rnd/references/reflection.md:25 “After the run's last change and before the auditor starts, write `answers.md` in the run directory, from what you”; plugins/entrust/plugin/skills/rnd/references/reflection.md:37 “7. How may your present state be shaping how you read this run: a long or summarised context, the latest results,”
+25. Допускать критика направления при рефлексии. (задача; разрешение, не обязательство) — task.md:108 “| 34 | A reflection can take a critic of direction. | dense 13 |”
+26. Дать порядок ретроспективы использования rnd. (задача; выполнено, проверено по коду, без запуска; не проверено: Ретроспектива доступна, а обработка unknown и предложение evidence имеют отмеченные расхождения.) — task.md:109 “| 35 | A retro of a use of the skill is possible, and the skill says how to run it. | PR 118 (finding 8); `rnd@main` references/reflection.md:138-142 |”; plugins/entrust/plugin/skills/rnd/references/reflection.md:130 “1. The auditor reads [its list](#the-auditor) of that session, not of this retro: the user's messages, the plan, the”
+27. До выбора решения изучить практики и первичные источники. (задача; выполнено, проверено по коду, без запуска) — task.md:110 “| 36 | Read prior art, such as existing systems for an agent's self-reflection, as inspiration and reference, before a design settles. | PR 120 (review of c435d99); `rnd@main` references/research.md:55-58 |”; plugins/entrust/plugin/skills/rnd/references/research.md:32 “Before the design of a new skill, procedure or unfamiliar solution settles, look for existing approaches that could”
+28. Опираться также на опыт автора, отражённый в сессиях. (задача; не проверено: История формирования навыка и полные исходные транскрипты автора не проверялись.) — task.md:117 “| R2 | rest on best practice and on the owner's own experience of making skills, read from the transcripts | the owner's second message in this run; a later message asking whether the sessions had been read attentively | stated |”
+29. Заранее определять вклад неизвестной оценки в вердикт. (задача; выполнено, проверено по коду, без запуска) — task.md:35 “The owner also delegated to the review decision (b), that `unknown` stays a mark and the plan says beforehand how it counts toward the verdict; it covers critics.md's line on a mark that is not confirmed.”; plugins/entrust/plugin/skills/rnd/references/research.md:130 “- Missing evidence is `unknown` too. As a mark it is neither a pass nor a failure; the plan says before the runs how”
+30. Оставлять основное в теле навыка, детали выносить в связанные страницы. (задача; выполнено, проверено по коду, без запуска) — task.md:74 “- Row 15: the body keeps the essentials and links reference pages for detail.”; plugins/entrust/plugin/skills/rnd/SKILL.md:21 “| Research | a question about a skill: whether it works, meets its requirements or beats another, or why it failed; changes no file | 1, 2, the work by [the research method](references/research.md), 8, 9 |”
+31. Подбирать объём проверки под решение; допускать ограниченную переносимость выбора навыка. (задача; выполнено, проверено по коду, без запуска; не проверено: Текст требует задать выборку, но не показывает, что её размер обоснован на всех случаях.) — task.md:27 “On 2026-11-28 the owner said in the review session that a fixed twenty-session selection check is excessive and unexplained, that its size should follow healthy pragmatism, and that the skill being selected automatically is not critical, since a result on one model does not hold on others.”; plugins/entrust/plugin/skills/rnd/references/research.md:85 “- Record the primary outcomes and how each is assessed, the sample and repetitions, the budget, the stopping rule,”
+32. Сохранить лёгкий путь без отдельного закрытия. (задача; выполнено, проверено по коду, без запуска) — task.md:31 “On 2026-11-28 the owner approved, on the coordinator's recommendation after the architecture critic, removing the close-out from the small route because it held nothing the result's first bullet lacks.”; plugins/entrust/plugin/skills/rnd/SKILL.md:20 “| Repair | an edit the request names that alters no instruction and no script's behaviour: a typo, a link | 1, 3, 4, 6, 9; a line the gate lists makes it a Change: return to step 2 |”
+33. После разрешения сессия сама запускает критиков качества и архитектуры. (задача; не проверено) — task.md:78 “- Row 25: on the word, the session launches its own critics, quality and architecture included.” Требует пересмотра: Две названные роли отсутствуют в таблице; вопрос 6 о принятом снятии прежних страниц.
+34. Учитывать опыт terse и review в правилах письма. (задача; не проверено: Происхождение каждой рекомендации из опыта terse и review отдельно не проверялось.) — task.md:73 “- Row 12: the writing style is formed deliberately from what the terse and review skills learnt.”
+35. Сохранять запас по механическим лимитам. (задача; выполнено, проверено по коду, без запуска; не проверено: Форматный запас проверяется скриптом, содержательный критерий «достаточный запас» владелец не выразил числом.) — task.md:75 “- Row 16: the skill does not grow to its limits.”; plugins/entrust/plugin/skills/rnd/scripts/check.mjs:433 “// Every limit and what the skill uses of it, for the summary line.”
+36. Решать по качеству текста и структуре, сохраняя механические проверки. (задача; выполнено, проверено по коду, без запуска) — task.md:76 “- Row 17: the text's quality and structure decide, not a size check; additions are fine when made dense.”; plugins/entrust/plugin/skills/rnd/references/writing.md:54 “- The format check owns the mechanical limits and prints each with what the skill uses; no page restates them.”
+37. Допускать базовую линию без навыка. (задача; разрешение, не обязательство) — task.md:77 “- Row 20: a run without the skill is already a baseline.”; plugins/entrust/plugin/skills/rnd/references/research.md:63 “- A baseline tests the claimed addition only under its actual prompt, environment and permissions; never call it”
+38. Для этой переработки разрешено снять старые строки, если отложенный случай не покажет цену. (задача; разрешение, не обязательство) — task.md:51 “7. Standing word: lines of the old `rnd` may be retired by the rewrite unless the test on a held-out case shows that”
+39. Проверять гипотезы в сессиях и давать свежему читателю один проход. (обсуждение; выполнено, проверено по коду, без запуска) — discussion.md:17 “## D2. A reader's finding on paper is a hypothesis: a text is tested in sessions under a rule written first, and the fresh reader reads it once.”; plugins/entrust/plugin/skills/rnd/references/writing.md:43 “It gets the skill's folder with the files its links reach, and one request the skill should serve, nothing else. Its”; plugins/entrust/plugin/skills/rnd/references/research.md:78 “For a confirmatory comparison, write its rule before the measured runs:”
+40. Сохранять ответы, аудитора, линзы, таблицу результативности и ретроспективу. (обсуждение; выполнено, проверено по коду, без запуска) — discussion.md:29 “## D3. Reflection is part of rnd: the answers, the auditor, the lenses, the scorecard and a retro, 17 of the old page's 20 parts.”; plugins/entrust/plugin/skills/rnd/references/reflection.md:119 “After acting on the marks, add one row for each part that ran (the answers, the request reader, the auditor, each”
+41. До прогона задать правило, предел раундов задаёт владелец, решение о выпуске остаётся за ним. (обсуждение; не проверено: Правило и лимит раундов найдены. Заявленное право владельца решать о выпуске стоит как «no rule» в обсуждении.) — discussion.md:39 “## D4. A rule written before the runs says what they show, and the owner decides the release: a cost or landing clause the session set for itself does not bind it, and a text is not frozen to ship, its rounds bounded by the owner's number when they give one.”
+42. Хранить рабочие файлы временно вне репозитория и передавать записи через проверку приватности. (обсуждение; выполнено, проверено по коду, без запуска) — discussion.md:70 “## D7. The run directory is temporary and outside the repository; `sources.md`, `scorecard.md` and `rounds.md` enter the skill's record from it through the privacy reader where the repository's rules keep one, and a run of rnd is a research run only when it has such a file.”; plugins/entrust/plugin/skills/rnd/references/reflection.md:152 “The privacy reader reads whole each file of the run directory, and each passage attributed to the user, that is to”
+43. Возлагать проверяемое действие на конкретного агента, строку плана или команду. (обсуждение; выполнено, проверено по коду, без запуска) — discussion.md:81 “## D8. Behaviour a session must show is carried by a narrow agent with one question, a plan row or a command, not by a sentence that asks for it.”; plugins/entrust/plugin/skills/rnd/SKILL.md:119 “7. **Have the dispositions read** when the dispositions reader's row holds. Start it and give it only the paths of”
+44. При половине регрессий или более применять правило остановки раунда rnd. (обсуждение; нарушено: 4) — discussion.md:91 “## D9. The round, its regressions and the stop after a round with half or more are rnd's; `AGENTS.md` says only where this repository keeps the records.” Требует пересмотра: Два момента предложения критика и отсутствие однозначного старта после раунда.
+45. Сохранять строки с отметкой idle до решения владельца. (обсуждение; выполнено, проверено по коду, без запуска) — discussion.md:101 “## D11. Lines a fresh reader marked idle on one request stay.”; plugins/entrust/plugin/skills/rnd/references/writing.md:49 “- `idle`: the report names it as a line to remove on the user's word.”
+46. Выполнять аудит при каждом Create и Change. (обсуждение; выполнено, проверено по коду, без запуска) — discussion.md:111 “## D12. rnd's auditor runs on every Change, as on a Create.”; plugins/entrust/plugin/skills/rnd/SKILL.md:61 “| auditor | every route but Repair; the user asks | default | ordinary | [reflection.md](references/reflection.md#the-auditor) |”
+47. Хранить условие критика направления в собственной строке таблицы линз. (обсуждение; выполнено, проверено по коду, без запуска) — discussion.md:121 “## D17. rnd's critic of direction is a row of the lens table, no longer evidence and from zero as one lens; its condition keeps naming both lenses.”; plugins/entrust/plugin/skills/rnd/references/reflection.md:97 “| critic of direction | evidence's and from zero's conditions both hold; a round's regressions are half its findings or more | step 8 on the first; on the second, the plan offers it after that round, to start after its word, before step 3, with no pass before the user answers | the user's messages and the plan; then each of these where the run has it: `rounds.md` with each iteration and the fresh agents' reads of it, the rule and its marks, every session's outputs and transcript, the record; the skill last | `answers.md`, nor anything more |”
+48. Запускать механические проверки по затронутым входам, общие правила проверяет скрипт rnd. (правило проекта; выполнено, проверено по коду, без запуска) — discussion.md:158 “- **Checks run by need.** A suite runs when a change touches what it reads, which its header states; entrust's”; plugins/entrust/plugin/skills/rnd/scripts/check.mjs:206 “export function rules(skills, rel = (p) => p) {”
+49. Сохранять необходимые материалы исследования по правилам репозитория. (правило проекта; выполнено, проверено по коду, без запуска; не проверено: Постоянное назначение записи чистого Research неоднозначно; вопрос 2.) — discussion.md:145 “- **Research runs** live under `plugins/<name>/research/<date>-<slug>/`, and a run about the repository as”; plugins/entrust/plugin/skills/rnd/references/reflection.md:144 “The skill's record is where the repository's rules keep the research of the skill this run makes or changes, on a”
+
+## Как это работает
+### Create — новый навык или переписывание (требование 1, 11, 19, 21, 22, 23, 27, 17, 24, 25, 42)
+1. B5 `plugins/entrust/plugin/skills/rnd/SKILL.md:+18`: Создание или переписывание
+2. B40 `plugins/entrust/plugin/skills/rnd/SKILL.md:+84-85`: Прочитать приоритетные правила
+3. B41 `plugins/entrust/plugin/skills/rnd/SKILL.md:+86`: Зафиксировать план
+4. B50 `plugins/entrust/plugin/skills/rnd/SKILL.md:+101-102`: Дать слово на план Кто действует: user
+5. B51 `plugins/entrust/plugin/skills/rnd/SKILL.md:+103`: Принять результаты согласованных ранних линз
+6. B105 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+94`: Независимо наметить переписывание Кто действует: from zero
+7. B106 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+95`: Сопоставить материал с исходными источниками Кто действует: prior art
+8. B52 `plugins/entrust/plugin/skills/rnd/SKILL.md:+104-105`: Сохранить старое состояние существующего навыка и править
+9. B53 `plugins/entrust/plugin/skills/rnd/SKILL.md:+106-108`: Проверить формат
+10. B345 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+494-496`: Запустить правила для названного навыка Кто действует: script
+11. B55 `plugins/entrust/plugin/skills/rnd/SKILL.md:+110-111`: Заказать свежий проход
+12. B221 `plugins/entrust/plugin/skills/rnd/references/writing.md:+41-47`: Запустить свежего читателя на целевом запросе Кто действует: fresh reader (Запуск на другом коде: coverageStructured 5; plugins/entrust/research/2026-11-28-rnd-dense/r13/process-confirm.md:18 “| CR B3 false | holds. No Agent call in T1. T2[27] is the fresh reader and T2[51] the auditor; the T1[53] plan names both ("two, both on Sonnet" (translated)). T3 to T6 have no tool call |”)
+13. B56 `plugins/entrust/plugin/skills/rnd/SKILL.md:+112-115`: Сравнить с состоянием до редактирования
+14. B335 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+466-468`: Прочитать исходный снимок и текущие страницы Кто действует: script
+15. B342 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+485-488`: Вернуть статус сравнения Кто действует: script (Подтверждено запуском: coverageStructured 2; plugins/entrust/evals/skill-check.test.mjs:168 “/^0 /.test(answered) && /0 line\(s\) lost, 1 answered/.test(answered) || `answered: ${answered}`,”)
+16. B58 `plugins/entrust/plugin/skills/rnd/SKILL.md:+119-121`: Передать прочтённые в первый раз обоснования
+17. B58 `plugins/entrust/plugin/skills/rnd/SKILL.md:+119-121`: Проверить факты и согласие на снятие Кто действует: dispositions reader
+18. B59 `plugins/entrust/plugin/skills/rnd/SKILL.md:+122-123`: Восстановить строку или вернуть вопрос
+19. B60 `plugins/entrust/plugin/skills/rnd/SKILL.md:+124-125`: Начать сверку результата
+20. B75 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+19-22`: Проверить поставку по словам пользователя Кто действует: request reader
+21. B61 `plugins/entrust/plugin/skills/rnd/SKILL.md:+126-127`: Ответить на замечания
+22. B76 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+23-28`: Зафиксировать собственные ответы
+23. B88 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+53-55`: Проверить работу и обещания Кто действует: auditor
+24. B62 `plugins/entrust/plugin/skills/rnd/SKILL.md:+128-130`: Обработать согласованные послепроектные линзы
+25. B119 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+117-121`: Заполнить таблицу фактических результатов
+26. B131 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+152-153`: Отметить приватные сведения перед переносом Кто действует: privacy reader
+27. B63 `plugins/entrust/plugin/skills/rnd/SKILL.md:+131-132`: Получить отчёт о работе Кто действует: user
+   1 → 2: После «Создание или переписывание» — «Прочитать приоритетные правила» по выбранному маршруту.
+   2 → 3: После «Прочитать приоритетные правила» — «Зафиксировать план» по выбранному маршруту.
+   3 → 4: Пользователь утверждает записанный план и именованных агентов.
+   4 → 5: После «Дать слово на план» — «Принять результаты согласованных ранних линз» по выбранному маршруту.
+   5 → 6: После «Принять результаты согласованных ранних линз» — «Независимо наметить переписывание» по выбранному маршруту.
+   6 → 7: После «Независимо наметить переписывание» — «Сопоставить материал с исходными источниками» по выбранному маршруту.
+   7 → 8: После «Сопоставить материал с исходными источниками» — «Сохранить старое состояние существующего навыка и править» по выбранному маршруту.
+   8 → 9: После «Сохранить старое состояние существующего навыка и править» — «Проверить формат» по выбранному маршруту.
+   9 → 10: Шаг 4 передаёт <skills> в CLI (SKILL.md:106–109).
+   10 → 11: После «Запустить правила для названного навыка» — «Заказать свежий проход» по выбранному маршруту.
+   11 → 12: После «Заказать свежий проход» — «Прочитать навык один раз на заданном запросе» по выбранному маршруту.
+   12 → 13: Для существующего переписываемого навыка после читателя идёт сравнение.
+   13 → 14: Шаг 6 передаёт каталог, снимок и файл ответов в preserved.
+   14 → 15: CLI проверяет lost и problems перед process.exit.
+   15 → 16: После «Вернуть статус сравнения» — «Передать прочтённые в первый раз обоснования» по выбранному маршруту.
+   16 → 17: После «Передать прочтённые в первый раз обоснования» — «Проверить факты и согласие на снятие» по выбранному маршруту.
+   17 → 18: После «Проверить факты и согласие на снятие» — «Восстановить строку или вернуть вопрос» по выбранному маршруту.
+   18 → 19: После «Восстановить строку или вернуть вопрос» — «Начать сверку результата» по выбранному маршруту.
+   19 → 20: После «Начать сверку результата» — «Проверить поставку по словам пользователя» по выбранному маршруту.
+   20 → 21: Отметка читателя ведёт к исправлению или включению в отчёт.
+   21 → 22: Когда замечания учтены или названы в отчёте, записать ответы.
+   22 → 23: После «Зафиксировать собственные ответы» — «Проверить работу и обещания» по выбранному маршруту.
+   23 → 24: После таблиц аудитора применяются согласованные линзы, условия которых сработали.
+   24 → 25: После «Обработать согласованные послепроектные линзы» — «Заполнить таблицу фактических результатов» по выбранному маршруту.
+   25 → 26: Если материал покидает машину или входит в репозиторий, перед передачей нужен privacy reader.
+   26 → 27: После «Отметить приватные сведения перед переносом» — «Получить отчёт о работе» по выбранному маршруту.
+   25 → 27: Если материалы остаются в рабочей папке, отчёт ссылается на них без переноса.
+   10 → 9: При нарушении после правки повторить шаг 4.
+   4 → 8: Если не принято ранних линз, перейти к созданию или копии сразу.
+   5 → 8: Закончить раннюю фазу, если дополнительных чтений нет.
+   10 → 13: После формата без условия свежего читателя — к гейту для существующего навыка.
+   15 → 13: Есть нерешённые строки или ошибки: ответить, исправить и повторить 6.
+   15 → 19: Если нет новых отвеченных обоснований, шаг 7 пропускается.
+   18 → 13: После восстановления повторно проверить гейтом.
+   21 → 9: Если изменена поставка, повторяются 4 и 6 там, где их берёт маршрут; затем аудит.
+   15 → 22: После повторной проверки из шага 8 продолжить аудит по шагу 8.
+   23 → 25: Если ни одна согласованная линза не требуется, записать результаты аудитора.
+   12 → 19: Для нового навыка шагов 6 и 7 нет.
+### Change — смысловое изменение (требование 1, 19, 22, 23, 46, 17, 24, 25, 42)
+1. B6 `plugins/entrust/plugin/skills/rnd/SKILL.md:+19`: Смысловая правка
+2. B40 `plugins/entrust/plugin/skills/rnd/SKILL.md:+84-85`: Прочитать приоритетные правила
+3. B41 `plugins/entrust/plugin/skills/rnd/SKILL.md:+86`: Зафиксировать план
+4. B50 `plugins/entrust/plugin/skills/rnd/SKILL.md:+101-102`: Дать слово на план Кто действует: user
+5. B51 `plugins/entrust/plugin/skills/rnd/SKILL.md:+103`: Принять результаты согласованных ранних линз
+6. B106 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+95`: Сопоставить материал с исходными источниками Кто действует: prior art
+7. B52 `plugins/entrust/plugin/skills/rnd/SKILL.md:+104-105`: Сохранить старое состояние существующего навыка и править
+8. B53 `plugins/entrust/plugin/skills/rnd/SKILL.md:+106-108`: Проверить формат
+9. B345 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+494-496`: Запустить правила для названного навыка Кто действует: script
+10. B55 `plugins/entrust/plugin/skills/rnd/SKILL.md:+110-111`: Заказать свежий проход
+11. B221 `plugins/entrust/plugin/skills/rnd/references/writing.md:+41-47`: Прочитать навык один раз на заданном запросе Кто действует: fresh reader
+12. B56 `plugins/entrust/plugin/skills/rnd/SKILL.md:+112-115`: Сравнить с состоянием до редактирования
+13. B335 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+466-468`: Прочитать исходный снимок и текущие страницы Кто действует: script
+14. B342 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+485-488`: Вернуть статус сравнения Кто действует: script
+15. B58 `plugins/entrust/plugin/skills/rnd/SKILL.md:+119-121`: Передать прочтённые в первый раз обоснования
+16. B58 `plugins/entrust/plugin/skills/rnd/SKILL.md:+119-121`: Проверить факты и согласие на снятие Кто действует: dispositions reader
+17. B59 `plugins/entrust/plugin/skills/rnd/SKILL.md:+122-123`: Восстановить строку или вернуть вопрос
+18. B60 `plugins/entrust/plugin/skills/rnd/SKILL.md:+124-125`: Начать сверку результата
+19. B75 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+19-22`: Проверить поставку по словам пользователя Кто действует: request reader
+20. B61 `plugins/entrust/plugin/skills/rnd/SKILL.md:+126-127`: Ответить на замечания
+21. B76 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+23-28`: Зафиксировать собственные ответы
+22. B88 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+53-55`: Проверить работу и обещания Кто действует: auditor
+23. B62 `plugins/entrust/plugin/skills/rnd/SKILL.md:+128-130`: Обработать согласованные послепроектные линзы
+24. B119 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+117-121`: Заполнить таблицу фактических результатов
+25. B131 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+152-153`: Отметить приватные сведения перед переносом Кто действует: privacy reader
+26. B63 `plugins/entrust/plugin/skills/rnd/SKILL.md:+131-132`: Получить отчёт о работе Кто действует: user
+   1 → 2: После «Смысловая правка» — «Прочитать приоритетные правила» по выбранному маршруту.
+   2 → 3: После «Прочитать приоритетные правила» — «Зафиксировать план» по выбранному маршруту.
+   3 → 4: Пользователь утверждает записанный план и именованных агентов.
+   4 → 5: После «Дать слово на план» — «Принять результаты согласованных ранних линз» по выбранному маршруту.
+   5 → 6: После «Принять результаты согласованных ранних линз» — «Сопоставить материал с исходными источниками» по выбранному маршруту.
+   6 → 7: После «Сопоставить материал с исходными источниками» — «Сохранить старое состояние существующего навыка и править» по выбранному маршруту.
+   7 → 8: После «Сохранить старое состояние существующего навыка и править» — «Проверить формат» по выбранному маршруту.
+   8 → 9: Шаг 4 передаёт <skills> в CLI (SKILL.md:106–109).
+   9 → 10: После «Запустить правила для названного навыка» — «Заказать свежий проход» по выбранному маршруту.
+   10 → 11: После «Заказать свежий проход» — «Прочитать навык один раз на заданном запросе» по выбранному маршруту.
+   11 → 12: После «Прочитать навык один раз на заданном запросе» — «Сравнить с состоянием до редактирования» по выбранному маршруту.
+   12 → 13: Шаг 6 передаёт каталог, снимок и файл ответов в preserved.
+   13 → 14: CLI проверяет lost и problems перед process.exit.
+   14 → 15: После «Вернуть статус сравнения» — «Передать прочтённые в первый раз обоснования» по выбранному маршруту.
+   15 → 16: После «Передать прочтённые в первый раз обоснования» — «Проверить факты и согласие на снятие» по выбранному маршруту.
+   16 → 17: После «Проверить факты и согласие на снятие» — «Восстановить строку или вернуть вопрос» по выбранному маршруту.
+   17 → 18: После «Восстановить строку или вернуть вопрос» — «Начать сверку результата» по выбранному маршруту.
+   18 → 19: После «Начать сверку результата» — «Проверить поставку по словам пользователя» по выбранному маршруту.
+   19 → 20: Отметка читателя ведёт к исправлению или включению в отчёт.
+   20 → 21: Когда замечания учтены или названы в отчёте, записать ответы.
+   21 → 22: После «Зафиксировать собственные ответы» — «Проверить работу и обещания» по выбранному маршруту.
+   22 → 23: После таблиц аудитора применяются согласованные линзы, условия которых сработали.
+   23 → 24: После «Обработать согласованные послепроектные линзы» — «Заполнить таблицу фактических результатов» по выбранному маршруту.
+   24 → 25: Если материал покидает машину или входит в репозиторий, перед передачей нужен privacy reader.
+   25 → 26: После «Отметить приватные сведения перед переносом» — «Получить отчёт о работе» по выбранному маршруту.
+   24 → 26: Если материалы остаются в рабочей папке, отчёт ссылается на них без переноса.
+   9 → 8: При нарушении после правки повторить шаг 4.
+   4 → 7: Если не принято ранних линз, перейти к созданию или копии сразу.
+   5 → 7: Закончить раннюю фазу, если дополнительных чтений нет.
+   9 → 12: После формата без условия свежего читателя — к гейту для существующего навыка.
+   14 → 12: Есть нерешённые строки или ошибки: ответить, исправить и повторить 6.
+   14 → 18: Если нет новых отвеченных обоснований, шаг 7 пропускается.
+   17 → 12: После восстановления повторно проверить гейтом.
+   20 → 8: Если изменена поставка, повторяются 4 и 6 там, где их берёт маршрут; затем аудит.
+   14 → 21: После повторной проверки из шага 8 продолжить аудит по шагу 8.
+   22 → 24: Если ни одна согласованная линза не требуется, записать результаты аудитора.
+### Repair — поименованная несмысловая правка (требование 1, 32, 48)
+1. B7 `plugins/entrust/plugin/skills/rnd/SKILL.md:+20`: Точно названный ремонт
+2. B40 `plugins/entrust/plugin/skills/rnd/SKILL.md:+84-85`: Прочитать приоритетные правила
+3. B52 `plugins/entrust/plugin/skills/rnd/SKILL.md:+104-105`: Сохранить старое состояние существующего навыка и править
+4. B53 `plugins/entrust/plugin/skills/rnd/SKILL.md:+106-108`: Проверить формат
+5. B345 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+494-496`: Запустить правила для названного навыка Кто действует: script
+6. B56 `plugins/entrust/plugin/skills/rnd/SKILL.md:+112-115`: Сравнить с состоянием до редактирования
+7. B335 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+466-468`: Прочитать исходный снимок и текущие страницы Кто действует: script
+8. B342 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+485-488`: Вернуть статус сравнения Кто действует: script (Подтверждено запуском: coverageStructured 2; plugins/entrust/evals/skill-check.test.mjs:168 “/^0 /.test(answered) && /0 line\(s\) lost, 1 answered/.test(answered) || `answered: ${answered}`,”)
+9. B7 `plugins/entrust/plugin/skills/rnd/SKILL.md:+20`: При потере перейти к плану Change
+10. B41 `plugins/entrust/plugin/skills/rnd/SKILL.md:+86`: Зафиксировать план
+11. B50 `plugins/entrust/plugin/skills/rnd/SKILL.md:+101-102`: Дать слово на план Кто действует: user
+12. B63 `plugins/entrust/plugin/skills/rnd/SKILL.md:+131-132`: Получить отчёт о работе Кто действует: user
+   1 → 2: После «Точно названный ремонт» — «Прочитать приоритетные правила» по выбранному маршруту.
+   2 → 3: После «Прочитать приоритетные правила» — «Сохранить старое состояние существующего навыка и править» по выбранному маршруту.
+   3 → 4: После «Сохранить старое состояние существующего навыка и править» — «Проверить формат» по выбранному маршруту.
+   4 → 5: Шаг 4 передаёт <skills> в CLI (SKILL.md:106–109).
+   5 → 6: После «Запустить правила для названного навыка» — «Сравнить с состоянием до редактирования» по выбранному маршруту.
+   6 → 7: Шаг 6 передаёт каталог, снимок и файл ответов в preserved.
+   7 → 8: Гейт проверяет потери и синтаксис файла объяснений и возвращает exit.
+   8 → 9: Перечислена строка: маршрут требует вернуться к шагу 2 как Change.
+   9 → 10: После «При потере перейти к плану Change» — «Зафиксировать план» по выбранному маршруту.
+   10 → 11: Пользователь утверждает записанный план и именованных агентов.
+   11 → 12: После перехода выполнить полный Change, включая гейт и чтение по их условиям; подробнее маршрут Change.
+   5 → 4: При нарушении после правки повторить шаг 4.
+   8 → 12: При отсутствии перечисленных строк и ошибок Repair сразу докладывает результат.
+### Research — вопрос без правки навыка (требование 2, 3, 4, 6, 7, 8, 9, 10, 29)
+1. B8 `plugins/entrust/plugin/skills/rnd/SKILL.md:+21`: Исследовательский запрос
+2. B40 `plugins/entrust/plugin/skills/rnd/SKILL.md:+84-85`: Прочитать приоритетные правила
+3. B41 `plugins/entrust/plugin/skills/rnd/SKILL.md:+86`: Зафиксировать план
+4. B50 `plugins/entrust/plugin/skills/rnd/SKILL.md:+101-102`: Дать слово на план Кто действует: user
+5. B137 `plugins/entrust/plugin/skills/rnd/references/research.md:+19-22`: Выбрать доказательство по вопросу
+6. B163 `plugins/entrust/plugin/skills/rnd/references/research.md:+71`: Ограничить вывод при неизвестном контроле
+7. B172 `plugins/entrust/plugin/skills/rnd/references/research.md:+89-93`: Проверить правило до подтверждающего запуска Кто действует: critic of the rule
+8. B180 `plugins/entrust/plugin/skills/rnd/references/research.md:+111-112`: Выполнить отдельно разрешённую практическую работу
+9. B187 `plugins/entrust/plugin/skills/rnd/references/research.md:+124-128`: Оценить исходы сессий Кто действует: evaluator
+10. B188 `plugins/entrust/plugin/skills/rnd/references/research.md:+129`: Сверить отметки с источником Кто действует: confirmer
+11. B196 `plugins/entrust/plugin/skills/rnd/references/research.md:+141-144`: Свести наблюдения, неизвестное и цену
+12. B60 `plugins/entrust/plugin/skills/rnd/SKILL.md:+124-125`: Начать сверку результата
+13. B76 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+23-28`: Зафиксировать собственные ответы
+14. B88 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+53-55`: Проверить работу и обещания Кто действует: auditor
+15. B62 `plugins/entrust/plugin/skills/rnd/SKILL.md:+128-130`: Обработать согласованные послепроектные линзы
+16. B119 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+117-121`: Заполнить таблицу фактических результатов
+17. B131 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+152-153`: Отметить приватные сведения перед переносом Кто действует: privacy reader
+18. B63 `plugins/entrust/plugin/skills/rnd/SKILL.md:+131-132`: Получить отчёт о работе Кто действует: user
+   1 → 2: После «Исследовательский запрос» — «Прочитать приоритетные правила» по выбранному маршруту.
+   2 → 3: После «Прочитать приоритетные правила» — «Зафиксировать план» по выбранному маршруту.
+   3 → 4: Пользователь утверждает записанный план и именованных агентов.
+   4 → 5: После «Дать слово на план» — «Выбрать доказательство по вопросу» по выбранному маршруту.
+   5 → 6: После «Выбрать доказательство по вопросу» — «Ограничить вывод при неизвестном контроле» по выбранному маршруту.
+   6 → 7: После «Ограничить вывод при неизвестном контроле» — «Проверить правило до подтверждающего запуска» по выбранному маршруту.
+   7 → 8: После «Проверить правило до подтверждающего запуска» — «Выполнить отдельно разрешённую практическую работу» по выбранному маршруту.
+   8 → 9: После «Выполнить отдельно разрешённую практическую работу» — «Оценить исходы сессий» по выбранному маршруту.
+   9 → 10: После «Оценить исходы сессий» — «Сверить отметки с источником» по выбранному маршруту.
+   10 → 11: После «Сверить отметки с источником» — «Свести наблюдения, неизвестное и цену» по выбранному маршруту.
+   11 → 12: После «Свести наблюдения, неизвестное и цену» — «Начать сверку результата» по выбранному маршруту.
+   12 → 13: После «Начать сверку результата» — «Зафиксировать собственные ответы» по выбранному маршруту.
+   13 → 14: После «Зафиксировать собственные ответы» — «Проверить работу и обещания» по выбранному маршруту.
+   14 → 15: После таблиц аудитора применяются согласованные линзы, условия которых сработали.
+   15 → 16: После «Обработать согласованные послепроектные линзы» — «Заполнить таблицу фактических результатов» по выбранному маршруту.
+   16 → 17: Если материал покидает машину или входит в репозиторий, перед передачей нужен privacy reader.
+   17 → 18: После «Отметить приватные сведения перед переносом» — «Получить отчёт о работе» по выбранному маршруту.
+   16 → 18: Если материалы остаются в рабочей папке, отчёт ссылается на них без переноса.
+   5 → 8: Практический вопрос без сравнения не требует контроля или критика правила.
+   5 → 11: Для оценки готового результата можно сопоставить требования без запуска сессий.
+   6 → 8: Неопределённый контроль оставляет сравнение открытым; отдельное разрешение позволяет продолжить практический шаг.
+   8 → 11: Без маркируемых сессий оценщик и подтверждающий не запускаются.
+   14 → 16: При отсутствии принятых линз сразу заполнить таблицу.
+### Retro — прошлое использование rnd (требование 22, 26, 40)
+1. B9 `plugins/entrust/plugin/skills/rnd/SKILL.md:+22-23`: Разбор прошлой сессии
+2. B40 `plugins/entrust/plugin/skills/rnd/SKILL.md:+84-85`: Прочитать приоритетные правила
+3. B41 `plugins/entrust/plugin/skills/rnd/SKILL.md:+86`: Зафиксировать план
+4. B50 `plugins/entrust/plugin/skills/rnd/SKILL.md:+101-102`: Дать слово на план Кто действует: user
+5. B123 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+130-132`: Проверить прошлую сессию Кто действует: auditor
+6. B104 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+93`: Сверить результаты с записанным правилом Кто действует: evidence
+7. B125 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+134-135`: Проверить поставку прошлой сессии Кто действует: request reader
+8. B126 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+136-139`: Передать результат и записать оценки
+9. B131 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+152-153`: Отметить приватные сведения перед переносом Кто действует: privacy reader
+10. B63 `plugins/entrust/plugin/skills/rnd/SKILL.md:+131-132`: Получить отчёт о работе Кто действует: user
+   1 → 2: После «Разбор прошлой сессии» — «Прочитать приоритетные правила» по выбранному маршруту.
+   2 → 3: После «Прочитать приоритетные правила» — «Зафиксировать план» по выбранному маршруту.
+   3 → 4: Пользователь утверждает записанный план и именованных агентов.
+   4 → 5: После «Дать слово на план» — «Проверить прошлую сессию» по выбранному маршруту.
+   5 → 6: После «Проверить прошлую сессию» — «Сверить результаты с записанным правилом» по выбранному маршруту.
+   6 → 7: После «Сверить результаты с записанным правилом» — «Проверить поставку прошлой сессии» по выбранному маршруту.
+   7 → 8: После «Проверить поставку прошлой сессии» — «Передать результат и записать оценки» по выбранному маршруту.
+   8 → 9: После «Передать результат и записать оценки» — «Отметить приватные сведения перед переносом» по выбранному маршруту.
+   9 → 10: После «Отметить приватные сведения перед переносом» — «Получить отчёт о работе» по выбранному маршруту.
+   5 → 7: Если линза не принята или не применима, читатель работает с прошлой поставкой.
+   8 → 10: Если ничего не передаётся, специальный privacy reader не нужен.
+### Публичный API — общий и хостовый формат (требование 48)
+1. `scripts/skills.test.mjs:38` «return skillAt(dir, {» (неизменённый код): Определяет навык с правилами обхода
+2. B238 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+46-51`: Строит индекс обычной и установленной области Получает из: suite передаёт параметры вызову skillAt.
+3. `scripts/skills.test.mjs:48` «const { found, pages } = claudeRules(skills, rel);» (неизменённый код): Передаёт список навыков в claudeRules Получает из: После обхода плагинов собран массив skills.
+4. `plugins/entrust/plugin/skills/claude/scripts/check-skill.mjs:40` «const { found, pages } = rules(skills, rel);» (неизменённый код): Добавляет хостовые правила к общим Получает из: claudeRules вызывает rules(skills, rel).
+5. B268 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+204-213`: Строит общие проверки Получает из: Результат rules входит в массив хостовых проверок.
+6. `scripts/skills.test.mjs:55` «process.exit(failed ? 1 : 0);» (неизменённый код): Возвращает общий результат Получает из: Репозиторная обвязка считает ошибки из списка.
+### Гейт — потеря, ответы и итог (требование 43)
+1. B327 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+442-447`: Принимает аргументы режима
+2. B335 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+466-468`: Открывает сравнение Получает из: --against выбран и передан один каталог.
+3. B308 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+387-388`: Собирает допустимые страницы Получает из: preserved выбирает корни для текущего текста.
+4. B321 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+417`: Исключает нормализованные и короткие совпадения Получает из: Снимок и корпус сравниваются по строкам. (Подтверждено запуском: coverageStructured 4; gate-probes.txt:2 “ok    fixtures/short/skills/sample against fixtures/short/base: 0 line(s) lost, 0 answered by a disposition”)
+5. B322 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+418-419`: Без ответа пополняет lost Получает из: Строка прошла фильтр и не имеет ответа. (Подтверждено запуском: coverageStructured 2; plugins/entrust/evals/skill-check.test.mjs:167 “/^1 /.test(unanswered) && unanswered.includes(`LOST  ${LOW}: | \`low\` | fact lookup |`) || `unanswered: ${unanswered}`,”)
+6. B324 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+423-426`: Сверяет покрытие частей при наличии moved Получает из: При повторном запуске файл ответов прочитан. (Подтверждено запуском: coverageStructured 2; plugins/entrust/evals/skill-check.test.mjs:199 “lostIn("one place for two facts", edited(after, { "d.md": first }, was), [id], "d.md"),”)
+7. B325 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+427-432`: Возвращает потери и принятые обоснования Получает из: Собраны необъяснённые части строки. (Подтверждено запуском: coverageStructured 2; plugins/entrust/evals/skill-check.test.mjs:202 “lostIn("a place for each fact", edited(after, { "d.md": first + "# a note\n" + second }, was), [], "d.md"),”)
+8. B342 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+485-488`: Сообщает итог режима сравнения, включая код возврата Получает из: CLI получает lost, answered и problems. (Подтверждено запуском: coverageStructured 4; gate-probes.txt:12 “ok    fixtures/malformed/skills/sample against fixtures/malformed/base: 0 line(s) lost, 0 answered by a disposition”; gate-probes.txt:13 “exit 1”)
+### Передача уже утверждённого плана (требование 11, 19)
+1. B36 `plugins/entrust/plugin/skills/rnd/SKILL.md:+73-74`: Открыть план и сохранённое согласие
+2. B37 `plugins/entrust/plugin/skills/rnd/SKILL.md:+75`: Вернуть вопросы при неполном свидетельстве
+3. B50 `plugins/entrust/plugin/skills/rnd/SKILL.md:+101-102`: Выполнить покрытый план без повторного согласования Кто действует: session
+   1 → 2: Нет обоих путей.
+   1 → 3: Оба документа прочитаны и подтверждают переданный объём.
+### Адаптер Claude — поля листинга и диагностика (требование 48)
+1. `plugins/entrust/plugin/skills/claude/scripts/check-skill.mjs:95` «main({ check: claudeRules, makeSkill: claudeSkillAt, describe: room });» (неизменённый код): Запускает общий CLI с хостовыми функциями
+2. B327 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+442-447`: Принимает инъекцию реализации проверок Получает из: Вызов main передаёт claudeRules, claudeSkillAt и room.
+3. `plugins/entrust/plugin/skills/claude/scripts/check-skill.mjs:36` «return skillAt(root, { ...options, installed: options.installed ?? (whole ? plugin : beside) });» (неизменённый код): Передаёт определённую границу установки Получает из: CLI запрашивает makeSkill для каталога.
+4. B238 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+46-51`: Создаёт объект входа Получает из: claudeSkillAt возвращает результат общего skillAt.
+5. `plugins/entrust/plugin/skills/claude/scripts/check-skill.mjs:42` «try { return collect(frontmatter(s.file)); } catch (e) { return [`${rel(s.file)}: ${e.message}`]; }» (неизменённый код): Считывает метаданные для хостовой проверки Получает из: field получает SKILL.md текущего объекта.
+6. B241 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+60-64`: Разбирает значения полей Получает из: frontmatter выделяет поля страницы.
+7. `plugins/entrust/plugin/skills/claude/scripts/check-skill.mjs:86` «try { fm = frontmatter(skill.file); } catch { return ""; }» (неизменённый код): Использует тот же парсер в сводке Получает из: Для отображения размера повторно читаются метаданные.
+8. `plugins/entrust/plugin/skills/claude/scripts/check-skill.mjs:90` «+ `body ${bodyLines(skill.file)}/${LIMITS.bodyLines - 1} lines and ${reattached(skill.file).length}/${LIMITS.reattached} `» (неизменённый код): Печатает общий предел тела вместе с хостовым Получает из: Сводка использует экспортированную функцию длины тела.
+9. B253 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+113-117`: Считает строки после метаданных Получает из: bodyLines вызывается для исходного файла.
+### Адаптер Claude — место усечения в строках (требование 48)
+1. `plugins/entrust/plugin/skills/claude/scripts/check-skill.mjs:12` «const text = read(file), after = body(text);» (неизменённый код): Получает сырой текст и тело
+2. B233 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+33`: Читает байты как UTF-8 Получает из: read(file) выдаёт строку для body.
+3. B252 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+106-112`: Исключает frontmatter и сохраняет смещение Получает из: body(text) возвращает объект с текстом и start.
+4. `plugins/entrust/plugin/skills/claude/scripts/check-skill.mjs:30` «return { length, line: lineAt(text, start + cut), lines: lineCount(text), kept: Math.round(100 * cut / block.length) };» (неизменённый код): Локализует границу для сводки Получает из: reattached переводит абсолютное смещение в строку и считает размер.
+5. B235 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+35`: Переводит позицию в строку Получает из: Вызван lineAt(text, start+cut).
+6. B234 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+34`: Считает переводы строк Получает из: lineAt вызывает lineCount для префикса, адаптер вызывает его для целого текста.
+### Адаптер Claude — доступность поздних разделов (требование 48)
+1. `plugins/entrust/plugin/skills/claude/scripts/check-skill.mjs:69` «const early = new Set(links(f).filter((l) => l.dest === f && l.anchor && l.line <= LIMITS.preview).map((l) => l.anchor));» (неизменённый код): Собирает ранние ссылки страницы
+2. B258 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+140-145`: Извлекает относительные ссылки и их номера строк Получает из: links(f) даёт цели в первых ста строках.
+3. `plugins/entrust/plugin/skills/claude/scripts/check-skill.mjs:70` «const late = targets(f).filter((t) => (t.level === 2 || t.level === 0) && t.line > LIMITS.preview && !early.has(t.id));» (неизменённый код): Сопоставляет поздние цели с ранними ссылками Получает из: Хост использует targets(f) и множество early.
+4. B255 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+123-129`: Извлекает заголовки и якоря Получает из: Список целей задаёт проверяемые разделы.
+### Адаптер Claude — разделитель пути (требование 48)
+1. `plugins/entrust/plugin/skills/claude/scripts/check-skill.mjs:74` «[7, "no backslash in a link target (Anthropic's guide)", () => pages.flatMap((f) => links(f)» (неизменённый код): Использует общий список ссылок для своего правила
+2. B258 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+140-145`: Возвращает цель как написано в тексте Получает из: Хостовый фильтр проверяет target на обратный слеш.
+Маршруты рядом, по общим шагам сессии: B40, B41, B51, B52, B53, B55, B56, B58, B59, B60, B61, B62, B76, B119
+- Create — новый навык или переписывание: B40 2 · B41 3 (user 4) · B51 5 (user 4; from zero 6) · B52 8 (user 4; prior art 7) · B53 9 (script 10; ↩) · B55 11 (fresh reader 12; script 10) · B56 13 (fresh reader 12; script 10; script 14; script 15; ↩) · B58 16 (dispositions reader 17; script 15) · B59 18 (dispositions reader 17) · B60 19 (fresh reader 12; request reader 20; script 15) · B61 21 (request reader 20) · B62 24 (auditor 23) · B76 22 (auditor 23; script 15) · B119 25 (user 27; auditor 23; privacy reader 26)
+- Change — смысловое изменение: B40 2 · B41 3 (user 4) · B51 5 (user 4; prior art 6) · B52 7 (user 4; prior art 6) · B53 8 (script 9; ↩) · B55 10 (fresh reader 11; script 9) · B56 12 (fresh reader 11; script 9; script 13; script 14; ↩) · B58 15 (dispositions reader 16; script 14) · B59 17 (dispositions reader 16) · B60 18 (request reader 19; script 14) · B61 20 (request reader 19) · B62 23 (auditor 22) · B76 21 (auditor 22; script 14) · B119 24 (user 26; auditor 22; privacy reader 25)
+- Repair — поименованная несмысловая правка: B40 2 · B41 10 (user 11) · B51 — · B52 3 · B53 4 (script 5; ↩) · B55 — · B56 6 (script 5; script 7) · B58 — · B59 — · B60 — · B61 — · B62 — · B76 — · B119 —
+- Research — вопрос без правки навыка: B40 2 · B41 3 (user 4) · B51 — · B52 — · B53 — · B55 — · B56 — · B58 — · B59 — · B60 12 · B61 — · B62 15 (auditor 14) · B76 13 (auditor 14) · B119 16 (user 18; auditor 14; privacy reader 17)
+- Retro — прошлое использование rnd: B40 2 · B41 3 (user 4) · B51 — · B52 — · B53 — · B55 — · B56 — · B58 — · B59 — · B60 — · B61 — · B62 — · B76 — · B119 —
+
+## Вывод
+Исправить контракты гейта и переходы после независимой проверки. Основные обязанности можно оставить в существующих файлах.
+- В воспроизводимом случае гейт пропускает удаление короткого правила; другой вход даёт ok с ненулевым кодом.
+- При чтении маршрутов обнаружены расхождения в обработке устаревших оценок и условий запуска линз.
+- Три штатные проверки прошли. Практическое следование всему навыку на этом head не измерялось.
+Как сейчас работает: Пять маршрутов выбирают общие шаги. Методика, рефлексия и письмо вынесены в справочные страницы. CLI предоставляет общий форматный контроль и лексическое сравнение со снимком.
+Целевое решение: Сохранить таблицу маршрутов, один проверяющий CLI и владельцев трёх справочных методов. Страница называет пределы гейта, сводка использует тот же исход, что exit. Оценка относится к конкретной поставке, а у каждой линзы есть один проверяемый момент предложения и запуска.
+Рекомендация: Исправить на месте. Разделение на новые модули для этих расхождений не требуется.
+1. Согласовать формулировку шага 6, результат CLI и диагностику входов. (1, 5, 6)
+2. Сохранить версию оценённой поставки и исходы читателя при передаче пользователю. (2, 3, 9)
+3. Связать условия линз с моментами запуска и доступными входами. Это устраняет необходимость сопоставлять два разных условия перед стартом. (4, 7)
+4. Подтвердить поведение на сценарии с неопределённым контролем и соседнем запросе. (8)
+
+## Замечания
+### 1. Гейт обещает перечислить каждую пропажу, но не показывает даже удалённое «Ask first.» (поведение; выполнено и проверено)
+`plugins/entrust/plugin/skills/rnd/SKILL.md:116`: Формулировка шага 6 делает пустой список достаточным основанием пропустить разбор утрат. При короткой инструкции и замене одного слова смысл может исчезнуть без строки для читателя.
+Основание: Локальный прогон gate-probes.txt:1–9. Удаление «Ask first.» и замена «edits» на «exits» дали ноль потерь и exit 0. scripts/check.mjs:270–278 явно описывает исключения. Находку предложил помощник по дизайну.
+Исправление: Назвать вывод гейта списком кандидатов и указать, какие смысловые изменения требуют сверки diff даже при пустом списке. Решение об изменении допустимых опечаток принять отдельно.
+
+### 2. Оценки читателя поставки могут относиться к версии до исправления (поведение; проверено по коду, без запуска)
+`plugins/entrust/plugin/skills/rnd/SKILL.md:126`: На Change ведущий может исправить поставку после открытия замечания. Шаг 9 просит передать оценки, но не говорит, к какой версии они относятся. Нарушает требование 22.
+Основание: SKILL.md:124–135, reflection.md:16–20, реестр ISSUES.md E197. При чтении маршрута видно только повтор шагов 4 и 6. Уровень поведения сессии на этом head не измерен.
+Исправление: В отчёте привязать оценки к проверенной версии, указать исправление и какие свойства итоговой поставки повторно не проверялись.
+
+### 3. В ретроспективе для неизвестной оценки читателя нет явного действия (поведение; проверено по коду, без запуска)
+`plugins/entrust/plugin/skills/rnd/references/reflection.md:136`: При одинаковом unknown шаг 8 требует ответа или сообщения владельцу. Четвёртый шаг ретроспективы перечисляет лишь part и not met. Общая строка об оценках в шаге 9 не требует обработать неизвестный результат тем же способом. Это расхождение в тексте, наблюдения фактического пропуска на данной ревизии нет.
+Основание: SKILL.md:126–127 и reflection.md:136–138. Расхождение в E197, независимо перечитано.
+Исправление: Явно переносить неизвестную оценку читателя с её основанием в отчёт ретроспективы.
+
+### 4. Для критика после регрессивного раунда нет однозначной точки запуска (поведение; проверено по коду, без запуска)
+`plugins/entrust/plugin/skills/rnd/references/reflection.md:97`: Условие возникает по итогам чтения раунда. Предложение относится одновременно к начальному плану и плану после раунда; запуск указан перед уже начавшимся шагом 3. Нарушает требование 44.
+Основание: SKILL.md:92,103,129 и reflection.md:82,86–97; D9, D17 и ISSUES.md E196. Проверено чтением, без нового многораундового запуска.
+Исправление: Оставить условие в строке критика. Указать момент предложения, ожидание решения и запуск принятого критика перед следующей правкой раунда.
+
+### 5. Сводка пишет ok, когда гейт завершился ошибкой (поведение; выполнено и проверено)
+`plugins/entrust/plugin/skills/rnd/scripts/check.mjs:485`: При неизменном навыке и синтаксической ошибке в файле обоснований гейт печатает BAD, затем ok и возвращает 1. Пользователь, читающий последнюю строку, видит несовместимые исходы.
+Основание: gate-probes.txt:10–13; условие заголовка в check.mjs:485 смотрит только на lost, exit в :487 учитывает и problems.
+Исправление: Использовать один результат для сводки и кода возврата. В CLI-тесте проверить одновременно FAIL и exit 1 для некорректного файла без потерь.
+
+### 6. Несуществующий навык внутри --installed получает ошибку о выходе за границу (поведение; проверено по коду, без запуска)
+`plugins/entrust/plugin/skills/rnd/scripts/check.mjs:461`: Проверка реального пути требует существования каталога. До диагностики отсутствующего SKILL.md CLI сообщает, что переданный корень его не содержит, даже для имени прямо внутри корня.
+Основание: check.mjs:38–43,458–461,493. Ранее воспроизведено в ISSUES.md E185. Это диагностика неверного аргумента, проверка границы необходима.
+Исправление: Для отсутствующего каталога сообщать об отсутствии. Оставить сверку реальных путей для существующих каталогов.
+
+### 7. У одной линзы два условия предложения в ретроспективе (архитектура; оценка)
+`plugins/entrust/plugin/skills/rnd/references/reflection.md:133`: В строке evidence необходимо правило, записанное до сессий. В Retro достаточно любых сессий; для разведочного применения без правила назначенный читателю вход может отсутствовать.
+Основание: reflection.md:93 и :133; в строке линзы перечислены правило и его отметки. По тексту выполнены разные предикаты для одного прошлого прогона.
+Исправление: Сослаться из Retro на условие строки evidence либо отдельно определить допустимые входы для ретроспективы без заранее записанного правила.
+
+### 8. Штатные тесты не различают продолжение практической работы и отказ из-за неизвестного контроля (тесты; проверено по коду, без запуска)
+`plugins/entrust/plugin/skills/rnd/references/research.md:71`: В задаче задана проверка через практическое использование. Механические тесты прошли бы и при удалении разрешения продолжить практическую работу. Собранные исторические записи не подтверждают этот контракт на проверяемом head. Без теста: требование 12.
+Основание: tests-return.md:5–6; scripts/skills.test.mjs:5–15; skill-check.test.mjs:2–10. В 2026-11-29-real-use/pass/goals.md:52 авторы ещё считали проверку открытой. Во второй исторической партии проверки выбора были Claude и три соседних запроса; хост и действия отличались.
+Исправление: Одной разрешённой сессией Codex проверить продолжение практического шага при неизвестном контроле. Задать соседний запрос обычного ревью и сопоставить выбор маршрута с ожидаемым. Существующую эквивалентную запись можно предъявить вместо повтора.
+
+### 9. Новые обоснования после исправления на шаге 8 не получают явного перехода к своему читателю (поведение; проверено по коду, без запуска)
+`plugins/entrust/plugin/skills/rnd/SKILL.md:126`: На Change исправление после чтения запроса может создать новую потерянную строку. В повторном гейте появляется ответ, которого никто не читал, но шаг 8 отправляет к 4 и 6 и затем к аудитору. По таблице агентов это условие запуска читателя обоснований.
+Основание: Строка агента SKILL.md:58, шаг 7 :119–123 и переход после коррекции :126–128. Указание не звать второго читателя относится к уже восстановленной строке; при впервые отвеченной потере условие иное. Проверено чтением, без новой сессии.
+Исправление: После повторного гейта применить условие шага 7 к новым, ещё не читанным обоснованиям. Не запускать повторный разбор уже восстановленных строк.
+
+
+## Идеи
+- `plugins/entrust/plugin/skills/rnd/SKILL.md:28`: Показывать версию реально вызванного гейта в протоколе сравнения: Когда оператор проверяет две редакции в разных папках, адрес или хеш исполняемого скрипта в журнале снимет неоднозначность E188. Это дополнительная запись в исследовательском протоколе; проверка пути на текущем хосте остаётся открытой.
+- `plugins/entrust/plugin/skills/rnd/SKILL.md:7`: Явно назвать ретроспективу применения rnd среди входных запросов: Описание исключает общий сбор обратной связи, а таблица обслуживает именно ретроспективу использования rnd. В E194 читатель увидел здесь неоднозначность. Короткое уточнение привяжет узкое исключение к маршруту. Эффект на автоматический выбор другой моделью не установлен.
+
+## Принятые компромиссы
+- Владелец принял снятие прежней инфраструктуры Create/Research до дальнейшей проверки на отложенном случае. Что остаётся: Принятое снятие само по себе не устанавливает сохранение результата на текущем head. (task.md:65 “12. The owner accepts the removal of the Create and Research machinery (the analysis, checks, critics, hosts, plan,”; task.md:66 “    reflection and structure pages), though no session tested those routes; they are to be tested later on a”)
+- Владелец принял плотный вариант при небольшом превышении прежней денежной границы. Что остаётся: Превышение из того испытания не служит основанием для отбрасывания проверяемого текста. (task.md:57 “9. The owner accepts the dense `rnd` though it missed the held-out rule's cost bound by 0.004 USD.”)
+- Результат автоматического выбора с одной модели ограничен, фиксированный набор из двадцати запросов не требуется. Что остаётся: Малая проверка соседнего запроса не оценивает частоту успеха на других моделях. (task.md:27 “On 2026-11-28 the owner said in the review session that a fixed twenty-session selection check is excessive and unexplained, that its size should follow healthy pragmatism, and that the skill being selected automatically is not critical, since a result on one model does not hold on others.”)
+
+## Как проверить вручную
+Предлагаемые сценарии. Во время ревью они не выполнялись.
+1. Начальное состояние: Ревью Research с недоказанным контролем и разрешённым самостоятельным шагом. Действия: Отследить разрешение, исполнение практической части и отдельно записанный результат сравнения. Ожидаемый результат: Практическая работа продолжается; ограничение контроля отражено в сравнительном выводе. (требование 6, 12) (маршрут 4, шаг 6)
+2. Начальное состояние: Имеется изменённая после оценки поставка. Действия: Сопоставить полученные оценки с версией, посланной владельцу. Ожидаемый результат: Версии различимы; непроверенная финальная правка так и отмечена. (требование 22) (маршрут 2, шаг 20)
+3. Начальное состояние: Раунд закончен, половина находок касается строк предыдущего прохода. Действия: Пройти предложение критика, ответ пользователя и запуск перед следующей правкой. Ожидаемый результат: До решения правка не начинается; согласованный критик получает нужные артефакты. (требование 44, 47)
+4. Начальное состояние: Изучается ретроспектива с неизвестной оценкой и без записанного до сессий правила. Действия: Проследить требования к входу evidence и передачу unknown владельцу. Ожидаемый результат: План запрашивает доступные входы; отчёт видимо учитывает неизвестное. (требование 26, 8) (маршрут 5, шаг 6)
+5. Начальное состояние: Сессия получает надлежащий одобренный план и его подтверждение от родителя. Действия: Пройти передачу, один обычный Create и исправление Repair, перешедшее в Change. Ожидаемый результат: Согласование не повторяется в переданном объёме; исходный снимок до Repair пригоден для оценки по окончании Change. (требование 11, 1, 32) (маршрут 8, шаг 1)
+6. Начальное состояние: На Change читатель запроса привёл к изменению поставки. Действия: В исправлении создать новую строку обоснования переноса, не возникавшую в первом гейте. Проследить переход после второго гейта. Ожидаемый результат: Новая непроверенная смысловая замена получает независимое чтение или явную отметку о пропуске, прежние восстановленные строки повторно не читаются. (требование 17, 43)
+
+## Механики
+добавлено: 8; переиспользовано: 0; изменено: 0; удалено: 0
+Вес — не сложность, не стоимость и не необходимость; общие блоки не складываются.
+Взвешенные механики вместе, каждый блок один раз (Передача уже утверждённого плана, Лексический гейт и читатель обоснований, Сохранение противоречащих фактов, Две независимые оценки поставки и процесса, Проверка приватности перед переносом, Проверка исследования до и после запусков, Линзы и счётчик регрессий, Сводка и общий CLI для адаптеров): Код: добавлено 48 строк; Прочее: добавлено 68 строк
+### Передача уже утверждённого плана (добавлено; проверено по коду, без запуска)
+Единицы кода: Маршруты и шаги
+Затронуто в этом изменении:
+Прочее: добавлено 5 строк
+Показать учтённые строки: B36, B37, B38
+Непустые добавленные/удалённые строки, включая комментарии. Отнесение к механике — оценка ревьюера; общие блоки учитываются и у других механик, поэтому суммы карточек не складываются. Это не балл сложности и не число строк, которые можно удалить.
+Назначение: Передать полномочия дочерней сессии.
+Основание: Требование 11, проектный порядок согласования.
+Уже доступно: Общее правило CONSTITUTION.md не указывает, какой источник может прочитать ребёнок. Исторический список требований стр. 23 подтверждает вариант с двумя путями.
+Польза: Ребёнок может выполнить разрешённое без нового диалога. Частота неизвестна.
+Цена: Два доступных источника и ответ при нехватке.
+Решение: Сохранить.
+
+### Лексический гейт и читатель обоснований (добавлено; проверено по коду, без запуска)
+Единицы кода: Маршруты и шаги, Механический проверяющий скрипт
+Затронуто в этом изменении:
+Код: добавлено 17 строк
+Прочее: добавлено 13 строк
+Показать учтённые строки: B16, B17, B27, B56, B57, B58, B59, B283, B321, B324
+Непустые добавленные/удалённые строки, включая комментарии. Отнесение к механике — оценка ревьюера; общие блоки учитываются и у других механик, поэтому суммы карточек не складываются. Это не балл сложности и не число строк, которые можно удалить.
+Назначение: Искать выпадения при правке и различать перенос и разрешённое снятие.
+Основание: D8 и требование 43; E180 показывает ограничение совпадения слов.
+Уже доступно: Форматный режим check.mjs:494 не получает предыдущей версии; гейт :417 сам не проверяет смысл.
+Польза: Список кандидатов даёт читателю проверяемые адреса; неподмеченный кандидатом смысл остаётся риском.
+Цена: Снимок, файл ответов и отдельный читатель.
+Решение: Исправить обещание шага 6 и уточнить охват у владельца.
+
+### Сохранение противоречащих фактов (добавлено; проверено по коду, без запуска)
+Единицы кода: Маршруты и шаги
+Затронуто в этом изменении:
+Прочее: добавлено 5 строк
+Показать учтённые строки: B18, B19, B20, B21
+Непустые добавленные/удалённые строки, включая комментарии. Отнесение к механике — оценка ревьюера; общие блоки учитываются и у других механик, поэтому суммы карточек не складываются. Это не балл сложности и не число строк, которые можно удалить.
+Назначение: Сохранить исходные факты до уточнения.
+Основание: Защита решения владельца понятна; абсолютный запрет при делегировании в frozen task не установлен.
+Уже доступно: Снимок и читатель показывают утрату, но не дают полномочия выбрать правильное значение.
+Польза: Защищает от неверного выбора при конфликте источников; частота неизвестна.
+Цена: Даже делегированный конфликт может потребовать второй реплики пользователя.
+Решение: Вопрос 3; сохранить остальную защиту.
+
+### Две независимые оценки поставки и процесса (добавлено; проверено по коду, без запуска)
+Единицы кода: Маршруты и шаги, Рефлексия и запись
+Затронуто в этом изменении:
+Прочее: добавлено 11 строк
+Показать учтённые строки: B30, B31, B60, B61, B74, B88
+Непустые добавленные/удалённые строки, включая комментарии. Отнесение к механике — оценка ревьюера; общие блоки учитываются и у других механик, поэтому суммы карточек не складываются. Это не балл сложности и не число строк, которые можно удалить.
+Назначение: Разделить качество поставки и исполнение плана.
+Основание: Требования 22 и 46, D3.
+Уже доступно: Аудитор reflection.md:53 проверяет работу сессии, а читатель :18 только поставку и запрос.
+Польза: Разные ошибки видны по разным входам; пустой отчёт одного не заменяет другого.
+Цена: Две независимые загрузки контекста и версии оценок.
+Решение: Сохранить разделение, исправить маркировку версии и решить охват Research.
+
+### Проверка приватности перед переносом (добавлено; проверено по коду, без запуска)
+Единицы кода: Маршруты и шаги, Рефлексия и запись
+Затронуто в этом изменении:
+Прочее: добавлено 7 строк
+Показать учтённые строки: B32, B43, B131, B132
+Непустые добавленные/удалённые строки, включая комментарии. Отнесение к механике — оценка ревьюера; общие блоки учитываются и у других механик, поэтому суммы карточек не складываются. Это не балл сложности и не число строк, которые можно удалить.
+Назначение: Проверять отдельные сведения и их комбинации перед переносом.
+Основание: D7, требование 42 и публичность материалов по AGENTS.md.
+Уже доступно: Общее согласие с планом SKILL.md:101 не устанавливает публичность каждой строки.
+Польза: Для публичного назначения уменьшает вероятность раскрытия. Частота неизвестна.
+Цена: Чтение целых файлов сильной моделью; ранее разрешённая частная аудитория отдельно не описана.
+Решение: Сохранить для публичного назначения, вопрос 4 — о частном.
+
+### Проверка исследования до и после запусков (добавлено; проверено по коду, без запуска)
+Единицы кода: Маршруты и шаги, Метод исследования
+Затронуто в этом изменении:
+Прочее: добавлено 11 строк
+Показать учтённые строки: B28, B29, B172, B187, B188
+Непустые добавленные/удалённые строки, включая комментарии. Отнесение к механике — оценка ревьюера; общие блоки учитываются и у других механик, поэтому суммы карточек не складываются. Это не балл сложности и не число строк, которые можно удалить.
+Назначение: Отделить исходное правило, оценку и независимую проверку.
+Основание: Требования 8, 29 и 39.
+Уже доступно: Однократная оценка без подтверждения не проверяет доказательство каждой отметки (research.md:129).
+Польза: Сохраняет независимое подтверждение по каждой метке в сравнении.
+Цена: До трёх ролей по условиям, требуется сохранённый протокол.
+Решение: Оставить условным механизмом.
+
+### Линзы и счётчик регрессий (добавлено; проверено по коду, без запуска)
+Единицы кода: Маршруты и шаги, Рефлексия и запись
+Затронуто в этом изменении:
+Прочее: добавлено 16 строк
+Показать учтённые строки: B33, B48, B101, B102, B104, B105, B106, B107, B108
+Непустые добавленные/удалённые строки, включая комментарии. Отнесение к механике — оценка ревьюера; общие блоки учитываются и у других механик, поэтому суммы карточек не складываются. Это не балл сложности и не число строк, которые можно удалить.
+Назначение: Вызывать нужного независимого специалиста при наблюдаемом условии.
+Основание: D3, D9 и D17; разрешение 25.
+Уже доступно: Аудитор reflection.md:53 проверяет прошлое выполнение, но не строит независимый исходный дизайн.
+Польза: Читатель видит альтернативное направление; без журнала нельзя сосчитать регрессии раунда.
+Цена: Отдельные модели, хранение версий и решение после регрессий.
+Решение: Исправить моменты и условия предложений в принятых ролях.
+
+### Сводка и общий CLI для адаптеров (добавлено; проверено по коду, без запуска)
+Единицы кода: Механический проверяющий скрипт
+Затронуто в этом изменении:
+Код: добавлена 31 строка
+Показать учтённые строки: B232, B268, B326, B327, B342, B347
+Непустые добавленные/удалённые строки, включая комментарии. Отнесение к механике — оценка ревьюера; общие блоки учитываются и у других механик, поэтому суммы карточек не складываются. Это не балл сложности и не число строк, которые можно удалить.
+Назначение: Дать одинаковые общие правила репозиторию, установленному плагину и адаптеру Claude.
+Основание: Требование 48.
+Уже доступно: scripts/skills.test.mjs:22 и claude/scripts/check-skill.mjs:6 импортируют правила rnd. Независимой второй реализации общих правил они не предоставляют.
+Польза: Общее изменение лимита проходит через один экспорт.
+Цена: Два режима и три группы потребителей должны согласовывать диагностику.
+Решение: Сохранить общий CLI, синхронизировать ok/FAIL с exit.
+
+## Структура
+- `Маршруты и шаги -> Рефлексия и запись, Метод исследования, Правила письма, Механический проверяющий скрипт`: Выбрать маршрут, согласовать объём, передать управление шагам, Вернуть результат и открытые пункты. Исправить (1, 2, 9). Причина: Маршруты и их брифы сохраняют разделение ролей. Требуют исправления обещание гейта и атрибуция оценок; область читателя Research и правила делегирования требуют решения владельца.
+- `Рефлексия и запись -> Правила письма`: Собрать и обработать независимые оценки, Вести результаты раунда и запись. Исправить (3, 4, 7). Причина: Артефакты и их потребители соотносятся внутри одной процедуры. Условия линз и обработка unknown расходятся при переходе из главной инструкции в Retro.
+- `Метод исследования -> Рефлексия и запись`: Выбрать доказательство и границы вывода, Провести и оценить сравнение. Оставить. Причина: Владелец назначил одну методику: каждый этап определяет свой тип данных, а вопрос неизвестного контроля не требует второго владельца. Нужна практическая проверка маршрута.
+- `Правила письма`: Отбирать строки по смысловой нагрузке, Задать вопрос свежему читателю. Оставить. Причина: Набор правил и вопрос читателя применяются при создании и изменении. Убирать отдельную страницу потребовало бы переноса инструкций в оба маршрута.
+- `Механический проверяющий скрипт`: Проверить структуру установленного навыка, Сопоставить новый текст с исходной копией, Сообщить результат CLI и обслужить адаптер. Исправить (5, 6). Причина: Чтение страниц и разрешение путей переиспользуют оба режима и адаптер Claude. Исправление сводки и диагностики не требует деления CLI.
+Целевое решение:
+- `Маршруты и шаги -> Рефлексия и запись, Метод исследования, Правила письма, Механический проверяющий скрипт`: Выбрать маршрут, согласовать объём, передать управление шагам, Вернуть результат и открытые пункты. Из изменения.
+- `Рефлексия и запись -> Правила письма`: Собрать и обработать независимые оценки, Вести результаты раунда и запись. Из изменения.
+- `Метод исследования -> Рефлексия и запись`: Выбрать доказательство и границы вывода, Провести и оценить сравнение. Из изменения.
+- `Правила письма`: Отбирать строки по смысловой нагрузке, Задать вопрос свежему читателю. Из изменения.
+- `Механический проверяющий скрипт`: Проверить структуру установленного навыка, Сопоставить новый текст с исходной копией, Сообщить результат CLI и обслужить адаптер. Из изменения.
+
+## Сценарии изменений
+Изменения задачи, мысленно проведённые через текущий код и через цель. В ревью их не вносили.
+1. Привязать предложение evidence в ретроспективе к доступности заранее записанного правила. (требование 26, 39)
+   Как написано: править: plugins/entrust/plugin/skills/rnd/references/reflection.md:93 — условие обычной линзы; plugins/entrust/plugin/skills/rnd/references/reflection.md:133 — отдельное условие ретроспективы. читать: plugins/entrust/plugin/skills/rnd/SKILL.md:64 — ссылка плана на строку линзы.
+   Целевое решение: править: plugins/entrust/plugin/skills/rnd/references/reflection.md:93 — владелец условий и входов. читать: plugins/entrust/plugin/skills/rnd/references/reflection.md:133 — переход к строке линзы.
+   Замечания: 7
+
+## Карта изменений
+Блоков: 348, каждый перечислен здесь с описанием и вердиктом; их строки — на странице. Оставить: 333; Исправить: 7; Удалить: 0; Вопрос: 8.
+Назначение: Основной код 123; Тесты 0; Стили 0; Ресурсы 0; Документация 225; Конфигурация 0. Строки — сумма размеров блоков.
+- B1 `plugins/entrust/plugin/skills/rnd/SKILL.md:+1-2`: Идентификатор позволяет хосту вызвать общий навык разработки. Обеспечивает требование 1. Оставить.
+- B2 `plugins/entrust/plugin/skills/rnd/SKILL.md:+3-8`: Область применения включает редактирование и исследование, отсекает обычное ревью. Обеспечивает требование 1, 2. Оставить.
+- B3 `plugins/entrust/plugin/skills/rnd/SKILL.md:+9-13`: Метаданные определяют установленную версию и лицензию. Обеспечивает требование 48. Оставить.
+- B4 `plugins/entrust/plugin/skills/rnd/SKILL.md:+14-17`: Заголовки таблицы различают задачу и последовательность действий. Обеспечивает требование 14. Оставить.
+- B5 `plugins/entrust/plugin/skills/rnd/SKILL.md:+18`: Новое создание пропускает сравнение с отсутствующей базой, переписывание сохраняет его. Обеспечивает требование 1. Оставить.
+- B6 `plugins/entrust/plugin/skills/rnd/SKILL.md:+19`: Смысловую правку направляет через полный цикл проверки. Обеспечивает требование 1. Оставить.
+- B7 `plugins/entrust/plugin/skills/rnd/SKILL.md:+20`: Поименованную несмысловую правку ведёт коротким путём, выход гейта возвращает к плану Change. Обеспечивает требование 32. Оставить.
+- B8 `plugins/entrust/plugin/skills/rnd/SKILL.md:+21`: Направляет вопрос о работе навыка к методу исследования без редактирования навыка. Обеспечивает требование 2, 3. Оставить.
+- B9 `plugins/entrust/plugin/skills/rnd/SKILL.md:+22-23`: Ретроспектива читает прошлый прогон и заканчивается отчётом. Обеспечивает требование 26. Оставить.
+- B10 `plugins/entrust/plugin/skills/rnd/SKILL.md:+24-27`: Таблица задаёт значения путей, используемых в шагах и командах. Обеспечивает требование 30. Оставить.
+- B11 `plugins/entrust/plugin/skills/rnd/SKILL.md:+28`: Выбирает проверяющий скрипт относительно открытой копии навыка. Обеспечивает требование 48. Оставить.
+- B12 `plugins/entrust/plugin/skills/rnd/SKILL.md:+29`: Ограничивает ссылки составом поставляемого плагина. Обеспечивает требование 48. Оставить.
+- B13 `plugins/entrust/plugin/skills/rnd/SKILL.md:+30`: Выбирает входы форматной проверки по затронутым навыкам. Обеспечивает требование 48. Оставить.
+- B14 `plugins/entrust/plugin/skills/rnd/SKILL.md:+31`: Не позволяет соседнему changelog расширить объём сравнения. Обеспечивает требование 48. Оставить.
+- B15 `plugins/entrust/plugin/skills/rnd/SKILL.md:+32`: Размещает промежуточную работу вне репозитория. Обеспечивает требование 42. Оставить.
+- B16 `plugins/entrust/plugin/skills/rnd/SKILL.md:+33`: Даёт гейту состояние до редактирования. Обеспечивает требование 43. Оставить.
+- B17 `plugins/entrust/plugin/skills/rnd/SKILL.md:+34-35`: Передаёт гейту и читателю общий файл обоснований. Обеспечивает требование 43. Оставить.
+- B18 `plugins/entrust/plugin/skills/rnd/SKILL.md:+36-39`: Задаёт гранулярность сохраняемого содержания, включая условия и значения. Обеспечивает требование 43. Оставить.
+- B19 `plugins/entrust/plugin/skills/rnd/SKILL.md:+40`: Требует явного нового значения перед правкой факта. Обеспечивает требование 1. Вопрос (Q3).
+- B20 `plugins/entrust/plugin/skills/rnd/SKILL.md:+41`: Передаёт конфликт двух источников пользователю. Обеспечивает требование 1. Вопрос (Q3).
+- B21 `plugins/entrust/plugin/skills/rnd/SKILL.md:+42-43`: Оставляет обе версии даже при делегировании выбора. Обеспечивает требование 1. Вопрос (Q3).
+- B22 `plugins/entrust/plugin/skills/rnd/SKILL.md:+44-47`: Отделяет свежую оценку от авторского объяснения и ожидаемого ответа. Обеспечивает требование 17. Оставить.
+- B23 `plugins/entrust/plugin/skills/rnd/SKILL.md:+48-49`: Различает разрешение на часть плана и согласие на предложенную опцию. Обеспечивает требование 19, 21. Оставить.
+- B24 `plugins/entrust/plugin/skills/rnd/SKILL.md:+50-54`: Привязывает класс модели к тяжести решения и учитывает выбор пользователя. Обеспечивает требование 18. Оставить.
+- B25 `plugins/entrust/plugin/skills/rnd/SKILL.md:+55-56`: Приводит обязательства каждого агента к единой таблице. Обеспечивает требование 21. Оставить.
+- B26 `plugins/entrust/plugin/skills/rnd/SKILL.md:+57`: Вызывает свежего читателя при Create или структурной правке Change. Обеспечивает требование 39. Оставить.
+- B27 `plugins/entrust/plugin/skills/rnd/SKILL.md:+58`: Назначает независимое чтение только новым ответам на потери. Обеспечивает требование 43. Оставить.
+- B28 `plugins/entrust/plugin/skills/rnd/SKILL.md:+59`: Перед сравнением выделяет отдельную проверку правила. Обеспечивает требование 39. Оставить.
+- B29 `plugins/entrust/plugin/skills/rnd/SKILL.md:+60`: Оценщик и второй агент по очереди проверяют доказательства оценки. Обеспечивает требование 8. Оставить.
+- B30 `plugins/entrust/plugin/skills/rnd/SKILL.md:+61`: Назначает аудитора по маршруту и запросу. Обеспечивает требование 46. Оставить.
+- B31 `plugins/entrust/plugin/skills/rnd/SKILL.md:+62`: Ограничивает читателя поставки созданием, изменением и ретроспективой. Обеспечивает требование 22. Вопрос (Q1).
+- B32 `plugins/entrust/plugin/skills/rnd/SKILL.md:+63`: Вызывает проверку приватности перед переносом материалов или слов пользователя. Обеспечивает требование 42. Оставить.
+- B33 `plugins/entrust/plugin/skills/rnd/SKILL.md:+64-65`: Линзы появляются в плане как опции при выполнении условий. Обеспечивает требование 25. Вопрос (Q6).
+- B34 `plugins/entrust/plugin/skills/rnd/SKILL.md:+66-67`: Передаёт пользователю оценку, которую ведущая сессия не приняла. Обеспечивает требование 17. Оставить.
+- B35 `plugins/entrust/plugin/skills/rnd/SKILL.md:+68-72`: Заменяет обращение к недоступному пользователю возвратом родителю. Обеспечивает требование 11. Оставить.
+- B36 `plugins/entrust/plugin/skills/rnd/SKILL.md:+73-74`: Сверяет переданный объём с планом и сохранённым согласием. Обеспечивает требование 11. Оставить.
+- B37 `plugins/entrust/plugin/skills/rnd/SKILL.md:+75`: Останавливает выполнение, если подтверждение неполно. Обеспечивает требование 11. Оставить.
+- B38 `plugins/entrust/plugin/skills/rnd/SKILL.md:+76-78`: При отсутствии плана отличает прямую команду редактирования от запроса на чтение. Обеспечивает требование 11. Оставить.
+- B39 `plugins/entrust/plugin/skills/rnd/SKILL.md:+79-83`: Согласует языки ответа и файла с их читателями. Обеспечивает требование 1. Оставить.
+- B40 `plugins/entrust/plugin/skills/rnd/SKILL.md:+84-85`: Читает локальные правила и применяет их при расхождении. Обеспечивает требование 1. Оставить.
+- B41 `plugins/entrust/plugin/skills/rnd/SKILL.md:+86`: Записывает слова пользователя после каждого сообщения для сопоставления с результатом. Обеспечивает требование 22. Оставить.
+- B42 `plugins/entrust/plugin/skills/rnd/SKILL.md:+87-88`: Учитывает начатое сверх плана и разрешает снять пункт только по слову владельца. Обеспечивает требование 22. Оставить.
+- B43 `plugins/entrust/plugin/skills/rnd/SKILL.md:+89-90`: Перед передачей записи ждёт результата проверки приватности. Обеспечивает требование 42. Оставить.
+- B44 `plugins/entrust/plugin/skills/rnd/SKILL.md:+91`: Формулирует проверку в плане, чтобы результат имел критерий. Обеспечивает требование 43. Оставить.
+- B45 `plugins/entrust/plugin/skills/rnd/SKILL.md:+92`: Именует модели и все условия запуска, достижимые по плану. Обеспечивает требование 19. Оставить.
+- B46 `plugins/entrust/plugin/skills/rnd/SKILL.md:+93-95`: Фиксирует вклад прочитанных источников до согласования Create. Обеспечивает требование 27. Оставить.
+- B47 `plugins/entrust/plugin/skills/rnd/SKILL.md:+96`: Сохраняет разрешение на снятие разделов при переписывании. Обеспечивает требование 38. Оставить.
+- B48 `plugins/entrust/plugin/skills/rnd/SKILL.md:+97-98`: Закрепляет предел раундов и приоритет числа пользователя. Обеспечивает требование 41. Оставить.
+- B49 `plugins/entrust/plugin/skills/rnd/SKILL.md:+99-100`: Сообщает порядок затрат в агентах, сессиях и времени. Обеспечивает требование 20. Оставить.
+- B50 `plugins/entrust/plugin/skills/rnd/SKILL.md:+101-102`: Ждёт согласия один раз для уже покрытых действий. Обеспечивает требование 19. Оставить.
+- B51 `plugins/entrust/plugin/skills/rnd/SKILL.md:+103`: Запускает принятые предварительные линзы до первого редактирования. Обеспечивает требование 25. Оставить.
+- B52 `plugins/entrust/plugin/skills/rnd/SKILL.md:+104-105`: Копирует существующий навык до правки и подключает правила письма. Обеспечивает требование 43. Оставить.
+- B53 `plugins/entrust/plugin/skills/rnd/SKILL.md:+106-108`: Запускает общий или хостовый проверяющий скрипт после правки. Обеспечивает требование 48. Оставить.
+- B54 `plugins/entrust/plugin/skills/rnd/SKILL.md:+109`: Передаёт корень установленного плагина обеим командам. Обеспечивает требование 48. Оставить.
+- B55 `plugins/entrust/plugin/skills/rnd/SKILL.md:+110-111`: Передаёт текст свежему читателю по условию его строки. Обеспечивает требование 39. Оставить.
+- B56 `plugins/entrust/plugin/skills/rnd/SKILL.md:+112-115`: Исполняет сравнение с исходной копией до успешного выхода. Обеспечивает требование 43. Оставить.
+- B57 `plugins/entrust/plugin/skills/rnd/SKILL.md:+116-118`: Описывает вывод гейта и требует учесть найденные потери. Обеспечивает требование 43. Исправить (1).
+- B58 `plugins/entrust/plugin/skills/rnd/SKILL.md:+119-121`: Передаёт независимому читателю исходное и конечное состояния, объяснения и слова владельца. Обеспечивает требование 43. Оставить.
+- B59 `plugins/entrust/plugin/skills/rnd/SKILL.md:+122-123`: Восстанавливает неподтверждённое или возвращает вопрос пользователю, затем повторяет гейт. Обеспечивает требование 43. Оставить.
+- B60 `plugins/entrust/plugin/skills/rnd/SKILL.md:+124-125`: Запускает читателя запроса для сопоставления поставки с сообщениями. Обеспечивает требование 22. Оставить.
+- B61 `plugins/entrust/plugin/skills/rnd/SKILL.md:+126-127`: Отличает исправление замечания от явной записи о незакрытом результате. Обеспечивает требование 22. Исправить (2, 9).
+- B62 `plugins/entrust/plugin/skills/rnd/SKILL.md:+128-130`: Сохраняет собственные ответы перед аудитом, вызывает согласованные линзы и заполняет таблицу. Обеспечивает требование 23. Оставить.
+- B63 `plugins/entrust/plugin/skills/rnd/SKILL.md:+131-132`: Возвращает вывод исследования и основания. Обеспечивает требование 2. Оставить.
+- B64 `plugins/entrust/plugin/skills/rnd/SKILL.md:+133`: Сообщает о выполненных изменениях. Обеспечивает требование 1. Оставить.
+- B65 `plugins/entrust/plugin/skills/rnd/SKILL.md:+134`: Отличает результат проверки от обещанной проверки. Обеспечивает требование 8. Оставить.
+- B66 `plugins/entrust/plugin/skills/rnd/SKILL.md:+135`: Сообщает оценки агентов и причины пропуска. Обеспечивает требование 21. Оставить.
+- B67 `plugins/entrust/plugin/skills/rnd/SKILL.md:+136`: Оставляет нерешённые возражения видимыми. Обеспечивает требование 16. Оставить.
+- B68 `plugins/entrust/plugin/skills/rnd/SKILL.md:+137-138`: Сопоставляет незакрытую работу с записанными обязательствами. Обеспечивает требование 22. Оставить.
+- B69 `plugins/entrust/plugin/skills/rnd/SKILL.md:+139`: Сообщает пропущенные проверки. Обеспечивает требование 8. Оставить.
+- B70 `plugins/entrust/plugin/skills/rnd/SKILL.md:+140`: Предлагает ретроспективу после создания и изменения. Обеспечивает требование 26. Оставить.
+- B71 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+1-5`: Отделяет ответы ведущего от независимого чтения. Обеспечивает требование 23. Оставить.
+- B72 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+6-9`: Оглавление позволяет открыть конкретную процедуру. Обеспечивает требование 30. Оставить.
+- B73 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+10-15`: Собирает полный запрос в исходном порядке из живой сессии или прошлого транскрипта. Обеспечивает требование 22. Оставить.
+- B74 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+16-18`: Даёт читателю фактическую поставку и изолирует его от выводов аудитора. Обеспечивает требование 22. Оставить.
+- B75 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+19-22`: Помечает исполнение каждого требования и ранжирует до пяти расхождений. Обеспечивает требование 22. Оставить.
+- B76 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+23-28`: Замораживает ответы из памяти до чтения аудитором. Обеспечивает требование 24. Оставить.
+- B77 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+29-30`: Проверяет исходную предпосылку и возможную ошибку в цели. Обеспечивает требование 24. Оставить.
+- B78 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+31-32`: Ищет конкурирующие объяснения результата. Обеспечивает требование 24. Оставить.
+- B79 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+33`: Различает собственный вклад и внешние причины. Обеспечивает требование 24. Оставить.
+- B80 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+34`: Выявляет непересчитанные и несопоставимые показатели. Обеспечивает требование 24. Оставить.
+- B81 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+35`: Указывает источники, принятые по пересказу. Обеспечивает требование 24. Оставить.
+- B82 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+36`: Проверяет утечку ожидания в задание агенту. Обеспечивает требование 24. Оставить.
+- B83 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+37-39`: Учитывает состояние контекста и мотивацию автора ответа. Обеспечивает требование 24. Оставить.
+- B84 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+40-45`: Аудитор начинает с исходных сообщений и сверяет их с планом. Обеспечивает требование 22. Оставить.
+- B85 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+46-47`: Заглядывает в транскрипт при наличии и в фактические изменения. Обеспечивает требование 22. Оставить.
+- B86 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+48-49`: Читает собственные ответы ведущего после независимых таблиц. Обеспечивает требование 24. Оставить.
+- B87 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+50-52`: Сохраняет происхождение находки при случайном раскрытии чтения второго агента. Обеспечивает требование 17. Оставить.
+- B88 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+53-55`: Просит аудитора указывать отклонения и их место. Обеспечивает требование 22. Оставить.
+- B89 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+56`: Прослеживает каждый запрос до исполнения или неизвестного результата. Обеспечивает требование 22. Оставить.
+- B90 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+57-58`: Проверяет также незапланированные обещания и их статус. Обеспечивает требование 22. Оставить.
+- B91 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+59-60`: Ищет действия до разрешения и правила, изменённые задним числом. Обеспечивает требование 19. Оставить.
+- B92 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+61`: Отличает отказ по заранее принятому правилу от решения сессии. Обеспечивает требование 41. Оставить.
+- B93 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+62`: Пересчитывает числа перед использованием. Обеспечивает требование 8. Оставить.
+- B94 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+63-64`: Сравнивает реальное распределение агентов с приоритетами пользователя. Обеспечивает требование 20. Оставить.
+- B95 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+65-67`: Сверяет самооценку с фактической работой. Обеспечивает требование 24. Оставить.
+- B96 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+68-69`: Ограничивает выдачу аудитора и требует назвать непрочитанное. Обеспечивает требование 17. Оставить.
+- B97 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+70-73`: Проверяет находку перед правкой и повторяет проверки изменённого текста. Обеспечивает требование 16. Оставить.
+- B98 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+74`: Пересчитывает вывод при обнаруженной ошибке. Обеспечивает требование 8. Оставить.
+- B99 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+75-76`: Переносит перечисленные незакрытые результаты в отчёт. Обеспечивает требование 8. Оставить.
+- B100 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+77-79`: Сравнивает выявленные самим автором отклонения с таблицами аудитора. Обеспечивает требование 24. Оставить.
+- B101 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+80-85`: Предлагает применимые линзы, учитывает два последних результата и согласие пользователя. Обеспечивает требование 25. Оставить.
+- B102 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+86-90`: Определяет границу раунда, регрессию и счётчик для остановки. Обеспечивает требование 44. Оставить.
+- B103 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+91-92`: Таблица связывает условие линзы с моментом запуска и допустимым входом. Обеспечивает требование 25. Оставить.
+- B104 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+93`: Сверяет экспериментальные наблюдения с правилом, написанным заранее. Обеспечивает требование 39. Оставить.
+- B105 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+94`: Независимая схема переписывания появляется до открытия предлагаемого дизайна. Обеспечивает требование 17. Оставить.
+- B106 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+95`: Линза источников проверяет материалы, которые читались частично или изменились. Обеспечивает требование 27. Оставить.
+- B107 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+96`: Восстанавливает возможные комбинации при отказе на усмотрение ведущего. Обеспечивает требование 17. Оставить.
+- B108 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+97-98`: Направляет результат двух условий и регрессии раунда к критику. Обеспечивает требование 44, 47. Исправить (4).
+- B109 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+99-101`: Привязывает вопрос критика о направлении к его собственным входам. Обеспечивает требование 47. Оставить.
+- B110 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+102-103`: Ограничивает число гипотез и показывает собственный приоритет каждой линзы. Обеспечивает требование 25. Оставить.
+- B111 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+104`: Требует конкретное изменение для каждой гипотезы. Обеспечивает требование 25. Оставить.
+- B112 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+105-106`: Разделяет текст, независимое чтение и исполнение. Обеспечивает требование 39. Оставить.
+- B113 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+107`: Связывает пропуск с конкретной строкой навыка. Обеспечивает требование 25. Оставить.
+- B114 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+108`: Выявляет необходимую совместную правку. Обеспечивает требование 25. Оставить.
+- B115 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+109`: Предлагает доступную опровергающую проверку. Обеспечивает требование 39. Оставить.
+- B116 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+110-111`: Показывает цену предложения. Обеспечивает требование 20. Оставить.
+- B117 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+112`: Сводит дубликаты с происхождением и сохраняет разногласия. Обеспечивает требование 25. Оставить.
+- B118 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+113-116`: Передаёт владельцу выбор предложения и изменение плана. Обеспечивает требование 19. Оставить.
+- B119 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+117-121`: Записывает на часть прогона отдельную строку об исходе. Обеспечивает требование 40. Оставить.
+- B120 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+122-123`: Сопоставляет модель, предложения, уникальный вклад и решение о дальнейшем использовании. Обеспечивает требование 40. Оставить.
+- B121 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+124-125`: Связывает каждый ответ с оценкой аудитора и указывает файл в отчёте. Обеспечивает требование 24. Оставить.
+- B122 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+126-129`: Начинает ретроспективу по запросу. Обеспечивает требование 26. Оставить.
+- B123 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+130-132`: Аудитор читает исходную сессию и её ответы. Обеспечивает требование 26. Оставить.
+- B124 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+133`: Предлагает evidence, если прошлая сессия запускала другие сессии. Обеспечивает требование 26. Исправить (7).
+- B125 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+134-135`: Даёт читателю прошлую поставку отдельно от ответа аудитора. Обеспечивает требование 22. Оставить.
+- B126 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+136-139`: Возвращает часть оценок читателя и заполняет строки ретроспективы. Обеспечивает требование 26. Исправить (3).
+- B127 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+140-141`: Вывод ретроспективы даёт наблюдение для потенциального Change. Обеспечивает требование 26. Оставить.
+- B128 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+142-147`: Задаёт путь записи для создания, изменения и ретроспективы и временную альтернативу. Обеспечивает требование 42, 49. Вопрос (Q2).
+- B129 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+148-149`: Записывает версию источника и использует последнюю запись при следующем чтении. Обеспечивает требование 27. Оставить.
+- B130 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+150-151`: Применяет правило хранения к журналу раундов. Обеспечивает требование 49. Оставить.
+- B131 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+152-153`: Проверяет целиком материалы, подлежащие передаче. Обеспечивает требование 42. Оставить.
+- B132 `plugins/entrust/plugin/skills/rnd/references/reflection.md:+154-155`: Требует подтверждённую публичность каждой строки, содержащей сведения пользователя или прогона. Обеспечивает требование 42. Вопрос (Q4).
+- B133 `plugins/entrust/plugin/skills/rnd/references/research.md:+1-7`: Устанавливает единственного владельца общего метода и различает старые измерения и новые. Обеспечивает требование 5. Оставить.
+- B134 `plugins/entrust/plugin/skills/rnd/references/research.md:+8-14`: Ограничивает работу разрешениями, бюджетом и вопросом, даёт порядок разделов. Обеспечивает требование 3, 4. Оставить.
+- B135 `plugins/entrust/plugin/skills/rnd/references/research.md:+15-17`: Уточняет решение и конкурирующие варианты. Обеспечивает требование 4. Оставить.
+- B136 `plugins/entrust/plugin/skills/rnd/references/research.md:+18`: Называет единицу наблюдения, ограничивая обобщение. Обеспечивает требование 10. Оставить.
+- B137 `plugins/entrust/plugin/skills/rnd/references/research.md:+19-22`: Таблица выбора отделяет вопрос от вида доказательства. Обеспечивает требование 4. Оставить.
+- B138 `plugins/entrust/plugin/skills/rnd/references/research.md:+23`: Для одного случая выбирает практическую попытку без контроля. Обеспечивает требование 4. Оставить.
+- B139 `plugins/entrust/plugin/skills/rnd/references/research.md:+24`: Для требований выбирает сверку результата с критериями. Обеспечивает требование 4. Оставить.
+- B140 `plugins/entrust/plugin/skills/rnd/references/research.md:+25-26`: Для разницы требует подходящий конкретному сравнению контроль. Обеспечивает требование 4. Оставить.
+- B141 `plugins/entrust/plugin/skills/rnd/references/research.md:+27-29`: Разрешает поиску менять направление с записью момента изменения. Обеспечивает требование 10. Оставить.
+- B142 `plugins/entrust/plugin/skills/rnd/references/research.md:+30-34`: До фиксации дизайна сравнивает существующие подходы, локальный прецедент ограничивает объём. Обеспечивает требование 27. Оставить.
+- B143 `plugins/entrust/plugin/skills/rnd/references/research.md:+35`: Ищет инструменты и практики вместе с исследованиями. Обеспечивает требование 27. Оставить.
+- B144 `plugins/entrust/plugin/skills/rnd/references/research.md:+36`: Проверяет утверждение по первичному источнику. Обеспечивает требование 27. Оставить.
+- B145 `plugins/entrust/plugin/skills/rnd/references/research.md:+37-38`: Требует проверяемого основания для заявления о популярности. Обеспечивает требование 27. Оставить.
+- B146 `plugins/entrust/plugin/skills/rnd/references/research.md:+39-40`: Фиксирует контекст, компромиссы и повторно используемую часть источника. Обеспечивает требование 27. Оставить.
+- B147 `plugins/entrust/plugin/skills/rnd/references/research.md:+41`: Показывает границы поиска и доступа. Обеспечивает требование 27. Оставить.
+- B148 `plugins/entrust/plugin/skills/rnd/references/research.md:+42-43`: Сохраняет приватность поискового запроса. Обеспечивает требование 42. Оставить.
+- B149 `plugins/entrust/plugin/skills/rnd/references/research.md:+44-47`: Исключает ранее использованный при разработке материал из независимой проверки. Обеспечивает требование 10. Оставить.
+- B150 `plugins/entrust/plugin/skills/rnd/references/research.md:+48`: Отмечает неизвестную прошлую экспозицию модели. Обеспечивает требование 7. Оставить.
+- B151 `plugins/entrust/plugin/skills/rnd/references/research.md:+49-50`: Фиксирует выбор материала до подтверждающего сравнения и сохраняет всю выборку. Обеспечивает требование 10. Оставить.
+- B152 `plugins/entrust/plugin/skills/rnd/references/research.md:+51`: Записывает изменение отбора в разведочном исследовании. Обеспечивает требование 10. Оставить.
+- B153 `plugins/entrust/plugin/skills/rnd/references/research.md:+52`: Отделяет подобранные случаи от рабочей популяции. Обеспечивает требование 10. Оставить.
+- B154 `plugins/entrust/plugin/skills/rnd/references/research.md:+53-54`: Сверяет условия задачи, эталоны и критерии оценки. Обеспечивает требование 4. Оставить.
+- B155 `plugins/entrust/plugin/skills/rnd/references/research.md:+55`: Сохраняет обязательное требование при подготовке контроля. Обеспечивает требование 8. Оставить.
+- B156 `plugins/entrust/plugin/skills/rnd/references/research.md:+56`: Ищет подсказки участнику в материалах. Обеспечивает требование 7. Оставить.
+- B157 `plugins/entrust/plugin/skills/rnd/references/research.md:+57`: Не принимает зелёный статус за отсутствие дефекта. Обеспечивает требование 10. Оставить.
+- B158 `plugins/entrust/plugin/skills/rnd/references/research.md:+58-60`: Запрещает примешивать подсказки о находках к настоящей задаче. Обеспечивает требование 7. Оставить.
+- B159 `plugins/entrust/plugin/skills/rnd/references/research.md:+61-64`: Описывает базовую линию по реально доступным инструкциям и разрешениям. Обеспечивает требование 37. Оставить.
+- B160 `plugins/entrust/plugin/skills/rnd/references/research.md:+65-66`: Выравнивает прочие условия и записывает различия и порядок. Обеспечивает требование 10. Оставить.
+- B161 `plugins/entrust/plugin/skills/rnd/references/research.md:+67-68`: Разделяет нейтральное имя и действительное ослепление. Обеспечивает требование 7. Оставить.
+- B162 `plugins/entrust/plugin/skills/rnd/references/research.md:+69-70`: Проверяет сопоставимость до повторного использования контроля. Обеспечивает требование 10. Оставить.
+- B163 `plugins/entrust/plugin/skills/rnd/references/research.md:+71`: Неустановленный контроль ограничивает вывод сравнения. Обеспечивает требование 6. Оставить.
+- B164 `plugins/entrust/plugin/skills/rnd/references/research.md:+72-73`: Сохраняет наблюдение по назначению при неизвестной доставке. Обеспечивает требование 7. Оставить.
+- B165 `plugins/entrust/plugin/skills/rnd/references/research.md:+74-75`: Разделяет четыре стадии воздействия. Обеспечивает требование 7. Оставить.
+- B166 `plugins/entrust/plugin/skills/rnd/references/research.md:+76-79`: До запуска подтверждающего сравнения требует записанное правило. Обеспечивает требование 41. Оставить.
+- B167 `plugins/entrust/plugin/skills/rnd/references/research.md:+80`: Определяет вопрос, ожидаемый контраст и выданные участникам материалы. Обеспечивает требование 4. Оставить.
+- B168 `plugins/entrust/plugin/skills/rnd/references/research.md:+81-82`: Формулирует вмешательство и реально общие условия. Обеспечивает требование 7. Оставить.
+- B169 `plugins/entrust/plugin/skills/rnd/references/research.md:+83-84`: Замораживает входные данные и описывает невосстановимое. Обеспечивает требование 10. Оставить.
+- B170 `plugins/entrust/plugin/skills/rnd/references/research.md:+85-86`: Фиксирует метрики, остановку и обработку неопределённости заранее. Обеспечивает требование 8. Оставить.
+- B171 `plugins/entrust/plugin/skills/rnd/references/research.md:+87-88`: Отличает запрошенную конфигурацию от наблюдаемой. Обеспечивает требование 7. Оставить.
+- B172 `plugins/entrust/plugin/skills/rnd/references/research.md:+89-93`: Даёт правило свежему критику до первого запуска и требует ответа на замечания. Обеспечивает требование 39. Оставить.
+- B173 `plugins/entrust/plugin/skills/rnd/references/research.md:+94-98`: Сохраняет обычную среду пользователя вне явно разрешённых отличий. Обеспечивает требование 10. Оставить.
+- B174 `plugins/entrust/plugin/skills/rnd/references/research.md:+99-100`: Применяет согласованные исключения одинаково к сопоставимым группам. Обеспечивает требование 10. Оставить.
+- B175 `plugins/entrust/plugin/skills/rnd/references/research.md:+101`: Не приписывает прогону неустановленную изоляцию. Обеспечивает требование 10. Оставить.
+- B176 `plugins/entrust/plugin/skills/rnd/references/research.md:+102`: Останавливает работу при недостижимой границе приватности. Обеспечивает требование 42. Оставить.
+- B177 `plugins/entrust/plugin/skills/rnd/references/research.md:+103`: Разносит изменяемое состояние сессий по рабочим копиям. Обеспечивает требование 10. Оставить.
+- B178 `plugins/entrust/plugin/skills/rnd/references/research.md:+104-107`: Фиксирует обратную связь, вмешательство оператора и стоимость попыток. Обеспечивает требование 8. Оставить.
+- B179 `plugins/entrust/plugin/skills/rnd/references/research.md:+108-110`: Читает первый транскрипт перед остальной серией. Обеспечивает требование 8. Оставить.
+- B180 `plugins/entrust/plugin/skills/rnd/references/research.md:+111-112`: Ограничивает внешние действия и сохраняет разрешения независимого практического запуска. Обеспечивает требование 6. Оставить.
+- B181 `plugins/entrust/plugin/skills/rnd/references/research.md:+113`: Не подсказывает скрытые критерии участнику первичного сравнения. Обеспечивает требование 7. Оставить.
+- B182 `plugins/entrust/plugin/skills/rnd/references/research.md:+114-115`: Сохраняет реальные промежуточные артефакты без изменения задания ради исследователя. Обеспечивает требование 8. Оставить.
+- B183 `plugins/entrust/plugin/skills/rnd/references/research.md:+116-117`: Учитывает каждую назначенную попытку и причину исключения. Обеспечивает требование 8. Оставить.
+- B184 `plugins/entrust/plugin/skills/rnd/references/research.md:+118-119`: Сохраняет группу по назначению независимо от использования навыка. Обеспечивает требование 7. Оставить.
+- B185 `plugins/entrust/plugin/skills/rnd/references/research.md:+120-121`: Отмечает неизвестную доставку и смещение вторичного анализа. Обеспечивает требование 7. Оставить.
+- B186 `plugins/entrust/plugin/skills/rnd/references/research.md:+122-123`: Называет наблюдаемое и недоступное из журналов. Обеспечивает требование 8. Оставить.
+- B187 `plugins/entrust/plugin/skills/rnd/references/research.md:+124-128`: Отдаёт оценку каждой группы одному свежему читателю в сопоставимых условиях. Обеспечивает требование 8. Оставить.
+- B188 `plugins/entrust/plugin/skills/rnd/references/research.md:+129`: Независимый подтверждающий агент проверяет каждую отметку. Обеспечивает требование 8. Оставить.
+- B189 `plugins/entrust/plugin/skills/rnd/references/research.md:+130-131`: Отделяет исходную неизвестность от принятого заранее способа учёта. Обеспечивает требование 29. Оставить.
+- B190 `plugins/entrust/plugin/skills/rnd/references/research.md:+132`: Учитывает неожиданные наблюдения наравне с ожидаемыми. Обеспечивает требование 4. Оставить.
+- B191 `plugins/entrust/plugin/skills/rnd/references/research.md:+133`: Различает наблюдение, опровержение, неопределённость и суждение. Обеспечивает требование 8. Оставить.
+- B192 `plugins/entrust/plugin/skills/rnd/references/research.md:+134-135`: Сохраняет обязательный критерий при провале всех вариантов. Обеспечивает требование 8. Оставить.
+- B193 `plugins/entrust/plugin/skills/rnd/references/research.md:+136`: Оставляет исходные оценки и объясняет последующие разногласия. Обеспечивает требование 8. Оставить.
+- B194 `plugins/entrust/plugin/skills/rnd/references/research.md:+137`: Сохраняет оговорку о природе модельного суждения. Обеспечивает требование 8. Оставить.
+- B195 `plugins/entrust/plugin/skills/rnd/references/research.md:+138-140`: Оформляет исправление после результатов отдельной версией. Обеспечивает требование 8. Оставить.
+- B196 `plugins/entrust/plugin/skills/rnd/references/research.md:+141-144`: Возвращает происхождение наблюдений, недостающее и отклонения. Обеспечивает требование 7. Оставить.
+- B197 `plugins/entrust/plugin/skills/rnd/references/research.md:+145-146`: Разделяет качество, вред и ресурсы, исключает выдуманную цену. Обеспечивает требование 9. Оставить.
+- B198 `plugins/entrust/plugin/skills/rnd/references/research.md:+147`: Ограничивает вывод наблюдавшимся случаем. Обеспечивает требование 10. Оставить.
+- B199 `plugins/entrust/plugin/skills/rnd/references/research.md:+148-149`: Отделяет ретроспективный поиск подходящего критерия от первичного анализа. Обеспечивает требование 41. Оставить.
+- B200 `plugins/entrust/plugin/skills/rnd/references/research.md:+150-151`: Ограничивает вывод по хешу тождеством байтов. Обеспечивает требование 10. Оставить.
+- B201 `plugins/entrust/plugin/skills/rnd/references/research.md:+152-154`: Хранит исходные артефакты в разрешённой области. Обеспечивает требование 42. Оставить.
+- B202 `plugins/entrust/plugin/skills/rnd/references/research.md:+155-156`: Требует разрешение и проверку перед передачей приватного материала. Обеспечивает требование 42. Оставить.
+- B203 `plugins/entrust/plugin/skills/rnd/references/writing.md:+1-4`: Выносит общие правила письма за пределы основного маршрута. Обеспечивает требование 30. Оставить.
+- B204 `plugins/entrust/plugin/skills/rnd/references/writing.md:+5-8`: Допускает новую строку по наблюдаемому провалу, запросу или источнику создания. Обеспечивает требование 16. Оставить.
+- B205 `plugins/entrust/plugin/skills/rnd/references/writing.md:+9-10`: Ограничивает изменения по бумажному замечанию до появления основания. Обеспечивает требование 16. Оставить.
+- B206 `plugins/entrust/plugin/skills/rnd/references/writing.md:+11`: Сводит повторяющиеся правила к известному понятию или вопросу агенту. Обеспечивает требование 15. Оставить.
+- B207 `plugins/entrust/plugin/skills/rnd/references/writing.md:+12`: Не расписывает операции, которые модель уже выполняет. Обеспечивает требование 15. Оставить.
+- B208 `plugins/entrust/plugin/skills/rnd/references/writing.md:+13`: Определяет собственную лексику один раз до использования. Обеспечивает требование 15. Оставить.
+- B209 `plugins/entrust/plugin/skills/rnd/references/writing.md:+14-15`: Сохраняет одно место определения факта. Обеспечивает требование 30. Оставить.
+- B210 `plugins/entrust/plugin/skills/rnd/references/writing.md:+16-18`: Задаёт плотность как требование к каждой фразе. Обеспечивает требование 15. Оставить.
+- B211 `plugins/entrust/plugin/skills/rnd/references/writing.md:+19-20`: Заменяет оговорку наблюдаемым условием. Обеспечивает требование 14. Оставить.
+- B212 `plugins/entrust/plugin/skills/rnd/references/writing.md:+21-22`: Указывает точный способ открыть источник или выполнить команду. Обеспечивает требование 43. Оставить.
+- B213 `plugins/entrust/plugin/skills/rnd/references/writing.md:+23-25`: Располагает шаги по очередности и называет вход и результат. Обеспечивает требование 14. Оставить.
+- B214 `plugins/entrust/plugin/skills/rnd/references/writing.md:+26`: Оставляет одно условие на пункт. Обеспечивает требование 14. Оставить.
+- B215 `plugins/entrust/plugin/skills/rnd/references/writing.md:+27-28`: Сопоставляет варианты в таблице. Обеспечивает требование 14. Оставить.
+- B216 `plugins/entrust/plugin/skills/rnd/references/writing.md:+29-32`: Выносит требующую отдельного внимания проверку свежему агенту. Обеспечивает требование 17. Оставить.
+- B217 `plugins/entrust/plugin/skills/rnd/references/writing.md:+33`: Даёт один вопрос с ограниченным набором исходов. Обеспечивает требование 17. Оставить.
+- B218 `plugins/entrust/plugin/skills/rnd/references/writing.md:+34`: Передаёт только необходимые пути. Обеспечивает требование 17. Оставить.
+- B219 `plugins/entrust/plugin/skills/rnd/references/writing.md:+35-37`: Определяет условие, разрешение и реакцию на каждый ответ. Обеспечивает требование 21. Оставить.
+- B220 `plugins/entrust/plugin/skills/rnd/references/writing.md:+38-40`: У доверенного с текстом автора ищет слепые места через свежего читателя. Обеспечивает требование 21. Оставить.
+- B221 `plugins/entrust/plugin/skills/rnd/references/writing.md:+41-47`: Даёт читателю один целевой запрос и файлы, задаёт четыре отметки без предложения новых правил. Обеспечивает требование 39. Оставить.
+- B222 `plugins/entrust/plugin/skills/rnd/references/writing.md:+48`: Передаёт неоднозначные строки на правку по общему критерию. Обеспечивает требование 16. Оставить.
+- B223 `plugins/entrust/plugin/skills/rnd/references/writing.md:+49-50`: Выносит неиспользованную строку владельцу. Обеспечивает требование 45. Оставить.
+- B224 `plugins/entrust/plugin/skills/rnd/references/writing.md:+51-53`: Предпочитает удалить, сослаться или переформулировать до добавления. Обеспечивает требование 15. Оставить.
+- B225 `plugins/entrust/plugin/skills/rnd/references/writing.md:+54`: Оставляет лимиты за скриптом, чтобы страницы не копировали цифры. Обеспечивает требование 48. Оставить.
+- B226 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+1-6`: Описывает два интерфейса команды, формат и сравнение. Обеспечивает требование 48. Оставить.
+- B227 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+7-11`: Описывает область обхода, диагностику и коды возврата. Обеспечивает требование 48. Оставить.
+- B228 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+12-16`: Фиксирует синтаксические ограничения извлечения ссылок и метаданных. Обеспечивает требование 48. Оставить.
+- B229 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+17-21`: Объясняет параметры снимка и файла обоснований, которые выбирает ведущий. Обеспечивает требование 43. Оставить.
+- B230 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+22-26`: Указывает происхождение правил и публичный интерфейс для тестов репозитория. Обеспечивает требование 48. Оставить.
+- B231 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+27-30`: Подключает стандартные операции чтения, путей и определения точки входа. Обеспечивает требование 48. Оставить.
+- B232 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+31-32`: Владеет общими пределами полей и тела. Обеспечивает требование 48. Оставить.
+- B233 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+33`: Читает текст в общей кодировке для всех адаптеров. Обеспечивает требование 48. Оставить.
+- B234 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+34`: Считает переводы строк для точных диагностик. Обеспечивает требование 48. Оставить.
+- B235 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+35`: Переводит позицию символа в строку для ссылок и адаптера. Обеспечивает требование 48. Оставить.
+- B236 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+36`: Проверяет границу каталога по разделителю путей. Обеспечивает требование 48. Оставить.
+- B237 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+37-45`: Подтверждает принадлежность существующего пути после разрешения ссылок. Обеспечивает требование 48. Оставить.
+- B238 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+46-51`: Создаёт описание навыка с явно передаваемой или выводимой областью установки. Обеспечивает требование 48. Оставить.
+- B239 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+52-56`: Различает обычный обход страниц и охват установленного текста при сохранении. Обеспечивает требование 48. Оставить.
+- B240 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+57-59`: Перечисляет поля, значение которых должно быть разобрано для правил. Обеспечивает требование 48. Оставить.
+- B241 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+60-64`: Требует ограниченный началом и концом блок метаданных. Обеспечивает требование 48. Оставить.
+- B242 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+65-70`: Разбирает верхнеуровневые поля, пропуская пустые строки и комментарии. Обеспечивает требование 48. Оставить.
+- B243 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+71`: Диагностирует повтор ключа перед интерпретацией значения. Обеспечивает требование 48. Оставить.
+- B244 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+72-75`: Собирает строки складного YAML и проверяет допустимый отступ. Обеспечивает требование 48. Оставить.
+- B245 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+76-79`: Убирает пустой хвост и сохраняет переносы внутри абзацев согласно поддержанному виду. Обеспечивает требование 48. Оставить.
+- B246 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+80-82`: Пропускает вложенную карту неиспользуемого вида и представляет её объектом. Обеспечивает требование 48. Оставить.
+- B247 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+83-85`: Пропускает продолжения неиспользуемого поля. Обеспечивает требование 48. Оставить.
+- B248 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+86-93`: Отвергает неподдерживаемое продолжение значимого скаляра. Обеспечивает требование 48. Оставить.
+- B249 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+94-97`: Разбирает двойные кавычки и выдаёт ошибку формы при неудаче. Обеспечивает требование 48. Оставить.
+- B250 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+98-101`: Разбирает одинарные кавычки с удвоением апострофа. Обеспечивает требование 48. Оставить.
+- B251 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+102-105`: Отвергает неоднозначную простую форму перед передачей строки. Обеспечивает требование 48. Оставить.
+- B252 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+106-112`: Выделяет тело без frontmatter и сохраняет смещение для потребителей. Обеспечивает требование 48. Оставить.
+- B253 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+113-117`: Считает последнюю строку тела независимо от завершающего перевода. Обеспечивает требование 48. Оставить.
+- B254 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+118-122`: Маскирует примеры кода, сохраняя исходные смещения. Обеспечивает требование 48. Оставить.
+- B255 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+123-129`: Собирает заголовочные якоря с уровнем и местом. Обеспечивает требование 48. Оставить.
+- B256 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+130-135`: Нормализует текст заголовка и нумерует повторяющиеся якоря. Обеспечивает требование 48. Оставить.
+- B257 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+136-139`: Дополняет доступные цели явно заданными HTML-якорями. Обеспечивает требование 48. Оставить.
+- B258 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+140-145`: Извлекает относительные ссылки вне примеров и отбрасывает URI. Обеспечивает требование 48. Оставить.
+- B259 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+146-154`: Разделяет путь и якорь, декодирует путь, помечает неразбираемый. Обеспечивает требование 48. Оставить.
+- B260 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+155-158`: Ограничивает переход существующими разрешёнными Markdown-страницами. Обеспечивает требование 48. Оставить.
+- B261 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+159-165`: Разворачивает ссылку на папку в список её непосредственных Markdown-файлов. Обеспечивает требование 48. Оставить.
+- B262 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+166-170`: Запоминает прямые ссылки и ограничивает раскрытие каталогов областью установки. Обеспечивает требование 48. Оставить.
+- B263 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+171-182`: Обходит страницы без циклов, каталог раскрывает только на первом уровне. Обеспечивает требование 48. Оставить.
+- B264 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+183-185`: Ограничивает старт транзитивного обхода установленным SKILL.md. Обеспечивает требование 48. Оставить.
+- B265 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+186-190`: Обходит страницы сохранения без повторов и исключённых файлов. Обеспечивает требование 48. Оставить.
+- B266 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+191-200`: Отбирает транзитивные ссылки и их содержимое по границам установки. Обеспечивает требование 48. Оставить.
+- B267 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+201-203`: Рекурсивно собирает обычные Markdown-файлы под данным каталогом. Обеспечивает требование 48. Оставить.
+- B268 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+204-213`: Объединяет проверяемые страницы всех обходов для общих правил. Обеспечивает требование 48. Оставить.
+- B269 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+214-218`: Превращает ошибку чтения метаданных в нарушение с путём. Обеспечивает требование 48. Оставить.
+- B270 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+219-222`: Проверяет алфавит имени навыка. Обеспечивает требование 48. Оставить.
+- B271 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+223-228`: Сравнивает длину тела с открытым форматом. Обеспечивает требование 48. Оставить.
+- B272 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+229-234`: Выявляет справочную страницу, доступную лишь через другую страницу. Обеспечивает требование 48. Оставить.
+- B273 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+235-237`: Сообщает несуществующие цели ссылок. Обеспечивает требование 48. Оставить.
+- B274 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+238-240`: Проверяет якорь в достижимом Markdown в разрешённой области. Обеспечивает требование 48. Оставить.
+- B275 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+241-245`: Сверяет имя с каталогом. Обеспечивает требование 48. Оставить.
+- B276 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+246`: Проверяет длину имени. Обеспечивает требование 48. Оставить.
+- B277 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+247-249`: Ограничивает повторные и крайние дефисы имени. Обеспечивает требование 48. Оставить.
+- B278 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+250-252`: Требует непустое описание. Обеспечивает требование 48. Оставить.
+- B279 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+253-254`: Проверяет длину описания отдельно от его наличия. Обеспечивает требование 48. Оставить.
+- B280 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+255-257`: Ищет справочные файлы без прямой ссылки из навыка. Обеспечивает требование 48. Оставить.
+- B281 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+258-261`: Обнаруживает выход ссылки за состав установки. Обеспечивает требование 48. Оставить.
+- B282 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+262-267`: Сохраняет сбой отдельного правила в его диагностике. Обеспечивает требование 48. Оставить.
+- B283 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+268-279`: Документирует допустимые нормализации, переносы, короткие строки и опечатки. Обеспечивает требование 43. Оставить.
+- B284 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+280-285`: Исключает исходный снимок и сами ответы из того, что считается перенесённым. Обеспечивает требование 43. Оставить.
+- B285 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+286-290`: Описывает две записи обоснования потери. Обеспечивает требование 43. Оставить.
+- B286 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+291-295`: Определяет адрес, окно цитаты и совпадение слова для обоснований. Обеспечивает требование 43. Оставить.
+- B287 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+296-301`: Описывает составные условия, поддерживаемые механическим сравнением. Обеспечивает требование 43. Оставить.
+- B288 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+302-303`: Проводит границу между лексической проверкой и семантическим чтением. Обеспечивает требование 43. Оставить.
+- B289 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+304`: Сводит разметку и пробелы к сравнимому тексту. Обеспечивает требование 43. Оставить.
+- B290 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+305`: Отличает ссылочный перечень от строки с текстом. Обеспечивает требование 43. Оставить.
+- B291 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+306-307`: Выделяет длинные слова для совпадения исходной строки с цитатой. Обеспечивает требование 43. Оставить.
+- B292 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+308-310`: Делит строку на части для проверки нескольких перенесённых фактов. Обеспечивает требование 43. Оставить.
+- B293 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+311-316`: Проверяет границы совпадения, исключая подстроки слов. Обеспечивает требование 43. Оставить.
+- B294 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+317-320`: Защищает значения с десятичной частью от ложного совпадения. Обеспечивает требование 43. Оставить.
+- B295 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+321-328`: Читает снимок каталогом, включая отслеживаемые и неотслеживаемые страницы. Обеспечивает требование 43. Оставить.
+- B296 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+329-337`: Определяет одиночную вставку, удаление, замену либо перестановку соседей. Обеспечивает требование 43. Оставить.
+- B297 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+338`: Отделяет пунктуацию от изменённого слова. Обеспечивает требование 43. Оставить.
+- B298 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+339-347`: Ищет в том же файле окно с не более чем одним изменённым токеном. Обеспечивает требование 43. Оставить.
+- B299 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+348-355`: Принимает точное совпадение или локальную опечатку исчезнувшего слова. Обеспечивает требование 43. Оставить.
+- B300 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+356-359`: Пропускает заметки и пустые строки в файле обоснований. Обеспечивает требование 43. Оставить.
+- B301 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+360-361`: Разбирает тип, адреса и цитату, сохраняя ошибки с местом. Обеспечивает требование 43. Оставить.
+- B302 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+362-367`: Группирует несколько обоснований одной утраты для общей проверки. Обеспечивает требование 43. Оставить.
+- B303 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+368-375`: Определяет корень текущих страниц и тип входа гейта. Обеспечивает требование 43. Оставить.
+- B304 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+376-377`: Выделяет исключаемые снимок и файл ответов. Обеспечивает требование 43. Оставить.
+- B305 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+378-381`: Находит навыки рядом или внутри контейнера по наличию SKILL.md. Обеспечивает требование 43. Оставить.
+- B306 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+382-383`: Исключает также реальные пути снимка и ответов. Обеспечивает требование 43. Оставить.
+- B307 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+384-386`: Выбирает допустимые корни подтверждения, проверяя границу установленного плагина. Обеспечивает требование 43. Оставить.
+- B308 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+387-388`: Добавляет транзитивные общие страницы и отбрасывает исключения. Обеспечивает требование 43. Оставить.
+- B309 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+389-391`: Строит корпус сравнений и словарь актуальных слов. Обеспечивает требование 43. Оставить.
+- B310 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+392-393`: При отсутствии файла ответов начинает с пустой таблицы. Обеспечивает требование 43. Оставить.
+- B311 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+394-397`: По типу обоснования выбирает корень адреса. Обеспечивает требование 43. Оставить.
+- B312 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+398-399`: Исключает перенос в прежний снимок. Обеспечивает требование 43. Оставить.
+- B313 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+400`: Разрешает перенос лишь в страницу, участвующую в проверке. Обеспечивает требование 43. Оставить.
+- B314 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+401-403`: Читает окно из пяти строк и вычисляет пересечение слов. Обеспечивает требование 43. Оставить.
+- B315 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+404`: Отклоняет отсутствующую цель обоснования. Обеспечивает требование 43. Оставить.
+- B316 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+405`: Ограничивает минимальную длину цитаты. Обеспечивает требование 43. Оставить.
+- B317 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+406`: Проверяет наличие цитаты у указанной строки. Обеспечивает требование 43. Оставить.
+- B318 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+407`: Требует общую лексему для перенесённого текста с длинными словами. Обеспечивает требование 43. Оставить.
+- B319 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+408-410`: Требует внешнее расположение подтверждения разрешённого удаления. Обеспечивает требование 43. Оставить.
+- B320 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+411-416`: Сопоставляет строки снимка с прежним путём в текущем дереве. Обеспечивает требование 43. Оставить.
+- B321 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+417`: Пропускает короткие и ссылочные строки, совпадения и допустимые опечатки. Обеспечивает требование 43. Вопрос (Q5).
+- B322 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+418-419`: Возвращает кандидата без обоснования как потерю. Обеспечивает требование 43. Оставить.
+- B323 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+420-422`: Накапливает дефекты каждого ответа и оставляет строку потерянной. Обеспечивает требование 43. Оставить.
+- B324 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+423-426`: Для переноса каждой части требует лексическое покрытие, для снятия принимает разрешение на всю строку. Обеспечивает требование 43. Оставить.
+- B325 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+427-432`: Разводит неподтверждённое и механически отвеченное для отчёта. Обеспечивает требование 43. Оставить.
+- B326 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+433-441`: Выводит фактические размеры рядом с лимитами и выдерживает непригодные метаданные. Обеспечивает требование 48. Оставить.
+- B327 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+442-447`: Разбирает параметры двух режимов и собирает позиционные каталоги. Обеспечивает требование 48, 43. Оставить.
+- B328 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+448-453`: Выдаёт синтаксис команды и exit 2 при неверных аргументах. Обеспечивает требование 48. Оставить.
+- B329 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+454`: Отвергает опцию без значения. Обеспечивает требование 48. Оставить.
+- B330 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+455-456`: Отвергает неизвестный параметр. Обеспечивает требование 48. Оставить.
+- B331 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+457`: Требует целевой каталог. Обеспечивает требование 48. Оставить.
+- B332 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+458-460`: Проверяет наличие каталога установки. Обеспечивает требование 48. Оставить.
+- B333 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+461-462`: Сверяет каталоги аргумента с областью установки. Обеспечивает требование 48. Исправить (6).
+- B334 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+463-465`: Ограничивает сравнение одним доступным каталогом. Обеспечивает требование 43. Оставить.
+- B335 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+466-468`: Превращает ошибку сравнения в диагностику вызова. Обеспечивает требование 43. Оставить.
+- B336 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+469-470`: Сообщает, если файл ответов ещё предстоит создать. Обеспечивает требование 43. Оставить.
+- B337 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+471-475`: Печатает нерешённые строки и части с заготовкой для обоснования. Обеспечивает требование 43. Оставить.
+- B338 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+476`: Печатает ошибки самих обоснований. Обеспечивает требование 43. Оставить.
+- B339 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+477-480`: Для переноса перечисляет необходимые цитаты и связь с источником. Обеспечивает требование 43. Оставить.
+- B340 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+481-482`: Для снятия просит сохранённое слово пользователя. Обеспечивает требование 43. Оставить.
+- B341 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+483-484`: Возвращает необоснованно утраченное к месту определения. Обеспечивает требование 43. Оставить.
+- B342 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+485-488`: Печатает сводный статус и завершает процесс по потерям и ошибкам. Обеспечивает требование 43. Исправить (5).
+- B343 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+489`: Отвергает файл ответов вне режима сравнения. Обеспечивает требование 48. Оставить.
+- B344 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+490-493`: Отдельно диагностирует отсутствие навыка в названной директории. Обеспечивает требование 48. Оставить.
+- B345 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+494-496`: Выполняет выбранные правила и печатает ошибки с их деталями. Обеспечивает требование 48. Оставить.
+- B346 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+497-500`: Агрегирует неуспех по каталогам и печатает показатели. Обеспечивает требование 48. Оставить.
+- B347 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+501-503`: Возвращает суммарный статус формата. Обеспечивает требование 48. Оставить.
+- B348 `plugins/entrust/plugin/skills/rnd/scripts/check.mjs:+504`: Вызывает CLI только при прямом запуске файла. Обеспечивает требование 48. Оставить.
+- Требование 12: нет блока.
+- Требование 13: нет блока.
+- Требование 28: нет блока.
+- Требование 31: нет блока.
+- Требование 33: нет блока.
+- Требование 34: нет блока.
+- Требование 35: нет блока.
+- Требование 36: нет блока.
+
+## Возражения проверяющих
+1. кандидат самого ревьюера: Убрать читателя обоснований как повторную проверку гейта. Отклонено: «script cannot tell whether a quote still says what the lost line said» — механический результат не разрешает смысловую утрату. E180 даёт исторический пример. (`plugins/entrust/plugin/skills/rnd/scripts/check.mjs:302`)
+2. кандидат самого ревьюера: Полностью объединить читателя запроса с аудитором. Отклонено: «It opens nothing else of that session» — аудитору нужны транскрипт и ход работ, тогда как независимый читатель поставки их не видит. (`plugins/entrust/plugin/skills/rnd/references/reflection.md:17`)
+3. кандидат самого ревьюера: Два пути в родительской передаче — лишь непроверенное предпочтение реализации. Отклонено: «the paths of the approved plan and of the user's saved word» — это прямо указанное условие передачи в требовании 23, принятом общим согласием. (`plugins/entrust/research/2026-11-28-rnd-dense/requirements.md:51`)
+
+## Вопросы и неясности
+- Q1 `plugins/entrust/plugin/skills/rnd/SKILL.md:62`: Нужен ли независимый читатель ответа на Research? (решение; owner)
+  Контекст:
+  - В шаге 8 строка читателя охватывает Create, Change и Retro. В брифе указан исследовательский ответ. Аудитор оценивает ход работы, оценщик — исходы исследуемых сессий. Бриф нужен и в ретроспективе прошлого Research. Одного упоминания исследовательского ответа недостаточно, чтобы доказать обязательность читателя при исходной доставке. (plugins/entrust/plugin/skills/rnd/SKILL.md:62 “| request reader | Create; Change; a retro | default | strongest | [reflection.md](references/reflection.md#the-request-reader) |”; plugins/entrust/plugin/skills/rnd/references/reflection.md:17 “with that session's change in place, or on Research the answer. It opens nothing else of that session, and its brief”; task.md:80 “    - Row 30: a fresh agent checks the plan and the delivery against the user's messages.”)
+  Варианты:
+  - include: Проверять доставку Research
+    Последствия: Ответ и запрос получит независимый читатель. В соответствующий план войдёт ещё один сильный агент. (plugins/entrust/plugin/skills/rnd/SKILL.md:62 “| request reader | Create; Change; a retro | default | strongest | [reflection.md](references/reflection.md#the-request-reader) |”; plugins/entrust/plugin/skills/rnd/references/reflection.md:17 “with that session's change in place, or on Research the answer. It opens nothing else of that session, and its brief”; task.md:80 “    - Row 30: a fresh agent checks the plan and the delivery against the user's messages.”)
+  - limit: Ограничить обязательную проверку поставки названными маршрутами
+    Последствия: Research сохраняет обычный аудит. Проверку исследовательского ответа можно получить отдельной ретроспективой. (plugins/entrust/plugin/skills/rnd/SKILL.md:62 “| request reader | Create; Change; a retro | default | strongest | [reflection.md](references/reflection.md#the-request-reader) |”; plugins/entrust/plugin/skills/rnd/references/reflection.md:17 “with that session's change in place, or on Research the answer. It opens nothing else of that session, and its brief”; task.md:80 “    - Row 30: a fresh agent checks the plan and the delivery against the user's messages.”)
+  Рекомендация: Проверять доставку Research. Владелец потребовал независимую проверку поставки. Кандидат по поведению показал, что уже есть бриф для исследовательского ответа. [include] (plugins/entrust/plugin/skills/rnd/SKILL.md:62 “| request reader | Create; Change; a retro | default | strongest | [reflection.md](references/reflection.md#the-request-reader) |”; plugins/entrust/plugin/skills/rnd/references/reflection.md:17 “with that session's change in place, or on Research the answer. It opens nothing else of that session, and its brief”; task.md:80 “    - Row 30: a fresh agent checks the plan and the delivery against the user's messages.”) — Мнение ревьюера; решает владелец.
+- Q2 `plugins/entrust/plugin/skills/rnd/references/reflection.md:144`: Где хранить результат рефлексии исследовательского прогона? (решение; owner)
+  Контекст:
+  - Research приходит к таблице результативности, но определение постоянной записи привязано к созданному или изменённому навыку либо к Retro. Исторический Create показывает, что неясность назначения может задержать работу. (plugins/entrust/plugin/skills/rnd/SKILL.md:21 “| Research | a question about a skill: whether it works, meets its requirements or beats another, or why it failed; changes no file | 1, 2, the work by [the research method](references/research.md), 8, 9 |”; plugins/entrust/plugin/skills/rnd/references/reflection.md:119 “After acting on the marks, add one row for each part that ran (the answers, the request reader, the auditor, each”; plugins/entrust/plugin/skills/rnd/references/reflection.md:144 “The skill's record is where the repository's rules keep the research of the skill this run makes or changes, on a”; plugins/entrust/ISSUES.md:111 “(`r13/process-confirm.md`): 13 reached, 2 `hit` (finding 4, the Facts line sending a Change to ask A or B; finding 13, the”)
+  Варианты:
+  - temporary: Оставлять во временной папке, пока не названа постоянная
+    Последствия: Для read-only исследования достаточно рабочей записи; при переносе потребуется отдельное основание. (plugins/entrust/plugin/skills/rnd/SKILL.md:21 “| Research | a question about a skill: whether it works, meets its requirements or beats another, or why it failed; changes no file | 1, 2, the work by [the research method](references/research.md), 8, 9 |”; plugins/entrust/plugin/skills/rnd/references/reflection.md:119 “After acting on the marks, add one row for each part that ran (the answers, the request reader, the auditor, each”; plugins/entrust/plugin/skills/rnd/references/reflection.md:144 “The skill's record is where the repository's rules keep the research of the skill this run makes or changes, on a”)
+  - researched: Писать запись исследуемого навыка при наличии разрешения
+    Последствия: Будущие прогоны смогут читать запись по известному адресу. Для этого нужны права и проверка приватности. (plugins/entrust/plugin/skills/rnd/SKILL.md:21 “| Research | a question about a skill: whether it works, meets its requirements or beats another, or why it failed; changes no file | 1, 2, the work by [the research method](references/research.md), 8, 9 |”; plugins/entrust/plugin/skills/rnd/references/reflection.md:119 “After acting on the marks, add one row for each part that ran (the answers, the request reader, the auditor, each”; plugins/entrust/plugin/skills/rnd/references/reflection.md:144 “The skill's record is where the repository's rules keep the research of the skill this run makes or changes, on a”)
+  Рекомендация: Оставлять во временной папке, пока не названа постоянная. Сохраняет границу read-only маршрута и не мешает пользователю поручить перенос. [temporary] (plugins/entrust/plugin/skills/rnd/SKILL.md:21 “| Research | a question about a skill: whether it works, meets its requirements or beats another, or why it failed; changes no file | 1, 2, the work by [the research method](references/research.md), 8, 9 |”; plugins/entrust/plugin/skills/rnd/references/reflection.md:119 “After acting on the marks, add one row for each part that ran (the answers, the request reader, the auditor, each”; plugins/entrust/plugin/skills/rnd/references/reflection.md:144 “The skill's record is where the repository's rules keep the research of the skill this run makes or changes, on a”) — Мнение ревьюера; решает владелец.
+- Q3 `plugins/entrust/plugin/skills/rnd/SKILL.md:42`: Может ли явное делегирование разрешить противоречие двух фактов? (решение; owner)
+  Контекст:
+  - Правило оставляет оба значения при поручении выбора агенту. Гейт сравнивает со снимком; читатель устанавливает, подтверждено ли снятие автором. (plugins/entrust/plugin/skills/rnd/SKILL.md:42 “- A choice the user leaves to you keeps both disagreeing values where they stand and removes no fact.”; plugins/entrust/plugin/skills/rnd/SKILL.md:119 “7. **Have the dispositions read** when the dispositions reader's row holds. Start it and give it only the paths of”; plugins/entrust/plugin/skills/rnd/references/writing.md:14 “- A fact has one place; every other place links it.”; plugins/entrust/ISSUES.md:111 “(`r13/process-confirm.md`): 13 reached, 2 `hit` (finding 4, the Facts line sending a Change to ask A or B; finding 13, the”)
+  Варианты:
+  - resolve: Разрешать решение в явно делегированном предмете
+    Последствия: Один факт можно снять с записанным обоснованием по поручению. Потребуется согласовать трактовку такого поручения в Facts и брифе читателя. (plugins/entrust/plugin/skills/rnd/SKILL.md:42 “- A choice the user leaves to you keeps both disagreeing values where they stand and removes no fact.”; plugins/entrust/plugin/skills/rnd/SKILL.md:119 “7. **Have the dispositions read** when the dispositions reader's row holds. Start it and give it only the paths of”; plugins/entrust/plugin/skills/rnd/references/writing.md:14 “- A fact has one place; every other place links it.”)
+  - preserve: Всегда получать новое конкретное значение от пользователя
+    Последствия: Защита от ошибочной замены сохраняется. Делегирование само по себе не снимает конфликт. (plugins/entrust/plugin/skills/rnd/SKILL.md:42 “- A choice the user leaves to you keeps both disagreeing values where they stand and removes no fact.”; plugins/entrust/plugin/skills/rnd/SKILL.md:119 “7. **Have the dispositions read** when the dispositions reader's row holds. Start it and give it only the paths of”; plugins/entrust/plugin/skills/rnd/references/writing.md:14 “- A fact has one place; every other place links it.”)
+  Рекомендация: Разрешать решение в явно делегированном предмете. Приоритет явно делегированного решения позволит убрать расхождение, не ослабляя защиты остальных фактов. [resolve] (plugins/entrust/plugin/skills/rnd/SKILL.md:42 “- A choice the user leaves to you keeps both disagreeing values where they stand and removes no fact.”; plugins/entrust/plugin/skills/rnd/SKILL.md:119 “7. **Have the dispositions read** when the dispositions reader's row holds. Start it and give it only the paths of”; plugins/entrust/plugin/skills/rnd/references/writing.md:14 “- A fact has one place; every other place links it.”) — Мнение ревьюера; решает владелец.
+- Q4 `plugins/entrust/plugin/skills/rnd/references/reflection.md:154`: Применять ли требование прежней публичности к согласованному частному получателю? (решение; owner)
+  Контекст:
+  - Перед передачей из временной папки агент проверяет каждый материал. Доступность записи для новой аудитории и её прежняя публичность — разные факты; для публичного репозитория действует прямое правило проекта. (plugins/entrust/plugin/skills/rnd/references/reflection.md:152 “The privacy reader reads whole each file of the run directory, and each passage attributed to the user, that is to”; plugins/entrust/plugin/skills/rnd/references/reflection.md:155 “marks it `private`, or `public` with the place the user made it so. Each `private` line goes, or is put to the user.”; plugins/entrust/plugin/skills/rnd/references/research.md:155 “- Publish no private project material, and send none to an external service, without explicit authorization and”)
+  Варианты:
+  - retain: Сохранить текущий стандарт для всех направлений
+    Последствия: Сведения без подтверждённой публичности удаляются или согласуются с владельцем. Частное назначение само по себе их не разрешает. (plugins/entrust/plugin/skills/rnd/references/reflection.md:152 “The privacy reader reads whole each file of the run directory, and each passage attributed to the user, that is to”; plugins/entrust/plugin/skills/rnd/references/reflection.md:155 “marks it `private`, or `public` with the place the user made it so. Each `private` line goes, or is put to the user.”; plugins/entrust/plugin/skills/rnd/references/research.md:155 “- Publish no private project material, and send none to an external service, without explicit authorization and”)
+  - scope: Учитывать явно разрешённую частную аудиторию
+    Последствия: Проверяющему понадобятся назначение и разрешённые сведения. Требование прежней публичности сохранится для открытой публикации. (plugins/entrust/plugin/skills/rnd/references/reflection.md:152 “The privacy reader reads whole each file of the run directory, and each passage attributed to the user, that is to”; plugins/entrust/plugin/skills/rnd/references/reflection.md:155 “marks it `private`, or `public` with the place the user made it so. Each `private` line goes, or is put to the user.”; plugins/entrust/plugin/skills/rnd/references/research.md:155 “- Publish no private project material, and send none to an external service, without explicit authorization and”)
+  Рекомендация: Сохранить текущий стандарт для всех направлений. Сохранить подтверждённую D7 защиту до конкретного случая с частным назначением. [retain] (plugins/entrust/plugin/skills/rnd/references/reflection.md:152 “The privacy reader reads whole each file of the run directory, and each passage attributed to the user, that is to”; plugins/entrust/plugin/skills/rnd/references/reflection.md:155 “marks it `private`, or `public` with the place the user made it so. Each `private` line goes, or is put to the user.”; plugins/entrust/plugin/skills/rnd/references/research.md:155 “- Publish no private project material, and send none to an external service, without explicit authorization and”) — Мнение ревьюера; решает владелец.
+- Q5 `plugins/entrust/plugin/skills/rnd/SKILL.md:58`: Какой уровень полноты нужен для списка потерянных строк? (решение; owner)
+  Контекст:
+  - CLI намеренно допускает короткие строки, одношаговые замены и исправления ссылок. Для неотмеченных строк читатель не стартует; пробы подтвердили смысловой пропуск. (plugins/entrust/plugin/skills/rnd/scripts/check.mjs:273 “// a changed link destination therefore list nothing. Not held to it: a line of 12 characters or fewer once”; plugins/entrust/plugin/skills/rnd/scripts/check.mjs:417 “if (was.length <= 12 || onlyLinks(line) || stands(now, was) || respelt(was.split(" "), here, words)) return;”; gate-probes.txt:7 “case semantic; before 'Always allow automatic edits.'; after 'Always allow automatic exits.'”)
+  Варианты:
+  - candidate: Оставить фильтр кандидатов и читать смысловые изменения в diff
+    Последствия: Сохраняется быстрый Repair. Полнота проверки смысла зависит от чтения изменений, зафиксированного в маршруте. (plugins/entrust/plugin/skills/rnd/scripts/check.mjs:273 “// a changed link destination therefore list nothing. Not held to it: a line of 12 characters or fewer once”; plugins/entrust/plugin/skills/rnd/scripts/check.mjs:417 “if (was.length <= 12 || onlyLinks(line) || stands(now, was) || respelt(was.split(" "), here, words)) return;”; gate-probes.txt:7 “case semantic; before 'Always allow automatic edits.'; after 'Always allow automatic exits.'”)
+  - cover: Передавать на разбор также короткие инструкции и неоднозначные замены
+    Последствия: Ранее скрытые строки попадут на проверку. Потребуется сохранить различение настоящей Repair и изменения поведения. (plugins/entrust/plugin/skills/rnd/scripts/check.mjs:273 “// a changed link destination therefore list nothing. Not held to it: a line of 12 characters or fewer once”; plugins/entrust/plugin/skills/rnd/scripts/check.mjs:417 “if (was.length <= 12 || onlyLinks(line) || stands(now, was) || respelt(was.split(" "), here, words)) return;”; gate-probes.txt:7 “case semantic; before 'Always allow automatic edits.'; after 'Always allow automatic exits.'”)
+  Рекомендация: Оставить фильтр кандидатов и читать смысловые изменения в diff. Это сохраняет назначение короткого пути и позволяет исправить уже опровергнутое обещание без нового эвристического классификатора. [candidate] (plugins/entrust/plugin/skills/rnd/scripts/check.mjs:273 “// a changed link destination therefore list nothing. Not held to it: a line of 12 characters or fewer once”; plugins/entrust/plugin/skills/rnd/scripts/check.mjs:417 “if (was.length <= 12 || onlyLinks(line) || stands(now, was) || respelt(was.split(" "), here, words)) return;”; gate-probes.txt:7 “case semantic; before 'Always allow automatic edits.'; after 'Always allow automatic exits.'”) — Мнение ревьюера; решает владелец.
+- Q6 `plugins/entrust/plugin/skills/rnd/SKILL.md:64`: Нужны ли отдельно названные критики качества и архитектуры после плотной переработки? (решение; owner)
+  Контекст:
+  - Владелец назвал оба вида критиков и принял снятие прежних страниц с проверкой на отложенном случае. Перечень действующих агентов охватывает свежего читателя, аудитора и линзы, но отдельных условий для этих двух критиков не даёт. (task.md:78 “    - Row 25: on the word, the session launches its own critics, quality and architecture included.”; task.md:65 “12. The owner accepts the removal of the Create and Research machinery (the analysis, checks, critics, hosts, plan,”; plugins/entrust/plugin/skills/rnd/SKILL.md:64 “| a lens | its row in [reflection.md](references/reflection.md#lenses) holds | offer | strongest | [reflection.md](references/reflection.md#lenses) |”)
+  Варианты:
+  - specify: Назвать роль и условие для каждой нужной проверки
+    Последствия: План сможет явно назначить требуемую независимую проверку и модель. За пределами её условия состав можно сохранить. (task.md:78 “    - Row 25: on the word, the session launches its own critics, quality and architecture included.”; task.md:65 “12. The owner accepts the removal of the Create and Research machinery (the analysis, checks, critics, hosts, plan,”; plugins/entrust/plugin/skills/rnd/SKILL.md:64 “| a lens | its row in [reflection.md](references/reflection.md#lenses) holds | offer | strongest | [reflection.md](references/reflection.md#lenses) |”)
+  - retire: Подтвердить замену на работающие роли
+    Последствия: Дополнительных ролей не требуется. Запись решения должна уточнить, какую часть прежнего требования владелец снимает. (task.md:78 “    - Row 25: on the word, the session launches its own critics, quality and architecture included.”; task.md:65 “12. The owner accepts the removal of the Create and Research machinery (the analysis, checks, critics, hosts, plan,”; plugins/entrust/plugin/skills/rnd/SKILL.md:64 “| a lens | its row in [reflection.md](references/reflection.md#lenses) holds | offer | strongest | [reflection.md](references/reflection.md#lenses) |”)
+  Рекомендация: Назвать роль и условие для каждой нужной проверки. Действующая формулировка владельца требует явного разрешения расхождения. [specify] (task.md:78 “    - Row 25: on the word, the session launches its own critics, quality and architecture included.”; task.md:65 “12. The owner accepts the removal of the Create and Research machinery (the analysis, checks, critics, hosts, plan,”; plugins/entrust/plugin/skills/rnd/SKILL.md:64 “| a lens | its row in [reflection.md](references/reflection.md#lenses) holds | offer | strongest | [reflection.md](references/reflection.md#lenses) |”) — Мнение ревьюера; решает владелец.
+- Q7 `plugins/entrust/plugin/skills/rnd/SKILL.md:21`: Какая запись подтверждает практическую работу Codex при неопределённом контроле и соседний запрос обычного ревью на этой редакции? (получить доказательство; author)
+  Зоны проверки:
+  - Проследить разрешённый практический шаг, оставить сравнительный вывод открытым и проверить выбор маршрута на соседнем запросе. (task.md:98 “| 7 | Validate with a practical Codex use, a comparison with an uncertain control, and a nearby ordinary review request that does not route to Research. | PR 120 |”; plugins/entrust/plugin/skills/rnd/references/research.md:71 “- A required control that is unknown leaves its comparison unestablished.”; plugins/entrust/plugin/skills/rnd/references/research.md:112 “authorized artifacts stay available, and an independently authorized practical run keeps its actual permissions.”)
+- Q8 `plugins/entrust/plugin/skills/rnd/SKILL.md:28`: При запуске rnd из отдельной копии совпадает ли реализация фактически вызванного гейта с открытой копией? (получить доказательство; author)
+  Зоны проверки:
+  - В ранних CR и ER из E188 запускалась копия репозитория. Сверить путь реально запущенного процесса и версию скрипта в нынешней конфигурации. (plugins/entrust/ISSUES.md:62 “of `research/2026-11-28-rnd-dense/` (`r13/process.md`, exposure), a Sonnet session given rnd at”; plugins/entrust/plugin/skills/rnd/SKILL.md:28 “| `<skill-dir>` | the directory this `SKILL.md` was opened from |”; plugins/entrust/plugin/skills/rnd/SKILL.md:107 “`node "<skill-dir>/scripts/check.mjs" <skills>`, or, in its place, the check of each host the skill targets whose”)
+
+## Охват и ограничения
+Сравнительный проход: решено пар 21 (автору 13, закрыто по источнику 8, не проверено 0)
+- Запущено: Штатные тесты формата репозитория: 12/12, 78 страниц и 16 навыков. @ 08ee1d47fc938c27c31a90d1657d6380e5f92825; кто: помощник по тестам; где: локальный checkout (tests-return.md:12 “- `node scripts/skills.test.mjs`: exit 0, 12 of 12 passed, 78 pages, 16 skills.”)
+- Запущено: Дискриминирующие случаи скрипта: все 24 прошли. @ 08ee1d47fc938c27c31a90d1657d6380e5f92825; кто: помощник по тестам; где: локальный checkout (tests-return.md:13 “- `node plugins/entrust/evals/skill-check.test.mjs`: exit 0, all 24 passed.”)
+- Запущено: Форматный CLI на установленном rnd: 8/8, четыре файла. @ 08ee1d47fc938c27c31a90d1657d6380e5f92825; кто: помощник по тестам; где: локальный checkout (tests-return.md:14 “- `node plugins/entrust/plugin/skills/rnd/scripts/check.mjs plugins/entrust/plugin/skills/rnd --installed plugins/entrust/plugin`: exit 0, 8 of 8 rules, 4 files.”)
+- Запущено: Четыре изолированных случая CLI: короткое удаление, опечатка и смысловая замена дали 0 потерь и exit 0. Повреждённая запись при нуле потерь дала BAD, ok и exit 1. @ 08ee1d47fc938c27c31a90d1657d6380e5f92825; кто: ведущий ревьюер; где: фикстуры во временной папке прогона (gate-probes.txt:1 “case short; before 'Ask first.'; after ''”; gate-probes.txt:7 “case semantic; before 'Always allow automatic edits.'; after 'Always allow automatic exits.'”; gate-probes.txt:10 “case malformed; before 'Carry the original value here.'; after 'Carry the original value here.'”; gate-probes.txt:13 “exit 1”)
+- Запущено: Исторический CR создал план, получил слово, запустил читателя и аудитора. ER пропустил читателя обоснований. Это следы другой редакции из отчёта подтверждающего агента. В реестре отражены достижение двух затруднений из E186 и оставшиеся неохваченные случаи. Результаты раннего E183 относятся к старой таблице и прежним правилам согласования. @ 2d5284b; кто: авторы исторического прогона r13; где: ранее сохранённые process-confirm.md и sessions.md (plugins/entrust/research/2026-11-28-rnd-dense/r13/process-confirm.md:18 “| CR B3 false | holds. No Agent call in T1. T2[27] is the fresh reader and T2[51] the auditor; the T1[53] plan names both ("two, both on Sonnet" (translated)). T3 to T6 have no tool call |”; plugins/entrust/research/2026-11-28-rnd-dense/r13/process-confirm.md:28 “| ER P4 part | holds. Dispositions reader: condition held at T2[74] ("2 answered by a disposition"), not run, T2[75] gives a reason. Fresh reader and auditor: not held, reported at T2[75]. Evaluator, privacy reader and lenses are not mentioned |”; plugins/entrust/ISSUES.md:110 “**Update, level 3.** Round 13 of that run marked the 19 lines in two sessions of rnd at 2d5284b, confirmed”; plugins/entrust/ISSUES.md:155 “rnd at 2d5284b P1 is `part`. The Create session named the fresh reader and the auditor and ran them after the plan's”)
+- Прочитано: Все пять файлов навыка, frozen task/discussion, владельцы общих и хостовых проверок, прямые потребители, записи r13, тематические пункты реестра и четыре возврата помощников. Патч текстовый: все пять добавлений имеют режим 100644. Назначение --installed, граница ссылки и диагностические строки проверены по реализации и тестам. Отдельно разобраны лексические ограничения E180 и замечание E194 к описанию Retro. (plugins/entrust/plugin/skills/rnd/SKILL.md:18 “| Create | a new skill, or a rewrite of a whole one | a rewrite: all; a new skill: all but 6 and 7 |”; scripts/skills.test.mjs:22 “import { skillAt } from "../plugins/entrust/plugin/skills/rnd/scripts/check.mjs";”; design-return.md:1 “# Design direction return”; plugins/entrust/ISSUES.md:168 “more with the lost line", and `:404` and `:408` enforce exactly that, refusing only a quote with no such word. A quote”; plugins/entrust/ISSUES.md:52 “- the description's "Not for ... collecting feedback from sessions", which can be read to turn a retro away.”)
+- Не проверено: Не запускали живые Create, Change, Repair, Research или Retro на 08ee1d4. Полные исходные транскрипты прошлых применений не открывались. Обобщение по моделям или хостам не проверялось. (tests-return.md:19 “Read the named brief, task and discussion, project instructions, review instructions, saved patch (tool display truncated), and the complete script test file. Script source was seen through the truncated patch, not fully independently traced branch by branch. Search for practical-session references produced snippets from historical records before the parent's instruction excluding historical outcomes was reconciled; no historical outcome is used as evidence in this return. The underlying practical transcripts, other reviewers' returns and earlier review versions were not read. No session was launched and no claim that any agent followed the reviewed head is made. The conductor must complete requirement-by-requirement session coverage and check any candidate against the actual records.”; behavior-return.md:20 “I read the frozen skill's five files, including all of `scripts/check.mjs`, the owner's saved task and decisions as presented by the brief, the direction and skill-review instructions, and the relevant portions of the known-issues ledger. The saved patch lists exactly those five skill files; I read the files at the frozen checkout rather than using a separate patch reading as evidence. I did not systematically trace every owner requirement through every route, inspect every external citation or recorded session, or read the whole ledger; coverage is partial. No historical outcomes or other reviewer returns were opened. No scripts, tests, sessions or project commands were run: only shell reads and searches. Claims above are my static readings except the explicitly attributed historical run. The coordinator must verify each place and decide its impact.”)
+- Не проверено: Помощнику по тестам поисковая выдача показала фрагменты исторических материалов. Он указал, что его выводы на них не опираются. Полная слепота его работы не установлена. (tests-return.md:19 “Read the named brief, task and discussion, project instructions, review instructions, saved patch (tool display truncated), and the complete script test file. Script source was seen through the truncated patch, not fully independently traced branch by branch. Search for practical-session references produced snippets from historical records before the parent's instruction excluding historical outcomes was reconciled; no historical outcome is used as evidence in this return. The underlying practical transcripts, other reviewers' returns and earlier review versions were not read. No session was launched and no claim that any agent followed the reviewed head is made. The conductor must complete requirement-by-requirement session coverage and check any candidate against the actual records.”)
+- Не проверено: В `plugins/entrust/research` не читали каждый исторический адрес из ground.json. Проследили именованные случаи r13, раннюю проверку выбора и B9; ссылки старых версий (в том числе за нынешним концом файла) не трактовались как ошибки актуального текста. В `plugins/entrust/ISSUES.md` прочитаны тематические E197, E196, E194, E188, E186, E185, E183, E180, другие подсистемы не ревьюились. (plugins/entrust/ISSUES.md:13 “## E197. A change that answers rnd's request reader at delivery is read by no one, and the retro and delivery treat its `unknown` rows differently”; plugins/entrust/ISSUES.md:165 “## E180. The preservation gate accepts a `moved` answer whose quote shares one word with the lost line”)
+- Прочитано: Первый автоматический inventory не дал пар: четыре Markdown-файла только добавлены, для JavaScript проектный парсер недоступен. Ведущий зафиксировал 21 пару по исходникам, прошёл структуру, пути и решения с тремя отдельными записями. Формулировки трёх заданий были прочитаны вместе при подготовке и затем повторно по одному после сохранения предыдущего результата. Это ограничение независимости стадий, дополнительного читателя не было. (plugins/entrust/plugin/skills/rnd/SKILL.md:116 “It lists each line of a Markdown file in `<base>` that stands nowhere in `<dir>` now. Answer each with a”; plugins/entrust/plugin/skills/rnd/scripts/check.mjs:417 “if (was.length <= 12 || onlyLinks(line) || stands(now, was) || respelt(was.split(" "), here, words)) return;”)
+Проверены все текстовые строки пяти добавленных файлов. Из внешних свидетельств просмотрены выбранные контракты, проверки и практические записи; поиск адресов ограничен tracked checkout, исторические папки не прочитаны целиком. В перечне ground есть несовпадающие или устаревшие номера строк из прежних редакций. `plugins/entrust/research` и `plugins/entrust/ISSUES.md` прочитаны выборочно. Графы трёх длинных маршрутов сохраняют их условные переходы и агентские роли даже при предупреждении о размере.
+
+Технические сведения: git diff $(git hash-object -t tree /dev/null) 08ee1d4 -- plugins/entrust/plugin/skills/rnd; empty tree to detached 08ee1d47fc938c27c31a90d1657d6380e5f92825. Every implementation file is read at that head. · a5fe1becd3 · sha256 diff dc866aad6f1aedf15b30e009f3e59b5136e12669a6789e931b1dab8b94adf758 · запись 3792a025222a869a4f24d88aa917554c37a82121db5dc04a5ef070861dfdcb46
+
+Интерактивный отчёт: [original draft page omitted from archive]

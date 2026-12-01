@@ -6,7 +6,8 @@
 //   node report.mjs lines <diff | review.json>   print every changed line of a diff, or of a record's saved diff, with its address
 //   node report.mjs comparisons <review.json> [<base-root> <head-root>]   emit the independent reader's source inventory as JSON
 //   node report.mjs ground <review.json> <repo>   read every quote at its place in the repository, list the entry points
-//                                          the changed code makes, and save them beside the record for check and render
+//                                          the changed code makes and the places outside the diff that cite its lines,
+//                                          and save them beside the record for check and render
 //   node report.mjs check <review.json> [<repo>]    validate without writing HTML
 //   node report.mjs render <review.json> [<repo>]   check the review; write <review>.html beside it and print the report
 //
@@ -20,19 +21,28 @@ import fs from "node:fs";
 import path from "node:path";
 import { address, blank, changedLines, numberOf, parseDiff } from "./diff.mjs";
 import { comparisons } from "./comparisons.mjs";
-import { candidatesOf, checkoutOf, driftOf, GROUND } from "./ground.mjs";
+import { candidatesOf, checkoutOf, citationsOf, cliEvidenceOf, driftOf, GROUND, HEADING } from "./ground.mjs";
 import { labelsOf, languageOf } from "./labels.mjs";
 import { createSyntax } from "./highlight.mjs";
 import { page } from "./page.mjs";
-import { check, compact, lineRead, modelOf, mechanismCounts, observationCurrent, ownerOf, sameRevision, sourceOf, staleCarried, weightCountsText, weightOverview, ESTABLISHED, VERDICTS, PURPOSES, SHOTS } from "./review.mjs";
+import { check, compact, lineRead, modelOf, mechanismCounts, observationCurrent, ownerOf, routeMatrix, sameRevision, sourceOf, staleCarried, weightCountsText, weightOverview, ACTORS, ESTABLISHED, VERDICTS, PURPOSES, SHOTS } from "./review.mjs";
 
 const cited = (ids) => ids?.length ? ` (${ids.join(", ")})` : "";
 // What a block or unit rests on: its findings, or for a question the questions it waits on.
 const grounds = (item) => cited(item.verdict === "question" ? item.questions.map((n) => `Q${n}`) : item.findings);
 
+// Keep recorded comparison fields literal when the printout is read as Markdown.
+const markdownText = (value) => String(value).replace(/[ \t]*[\r\n]+[ \t]*/g, " ")
+  .replace(/[\\`*_{}\[\]<>#|~&]/g, (c) => `&#${c.charCodeAt(0)};`);
+function witnessBlock(quote) {
+  const width = [...quote.matchAll(/`+/g)].reduce((max, run) => Math.max(max, run[0].length + 1), 3);
+  const fence = "`".repeat(width);
+  return `  ${fence}\n  ${quote.replaceAll("\n", "\n  ")}\n  ${fence}`;
+}
+
 // The review in the shape SKILL.md gives the report. The full text carries the decision cards, the tradeoffs and
 // the coverage limits: the critic and the verifier read this, not the page, so nothing analytical lives only in HTML.
-function markdown(review, { blocks, requirements, units, target, mechanisms, scenarios, together, questions, screens, key, recordSha, purpose, carried, ground }, t) {
+function markdown(review, { blocks, requirements, units, target, mechanisms, scenarios, together, questions, screens, key, recordSha, purpose, carried, ground, skillComparison }, t) {
   const list = (items, line) => items?.length ? items.map(line) : [t("none")];
   const word = (kind, value) => t(`${kind}.${value}`), capital = (text) => text[0].toUpperCase() + text.slice(1);
   const coverageWord = (kind) => t(kind === "not_checked" ? "coverage.not-checked" : `coverage.${kind}`);
@@ -57,34 +67,63 @@ function markdown(review, { blocks, requirements, units, target, mechanisms, sce
   const side = (s) => s ? `${t("edit")}: ${s.edit.join("; ")}. ${t("read")}: ${(s.read ?? []).join("; ") || t("nothing")}.` : t("as-now");
   const written = new Set(units.filter((u) => !u.existing).map((u) => u.name));
   const names = (label, ids) => ids?.length ? ` ${t(label)} ${ids.join(", ")}.` : "";
-  // A test that confirms a step, a link or a check: the run and the quoted assertion, for the verifier to check.
-  const confirmed = (list) => {
-    if (!list?.length) return "";
+  // A run that confirms a step, a link or a check: the run and the quoted line that shows it, for the verifier to check.
+  const evidenceKey = (list) => {
     const runs = list.map((s) => /^\/coverageStructured\/(\d+)$/.exec(String(s.ref ?? ""))).filter(Boolean)
       .map((m) => review.coverageStructured?.[+m[1]]).filter((c) => c?.kind === "ran");
     const head = review.passport?.head;
-    const key = runs.some((c) => sameRevision(c.revision, head)) ? "p.flow.confirmed"
+    return runs.some((c) => sameRevision(c.revision, head)) ? "p.flow.confirmed"
       : runs.some((c) => !c.revision || !head) ? "p.flow.confirmed-unknown" : "p.flow.confirmed-other";
-    return ` (${t(key)}: ${srcs(list)})`;
   };
+  const confirmed = (list) => list?.length ? ` (${t(evidenceKey(list))}: ${srcs(list)})` : "";
+  // The routes that say who acts, side by side at the session's steps they share: each cell is the route's step there,
+  // with the steps of the user, the agents and the scripts an edge joins to it, a return into it, its findings and
+  // questions, and the run that confirms it.
+  const matrix = routeMatrix(review);
+  const actorWord = (actor) => t(`p.lane.${actor}`).toLowerCase();
+  const cell = (route, c) => { const marks = [...c.users.map((k) => `${actorWord("user")} ${k + 1}`), ...c.agents.map((a) => `${a.name} ${a.k + 1}`), ...c.scripts.map((k) => `${actorWord("script")} ${k + 1}`),
+    ...(c.back ? ["↩"] : []), ...(c.items ? [t.count("p.count.items", c.items)] : []), ...(c.confirmed ? [t(evidenceKey(route.steps[c.step].confirmedBy))] : [])];
+    return `${c.step + 1}${marks.length ? ` (${marks.join("; ")})` : ""}`; };
+  // The places outside the diff that cite its lines and that nothing in the record follows, by the file that cites.
+  const loose = (ground?.citations?.list ?? []).filter((c) => !c.followed);
+  const citing = [...loose.reduce((m, c) => m.set(c.file, [...(m.get(c.file) ?? []), c]), new Map())];
   const resultWord = (r) => ({ pass: t("check.result.pass"), fail: t("check.result.fail"), "could-not-run": t("check.result.could-not-run"), observed: t("check.result.observed") })[r];
+  const skillSides = { before: "skill.compare.before", after: "skill.compare.after", searched: "skill.compare.searched" };
+  const obligations = skillComparison ? [`## ${t("skill.compare")}`, t("skill.compare.note"), ...skillComparison.routes.flatMap((route) => [
+    `### ${markdownText(route.currentTitle ?? route.previousTitle)}`,
+    ...["before", "after"].map((key) => `${t(skillSides[key])}: ${markdownText(skillComparison[key].revision ?? t("p.compare.unknown"))} · ${t("passport.diffSha")} ${skillComparison[key].diff}`),
+    `${t("skill.compare.reader")}: ${markdownText(route.reader)}`,
+    `${t("skill.compare.second")}: ${route.secondRead ? `${markdownText(route.secondRead.by)} — ${markdownText(route.secondRead.note)}` : t("skill.compare.no-second")}`,
+    `${t("skill.compare.limits")}: ${markdownText(route.limits)}`,
+    ...route.obligations.flatMap((row) => [`- ${t(`skill.fate.${row.fate}`)}: ${markdownText(row.text)} — ${t("skill.compare.reason")}: ${markdownText(row.reason)}`,
+      ...Object.entries(skillSides).flatMap(([key, label]) => row[key].map((s) => `  ${t(label)}: ${markdownText(s.at)}\n\n${witnessBlock(s.quote)}\n`))]),
+  ]), ""] : [];
   return [
     ...(review.passport ? [`${t("passport")}: ${(review.passport.links ?? []).map((l) => `${l.label} (${l.url})`).join("; ")}${review.passport.links?.length ? "; " : ""}`
-      + `${review.passport.repository} · ${t("passport.base")} ${review.passport.base} → ${t("passport.head")} ${review.passport.head} · ${t("passport.reviewed-at")} ${review.passport.reviewedAt}`, ""] : []),
+      + `${review.passport.repository} · ${t("passport.base")} ${markdownText(review.passport.base)} → ${t("passport.head")} ${markdownText(review.passport.head)} · ${t("passport.reviewed-at")} ${review.passport.reviewedAt}`, ""] : []),
     `## ${t("change")}`, [review.change.goal, review.change.why].filter(Boolean).join(" "), ...review.change.parts.map((part) => `- ${part}`),
     `${t("sources")}: ${review.change.sources.join("; ")}`,
     `${t("requirements")}:`, ...requirements.map((r) => `${r.id}. ${r.text} (${word("source", r.source)}${ESTABLISHED.has(r.source) ? "" : `, ${t("req.to-confirm")}`}; ${state(r)})${r.sources?.length ? ` — ${srcs(r.sources)}` : ""}${r.doubt ? ` ${t("reconsider")}: ${r.doubt}` : ""}`), "",
     // A route follows one behaviour through the code; the checking agents read its roles, links, stops and the tests
     // that confirm them here, and the verifier checks each confirmation against its run and its quoted assertion.
-    ...(review.routes?.length ? [`## ${t("routes")}`, ...review.routes.flatMap((r) => [`### ${r.title}${r.kind === "states" ? ` (${t("route.states")})` : ""}${r.requirements?.length ? ` (${t("requirement").toLowerCase()} ${r.requirements.join(", ")})` : ""}`,
+    ...(review.routes?.length ? [`## ${t("routes")}`, ...review.routes.flatMap((r) => [`### ${markdownText(r.title)}${r.kind === "states" ? ` (${t("route.states")})` : ""}${r.requirements?.length ? ` (${t("requirement").toLowerCase()} ${r.requirements.join(", ")})` : ""}`,
+      ...(r.phases ?? []).map((p) => `- **${markdownText(p.title)}** (${t("p.phase.steps", p.steps.join(", "))}): ${markdownText(p.outcome)}`),
       ...r.steps.map((step, k) => `${k + 1}. ${step.block !== undefined ? `B${step.block} \`${blocks[step.block - 1]?.path}:${blocks[step.block - 1]?.where}\`` : `\`${step.at}\` «${step.quote}» (${t("route.unchanged")})`}: ${step.role}`
-        + `${step.value ? ` ${t("route.value")}: ${step.value}` : ""}${step.via ? ` ${t("route.via")}: ${step.via}` : ""}`
+        + `${step.actor !== undefined ? ` ${t("route.actor")}: ${ACTORS.includes(step.actor) ? actorWord(step.actor) : step.actor}` : ""}${step.userWait ? ` · ${t("p.phase.wait")}` : ""}${step.value ? ` ${t("route.value")}: ${step.value}` : ""}${step.via ? ` ${t("route.via")}: ${step.via}` : ""}`
         + `${step.stops ? ` ${t("route.stops")}: ${step.stops.finding !== undefined ? step.stops.finding : `Q${step.stops.question}`}` : ""}`
         + `${step.findings?.length || step.questions?.length ? ` (${[...(step.findings ?? []).map(String), ...(step.questions ?? []).map((q) => `Q${q}`)].join(", ")})` : ""}${confirmed(step.confirmedBy)}`),
-      ...(r.links ?? []).map((l) => `   ${l.from} → ${l.to}: ${l.via}${l.question !== undefined ? ` (Q${l.question})` : ""}${confirmed(l.confirmedBy)}`)]), ""] : []),
+      ...(r.links ?? []).map((l) => `   ${l.from} → ${l.to}: ${l.via}${l.question !== undefined ? ` (Q${l.question})` : ""}${confirmed(l.confirmedBy)}`)]),
+      ...(matrix ? [`${t("route.matrix")}: ${matrix.columns.map((b) => `B${b}`).join(", ")}`, ...matrix.rows.map((row) => `- ${markdownText(review.routes[row.route].title)}: ${row.cells
+        .map((c, j) => `B${matrix.columns[j]} ${c ? cell(review.routes[row.route], c) : "—"}`).join(" · ")}`)] : []), ""] : []),
+    ...obligations,
     ...(ground?.unlisted.length ? [`${t("ground.unlisted", ground.unlisted.length, ground.found)}:`, ...ground.unlisted.map((c) => `- ${c.kind} \`${c.name}\` \`${c.at}\`: ${c.quote}`), ""] : []),
+    ...(ground?.cliMismatches?.length ? [`${t("ground.cli-title")}:`, ...ground.cliMismatches.map((m) =>
+      `- ${t("ground.cli-mismatch", m.at, m.flag)}; ${t("ground.cli-options", m.scriptAt, m.options.join(", "))}${m.followed ? ` · ${t("p.ground.followed")}` : ""}\n\n${witnessBlock(m.quote)}`), ""] : []),
     // the other side: steps the script found no entry point for, which the verifier confirms by reading
-    ...(ground?.unseen?.length ? [`${t("ground.unseen", ground.unseen.length, ground.steps)}:`, ...ground.unseen.map((u) => `- ${review.routes[u.route].title}, ${u.step + 1}. ${u.block ? `B${u.block} ` : ""}\`${u.block ? `${blocks[u.block - 1]?.path}:${blocks[u.block - 1]?.where}` : u.at}\`: ${review.routes[u.route].steps[u.step].role}`), ""] : []),
+    ...(ground?.unseen?.length ? [`${t("ground.unseen", ground.unseen.length, ground.steps)}:`, ...ground.unseen.map((u) => `- ${markdownText(review.routes[u.route].title)}, ${u.step + 1}. ${u.block ? `B${u.block} ` : ""}\`${u.block ? `${blocks[u.block - 1]?.path}:${blocks[u.block - 1]?.where}` : u.at}\`: ${review.routes[u.route].steps[u.step].role}`), ""] : []),
+    // the places outside the diff that cite its lines and that the record does not follow, for the checking agents
+    ...(citing.length ? [`${t("ground.citations", loose.length, ground.citations.found)}:`, ...citing.map(([f, list]) => `- \`${f}\` (${list.length}): ${list
+      .map((c) => `${c.at.slice(f.length + 1)} → \`${c.cites}\`${c.beyond ? ` (${t("ground.beyond")})` : ""}`).join("; ")}`), ""] : []),
     `## ${t("verdict")}`, review.verdict, `${t("now")}: ${review.now}`, `${t("target")}: ${review.target}`, `${t("recommendation")}: ${review.recommendation}`,
     ...(review.steps ?? []).map((step, index) => `${index + 1}. ${step.text}${cited(step.findings)}`), "",
     `## ${t("findings")}`, ...list(review.findings, (f) => `### ${f.id}. ${f.title} (${word("direction", f.direction)}; ${word("evidence", f.evidence)})\n\`${f.at}\`: ${f.what}`
@@ -154,7 +193,7 @@ function scaffold(input, target) {
     for (const line of hunk) {
       const run = runs.at(-1), last = run.at(-1);
       if (line.kind === "ctx") { if (run.length) runs.push([]); continue; }
-      const starts = prose ? run.some((l) => !blank(l)) && /^#{1,6}\s/.test(line.text) : last && blank(last) && !blank(line) && /^\S/.test(line.text);
+      const starts = prose ? run.some((l) => !blank(l)) && HEADING.test(line.text) : last && blank(last) && !blank(line) && /^\S/.test(line.text);
       if (starts) runs.push([line]); else run.push(line);
     }
     return runs.filter((run) => run.some((line) => !blank(line))).map((run) => {
@@ -172,7 +211,7 @@ function scaffold(input, target) {
 }
 
 // A continuation: the new record's blocks whose changed lines read exactly as one of the previous record's blocks, in
-// the same order and found once, take that block's description, unit, kind and requirements. A block the previous
+// the same order and found once in each diff, take that block's description, unit, kind and requirements. A block the previous
 // record kept stays kept and is marked carried, not read again; one it did not keep is left to judge. The rest of the
 // scaffold stays as it was, less the lines carried. Nothing is matched by a near likeness.
 function carry(previousPath, target) {
@@ -184,19 +223,29 @@ function carry(previousPath, target) {
   if (review.blocks.some((b) => b.verdict || b.does || b.carried) || review.previous) throw new Error(`${target} is not a fresh scaffold; carry runs right after scaffold, before any block is written`);
   const prevOwner = ownerOf(prev, p.files), curOwner = ownerOf(review, cur.files), key = (file, l) => `${file.path}\n${address(l)}`, taken = new Set();
   const carriedBlocks = [];
+  const uniqueStart = (lines, seq) => {
+    let found = -1;
+    for (let i = 0; i + seq.length <= lines.length; i++) {
+      if (!seq.every((value, j) => lineRead(lines[i + j]) === value)) continue;
+      if (found !== -1) return -1;
+      found = i;
+    }
+    return found;
+  };
   prev.blocks.forEach((b, i) => {
     const pf = p.files.find((f) => f.path === b.path), nf = cur.files.find((f) => f.path === b.path);
     if (!pf || !nf) return;
     const plines = changedLines(pf), at = plines.map((l, k) => prevOwner.get(key(pf, l)) === i ? k : -1).filter((k) => k >= 0);
     if (!at.length || at.at(-1) - at[0] + 1 !== at.length) return;
-    const seq = at.map((k) => lineRead(plines[k])), nlines = changedLines(nf), hits = [];
-    for (let s = 0; s + seq.length <= nlines.length; s++) if (seq.every((x, j) => lineRead(nlines[s + j]) === x)) hits.push(s);
-    if (hits.length !== 1) return;
-    const run = nlines.slice(hits[0], hits[0] + seq.length);
+    const seq = at.map((k) => lineRead(plines[k]));
+    if (uniqueStart(plines, seq) === -1) return;
+    const nlines = changedLines(nf), start = uniqueStart(nlines, seq);
+    if (start === -1) return;
+    const run = nlines.slice(start, start + seq.length);
     if (run.some((l) => taken.has(key(nf, l)))) return;
     run.forEach((l) => taken.add(key(nf, l)));
     const of = (kind) => compact(run.filter((l) => l.kind === kind).map(numberOf));
-    carriedBlocks.push({ from: i + 1, at: [cur.files.indexOf(nf), nlines.indexOf(run[0])], block: { path: nf.path, ...(of("add") ? { added: of("add") } : {}), ...(of("del") ? { removed: of("del") } : {}),
+    carriedBlocks.push({ from: i + 1, at: [cur.files.indexOf(nf), start], block: { path: nf.path, ...(of("add") ? { added: of("add") } : {}), ...(of("del") ? { removed: of("del") } : {}),
       does: b.does ?? "", serves: b.serves ?? [], ...(b.unit ? { unit: b.unit } : {}), ...(b.kind ? { kind: b.kind } : {}), ...(b.verdict === "keep" ? { verdict: "keep", carried: true } : { verdict: "" }) } });
   });
   const rest = review.blocks.flatMap((b, j) => {
@@ -286,24 +335,30 @@ try {
     // The checkout at its commit: every line the diff adds must stand there, or this is not the reviewed state.
     const checkout = checkoutOf(repo), drift = driftOf(files, checkout, review.passport?.head);
     if (drift) throw new Error(`${checkout.root}${checkout.sha ? ` at ${checkout.sha.slice(0, 12)}` : ""} is not the reviewed state: ${drift}. Check out the reviewed head and run ground again`);
-    if (!checkout.sha) console.error(`warning: ${checkout.root} is no git checkout: its files are read as they are now, and no callers are listed`);
+    if (!checkout.sha) console.error(`warning: ${checkout.root} is no git checkout: its files are read as they are now, and no callers or citations of its lines are listed`);
     if (!review.passport?.head && files.every((f) => !f.hunks.flat().some((l) => l.kind === "add"))) console.error("warning: the diff has no added lines and names no reviewed head; the checkout's revision is not established");
-    fs.writeFileSync(path.join(directory, GROUND), `${JSON.stringify({ diff_sha256: review.diff.sha256, repo: checkout.root, sha: checkout.sha, candidates: candidatesOf(files, checkout) }, null, 1)}\n`);
+    const cites = citationsOf(files, checkout), { mismatches: cliMismatches } = cliEvidenceOf(files, checkout);
+    fs.writeFileSync(path.join(directory, GROUND), `${JSON.stringify({ diff_sha256: review.diff.sha256, repo: checkout.root, sha: checkout.sha, candidates: candidatesOf(files, checkout),
+      ...(cites ? { citations: cites.citations, citations_more: cites.more } : {}), ...(cliMismatches.length ? { cliMismatches } : {}) }, null, 1)}\n`);
     const { errors, warnings, ground } = check(review, files, directory, checkout.root);
     for (const warning of warnings) console.error(`warning: ${warning}`);
     if (errors.length) console.error(`Fix these ${errors.length} and run check again:\n${errors.map((e) => `- ${e}`).join("\n")}`);
-    console.log(`${GROUND}: ${ground?.found ?? 0} places found in the changed code, ${ground?.unlisted.length ?? 0} on no route; ${ground?.unseen?.length ?? 0} of ${ground?.steps ?? 0} route steps in production code it did not find; ${ground?.checked ?? 0} quotes read at their places, ${ground?.skipped ?? 0} not read (another revision, a base line, or no file).`);
+    const c = ground?.citations;
+    console.log(`${GROUND}: ${ground?.found ?? 0} places found in the changed code, ${ground?.unlisted.length ?? 0} on no route; ${ground?.unseen?.length ?? 0} of ${ground?.steps ?? 0} route steps in production code it did not find; `
+      + `${c ? `${c.found}${c.more ? ` (and ${c.more} more not listed)` : ""} places outside the diff cite its lines, ${c.beyond} past the end of a file, ${c.list.filter((x) => !x.followed).length} followed by nothing in the record; ` : ""}`
+      + `${ground?.checked ?? 0} quotes read at their places, ${ground?.skipped ?? 0} not read (another revision, a base line, or no file).`);
     process.exit(errors.length ? 1 : 0);
   } else if (["render", "check"].includes(command) && argument) {
     const bytes = fs.readFileSync(argument), review = JSON.parse(bytes.toString("utf8")), directory = path.dirname(path.resolve(argument));
     const trustedRepo = process.argv[4] ? path.resolve(process.argv[4]) : undefined;
-    const { files, fault } = changeOf(review, directory), { errors, warnings = [], owner, ground = null } = fault ? { errors: [fault], owner: new Map() } : check(review, files, directory, trustedRepo);
+    const { files, fault } = changeOf(review, directory), { errors, warnings = [], owner, ground = null, checkout, skillComparison } = fault
+      ? { errors: [fault], owner: new Map() } : check(review, files, directory, trustedRepo);
     if (errors.length) {
       console.error(`The review does not match the diff; fix these ${errors.length} and check again:\n${errors.map((e) => `- ${e}`).join("\n")}`);
       process.exit(1);
     }
     // The record's identity is computed from its bytes, never stored in it; the page and the printout carry it.
-    const model = { ...modelOf(review, files, owner, directory), recordSha: createHash("sha256").update(bytes).digest("hex"), ground };
+    const model = { ...modelOf(review, files, owner, directory), recordSha: createHash("sha256").update(bytes).digest("hex"), ground, skillComparison };
     for (const warning of warnings) console.error(`warning: ${warning}`);
     // One verdict over a large block is where a needless part hides: the check cannot see decisions, only size. A block
     // that says in "whole" why it is one decision is not warned of; the printout carries the reason to the critic.
@@ -317,7 +372,8 @@ try {
     const target = argument.replace(/(\.json)?$/, ".html");
     // One Shiki highlighter per render: the page receives ready spans and CSS, and the HTML loads nothing.
     const syntax = await createSyntax(files);
-    fs.writeFileSync(target, page(review, files, model, { syntax, directory }));
+    const cliContracts = checkout && !driftOf(files, checkout, review.passport?.head) ? cliEvidenceOf(files, checkout).contracts : undefined;
+    fs.writeFileSync(target, page(review, files, model, { syntax, directory, cliContracts }));
     console.log(`${markdown(review, model, labelsOf(review))}\n\n${labelsOf(review)("page")}: ${target}`);
   } else {
     console.error("usage: report.mjs scaffold <diff> <review.json> | report.mjs carry <previous/review.json> <review.json> | report.mjs lines <diff | review.json> | report.mjs ground <review.json> <repo> | report.mjs comparisons <review.json> [<base-root> <head-root>] | report.mjs check <review.json> [<repo>] | report.mjs render <review.json> [<repo>]");

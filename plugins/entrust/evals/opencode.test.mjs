@@ -993,10 +993,10 @@ test("live observer reads pending POST and callback from the owner and falls bac
   } finally { s.releaseAdmission?.(); if (run.child.exitCode === null) run.child.kill("SIGKILL"); await run.done; await s.close(); }
 });
 test("live RESUME observer names the new input and excludes the earlier turn", async () => {
-  const s = await fakeOpenCode("slow"); s.slowMs = 100;
+  const s = await fakeOpenCode();
   try {
     const first = await driverRun(s, { headers: "VARIANT: high\n" }); assert.equal(first.code, 0, first.err);
-    s.slowMs = 2400;
+    s.holdNextTurn = true;
     const state = path.dirname(path.dirname(first.path)), dir = path.dirname(first.path), report = path.join(dir, "live-resume.json");
     const input = path.join(dir, "resume-input.txt");
     fs.writeFileSync(input, prompt(`ALLOW_NO_COMMANDS: yes\nRESUME: ${first.path}\n`));
@@ -1005,12 +1005,13 @@ test("live RESUME observer names the new input and excludes the earlier turn", a
       { env: { ...cli.env, ENTRUST_STATE_DIR: state, ENTRUST_PLAN_MODEL: "router/deepseek/flash" }, killAfterMs: 12000 });
     try {
       const end = Date.now() + 7000;
-      while (s.prompts < 2 && Date.now() < end && run.child.exitCode === null) await new Promise((resolve) => setTimeout(resolve, 20));
-      assert.equal(s.prompts, 2, run.stderrSoFar());
+      while (!s.finishHeldTurn && Date.now() < end && run.child.exitCode === null) await new Promise((resolve) => setTimeout(resolve, 20));
+      assert.equal(typeof s.finishHeldTurn, "function", run.stderrSoFar());
       const live = await readObservation(report, "messages");
       assert.equal(live.state, "live"); assert.equal(live.sessionID, first.report.sessionID);
       assert.equal(live.inputIds.length, 1); assert.notEqual(live.inputIds[0], first.report.turnId);
       assert.equal(live.messages.some((m) => m.id === first.report.turnId || m.id === "msg_answer_1"), false);
+      s.finishHeldTurn();
       const result = await run.done; assert.equal(result.code, 0, result.err);
       const terminal = JSON.parse(fs.readFileSync(report));
       assert.equal(terminal.variant, "high"); assert.equal(terminal.sessionID, first.report.sessionID);
@@ -2052,4 +2053,7 @@ test("one official --stop at the OpenCode startup boundary returns the terminal 
 // A single case (or a /substring/ pattern) runs alone: `node opencode.test.mjs <name>`.
 const only = process.argv[2];
 const selected = only ? cases.filter((c) => c.name.includes(only)) : cases;
-process.exitCode = summarize(await runCases(selected), selected.length);
+// Cases use their own servers and state directories; overlap their driver polls without shortening the tested clocks.
+const lanes = only ? [selected] : [selected.filter((_, i) => i % 2 === 0), selected.filter((_, i) => i % 2 === 1)];
+const failures = await Promise.all(lanes.map((lane) => runCases(lane)));
+process.exitCode = summarize(failures[0] + (failures[1] ?? 0), selected.length);
