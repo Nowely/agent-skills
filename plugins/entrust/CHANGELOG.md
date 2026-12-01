@@ -9,6 +9,7 @@ forensics remain in the repository references and release notes.
   Orchestrated deliveries tie promised evidence to the revision handed over. Design work traces a
   named behavioural reference through its interaction and leaves unobserved states open.
 - Opening a phase step or transition with the keyboard focuses the revealed answer and scrolls its heading into view.
+- Added review exercises for rechecking findings after a revision, verifying the evidence behind a keep decision and distinguishing a callback observation from a downstream result.
 
 ## 0.54.0 — 2026-12-01
 
