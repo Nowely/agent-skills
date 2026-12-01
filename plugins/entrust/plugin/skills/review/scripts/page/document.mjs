@@ -36,6 +36,12 @@ export function skillComparisonHtml(comparison, route, t, esc) {
     <ol class="plain skill-obligations">${rows}</ol></section>`;
 }
 
+export function cliMismatchHtml(rows, t, esc) {
+  if (!rows?.length) return "";
+  return `<details class="ground" open><summary>${esc(t("ground.cli-title"))}</summary><ul class="plain ground-list">${rows.map((m) =>
+    `<li>${esc(t("ground.cli-mismatch", m.at, m.flag))} · ${esc(t("ground.cli-options", m.scriptAt, m.options.join(", ")))}${m.followed ? ` · ${esc(t("p.ground.followed"))}` : ""}<div class="mono small sub">${esc(m.quote)}</div></li>`).join("")}</ul></details>`;
+}
+
 // `picture(screen, kind)` gives a picture given as a file, as data: the island carries only that it is there.
 export function documentOf(data, t, picture) {
   const ids = (prefix, list) => list.map((id) => esc(prefix + id)).join(", ");
@@ -82,6 +88,7 @@ ${data.steps.length ? `<ol>${data.steps.map((s) => `<li>${prose(s.text)}${s.find
  ${data.routes.length ? `<h3>${esc(t("routes"))}</h3>${matrixDoc(data.matrix)}<ol>${data.routes.map((r) => `<li><b>${prose(r.title)}</b>${r.kind === "states" ? ` (${esc(t("route.states"))})` : ""}${r.requirements.length ? ` (${ids("R", r.requirements)})` : ""}${phaseDoc(r.phaseMap)}
  <ol>${r.steps.map((s) => `<li>${s.block !== null ? `B${esc(s.block)}` : `<code>${esc(s.at)}</code> «${esc(s.quote)}» (${esc(t("route.unchanged"))})`}: ${prose(s.role)}${actor(s)}${s.value ? ` <span class="muted">${esc(t("route.value"))}: ${prose(s.value)}</span>` : ""}${s.via ? ` <span class="muted">${esc(t("route.via"))}: ${prose(s.via)}</span>` : ""}${s.findings.length || s.questions.length ? ` (${[...s.findings.map((f) => `F${esc(f)}`), ...s.questions.map((q) => `Q${esc(q)}`)].join(", ")})` : ""}${s.stops ? ` · ${esc(t("route.stops"))}: ${s.stops.finding !== null ? `F${esc(s.stops.finding)}` : `Q${esc(s.stops.question)}`}` : ""}${confirmation(s.confirmedBy)}</li>`).join("")}</ol>${r.links ? `<ul>${r.links.map((l) => `<li>${esc(l.from)} → ${esc(l.to)}: ${prose(l.via)}${l.question !== null ? ` (Q${esc(l.question)})` : ""}${confirmation(l.confirmedBy)}</li>`).join("")}</ul>` : ""}</li>`).join("")}</ol>${comparisonDoc(data.comparison)}` : ""}
 ${(data.skillComparison?.routes ?? []).map((r) => skillComparisonHtml(data.skillComparison, r, t, esc)).join("")}
+${cliMismatchHtml(data.ground?.cliMismatches, t, esc)}
 <h3>${esc(t("requirements"))}</h3><table class="stbl"><tr><th>#</th><th>${esc(t("requirement"))}</th><th>${esc(t("status"))}</th><th>${esc(t("p.diff"))}</th></tr>
 ${data.requirements.map((r, i, all) => `${all.some((x) => !x.established) && (i === 0 || all[i - 1].established !== r.established) ? `<tr><th colspan="4">${esc(t(r.established ? "req.established" : "req.confirm-group"))}</th></tr>` : ""}<tr><td>R${esc(r.id)}</td><td>${prose(r.text)}<div class="muted">${esc(t("source"))}: ${esc(t(`source.${r.source}`))}${r.sources.length ? ` · ${r.sources.map((x) => esc(x.text)).join("; ")}` : ""}</div>${r.doubt ? `<div class="muted">${esc(t("p.req.doubt"))}: ${prose(r.doubt)}</div>` : ""}</td><td>${reqStatus(r)}</td><td>${r.blocks.length ? ids("B", r.blocks) : esc(t("p.req.none-linked"))}</td></tr>`).join("\n")}
 </table>

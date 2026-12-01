@@ -43,8 +43,12 @@ revision](#the-next-revision) for a change reviewed before, [generated files](#g
    those places for them.
    It also saves `citations`: each place outside the diff's added lines that cites, as `path:line`, a line the diff
    adds or one past the end of its file, with the citing line, and in `citations_more` how many more it found than it
-   lists. This list too is found by script and not complete; the printout gives the citations the record does not
-   follow.
+    lists. This list too is found by script and not complete; the printout gives the citations the record does not
+    follow.
+    For a changed skill, `ground` can also find unsupported long options in literal `node "<skill-dir>/scripts/…"`
+    calls on changed Markdown lines, or in calls to a changed script. It compares with the supported options of a
+    recognized closed JavaScript `argv` parser. It reads the source without executing the command; other parsers,
+    dynamic arguments and other script contracts still need review.
 4. `node "<skill-dir>/scripts/report.mjs" check <out>/review.json <repo>` until it passes. The repository argument
    authorizes reading that checkout, not a path chosen by `ground.json`. Without it, quotes are checked beside the
    record only and a warning says the repository was not checked. It checks the fields, the
@@ -56,7 +60,9 @@ revision](#the-next-revision) for a change reviewed before, [generated files](#g
    the end of its file. A citation is followed when a place the record names (`at`) is at the citing line or, in a
    file of prose such as Markdown, anywhere under the heading that holds it; or when a coverage statement names in
    backticks the citing file or a folder that holds it. Answer the warnings with a finding, a question, an idea or a
-   source at the citing place, or with a coverage statement that names the files not followed.
+    source at the citing place, or with a coverage statement that names the files not followed.
+    A documented call with an unsupported option warns until a finding or question names the call's line. The
+    call and the parser's address stay visible in the report.
    It cannot check that the words are true, nor that a place named to reject a challenge refutes it.
 5. Read the record itself back as a whole, not the printout, which gives no block's lines: the verdict,
    `now`, `target`, units, mechanism decisions and steps describe one solution; a removal leaves no orphaned state;

@@ -11,7 +11,7 @@ import { esc } from "./text.mjs";
 import { decisionRuntime } from "./decisions.mjs";
 import path from "node:path";
 import { edgesOf, hasLanes, keyOf, laneOf, observationCurrent, phaseMapOf, previousOf, routeMatrix, sameRevision, sourceOf, weightOverview, LANES, PURPOSES, SHOTS } from "./review.mjs";
-import { documentOf, skillComparisonHtml } from "./page/document.mjs";
+import { cliMismatchHtml, documentOf, skillComparisonHtml } from "./page/document.mjs";
 
 const read = (name) => fs.readFileSync(new URL(`./page/${name}`, import.meta.url), "utf8");
 const RUNTIME = read("runtime.js").trim(), STYLE = read("page.css");
@@ -250,7 +250,7 @@ export function page(review, files, model, { syntax, directory } = {}) {
     ground: model.ground ? { found: model.ground.found, checked: model.ground.checked,
       unlisted: model.ground.unlisted.map((c) => ({ kind: c.kind, name: c.name, at: c.at, quote: c.quote, place: placeOf(c.at) })),
       steps: model.ground.steps ?? 0, unseen: (model.ground.unseen ?? []).map((u) => ({ route: u.route, step: u.step, block: u.block, at: u.at })),
-      citations: citationsForPage(model.ground.citations, placedOn, placeOf) } : null,
+      citations: citationsForPage(model.ground.citations, placedOn, placeOf), cliMismatches: model.ground.cliMismatches ?? [] } : null,
     screens: model.screens.map((s) => ({ name: s.name, match: Boolean(s.match), missing: s.missing, revision: s.revision ?? null, provenance: s.provenance,
       sources: sources(s.sources), differences: s.differences.map((d) => ({ what: d.what, why: d.why, finding: d.finding === undefined ? null : String(d.finding) })),
       // A picture given as a file travels once, in the document's <img data-pic>; the runtime takes it from there.
@@ -332,7 +332,7 @@ ${data.order.map((fi) => fileMarkup(fi, files[fi], hunks[fi], data.blocks, doc.b
 ${doc.details}
 <script type="application/json" id="data">${json}</script>
 <script>
-${RUNTIME}(${decisionRuntime.toString()}, ${skillComparisonHtml.toString()});
+${RUNTIME}(${decisionRuntime.toString()}, ${skillComparisonHtml.toString()}, ${cliMismatchHtml.toString()});
 </script>
 </body>
 </html>

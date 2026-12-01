@@ -21,7 +21,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { address, blank, changedLines, numberOf, parseDiff } from "./diff.mjs";
 import { comparisons } from "./comparisons.mjs";
-import { candidatesOf, checkoutOf, citationsOf, driftOf, GROUND, HEADING } from "./ground.mjs";
+import { candidatesOf, checkoutOf, citationsOf, cliMismatchesOf, driftOf, GROUND, HEADING } from "./ground.mjs";
 import { labelsOf, languageOf } from "./labels.mjs";
 import { createSyntax } from "./highlight.mjs";
 import { page } from "./page.mjs";
@@ -116,6 +116,8 @@ function markdown(review, { blocks, requirements, units, target, mechanisms, sce
         .map((c, j) => `B${matrix.columns[j]} ${c ? cell(review.routes[row.route], c) : "—"}`).join(" · ")}`)] : []), ""] : []),
     ...obligations,
     ...(ground?.unlisted.length ? [`${t("ground.unlisted", ground.unlisted.length, ground.found)}:`, ...ground.unlisted.map((c) => `- ${c.kind} \`${c.name}\` \`${c.at}\`: ${c.quote}`), ""] : []),
+    ...(ground?.cliMismatches?.length ? [`${t("ground.cli-title")}:`, ...ground.cliMismatches.map((m) =>
+      `- ${t("ground.cli-mismatch", m.at, m.flag)}; ${t("ground.cli-options", m.scriptAt, m.options.join(", "))}${m.followed ? ` · ${t("p.ground.followed")}` : ""}\n\n${witnessBlock(m.quote)}`), ""] : []),
     // the other side: steps the script found no entry point for, which the verifier confirms by reading
     ...(ground?.unseen?.length ? [`${t("ground.unseen", ground.unseen.length, ground.steps)}:`, ...ground.unseen.map((u) => `- ${markdownText(review.routes[u.route].title)}, ${u.step + 1}. ${u.block ? `B${u.block} ` : ""}\`${u.block ? `${blocks[u.block - 1]?.path}:${blocks[u.block - 1]?.where}` : u.at}\`: ${review.routes[u.route].steps[u.step].role}`), ""] : []),
     // the places outside the diff that cite its lines and that the record does not follow, for the checking agents
@@ -334,9 +336,9 @@ try {
     if (drift) throw new Error(`${checkout.root}${checkout.sha ? ` at ${checkout.sha.slice(0, 12)}` : ""} is not the reviewed state: ${drift}. Check out the reviewed head and run ground again`);
     if (!checkout.sha) console.error(`warning: ${checkout.root} is no git checkout: its files are read as they are now, and no callers or citations of its lines are listed`);
     if (!review.passport?.head && files.every((f) => !f.hunks.flat().some((l) => l.kind === "add"))) console.error("warning: the diff has no added lines and names no reviewed head; the checkout's revision is not established");
-    const cites = citationsOf(files, checkout);
+    const cites = citationsOf(files, checkout), cliMismatches = cliMismatchesOf(files, checkout);
     fs.writeFileSync(path.join(directory, GROUND), `${JSON.stringify({ diff_sha256: review.diff.sha256, repo: checkout.root, sha: checkout.sha, candidates: candidatesOf(files, checkout),
-      ...(cites ? { citations: cites.citations, citations_more: cites.more } : {}) }, null, 1)}\n`);
+      ...(cites ? { citations: cites.citations, citations_more: cites.more } : {}), ...(cliMismatches.length ? { cliMismatches } : {}) }, null, 1)}\n`);
     const { errors, warnings, ground } = check(review, files, directory, checkout.root);
     for (const warning of warnings) console.error(`warning: ${warning}`);
     if (errors.length) console.error(`Fix these ${errors.length} and run check again:\n${errors.map((e) => `- ${e}`).join("\n")}`);

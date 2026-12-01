@@ -1,7 +1,7 @@
 // The review page's client: Summary, Decisions, Diff and Details over one record. page.mjs inlines this file and
 // calls it with decisions.mjs's runtime, the one owner of the owner's answers; the record comes from the JSON island,
 // the diff's rows from each file's <noscript>, and every word from the record language's catalog in labels.mjs.
-(function reviewPage(decisionRuntime, skillComparisonHtml) {
+(function reviewPage(decisionRuntime, skillComparisonHtml, cliMismatchHtml) {
 "use strict";
 performance.mark("app-start");
 const D = JSON.parse(document.getElementById("data").textContent);
@@ -947,7 +947,7 @@ function groundHtml() {
     <ul class="plain ground-list">${g.unseen.map((u) => `<li><a class="linkbtn" href="#summary/route${u.route + 1}/step${u.step + 1}">${prose(D.routes[u.route].title)} · ${n(u.step + 1)}. ${prose(D.routes[u.route].steps[u.step].role)}</a><div class="mono small sub">${esc(u.block ? `B${u.block} ${u.at}` : u.at)}</div></li>`).join("")}</ul></details>` : "";
   const unlisted = g.unlisted.length ? `<details class="ground"><summary>${esc(L("ground.unlisted", n(g.unlisted.length), n(g.found)))}</summary><p class="muted small">${esc(L("p.ground.note"))}</p>
     <ul class="plain ground-list">${g.unlisted.map((c) => `<li><span class="tag neutral">${esc(kinds[c.kind] ?? c.kind)}</span> <code>${esc(c.name)}</code> ${c.place?.file != null && !c.place.base ? `<a class="linkbtn mono small" href="#diff/line/${c.place.file}:+${c.place.line}">${esc(c.at)}</a>` : `<span class="mono small muted">${esc(c.at)}</span>`}<div class="mono small sub">${esc(c.quote)}</div></li>`).join("")}</ul></details>` : "";
-  return unlisted + unseen + citedHtml(g.citations);
+  return cliMismatchHtml(g.cliMismatches, L, esc) + unlisted + unseen + citedHtml(g.citations);
 }
 // The places outside the diff that cite its lines, by the file that cites them, those the record does not follow
 // first: each citing line with its words, the line it cites opening in Diff, and a mark when that line is past the

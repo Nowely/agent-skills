@@ -552,6 +552,81 @@ export function followedCitations(g, review) {
     more: Number.isInteger(g.citations_more) ? g.citations_more : 0, list };
 }
 
+// Recognize the closed argv loop used by skill checkers. A usage string or a
+// collection of flag literals alone is not evidence that other options fail.
+function closedOptions(lines) {
+  const loop = /^\s*for \(let args = process\.argv\.slice\(2\), i = 0; i < args\.length; i\+\+\) \{$/;
+  const option = /^\s*if \((.+)\) option\[args\[i\]\.slice\(2\)\] = args\[\+\+i\] \?\? "";$/;
+  const reject = /^\s*const unknown = dirs\.find\(\(d\) => d\.startsWith\("-"\)\);$/;
+  const start = lines.findIndex((line) => loop.test(line));
+  if (start === -1) return null;
+  const condition = option.exec(lines[start + 1] ?? "")?.[1];
+  if (!condition || lines[start + 2]?.trim() !== "else dirs.push(args[i]);" || lines[start + 3]?.trim() !== "}") return null;
+  const guard = lines.findIndex((line, i) => i > start && reject.test(line));
+  if (guard === -1 || !/^\s*if \(unknown\) usage\(/.test(lines[guard + 1] ?? "")) return null;
+  const usage = lines.findIndex((line, i) => i > start && /^\s*const usage = \(\w+\) => \{$/.test(line));
+  if (usage === -1 || usage > guard || !/^\s*process\.exit\(2\);\s*\};/m.test(lines.slice(usage, guard).join("\n"))) return null;
+  const options = condition.split(/\s+\|\|\s+/).map((part) => /^args\[i\] === "(--[a-z][\w-]*)"$/.exec(part)?.[1]);
+  return options.every(Boolean) ? { options, line: start + 2 } : null;
+}
+
+const skillFolder = (name) => /^((?:.*\/)?skills\/[^/]+)\//.exec(name)?.[1];
+const markdownPage = /\.md$/i;
+const jsEntry = /\.[cm]?js$/;
+
+// Inspect documented calls in the skill whose page or script changed. A
+// command may be inline code or a standalone line of a shell example.
+export function cliMismatchesOf(files, checkout) {
+  const changed = new Map(files.filter((f) => markdownPage.test(f.path) || jsEntry.test(f.path)).map((f) => [f.path,
+    new Set(f.hunks.flat().filter((l) => l.kind === "add").map((l) => l.new))]));
+  const skills = [...new Set([...changed.keys()].map(skillFolder).filter(Boolean))];
+  if (!skills.length) return [];
+  let pages = [...changed.keys(), ...skills.map((folder) => `${folder}/SKILL.md`)];
+  if (checkout.sha) {
+    const tree = git(checkout.root, ["ls-tree", "-r", "-z", "--name-only", checkout.sha, "--", ...skills]);
+    if (tree.status !== 0 || tree.stderr) return [];
+    pages = tree.stdout.split("\0");
+  }
+  const read = reader(path.resolve(checkout.root), checkout.sha), parsers = new Map(), mismatches = [];
+  const docs = [...new Set(pages)].filter((name) => markdownPage.test(name) && skills.includes(skillFolder(name)));
+  read.many(docs);
+  for (const name of docs) for (const [i, line] of (read(name) ?? []).entries()) {
+    const inline = [...line.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
+    for (const code of inline.length ? inline : [line.trim()]) {
+      const call = /^node\s+(?:"<skill-dir>\/([^"]+)"|'<skill-dir>\/([^']+)'|<skill-dir>\/([^\s]+))\s+(.+)$/.exec(code.trim());
+      if (!call) continue;
+      const entry = call[1] ?? call[2] ?? call[3], command = call[4];
+      if (!/^scripts\/(?:[\w.-]+\/)*[\w.-]+\.[cm]?js$/.test(entry) || entry.split("/").includes("..") || /[;&|$\\]/.test(command)) continue;
+      const script = `${skillFolder(name)}/${entry}`;
+      if (!changed.get(name)?.has(i + 1) && !changed.has(script)) continue;
+      if (!parsers.has(script)) parsers.set(script, closedOptions(read(script) ?? []));
+      const parser = parsers.get(script);
+      if (!parser) continue;
+      const args = command.match(/"[^"]*"|'[^']*'|\S+/g) ?? [];
+      const unknown = new Set();
+      for (let k = 0; k < args.length; k++) {
+        const arg = args[k].replace(/^(['"])(.*)\1$/, "$2");
+        if (parser.options.includes(arg)) k++;
+        else if (/^--[a-z][\w-]*(?:=\S*)?$/.test(arg)) unknown.add(arg);
+      }
+      for (const flag of unknown) mismatches.push({ at: `${name}:${i + 1}`, quote: code.trim(), flag,
+        scriptAt: `${script}:${parser.line}`, options: parser.options });
+    }
+  }
+  return mismatches;
+}
+
+export function followedCliMismatches(ground, review) {
+  const issues = [...(Array.isArray(review.findings) ? review.findings : []), ...(Array.isArray(review.questions) ? review.questions : [])]
+    .map((item) => placeOf(item?.at)).filter(Boolean);
+  return (Array.isArray(ground?.cliMismatches) ? ground.cliMismatches : []).flatMap((m) => {
+    const place = placeOf(m?.at), script = placeOf(m?.scriptAt);
+    if (!place || !script || typeof m.flag !== "string" || typeof m.quote !== "string" || !Array.isArray(m.options) ||
+      !m.options.every((option) => typeof option === "string")) return [];
+    return [{ ...m, followed: issues.some((other) => overlaps(place, other)) }];
+  });
+}
+
 // The places the script found that enter the change: all but the helpers it keeps as `inner`.
 export const entriesOf = (candidates) => candidates.filter((c) => c.kind !== "inner");
 // The other side of the disagreement: a route's step in production code where the script found no entry point — not

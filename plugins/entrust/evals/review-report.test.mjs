@@ -1015,6 +1015,60 @@ test("ground lists the places in the repository that cite the diff's lines by a 
     return q.status === 0 && JSON.stringify(empty.citations) === "[]" && empty.citations_more === 0 && !/outside the diff/.test(q.stderr) || `uncited: ${q.stderr} ${JSON.stringify(empty.citations)}`;
   });
 
+test("ground finds unsupported options in documented skill calls and keeps them visible once addressed",
+  "a script contract mismatch is a finding about the skill, not an invalid review or a reason to run the documented command",
+  () => {
+    const dir = fs.mkdtempSync(path.join(run, "skill-cli-")), repoDir = path.join(dir, "repo"), out = path.join(dir, "out");
+    const skill = "skills/sample/SKILL.md", script = "skills/sample/scripts/check.mjs", opaque = "skills/sample/scripts/opaque.mjs";
+    fs.mkdirSync(path.join(repoDir, "skills/sample/scripts"), { recursive: true });
+    fs.mkdirSync(out);
+    const git = (...args) => spawnSync("git", ["-C", repoDir, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", ...args], { encoding: "utf8" }).stdout;
+    const put = (file, contents) => fs.writeFileSync(path.join(repoDir, file), contents);
+    const command = 'node "<skill-dir>/scripts/check.mjs" <dir> --against <base>';
+    put(skill, `# Sample\nRun \`${command} --outputs <file>\`.\n`);
+    const parser = (flag) => `const dirs = [], option = {};\nfor (let args = process.argv.slice(2), i = 0; i < args.length; i++) {
+  if (args[i] === "--against" || args[i] === "${flag}") option[args[i].slice(2)] = args[++i] ?? "";
+  else dirs.push(args[i]);
+}
+const usage = (refused) => {
+  console.error(refused);
+  process.exit(2);
+};
+const unknown = dirs.find((d) => d.startsWith("-"));
+if (unknown) usage(\`\${unknown} is not an option\`);
+throw new Error("ground must never execute this file");\n`;
+    put(script, parser("--outputs"));
+    put(opaque, 'console.log("usage: --something");\n');
+    git("init", "-q"); git("add", "-A"); git("commit", "-qm", "base");
+    put(skill, `# Sample\nRun \`${command} --outputs <file>\`.\nRun \`${command} --output <file>\`.\nRun \`${command} --result "--value"\`.\nRun \`node "<skill-dir>/scripts/opaque.mjs" --dynamic\`.\n`);
+    put(script, parser("--result"));
+    git("add", "-A"); git("commit", "-qm", "head");
+    // A worktree edit after the commit is immaterial.
+    put(script, parser("--output"));
+    const diffText = git("diff", "--no-color", "HEAD~1..HEAD");
+    const file = path.join(out, "review.json");
+    const r = { ...twoUnits(diffText, [
+      { path: skill, added: "3-5", does: "Documents the commands.", serves: [1], verdict: "keep" },
+      { path: script, added: "3", removed: "3", does: "Enumerates the accepted flags.", serves: [1], verdict: "keep" },
+    ]), units: [] };
+    fs.writeFileSync(path.join(out, "source.diff"), diffText);
+    const save = () => fs.writeFileSync(file, JSON.stringify(r));
+    save();
+    const grounded = report("ground", file, repoDir);
+    const { cliMismatches } = JSON.parse(fs.readFileSync(path.join(out, "ground.json"), "utf8"));
+    const listed = cliMismatches?.map(({ at, scriptAt, flag, options }) => [at, scriptAt, flag, options.join(" ")]);
+    const expected = [[`${skill}:2`, `${script}:3`, "--outputs", "--against --result"], [`${skill}:3`, `${script}:3`, "--output", "--against --result"]];
+    if (grounded.status !== 0 || JSON.stringify(listed) !== JSON.stringify(expected) || !grounded.stderr.includes(`${skill}:3 uses --output,`))
+      return `ground: ${grounded.stderr}\n${JSON.stringify(listed)}`;
+    r.questions = [{ at: `${skill}:3`, kind: "fact", text: "Which spelling should the instruction use for --output?" }];
+    save();
+    const rendered = report("render", file, repoDir);
+    const island = dataOf(fs.readFileSync(path.join(out, "review.html"), "utf8"));
+    return rendered.status === 0 && !rendered.stderr.includes(`${skill}:3 uses --output,`) && rendered.stderr.includes(`${skill}:2 uses --outputs,`)
+      && rendered.stdout.includes("Documented calls with unsupported options") && island.ground.cliMismatches.map((m) => m.followed).join() === "false,true"
+      || `${rendered.stderr}\n${JSON.stringify(island.ground.cliMismatches)}`;
+  });
+
 test("citation search reads Git paths with non-ASCII characters, colons and spaces without losing ordinary matches",
   "Git quotes non-ASCII paths and colon-separated output is ambiguous; a newline path cannot be read by the batch reader",
   () => {

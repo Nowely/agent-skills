@@ -6,7 +6,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { address, blank, changedLines, numberOf, parseDiff } from "./diff.mjs";
 import { comparisonFaults } from "./comparisons.mjs";
-import { checkQuotes, entriesOf, followedCitations, onRoute, placeOf, readGround, unseenSteps, GROUND } from "./ground.mjs";
+import { checkQuotes, entriesOf, followedCitations, followedCliMismatches, onRoute, placeOf, readGround, unseenSteps, GROUND } from "./ground.mjs";
 import { checkSkillComparison } from "./skill-comparison.mjs";
 
 export const MECHANISM_CHANGES = ["added", "reused", "changed", "removed"];
@@ -852,7 +852,10 @@ export function check(review, files, directory, trustedRepo) {
     const byFile = [...inRange.map((c) => c.file).reduce((m, f) => m.set(f, (m.get(f) ?? 0) + 1), new Map())];
     if (inRange.length) warnings.push(`${inRange.length} places in ${byFile.length} files outside the diff cite lines it adds, and nothing in the record follows them (${byFile.slice(0, 6).map(([f, n]) => `${f} ${n}`).join("; ")}${byFile.length > 6 ? "; …" : ""}): name each place in a finding, a question, an idea or a source, or say in a coverage statement which were not followed, naming their files or a directory that holds them in backticks`);
     if (past.length) warnings.push(`${past.length} places outside the diff cite a line past the end of its file, and nothing in the record follows them (${past.slice(0, 6).map((c) => `${c.at} cites ${c.cites}, past the end of ${placeOf(c.cites)?.path ?? c.cites}${c.lines === null ? "" : `, which has ${c.lines} lines`}`).join("; ")}${past.length > 6 ? `; ${past.length - 6} more` : ""}): the line is absent at the checked revision: check the cited revision and context before treating the citing file as defective, or name the file in backticks in a coverage statement`);
-    ground = { found: found.length, unlisted, unseen, steps: of, checked: quotes.checked, skipped: quotes.skipped, citations };
+    const cliMismatches = followedCliMismatches(g, review);
+    for (const m of cliMismatches.filter((m) => !m.followed))
+      warnings.push(`${m.at} uses ${m.flag}, which ${m.scriptAt} does not accept (options: ${m.options.join(", ")}): record a finding or question at the call`);
+    ground = { found: found.length, unlisted, unseen, steps: of, checked: quotes.checked, skipped: quotes.skipped, citations, cliMismatches };
   }
   return { errors, warnings, owner, ground, skillComparison: skill.comparison };
 }
