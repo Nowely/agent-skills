@@ -36,9 +36,9 @@ All product work, reviews, and local checks finish on the PR branch before setti
 
 ## 2. Wait for PR CI
 
-Push the branch, open the PR, and wait for required CI (`gh pr checks <n> --watch`). CI runs the full offline set on
-Ubuntu and uses Intel macOS on PRs; a review-only PR runs a reduced macOS set. Do not duplicate the full matrix
-locally or rerun green CI on the same head. A red run blocks the release.
+Push the branch, open the PR, and wait for required CI (`gh pr checks <n> --watch`). PR CI runs the full offline set
+on Ubuntu. Test macOS behaviour locally when the diff touches it. Do not rerun green CI on the same head.
+A red PR run blocks the release.
 
 ## 3. Publish
 
@@ -61,7 +61,8 @@ locally or rerun green CI on the same head. A red run blocks the release.
    ```
 
     Stop if verification fails (non-empty diff means `main` moved under the plugin during merge). Before tagging
-    `entrust`, wait for the full CI run on `main` for `$MERGE`: it covers Apple silicon, while PR CI uses Intel macOS.
+    `entrust`, confirm the full offline suite passes on Apple silicon at `$MERGE`. Use the macOS CI job on `main`,
+    or run `(cd plugins/entrust && CI=true node evals/run-all.mjs --skip-conformance)` locally on Apple silicon.
 3. **Tag and create the GitHub release:**
 
    ```bash

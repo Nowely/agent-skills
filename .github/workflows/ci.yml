@@ -1,7 +1,7 @@
 name: CI
 
-# Offline suites on Node 24. Ubuntu always runs the full set; macOS keeps the platform checks on review-only
-# pull requests and runs the full set before a release or when anything outside review changes.
+# Offline suites on Node 24. PRs run on Ubuntu without waiting for the hosted macOS queue.
+# Main and manual runs cover both Ubuntu and Apple silicon macOS.
 on:
   push:
     branches: [main]
@@ -18,9 +18,7 @@ concurrency:
 jobs:
   entrust:
     name: entrust (${{ matrix.os }})
-    # The hosted arm64 queue cancelled PR jobs before assigning a machine. Use the Intel pool for PRs,
-    # and keep the full Apple silicon run on main and on manual runs.
-    runs-on: ${{ matrix.os == 'macos' && github.event_name == 'pull_request' && 'macos-26-intel' || format('{0}-latest', matrix.os) }}
+    runs-on: ${{ matrix.os }}-latest
     timeout-minutes: 25
     # This repository is a marketplace: the workflow lives at its root, the plugin's tree does not.
     # Every path below is the plugin's own, so the whole job runs from inside it.
@@ -30,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu, macos]
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu"]' || '["ubuntu","macos"]') }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -45,23 +43,6 @@ jobs:
       # the day it is added.
       - name: Parse every shipped script under this engine
         run: for f in plugin/skills/*/scripts/*.mjs evals/*.mjs evals/lib/*.mjs; do node --check "$f"; done
-      - name: Detect a review-only pull request
-        if: matrix.os == 'macos' && github.event_name == 'pull_request'
-        id: scope
-        working-directory: .
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          # An unknown diff selects the full run. Treat a rename out of the runtime as a deletion.
-          if git diff --quiet --no-renames "$BASE_SHA...$HEAD_SHA" -- . \
-            ':(exclude,glob)plugins/entrust/plugin/skills/review/**' \
-            ':(exclude,glob)plugins/entrust/evals/review-*.test.mjs' \
-            ':(exclude,glob)plugins/entrust/evals/review/**' \
-            ':(exclude,glob)plugins/entrust/research/**' \
-            ':(exclude)plugins/entrust/CHANGELOG.md'; then
-            echo 'macos_smoke=true' >> "$GITHUB_OUTPUT"
-          fi
       # No install step: the driver, the suites and the fixture import node: builtins only.
       # Conformance is explicitly skipped: it generates schemas from a locally installed Codex CLI.
       # The other suites needing real CLIs or opt-in live sessions report when they do not run.
@@ -71,13 +52,7 @@ jobs:
         # available at step level, which is why this sits here and not on the job.
         env:
           TMPDIR: ${{ runner.temp }}
-          MACOS_SMOKE: ${{ steps.scope.outputs.macos_smoke }}
-        run: |
-          if [ "$MACOS_SMOKE" = true ]; then
-            node evals/run-all.mjs --macos-smoke
-          else
-            node evals/run-all.mjs --skip-conformance
-          fi
+        run: node evals/run-all.mjs --skip-conformance
 
   terse:
     name: terse

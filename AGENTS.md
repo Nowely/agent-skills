@@ -18,8 +18,8 @@ Release tags use `<name>@X.Y.Z`.
 
 ## Checks
 
-Run the suites covering what you changed. PR CI runs the full offline suite on Ubuntu; review-only PRs run reduced
-checks on macOS.
+Run the suites covering what you changed. PR CI runs the full offline suite on Ubuntu. Check macOS behaviour locally
+when a change touches it; CI on `main` and manual runs cover both OSes.
 
 | What changed | Command |
 | --- | --- |
