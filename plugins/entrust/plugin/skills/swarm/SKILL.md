@@ -6,7 +6,7 @@ description: >-
   state and free messaging between agents are experiment arms, never the default.
 disable-model-invocation: true
 metadata:
-  version: "0.53.1"
+  version: "0.53.2"
 license: MIT
 ---
 

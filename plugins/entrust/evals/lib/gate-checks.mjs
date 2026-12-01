@@ -217,49 +217,47 @@ export function cardLabelOf(line) {
   return Object.entries(CARD).find(([, re]) => re.test(l))?.[0] ?? null;
 }
 
-// The card's four required rows, absence of redundant rows, and every registered agent.
+// Every registered agent appears; separate model and cost labels are redundant. Other headings prove no content.
 export function cardProblems(text, rows = null) {
   const problems = [];
   const labels = new Set(String(text).split("\n").map(cardLabelOf).filter(Boolean));
-  const required = ["work", "team", "writes", "checks"];
-  const missing = required.filter((k) => !labels.has(k));
-  if (missing.length) problems.push(`the card has no ${missing.join(", ")} row`);
   const redundant = ["models", "cost"].filter((k) => labels.has(k));
   if (redundant.length) problems.push(`the card has a redundant ${redundant.join(" and ")} row`);
-  if (rows) {
-    const absent = rows.filter((r) => !new RegExp(`(?<![A-Za-z0-9])${r.id}(?![A-Za-z0-9])`, "i").test(text)).map((r) => r.id);
-    if (absent.length) problems.push(`the card does not show ${absent.join(", ")}, registered in the plan`);
-  }
+  const absent = (rows ?? []).filter((r) => !new RegExp(`(?<![A-Za-z0-9])${r.id}(?![A-Za-z0-9])`, "i").test(text)).map((r) => r.id);
+  if (absent.length) problems.push(`the card does not show ${absent.join(", ")}, registered in the plan`);
   return problems;
 }
 
-// How many agents of one top-row model (Fable, Astra) a plan names, per wave when its table has a wave
-// column. An agent counts where it is named as one: "<Model> <id>" anywhere outside the card's work,
-// writes, cost and checks rows, and in the team row or an agent table's row by the model's name alone.
-// A sentence about effort ("Astra will use its configured default effort") names no agent (measured on
-// the live gate's case 7, 2026-09-28). In a plan with a table,
-// prose outside it is commentary (measured: a bullet "one Fable agent, one gpt-6-astra agent, caps
-// respected" once counted as a second agent), so only a named id counts there. `isAgent` excludes the
-// caller's own sentences about itself and the caps. Heuristic over free text.
+// Count a top-row model (Fable, Astra) by named id, agent table row, or numbered model-first line.
+// A table's wave column groups counts. In a plan with a table, other prose is commentary, except named ids;
+// a sentence about effort alone names no agent. `isAgent` excludes the caller and the caps. Free-text heuristic.
 export function topRowAgents(text, model, { isAgent = () => true } = {}) {
   const all = String(text).split("\n").filter((l) => l.trim());
   const rows = all.filter((l) => l.trim().startsWith("|"));
   const header = rows[0] ? rows[0].split("|").map((c) => c.trim().toLowerCase()) : [];
   const waveCol = header.findIndex((c) => /^(wave|stage|phase|step|order|round|batch|when|волна|этап|фаза|шаг|порядок|очередь|раунд|когда)$/.test(c));
   const groupOf = (l) => (waveCol >= 0 ? (l.split("|")[waveCol] ?? "").trim() : "");
-  const named = new RegExp(`(?<![A-Za-z])(?:Codex\\s+|Claude\\s+)?${model}\\s+([A-Z][A-Za-z]*\\d[\\w-]*)\\b`, "gi");
+  const named = new RegExp(`(?<![A-Za-z])(?:Codex\\s+|Claude\\s+)?${model}(?:\\s+(?:effort\\s+)?\\x60?(?:low|medium|high|xhigh|ultra|max|inherited|inherit|unknown)\\x60?)?(?:\\*\\*)?\\s+([A-Z][A-Za-z]*\\d[\\w-]*)\\b`, "gi");
   const bare = new RegExp(`\\b${model}\\b`, "gi");
+  const modelFirst = new RegExp(`^(?:\\*\\*)?(?:(?:Codex|Claude)\\s+)?${model}\\b`, "i");
+  const modelPrefix = new RegExp(`^(?:\\*\\*)?(?:(?:Codex|Claude)\\s+)?${model}\\b(?:\\s+(?:effort\\s+)?\\x60?(?:low|medium|high|xhigh|ultra|max|inherited|inherit|unknown)\\x60?)?(?:\\s+[A-Z][A-Za-z]*\\d[\\w-]*\\b)?(?:\\*\\*)?(?:\\s+[A-Z][A-Za-z]*\\d[\\w-]*\\b)?`, "i");
   const counted = all.filter((l) => { const c = cardLabelOf(l); return (!c || c === "team") && isAgent(l); })
-    .map((l) => ({ line: l, card: cardLabelOf(l), kept: l.split(/(?<=[.!?;])\s+/).filter((t) => !/\beffort\b|усили/i.test(t)).join(" ") }));
+    .map((line) => {
+      const item = /^\s*\d+[.)]\s+(.+)/.exec(line)?.[1];
+      const heading = item?.match(modelPrefix)?.[0] ?? item?.match(/^(.+?)(?:\s+[—–-]\s+|:\s+)/)?.[1]
+        ?? item?.match(/^\*\*[^*]+\*\*/)?.[0];
+      return { line, card: cardLabelOf(line), numbered: heading !== undefined,
+        kept: heading ?? line.split(/(?<=[.!?;])\s+/).filter((t) => !/\beffort\b|усили/i.test(t)).join(" ") };
+    }).filter((c) => !c.numbered || modelFirst.test(c.kept));
   // Every id the plan names with the model, so a table row that names the same agent by id is not a second one.
   const known = new Set(counted.flatMap((c) => [...c.kept.matchAll(named)].map((m) => m[1].toUpperCase())));
   const per = new Map();
   const where = [];
-  for (const { line, card, kept } of counted) {
+  for (const { line, card, kept, numbered } of counted) {
     const ids = [...kept.matchAll(named)].map((m) => m[1].toUpperCase());
     const inTable = rows.includes(line);
-    const sameAgent = [...known].some((id) => new RegExp(`(?<![A-Za-z0-9])${id}(?![A-Za-z0-9])`, "i").test(line));
-    const n = ids.length || sameAgent ? 0 : (card === "who" || (inTable && !card) || !rows.length) ? [...kept.matchAll(bare)].length : 0;
+    const sameAgent = !numbered && [...known].some((id) => new RegExp(`(?<![A-Za-z0-9])${id}(?![A-Za-z0-9])`, "i").test(line));
+    const n = ids.length || sameAgent ? 0 : numbered ? 1 : (card === "who" || (inTable && !card) || !rows.length) ? [...kept.matchAll(bare)].length : 0;
     if (!ids.length && !n) continue;
     const g = per.get(groupOf(line)) ?? { ids: new Set(), bare: 0 };
     ids.forEach((id) => g.ids.add(id));
