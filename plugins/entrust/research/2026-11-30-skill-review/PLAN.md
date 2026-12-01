@@ -119,3 +119,13 @@ D4, with an outside critic on each choice.
   the frozen v1 run.
 - The E209 regression test reproduced the wrong description before the fix. After the fix, the report suite
   passed all 83 cases. Continuation leaves ambiguous changed lines for a fresh review.
+
+## Merge-preparation acceptance
+
+- [The focused follow-up](iter4/README.md) compares `ca5dd728` with `5ef63690` and a control with one deliberately
+  removed obligation. Two independent readers found the removal. The page shows it as lost even when the route step
+  has the same name. The historical whole-skill review stays at `08ee1d47`.
+- Four directions read the assembled map for steps 6–7 at `5ef63690`. The final map distinguishes tested CLI
+  outcomes from the branches read in the skill's text. The follow-up did not edit `rnd`.
+- The decision export and next report were rehearsed with a scripted comment. A real decision followed by an edit
+  and another review remains outside the demonstrated result.
