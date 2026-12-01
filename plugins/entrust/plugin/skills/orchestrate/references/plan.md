@@ -15,17 +15,55 @@ When to read each section:
 
 ## The card
 
-Write four rows in the user's language. Recommend the balanced profile by default; name speed or
-quality only when it materially changes the allocation, with the approval that selects it.
+Start the card in the user's language with one sentence on its goal. Use short bold labels for peer sections.
+Number the main steps. A single brief point may follow its section label on the same line.
+Where several points are independent, give them separate list items. Group related points and nest supporting details beneath their
+parent. When a point has several distinct details or questions, give each its own subitem. Put any approval condition
+beside the action it governs. Start each action with
+a specific verb in the natural form for the language (the infinitive in Russian). State each condition and verification
+criterion once. Number agents separately, one per line, with model and effort before one short role name from its
+skill's catalogue. Add a brief task only when needed to make its responsibility clear. Order models from weaker to stronger within a family's
+stated tiers; do not invent an order across families. The display order does not set launch order. Name conditional
+agents and their condition separately from those running, so the count stays clear.
+Use the balanced profile by default without naming it; name speed or quality only when it materially changes the
+allocation, with the approval that selects it. When approval is needed, ask for it without a separate heading.
+Include the information below; its labels are not required section names:
 
-| Row | Contents |
-| --- | --- |
-| work | deliverables, ownership, interfaces and completion criteria |
-| team | coordinator role and each agent's role, one model display name and policy coverage in one place; whether the architecture critic runs and which of its triggers holds; always the verifier, the plan critic before several workers, and its conditional second read with any team, one the user dropped named as dropped at the user's word; do not restate the coordinator's model or call it unknown; show each agent's and continuation's effort or confirmed inheritance under the orchestration policy; a provider ID only when it disambiguates, a route only when it differs from the host's native one |
-| writes | allowed directories, temporary artifacts, any isolated worktrees and network constraints |
-| checks | who verifies what and which evidence decides; only when the plan has an external route, or a usage window is near its limit: the adapter status's source and freshness, the OpenCode model list's source (Desktop or the whole catalogue), the quota windows and the exact launch validation |
+- Work: deliverables, ownership, interfaces and completion criteria.
+- Team: the coordinator's role and each agent's role, one model display name and policy coverage in one place;
+  always the verifier and the plan critic before several workers. Name the architecture critic and its trigger when
+  it runs; name the conditional second read when it can be required within the planned work, with its condition.
+  Name a role the user explicitly dropped as dropped at the user's word. Do not restate the coordinator's model or
+  call it unknown. Show each agent's and continuation's concrete effort under the orchestration policy, not
+  `inherited`. If the inherited value is unknown, propose a concrete effort for approval without presenting it as
+  confirmed. A provider ID only when it disambiguates, a route only when it differs from the host's native one.
+- Bounds: state what may be read, what may be changed or written and where, and applicable worktree, network,
+  shell and tool restrictions. Give read and write permissions separate items when both apply; put the card link
+  with temporary writes. For an action outside the requested permissions, say that approval must come before execution.
+- Checks: who verifies what and which evidence decides; only when the plan has an external route, or a usage window
+  is near its limit: the adapter status's source and freshness, the OpenCode model list's source (Desktop or the whole
+  catalogue), the quota windows and the exact launch validation.
 
 Show worker concurrency only when it affects parallel work; count nested workers by the host's rules.
+
+A plan to check a CSV export might use these fragments.
+
+> **Investigation**
+>
+> 1. Trace how the export orders its columns.
+>    - Where is the default order defined?
+>    - Which settings can override it?
+>
+> **Team**
+>
+> 1. **Terra `high`** — `worker`
+> 2. **Terra `high`** — `verifier`
+>
+> **Boundaries**
+>
+> - Read the exporter and existing fixtures.
+> - Write sample exports only to the temporary run directory.
+> - Ask for approval before regenerating a tracked fixture.
 
 ## Composition
 
@@ -48,7 +86,7 @@ native delegation needs no external adapter merely because a model has the same 
 ## Larger teams and profiles
 
 Beyond the default team, a comparison or a design takes 2 to 4 agents, and complex work 5 or more, launched in
-batches, all within the orchestrate page's alive-at-once bound. The card recommends one of these profiles:
+batches, all within the orchestrate page's alive-at-once bound. The profiles guide allocation:
 
 | Profile | Allocation |
 |---|---|
