@@ -3,7 +3,7 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
-## Unreleased
+## 0.54.0 — 2026-12-01
 
 - Skill revision reports show the fate of each reviewed obligation alongside its route, with quotations from both
   revisions or the area checked for a loss. `check` verifies the sources; the reviewer and second reader judge the
