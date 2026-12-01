@@ -139,6 +139,32 @@ function previousAnswers(review, directory) {
   return { key: keyOf(prev.review), pairs: [...now].filter(([, v]) => onceNow.get(v) === 1 && byRead.has(v)).map(([k, v]) => [k, byRead.get(v)]) };
 }
 
+// Compare whole routes only when their titles identify exactly one route on each side. Steps keep their own
+// order and source: repeated roles or source lines do not imply that individual steps correspond.
+function routeComparison(review, files, owner, directory) {
+  if (!review.previous || !directory) return null;
+  const prev = previousOf(review, directory);
+  if (prev.fault || !Array.isArray(prev.review.routes ?? []) || (prev.review.routes ?? []).some((r) =>
+    !r || !Array.isArray(r.steps) || r.steps.some((s) => !s || (s.block != null && !prev.review.blocks?.[s.block - 1])))) return null;
+  const side = (record, sourceFiles, sourceOwner) => ({
+    revision: record.passport?.head ?? null, record: record.title, diff: record.diff.sha256,
+    routes: (record.routes ?? []).map((r) => ({ title: r.title, links: r.links ?? null,
+      steps: r.steps.map((s) => {
+        if (s.block == null) return { role: s.role, actor: s.actor ?? null, via: s.via ?? null, at: s.at, lines: [s.quote] };
+        const block = record.blocks[s.block - 1], file = sourceFiles.find((f) => f.path === block.path);
+        const lines = (file?.hunks.flat() ?? []).filter((l) => l.kind !== "ctx" && sourceOwner.get(`${block.path}\n${l.kind === "add" ? "+" + l.new : "-" + l.old}`) === s.block - 1)
+          .map((l) => `${l.kind === "add" ? "+" + l.new : "-" + l.old} ${l.text}`);
+        return { role: s.role, actor: s.actor ?? null, via: s.via ?? null, at: block.path, lines };
+      }) })) });
+  const before = side(prev.review, prev.files, prev.owner), now = side(review, files, owner);
+  const count = (routes, title) => routes.filter((r) => r.title === title).length;
+  const pairs = now.routes.map((r, i) => ({ current: i, previous: count(now.routes, r.title) === 1 && count(before.routes, r.title) === 1
+    ? before.routes.findIndex((p) => p.title === r.title) : null }));
+  const paired = new Set(pairs.map((p) => p.previous).filter((i) => i !== null));
+  before.routes.forEach((_, i) => { if (!paired.has(i)) pairs.push({ previous: i, current: null }); });
+  return { before, now, pairs };
+}
+
 export function page(review, files, model, { syntax, directory } = {}) {
   const language = languageOf(review), labels = CATALOGS[language];
   // The render-time Shiki syntax when the caller built it; the built-in pattern highlighter otherwise.
@@ -238,6 +264,7 @@ export function page(review, files, model, { syntax, directory } = {}) {
     unasked: model.unasked,
     carried: model.carried ?? [], history: historyOf(review, directory),
     previous: previousAnswers(review, directory),
+    comparison: routeComparison(review, files, model.owner, directory),
     replies: (review.replies ?? []).map((x) => ({ comment: x.comment, place: x.place, text: x.text, at: x.at ?? null, quote: x.quote ?? null, sources: sources(x.sources) })),
     purposes: PURPOSES, purposeCounts: model.purpose.counts,
     order: treeOrder(files),

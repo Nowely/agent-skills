@@ -363,3 +363,39 @@ test("the page carries the places outside the diff that cite its lines, each wit
   // with no ground.json there is nothing to list
   assert.equal(islandOf(draw(THEMED, diffText).html).ground, null);
 });
+
+test("a continuation compares only unique route titles, with each record's own source and revision", () => {
+  const before = structuredClone(ACTED), current = structuredClone(ACTED);
+  before.passport.head = "old-head"; current.passport.head = "new-head";
+  const oldDiff = diffText.replace(/^\+([^+].*)$/m, "+$1 // previous");
+  assert.notEqual(oldDiff, diffText);
+  before.diff.sha256 = createHash("sha256").update(oldDiff).digest("hex");
+  before.routes[0].steps[0].role = "Old action"; current.routes[0].steps[0].role = "New action";
+  before.routes[1].title = "Repeated"; before.routes.push(structuredClone(before.routes[1]));
+  current.routes[1].title = "Repeated";
+  const dir = `${run}/route-comparison`; fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(`${dir}/source.diff`, oldDiff);
+  const bytes = JSON.stringify(before); fs.writeFileSync(`${dir}/before.json`, bytes);
+  current.previous = { record: "before.json", sha256: createHash("sha256").update(bytes).digest("hex") };
+  // Render directly: the duplicated route is intentional and exercises ambiguous identity.
+  const files = parseDiff(diffText), base = check(ACTED, files, run), model = modelOf(current, files, base.owner, dir);
+  const data = islandOf(page(current, files, model, { directory: dir }));
+  assert.deepEqual(data.comparison.pairs.slice(0, 2), [{ current: 0, previous: 0 }, { current: 1, previous: null }]);
+  assert.equal(data.comparison.pairs.filter((p) => p.previous === 1 || p.previous === 3).length, 2);
+  assert.equal(data.comparison.before.revision, "old-head"); assert.equal(data.comparison.now.revision, "new-head");
+  assert.equal(data.comparison.before.routes[0].steps[0].role, "Old action");
+  assert.equal(data.comparison.now.routes[0].steps[0].role, "New action");
+  assert.ok(data.comparison.before.routes[0].steps[0].lines.some((line) => line.includes("// previous")));
+  assert.ok(data.comparison.now.routes[0].steps[0].lines.every((line) => !line.includes("// previous")));
+  const invalid = structuredClone(before); invalid.routes[0].steps[0].block = 999;
+  const invalidBytes = JSON.stringify(invalid); fs.writeFileSync(`${dir}/before.json`, invalidBytes);
+  current.previous.sha256 = createHash("sha256").update(invalidBytes).digest("hex");
+  assert.equal(islandOf(page(current, files, model, { directory: dir })).comparison, null, "an invalid old route does not break the current report");
+  fs.writeFileSync(`${dir}/before.json`, bytes); current.previous.sha256 = createHash("sha256").update(bytes).digest("hex");
+  fs.writeFileSync(`${dir}/source.diff`, diffText);
+  assert.equal(islandOf(page(current, files, model, { directory: dir })).comparison, null, "a changed previous diff is not used");
+  current.previous.sha256 = "0".repeat(64);
+  assert.equal(islandOf(page(current, files, model, { directory: dir })).comparison, null);
+  delete current.previous;
+  assert.equal(islandOf(page(current, files, model, { directory: dir })).comparison, null);
+});

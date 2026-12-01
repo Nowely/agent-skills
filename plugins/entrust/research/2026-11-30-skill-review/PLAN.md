@@ -59,10 +59,15 @@ D4, with an outside critic on each choice.
 - Archival gaps remain: original private conversation and some gate materials, returns and raw v1 timing records were
   unavailable. The reflections assess the preserved public record; the historical runs were not repeated. See
   [errata](errata.md) and [independent reflection](iter2/independent-reflection.md).
-- Iteration 3 is not started. The next design has two tracks: **one HTML for two versions of flow** and **questions
-  about skill behavior**. The earlier iteration 3 direction was meaning-preserving rewrites (facts of a unit and
-  their fate between revisions); decide its place in the next design with the owner, rather than treating it as done.
-  The v1 review critic's point 5 documents examples the gate misses.
+- Iteration 3 implements comparison of a selected route against its verified previous record and saved diff, matching
+  only titles unique on both sides; the current report alone owns answers and export. The skill instructions ask for
+  script input, effect and branch, an attributable decision for a retired fact, and validation of a review export
+  against its record before mapping answers. The worker and independent verifier checked the implementation; both
+  mechanical and semantic disposition checks held. Their records and browser checks are in the private run directory.
+  A malformed previous route reproduced a CLI render failure before the fix; afterward the report suite passed 84
+  cases, and an independent CLI check confirmed comparison, fallback and refusal of a wrong digest. The historical
+  full v2 review remains open. Meaning-preserving rewrites remain a separate question, not a completed result. The v1
+  review critic's point 5 documents examples the gate misses.
 - The owner's questions remain open below. After the last iteration, bump entrust's version in its own commit and
   prepare the release; PR #128 remains draft until publication is explicitly requested.
 
@@ -78,8 +83,8 @@ D4, with an outside critic on each choice.
 ## Open for the owner
 
 - The nine questions of the v0 review, on its page ([iter1/review/response.md](iter1/review/response.md)).
-- Whether the owner's answers on a review page count as their word for `retired` in rnd's gate (the architect's
-  question; not needed before iteration 3).
+- The owner's decision on the change from a whole-line retirement to an attributable decision about the exact fact.
+  The independent dispositions read checked the retained duties; a synthetic export is not the owner's word.
 
 ## The owner's review comment on PR #128 (2026-11-30 11:36; historical intake)
 

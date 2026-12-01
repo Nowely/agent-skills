@@ -868,3 +868,8 @@ dialog::backdrop { background: rgba(10, 14, 20, .35); }
   #print .sfile, .sfile { break-inside: auto; }
   #print .sfile tr, .sfile tr { break-inside: avoid; }
 }
+
+.compare-routes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; border-top: 1px solid var(--border); }
+.compare-routes section { min-width: 0; }
+.compare-source { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 700px) { .compare-routes { grid-template-columns: 1fr; } }

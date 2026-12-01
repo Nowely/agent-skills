@@ -292,6 +292,26 @@ function continuation(name, prevRecord, prevDiff, nextDiff) {
   if (carried.status !== 0) throw new Error(carried.stderr);
   return { dir, target, out: carried.stdout, record: JSON.parse(fs.readFileSync(target, "utf8")) };
 }
+test("a malformed previous route leaves the current report renderable, while a changed digest is refused",
+  "a digest-valid previous record without route steps passed check but crashed render",
+  () => {
+    const dir = fs.mkdtempSync(path.join(run, "malformed-route-"));
+    fs.copyFileSync(patch, path.join(dir, "source.diff"));
+    const old = structuredClone(THEMED); old.diff.file = "source.diff"; old.routes = [{ title: "broken" }];
+    const oldText = JSON.stringify(old), oldPath = path.join(dir, "old.json");
+    fs.writeFileSync(oldPath, oldText);
+    const current = structuredClone(THEMED); delete current.screens; current.diff.file = "source.diff";
+    current.previous = { record: "old.json", sha256: createHash("sha256").update(oldText).digest("hex") };
+    const target = path.join(dir, "current.json"); fs.writeFileSync(target, JSON.stringify(current));
+    const checked = report("check", target), rendered = report("render", target);
+    if (checked.status !== 0 || rendered.status !== 0) return `check ${checked.status}, render ${rendered.status}: ${checked.stderr} ${rendered.stderr}`;
+    const pageData = dataOf(fs.readFileSync(path.join(dir, "current.html"), "utf8"));
+    if (pageData.comparison !== null) return "a malformed route was compared";
+    current.previous.sha256 = "0".repeat(64); fs.writeFileSync(target, JSON.stringify(current));
+    const refused = report("render", target);
+    return refused.status === 1 && refused.stderr.includes('"previous" cannot be read') || `a changed digest passed: ${refused.status} ${refused.stderr}`;
+  });
+
 test("carry leaves repeated lines to review when only one previous occurrence survives",
   "the first previous block took the surviving line even when it belonged to a different section (E209)",
   () => {

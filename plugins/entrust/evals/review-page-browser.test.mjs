@@ -2155,6 +2155,19 @@ test("the earlier answers are offered only for items that read the same in full:
     return /^1 answer you gave/.test(offer) && q3 === "Open" && f1 === "Decided" || JSON.stringify({ offer, q3, f1 });
   }));
 
+test("the comparison shows both source contexts and the current report exports its answer",
+  "a continuation must let the owner compare the previous route and answer only the current record",
+  cased(NEXT_URL, {}, async (page) => {
+    await page.click('#sum-routes [data-act="route-open"][data-route="0"]');
+    const comparison = await text(page, ".compare-routes");
+    const controls = await page.locator(".compare-routes input, .compare-routes textarea, .compare-routes button").count();
+    await page.click('[data-tab="decisions"]'); await page.click('#card-f2 [data-act="pick"][data-opt="leave"]'); await settle(page);
+    const out = await payload(page);
+    return comparison.includes("Previous review (read only)") && comparison.includes("Current review") && comparison.includes("src/invoices/archive.js")
+      && controls === 0 && out.record_sha256 === createHash("sha256").update(JSON.stringify(NEXT)).digest("hex")
+      && out.items.some((x) => x.item === "f2" && x.status === "decided") || JSON.stringify({ comparison, controls, out });
+  }));
+
 // ---- the next review of the same change (PR 109: C2, C7, C1.f)
 test("a continuation offers the answers this browser kept for the previous report on the items that read the same, marks carried code, and lists replies to earlier comments",
   "each turn of the cycle lost the owner's answers and could not say what was read again; replies to comments lived only in a chat",

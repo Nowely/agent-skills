@@ -679,7 +679,7 @@ function flowCard(i) {
   const body = view === "list" ? flowList(i) : view === "lanes" ? flowLanes(i) : `<div class="flow-scroll"><div class="flow-canvas">${flowRows(r, r.edges).map((row) => `<div class="flow-row">${row.map((k) => flowNode(i, k)).join("")}</div>`).join("")}<svg class="flow-svg" aria-hidden="true"></svg></div></div>`;
   return `<div class="flow-card" id="flow-${i}" data-route="${i}"><div class="flow-head">${states ? `<span class="lbl">${esc(L("p.flow.states"))}</span>` : ""}
     <div class="seg" role="group" aria-label="${esc(L("p.flow.view"))}">${["flow", "list", ...(r.lanes ? ["lanes"] : [])].map((v) => `<button data-act="flow-view" data-route="${i}" data-view="${v}" aria-pressed="${view === v}">${esc(words[v])}</button>`).join("")}</div>
-    ${closeX(`data-act="flow-close" data-route="${i}"`, L("p.flow.close"))}</div>${body}<p class="muted small flow-note">${esc(states ? L("p.flow.note.states") : view === "lanes" ? L("p.flow.note.lanes") : L("p.flow.note"))}</p></div>`;
+    ${closeX(`data-act="flow-close" data-route="${i}"`, L("p.flow.close"))}</div>${body}<p class="muted small flow-note">${esc(states ? L("p.flow.note.states") : view === "lanes" ? L("p.flow.note.lanes") : L("p.flow.note"))}</p>${comparisonHtml(i)}</div>`;
 }
 // The same rows in lanes: a column for each who acts in the route — the user, the session, the agents it starts, the
 // scripts it runs, in that order — each step in its lane's column, the rows and edges the flow's. The cells of a row
@@ -911,6 +911,12 @@ function matrixHtml() {
   return `<section class="mx-card" id="sum-matrix" aria-labelledby="mx-title"><div class="mx-head"><h3 id="mx-title">${esc(L("p.matrix.title"))}</h3><span class="muted small">${esc(L("p.matrix.note"))}</span></div>
     <div class="mx-scroll"><table class="mx"><thead><tr><th scope="col" class="mx-rh">${esc(L("p.route"))}</th>${head}<th scope="col" class="mx-conf">${esc(L("p.flow.confirmed"))}</th></tr></thead><tbody>${rows}</tbody></table></div>
     <div class="mx-legend">${legend.join("")}${named}</div></section>`;
+}
+// Both routes retain their own sequence and source; no answer control belongs to the previous record.
+function comparisonHtml(i) {
+  const c = D.comparison, pair = c?.pairs.find((p) => p.current === i); if (!pair) return "";
+  const side = (record, index, label) => `<section><h4>${esc(label)} · ${esc(L("p.compare.revision"))}: ${esc(record.revision ?? L("p.compare.unknown"))}</h4><p class="muted small">${esc(record.record)} · sha256 ${esc(record.diff)}</p>${index === null ? `<p>${esc(L("p.compare.none"))}</p>` : (() => { const r = record.routes[index]; return `<h5>${prose(r.title)}</h5><ol>${r.steps.map((s) => `<li><b>${prose(s.role)}</b>${s.actor ? ` · ${esc(s.actor)}` : ""}${s.via ? `<div>${prose(s.via)}</div>` : ""}<div class="mono small">${esc(s.at)}</div><pre class="compare-source">${esc(s.lines.join("\n"))}</pre></li>`).join("")}</ol>${r.links ? `<ul>${r.links.map((l) => `<li>${esc(l.from)} → ${esc(l.to)}: ${prose(l.via)}</li>`).join("")}</ul>` : ""}`; })()}</section>`;
+  return `<div class="section-h"><h2>${esc(L("p.compare"))}</h2></div><p class="muted small">${esc(L("p.compare.note"))}</p><div class="compare-routes">${side(c.before, pair.previous, L("p.compare.before"))}${side(c.now, pair.current, L("p.compare.now"))}</div>`;
 }
 // The routes in Summary: one row each, the open one with its flow beneath.
 function routesHtml() {

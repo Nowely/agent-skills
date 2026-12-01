@@ -790,6 +790,13 @@ export const CATALOGS = { en: LABELS, ru: {
   "p.toast.superseded": "{n} с тех пор изменён: ничего не отменено.", "p.print.answer": "Ответ владельца:",
 } };
 
+Object.assign(CATALOGS.en, { "p.compare": "Routes across reviews", "p.compare.before": "Previous review (read only)",
+  "p.compare.now": "Current review", "p.compare.none": "No unambiguous matching route", "p.compare.revision": "Revision",
+  "p.compare.unknown": "not recorded", "p.compare.note": "Routes match only by a title unique in both records. Steps are not matched." });
+Object.assign(CATALOGS.ru, { "p.compare": "Маршруты двух ревью", "p.compare.before": "Предыдущее ревью (только чтение)",
+  "p.compare.now": "Текущее ревью", "p.compare.none": "Однозначно соответствующий маршрут не найден", "p.compare.revision": "Ревизия",
+  "p.compare.unknown": "не указана", "p.compare.note": "Маршруты сопоставлены только по уникальному в обеих записях названию. Шаги не сопоставляются." });
+
 // Russian for "ru" and "ru-*", English for any other tag; the plural rules follow the same language.
 export const languageOf = (review) => (review.language ?? "").toLowerCase().split("-")[0] === "ru" ? "ru" : "en";
 

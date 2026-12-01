@@ -353,8 +353,10 @@ is the owner's input, not a checked result. Decisions are never carried between 
 
 ## The page
 
-`report.mjs render` writes the page from the record and the saved diff alone, never a new record field. The owner
-answers each item on it and exports the answers as schema 9: proposals for the next step, not edits to the source.
+`report.mjs render` writes a page without a previous record from the record and the saved diff alone, never a new
+record field. When the record names a previous review, the comparison also reads its record and saved diff after
+checking both digests. The owner answers each item on the current page and exports the answers as schema 9: proposals
+for the next step, not edits to the source.
 
 The export is one payload behind the page's preview, its text and its JSON: the record's and the diff's
 digests, the key, `revision` (the passport's head, the revision the answers belong to, or `null`), the progress, and for each item its key, kind and status (`open`, `decided`, `answered`,
