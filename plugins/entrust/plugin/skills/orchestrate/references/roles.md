@@ -34,6 +34,8 @@ does not fix: it goes into `open` with its path:line, what is wrong and what lea
 be done without it, the worker returns `blocked` with the same description. When it corrects its own work and
 that is cheap, its fix comes with a test it ran before the fix and after, both runs in its ledger.
 
+For evidence promised on the delivered revision, record the checked revision and the revision handed over. When they differ, repeat checks whose inputs changed or cannot be shown unchanged.
+
 ### The plan critic
 
 It reads the request, the card and the code locations the card names, and judges the plan as written, not the
