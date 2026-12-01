@@ -18,7 +18,9 @@ concurrency:
 jobs:
   entrust:
     name: entrust (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}-latest
+    # The hosted arm64 queue cancelled PR jobs before assigning a machine. Use the Intel pool for PRs,
+    # and keep the full Apple silicon run on main and on manual runs.
+    runs-on: ${{ matrix.os == 'macos' && github.event_name == 'pull_request' && 'macos-26-intel' || format('{0}-latest', matrix.os) }}
     timeout-minutes: 25
     # This repository is a marketplace: the workflow lives at its root, the plugin's tree does not.
     # Every path below is the plugin's own, so the whole job runs from inside it.
