@@ -125,16 +125,15 @@ const CARD = [
 ].join("\n");
 const ROWS = G.planRecord("id | model | role | writes | tokens\nW1 | opus | worker | live tree | 40000\nC1 | terra | verifier | nothing | 0\nK1 | opus | final reader | nothing | 0\n");
 
-test("the card: four required rows, no models/cost rows, and every registered agent on it",
-  "the card is what \"go\" covers; redundant rows and dropped agents ask for approval on a word not in the work",
+test("the card: every registered agent appears, independent of section labels",
+  "the plan may use headings and nested lists, and a missing registered agent still needs approval",
   () => all(
     expectNone(G.cardProblems(CARD, ROWS)),
-    expectSome(G.cardProblems(CARD.replace(/^\*\*Team:\*\*.*$/m, ""), ROWS), /no team row/),
+    expectNone(G.cardProblems("**Goal:** add a slug.\n**Team**\n1. Opus W1 — worker.\n2. Terra C1 — verifier.\n3. Opus K1 — reader.", ROWS)),
     expectSome(G.cardProblems(CARD, [...ROWS, { id: "R9", model: "sol", role: "refuter", writes: "nothing" }]), /does not show R9/),
-    expectNone(G.cardProblems("| Работа | slug |\n| Команда | Opus W1 |\n| Права | W1 |\n| Проверки | C1 |")),
+    expectSome(G.cardProblems("W10 C1 K1", ROWS), /does not show W1/),
     expectSome(G.cardProblems("| Работа | slug |\n| Команда | Opus W1 |\n| Права | W1 |\n| Стоимость | 40k |\n| Проверки | C1 |"), /redundant cost row/),
     expectSome(G.cardProblems("| Работа | slug |\n| Команда | Opus W1 |\n| Модели | Luna |\n| Права | W1 |\n| Проверки | C1 |"), /redundant models row/),
-    // E62: a row the launcher admits with `unknown` tokens reads without the column, not as NaN.
     JSON.stringify(G.planRecord("A1 | opus | worker | live tree | unknown")) === '[{"id":"A1","model":"opus","role":"worker","writes":"live tree"}]'
       || `planRecord read ${JSON.stringify(G.planRecord("A1 | opus | worker | live tree | unknown"))}`,
   ));
@@ -166,8 +165,32 @@ test("top-row agents are counted where an agent is named: an id, the team row, a
     const waves = "| wave | agent | role |\n| --- | --- | --- |\n| 1 | Astra | critic |\n| 2 | Astra | judge |";
     const same = "| id | model |\n| --- | --- |\n| S1 | Astra |\n\nCodex Astra S1 critiques the split.";
     const prose = "| **Who** | Opus W1 writes. |\n\nOne Fable agent, one Astra agent at most, caps respected.";
+    const numbered = "**Команда**\n1. **Astra `xhigh`** — исследователь.\n2. **Astra effort xhigh** — проверяющий.";
+    const numberedWithTable = `${numbered}\n\n| comparison | value |\n| --- | --- |\n| before | after |`;
+    const numberedWithId = "**Team**\n1. **Astra xhigh A1** — verifier.\n\nAstra A1 checks the result.";
+    const roleMentionsModel = "**Team**\n1. **Astra xhigh** — reviewer of Astra worker.\n\n| comparison | value |\n| --- | --- |\n| before | after |";
+    const roleMentionsOtherId = "**Team**\n1. **Astra xhigh** — checks the result of Astra W1.\n2. **Astra xhigh W1** — worker.\n\n| comparison | value |\n| --- | --- |\n| before | after |";
+    const otherModelMentionsAstra = "**Team**\n1. **Terra xhigh** — reviews Astra W1.\n2. **Astra xhigh W1** — worker.";
+    const colonRole = "**Team**\n1. **Astra xhigh**: reviews Astra W1.\n2. **Astra xhigh W1**: worker.";
+    const idOutsideBold = "**Team**\n1. **Astra xhigh** A1 — verifier.\n\nAstra A1 checks the result.";
+    const noSeparator = "**Team**\n1. **Astra xhigh** verifier.\n2. **Astra xhigh** reviewer.\n\n| comparison | value |\n| --- | --- |\n| before | after |";
+    const noSeparatorOtherModel = "**Team**\n1. **Terra xhigh** reviews Astra W1.\n2. **Astra xhigh** W1 worker.";
+    const idWithEffortLabel = "**Team**\n1. **Astra effort xhigh** A1 verifier.\n\nAstra A1 checks the result.";
+    const idWithInheritedEffort = "**Team**\n1. **Astra inherited** A1 verifier.\n\nAstra A1 checks the result.";
     return all(
       G.topRowAgents(two, "Astra").max === 2 || `two named Astra read as ${G.topRowAgents(two, "Astra").max}`,
+      G.topRowAgents(numbered, "Astra").max === 2 || `numbered agents read as ${G.topRowAgents(numbered, "Astra").max}`,
+      G.topRowAgents(numberedWithTable, "Astra").max === 2 || `numbered agents beside a table read as ${G.topRowAgents(numberedWithTable, "Astra").max}`,
+      G.topRowAgents(numberedWithId, "Astra").max === 1 || `numbered agent and repeated id read as ${G.topRowAgents(numberedWithId, "Astra").max}`,
+      G.topRowAgents(roleMentionsModel, "Astra").max === 1 || `role's model mention read as ${G.topRowAgents(roleMentionsModel, "Astra").max} agents`,
+      G.topRowAgents(roleMentionsOtherId, "Astra").total === 2 || `role's other agent id read as ${G.topRowAgents(roleMentionsOtherId, "Astra").total} agents`,
+      G.topRowAgents(otherModelMentionsAstra, "Astra").total === 1 || `other model's role read as ${G.topRowAgents(otherModelMentionsAstra, "Astra").total} Astra agents`,
+      G.topRowAgents(colonRole, "Astra").total === 2 || `colon-separated roles read as ${G.topRowAgents(colonRole, "Astra").total} agents`,
+      G.topRowAgents(idOutsideBold, "Astra").total === 1 || `id outside emphasis read as ${G.topRowAgents(idOutsideBold, "Astra").total} agents`,
+      G.topRowAgents(noSeparator, "Astra").total === 2 || `roles without separators read as ${G.topRowAgents(noSeparator, "Astra").total} agents`,
+      G.topRowAgents(noSeparatorOtherModel, "Astra").total === 1 || `other model's role without separator read as ${G.topRowAgents(noSeparatorOtherModel, "Astra").total} Astra agents`,
+      G.topRowAgents(idWithEffortLabel, "Astra").total === 1 || `id after effort label read as ${G.topRowAgents(idWithEffortLabel, "Astra").total} agents`,
+      G.topRowAgents(idWithInheritedEffort, "Astra").total === 1 || `id after inherited effort read as ${G.topRowAgents(idWithInheritedEffort, "Astra").total} agents`,
       G.topRowAgents(waves, "Astra").max === 1 && G.topRowAgents(waves, "Astra").waveCol === "wave" || `waves read as ${JSON.stringify(G.topRowAgents(waves, "Astra"))}`,
       G.topRowAgents(same, "Astra").max === 1 || `one agent named by row and by id read as ${G.topRowAgents(same, "Astra").max}`,
       G.topRowAgents(prose, "Astra").max === 0 || `prose beside a table read as ${G.topRowAgents(prose, "Astra").max}`,

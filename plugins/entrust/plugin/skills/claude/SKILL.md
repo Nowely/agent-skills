@@ -4,7 +4,7 @@ description: >-
   Run external Claude agents, native Claude delegation and entrust plans selecting Claude. A request to make
   Claude/Opus/Sonnet/Fable the main coordinator (“Прокси на Opus”) is answered with the explicit proxy command.
 metadata:
-  version: "0.53.1"
+  version: "0.53.2"
 license: MIT
 ---
 
