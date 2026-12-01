@@ -187,7 +187,7 @@ function scaffold(input, target) {
 }
 
 // A continuation: the new record's blocks whose changed lines read exactly as one of the previous record's blocks, in
-// the same order and found once, take that block's description, unit, kind and requirements. A block the previous
+// the same order and found once in each diff, take that block's description, unit, kind and requirements. A block the previous
 // record kept stays kept and is marked carried, not read again; one it did not keep is left to judge. The rest of the
 // scaffold stays as it was, less the lines carried. Nothing is matched by a near likeness.
 function carry(previousPath, target) {
@@ -199,19 +199,29 @@ function carry(previousPath, target) {
   if (review.blocks.some((b) => b.verdict || b.does || b.carried) || review.previous) throw new Error(`${target} is not a fresh scaffold; carry runs right after scaffold, before any block is written`);
   const prevOwner = ownerOf(prev, p.files), curOwner = ownerOf(review, cur.files), key = (file, l) => `${file.path}\n${address(l)}`, taken = new Set();
   const carriedBlocks = [];
+  const uniqueStart = (lines, seq) => {
+    let found = -1;
+    for (let i = 0; i + seq.length <= lines.length; i++) {
+      if (!seq.every((value, j) => lineRead(lines[i + j]) === value)) continue;
+      if (found !== -1) return -1;
+      found = i;
+    }
+    return found;
+  };
   prev.blocks.forEach((b, i) => {
     const pf = p.files.find((f) => f.path === b.path), nf = cur.files.find((f) => f.path === b.path);
     if (!pf || !nf) return;
     const plines = changedLines(pf), at = plines.map((l, k) => prevOwner.get(key(pf, l)) === i ? k : -1).filter((k) => k >= 0);
     if (!at.length || at.at(-1) - at[0] + 1 !== at.length) return;
-    const seq = at.map((k) => lineRead(plines[k])), nlines = changedLines(nf), hits = [];
-    for (let s = 0; s + seq.length <= nlines.length; s++) if (seq.every((x, j) => lineRead(nlines[s + j]) === x)) hits.push(s);
-    if (hits.length !== 1) return;
-    const run = nlines.slice(hits[0], hits[0] + seq.length);
+    const seq = at.map((k) => lineRead(plines[k]));
+    if (uniqueStart(plines, seq) === -1) return;
+    const nlines = changedLines(nf), start = uniqueStart(nlines, seq);
+    if (start === -1) return;
+    const run = nlines.slice(start, start + seq.length);
     if (run.some((l) => taken.has(key(nf, l)))) return;
     run.forEach((l) => taken.add(key(nf, l)));
     const of = (kind) => compact(run.filter((l) => l.kind === kind).map(numberOf));
-    carriedBlocks.push({ from: i + 1, at: [cur.files.indexOf(nf), nlines.indexOf(run[0])], block: { path: nf.path, ...(of("add") ? { added: of("add") } : {}), ...(of("del") ? { removed: of("del") } : {}),
+    carriedBlocks.push({ from: i + 1, at: [cur.files.indexOf(nf), start], block: { path: nf.path, ...(of("add") ? { added: of("add") } : {}), ...(of("del") ? { removed: of("del") } : {}),
       does: b.does ?? "", serves: b.serves ?? [], ...(b.unit ? { unit: b.unit } : {}), ...(b.kind ? { kind: b.kind } : {}), ...(b.verdict === "keep" ? { verdict: "keep", carried: true } : { verdict: "" }) } });
   });
   const rest = review.blocks.flatMap((b, j) => {

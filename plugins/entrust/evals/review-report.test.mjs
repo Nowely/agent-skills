@@ -292,6 +292,23 @@ function continuation(name, prevRecord, prevDiff, nextDiff) {
   if (carried.status !== 0) throw new Error(carried.stderr);
   return { dir, target, out: carried.stdout, record: JSON.parse(fs.readFileSync(target, "utf8")) };
 }
+test("carry leaves repeated lines to review when only one previous occurrence survives",
+  "the first previous block took the surviving line even when it belonged to a different section (E209)",
+  () => {
+    const patchOf = (lines) => ["diff --git a/steps.md b/steps.md", "new file mode 100644", "--- /dev/null", "+++ b/steps.md",
+      `@@ -0,0 +1,${lines.length} @@`, ...lines.map((line) => "+" + line), ""].join("\n");
+    const before = patchOf(["# Approval", "Wait.", "# Response", "Wait.", "Send the reply."]);
+    const after = patchOf(["# Response", "Wait.", "Send the reply."]);
+    const prev = { diff: { file: "source.diff", sha256: createHash("sha256").update(before).digest("hex") },
+      units: [{ name: "reply", jobs: ["Sends a reply"], verdict: "keep", reason: "One job." }],
+      blocks: ["Approval section.", "Waits for approval.", "Response section.", "Waits for a response.", "Sends the reply."]
+        .map((does, i) => ({ path: "steps.md", added: String(i + 1), does, serves: [], verdict: "keep", ...(i === 4 ? { unit: "reply" } : {}) })) };
+    const { record } = continuation("ambiguous-carry", prev, before, after);
+    const wait = record.blocks.find((block) => block.added === "2"), reply = record.blocks.find((block) => block.added === "3");
+    return wait?.does === "" && wait.verdict === "" && !wait.carried
+      && reply?.does === "Sends the reply." && reply.carried === true || JSON.stringify(record.blocks);
+  });
+
 // A two-file change: a.js's total uses b.js's rate. The next revision changes only the rate.
 const RATE = (n) => [`diff --git a/src/b.js b/src/b.js`, "new file mode 100644", "--- /dev/null", "+++ b/src/b.js", "@@ -0,0 +1,1 @@", `+export const rate = ${n};`,
   `diff --git a/src/a.js b/src/a.js`, "new file mode 100644", "--- /dev/null", "+++ b/src/a.js", "@@ -0,0 +1,2 @@", `+import { rate } from "./b.js";`, "+export const total = (n) => n * rate;", ""].join("\n");

@@ -418,6 +418,8 @@ record does not hold is left out, and the response says so. A short review appli
   browser kept for the previous report on the items that read exactly the same in full — a conditional question under
   a parent that reads the same in full and the same variants — never by number; a record of
   a new revision takes the owner's answers through the export, as below.
+
+  A repeated sequence of changed lines in either diff needs a fresh review of that block.
 - **Replies.** Each comment of the export is answered in `replies`: `comment` quoting it, `place` as the export named
   it, `text` and `sources`. Decisions › Comments lists them at the place the comment had, never placed in this diff.
 - Each previous answer goes into this record's own fields; none is carried by number, and a previous item is named

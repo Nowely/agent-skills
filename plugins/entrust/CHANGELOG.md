@@ -5,6 +5,9 @@ forensics remain in the repository references and release notes.
 
 ## Unreleased
 
+- Review continuations leave ambiguous blocks for a fresh review. If the same changed lines appeared twice in the
+  previous diff and only one occurrence remains, `carry` no longer assigns it the first block’s description or verdict (E209).
+
 - review reviews a skill as a whole. Its new page, `references/skill.md`, says what differs from a review of code:
   the skill's folder against the empty tree as the diff, the owner's words as the task, a page's blocks divided to a
   step, a table row or a list item, a route for each row of the skill's route table with the user's waits, the agents
