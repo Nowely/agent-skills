@@ -129,3 +129,6 @@ D4, with an outside critic on each choice.
   outcomes from the branches read in the skill's text. The follow-up did not edit `rnd`.
 - The decision export and next report were rehearsed with a scripted comment. A real decision followed by an edit
   and another review remains outside the demonstrated result.
+- [Whole-skill comparison](iter4/whole-skill.md) checks all five `rnd` files on the same pair; only the export
+  contract in steps 6–7 changed. `ground` now detects the acceptance case's unsupported flag from the documented call
+  and the closed option parser. Other parser forms and script contracts still require a reader.
