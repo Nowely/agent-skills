@@ -5,11 +5,19 @@ forensics remain in the repository references and release notes.
 
 ## 0.54.0 — 2026-12-01
 
+- Review summaries open with a verdict and route picker. Phased routes show steps, conditions, returns and evidence
+  under each phase, flag mapped obligation losses on their phase, and stack vertically on narrow screens. Older
+  records still render, with the route matrix and dependency graph available separately.
+- `report.mjs ground` flags unsupported options in literal Node examples that call a recognized closed parser,
+  including conditional flag instructions such as `rnd`'s `--installed`; shell comments are ignored. Script cards
+  separate documented calls from parser options when the reviewed checkout is available and label diff-only evidence.
+- The prose view handles headings with leading indentation, and Russian printouts localize built-in route actors.
+
 - Skill revision reports show the fate of each reviewed obligation alongside its route, with quotations from both
   revisions or the area checked for a loss. `check` verifies the sources; the reviewer and second reader judge the
   meaning. A rule can be shown as lost even when both versions use the same step names.
 
-- review's standalone page adds a skill-friendly presentation without new record fields: Markdown files open in an
+- review's standalone page adds a skill-friendly presentation: Markdown files open in an
   «As prose» view (formatted blocks with explanations, links and inline answer cards) beside raw «Diff», script files
   open as «By meaning» summary cards (purpose, calling skill steps, CLI flags, exit codes, imports, exports and review
   items) with a one-click switch to «Code», and skill reviews label the masthead and units accordingly.
