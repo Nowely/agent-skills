@@ -1,120 +1,78 @@
 # Releasing
 
-One procedure for every plugin in the marketplace. Releases use annotated `<plugin>@X.Y.Z` tags, one tag
-namespace for the whole repository, and matching GitHub release notes; never move or recreate a published tag,
-and do not publish from an unclean tree. The entrust series starts at `entrust@0.16.0`; the seventeen
-`codex-delegate@*` tags before it are the same plugin under its previous name. Why the order is what it is:
-[the release-pipeline research at `5f2f3ef`](https://github.com/Nowely/agent-skills/blob/5f2f3ef/research/2026-09-26-release-pipeline/03-proposal.md).
+One procedure for every plugin in the marketplace. Releases use annotated `<plugin>@X.Y.Z` tags and matching GitHub
+releases. Never move or recreate a published tag, and never publish from an unclean tree.
 
-## Publishing a merged candidate
+> Entrust tags start at `entrust@0.16.0`; earlier `codex-delegate@*` tags are the same plugin under its previous name.
 
-When the owner asks to publish an already merged, versioned PR, use its approved head, merge commit and
-changelog section. Confirm required PR CI is green on that head; wait only if it is pending. Missing or
-failed required CI blocks publication. Reuse its test and review results, then start at step 6's tree
-comparison below; do not merge the PR again.
+## 1. Prepare on the PR branch
 
-Publication does not start or propose new tests, live gates, trigger evals, cross-plugin probes, reviews,
-protocol migrations or changelog edits. The preparation checks below belong to development on the PR's
-branch; a CLI version mismatch or an unrun live check does not reopen a merged candidate. Report checks
-not run as not run, without making them new publication prerequisites. Do additional work only on a
-separate explicit request. Update local plugins only when requested.
+All product work, reviews, and local checks finish on the PR branch before setting the version.
 
-## The order
-
-A release is made on the PR's branch: the work, its measurements and reviews, the plugin's conditional checks, the
-version and the notes all land there before the merge. Once the PR is merged, only publishing is left: the tag and
-the GitHub release.
-
-1. **The candidate is ready on the branch.** Product work, measurements, reviews and the conditional checks finish on
-   the PR's branch before the version is set; work done inside a release window is product work the window hides.
-2. **Prepare on the PR's branch.** Set the version everywhere the plugin keeps it (its section below), turn the
-   CHANGELOG's `## Unreleased` into `## X.Y.Z — YYYY-MM-DD` with any compatibility or breaking-contract notes, and
-   commit the bump on its own. Write the notes file from that section:
+1. **Bump version and changelog** in one command (updates `plugin.json`, every `SKILL.md` `metadata.version`,
+   entrust's `driver.mjs` `VERSION` when present, and promotes `## Unreleased` in `CHANGELOG.md`):
 
    ```bash
-   awk -v v="X.Y.Z" 'index($0, "## " v " ") == 1 {on=1; next} on && /^## / {exit} on' \
-     plugins/<plugin>/CHANGELOG.md > "$TMPDIR/notes-<plugin>-X.Y.Z.md"
+   node scripts/release.mjs bump <plugin> <X.Y.Z>
    ```
 
-3. **Check what CI does not.**
-   - Review the complete release diff; confirm no scratch files or credentials are tracked.
-   - Run the plugin's conditional checks (its section below) whose trigger the release hits.
-   - A check that spends tokens — a live session, a live gate, a trigger run, a real example through the other
-     plugin — is no release requirement and is not proposed: it runs only when the owner asks for it, and the package
-     names each one not run.
-   - When the owner asks to see a changed behaviour in a session, load a fresh one from the candidate
-     (`claude --plugin-dir plugins/<plugin>/plugin`), not from the installed copy, and confirm its version.
-   - When the release changes a path, a brief or a procedure the other plugin uses, the package says so.
-4. **One word for the package.** Show in one message the versions, the diff, the notes, which conditional checks
-   ran and why, and that the agent merges. The owner's word covers push, PR, squash merge, tag, release, and the
-   local update when the message lists it. Any change to the tree after the word voids it: show the package again.
-5. **CI on the PR is the full run.** While preparing the branch, run locally only suites covering changed behavior
-   and the plugin's conditional checks. Leave the full matrix to PR CI; do not run the full local suite just to
-   duplicate that matrix. After an edit, rerun the affected local suites. Push the branch, open the PR, and wait for
-   `gh pr checks <n> --watch` if checks are pending. Reuse green CI on that head; do not repeat local checks or
-   rerun CI to publish the same tree. A red run stops the release.
-6. **Merge and compare the plugin's tree.** `gh pr merge <n> --squash --match-head-commit <head>`, `<head>` being
-   the commit the word approved. Then `git fetch origin` and, with `<merge>` from `gh pr view <n> --json mergeCommit`,
-   confirm that `git diff --stat <head> <merge> -- plugins/<plugin> AGENTS.md RELEASING.md .claude-plugin` prints
-   nothing: a squash merge folds in whatever landed on main under the PR, and another plugin's commit there changes
-   the whole tree without touching the release (entrust 0.21.0: a terse commit under #28). A difference inside
-   those paths means main moved under the plugin, and the release stops. CI on main after the merge is not waited
-   for: it repeats the run the PR already had.
-7. **Tag, verify metadata, publish.** `git switch --detach <merge>`, tag it with
-   `git tag -a <plugin>@X.Y.Z -m '<plugin> X.Y.Z' <merge>`, then check only the new tag and manifest:
+   Commit the bump as its own commit on the PR branch.
+2. **Run local checks for what changed:**
+   - `node scripts/skills.test.mjs` when any `SKILL.md` or linked file changed.
+   - `entrust`: affected suites in `plugins/entrust/evals/` (including `node evals/conformance.test.mjs` if the Codex
+     driver, fixture, or conformance suite changed).
+   - `terse`: `node plugins/terse/evals/pages.test.mjs` and `node plugins/terse/plugin/skills/rewrite/scripts/selftest.mjs`.
+   - Token-spending or live checks (`fidelity.test.mjs --require-live`, `orchestrate-live.test.mjs`, `clarity` trigger
+     runs, cross-plugin live probes) are not release requirements and run only when explicitly requested.
+3. **Review and verify:** review the release diff (no scratch files or credentials) and run:
 
    ```bash
-   test "$(git cat-file -t 'refs/tags/<plugin>@X.Y.Z')" = tag &&
-   test "$(git rev-parse '<plugin>@X.Y.Z^{commit}')" = "$(git rev-parse '<merge>')" &&
-   test "$(jq -r .version 'plugins/<plugin>/plugin/.claude-plugin/plugin.json')" = X.Y.Z
+   node scripts/release.mjs verify <plugin> <X.Y.Z>
    ```
 
-   Stop if the metadata check fails. Do not rerun `package.test.mjs` or another suite after tagging. Push with
-   `git push origin <plugin>@X.Y.Z` and
-   `gh release create <plugin>@X.Y.Z --verify-tag --title '<plugin> X.Y.Z' --notes-file <notes>`. Confirm with
-   `gh release view <plugin>@X.Y.Z --json isDraft,body,url` that it is published, not a draft, with the notes as
-   its body. `git ls-remote --tags origin 'refs/tags/<plugin>@X.Y.Z*'` must show `<merge>` on the peeled
-   `refs/tags/<plugin>@X.Y.Z^{}` line, not as the tag object's SHA. Leave this worktree on `<merge>`:
-   `main` may belong to another worktree and must not block the requested local update.
-8. **Update this machine** when the word covered it: `claude plugin update <plugin>@nowely`, which refreshes the
-   marketplace itself, and confirm the installed version with `claude plugin list`. For Codex,
-   `codex plugin marketplace upgrade nowely` refreshes the marketplace and the installed plugins' cache with it;
-   confirm with `codex plugin list`. Without `codex` on PATH, the desktop app's CLI is
-   `~/.codex/packages/app-server-daemon/releases/<version>/bin/codex`.
+4. **Get one approval for the package:** show the version, diff summary, changelog notes, checks run (and live checks
+   not run), and whether local plugin caches should be updated. One approval covers push, PR, squash merge, tag, GitHub
+   release, and any listed local update; editing the tree afterwards voids it.
 
-## entrust preparation
+## 2. Wait for PR CI
 
-- **Version**: `plugin/.claude-plugin/plugin.json`, the `metadata.version` line of every `plugin/skills/*/SKILL.md`,
-  and the driver's `VERSION`. During preparation, `node evals/package.test.mjs` from `plugins/entrust` fails
-  naming the one missed; PR CI also runs it. Publication uses step 7's metadata check instead of this suite.
-- **Codex protocol during development**: run `node evals/conformance.test.mjs` locally when the driver,
-  protocol fixture or conformance suite changes. It generates schemas from the local Codex CLI in a temporary
-  directory and reports that CLI's version; no schema snapshot or CLI version is pinned. CI skips this check
-  explicitly and reports it as not run. Run the separate fidelity check when its real-server evidence is needed;
-  its opt-in live turn spends a model call and needs the owner's approval.
-- **Live orchestrate gate**, `ENTRUST_LIVE_ORCHESTRATE=1 node evals/orchestrate-live.test.mjs`, runs only on the
-  owner's word and is no release requirement. It shows most for a candidate that changes a skill page, the agent
-  file, the launcher or the driver, a model, effort or cap, a path or a right, or follows a Codex CLI or Claude Code
-  upgrade. It spends real sessions and a Codex turn; `ENTRUST_LIVE_ORCHESTRATE_DELEGATE=1` spends a second turn on a
-  probe that invites the agent to delegate. When it runs, keep the artifact directory its last line prints with the
-  release notes and record the codex-cli and Claude Code builds; a failed case blocks candidate preparation, and a
-  skipped case is not a pass: the summary names it. It does not run again to publish a merged candidate.
-- **Notes**: use the codex-cli and Node versions recorded during development, and the open entries of
-  `plugins/entrust/ISSUES.md` as known issues. Do not start new measurements to fill publication notes.
+Push the branch, open the PR, and wait for required CI (`gh pr checks <n> --watch`). PR CI is the full offline run — do
+not duplicate the full matrix locally or rerun green CI on the same head. A red run blocks the release.
 
-## terse preparation
+## 3. Publish
 
-- **Version**: `plugin/.claude-plugin/plugin.json` and `metadata.version` in all four `plugin/skills/*/SKILL.md`
-  files; keep them equal.
-- **Pages**: after any edit to a page, `node plugins/terse/evals/pages.test.mjs` checks relative links and anchors,
-  the shared run-directory line, frozen digests, skill frontmatter and versions, README Skills rows, and skill-page
-  links to genre notes; CI also runs the rewrite scripts' selftest by path.
-- **Clarity trigger**: when `plugins/terse/plugin/skills/clarity/SKILL.md` or its discovery metadata changes, on the
-  PR's branch before the version is set, follow `plugins/terse/evals/clarity-trigger.count.mjs` with 20
-  hand-labelled sessions, `plugins/terse/evals/clarity-trigger.live.md`, and
-  `node plugins/terse/evals/clarity-trigger.official.mjs --run`. The live and official runs spend Claude tokens,
-  stay out of CI and run only on the owner's word. Record model, Claude Code version, settings and trigger fractions; the owner sets the release
-  threshold after the first run.
-- **Cross-plugin during development**: terse's briefs launch entrust agents, so the package names an entrust change
-  to how an agent is launched; one terse brief through it spends tokens and runs on the owner's word, on the PR's
-  branch before the merge.
+> **Already merged candidate:** when publishing an already merged, versioned PR, confirm required PR CI was green on its
+> head and start here. Do not reopen development, edit the changelog, or propose new tests, live checks, or reviews.
+
+1. **Merge** (skip if already merged):
+
+   ```bash
+   gh pr merge <n> --squash --match-head-commit <head>
+   ```
+
+2. **Check out the merge commit and verify no release-path drift:**
+
+   ```bash
+   git fetch origin
+   MERGE=$(gh pr view <n> --json mergeCommit -q .mergeCommit.oid)
+   git switch --detach "$MERGE"
+   node scripts/release.mjs verify <plugin> <X.Y.Z> --head <head>
+   ```
+
+   Stop if verification fails (non-empty diff means `main` moved under the plugin during merge). Do not wait for
+   post-merge CI on `main`; it repeats the PR run.
+3. **Tag and create the GitHub release:**
+
+   ```bash
+   node scripts/release.mjs notes <plugin> <X.Y.Z> --out "$TMPDIR/notes-<plugin>-<X.Y.Z>.md"
+   git tag -a <plugin>@<X.Y.Z> -m '<plugin> <X.Y.Z>' "$MERGE"
+   git push origin <plugin>@<X.Y.Z>
+   gh release create <plugin>@<X.Y.Z> --verify-tag --title '<plugin> <X.Y.Z>' \
+     --notes-file "$TMPDIR/notes-<plugin>-<X.Y.Z>.md"
+   ```
+
+   Confirm with `gh release view <plugin>@<X.Y.Z> --json isDraft,url` that it is published (not draft), and leave the
+   worktree on `$MERGE`.
+4. **Update local plugins** (only when approved/requested):
+   - Claude Code: `claude plugin update <plugin>@nowely` then `claude plugin list`.
+   - Codex: `codex plugin marketplace upgrade nowely` then `codex plugin list`.

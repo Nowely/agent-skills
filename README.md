@@ -32,17 +32,17 @@ Then install what you need:
 
 | Plugin | Install | What it does |
 | --- | --- | --- |
-| [entrust](plugins/entrust/plugin/) | `/plugin install entrust@nowely` | Orchestrates native agents in either host; in Claude, also runs external Codex agents with per-call rights and evidence. |
+| [entrust](plugins/entrust/plugin/) | `/plugin install entrust@nowely` | Orchestrates subagents in Claude Code or Codex, runs external Codex/Claude/OpenCode adapters, and includes helpers for code review, UI design-to-code, skill R&D, feedback collection, swarms, and cleanup. |
 | [terse](plugins/terse/plugin/) | `/plugin install terse@nowely` | Assesses and improves any text — a README, code comments, an essay. Fresh readers find where it stumbles, each claim is checked against what backs it, and one writer with independent critics rewrites it on your word. |
 
 ## Layout
 
 ```text
 .claude-plugin/marketplace.json   the catalogue: one entry per plugin
-plugins/<name>/plugin/            one plugin as it installs: its manifest, skills and docs
-plugins/<name>/                   beside it, what does not install: changelog, suites, ledger, research,
-                                  entrust's protocol schema
-scripts/                          checks that read every plugin at once: skills.test.mjs
+plugins/<name>/plugin/            one plugin as it installs: manifest, skills, docs
+plugins/<name>/                   working files (not installed): AGENTS.md, CHANGELOG, DECISIONS,
+                                  ISSUES, evals, research
+scripts/                          repository-wide checks (skills.test.mjs) and release helper (release.mjs)
 ```
 
 A plugin owns everything under `plugins/<name>/`, and an install copies only its `plugin/`. The
