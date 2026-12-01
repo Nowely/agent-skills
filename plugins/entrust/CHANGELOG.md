@@ -5,6 +5,9 @@ forensics remain in the repository references and release notes.
 
 ## Unreleased
 
+- Review handoffs carry the reproducing action and expected consumer result into the fix plan.
+  Orchestrated deliveries tie promised evidence to the revision handed over. Design work traces a
+  named behavioural reference through its interaction and leaves unobserved states open.
 - Added review exercises for rechecking findings after a revision, verifying the evidence behind a keep decision and distinguishing a callback observation from a downstream result.
 
 ## 0.53.2 — 2026-11-30
