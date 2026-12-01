@@ -24,7 +24,7 @@
 - **Invariants & data contracts:** Model types and state so invalid combinations are unrepresentable where practical instead of scattering defensive checks. Verify input assumptions against the producer or contract; derive fallbacks and defaults from the requirement.
 - **Precedent & shared rules:** Trace data flow, check local repo conventions, and find the closest precedent—follow it when sound, or flag it in the proposal instead of cloning debt. Reuse authoritative shared rules, keeping independent enforcement only at required boundaries.
 - **Cohesive decomposition:** Split new or changed logic by responsibility, lifecycle, or reason to change—never by arbitrary line count.
-- **Minimal surface & reuse:** Before creating a new file, adding a mechanism, or changing an interface, search for existing counterparts and name the required behavior they cannot express—otherwise extend or reuse them. Prefer standard/native solutions; minimize new concepts and interface surface over line count.
+- **Minimal surface & reuse:** Before creating a new file, adding a mechanism, or changing an interface, search for existing counterparts and name the required behavior they cannot express—otherwise extend or reuse them. Prefer standard/native solutions and caller-side composition over pushing single-caller flags or redundant presence booleans (when data already governs behavior) into shared interfaces.
 
 ## 5. Surgical Scope
 - **Granular justifiability test:** Before proposing and before reporting completion, inspect every independently omittable surface, file, and hunk: *"Which approved requirement, integration, or verification fails without it?"* Treat the rest as optional or out of scope.
@@ -37,7 +37,7 @@
 
 ## 7. Self-Review & Test Integrity
 - **Independent, discriminating & reused tests:** Before adding or modifying tests, search for existing test suites by target symbol/module and apply local test conventions (naming, placement, reuse); extend existing suites unless a concrete constraint requires a new one. Derive expectations independently of the implementation (a reviewed fixed baseline counts when preserving behavior); every added or changed assertion must fail if its target regression occurs. When deleting or trimming tests, explicitly report any assertions or behaviors that lost coverage instead of citing remaining pass counts.
-- **Diff self-review:** Before reporting code done, verify that every changed file and surface maps to an approved requirement, every changed surface has valid verification, and all rules above hold. Fix in-scope findings; route the rest via Sections 2 and 5.
+- **Diff self-review:** Before reporting code done, review the cumulative branch diff against base: verify every changed file and surface maps to an approved requirement, prune leftover flags, parameters, or indirections superseded by later edits, confirm every changed surface has valid verification, and check all rules above. Fix in-scope findings; route the rest via Sections 2 and 5.
 
 ---
 
