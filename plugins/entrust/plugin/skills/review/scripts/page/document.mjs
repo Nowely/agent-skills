@@ -16,6 +16,26 @@ const block = (text) => {
   return out;
 };
 
+// Shared by the offline document and the interactive route. Recorded strings are always text.
+export function skillComparisonHtml(comparison, route, t, esc) {
+  const word = (key) => esc(t(`skill.compare${key ? "." + key : ""}`));
+  const version = (label, side, title) =>
+    `<div><b>${word(label)}</b>${title ? ` · ${esc(title)}` : ""} · <code>${esc(side.revision ?? t("p.compare.unknown"))}</code> <span class="muted small" title="${esc(side.diff)}">· ${esc(t("p.diff"))} ${esc(side.diff.slice(0, 12))}</span></div>`;
+  const evidence = (label, sources) => sources.length
+    ? `<div class="skill-witnesses"><b>${word(label)}</b>${sources.map((s) => `<div><code>${esc(s.at)}</code><pre class="compare-source">${esc(s.quote)}</pre></div>`).join("")}</div>` : "";
+  const rows = route.obligations.map((obligation) => `<li class="skill-obligation">
+    <div><span class="tag ${obligation.fate === "lost" || obligation.fate === "changed" ? "warn" : "neutral"}">${esc(t(`skill.fate.${obligation.fate}`))}</span> <b>${esc(obligation.text)}</b></div>
+    <div><b>${word("reason")}:</b> ${esc(obligation.reason)}</div>
+    <div class="compare-routes">${evidence("before", obligation.before)}<div class="skill-after">${evidence("after", obligation.after)}${evidence("searched", obligation.searched)}</div></div>
+  </li>`).join("");
+  return `<section class="compare-box skill-comparison"><div class="compare-head"><h3>${word("")}</h3></div>
+    <p class="muted small">${word("note")}</p>
+    ${version("before", comparison.before, route.previousTitle)}${version("after", comparison.after, route.currentTitle)}
+    <div class="small"><b>${word("reader")}:</b> ${esc(route.reader)} · <b>${word("second")}:</b> ${route.secondRead ? `${esc(route.secondRead.by)} — ${esc(route.secondRead.note)}` : word("no-second")}</div>
+    <div class="small"><b>${word("limits")}:</b> ${esc(route.limits)}</div>
+    <ol class="plain skill-obligations">${rows}</ol></section>`;
+}
+
 // `picture(screen, kind)` gives a picture given as a file, as data: the island carries only that it is there.
 export function documentOf(data, t, picture) {
   const ids = (prefix, list) => list.map((id) => esc(prefix + id)).join(", ");
@@ -48,7 +68,9 @@ export function documentOf(data, t, picture) {
     const prev = p.previous !== null ? cmp.before.routes[p.previous] : null, now = p.current !== null ? cmp.now.routes[p.current] : null;
     if (!now) return `<li><b>${prose(prev.title)}</b> — ${esc(t("p.compare.removed"))} (${esc(t.count("p.count.steps", prev.steps.length))})</li>`;
     if (!prev) return `<li><b>${prose(now.title)}</b> — ${esc(t("p.compare.none"))} (${esc(t.count("p.count.steps", now.steps.length))})</li>`;
-    return `<li><b>${prose(now.title)}</b>${p.by === "prefix" ? ` (${esc(t("p.compare.matched-by-prefix"))})` : ""}: ${esc(t("p.compare.steps-delta", prev.steps.length, now.steps.length))}</li>`;
+    const match = p.by === "record" ? ` ← <b>${prose(prev.title)}</b> (${esc(t("p.compare.matched-by-record"))})`
+      : p.by === "prefix" ? ` (${esc(t("p.compare.matched-by-prefix"))})` : "";
+    return `<li><b>${prose(now.title)}</b>${match}: ${esc(t("p.compare.steps-delta", prev.steps.length, now.steps.length))}</li>`;
   }).join("")}</ul>`;
   const summary = `<section id="summary"><h2>${esc(t("p.tab.summary"))}</h2>
 <p class="muted">${esc([t.count("p.count.files", c.files), t("p.count.lines", c.lines.added.toLocaleString(data.language), c.lines.removed.toLocaleString(data.language)), t.count("p.count.blocks", c.blocks)].join(" · "))}</p>
@@ -56,6 +78,7 @@ export function documentOf(data, t, picture) {
 <h3>${esc(t("recommendation"))}</h3><p>${prose(data.recommendation)}</p>
 ${data.steps.length ? `<ol>${data.steps.map((s) => `<li>${prose(s.text)}${s.findings.length ? ` (${ids("F", s.findings)})` : ""}</li>`).join("")}</ol>` : ""}
 ${data.routes.length ? `<h3>${esc(t("routes"))}</h3>${matrixDoc(data.matrix)}<ol>${data.routes.map((r) => `<li><b>${prose(r.title)}</b>${r.kind === "states" ? ` (${esc(t("route.states"))})` : ""}${r.requirements.length ? ` (${ids("R", r.requirements)})` : ""}<ol>${r.steps.map((s) => `<li>${s.block !== null ? `B${esc(s.block)}` : `<code>${esc(s.at)}</code> «${esc(s.quote)}» (${esc(t("route.unchanged"))})`}: ${prose(s.role)}${actor(s)}${s.value ? ` <span class="muted">${esc(t("route.value"))}: ${prose(s.value)}</span>` : ""}${s.via ? ` <span class="muted">${esc(t("route.via"))}: ${prose(s.via)}</span>` : ""}${s.findings.length || s.questions.length ? ` (${[...s.findings.map((f) => `F${esc(f)}`), ...s.questions.map((q) => `Q${esc(q)}`)].join(", ")})` : ""}${s.stops ? ` · ${esc(t("route.stops"))}: ${s.stops.finding !== null ? `F${esc(s.stops.finding)}` : `Q${esc(s.stops.question)}`}` : ""}${confirmation(s.confirmedBy)}</li>`).join("")}</ol>${r.links ? `<ul>${r.links.map((l) => `<li>${esc(l.from)} → ${esc(l.to)}: ${prose(l.via)}${l.question !== null ? ` (Q${esc(l.question)})` : ""}${confirmation(l.confirmedBy)}</li>`).join("")}</ul>` : ""}</li>`).join("")}</ol>${comparisonDoc(data.comparison)}` : ""}
+${(data.skillComparison?.routes ?? []).map((r) => skillComparisonHtml(data.skillComparison, r, t, esc)).join("")}
 <h3>${esc(t("requirements"))}</h3><table class="stbl"><tr><th>#</th><th>${esc(t("requirement"))}</th><th>${esc(t("status"))}</th><th>${esc(t("p.diff"))}</th></tr>
 ${data.requirements.map((r, i, all) => `${all.some((x) => !x.established) && (i === 0 || all[i - 1].established !== r.established) ? `<tr><th colspan="4">${esc(t(r.established ? "req.established" : "req.confirm-group"))}</th></tr>` : ""}<tr><td>R${esc(r.id)}</td><td>${prose(r.text)}<div class="muted">${esc(t("source"))}: ${esc(t(`source.${r.source}`))}${r.sources.length ? ` · ${r.sources.map((x) => esc(x.text)).join("; ")}` : ""}</div>${r.doubt ? `<div class="muted">${esc(t("p.req.doubt"))}: ${prose(r.doubt)}</div>` : ""}</td><td>${reqStatus(r)}</td><td>${r.blocks.length ? ids("B", r.blocks) : esc(t("p.req.none-linked"))}</td></tr>`).join("\n")}
 </table>

@@ -29,8 +29,11 @@ drives it in Chromium, locally only.
   folds raw source behind a toggle for script steps. Above the routes, when two or more of them say who acts, «Routes
   and steps» sets them side by side with concise step titles and distinct confirmation markers (`confirmed`, `other`,
   `unknown`). When both skill routes (with lanes) and internal code routes exist, the route list separates them. When
-  the record names a `previous` review, each route shows a side-by-side comparison (matching by unique title or unique
-  route-name prefix) and removed previous routes appear beneath the list.
+  the record names a `previous` review, each route shows a side-by-side comparison (explicit pairs from
+  `skillComparison` first, then matches by unique title or route-name prefix) and unmatched previous routes
+  appear beneath the list. With `skillComparison`, the compared route
+  also shows the reader's obligation fates, reasons, before/after quotations and searched areas at their revisions,
+  and the second reading and scope limits. These rows come from the checked record; the route or step labels supply no fates.
   Below the routes, what the script found: the places in the changed code no route names, the steps it found no
   entry point for, and the places outside the diff that cite the diff's lines, keeping active and unfollowed citations
   first and collapsing bulk-followed `research/` folders into per-folder summaries; a step's panel lists the active

@@ -7,6 +7,7 @@ import { spawnSync } from "node:child_process";
 import { address, blank, changedLines, numberOf, parseDiff } from "./diff.mjs";
 import { comparisonFaults } from "./comparisons.mjs";
 import { checkQuotes, entriesOf, followedCitations, onRoute, placeOf, readGround, unseenSteps, GROUND } from "./ground.mjs";
+import { checkSkillComparison } from "./skill-comparison.mjs";
 
 export const MECHANISM_CHANGES = ["added", "reused", "changed", "removed"];
 export const mechanismCounts = (review) => MECHANISM_CHANGES.map((change) =>
@@ -287,18 +288,18 @@ export function check(review, files, directory, trustedRepo) {
   // One source format everywhere: an internal ref the check resolves mechanically, or an external place.
   // An analytical claim without a source is a fault; a source that cannot travel with the record is a warning. A
   // claim cannot cite the entry that makes it (`self`, its ref): that says where the claim stands, not what shows it.
-  const sourceFaults = (who, sources, self) => {
+  const sourceFaults = (who, sources, self, record = review, notices = warnings) => {
     if (!filled(sources)) { errors.push(`${who} names no source: an analytical claim needs one`); return; }
     for (const s of sources) {
       if (typeof s !== "object" || s === null || Array.isArray(s)) { errors.push(`${who}: a source is {ref} or {at, revision?, quote?}`); continue; }
       if (s.ref !== undefined) {
-        const m = /^\/([A-Za-z_]+)\/(\d+)$/.exec(String(s.ref)), list = m && review[m[1]];
-        if (!m || !Array.isArray(list) || +m[2] >= list.length) errors.push(`${who}: source ref "${s.ref}" names nothing in the record`);
+        const m = /^\/([A-Za-z_]+)\/(\d+)$/.exec(String(s.ref)), list = m && record[m[1]];
+        if (!m || !Array.isArray(list) || list[+m[2]] == null) errors.push(`${who}: source ref "${s.ref}" names nothing in the record`);
         else if (`/${m[1]}/${+m[2]}` === self) errors.push(`${who}: source ref "${s.ref}" is the entry that makes the claim; cite what shows it`);
       } else if (text(s.at)) {
         if (s.revision !== undefined && !text(s.revision)) errors.push(`${who}: a source's revision is empty`);
         if (s.quote !== undefined && !text(s.quote)) errors.push(`${who}: a source's quote is empty`);
-        if (!text(s.quote)) warnings.push(`${who}: source "${s.at}" has no quote; it does not travel without the file`);
+        if (!text(s.quote)) notices.push(`${who}: source "${s.at}" has no quote; it does not travel without the file`);
       } else errors.push(`${who}: a source needs "ref" or "at"`);
     }
   };
@@ -630,20 +631,20 @@ export function check(review, files, directory, trustedRepo) {
   // A run that confirms a step, a link or a check — a test, or for a skill's text a recorded session: the run, a `ran`
   // coverage statement by ref, and the line that shows it, quoted at its place — a test's assertion, or the line of the
   // session's record. Without both the claim is read, and the page never shows it as confirmed.
-  const confirmations = (who, list) => {
+  const confirmations = (who, list, record = review, notices = warnings) => {
     if (list === undefined) return;
     if (!filled(list)) { errors.push(`${who}: confirmedBy lists nothing; leave it out, or name the run and the assertion`); return; }
-    sourceFaults(`${who} confirmedBy`, list);
-    const objects = list.filter((s) => s && typeof s === "object" && !Array.isArray(s)), head = review.passport?.head;
+    sourceFaults(`${who} confirmedBy`, list, undefined, record, notices);
+    const objects = list.filter((s) => s && typeof s === "object" && !Array.isArray(s)), head = record.passport?.head;
     for (const s of objects.filter((s) => s.ref !== undefined)) {
-      const m = /^\/coverageStructured\/(\d+)$/.exec(String(s.ref)), c = m && review.coverageStructured?.[+m[1]];
+      const m = /^\/coverageStructured\/(\d+)$/.exec(String(s.ref)), c = m && record.coverageStructured?.[+m[1]];
       if (!m) { errors.push(`${who}: confirmedBy cites ${s.ref}; it cites runs and assertions only`); continue; }
       if (c && c.kind !== "ran") { errors.push(`${who}: confirmedBy cites coverage statement ${+m[1] + 1}, which is ${c.kind}, not a run`); continue; }
-      if (c && !text(c.revision)) warnings.push(`${who}: confirmedBy cites a run that names no revision: say what code it ran on`);
-      else if (c && text(head) && !sameRevision(c.revision, head)) warnings.push(`${who}: confirmedBy cites a run at ${c.revision}, not the reviewed head ${head}: the page shows it as a run on other code`);
-      else if (c && !text(head)) warnings.push(`${who}: confirmedBy cites a run at ${c.revision}, but the reviewed head is unknown: the page cannot establish that the revisions match`);
+      if (c && !text(c.revision)) notices.push(`${who}: confirmedBy cites a run that names no revision: say what code it ran on`);
+      else if (c && text(head) && !sameRevision(c.revision, head)) notices.push(`${who}: confirmedBy cites a run at ${c.revision}, not the reviewed head ${head}: the page shows it as a run on other code`);
+      else if (c && !text(head)) notices.push(`${who}: confirmedBy cites a run at ${c.revision}, but the reviewed head is unknown: the page cannot establish that the revisions match`);
     }
-    if (!objects.some((s) => { const m = /^\/coverageStructured\/(\d+)$/.exec(String(s.ref ?? "")); return m && review.coverageStructured?.[+m[1]]?.kind === "ran"; }))
+    if (!objects.some((s) => { const m = /^\/coverageStructured\/(\d+)$/.exec(String(s.ref ?? "")); return m && record.coverageStructured?.[+m[1]]?.kind === "ran"; }))
       errors.push(`${who}: confirmedBy names no "ran" coverage statement: cite the run, as {"ref": "/coverageStructured/N"}`);
     if (!objects.some((s) => s.ref === undefined && text(s.at) && text(s.quote))) errors.push(`${who}: confirmedBy quotes nothing that shows it: cite the line that shows it — a test's assertion, or the line of a session's record — with its quote`);
   };
@@ -656,9 +657,8 @@ export function check(review, files, directory, trustedRepo) {
   if (review.routes !== undefined && !Array.isArray(review.routes)) errors.push(`"routes" is not a list`);
   const routes = Array.isArray(review.routes) ? review.routes : [];
   // Who acts at a step, as the reviewer wrote it: a word of ACTORS exactly, or one agent by one name across the record.
-  const squeeze = (s) => s.toLowerCase().replace(/\s+/g, ""), agents = new Map();
-  routes.forEach((route, index) => {
-    const who = `route ${index + 1}`;
+  const squeeze = (s) => s.toLowerCase().replace(/\s+/g, "");
+  const checkRoute = (route, who, { record, files, requirements, findings, questions, warnings, agents }) => {
     if (!text(route?.title)) errors.push(`${who} has no "title": name the behaviour it follows`);
     if (route?.requirements !== undefined && !Array.isArray(route.requirements)) errors.push(`${who}: requirements is not a list`);
     else refs(who, route?.requirements, requirements, "requirement");
@@ -672,7 +672,8 @@ export function check(review, files, directory, trustedRepo) {
     steps.forEach((step, k) => {
       const w = `${who} step ${k + 1}`, hasBlock = step?.block !== undefined, hasAt = step?.at !== undefined;
       if (hasBlock === hasAt) errors.push(`${w} names ${hasBlock ? "both a block and a place" : "neither a block nor a place"}: a block of the diff, or "at" with the "quote" of its line for code outside it`);
-      else if (hasBlock && (!Number.isInteger(step.block) || step.block < 1 || step.block > review.blocks.length)) errors.push(`${w} names block ${step.block}, which is not listed`);
+      else if (hasBlock && (!Number.isInteger(step.block) || step.block < 1 || !record.blocks[step.block - 1]?.path)) errors.push(`${w} names block ${step.block}, which is not listed`);
+      else if (hasBlock && !files.some((f) => f.path === record.blocks[step.block - 1].path)) errors.push(`${w} names block ${step.block} outside the diff`);
       else if (hasAt && (!text(step.at) || !text(step.quote))) errors.push(`${w}: a place outside the diff needs "at" and the "quote" of its line`);
       else if (hasAt) {
         const [, p, line] = /^(.*):(\d+)$/.exec(step.at) ?? [], file = p && files.find((f) => f.path === p);
@@ -701,7 +702,7 @@ export function check(review, files, directory, trustedRepo) {
       else refs(w, step?.findings, findings, "finding");
       if (step?.questions !== undefined && !Array.isArray(step.questions)) errors.push(`${w}: questions is not a list`);
       else refs(w, step?.questions, questions, "question");
-      confirmations(w, step?.confirmedBy);
+      confirmations(w, step?.confirmedBy, record, warnings);
     });
     (links ?? []).forEach((l, j) => {
       const lw = `${who} link ${j + 1}`;
@@ -709,10 +710,24 @@ export function check(review, files, directory, trustedRepo) {
       if (l?.from === l?.to && !states) errors.push(`${lw} leads a step to itself: only a state may stay where it is`);
       if (!text(l?.via)) errors.push(`${lw} has no "via": ${states ? "the trigger that makes the move" : "how the step gets what the one before produced, with its place"}`);
       if (l?.question !== undefined) refs(lw, [l.question], questions, "question");
-      confirmations(lw, l?.confirmedBy);
+      confirmations(lw, l?.confirmedBy, record, warnings);
     });
     if (links) steps.forEach((_, k) => { if (!links.some((l) => l?.from === k + 1 || l?.to === k + 1)) errors.push(`${who} step ${k + 1} is on no link`); });
-  });
+  };
+  const routeContext = { record: review, files, requirements, findings, questions, warnings, agents: new Map() };
+  routes.forEach((route, index) => checkRoute(route, `route ${index + 1}`, routeContext));
+  const skill = checkSkillComparison(review, files, prev, trustedRepo);
+  errors.push(...skill.errors);
+  const usedPrevious = (skill.comparison?.routes ?? []).filter((r) => r.previousRoute !== null);
+  if (usedPrevious.length) {
+    const previous = prev.review;
+    const entries = (list) => Array.isArray(list) ? list : [];
+    const ids = (list) => new Set(entries(list).filter(Boolean).map((item) => item.id));
+    const context = { record: previous, files: prev.files, requirements: ids(previous.requirements),
+      findings: ids(previous.findings), questions: new Set(entries(previous.questions).flatMap((q, i) => q ? [i + 1] : [])),
+      warnings: [], agents: new Map() };
+    for (const { previousRoute: i } of usedPrevious) checkRoute(previous.routes[i], `skillComparison previous route ${i + 1}`, context);
+  }
   // A check a person runs, as the record keeps it: the point of a route it exercises, the test that asserts the same,
   // and what the owner observed earlier — each result at the revision and in the conditions it was made in, never
   // a result for this one.
@@ -794,7 +809,7 @@ export function check(review, files, directory, trustedRepo) {
     if (past.length) warnings.push(`${past.length} places outside the diff cite a line past the end of its file, and nothing in the record follows them (${past.slice(0, 6).map((c) => `${c.at} cites ${c.cites}, past the end of ${placeOf(c.cites)?.path ?? c.cites}${c.lines === null ? "" : `, which has ${c.lines} lines`}`).join("; ")}${past.length > 6 ? `; ${past.length - 6} more` : ""}): the line is absent at the checked revision: check the cited revision and context before treating the citing file as defective, or name the file in backticks in a coverage statement`);
     ground = { found: found.length, unlisted, unseen, steps: of, checked: quotes.checked, skipped: quotes.skipped, citations };
   }
-  return { errors, warnings, owner, ground };
+  return { errors, warnings, owner, ground, skillComparison: skill.comparison };
 }
 
 export { sourceOf } from "./sources.mjs";

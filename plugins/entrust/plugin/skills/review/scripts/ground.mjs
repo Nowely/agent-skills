@@ -101,7 +101,7 @@ function reader(root, sha) {
 // in the reviewed code or the files beside it. A reply's place is in the previous review's diff, and the previous record
 // and the comparison inventory have their own: none of theirs is taken.
 function placesIn(review) {
-  const out = [], SKIP = new Set(["diff", "replies", "previous", "comparisonReview"]);
+  const out = [], SKIP = new Set(["diff", "replies", "previous", "comparisonReview", "skillComparison"]);
   const walk = (v, where) => {
     if (Array.isArray(v)) return v.forEach((x, i) => walk(x, `${where}/${i}`));
     if (!v || typeof v !== "object") return;

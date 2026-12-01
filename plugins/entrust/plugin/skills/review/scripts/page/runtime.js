@@ -1,7 +1,7 @@
 // The review page's client: Summary, Decisions, Diff and Details over one record. page.mjs inlines this file and
 // calls it with decisions.mjs's runtime, the one owner of the owner's answers; the record comes from the JSON island,
 // the diff's rows from each file's <noscript>, and every word from the record language's catalog in labels.mjs.
-(function reviewPage(decisionRuntime) {
+(function reviewPage(decisionRuntime, skillComparisonHtml) {
 "use strict";
 performance.mark("app-start");
 const D = JSON.parse(document.getElementById("data").textContent);
@@ -679,10 +679,12 @@ function flowNode(i, k) {
 }
 function flowCard(i) {
   const r = D.routes[i], view = flowView(i), states = r.kind === "states", words = { flow: L("p.flow.view.flow"), list: L("p.flow.view.list"), lanes: L("p.flow.view.lanes") };
+  const skill = D.skillComparison?.routes.find((route) => route.currentRoute === i);
   const body = view === "list" ? flowList(i) : view === "lanes" ? flowLanes(i) : `<div class="flow-scroll"><div class="flow-canvas">${flowRows(r, r.edges).map((row) => `<div class="flow-row">${row.map((k) => flowNode(i, k)).join("")}</div>`).join("")}<svg class="flow-svg" aria-hidden="true"></svg></div></div>`;
   return `<div class="flow-card" id="flow-${i}" data-route="${i}"><div class="flow-head">${states ? `<span class="lbl">${esc(L("p.flow.states"))}</span>` : ""}
     <div class="seg" role="group" aria-label="${esc(L("p.flow.view"))}">${["flow", "list", ...(r.lanes ? ["lanes"] : [])].map((v) => `<button data-act="flow-view" data-route="${i}" data-view="${v}" aria-pressed="${view === v}">${esc(words[v])}</button>`).join("")}</div>
-    ${closeX(`data-act="flow-close" data-route="${i}"`, L("p.flow.close"))}</div>${body}<p class="muted small flow-note">${esc(states ? L("p.flow.note.states") : view === "lanes" ? L("p.flow.note.lanes") : L("p.flow.note"))}</p>${comparisonHtml(i)}</div>`;
+    ${closeX(`data-act="flow-close" data-route="${i}"`, L("p.flow.close"))}</div>${body}<p class="muted small flow-note">${esc(states ? L("p.flow.note.states") : view === "lanes" ? L("p.flow.note.lanes") : L("p.flow.note"))}</p>
+    ${skill ? skillComparisonHtml(D.skillComparison, skill, L, esc) : ""}${comparisonHtml(i)}</div>`;
 }
 // Compact rows for Lanes view: when a user, agent or script step has one forward predecessor and its lane is free on
 // that predecessor's row (with no node between their lanes), place it on the same row so interactions read side by side
@@ -729,6 +731,7 @@ function drawFlow(i) {
   (isLanes ? laneRows(r, edges) : flowRows(r, edges)).forEach((row, x) => row.forEach((k) => { rank[k] = x; }));
   const aside = (e) => !e.self && (e.back || rank[e.to] - rank[e.from] > 1);
   const sideEdges = edges.filter(aside);
+  const sideGaps = new Set(sideEdges.flatMap((e) => [rank[e.from] + (e.back ? 0 : 1), rank[e.to]]));
   canvas.style.paddingRight = sideEdges.length ? `${Math.min(220, 128 + 12 * sideEdges.length)}px` : isLanes ? "16px" : "72px";
   canvas.style.paddingTop = edges.some((e) => e.self || (aside(e) && rank[e.to] === 0)) ? "44px" : "";
   const box = canvas.getBoundingClientRect();
@@ -768,6 +771,11 @@ function drawFlow(i) {
       const right = a.cx < b.cx, x1 = right ? a.r : a.l, x2 = right ? b.l : b.r;
       d = `M${x1},${a.cy} C${(x1 + x2) / 2},${a.cy} ${(x1 + x2) / 2},${b.cy} ${x2},${b.cy}`;
       x = (x1 + x2) / 2; y = Math.min(a.t, b.t) - 11;
+    }
+    // In a compact lane gap the shallow part of a cross-column curve can run along a return.
+    else if (isLanes && a.cx !== b.cx && sideGaps.has(rank[e.to])) {
+      y = lane(rank[e.to]); x = (a.cx + b.cx) / 2;
+      d = ortho([[a.cx, a.b], [a.cx, y], [b.cx, y], [b.cx, b.t]]);
     }
     else { const dy = (b.t - a.b) / 2; d = `M${a.cx},${a.b} C${a.cx},${a.b + dy} ${b.cx},${b.t - dy} ${b.cx},${b.t}`; x = (a.cx + b.cx) / 2; y = (a.b + b.t) / 2; }
     paths += `<path class="fe ${c}" d="${d}" data-from="${e.from}" data-to="${e.to}" marker-end="url(#fa-${i}-${c})"/>`;
@@ -956,7 +964,8 @@ function comparisonHtml(i) {
   const prevRoles = new Set((prevRoute?.steps ?? []).map((s) => s.role)), nowRoles = new Set((nowRoute?.steps ?? []).map((s) => s.role));
   const stepItem = (s, otherRoles) => `<li class="cmp-step${otherRoles && !otherRoles.has(s.role) ? " cmp-diff" : ""}"><div class="cmp-st-h"><b>${prose(s.role)}</b>${s.actor ? ` <span class="tag neutral">${esc(s.actor)}</span>` : ""} <span class="mono small muted">${esc(s.at)}</span></div>${s.via ? `<div class="small muted">${prose(s.via)}</div>` : ""}${s.lines.length ? `<details class="cmp-lines"><summary class="small muted">${esc(L("p.compare.show-code"))} (${n(s.lines.length)})</summary><pre class="compare-source">${esc(s.lines.join("\n"))}</pre></details>` : ""}</li>`;
   const side = (record, index, label, otherRoles) => `<section class="compare-side"><h4>${esc(label)} <span class="muted small">· ${esc(L("p.compare.revision"))}: ${esc(record.revision ?? L("p.compare.unknown"))}</span></h4><p class="muted small mono">${esc(record.record)} · ${esc(record.diff.slice(0, 12))}</p>${index === null ? `<p class="muted small">${esc(L("p.compare.none"))}</p>` : (() => { const r = record.routes[index]; return `<h5>${prose(r.title)}</h5><ol class="cmp-list">${r.steps.map((s) => stepItem(s, otherRoles)).join("")}</ol>${r.links ? `<ul class="plain small muted cmp-links">${r.links.map((l) => `<li>${esc(l.from)} → ${esc(l.to)}: ${prose(l.via)}</li>`).join("")}</ul>` : ""}`; })()}</section>`;
-  const meta = [prevRoute && L("p.compare.steps-delta", n(prevRoute.steps.length), n(nowRoute.steps.length)), pair.by === "prefix" && L("p.compare.matched-by-prefix")].filter(Boolean).join(" · ");
+  const meta = [prevRoute && L("p.compare.steps-delta", n(prevRoute.steps.length), n(nowRoute.steps.length)),
+    pair.by === "record" && L("p.compare.matched-by-record"), pair.by === "prefix" && L("p.compare.matched-by-prefix")].filter(Boolean).join(" · ");
   return `<div class="compare-box"><div class="compare-head"><h3>${esc(L("p.compare"))}</h3>${meta ? `<span class="tag neutral">${esc(meta)}</span>` : ""}</div><p class="muted small">${esc(L("p.compare.note"))}</p><div class="compare-routes">${side(c.before, pair.previous, L("p.compare.before"), prevRoute ? nowRoles : null)}${side(c.now, pair.current, L("p.compare.now"), prevRoute ? prevRoles : null)}</div></div>`;
 }
 // Removed or unmatched routes from the previous review, listed below the current routes so none disappear silently.
@@ -1363,7 +1372,8 @@ function summaryHtml() {
       <div class="lines-by"><span class="lb-label">${esc(L("p.lines-by"))}</span>${shareBar(shares)}<div class="legend">${verdicts.map((k) => `<span><i class="s-${k}"></i>${esc(verdictWord(k))} ${esc(L("p.legend", P("p.count.blocks", c.verdicts[k]), P("p.count.lines-n", shares[k])))}</span>`).join("")}</div></div>
     </div>
     ${D.routes.length ? `<div class="section-h" id="summary-routes"><h2>${esc(L("routes"))}</h2><span class="muted">${esc(L("p.routes.note"))}</span></div>
-    ${matrixHtml()}<ul class="routes" id="sum-routes">${routesHtml()}</ul>${removedRoutesHtml()}` : ""}${groundHtml()}
+    ${matrixHtml()}<ul class="routes" id="sum-routes">${routesHtml()}</ul>${removedRoutesHtml()}` : ""}
+    ${D.skillComparison?.routes.filter((route) => route.currentRoute === null).map((route) => skillComparisonHtml(D.skillComparison, route, L, esc)).join("") ?? ""}${groundHtml()}
     <div class="section-h" id="summary-reqs"><h2>${esc(L("requirements"))}</h2><span class="muted">${esc(L("p.req.note"))}</span></div>
     <table class="tbl"><thead><tr><th>#</th><th>${esc(L("requirement"))}</th><th>${esc(L("status"))}</th><th class="num">${esc(L("p.diff"))}</th></tr></thead><tbody>
     ${reqGroups().map(([head, list]) => (head ? `<tr class="grp"><th colspan="4">${esc(head)} <span class="muted">${n(list.length)}</span></th></tr>` : "") + list.map((r) => `<tr class="selectable" data-sel="req:${esc(r.id)}" data-act="sel" tabindex="0"><td class="id">R${esc(r.id)}</td><td>${prose(r.text)}<div class="why"><b>${esc(L("source"))}</b>${esc(L("source." + r.source))}${r.sources.length ? ` · <span class="srcs">${srcItems(r.sources)}</span>` : ""}</div>${!r.established && askedIn(r.id).length ? `<div class="why"><b>${esc(L("p.req.asked-in"))}</b>${chips("q", askedIn(r.id))}</div>` : ""}${r.doubt ? `<div class="why"><b>${esc(L("p.req.doubt"))}</b>${prose(r.doubt)}</div>` : ""}</td><td class="req-status">${reqStatus(r)}</td>

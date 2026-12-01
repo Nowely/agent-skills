@@ -31,9 +31,18 @@ const cited = (ids) => ids?.length ? ` (${ids.join(", ")})` : "";
 // What a block or unit rests on: its findings, or for a question the questions it waits on.
 const grounds = (item) => cited(item.verdict === "question" ? item.questions.map((n) => `Q${n}`) : item.findings);
 
+// Keep recorded comparison fields literal when the printout is read as Markdown.
+const markdownText = (value) => String(value).replace(/[ \t]*[\r\n]+[ \t]*/g, " ")
+  .replace(/[\\`*_{}\[\]<>#|~&]/g, (c) => `&#${c.charCodeAt(0)};`);
+function witnessBlock(quote) {
+  const width = [...quote.matchAll(/`+/g)].reduce((max, run) => Math.max(max, run[0].length + 1), 3);
+  const fence = "`".repeat(width);
+  return `  ${fence}\n  ${quote.replaceAll("\n", "\n  ")}\n  ${fence}`;
+}
+
 // The review in the shape SKILL.md gives the report. The full text carries the decision cards, the tradeoffs and
 // the coverage limits: the critic and the verifier read this, not the page, so nothing analytical lives only in HTML.
-function markdown(review, { blocks, requirements, units, target, mechanisms, scenarios, together, questions, screens, key, recordSha, purpose, carried, ground }, t) {
+function markdown(review, { blocks, requirements, units, target, mechanisms, scenarios, together, questions, screens, key, recordSha, purpose, carried, ground, skillComparison }, t) {
   const list = (items, line) => items?.length ? items.map(line) : [t("none")];
   const word = (kind, value) => t(`${kind}.${value}`), capital = (text) => text[0].toUpperCase() + text.slice(1);
   const coverageWord = (kind) => t(kind === "not_checked" ? "coverage.not-checked" : `coverage.${kind}`);
@@ -78,25 +87,36 @@ function markdown(review, { blocks, requirements, units, target, mechanisms, sce
   const loose = (ground?.citations?.list ?? []).filter((c) => !c.followed);
   const citing = [...loose.reduce((m, c) => m.set(c.file, [...(m.get(c.file) ?? []), c]), new Map())];
   const resultWord = (r) => ({ pass: t("check.result.pass"), fail: t("check.result.fail"), "could-not-run": t("check.result.could-not-run"), observed: t("check.result.observed") })[r];
+  const skillSides = { before: "skill.compare.before", after: "skill.compare.after", searched: "skill.compare.searched" };
+  const obligations = skillComparison ? [`## ${t("skill.compare")}`, t("skill.compare.note"), ...skillComparison.routes.flatMap((route) => [
+    `### ${markdownText(route.currentTitle ?? route.previousTitle)}`,
+    ...["before", "after"].map((key) => `${t(skillSides[key])}: ${markdownText(skillComparison[key].revision ?? t("p.compare.unknown"))} · ${t("passport.diffSha")} ${skillComparison[key].diff}`),
+    `${t("skill.compare.reader")}: ${markdownText(route.reader)}`,
+    `${t("skill.compare.second")}: ${route.secondRead ? `${markdownText(route.secondRead.by)} — ${markdownText(route.secondRead.note)}` : t("skill.compare.no-second")}`,
+    `${t("skill.compare.limits")}: ${markdownText(route.limits)}`,
+    ...route.obligations.flatMap((row) => [`- ${t(`skill.fate.${row.fate}`)}: ${markdownText(row.text)} — ${t("skill.compare.reason")}: ${markdownText(row.reason)}`,
+      ...Object.entries(skillSides).flatMap(([key, label]) => row[key].map((s) => `  ${t(label)}: ${markdownText(s.at)}\n\n${witnessBlock(s.quote)}\n`))]),
+  ]), ""] : [];
   return [
     ...(review.passport ? [`${t("passport")}: ${(review.passport.links ?? []).map((l) => `${l.label} (${l.url})`).join("; ")}${review.passport.links?.length ? "; " : ""}`
-      + `${review.passport.repository} · ${t("passport.base")} ${review.passport.base} → ${t("passport.head")} ${review.passport.head} · ${t("passport.reviewed-at")} ${review.passport.reviewedAt}`, ""] : []),
+      + `${review.passport.repository} · ${t("passport.base")} ${markdownText(review.passport.base)} → ${t("passport.head")} ${markdownText(review.passport.head)} · ${t("passport.reviewed-at")} ${review.passport.reviewedAt}`, ""] : []),
     `## ${t("change")}`, [review.change.goal, review.change.why].filter(Boolean).join(" "), ...review.change.parts.map((part) => `- ${part}`),
     `${t("sources")}: ${review.change.sources.join("; ")}`,
     `${t("requirements")}:`, ...requirements.map((r) => `${r.id}. ${r.text} (${word("source", r.source)}${ESTABLISHED.has(r.source) ? "" : `, ${t("req.to-confirm")}`}; ${state(r)})${r.sources?.length ? ` — ${srcs(r.sources)}` : ""}${r.doubt ? ` ${t("reconsider")}: ${r.doubt}` : ""}`), "",
     // A route follows one behaviour through the code; the checking agents read its roles, links, stops and the tests
     // that confirm them here, and the verifier checks each confirmation against its run and its quoted assertion.
-    ...(review.routes?.length ? [`## ${t("routes")}`, ...review.routes.flatMap((r) => [`### ${r.title}${r.kind === "states" ? ` (${t("route.states")})` : ""}${r.requirements?.length ? ` (${t("requirement").toLowerCase()} ${r.requirements.join(", ")})` : ""}`,
+    ...(review.routes?.length ? [`## ${t("routes")}`, ...review.routes.flatMap((r) => [`### ${markdownText(r.title)}${r.kind === "states" ? ` (${t("route.states")})` : ""}${r.requirements?.length ? ` (${t("requirement").toLowerCase()} ${r.requirements.join(", ")})` : ""}`,
       ...r.steps.map((step, k) => `${k + 1}. ${step.block !== undefined ? `B${step.block} \`${blocks[step.block - 1]?.path}:${blocks[step.block - 1]?.where}\`` : `\`${step.at}\` «${step.quote}» (${t("route.unchanged")})`}: ${step.role}`
         + `${step.actor !== undefined ? ` ${t("route.actor")}: ${step.actor}` : ""}${step.value ? ` ${t("route.value")}: ${step.value}` : ""}${step.via ? ` ${t("route.via")}: ${step.via}` : ""}`
         + `${step.stops ? ` ${t("route.stops")}: ${step.stops.finding !== undefined ? step.stops.finding : `Q${step.stops.question}`}` : ""}`
         + `${step.findings?.length || step.questions?.length ? ` (${[...(step.findings ?? []).map(String), ...(step.questions ?? []).map((q) => `Q${q}`)].join(", ")})` : ""}${confirmed(step.confirmedBy)}`),
       ...(r.links ?? []).map((l) => `   ${l.from} → ${l.to}: ${l.via}${l.question !== undefined ? ` (Q${l.question})` : ""}${confirmed(l.confirmedBy)}`)]),
-      ...(matrix ? [`${t("route.matrix")}: ${matrix.columns.map((b) => `B${b}`).join(", ")}`, ...matrix.rows.map((row) => `- ${review.routes[row.route].title}: ${row.cells
+      ...(matrix ? [`${t("route.matrix")}: ${matrix.columns.map((b) => `B${b}`).join(", ")}`, ...matrix.rows.map((row) => `- ${markdownText(review.routes[row.route].title)}: ${row.cells
         .map((c, j) => `B${matrix.columns[j]} ${c ? cell(review.routes[row.route], c) : "—"}`).join(" · ")}`)] : []), ""] : []),
+    ...obligations,
     ...(ground?.unlisted.length ? [`${t("ground.unlisted", ground.unlisted.length, ground.found)}:`, ...ground.unlisted.map((c) => `- ${c.kind} \`${c.name}\` \`${c.at}\`: ${c.quote}`), ""] : []),
     // the other side: steps the script found no entry point for, which the verifier confirms by reading
-    ...(ground?.unseen?.length ? [`${t("ground.unseen", ground.unseen.length, ground.steps)}:`, ...ground.unseen.map((u) => `- ${review.routes[u.route].title}, ${u.step + 1}. ${u.block ? `B${u.block} ` : ""}\`${u.block ? `${blocks[u.block - 1]?.path}:${blocks[u.block - 1]?.where}` : u.at}\`: ${review.routes[u.route].steps[u.step].role}`), ""] : []),
+    ...(ground?.unseen?.length ? [`${t("ground.unseen", ground.unseen.length, ground.steps)}:`, ...ground.unseen.map((u) => `- ${markdownText(review.routes[u.route].title)}, ${u.step + 1}. ${u.block ? `B${u.block} ` : ""}\`${u.block ? `${blocks[u.block - 1]?.path}:${blocks[u.block - 1]?.where}` : u.at}\`: ${review.routes[u.route].steps[u.step].role}`), ""] : []),
     // the places outside the diff that cite its lines and that the record does not follow, for the checking agents
     ...(citing.length ? [`${t("ground.citations", loose.length, ground.citations.found)}:`, ...citing.map(([f, list]) => `- \`${f}\` (${list.length}): ${list
       .map((c) => `${c.at.slice(f.length + 1)} → \`${c.cites}\`${c.beyond ? ` (${t("ground.beyond")})` : ""}`).join("; ")}`), ""] : []),
@@ -327,13 +347,14 @@ try {
   } else if (["render", "check"].includes(command) && argument) {
     const bytes = fs.readFileSync(argument), review = JSON.parse(bytes.toString("utf8")), directory = path.dirname(path.resolve(argument));
     const trustedRepo = process.argv[4] ? path.resolve(process.argv[4]) : undefined;
-    const { files, fault } = changeOf(review, directory), { errors, warnings = [], owner, ground = null } = fault ? { errors: [fault], owner: new Map() } : check(review, files, directory, trustedRepo);
+    const { files, fault } = changeOf(review, directory), { errors, warnings = [], owner, ground = null, skillComparison } = fault
+      ? { errors: [fault], owner: new Map() } : check(review, files, directory, trustedRepo);
     if (errors.length) {
       console.error(`The review does not match the diff; fix these ${errors.length} and check again:\n${errors.map((e) => `- ${e}`).join("\n")}`);
       process.exit(1);
     }
     // The record's identity is computed from its bytes, never stored in it; the page and the printout carry it.
-    const model = { ...modelOf(review, files, owner, directory), recordSha: createHash("sha256").update(bytes).digest("hex"), ground };
+    const model = { ...modelOf(review, files, owner, directory), recordSha: createHash("sha256").update(bytes).digest("hex"), ground, skillComparison };
     for (const warning of warnings) console.error(`warning: ${warning}`);
     // One verdict over a large block is where a needless part hides: the check cannot see decisions, only size. A block
     // that says in "whole" why it is one decision is not warned of; the printout carries the reason to the critic.

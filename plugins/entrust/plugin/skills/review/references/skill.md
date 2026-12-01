@@ -46,10 +46,23 @@ low-level call routes:
 
 ## Rewrites and revisions
 
-When reviewing a revision of an existing skill (non-empty base diff or continuation with `previous`), do not rely on
-line-deletion checks alone: compare rewritten passages fact by fact — conditions, triggers, prohibitions, exit codes,
-agents and ordering — and flag any obligation dropped, inverted or silently narrowed as a finding. Keep route titles
-stable (same title or same prefix before `:` / `—`) so the page pairs routes across revisions and surfaces removed ones.
+1. For a revision of an existing skill, read the **before** sources of each in-scope route. List its distinct
+   obligations before reading the rewrite: conditions, triggers, prohibitions, exits, actors and ordering. Break a
+   sentence that makes several promises into separate rows; keep its address and exact lines for each. In a continuation
+   this baseline is the previous head; otherwise it is the diff's base.
+2. Read the **after** sources, following links, script contracts and alternate branches where the rule could now live.
+   Give every listed obligation one fate with a reason and the evidence in [`skillComparison`](report-data.md#skill-comparison).
+   For a loss, name the bounded area searched and why it was enough; use `unknown` when the available sources or
+   search do not settle it. State the routes, files or behaviors outside that reading in `limits`. Flag a dropped,
+   inverted or silently narrowed obligation as a finding when it should have held.
+3. Give a second reader in the approved plan the baseline list and both source revisions without the first reader's
+   fates. Ask them to account for every listed obligation, missed facts and whether each loss's searched area was
+   sufficient. Reconcile the two readings against the sources; record the second reader and any unresolved differences
+   in `secondRead`, or leave it out if no second read took place. Keep unresolvable fates `unknown`.
+4. Run `check` and `render`; open Summary → the route and read the obligations as the owner will. `check` verifies the
+   binding of addresses and quotations to their source revisions; the readers judge meaning, absence and coverage.
+   The route layout uses the recorded pairs first and matches the remaining routes by title or prefix. The
+   recorded judgment supplies each obligation's fate.
 
 ## Evidence and citations
 

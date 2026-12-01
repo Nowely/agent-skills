@@ -5,6 +5,10 @@ forensics remain in the repository references and release notes.
 
 ## Unreleased
 
+- Skill revision reports show the fate of each reviewed obligation alongside its route, with quotations from both
+  revisions or the area checked for a loss. `check` verifies the sources; the reviewer and second reader judge the
+  meaning. A rule can be shown as lost even when both versions use the same step names.
+
 - review's standalone page adds a skill-friendly presentation without new record fields: Markdown files open in an
   «As prose» view (formatted blocks with explanations, links and inline answer cards) beside raw «Diff», script files
   open as «By meaning» summary cards (purpose, calling skill steps, CLI flags, exit codes, imports, exports and review

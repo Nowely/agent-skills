@@ -6,7 +6,7 @@ Read [making it](#making-it), the [format](#format), the [fields](#fields) and t
 record. Read the rest when the review has it: the [comparison pass](#comparison-pass) for a full draft, [decision
 cards](#decision-cards) for a point the owner decides, [the page](#the-page) once it is rendered, [the next
 revision](#the-next-revision) for a change reviewed before, [generated files](#generated-files) when the diff holds one,
-and [visual evidence](#visual-evidence) for pictures.
+[visual evidence](#visual-evidence) for pictures, and [skill comparison](#skill-comparison) for a skill revision.
 
 ## Making it
 
@@ -287,6 +287,57 @@ Keep the stage ledgers beside the frozen draft for attribution and efficient rep
   which are computed from the bytes.
 - **Language.** `language` is the session's language tag, such as `en` or `ru-RU`; write the content in that
   language. The page's and the printout's own words are Russian for `ru` and `ru-*` and English for any other tag.
+
+## Skill comparison
+
+For a skill revision, follow the [reading steps](skill.md#rewrites-and-revisions) and add `skillComparison` to the ordinary
+record. Leave it out for existing records with no such reading. `carry` does not copy an old comparison: its witnesses
+are specific to that revision pair.
+
+```json
+{
+  "skillComparison": {
+    "basis": "previous",
+    "routes": [{
+      "previousRoute": 1,
+      "currentRoute": 1,
+      "reader": "Reviewer",
+      "secondRead": { "by": "Verifier", "note": "Agreed on this row after reading both instructions." },
+      "limits": "Read the upload route and its linked checks; did not run a session.",
+      "obligations": [{
+        "text": "Ask before uploading a file.",
+        "fate": "moved",
+        "reason": "The approval gate moved from the main workflow to its linked instructions.",
+        "before": [{ "at": "skills/demo/SKILL.md:12", "quote": "- Ask before uploading a file." }],
+        "after": [{ "at": "skills/demo/references/upload.md:8", "quote": "- Ask before uploading a file." }]
+      }]
+    }]
+  }
+}
+```
+
+- With `previous`, use `basis: "previous"`: Before is its **head**, read from the digest-checked record and diff.
+  Supply a valid `previousRoute` there. Without `previous`, use `basis: "base"`: Before is the **old side of this
+  record's diff**, and `previousRoute` is omitted. After and the searched area are always at this record's **head**.
+  Route numbers start at 1. Supply `currentRoute` for the route that shows these rows; omit it only for a previous
+  route with no current counterpart. The page lists those comparisons below the current routes. Each route can
+  occur only once per side; the explicit pairs take precedence over title matching when the page compares steps.
+- Each row quotes where the before obligation was stated. Give `after` for `preserved` (same obligation in the same
+  part of the workflow), `moved` (same obligation now lives elsewhere) and `changed` (a substantive difference,
+  even if it also moved). For `lost`, omit `after`, give `searched` with the checked head passage(s), and explain
+  in `reason` why the checked area supports the loss. For `unknown`, explain what could not be established and
+  include any relevant `after` or `searched` evidence that is available. The basis for the fate goes in `reason`
+  for every row. `secondRead`, when present, records a reader and the result of that pass in `by` and `note`.
+- Each witness in `before`, `after` or `searched` is `{at, quote}`. Use the exact repository-relative `path:line` or
+  inclusive `path:first-last`, with all the full source lines in `quote` joined by `\n`, preserving spaces and with
+  no extra final newline. The field selects the revision; the address has no `(base)` suffix, alias, URL or internal
+  `ref`. A contiguous range can span multiple hunks only if all its lines are available from the correct revision.
+- `check` and `render` verify these witnesses against the relevant digest-checked saved patch (including hunk
+  context), or, where a full commit hash in the corresponding passport resolves in the explicitly supplied
+  `<repo>`, its committed file. If both contain a cited line they must agree. Neither the working tree nor a file
+  beside the record can fill a missing line. For an uncommitted revision, save the patch with enough context for the
+  witnesses. A missing or mismatched address, quote or route reference is an error. This check establishes the
+  addresses and lines, not meaning, which areas a reader actually searched or whether the inventory is exhaustive.
 
 ## Sources
 

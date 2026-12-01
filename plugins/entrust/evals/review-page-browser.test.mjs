@@ -17,7 +17,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { ROOT, registry, runCases, summarize } from "./lib/harness.mjs";
 import { prepare } from "./review/prepare.mjs";
-import { reportFixtures, hostileFixture, hostileThemed } from "./review/report-fixtures.mjs";
+import { reportFixtures, hostileFixture, hostileThemed, skillComparisonFixture } from "./review/report-fixtures.mjs";
 
 const { cases: TESTS, test } = registry();
 const SCRIPT = path.join(ROOT, "skills", "review", "scripts", "report.mjs");
@@ -1952,7 +1952,8 @@ test("the routes that say who acts stand side by side: a row for each, a column 
         const box = document.querySelector("#sum-matrix .mx-scroll"), name = () => document.querySelector("#sum-matrix tbody .mx-rh").getBoundingClientRect().left - box.getBoundingClientRect().left;
         const before = name(); box.scrollLeft = 200; return { scrolls: box.scrollWidth > box.clientWidth, page: document.scrollingElement.scrollWidth <= innerWidth, stays: Math.abs(name() - before) < 1 };
       });
-      return cols.join() === "B2,B3,B4,B5,B6" && rows.join("|") === "Create a note|Change a note|Repair after a bad call"
+      return cols.join("|") === "B2 SKILL.md +7-8|B3 SKILL.md +10-11|B4 SKILL.md +13-14|B5 SKILL.md +16-17|B6 SKILL.md +19-20"
+        && rows.join("|") === "Create a note|Change a note|Repair after a bad call"
         && check === "l-agent,l-script,back,items 1" && plan === "l-user,items 1" && /fresh reader/.test(agent) && /\bok\b/.test(here) && /\bwarn\b/.test(other)
         && /Run on other code/.test(otherLabel) && /Run on other code/.test(otherTitle) && /Run on other code/.test(legend)
         && fresh[1] === "fresh reader" && final[1] === "final reader" && fresh[0] !== final[0]
@@ -1991,7 +1992,7 @@ test("the places outside the diff that cite its lines are listed apart under wha
     const panelOf = async (hash) => { await page.goto(SKILL_URL + hash); await page.waitForSelector(".tabbar"); await settle(page); return text(page, "#ctx-summary"); };
     const plan = await panelOf("#summary/route1/step2"), script = await panelOf("#summary/route1/step7"), none = await panelOf("#summary/route1/step1");
     return head === "Cited from outside the diff: 5 places · 3 files · 1 past the end of a file · 2 not followed by the record"
-      && files.join("|") === "plugins/notes/ISSUES.md 2 1 not followed by the record|plugins/notes/DECISIONS.md 1 1 not followed by the record|research/run-1/notes.md 2"
+      && files.join("|") === "plugins/notes/ISSUES.md 2 1 not followed by the record|plugins/notes/DECISIONS.md 1 1 not followed by the record|Archived research 2 places in 1 files (covered by directory)"
       && /^:31 → skills\/notes\/SKILL\.md:31 not followed past the end of its file its file has 20 lines E9\./.test(issues[0]) && /^:12 → skills\/notes\/SKILL\.md:11 followed E4\./.test(issues[1]) && pastLinks === 0
       && href === "#diff/line/2:+8" && landed && /Cited by 1 plugins\/notes\/ISSUES\.md:12 → skills\/notes\/SKILL\.md:11 followed E4\./.test(plan)
       && /Cited by 1 plugins\/notes\/DECISIONS\.md:7 → skills\/notes\/scripts\/check\.mjs:8 not followed D2/.test(script) && !/Cited by/.test(none)
@@ -2167,6 +2168,30 @@ test("the comparison shows both source contexts and the current report exports i
       && controls === 0 && out.record_sha256 === createHash("sha256").update(JSON.stringify(NEXT)).digest("hex")
       && out.items.some((x) => x.item === "f2" && x.status === "decided") || JSON.stringify({ comparison, controls, out });
   }));
+
+for (const [language, heading, fates, searched] of [
+  ["en", "Obligations across revisions", "Preserved,Moved,Changed,Lost,Unknown", "Area searched after the change"],
+  ["ru-RU", "Обязательства в двух ревизиях", "Сохранено,Перенесено,Изменено,Потеряно,Неизвестно", "Проверенная область после изменения"],
+]) {
+  const { record, diff, beside, marker } = skillComparisonFixture();
+  const url = render(`skill-fates-${language}`, { ...record, language }, diff, false, beside);
+  test(`skill comparison shows reader-assigned fates, revisions, and literal witnesses in ${language}`,
+    "the compared route must show a seeded loss even with stable roles, and must render source and annotation as data",
+    cased(url, {}, async (page) => {
+      await page.click('#sum-routes [data-act="route-open"][data-route="0"]');
+      const box = page.locator("#flow-0 .skill-comparison");
+      const displayed = await box.innerText();
+      const labels = await box.locator(".skill-obligation .tag").allTextContents();
+      const loss = await box.locator(".skill-obligation").nth(3).innerText();
+      return displayed.includes(heading) && labels.join() === fates
+        && displayed.includes("previous-head") && displayed.includes("seeded-head")
+        && displayed.includes("skills/upload/SKILL.md:3") && displayed.includes("- Upload up to 2 files.")
+        && displayed.includes("- Upload up to 4 files.") && loss.includes(searched)
+        && loss.includes("skills/upload/SKILL.md:4-8") && loss.includes("- Escalate after rejection.")
+        && displayed.split(marker).length >= 3 && await page.locator("[data-skill-probe]").count() === 0
+        || JSON.stringify({ displayed, labels, loss });
+    }));
+}
 
 // ---- the next review of the same change (PR 109: C2, C7, C1.f)
 test("a continuation offers the answers this browser kept for the previous report on the items that read the same, marks carried code, and lists replies to earlier comments",

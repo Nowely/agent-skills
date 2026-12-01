@@ -12,13 +12,14 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { ROOT, registry, runCases, skip, summarize } from "./lib/harness.mjs";
 import { prepare } from "./review/prepare.mjs";
-import { reportFixtures, hostileFixture } from "./review/report-fixtures.mjs";
+import { reportFixtures, hostileFixture, skillComparisonFixture } from "./review/report-fixtures.mjs";
 import { CATALOGS, LABELS, labelsOf, languageOf } from "../plugin/skills/review/scripts/labels.mjs";
 import { check, edgesOf, hasLanes, laneOf, modelOf, routeMatrix, weightOverview, sourceOf, ACTORS, LANES, BLOCK_KINDS, REQUIREMENT_STATES, PROVENANCES, CHALLENGERS, DIRECTIONS, EVIDENCE, MECHANISM_CHANGES, OUTCOMES, SHOTS, SOURCES, UNIT_VERDICTS, VERDICTS, QUESTION_KINDS, COVERAGE_KINDS, PURPOSES, purposeOfPath } from "../plugin/skills/review/scripts/review.mjs";
 import { page } from "../plugin/skills/review/scripts/page.mjs";
 import { createSyntax, highlight } from "../plugin/skills/review/scripts/highlight.mjs";
 import { parseDiff } from "../plugin/skills/review/scripts/diff.mjs";
 import { candidatesOf, checkoutOf, checkQuotes, citationsOf, driftOf, entriesOf } from "../plugin/skills/review/scripts/ground.mjs";
+import { SKILL_FATES } from "../plugin/skills/review/scripts/skill-comparison.mjs";
 
 const { cases: TESTS, test } = registry();
 const SKILL = path.join(ROOT, "skills", "review"), SCRIPT = path.join(SKILL, "scripts", "report.mjs");
@@ -43,6 +44,157 @@ const render = (change = () => {}) => {
 };
 // The record as the page carries it to its runtime: the JSON island.
 const dataOf = (pageHtml) => JSON.parse(pageHtml.match(/<script type="application\/json" id="data">(.*?)<\/script>/s)[1]);
+
+test("the skill comparison binds saved quotes to each revision and keeps the reader's fates despite unchanged roles",
+  "a stable route can hide lost obligations, and a wrong address, wrong side, or invented quotation must fail check",
+  () => {
+    const { record, diff, before, beside, marker } = skillComparisonFixture();
+    const dir = path.join(run, "skill-comparison"), target = path.join(dir, "review.json");
+    const literal = "<strong>&nbsp;````";
+    const updatedDiff = diff.replace(marker, marker + literal);
+    record.diff.sha256 = createHash("sha256").update(updatedDiff).digest("hex");
+    const reading = record.skillComparison.routes[0], searched = reading.obligations[3].searched[0];
+    searched.quote = searched.quote.replace(marker, marker + literal);
+    reading.reader = "<strong>Reader</strong>\n`alias` &nbsp;";
+    fs.mkdirSync(dir);
+    for (const [file, content] of Object.entries({ ...beside, "source.diff": updatedDiff })) fs.writeFileSync(path.join(dir, file), content);
+    fs.writeFileSync(target, JSON.stringify(record));
+    const result = report("render", target);
+    if (result.status !== 0) return result.stderr;
+    const pageHtml = fs.readFileSync(path.join(dir, "review.html"), "utf8"), view = dataOf(pageHtml);
+    const { comparison, skillComparison } = view;
+    if (JSON.stringify(comparison.before.routes[0].steps.map((s) => s.role)) !== JSON.stringify(comparison.now.routes[0].steps.map((s) => s.role)))
+      return "fixture did not keep the same roles";
+    if (skillComparison.before.revision !== before.record.passport.head || skillComparison.after.revision !== record.passport.head
+      || skillComparison.routes[0].obligations.map((row) => row.fate).join() !== "preserved,moved,changed,lost,unknown"
+      || !result.stdout.includes("Lost: Escalate after rejection.") || !result.stdout.includes("Area searched after the change: skills/upload/SKILL.md:4-8")
+      || pageHtml.includes(marker) || !pageHtml.includes("&lt;/script&gt;&lt;img")) return "fates, sources or escaped quotations were lost";
+    if (!result.stdout.includes(`  \`\`\`\`\`\n${searched.quote.split("\n").map((line) => `  ${line}`).join("\n")}\n  \`\`\`\`\``)
+      || !result.stdout.includes("First reader: &#60;strong&#62;Reader&#60;/strong&#62; &#96;alias&#96; &#38;nbsp;")) return "Markdown interpreted a quote or a reader field";
+    for (const [alter, want] of [
+      [(_route, rows) => { rows[2].after[0].quote = rows[2].before[0].quote; }, "quote differs at line 3"],
+      [(_route, rows) => { rows[1].before[0].at = "skills/upload/SKILL.md:7"; }, "quote differs at line 7"],
+      [(_route, rows) => { rows[0].before[0].at = "SKILL.md:2"; }, "outside this side of the saved diff"],
+      [(_route, rows) => { rows[3].searched[0].at = "skills/upload/SKILL.md:4-9"; }, "quote exactly the number of lines"],
+      [(_route, rows) => { delete rows[3].searched; }, "searched: give a nonempty list"],
+      [(route) => { route.previousRoute = 2; }, "previousRoute must name a route"],
+      [(route) => { route.currentRoute = 2; }, "currentRoute must name a route"],
+    ]) {
+      const bad = structuredClone(record), route = bad.skillComparison.routes[0];
+      alter(route, route.obligations);
+      fs.writeFileSync(target, JSON.stringify(bad));
+      const checked = report("check", target);
+      if (checked.status !== 1 || !checked.stderr.includes(want)) return `expected refusal for ${want}: ${checked.stderr}`;
+    }
+    const file = record.blocks[0].path;
+    for (const [badDiff, side] of [[updatedDiff.replace(`--- a/${file}`, "--- /dev/null"), "old"],
+      [updatedDiff.replace(`+++ b/${file}`, "+++ /dev/null"), "new"]]) {
+      fs.writeFileSync(path.join(dir, "source.diff"), badDiff);
+      record.diff.sha256 = createHash("sha256").update(badDiff).digest("hex");
+      fs.writeFileSync(target, JSON.stringify(record));
+      const checked = report("check", target);
+      if (checked.status !== 1 || !checked.stderr.includes(`lines on the ${side} /dev/null side`)) return checked.stderr || `accepted ${side} /dev/null`;
+    }
+    return true;
+  });
+
+test("annotated route pairs take precedence and point to valid routes in the prior record",
+  "a digest alone does not establish route structure, and title matching must not override a marked pair",
+  () => {
+    const { record, diff, before, beside } = skillComparisonFixture();
+    const dir = path.join(run, "skill-pairing"), target = path.join(dir, "review.json");
+    fs.mkdirSync(dir);
+    for (const [file, bytes] of Object.entries({ ...beside, "source.diff": diff })) fs.writeFileSync(path.join(dir, file), bytes);
+    const original = before.record.routes[0];
+    const paired = { ...structuredClone(original), title: "Former upload route" };
+    paired.steps[0].role = "Old approved gate";
+    const detached = { ...original, title: "Detached route" };
+    const past = [original, paired, detached];
+    const write = (current, routes) => {
+      const bytes = JSON.stringify({ ...before.record, routes, previous: { record: "unavailable.json" } });
+      fs.writeFileSync(path.join(dir, "previous.json"), bytes);
+      const sha256 = createHash("sha256").update(bytes).digest("hex");
+      fs.writeFileSync(target, JSON.stringify({ ...current, previous: { ...current.previous, sha256 } }));
+    };
+    record.routes.push({ ...original, title: paired.title }, detached);
+    const annotation = record.skillComparison.routes[0];
+    annotation.previousRoute = 2;
+    const { currentRoute, ...removed } = { ...annotation, previousRoute: 3 };
+    record.skillComparison.routes.push(removed);
+    write(record, past);
+    const result = report("render", target);
+    if (result.status !== 0) return result.stderr;
+    const view = dataOf(fs.readFileSync(path.join(dir, "review.html"), "utf8")), { pairs } = view.comparison;
+    const matches = pairs.map(({ current, previous }) => [current, previous]);
+    if (JSON.stringify(matches) !== JSON.stringify([[0, 1], [1, null], [2, null], [null, 0], [null, 2]])
+      || pairs[0].by !== "record" || view.comparison.before.routes[pairs[0].previous].steps[0].role !== "Old approved gate") return JSON.stringify(pairs);
+    for (const [badRoute, fault] of [
+      [{ title: paired.title }, "fewer than two steps"],
+      [{ ...paired, steps: [{ ...paired.steps[0], block: 99 }, paired.steps[1]] }, "names block 99"],
+      [{ ...paired, links: [{ from: 1, to: 3, via: "Invalid step" }] }, "to is a step number"],
+    ]) {
+      write(record, [original, badRoute, detached]);
+      const checked = report("check", target);
+      if (checked.status !== 1 || !checked.stderr.includes("skillComparison previous route 2") || !checked.stderr.includes(fault)) return checked.stderr || fault;
+    }
+    for (const [routes, basis, fault] of [
+      [[annotation, { ...removed, previousRoute: 2 }], "previous", "previousRoute 2 already has a skill comparison"],
+      [[annotation, { ...removed, currentRoute }], "previous", "currentRoute 1 already has a skill comparison"],
+      [[{ ...annotation, previousRoute: undefined, obligations: [{ ...annotation.obligations[0],
+        before: [{ at: `${record.blocks[0].path}:1`, quote: "# Checklist" }] }] }], "base", 'needs basis "previous"'],
+    ]) {
+      write({ ...record, skillComparison: { basis, routes } }, past);
+      const checked = report("check", target);
+      if (checked.status !== 1 || !checked.stderr.includes(fault)) return checked.stderr || fault;
+    }
+    return true;
+  });
+
+test("the base comparison can read immutable lines outside the patch only in an explicitly supplied repository",
+  "neither the working tree nor a file beside review.json can stand in for the named before or after revision",
+  () => {
+    const dir = path.join(run, "skill-comparison-base"), checkout = path.join(dir, "repo"), target = path.join(dir, "review.json");
+    const main = "skills/upload/SKILL.md", linked = "skills/upload/result.md";
+    fs.mkdirSync(path.join(checkout, "skills/upload"), { recursive: true });
+    const git = (...args) => {
+      const result = spawnSync("git", ["-C", checkout, "-c", "user.email=t@example.com", "-c", "user.name=t", ...args], { encoding: "utf8" });
+      if (result.status !== 0) throw new Error(result.stderr);
+      return result.stdout;
+    };
+    git("init", "-q");
+    for (const [phase, limit, receipt] of [["base", 2, "locally"], ["head", 4, "in the register"]]) {
+      fs.writeFileSync(path.join(checkout, main), `# Upload\n- Upload up to ${limit} files.\n- Follow result.md.\n`);
+      fs.writeFileSync(path.join(checkout, linked), `# Receipt\n- Store the receipt ${receipt}.\n`);
+      git("add", "--", main, linked);
+      git("commit", "-qm", phase);
+    }
+    const base = git("rev-parse", "HEAD~1").trim(), head = git("rev-parse", "HEAD").trim();
+    const diff = git("diff", "--no-ext-diff", "--no-color", "-U0", base, head, "--", main);
+    const { record } = skillComparisonFixture();
+    delete record.previous;
+    Object.assign(record.passport, { base, head });
+    record.diff.sha256 = createHash("sha256").update(diff).digest("hex");
+    record.blocks = [{ ...record.blocks[0], added: "2", removed: "2" }];
+    record.routes[0].steps[1] = { at: `${main}:3`, quote: "- Follow result.md.", role: "Handle result", via: "Linked instructions" };
+    record.skillComparison = { basis: "base", routes: [{ currentRoute: 1, reader: "Reader", limits: "Read the linked result instructions.",
+      obligations: [{ text: "Store the receipt.", fate: "changed", reason: "Receipts now go in a register.",
+        before: [{ at: `${linked}:2`, quote: "- Store the receipt locally." }],
+        after: [{ at: `${linked}:2`, quote: "- Store the receipt in the register." }] }],
+    }] };
+    fs.writeFileSync(path.join(dir, "source.diff"), diff);
+    fs.writeFileSync(target, JSON.stringify(record));
+    fs.mkdirSync(path.join(dir, "skills/upload"), { recursive: true });
+    fs.copyFileSync(path.join(checkout, linked), path.join(dir, linked));
+    fs.writeFileSync(path.join(checkout, linked), "# Receipt\n- Store the receipt in the working tree.\n");
+    const untrusted = report("check", target);
+    if (untrusted.status !== 1 || !untrusted.stderr.includes("outside this side of the saved diff")) return "accepted an untrusted source";
+    const valid = report("check", target, checkout);
+    if (valid.status !== 0) return valid.stderr;
+    record.passport.base = head;
+    fs.writeFileSync(target, JSON.stringify(record));
+    const wrong = report("check", target, checkout);
+    return wrong.status === 1 && wrong.stderr.includes("quote differs at line 2 in this revision's trusted commit") || wrong.stderr;
+  });
 
 test("the printout says when a decision's variants combine and names every variant its recommendation names",
   "the critic and verifier read the printout: a recommendation of several variants printed as none of them",
@@ -1251,7 +1403,7 @@ test("English and Russian hold the same words, every word the page and the print
     const families = [["verdict.", [...VERDICTS, ...UNIT_VERDICTS]], ["direction.", DIRECTIONS], ["evidence.", EVIDENCE],
       ["source.", SOURCES], ["challenger.", CHALLENGERS], ["outcome.", OUTCOMES], ["question.kind.", QUESTION_KINDS],
       ["purpose.", PURPOSES], ["purpose.rules.", PURPOSES], ["change.", MECHANISM_CHANGES], ["weight.", BLOCK_KINDS], ["weight.category.", BLOCK_KINDS],
-      ["p.req.", REQUIREMENT_STATES], ["p.screen.", PROVENANCES], ["p.lane.", LANES],
+      ["p.req.", REQUIREMENT_STATES], ["p.screen.", PROVENANCES], ["p.lane.", LANES], ["skill.fate.", SKILL_FATES],
       ["coverage.", COVERAGE_KINDS.map((kind) => kind.replace("_", "-"))], ["", SHOTS],
       ...["weight.added.", "weight.removed.", "weight.shared-count.", ...counts.map((key) => `${key}.`)].map((prefix) => [prefix, plurals])];
     const built = families.flatMap(([prefix, values]) => values.map((value) => prefix + value));

@@ -13,6 +13,7 @@ import { check, modelOf } from "../plugin/skills/review/scripts/review.mjs";
 import { parseDiff } from "../plugin/skills/review/scripts/diff.mjs";
 import { createSyntax } from "../plugin/skills/review/scripts/highlight.mjs";
 import { decisionRuntime } from "../plugin/skills/review/scripts/decisions.mjs";
+import { skillComparisonHtml } from "../plugin/skills/review/scripts/page/document.mjs";
 import { CATALOGS } from "../plugin/skills/review/scripts/labels.mjs";
 import { prepare } from "./review/prepare.mjs";
 import { reportFixtures, hostileFixture, hostileThemed, HOSTILE, HOSTILE_PATH } from "./review/report-fixtures.mjs";
@@ -48,7 +49,7 @@ test("the runtime is a file Node can parse, and the page hands it decisions.mjs'
   const parsed = spawnSync(process.execPath, ["--check", RUNTIME], { encoding: "utf8" });
   assert.equal(parsed.status, 0, parsed.stderr);
   const { html } = draw(THEMED, diffText), source = fs.readFileSync(RUNTIME, "utf8").trim();
-  assert.ok(html.includes(`${source}(${decisionRuntime.toString()});`), "the page does not call its runtime with the decision runtime");
+  assert.ok(html.includes(`${source}(${decisionRuntime.toString()}, ${skillComparisonHtml.toString()});`), "the page does not call its runtime with the decision runtime and obligation renderer");
   assert.equal(html.split(decisionRuntime.toString()).length, 2, "the decision runtime is in the page other than once");
 });
 

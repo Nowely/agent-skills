@@ -36,12 +36,15 @@ export function parseDiff(out) {
         throw new Error(`Unsupported or mismatched diff file header "${line}"${file ? ` for ${file.path}` : ""}`);
       newHeader = true;
       newNull = fileHeader === "+++ /dev/null";
+      if (oldNull && newNull) throw new Error(`${file.path}: both sides of the diff are /dev/null`);
       // What happened to the file, from its headers: added, deleted or modified. Never a review verdict.
       file.status = oldNull ? "A" : newNull ? "D" : "M";
     }
     else if (at) {
       if (!file || !oldHeader || !newHeader) throw new Error("Diff hunk has no supported file header");
       [oldNo, oldLeft, newNo, newLeft] = [+at[1], +(at[2] ?? 1), +at[3], +(at[4] ?? 1)];
+      if ((oldNull && oldLeft) || (newNull && newLeft))
+        throw new Error(`${file.path}: diff hunk has lines on the ${oldNull ? "old" : "new"} /dev/null side`);
       file.hunks.push(hunk = []);
     }
     else if (line.startsWith("@@")) throw new Error("Unsupported diff hunk");

@@ -11,7 +11,7 @@ import { esc } from "./text.mjs";
 import { decisionRuntime } from "./decisions.mjs";
 import path from "node:path";
 import { edgesOf, hasLanes, keyOf, laneOf, observationCurrent, previousOf, routeMatrix, sameRevision, sourceOf, weightOverview, LANES, PURPOSES, SHOTS } from "./review.mjs";
-import { documentOf } from "./page/document.mjs";
+import { documentOf, skillComparisonHtml } from "./page/document.mjs";
 
 const read = (name) => fs.readFileSync(new URL(`./page/${name}`, import.meta.url), "utf8");
 const RUNTIME = read("runtime.js").trim(), STYLE = read("page.css");
@@ -139,16 +139,18 @@ function previousAnswers(review, directory) {
   return { key: keyOf(prev.review), pairs: [...now].filter(([, v]) => onceNow.get(v) === 1 && byRead.has(v)).map(([k, v]) => [k, byRead.get(v)]) };
 }
 
-// Compare whole routes by unique title first, then by unique route-name prefix (before `:` or `—`) when a route was
-// retitled between revisions. Steps keep their own order and source.
-function routeComparison(review, files, owner, directory) {
+// Reserve annotated pairs first; pair other routes by unique title, then unique route-name prefix.
+function routeComparison(review, files, owner, directory, skillComparison) {
   if (!review.previous || !directory) return null;
   const prev = previousOf(review, directory);
-  if (prev.fault || !Array.isArray(prev.review.routes ?? []) || (prev.review.routes ?? []).some((r) =>
-    !r || !Array.isArray(r.steps) || r.steps.some((s) => !s || (s.block != null && !prev.review.blocks?.[s.block - 1])))) return null;
-  const side = (record, sourceFiles, sourceOwner) => ({
+  if (prev.fault || !Array.isArray(prev.review.routes ?? [])) return null;
+  const historical = prev.review.routes ?? [];
+  const usable = (r) => r && Array.isArray(r.steps) && r.steps.every((s) => s && (s.block == null || prev.review.blocks?.[s.block - 1]))
+    && (r.links == null || (Array.isArray(r.links) && r.links.every(Boolean)));
+  if (!skillComparison && historical.some((r) => !usable(r))) return null;
+  const side = (record, sourceFiles, sourceOwner, routes) => ({
     revision: record.passport?.head ?? null, record: record.title, diff: record.diff.sha256,
-    routes: (record.routes ?? []).map((r) => ({ title: r.title, links: r.links ?? null,
+    routes: routes.map((r) => r && ({ title: r.title, links: r.links ?? null,
       steps: r.steps.map((s) => {
         if (s.block == null) return { role: s.role, actor: s.actor ?? null, via: s.via ?? null, at: s.at, lines: [s.quote] };
         const block = record.blocks[s.block - 1], file = sourceFiles.find((f) => f.path === block.path);
@@ -156,22 +158,30 @@ function routeComparison(review, files, owner, directory) {
           .map((l) => `${l.kind === "add" ? "+" + l.new : "-" + l.old} ${l.text}`);
         return { role: s.role, actor: s.actor ?? null, via: s.via ?? null, at: block.path, lines };
       }) })) });
-  const before = side(prev.review, prev.files, prev.owner), now = side(review, files, owner);
-  const count = (routes, title) => routes.filter((r) => r.title === title).length;
-  const pairs = now.routes.map((r, i) => ({ current: i, previous: count(now.routes, r.title) === 1 && count(before.routes, r.title) === 1
-    ? before.routes.findIndex((p) => p.title === r.title) : null }));
+  const before = side(prev.review, prev.files, prev.owner, historical.map((r) => usable(r) ? r : null));
+  const now = side(review, files, owner, review.routes ?? []);
+  const annotated = skillComparison?.routes ?? [];
+  const explicit = new Map(annotated.filter((r) => r.currentRoute !== null).map((r) => [r.currentRoute, r.previousRoute]));
+  const reserved = new Set(annotated.map((r) => r.previousRoute));
+  const count = (routes, title) => routes.filter((r) => r && r.title === title).length;
+  const pairs = now.routes.map((r, i) => {
+    if (explicit.has(i)) return { current: i, previous: explicit.get(i), by: "record" };
+    const index = count(now.routes, r.title) === 1 && count(before.routes, r.title) === 1
+      ? before.routes.findIndex((p) => p && p.title === r.title) : -1;
+    return { current: i, previous: index !== -1 && !reserved.has(index) ? index : null };
+  });
   const pairedPrev = new Set(pairs.map((p) => p.previous).filter((i) => i !== null));
   // Fallback for retitled routes: unique prefix before `:` / `—` / `–` (e.g. "Create: ..." -> "Create — ...")
   const prefixOf = (t) => { const m = /^([^:—–]{3,}?)\s*[:—–]/.exec(String(t ?? "").trim()); return m ? m[1].trim().toLowerCase() : ""; };
   const freeNow = pairs.filter((p) => p.previous === null).map((p) => [p, prefixOf(now.routes[p.current].title)]).filter(([, k]) => k);
-  const freePrev = before.routes.map((r, i) => [i, prefixOf(r.title)]).filter(([i, k]) => !pairedPrev.has(i) && k);
+  const freePrev = before.routes.map((r, i) => [i, prefixOf(r?.title)]).filter(([i, k]) => !pairedPrev.has(i) && !reserved.has(i) && k);
   const countKey = (list, key) => list.filter(([, k]) => k === key).length;
   for (const [pair, key] of freeNow) {
     if (countKey(freeNow, key) !== 1 || countKey(freePrev, key) !== 1) continue;
     const prevIdx = freePrev.find(([, k]) => k === key)[0];
     pair.previous = prevIdx; pair.by = "prefix"; pairedPrev.add(prevIdx);
   }
-  before.routes.forEach((_, i) => { if (!pairedPrev.has(i)) pairs.push({ previous: i, current: null }); });
+  before.routes.forEach((r, i) => { if (r && !pairedPrev.has(i)) pairs.push({ previous: i, current: null }); });
   return { before, now, pairs };
 }
 
@@ -290,7 +300,8 @@ export function page(review, files, model, { syntax, directory } = {}) {
     unasked: model.unasked,
     carried: model.carried ?? [], history: historyOf(review, directory),
     previous: previousAnswers(review, directory),
-    comparison: routeComparison(review, files, model.owner, directory),
+    comparison: routeComparison(review, files, model.owner, directory, model.skillComparison),
+    skillComparison: model.skillComparison ?? null,
     replies: (review.replies ?? []).map((x) => ({ comment: x.comment, place: x.place, text: x.text, at: x.at ?? null, quote: x.quote ?? null, sources: sources(x.sources) })),
     purposes: PURPOSES, purposeCounts: model.purpose.counts,
     order: treeOrder(files),
@@ -316,7 +327,7 @@ ${data.order.map((fi) => fileMarkup(fi, files[fi], hunks[fi], data.blocks, doc.b
 ${doc.details}
 <script type="application/json" id="data">${json}</script>
 <script>
-${RUNTIME}(${decisionRuntime.toString()});
+${RUNTIME}(${decisionRuntime.toString()}, ${skillComparisonHtml.toString()});
 </script>
 </body>
 </html>
