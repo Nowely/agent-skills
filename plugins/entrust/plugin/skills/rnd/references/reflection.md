@@ -125,6 +125,8 @@ The answers' row carries the auditor's mark of each answer by its number. The re
 
 ## A retro
 
+Start with the outcome the user wanted and the question the run actually tested. Would a favourable answer have changed that outcome? If they diverge, use the original run to propose a question that could guide the user's decision. For a speed claim, [bound the possible saving](research.md#frame-the-question) before ranking changes.
+
 When the user asks for one after a use of rnd:
 
 1. The auditor reads [its list](#the-auditor) of that session, not of this retro: the user's messages, the plan, the
