@@ -2,6 +2,8 @@
 
 The PR retains one optional route: a single worker can make an authorised reversible metadata edit when the owner selects the smaller team. The worker must read back the named field and verify the other fields. An explicit rejection is a failure, and a missing read-back leaves the write unverified.
 
+A [follow-up on two successive application deliveries](05-consumer-replay.md) tested whether an explicit reuse instruction halved the full verification cycle. All four participants reused their test. The additional instruction reached the review decision later on both tasks, so this PR leaves reuse optional.
+
 ## Method
 
 Three existing-skill changes were tested separately. Each task had two synthetic examples and one fresh first submission per condition on each example. On example A the control went first; on example B the candidate went first. All twelve primary sessions used the same Terra model family and medium effort. Each had its own directory, the same service or HTML for the pair, equal rights, and a ten-minute limit. Grades used masked first handoffs, the supplied references, service states and recorded operations. A separate evaluator marked the evidence and a second reader confirmed it. The packet format or the described workflow could expose the condition.
