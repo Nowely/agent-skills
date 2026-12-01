@@ -66,8 +66,14 @@ D4, with an outside critic on each choice.
   mechanical and semantic disposition checks held. Their records and browser checks are in the private run directory.
   A malformed previous route reproduced a CLI render failure before the fix; afterward the report suite passed 84
   cases, and an independent CLI check confirmed comparison, fallback and refusal of a wrong digest. The historical
-  full v2 review remains open. Meaning-preserving rewrites remain a separate question, not a completed result. The v1
+  full v2 review is completed and archived in [iter3](iter3/README.md). Meaning-preserving rewrites remain a separate question, not a completed result. The v1
   review critic's point 5 documents examples the gate misses.
+- The v2 archive preserves the measured record and a corrected page after an independent verifier found three route 7
+  edges that joined different fixtures. Original and archive-derivative hashes are in [iter3](iter3/README.md).
+  The coordinator observed Astra high as lead and critic, Terra high as four helpers and verifier, with at most three
+  children active and helpers queued. Full time/token records are unavailable. The test helper saw historical search
+  excerpts; its stated non-reliance does not establish blindness. Four original check warnings remain, including a
+  confirmation on other code; the portable index adds a warning until regenerated for the local checkout.
 - The owner's questions remain open below. After the last iteration, bump entrust's version in its own commit and
   prepare the release; PR #128 remains draft until publication is explicitly requested.
 

@@ -1,0 +1,26 @@
+{
+  "diffSha256": "dc866aad6f1aedf15b30e009f3e59b5136e12669a6789e931b1dab8b94adf758",
+  "comparisons": [],
+  "limits": [
+    {
+      "file": "plugins/entrust/plugin/skills/rnd/SKILL.md",
+      "reason": "Only patch replacements indexed."
+    },
+    {
+      "file": "plugins/entrust/plugin/skills/rnd/references/reflection.md",
+      "reason": "Only patch replacements indexed."
+    },
+    {
+      "file": "plugins/entrust/plugin/skills/rnd/references/research.md",
+      "reason": "Only patch replacements indexed."
+    },
+    {
+      "file": "plugins/entrust/plugin/skills/rnd/references/writing.md",
+      "reason": "Only patch replacements indexed."
+    },
+    {
+      "file": "plugins/entrust/plugin/skills/rnd/scripts/check.mjs",
+      "reason": "Project parser unavailable; using patch replacements."
+    }
+  ]
+}
