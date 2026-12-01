@@ -205,6 +205,9 @@ export async function fakeOpenCode(mode = "normal") {
       if (["cancel-permission-group", "permission-group", "permission-group-lost"].includes(mode)) replies.push({ id: "per_second_owned", sessionID: s.id, action: "bash", resources: ["node *"], metadata: { command: "node second.mjs" } });
       if (mode === "cancel-question") s.messages.push({ id: `msg_waiting_question_${state.prompts}`, type: "assistant", agent: "build", model: { ...s.model }, time: { created: Date.now() },
         content: [{ type: "tool", id: "call_question", name: "question", state: { status: "running", input: {}, metadata: {} }, time: { created: Date.now() } }] });
+    } else if (state.holdNextTurn) {
+      state.holdNextTurn = false;
+      state.finishHeldTurn = () => complete(s, body.id);
     } else if (mode === "slow") {
       // Busy work that ends by itself after state.slowMs; the server reports it busy throughout.
       setTimeout(() => complete(s, body.id), state.slowMs ?? 3500);
