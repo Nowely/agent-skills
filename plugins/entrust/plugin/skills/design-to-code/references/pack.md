@@ -4,7 +4,6 @@ Keep the inputs for comparisons together. Use the existing project location or a
 For each requested screen or detail, keep its supplied reference, the state and data it shows, and the
 known dimensions and scale. Context images can remain beside the targets. Reserve `frames/` for references
 the checker should measure. For visual comparison alone, a reference and a comparable final capture suffice.
-For a UI that is already built, see [Reviewing an implementation](#reviewing-an-implementation).
 
 ```text
 .design/<task>/
@@ -78,9 +77,6 @@ there a price that splits from its period, or any short text that wraps while th
 `wrap` finding ("wraps with room"). Say what the case adds to the reference. Keep those inputs constant while varying the component's width. A story
 may use another URL, arguments, or setup on the original page. Inspect the rendered state to verify that its data
 changed. The checker measures the supplied story and cannot determine whether the case is representative.
-When the layout switches mode or redistributes space between neighbours, take a reachable consumer state that
-puts them together. Check the full text, icon or action on both sides of the boundary at the component's measured
-width. If removing a conditional value moves its neighbour, check that state too.
 
 ## Screenshots without a spec
 
