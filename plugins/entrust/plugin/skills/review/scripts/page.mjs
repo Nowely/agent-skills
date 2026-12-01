@@ -10,8 +10,8 @@ import { highlight } from "./highlight.mjs";
 import { esc } from "./text.mjs";
 import { decisionRuntime } from "./decisions.mjs";
 import path from "node:path";
-import { keyOf, observationCurrent, previousOf, sameRevision, sourceOf, weightOverview, PURPOSES, SHOTS } from "./review.mjs";
-import { documentOf } from "./page/document.mjs";
+import { edgesOf, hasLanes, keyOf, laneOf, observationCurrent, phaseMapOf, previousOf, routeMatrix, sameRevision, sourceOf, weightOverview, LANES, PURPOSES, SHOTS } from "./review.mjs";
+import { cliMismatchHtml, documentOf, skillComparisonHtml } from "./page/document.mjs";
 
 const read = (name) => fs.readFileSync(new URL(`./page/${name}`, import.meta.url), "utf8");
 const RUNTIME = read("runtime.js").trim(), STYLE = read("page.css");
@@ -139,7 +139,69 @@ function previousAnswers(review, directory) {
   return { key: keyOf(prev.review), pairs: [...now].filter(([, v]) => onceNow.get(v) === 1 && byRead.has(v)).map(([k, v]) => [k, byRead.get(v)]) };
 }
 
-export function page(review, files, model, { syntax, directory } = {}) {
+// Reserve annotated pairs first; pair other routes by unique title, then unique route-name prefix.
+function routeComparison(review, files, owner, directory, skillComparison) {
+  if (!review.previous || !directory) return null;
+  const prev = previousOf(review, directory);
+  if (prev.fault || !Array.isArray(prev.review.routes ?? [])) return null;
+  const historical = prev.review.routes ?? [];
+  const usable = (r) => r && Array.isArray(r.steps) && r.steps.every((s) => s && (s.block == null || prev.review.blocks?.[s.block - 1]))
+    && (r.links == null || (Array.isArray(r.links) && r.links.every(Boolean)));
+  if (!skillComparison && historical.some((r) => !usable(r))) return null;
+  const side = (record, sourceFiles, sourceOwner, routes) => ({
+    revision: record.passport?.head ?? null, record: record.title, diff: record.diff.sha256,
+    routes: routes.map((r) => r && ({ title: r.title, links: r.links ?? null,
+      steps: r.steps.map((s) => {
+        if (s.block == null) return { role: s.role, actor: s.actor ?? null, via: s.via ?? null, at: s.at, lines: [s.quote] };
+        const block = record.blocks[s.block - 1], file = sourceFiles.find((f) => f.path === block.path);
+        const lines = (file?.hunks.flat() ?? []).filter((l) => l.kind !== "ctx" && sourceOwner.get(`${block.path}\n${l.kind === "add" ? "+" + l.new : "-" + l.old}`) === s.block - 1)
+          .map((l) => `${l.kind === "add" ? "+" + l.new : "-" + l.old} ${l.text}`);
+        return { role: s.role, actor: s.actor ?? null, via: s.via ?? null, at: block.path, lines };
+      }) })) });
+  const before = side(prev.review, prev.files, prev.owner, historical.map((r) => usable(r) ? r : null));
+  const now = side(review, files, owner, review.routes ?? []);
+  const annotated = skillComparison?.routes ?? [];
+  const explicit = new Map(annotated.filter((r) => r.currentRoute !== null).map((r) => [r.currentRoute, r.previousRoute]));
+  const reserved = new Set(annotated.map((r) => r.previousRoute));
+  const count = (routes, title) => routes.filter((r) => r && r.title === title).length;
+  const pairs = now.routes.map((r, i) => {
+    if (explicit.has(i)) return { current: i, previous: explicit.get(i), by: "record" };
+    const index = count(now.routes, r.title) === 1 && count(before.routes, r.title) === 1
+      ? before.routes.findIndex((p) => p && p.title === r.title) : -1;
+    return { current: i, previous: index !== -1 && !reserved.has(index) ? index : null };
+  });
+  const pairedPrev = new Set(pairs.map((p) => p.previous).filter((i) => i !== null));
+  // Fallback for retitled routes: unique prefix before `:` / `—` / `–` (e.g. "Create: ..." -> "Create — ...")
+  const prefixOf = (t) => { const m = /^([^:—–]{3,}?)\s*[:—–]/.exec(String(t ?? "").trim()); return m ? m[1].trim().toLowerCase() : ""; };
+  const freeNow = pairs.filter((p) => p.previous === null).map((p) => [p, prefixOf(now.routes[p.current].title)]).filter(([, k]) => k);
+  const freePrev = before.routes.map((r, i) => [i, prefixOf(r?.title)]).filter(([i, k]) => !pairedPrev.has(i) && !reserved.has(i) && k);
+  const countKey = (list, key) => list.filter(([, k]) => k === key).length;
+  for (const [pair, key] of freeNow) {
+    if (countKey(freeNow, key) !== 1 || countKey(freePrev, key) !== 1) continue;
+    const prevIdx = freePrev.find(([, k]) => k === key)[0];
+    pair.previous = prevIdx; pair.by = "prefix"; pairedPrev.add(prevIdx);
+  }
+  before.routes.forEach((r, i) => { if (r && !pairedPrev.has(i)) pairs.push({ previous: i, current: null }); });
+  return { before, now, pairs };
+}
+
+// Keep every unfollowed, past-the-end, or active-file citation in full; collapse bulk-followed historical research/
+// citations into per-folder summaries so the standalone HTML stays fast and focused on live links.
+function citationsForPage(cites, placedOn, placeOf) {
+  if (!cites) return null;
+  const list = [], arch = new Map();
+  for (const c of cites.list) {
+    const m = c.followed && !c.beyond ? /^((?:.*\/)?research\/[^/]+)\//.exec(c.file) : null;
+    if (m) {
+      const entry = arch.get(m[1]) ?? { dir: m[1], places: 0, files: new Set() };
+      entry.places++; entry.files.add(c.file); arch.set(m[1], entry);
+    } else list.push({ ...c, block: placedOn(c.cites)[0] ?? null, place: placeOf(c.cites) });
+  }
+  const archived = [...arch.values()].map((a) => ({ dir: a.dir, places: a.places, files: a.files.size })).sort((a, b) => b.places - a.places);
+  return { ...cites, list, archived };
+}
+
+export function page(review, files, model, { syntax, directory, cliContracts } = {}) {
   const language = languageOf(review), labels = CATALOGS[language];
   // The render-time Shiki syntax when the caller built it; the built-in pattern highlighter otherwise.
   const hl = syntax ? (l) => syntax.line(l) : (l, path) => highlight(l.text, path);
@@ -149,8 +211,8 @@ export function page(review, files, model, { syntax, directory } = {}) {
   // A mechanism's weight as the printout words it, by kind, with the blocks it shares.
   const t = labelsOf(review);
   const weightOf = (weight) => weight && { rows: weightOverview(weight, t, language).map((row) => ({ kind: t(`weight.category.${row.kind}`), text: row.text })), shared: weight.shared };
-  // A test that confirms a step, a link or a check, as the page shows it: each run it cites, with who ran it and where,
-  // and each assertion at its place with its quote.
+  // A run that confirms a step, a link or a check, as the page shows it: each run it cites, with who ran it and where,
+  // and each line that shows it at its place with its quote.
   // A run on other code than the reviewed head — another revision, or none named — is shown as such.
   const confirm = (list) => list?.length ? {
     runs: list.map((s) => /^\/coverageStructured\/(\d+)$/.exec(String(s.ref ?? ""))).filter(Boolean).map((m) => review.coverageStructured[+m[1]]).filter((c) => c?.kind === "ran")
@@ -175,17 +237,20 @@ export function page(review, files, model, { syntax, directory } = {}) {
   const questionBlocks = model.questions.map((q) => on(model.blocks.filter((b) => b.questions.includes(q.id)).map((b) => b.id), q.at));
   const ideaBlocks = (review.ideas ?? []).map((i) => placedOn(i.at));
   const sitting = (lists, ids, bid) => lists.flatMap((list, n) => list.includes(bid) ? [String(ids[n])] : []);
+  const skill = files.some((f) => /(?:^|\/)SKILL\.md$/i.test(f.path));
   const data = {
-    title: review.title, range: review.range, language, labels,
+    title: review.title, range: review.range, language, labels, skill,
     change: review.change, verdict: review.verdict, now: review.now, target: review.target, recommendation: review.recommendation,
     steps: (review.steps ?? []).map((s) => ({ text: s.text, findings: (s.findings ?? []).map(String) })),
     coverage: review.coverage, coverageStructured: (review.coverageStructured ?? []).map((c) => ({ kind: c.kind, text: c.text, revision: c.revision, by: c.by ?? null, where: c.where ?? null, sources: sources(c.sources) })),
     tradeoffs: (review.tradeoffs ?? []).map((x) => ({ text: x.text, consequence: x.consequence, sources: sources(x.sources) })),
     passport: review.passport ?? null,
-    // what the script found in the changed code and no route names, each at its place in the diff when it is there
+    // what the script found in the changed code and no route names, each at its place in the diff when it is there;
+    // and the places outside the diff that cite its lines, each with the block that owns the cited line and its place
     ground: model.ground ? { found: model.ground.found, checked: model.ground.checked,
       unlisted: model.ground.unlisted.map((c) => ({ kind: c.kind, name: c.name, at: c.at, quote: c.quote, place: placeOf(c.at) })),
-      steps: model.ground.steps ?? 0, unseen: (model.ground.unseen ?? []).map((u) => ({ route: u.route, step: u.step, block: u.block, at: u.at })) } : null,
+      steps: model.ground.steps ?? 0, unseen: (model.ground.unseen ?? []).map((u) => ({ route: u.route, step: u.step, block: u.block, at: u.at })),
+      citations: citationsForPage(model.ground.citations, placedOn, placeOf), cliMismatches: model.ground.cliMismatches ?? [] } : null,
     screens: model.screens.map((s) => ({ name: s.name, match: Boolean(s.match), missing: s.missing, revision: s.revision ?? null, provenance: s.provenance,
       sources: sources(s.sources), differences: s.differences.map((d) => ({ what: d.what, why: d.why, finding: d.finding === undefined ? null : String(d.finding) })),
       // A picture given as a file travels once, in the document's <img data-pic>; the runtime takes it from there.
@@ -213,11 +278,20 @@ export function page(review, files, model, { syntax, directory } = {}) {
       confirmedBy: confirm(c.confirmedBy), observations: (c.observations ?? []).map((o) => ({ result: o.result, revision: o.revision ?? o.diff.slice(0, 12), conditions: o.conditions ?? null,
         note: o.note ?? null, by: o.by ?? null, current: observationCurrent(o, review), sameDiff: o.diff === review.diff.sha256,
         revisionKnown: Boolean(o.revision && review.passport?.head) })) })),
-    routes: (review.routes ?? []).map((r) => ({ title: r.title, kind: r.kind ?? "path", requirements: (r.requirements ?? []).map(String),
-      steps: r.steps.map((s) => ({ block: s.block ?? null, at: s.at ?? null, quote: s.quote ?? null, role: s.role, via: s.via ?? "", value: s.value ?? null,
-        stops: s.stops ? { finding: s.stops.finding === undefined ? null : String(s.stops.finding), question: s.stops.question ?? null } : null, confirmedBy: confirm(s.confirmedBy),
-        findings: (s.findings ?? []).map(String), questions: s.questions ?? [] })),
-      links: r.links ? r.links.map((l) => ({ from: l.from, to: l.to, via: l.via, question: l.question ?? null, confirmedBy: confirm(l.confirmedBy) })) : null })),
+    // a route's steps, each with who acts there when the route says it, and its edges as review.mjs derives them
+    routes: (review.routes ?? []).map((r, i) => {
+      const edges = edgesOf(r), lanes = hasLanes(r);
+      const obligations = model.skillComparison?.routes.find((c) => c.currentRoute === i)?.obligations;
+      return { title: r.title, kind: r.kind ?? "path", requirements: (r.requirements ?? []).map(String), lanes, edges,
+        phaseMap: phaseMapOf(r, edges, obligations),
+        steps: r.steps.map((s) => ({ block: s.block ?? null, at: s.at ?? null, quote: s.quote ?? null, role: s.role, via: s.via ?? "", value: s.value ?? null,
+          actor: s.actor ?? null, lane: lanes ? laneOf(s, review) : null, userWait: s.userWait === true,
+          stops: s.stops ? { finding: s.stops.finding === undefined ? null : String(s.stops.finding), question: s.stops.question ?? null } : null, confirmedBy: confirm(s.confirmedBy),
+          findings: (s.findings ?? []).map(String), questions: s.questions ?? [] })),
+        links: r.links ? r.links.map((l) => ({ from: l.from, to: l.to, via: l.via, question: l.question ?? null, confirmedBy: confirm(l.confirmedBy) })) : null };
+    }),
+    // the routes that say who acts, side by side at the session's steps they share; the lanes in the order they are drawn
+    matrix: routeMatrix(review), laneOrder: LANES,
     challenges: (review.challenges ?? []).map((c) => ({ ...c, place: placeOf(c.at) })),
     units: model.units.map((u) => ({ name: u.name, jobs: u.jobs ?? [], uses: u.uses, verdict: u.verdict, reason: u.reason, existing: Boolean(u.existing),
       findings: u.findings.map(String), questions: u.questions.map(String), blocks: u.blocks.map((b) => b.id), lines: u.lines })),
@@ -231,10 +305,13 @@ export function page(review, files, model, { syntax, directory } = {}) {
     unasked: model.unasked,
     carried: model.carried ?? [], history: historyOf(review, directory),
     previous: previousAnswers(review, directory),
+    comparison: routeComparison(review, files, model.owner, directory, model.skillComparison),
+    skillComparison: model.skillComparison ?? null,
     replies: (review.replies ?? []).map((x) => ({ comment: x.comment, place: x.place, text: x.text, at: x.at ?? null, quote: x.quote ?? null, sources: sources(x.sources) })),
     purposes: PURPOSES, purposeCounts: model.purpose.counts,
     order: treeOrder(files),
     files: files.map((f, fi) => ({ path: f.path, status: model.files[fi].status, purpose: model.files[fi].purpose,
+      cli: cliContracts?.get(f.path),
       add: f.hunks.flat().filter((l) => l.kind === "add").length, del: f.hunks.flat().filter((l) => l.kind === "del").length })),
   };
   const doc = documentOf(data, t, (si, kind) => model.screens[si][kind].data);
@@ -244,7 +321,7 @@ export function page(review, files, model, { syntax, directory } = {}) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(labels.kind)}: ${esc(review.title)}</title>
+<title>${esc(labels[skill ? "kind.skill" : "kind"])}: ${esc(review.title)}</title>
 <style>
 ${STYLE}${syntax?.css ?? ""}
 </style>
@@ -256,7 +333,7 @@ ${data.order.map((fi) => fileMarkup(fi, files[fi], hunks[fi], data.blocks, doc.b
 ${doc.details}
 <script type="application/json" id="data">${json}</script>
 <script>
-${RUNTIME}(${decisionRuntime.toString()});
+${RUNTIME}(${decisionRuntime.toString()}, ${skillComparisonHtml.toString()}, ${cliMismatchHtml.toString()});
 </script>
 </body>
 </html>

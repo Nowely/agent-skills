@@ -1,0 +1,1279 @@
+{
+  "title": "",
+  "language": "en",
+  "range": "",
+  "diff": {
+    "file": "review.diff",
+    "sha256": "699bd75c31679a3dfc7ad4ac62421b28838df91bb460b87a2a602347d81d4ba7"
+  },
+  "change": {
+    "goal": "",
+    "parts": [],
+    "sources": []
+  },
+  "verdict": "",
+  "now": "",
+  "target": "",
+  "recommendation": "",
+  "requirements": [],
+  "findings": [],
+  "units": [],
+  "mechanisms": [],
+  "blocks": [
+    {
+      "path": "plugins/entrust/plugin/skills/review/SKILL.md",
+      "added": "1-12",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/SKILL.md",
+      "added": "13-18",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/SKILL.md",
+      "added": "19-26",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/SKILL.md",
+      "added": "27-32",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/SKILL.md",
+      "added": "33-40",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/SKILL.md",
+      "added": "41-52",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/SKILL.md",
+      "added": "53-68",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/SKILL.md",
+      "added": "69-91",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/SKILL.md",
+      "added": "92-103",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/SKILL.md",
+      "added": "104-106",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/references/agents.md",
+      "added": "1-9",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/references/agents.md",
+      "added": "10-13",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/references/agents.md",
+      "added": "14-25",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/references/agents.md",
+      "added": "26-36",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/references/agents.md",
+      "added": "37-42",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/references/agents.md",
+      "added": "43-60",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/references/agents.md",
+      "added": "61-70",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/references/agents.md",
+      "added": "71-80",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/references/comparison-decisions.md",
+      "added": "1-10",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/references/comparison-paths.md",
+      "added": "1-7",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/references/comparison-structure.md",
+      "added": "1-7",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/references/design-standard.md",
+      "added": "1-4",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/references/design-standard.md",
+      "added": "5-11",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/references/design-standard.md",
+      "added": "12-44",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/references/design-standard.md",
+      "added": "45-55",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/references/design-standard.md",
+      "added": "56-79",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/references/plan.md",
+      "added": "1-6",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/references/plan.md",
+      "added": "7-35",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/references/plan.md",
+      "added": "36-47",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/references/report-data.md",
+      "added": "1-10",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/references/report-data.md",
+      "added": "11-64",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/references/report-data.md",
+      "added": "65-142",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/references/report-data.md",
+      "added": "143-160",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/references/report-data.md",
+      "added": "161-269",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/references/report-data.md",
+      "added": "270-287",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/references/report-data.md",
+      "added": "288-332",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/references/report-data.md",
+      "added": "333-356",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/references/report-data.md",
+      "added": "357-423",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/references/report-data.md",
+      "added": "424-449",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/references/report-data.md",
+      "added": "450-456",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/references/structure-examples.md",
+      "added": "1-5",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/references/structure-examples.md",
+      "added": "6-31",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/references/structure-examples.md",
+      "added": "32-44",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/references/structure-examples.md",
+      "added": "45-55",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/comparisons.mjs",
+      "added": "1-6",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/comparisons.mjs",
+      "added": "7-13",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/comparisons.mjs",
+      "added": "14-29",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/comparisons.mjs",
+      "added": "30-38",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/comparisons.mjs",
+      "added": "39-58",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/comparisons.mjs",
+      "added": "59-87",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/comparisons.mjs",
+      "added": "88-196",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/comparisons.mjs",
+      "added": "197-223",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/comparisons.mjs",
+      "added": "224-270",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/decisions.mjs",
+      "added": "1-216",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/decisions.mjs",
+      "added": "217-218",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/diff.mjs",
+      "added": "1-58",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/diff.mjs",
+      "added": "59-63",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/ground.mjs",
+      "added": "1-11",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/ground.mjs",
+      "added": "12-31",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/ground.mjs",
+      "added": "32-79",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/ground.mjs",
+      "added": "80-93",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/ground.mjs",
+      "added": "94-124",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/ground.mjs",
+      "added": "125-154",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/ground.mjs",
+      "added": "155-178",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/ground.mjs",
+      "added": "179-280",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/ground.mjs",
+      "added": "281-320",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/ground.mjs",
+      "added": "321-425",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/ground.mjs",
+      "added": "426-440",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/ground.mjs",
+      "added": "441-471",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/ground.mjs",
+      "added": "472-498",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/highlight.mjs",
+      "added": "1-6",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/highlight.mjs",
+      "added": "7-11",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/highlight.mjs",
+      "added": "12-17",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/highlight.mjs",
+      "added": "18-32",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/highlight.mjs",
+      "added": "33-44",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/highlight.mjs",
+      "added": "45-62",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/highlight.mjs",
+      "added": "63-123",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/labels.mjs",
+      "added": "1-379",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/labels.mjs",
+      "added": "380-768",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/labels.mjs",
+      "added": "769-771",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/labels.mjs",
+      "added": "772-779",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page.mjs",
+      "added": "1-15",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page.mjs",
+      "added": "16-19",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page.mjs",
+      "added": "20-33",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page.mjs",
+      "added": "34-51",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page.mjs",
+      "added": "52-54",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page.mjs",
+      "added": "55-73",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page.mjs",
+      "added": "74-91",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page.mjs",
+      "added": "92-108",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page.mjs",
+      "added": "109-141",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page.mjs",
+      "added": "142-264",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/README.md",
+      "added": "1-81",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/document.mjs",
+      "added": "1-7",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/document.mjs",
+      "added": "8-18",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/document.mjs",
+      "added": "19-127",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/page.css",
+      "added": "1-62",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/page.css",
+      "added": "63-80",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/page.css",
+      "added": "81-103",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/page.css",
+      "added": "104-123",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/page.css",
+      "added": "124-132",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/page.css",
+      "added": "133-137",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/page.css",
+      "added": "138-154",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/page.css",
+      "added": "155-182",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/page.css",
+      "added": "183-217",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/page.css",
+      "added": "218-286",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/page.css",
+      "added": "287-312",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/page.css",
+      "added": "313-347",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/page.css",
+      "added": "348-377",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/page.css",
+      "added": "378-386",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/page.css",
+      "added": "387-430",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/page.css",
+      "added": "431-466",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/page.css",
+      "added": "467-486",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/page.css",
+      "added": "487-555",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/page.css",
+      "added": "556-589",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/page.css",
+      "added": "590-608",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/page.css",
+      "added": "609-616",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/page.css",
+      "added": "617-627",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/page.css",
+      "added": "628-635",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/page.css",
+      "added": "636-666",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/page.css",
+      "added": "667-669",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/page.css",
+      "added": "670-760",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/page.css",
+      "added": "761-793",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/page.css",
+      "added": "794-802",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/runtime.js",
+      "added": "1-10",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/runtime.js",
+      "added": "11-16",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/runtime.js",
+      "added": "17-49",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/runtime.js",
+      "added": "50-67",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/runtime.js",
+      "added": "68-131",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/runtime.js",
+      "added": "132-149",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/runtime.js",
+      "added": "150-246",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/runtime.js",
+      "added": "247-288",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/runtime.js",
+      "added": "289-348",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/runtime.js",
+      "added": "349-398",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/runtime.js",
+      "added": "399-453",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/runtime.js",
+      "added": "454-521",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/runtime.js",
+      "added": "522-607",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/runtime.js",
+      "added": "608-898",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/runtime.js",
+      "added": "899-982",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/runtime.js",
+      "added": "983-1027",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/runtime.js",
+      "added": "1028-1101",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/runtime.js",
+      "added": "1102-1174",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/runtime.js",
+      "added": "1175-1304",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/runtime.js",
+      "added": "1305-1432",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/runtime.js",
+      "added": "1433-1625",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/runtime.js",
+      "added": "1626-2009",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/runtime.js",
+      "added": "2010-2186",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/runtime.js",
+      "added": "2187-2252",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/runtime.js",
+      "added": "2253-2597",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/runtime.js",
+      "added": "2598-2779",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/runtime.js",
+      "added": "2780-2825",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/runtime.js",
+      "added": "2826-2851",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/page/runtime.js",
+      "added": "2852-2859",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/report.mjs",
+      "added": "1-17",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/report.mjs",
+      "added": "18-28",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/report.mjs",
+      "added": "29-32",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/report.mjs",
+      "added": "33-141",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/report.mjs",
+      "added": "142-173",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/report.mjs",
+      "added": "174-250",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/report.mjs",
+      "added": "251-261",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/report.mjs",
+      "added": "262-329",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/review.mjs",
+      "added": "1-10",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/review.mjs",
+      "added": "11-19",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/review.mjs",
+      "added": "20-34",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/review.mjs",
+      "added": "35-44",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/review.mjs",
+      "added": "45-60",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/review.mjs",
+      "added": "61-91",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/review.mjs",
+      "added": "92-94",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/review.mjs",
+      "added": "95-110",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/review.mjs",
+      "added": "111-117",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/review.mjs",
+      "added": "118-128",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/review.mjs",
+      "added": "129-138",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/review.mjs",
+      "added": "139-141",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/review.mjs",
+      "added": "142-187",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/review.mjs",
+      "added": "188-206",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/review.mjs",
+      "added": "207-725",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/review.mjs",
+      "added": "726-727",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/review.mjs",
+      "added": "728-795",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/sources.mjs",
+      "added": "1-13",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/review/scripts/text.mjs",
+      "added": "1-3",
+      "does": "",
+      "serves": [],
+      "verdict": ""
+    }
+  ],
+  "challenges": [],
+  "coverage": ""
+}

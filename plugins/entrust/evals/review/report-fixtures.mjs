@@ -137,3 +137,44 @@ export function hostileThemed(themed) {
   return r;
 }
 
+// Two reviews of the same route with identical role labels. The seeded rewrite drops escalation and changes the limit.
+export function skillComparisonFixture() {
+  const file = "skills/upload/SKILL.md";
+  const marker = `</script><img src=x data-skill-probe onerror="alert(1)">`;
+  const before = ["# Upload", "- Ask for approval.", "- Upload up to 2 files.", "- Keep the receipt.",
+    "- Escalate after rejection.", "- Use the on-call rotation.", "## Checklist", `- Log ${marker}.`];
+  const after = ["# Upload", "- Ask for approval.", "- Upload up to 4 files.", "- Stop after rejection.",
+    "- Use the new contact list.", "## Checklist", "- Keep the receipt.", `- Log ${marker}.`];
+  const draft = (lines, head, name) => {
+    const diff = [`diff --git a/${file} b/${file}`, `--- a/${file}`, `+++ b/${file}`, "@@ -1 +1,8 @@",
+      "-# Checklist", ...lines.map((line) => `+${line}`), ""].join("\n");
+    const record = {
+      title: head, range: "upload skill before and after the edit",
+      diff: { file: name, sha256: createHash("sha256").update(diff).digest("hex") },
+      passport: { repository: "fixture", base: "initial", head, reviewedAt: "2026-01-01" },
+      change: { goal: "Rewrite the upload route.", parts: ["Restructure the checklist."], sources: ["brief.md"] },
+      verdict: "The route still has two steps.", now: "One workflow.", target: "Keep the contract.", recommendation: "Review the fates.",
+      requirements: [], findings: [],
+      blocks: [{ path: file, added: "1-3", removed: "1", does: "Controls uploads.", verdict: "keep" },
+        { path: file, added: "4-8", does: "Handles the result.", verdict: "keep" }],
+      routes: [{ title: "Upload", steps: [{ block: 1, role: "Upload", actor: "session" },
+        { block: 2, role: "Handle result", actor: "session", via: "After the upload" }] }],
+    };
+    return { diff, record };
+  };
+  const prev = draft(before, "previous-head", "previous.diff"), current = draft(after, "seeded-head", "source.diff");
+  const bytes = JSON.stringify(prev.record);
+  current.record.previous = { record: "previous.json", sha256: createHash("sha256").update(bytes).digest("hex") };
+  const at = (lines, from, to = from) => [{ at: `${file}:${from}${to === from ? "" : `-${to}`}`, quote: lines.slice(from - 1, to).join("\n") }];
+  current.record.skillComparison = { basis: "previous", routes: [{ previousRoute: 1, currentRoute: 1, reader: "Reader",
+    secondRead: { by: "Verifier", note: "Independently checked the rows." }, limits: "Read the upload page; the contact list was unavailable.",
+    obligations: [
+      { text: "Ask for approval.", fate: "preserved", reason: "The same gate is still in the upload step.", before: at(before, 2), after: at(after, 2) },
+      { text: "Keep the receipt.", fate: "moved", reason: "Recording the result moved into the checklist.", before: at(before, 4), after: at(after, 7) },
+      { text: "Limit the number of files.", fate: "changed", reason: "The limit increased from 2 to 4.", before: at(before, 3), after: at(after, 3) },
+      { text: "Escalate after rejection.", fate: "lost", reason: "Rejection now stops the route; the result checklist has no escalation.", before: at(before, 5), searched: at(after, 4, 8) },
+      { text: `Use the on-call rotation. ${marker}`, fate: "unknown", reason: "The new contact list was unavailable.", before: at(before, 6), after: at(after, 5) },
+    ],
+  }] };
+  return { ...current, before: prev, beside: { "previous.json": bytes, "previous.diff": prev.diff }, marker };
+}

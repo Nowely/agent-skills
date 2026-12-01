@@ -1,0 +1,237 @@
+{
+  "title": "Приёмка PR #128 — карта шагов 6–7 rnd",
+  "language": "ru",
+  "range": "08ee1d47fc938c27c31a90d1657d6380e5f92825..5ef6369077ed25c0915554e0aed352bbd19946e3 -- plugins/entrust/plugin/skills/rnd/SKILL.md",
+  "diff": {
+    "file": "review.diff",
+    "sha256": "1c0641de7aa012ebecdea95eca3249d132e4b94964e2fbd8ec5b7cd64e75f363"
+  },
+  "passport": {
+    "repository": "Nowely/agent-skills",
+    "base": "08ee1d47fc938c27c31a90d1657d6380e5f92825",
+    "head": "5ef6369077ed25c0915554e0aed352bbd19946e3",
+    "reviewedAt": "2026-12-01"
+  },
+  "change": {
+    "goal": "Проверить, как сравнение маршрутов показывает изменение правила внутри шага.",
+    "parts": [
+      "Только шаги 6 и 7 rnd."
+    ],
+    "sources": [
+      "plugins/entrust/research/2026-11-30-skill-review/goal-1.md:42"
+    ]
+  },
+  "verdict": "Четыре направления прочли уже собранную карту. После их сверки переход после вопроса владельцу явно отмечен как неизвестный.",
+  "now": "Гейт проверяет строки и формат решений. Читатель проверяет смысл и границы разрешения.",
+  "target": "Карта отделяет механическую проверку, суждение читателя и ответ владельца.",
+  "recommendation": "Откройте маршрут Change и сравните чтение инструкции с подтверждёнными исходами CLI.",
+  "requirements": [
+    {
+      "id": 1,
+      "text": "Сравнить две ревизии фрагмента rnd.",
+      "source": "task",
+      "sources": [
+        {
+          "at": "plugins/entrust/research/2026-11-30-skill-review/goal-1.md:42",
+          "quote": "вид изменения на реальной паре ревизий `rnd`"
+        }
+      ]
+    }
+  ],
+  "findings": [],
+  "blocks": [
+    {
+      "path": "plugins/entrust/plugin/skills/rnd/SKILL.md",
+      "does": "Версия навыка",
+      "serves": [
+        1
+      ],
+      "verdict": "keep",
+      "added": "10",
+      "removed": "10"
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/rnd/SKILL.md",
+      "does": "Условия гейта",
+      "serves": [
+        1
+      ],
+      "verdict": "keep",
+      "added": "118, 119, 120",
+      "removed": "118"
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/rnd/SKILL.md",
+      "does": "Чтение решений",
+      "serves": [
+        1
+      ],
+      "verdict": "question",
+      "added": "122, 123, 124, 125",
+      "removed": "120, 121, 122",
+      "questions": [
+        1
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "title": "Change — проверка потерь и разбор решений",
+      "requirements": [
+        1
+      ],
+      "steps": [
+        {
+          "block": 2,
+          "actor": "session",
+          "role": "Вызвать гейт после последней правки."
+        },
+        {
+          "at": "plugins/entrust/plugin/skills/rnd/scripts/check.mjs:467",
+          "quote": "try { result = preserved(dirs[0], option.against, option.dispositions, { installed: option.installed, makeSkill }); }",
+          "actor": "script",
+          "role": "Сверить строки и обоснования; вернуть результат."
+        },
+        {
+          "block": 2,
+          "actor": "session",
+          "role": "Устранить потерю или подать обоснование. При `retired` сверить право удалить конкретный факт."
+        },
+        {
+          "block": 3,
+          "actor": "session",
+          "role": "Проверить, есть ли зачтённое обоснование, которого читатель ещё не видел."
+        },
+        {
+          "block": 3,
+          "actor": "dispositions reader",
+          "role": "Проверить каждый факт, условие и разрешение; вернуть `holds` или `does not hold`."
+        },
+        {
+          "block": 3,
+          "actor": "session",
+          "role": "Восстановить отклонённое и повторить гейт либо задать вопрос."
+        },
+        {
+          "block": 3,
+          "actor": "user",
+          "role": "Ответить на вопрос. Точный переход дальше в инструкции не указан.",
+          "stops": {
+            "question": 1
+          }
+        },
+        {
+          "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:127",
+          "quote": "8. **Reflect**: when the request reader's row holds, start it on this session as",
+          "actor": "session",
+          "role": "Продолжить работу после пройденных проверок."
+        }
+      ],
+      "links": [
+        {
+          "from": 1,
+          "to": 2,
+          "via": "Выполнена команда с `--against`."
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "via": "Код 1: неотвеченная потеря или некорректное обоснование.",
+          "confirmedBy": [
+            {
+              "ref": "/coverageStructured/0"
+            },
+            {
+              "at": "plugins/entrust/evals/skill-check.test.mjs:167",
+              "quote": "/^1 /.test(unanswered) && unanswered.includes(`LOST  ${LOW}: | \\`low\\` | fact lookup |`) || `unanswered: ${unanswered}`,"
+            },
+            {
+              "at": "plugins/entrust/evals/skill-check.test.mjs:169",
+              "quote": "/^1 /.test(wrongQuote) && /BAD .*the quote is not at references\\/models\\.md:5/.test(wrongQuote) || `wrong quote: ${wrongQuote}`,"
+            }
+          ]
+        },
+        {
+          "from": 3,
+          "to": 1,
+          "via": "Правки сделаны или обоснование обновлено."
+        },
+        {
+          "from": 2,
+          "to": 4,
+          "via": "Код 0: скрипт закончил; это ещё не проверка полномочий.",
+          "confirmedBy": [
+            {
+              "ref": "/coverageStructured/0"
+            },
+            {
+              "at": "plugins/entrust/evals/skill-check.test.mjs:168",
+              "quote": "/^0 /.test(answered) && /0 line\\(s\\) lost, 1 answered/.test(answered) || `answered: ${answered}`,"
+            }
+          ]
+        },
+        {
+          "from": 4,
+          "to": 5,
+          "via": "Гейт зачёл обоснование, которого читатель ещё не видел (SKILL.md:58)."
+        },
+        {
+          "from": 4,
+          "to": 8,
+          "via": "Нечего передавать на новое смысловое чтение."
+        },
+        {
+          "from": 5,
+          "to": 6,
+          "via": "Есть `does not hold`."
+        },
+        {
+          "from": 5,
+          "to": 8,
+          "via": "Все прочитанные обоснования держатся."
+        },
+        {
+          "from": 6,
+          "to": 1,
+          "via": "Восстановленное проверяет гейт; второй читатель не повторяет это чтение."
+        },
+        {
+          "from": 6,
+          "to": 7,
+          "via": "Нужен ответ владельца."
+        }
+      ]
+    }
+  ],
+  "coverage": "Узкое чтение шагов 6–7 на реальном head. Полная сессия Change не запускалась. Карта до четырёх чтений сохранена рядом; последняя стрелка после вопроса владельцу убрана как неподтверждённый переход.",
+  "coverageStructured": [
+    {
+      "kind": "ran",
+      "text": "Набор проверок skill-check: 24 из 24, включая ветки --against.",
+      "revision": "5ef6369077ed25c0915554e0aed352bbd19946e3",
+      "sources": [
+        {
+          "at": "checks.txt:2",
+          "quote": "all 24 passed"
+        }
+      ]
+    },
+    {
+      "kind": "not_checked",
+      "text": "Сессия Change через dispositions reader и ответ владельца не запускалась.",
+      "sources": [
+        {
+          "at": "checks.txt:3",
+          "quote": "not the dispositions reader or owner branch"
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "kind": "evidence",
+      "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:125",
+      "text": "Что происходит после ответа владельца на отклонённое обоснование? Карта показывает вопрос, а не неподтверждённый переход."
+    }
+  ]
+}

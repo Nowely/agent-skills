@@ -16,6 +16,151 @@ keeps only rows with five fields, so `planRecord` discards the extended row befo
 **Issue text.** Read both launcher plan formats in the live gate so registered agents in extended rows are included
 in the checks of the card and launches.
 
+## E207. The gate's exclusion of code spans stands on a rule that rnd no longer has, and a changed value passes as `moved`
+
+**Evidence, level 3.** `rnd/scripts/check.mjs:309` (`parts`) removes backtick spans from a lost line before it counts
+its parts; the reason at `:299-300` is that "a copy that contradicted its owner is answered with the owner's line", a
+rule `rnd/SKILL.md:40-41` now states the other way ("Two places that disagree ... are a question for the user, never a
+merge"). Made to happen by the reviewer: a table cell whose only change is a value in backticks (`` `xhigh` `` to
+`` `medium` ``), answered `moved` with a quote of the new line, exits 0 (research/2026-11-30-skill-review/iter1/review/logs/reviewer-runs.txt:37-39). With code spans
+kept in `parts`, of four forms of a changed value one is refused (`` `xhigh` ``→`` `medium` ``); `30`→`60`,
+`max`→`low` and `--effort high`→`--effort low` still pass (research/2026-11-30-skill-review/iter1/review/logs/reviewer-runs-2.txt:2-9), because `longWords` (`:307`)
+takes only words of four letters or more. The same loss was recorded earlier in
+`research/2026-11-26-skill-creator/10-v2.md:118-120`.
+
+**Issue text.** The gate counts the parts of a lost line without its code spans because a rule that is no longer in
+`rnd` said a contradicting copy is answered with its owner's line, so a line whose only change is a value in backticks
+passes as `moved`. Rewrite the reason at `check.mjs:299-300`; decide, together with E180's question of how much the gate
+checks mechanically, whether code spans stay out of `parts`, knowing that putting them back refuses one of four forms.
+
+## E206. The gate accepts a `retired` answer that quotes the lost line itself
+
+**Evidence, level 3.** For `retired` the gate refuses only a quote placed inside the checked directory
+(`rnd/scripts/check.mjs:408`). The copy from before the edit and the dispositions file both lie outside it, and the
+script already holds both paths (`apart`, `:377`), but refuses them only for `moved` (`:398-400`). Made to happen by the
+reviewer: `retired | SKILL.md:9 | ../before/s/SKILL.md:9 | <the line itself>` prints `ok ... 1 answered`, exit 0
+(research/2026-11-30-skill-review/iter1/review/logs/reviewer-runs.txt:21-23), and so does a `retired` answer whose place is a line of the dispositions file itself
+(research/2026-11-30-skill-review/iter1/review/logs/reviewer-runs.txt:24-26). `rnd/SKILL.md:117-118` says a `retired` answer quotes the user's saved words. E180
+speaks of `moved` only. After a fix a `retired` answer can still quote any file outside the directory, and whose words
+they are the script cannot tell (`:302-303`): that stays with the reader of step 7.
+
+**Issue text.** A line can be retired in the gate's own output by quoting itself: `retired` passes when its place is in
+the before-edit copy or in the dispositions file, so the gate says a line leaves "by the user's words" with none. Refuse
+a `retired` answer whose place is excluded (`excluded(place)`, `:382-383`) with the message `moved` already gets.
+
+## E205. The gate prints `ok` and exits 1 when the only problem is an unparsed line in the dispositions file
+
+**Evidence, level 3.** The summary word is chosen by `lost.length` (`rnd/scripts/check.mjs:485`) and the exit code by
+`lost.length || problems.length` (`:487`). A dispositions line that is neither `moved`, nor `retired`, nor a `#` note
+adds a problem and no lost line, so the gate prints `BAD ...`, then `ok ... 0 line(s) lost`, and exits 1
+(research/2026-11-30-skill-review/iter1/review/logs/reviewer-runs.txt:17-20). Step 6 says to repeat the gate "until it exits 0", while the last line says all is well.
+The suite does not catch it: a mutant `process.exit(lost.length ? 1 : 0)` passes all 24 cases
+(research/2026-11-30-skill-review/iter1/review/logs/reviewer-mutants.txt:2); the only case with such a line (`evals/skill-check.test.mjs:165`) puts it on a skill that
+has already lost a line, so `FAIL` and exit 1 are right there for another reason.
+
+**Issue text.** The gate's summary word and its exit code use different tests, so an unparsed dispositions line gives
+`ok` with exit 1. Use one `failed = lost.length || problems.length` for both, and add a case with an unchanged skill
+and one unparsed dispositions line, expecting `FAIL` and exit 1.
+
+## E204. Seven places of rnd's gate script and step 6 say something the code does not do
+
+**Evidence, level 3 for two, level 1 for five.** The project's rule is that a page says what the code does. At
+`08ee1d4`: (1) `rnd/scripts/check.mjs:277-278` ends "the quality read is what catches it", and no rnd agent reads for
+that (`grep quality` over the skill gives only `:278` and `rnd/references/research.md:145`); a changed word that is the
+last of its kind in the tree passes with nothing listed, exit 0 (research/2026-11-30-skill-review/iter1/review/logs/reviewer-runs.txt:40-43, `xhigh` to `high`);
+(2) the message at `:406`, "copy it from within five lines of that line", reads both ways, while the code takes the
+named line and the four after it (`:402`): a quote one line above is refused with that message
+(research/2026-11-30-skill-review/iter1/review/logs/reviewer-runs.txt:27-31); (3) `:7-8`, "its file is not read further", where rule 12 does read the links of such a
+page; (4) `:23-25` names three exports, and the file exports thirteen, twelve of which the Claude adapter imports
+(`claude/scripts/check-skill.mjs:6`); (5) `:270-272` and `:378-379`, "a loose Markdown file carries no line", though a
+linked shared page inside the installation does; (6) `rnd/SKILL.md:116`, "stands nowhere in `<dir>` now", though a
+neighbouring skill and a linked page also carry a line; (7) `:22-23`, "Each rule's title names what it rests on", and
+the titles of rules 8, 11 and 12 name no source. Items 3 and 5 were reproduced by the design helper
+(`research/2026-11-30-skill-review/iter1/review/helpers/return-design.md`, G13a and G13d).
+
+**Issue text.** The header, comments and step 6 of rnd's format and gate script say seven things that the code does
+not do. Bring each to the code: `:278` ("nobody in rnd catches it"), `:406` ("on the named line or the four after it"),
+`:7-8`, `:23-25`, `:270-272`, `:378-379`, `rnd/SKILL.md:116`, and give the titles of rules 8, 11 and 12 their basis or
+change `:22-23`. No behaviour changes.
+
+## E203. `--installed` has no sentence naming who sets it, why the default cannot decide and what breaks
+
+**Evidence, level 3 for the failure, level 1 for the header.** The header gives that sentence for `--against` and
+`--dispositions` (`rnd/scripts/check.mjs:17-20`) and none for `--installed`, as the Flags rule of `AGENTS.md` requires of
+every option. Its parts lie apart: who sets it, `rnd/SKILL.md:109`; why, only in the name of a suite case; what breaks,
+nowhere. What breaks is visible: `check.mjs plugins/entrust/plugin/skills/rnd` from a checkout fails on rule 12 (exit 1;
+the link `../codex/SKILL.md:193` leaves the installed folders), and with `--installed plugins/entrust/plugin` it passes
+8 of 8 (research/2026-11-30-skill-review/iter1/review/logs/reviewer-runs.txt:6-13).
+
+**Issue text.** `--installed` is the one option of rnd's format check with no stated reason. Add one sentence after
+`check.mjs:20`: it names the folder the host installs as a plugin; the agent sets it, because the shared check cannot
+know a host's layout; without it every link to a plugin's shared page breaks rule 12 and a line moved there counts as
+lost.
+
+## E202. rnd's frontmatter reader treats `description: null` and a comment-only description as text
+
+**Evidence, level 3, weight low.** The header promises that any other form of the three fields is refused "so that no
+length is counted on a guess" (`rnd/scripts/check.mjs:14-15`). `scalar` (`:102`) refuses leading indicators, `: ` and
+` #`, but `description: null` and `description: # note` pass rule 10; the exact `description: # note` example was rerun with length 6. The historical log reports 15 but does not preserve its exact input (research/2026-11-30-skill-review/iter1/review/logs/reviewer-runs.txt:44-48),
+though YAML reads both as no value. No skill of the repository has either; the suite is green. A bare empty
+description is already refused by rule 10 (research/2026-11-30-skill-review/iter1/review/logs/reviewer-runs-2.txt:10-12).
+
+**Issue text.** The frontmatter reader counts a length for `null` and for a value that is only a comment, against its
+header. Say in the header that these read as text; add refusals to `scalar` only if the owner wants YAML-exact reading,
+which is a new branch in a hand-written YAML subset for a form no skill has. Close the entry if the owner prefers.
+
+## E201. A Markdown link with a title is not read, so a missing file passes rule 8
+
+**Evidence, level 3, weight low.** The `links` pattern at `rnd/scripts/check.mjs:143` allows no space inside the
+parentheses, so `[gone](references/gone.md "Gone")` is not a link and the missing file is not noticed; the header's list
+of forms not read (`:12`) does not name it. Made to happen: research/2026-11-30-skill-review/iter1/review/logs/reviewer-runs.txt:49-51 (8 of 8, exit 0, with no
+`gone.md`). No skill of the repository has such a link.
+
+**Issue text.** A link with a title passes rule 8 even when its file is missing. Add the form to the list of what is not
+read at `check.mjs:12`, or let `:143` take an optional title after the path.
+
+## E200. The format-check suite leaves five gate mutations undetected
+
+**Evidence, level 3.** Mutants of a copy of `check.mjs` in a `mktemp` directory, each run against the 24 cases, all pass
+(research/2026-11-30-skill-review/iter1/review/logs/reviewer-mutants.txt:2-5 and :9; the tests helper ran 32 mutants, 29 of which passed:
+`research/2026-11-30-skill-review/iter1/review/helpers/return-tests.md`, sections 1c to 1e): exit 1 on a problem with nothing lost (E205); the quote
+window narrowed to two lines (`:402`); a line of links only no longer skipped (`:417`); the refusals `:398-399` (E198)
+and `:407` deleted. The refusals "is not a file" (`:404`, reachable only for `retired`) and "the quote is too short to
+find" (`:405`) have no case. The one case with an unparsed dispositions line (`evals/skill-check.test.mjs:165`) sits on
+a skill that has lost a line.
+
+**Issue text.** `evals/skill-check.test.mjs` lets five gate mutations through. Deleting the copy-from-before refusal changes its diagnostic: the following `files.includes(place)` check still rejects that place. The passing mutants alone do not establish five changed acceptance outcomes. Add cases: an unparsed line
+with nothing lost (`FAIL`, exit 1); a quote at line N+4 passes and at N+5 and N-1 fails; a deleted line of links only
+is not listed; a lost line whose long words are all in code spans, answered with a foreign quote, is lost. Cases for
+`:404` and `:405` too.
+
+## E199. The suite does not pin the command line's refusals, the 500-line and 1,024-character limits, or the link and anchor skips
+
+**Evidence, level 3.** The case "500 lines of body" builds a body of 501 lines (the blank line after the frontmatter
+counts: `"line\n".repeat(499)` at `evals/skill-check.test.mjs:56`), so the boundary `n < 500` is not tested; a mutant
+`<=` (`rnd/scripts/check.mjs:227`) passes all 24 cases (research/2026-11-30-skill-review/iter1/review/logs/reviewer-mutants.txt:8). An unknown option (`:456`) and the
+containment refusal of `--installed` (`:461`) can be removed without a failing case (research/2026-11-30-skill-review/iter1/review/logs/reviewer-mutants.txt:6-7).
+Read, and shown by the tests helper's mutants (`research/2026-11-30-skill-review/iter1/review/helpers/return-tests.md`, sections 1a, 1b, 1e): no case for the other
+`--installed` refusal, `does not exist`, the exit code for a directory without a `SKILL.md`, the loop over several
+directories, the summary line, all refusals of `frontmatter` and `scalar` but one, the numbering of repeated headings
+in anchors (`:134`), and the skip of links inside code spans and fenced blocks (`:119-121`); every rule case goes
+through the Claude adapter, not the shared `rules`.
+
+**Issue text.** Add cases to rnd's format-check suite: bodies of 499 and 500 lines; a description of 1,024
+characters; `--bogus`; `--installed` on a missing directory and on one that does not contain the skill; a directory
+without a `SKILL.md`, with its exit code; and the others listed above, or record why a boundary needs none.
+
+## E198. A refusal in rnd's gate decides nothing: the copy-from-before check at `:398-399`
+
+**Evidence, level 3.** The files of the copy from before the edit are excluded from the files now (`rnd/scripts/check.mjs:377`,
+`:382-388`), so a `moved` answer whose place is in the copy is always refused on the next check (`:400`, "the place is
+not a Markdown file that carries a line now"). Lines `:398-399` change only the message; `isBaseDir` is always true
+there, and the second disjunct follows from the first. A mutant without the refusal passes all 24 cases
+(research/2026-11-30-skill-review/iter1/review/logs/reviewer-mutants.txt:4); the necessity helper got exit 1 with the message of `:400` on the same answer.
+
+**Issue text.** `check.mjs:398-399` refuses what `:400` refuses, with another message. Remove them and `isBaseDir`, or
+keep them for the clearer message and pin it with a case.
+
 ## E197. A change that answers rnd's request reader at delivery is read by no one, and the retro and delivery treat its `unknown` rows differently
 
 **Evidence, level 2: one fresh reader.** At step 8 a row of the request reader's is answered with a change and the
@@ -126,22 +271,27 @@ that does not exist. Made to happen on the branch `claude/wonderful-clarke-dcuqt
 plugins/entrust/plugin/skills/rnd/scripts/check.mjs plugins/terse/plugin/skills/translate --installed
 plugins/terse/plugin`, with no `translate` folder, exits 2 with `--installed does not contain
 plugins/terse/plugin/skills/translate`, though the path is inside `plugins/terse/plugin`. Found by a fresh reader of
-`rnd` in round 10 of `research/2026-11-28-rnd-dense/`.
+`rnd` in round 10 of `research/2026-11-28-rnd-dense/`. The review of iteration 1 ran the other two answers for a missing
+skill directory (`research/2026-11-30-skill-review/iter1/review/logs/reviewer-runs.txt:14-16` for the case above): without `--installed` the same missing
+directory gives `FAIL  <dir>: no SKILL.md` and exit 1 (`rnd/scripts/check.mjs:493`), though the header promises exit 2
+for a bad call; with `--against` it gives the right "does not exist", exit 2 (`:465`). Neither `:460` nor `:461` is
+pinned by a case: a mutant without the `:461` refusal passes all 24 cases (`research/2026-11-30-skill-review/iter1/review/logs/reviewer-mutants.txt:7`).
 
 **Issue text.** `check.mjs` reports a missing skill directory as one outside `--installed`, so a typo or a step run
 before the folder exists reads as a wrong `--installed`. Decide whether the check refuses a missing directory with its
-own message before the containment check, as `--against` already does for its one directory (`:465`).
+own message before the containment check, as `--against` already does for its one directory (`:465`). One existence check before the
+containment check (before `:458`) gives all three answers the same text, and then `:465` is not needed.
 
 ## E183. Change sessions deliver without the judges, the close-out and result.md that step 9 names
 
-**Evidence, level 3.** `rnd/SKILL.md:191` opens Change's step 9, which starts the quality critic, the verifier, the
+**Evidence, level 3.** `rnd/SKILL.md:191-207` at revision `47651104bd0d18482418dea1eb3b6086577a38c2` opens Change's step 9, which starts the quality critic, the verifier, the
 reader of the user's words and writes a close-out and `result.md`. In both trial Change sessions (rounds 8 and 9 of
 `research/2026-11-28-rnd-research/rounds.md`, Sonnet, one session each, a scripted operator) the session ran the
 preservation gate to green and delivered with none of them. A sentence in step 4 that named the judges as parts of the
 plan did not change it: the second session put them as a question and, told to decide by the repository's principles,
 started none, and the sentence was taken out. The cause is read from the plans and the second session's own words, level
-2: the repository's Fan-outs rule (`AGENTS.md:56`, "state the agent count and the models before spawning, and wait for
-the word") ranks above rnd's steps (`rnd/SKILL.md:34`), so a judge becomes an offer. One session a side decides only
+2: the repository's Fan-outs rule (`AGENTS.md:56` at `47651104`, "state the agent count and the models before spawning, and wait for
+the word") ranks above rnd's steps (`rnd/SKILL.md:33-34` at `47651104`), so a judge becomes an offer. One session a side decides only
 about these runs.
 
 **Issue text.** A Change session of `rnd` ends without the judges, the close-out and `result.md` that step 9 requires,
@@ -170,8 +320,8 @@ name, which is round 13's Create case (the privacy reader); no session has run u
 
 ## E180. The preservation gate accepts a `moved` answer whose quote shares one word with the lost line
 
-**Evidence, level 3.** `rnd/scripts/check.mjs:293-295` states the rule: the quote "shares a word of four letters or
-more with the lost line", and `:404` and `:408` enforce exactly that, refusing only a quote with no such word. A quote
+**Evidence, level 3.** `rnd/scripts/check.mjs:292-293` states the rule: the quote "shares a word of four letters or
+more with the lost line", and `:407` enforces exactly that, refusing only a quote with no such word. A quote
 that shares one common word and carries none of the lost line's facts passes, so the gate's "answered" can hold a
 fact that stands nowhere. Made to happen on the branch `claude/wonderful-clarke-dcuqt2`: 40 `moved` answers matched by
 a script on 60% word overlap passed the gate, and a fresh reader found 23 of them carried none of the lost fact.

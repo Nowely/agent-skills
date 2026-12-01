@@ -15,7 +15,9 @@ Each choice is shown with its alternative and the one selected.
   of the working session.
 - **Checking agents:** an independent target, a critic and a verifier (default), or none. The plan says in a clause
   what each does: the target sketches the solution from the task and the base code without seeing the change, the
-  critic challenges the draft, the verifier checks its facts.
+  critic challenges the draft, the verifier checks its facts. For a full skill revision, name the [second reader of
+  the obligations](skill.md#rewrites-and-revisions) or say the fates will have one reading. Give that reader the two
+  revisions and the baseline list before showing any fate labels or the draft.
 - **Result:** the full record and its page (default), for a change reviewed before a
   [continuation](report-data.md#the-next-revision) that reads only what changed, or, for a small change, a short
   review: the same reading and directions, answered in the response with no record, block map or page; its checking

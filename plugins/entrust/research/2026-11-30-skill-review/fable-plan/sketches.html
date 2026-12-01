@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>Эскизы: отчёт о навыке</title>
+<style>
+:root{--ink:#1c2330;--mut:#667085;--line:#d9dee7;--bg:#f5f6f8;--card:#fff;--blue:#1f4fd8;--bluebg:#e8eefc;
+--green:#17713a;--greenbg:#e3f4e8;--amber:#8a5a00;--amberbg:#fdf1d3;--red:#b3261e;--redbg:#fde8e6;--vio:#5b3fc4;--viobg:#efeafd;--grey:#eef0f4}
+*{box-sizing:border-box}body{margin:0;background:#e9ebef;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+.frame{width:1400px;margin:28px auto;background:var(--bg);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.cap{background:#1c2330;color:#fff;padding:8px 16px;font-size:13px}.cap b{font-size:14px}
+.top{background:#fff;border-bottom:1px solid var(--line);padding:12px 20px 0}
+.crumb{color:var(--mut);font-size:12px}.ttl{font-size:19px;font-weight:600;margin:2px 0 10px}
+.tabs{display:flex;gap:26px;font-size:15px}.tabs span{padding:8px 0 10px;color:#3b4454}.tabs .on{color:var(--ink);font-weight:600;border-bottom:2px solid var(--blue)}
+.tabs .r{margin-left:auto;font-size:13px;color:var(--mut)}
+.n{background:var(--grey);border-radius:9px;padding:0 7px;font-size:12px;margin-left:4px}
+.body{display:flex;min-height:560px}.main{flex:1;padding:18px 20px;min-width:0}.side{width:400px;background:#fff;border-left:1px solid var(--line);padding:16px 18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+h4{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);font-weight:600}
+.chip{display:inline-block;border-radius:10px;padding:0 8px;font-size:12px;line-height:19px;border:1px solid var(--line);background:#fff;white-space:nowrap}
+.c1{background:var(--grey);border-color:#cfd5df}.c2{background:var(--bluebg);border-color:#bccbf5;color:var(--blue)}.c3{background:var(--greenbg);border-color:#b5dcc0;color:var(--green)}
+.c0{background:var(--amberbg);border-color:#ecd493;color:var(--amber)}.cr{background:var(--redbg);border-color:#f1bcb7;color:var(--red)}.cv{background:var(--viobg);border-color:#cfc3f4;color:var(--vio)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}.mut{color:var(--mut)}.sm{font-size:12px}
+.q{border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:6px 0;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;line-height:1.5}
+table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;text-align:left;vertical-align:top}th{font-size:12px;color:var(--mut);font-weight:600;border-bottom:1px solid var(--line)}
+.map td,.map th{text-align:center;border-bottom:1px solid #eef0f4}.map td:first-child,.map th:first-child{text-align:left;width:150px}
+.dot{display:inline-block;width:16px;height:16px;border-radius:50%;background:var(--ink);vertical-align:middle}.dot.h{background:#fff;border:2px dashed #b9c0cc}
+.dot.c{background:#fff;border:2px solid var(--ink);border-radius:3px;transform:rotate(45deg);width:13px;height:13px}
+.dot.new{background:var(--green)}.rail{position:relative}
+.btn{display:inline-block;border:1px solid #c5ccd8;border-radius:6px;padding:4px 10px;background:#fff;font-size:13px;margin:0 4px 4px 0}
+.btn.on{background:var(--bluebg);border-color:var(--blue);color:var(--blue)}
+.kbd{border:1px solid #c5ccd8;border-radius:4px;padding:0 4px;font-size:11px;color:var(--mut);margin-left:4px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;padding:10px 20px;border-top:1px solid var(--line);background:#fff;font-size:12px;color:#444}
+.note{padding:8px 20px;font-size:12px;color:var(--mut);background:#fbfbfc;border-top:1px dashed var(--line)}
+.lane{position:absolute;top:0;bottom:0;border-right:1px dashed var(--line)}.laneh{position:absolute;top:6px;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.node{position:absolute;background:#fff;border:1px solid #c5ccd8;border-radius:7px;padding:6px 9px;font-size:13px;line-height:1.3}
+.node b{font-weight:600}.node.sel{border:2px solid var(--blue);box-shadow:0 0 0 3px var(--bluebg)}.node.u{background:var(--viobg);border-color:#cfc3f4}.node.a{background:#f7f9fc;border-style:solid}
+.node.cond{border-style:dashed}
+.unit{display:flex;gap:10px;padding:5px 8px;border-radius:6px;border:1px solid transparent}.unit.sel{border-color:var(--blue);background:#f6f8ff}
+.gut{width:92px;flex:none;display:flex;gap:5px;align-items:flex-start;justify-content:flex-end;padding-top:2px}
+.uid{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--mut)}
+.bar{width:5px;align-self:stretch;border-radius:3px;flex:none}.b3{background:#2e9b57}.b2{background:#5b82e8}.b1{background:#b9c0cc}.b0{background:#e2b53e}
+.txt{flex:1;font-size:13.5px}.txt code,.q code{background:#f0f2f5;border-radius:3px;padding:0 3px;font-size:12px}
+.mk{background:#fff3c4;border-bottom:2px solid #e2b53e}.add{background:#dff5e5}.del{background:#fde3e0;text-decoration:line-through}
+.col{position:absolute;top:0;width:500px}.row{position:absolute;left:0;right:0;border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 9px;font-size:12.5px;line-height:1.4}
+.kv{display:grid;grid-template-columns:92px 1fr;gap:4px 10px;font-size:13px;margin:8px 0}.kv span:nth-child(odd){color:var(--mut)}
+hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+</style></head><body>
+
+<!-- ============ 1. КАРТА ============ -->
+<div class="frame" id="f1">
+<div class="cap"><b>Эскиз 1 · Карта</b> — что навык делает на каждом маршруте. Данные: таблица «Choose the route» (rnd/SKILL.md:16-22) и шаги (SKILL.md:84-135).</div>
+<div class="top"><div class="crumb">Навык / entrust:rnd 0.52.2 / 4 файла · 31 952 знака · ≈210 единиц текста</div><div class="ttl">rnd: создаёт, меняет и исследует навыки</div>
+<div class="tabs"><span class="on">Карта</span><span>Текст</span><span>Решения<span class="n">3</span></span><span>Детали</span><span class="r">Ревизия 99bedf5 · сравнить с <u>af90c57</u> ▾ &nbsp;·&nbsp; Экспорт ответов</span></div></div>
+<div class="body"><div class="main">
+<div style="display:flex;gap:14px;margin-bottom:14px">
+ <div class="card" style="flex:1"><h4>Когда включается</h4><div class="sm">Creates a skill for an agent or changes one: its SKILL.md, description, references and scripts… Also researches skills: whether one works, meets its requirements or beats another, and why it failed.</div><div class="sm mut" style="margin-top:4px">description · SKILL.md:3-8 · 521 из 1024 знаков</div></div>
+ <div class="card" style="flex:1"><h4>Когда не включается</h4><div class="sm">reviewing code, a pull request or a change to a skill's text · explaining how a skill works · running existing evals with no question to decide · collecting feedback from sessions · improving a text written for people</div><div class="sm mut" style="margin-top:4px">SKILL.md:6-8</div></div>
+</div>
+<div class="card"><h4>Маршруты и шаги</h4>
+<table class="map"><tr><th>Маршрут</th><th>1<br><span class="sm">Read<br>instructions</span></th><th>2<br><span class="sm">Plan,<br>then wait ‖</span></th><th>3<br><span class="sm">Copy,<br>then edit</span></th><th>4<br><span class="sm">Check the<br>format ↻</span></th><th>5<br><span class="sm">Fresh<br>read</span></th><th>6<br><span class="sm">Run the<br>gate ↻</span></th><th>7<br><span class="sm">Dispositions<br>read</span></th><th style="background:#f7f9fc">работа<br><span class="sm">по ссылке</span></th><th>8<br><span class="sm">Reflect</span></th><th>9<br><span class="sm">Report</span></th></tr>
+<tr><td><b>Create</b> · rewrite</td><td><i class="dot"></i></td><td><i class="dot"></i></td><td><i class="dot"></i></td><td><i class="dot"></i></td><td><i class="dot"></i></td><td><i class="dot"></i></td><td><i class="dot c"></i></td><td style="background:#f7f9fc"></td><td><i class="dot"></i></td><td><i class="dot"></i></td></tr>
+<tr><td><b>Create</b> · new skill</td><td><i class="dot"></i></td><td><i class="dot"></i></td><td><i class="dot"></i></td><td><i class="dot"></i></td><td><i class="dot"></i></td><td><i class="dot h"></i></td><td><i class="dot h"></i></td><td style="background:#f7f9fc"></td><td><i class="dot"></i></td><td><i class="dot"></i></td></tr>
+<tr style="background:#f6f8ff;outline:2px solid var(--blue)"><td><b>Change</b> <span class="chip c2">открыт</span></td><td><i class="dot"></i></td><td><i class="dot"></i></td><td><i class="dot"></i></td><td><i class="dot"></i></td><td><i class="dot c"></i></td><td><i class="dot"></i></td><td><i class="dot c"></i></td><td style="background:#f7f9fc"></td><td><i class="dot"></i></td><td><i class="dot"></i></td></tr>
+<tr><td><b>Repair</b></td><td><i class="dot"></i></td><td><i class="dot h"></i></td><td><i class="dot"></i></td><td><i class="dot"></i></td><td><i class="dot h"></i></td><td><i class="dot"></i> <span class="sm mut">→ шаг 2,<br>если гейт дал строку</span></td><td><i class="dot h"></i></td><td style="background:#f7f9fc"></td><td><i class="dot h"></i></td><td><i class="dot"></i></td></tr>
+<tr><td><b>Research</b></td><td><i class="dot"></i></td><td><i class="dot"></i></td><td><i class="dot h"></i></td><td><i class="dot h"></i></td><td><i class="dot h"></i></td><td><i class="dot h"></i></td><td><i class="dot h"></i></td><td style="background:#f7f9fc"><i class="dot"></i><br><span class="sm mut">research.md</span></td><td><i class="dot"></i></td><td><i class="dot"></i></td></tr>
+<tr><td><b>Retro</b> <span class="chip c3">новый в этой ревизии</span></td><td><i class="dot new"></i></td><td><i class="dot new"></i></td><td><i class="dot h"></i></td><td><i class="dot h"></i></td><td><i class="dot h"></i></td><td><i class="dot h"></i></td><td><i class="dot h"></i></td><td style="background:#f7f9fc"><i class="dot new"></i><br><span class="sm mut">reflection.md#a-retro</span></td><td><i class="dot h"></i></td><td><i class="dot new"></i></td></tr>
+</table>
+<div class="sm mut" style="margin-top:8px"><i class="dot" style="width:10px;height:10px"></i> шаг идёт &nbsp; <i class="dot c" style="width:9px;height:9px"></i> идёт по условию (строка агента в таблице Agents) &nbsp; <i class="dot h" style="width:10px;height:10px"></i> пропущен &nbsp; ‖ ждёт слова пользователя &nbsp; ↻ повтор «until it exits 0». Клик по строке открывает маршрут как поток; клик по столбцу — шаг в «Тексте».</div></div>
+<div style="display:flex;gap:14px;margin-top:14px">
+ <div class="card" style="flex:1"><b>Маршрут: шаги, ожидания, агенты</b><div class="sm mut">Что сессия делает по шагам, где ждёт меня, кого запускает.</div><div style="margin-top:6px"><span class="chip c3">видели в сессиях: 3 шага</span> <span class="chip c1">только прочитано: 6</span></div></div>
+ <div class="card" style="flex:1"><b>Файлы прогона</b><div class="sm mut">Какие файлы появляются, кто их пишет и читает, что попадает в репозиторий.</div><div style="margin-top:6px"><span class="chip c1">9 файлов · 1 вопрос</span></div></div>
+ <div class="card" style="flex:1"><b>Что когда загружается</b><div class="sm mut">Какой текст в контексте на каждом шаге. Считает скрипт по ссылкам.</div><div style="margin-top:6px"><span class="chip c1">4 страницы · 1 скрипт · 2 внешние ссылки</span></div></div>
+</div>
+</div></div>
+<div class="note">Текст и адреса настоящие. Счётчики «видели в сессиях» — пример: в записи их ещё нет.</div>
+</div>
+
+<!-- ============ 2. МАРШРУТ ============ -->
+<div class="frame" id="f2">
+<div class="cap"><b>Эскиз 2 · Поток маршрута</b> — три дорожки: пользователь, сессия, свежие агенты. Справа: шаг → его текст → объяснение → основание.</div>
+<div class="top"><div class="crumb">Навык / entrust:rnd 0.52.2 / Карта / Маршрут Change</div><div class="ttl">Change: изменить инструкцию или поведение скрипта</div>
+<div class="tabs"><span class="on">Поток</span><span>Список</span><span class="r">слои: <span class="btn on">основание</span><span class="btn">свежий читатель</span><span class="btn">изменение</span></span></div></div>
+<div class="body"><div class="main" style="padding:0"><div style="position:relative;height:690px;background:#fff">
+ <div class="lane" style="left:0;width:230px"></div><div class="lane" style="left:230px;width:420px"></div>
+ <div class="laneh" style="left:16px">Пользователь</div><div class="laneh" style="left:246px">Сессия · шаги</div><div class="laneh" style="left:666px">Свежие агенты</div>
+ <svg width="960" height="690" style="position:absolute;left:0;top:0" fill="none" stroke="#7b8494" stroke-width="1.5">
+  <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#7b8494" stroke="none"/></marker></defs>
+  <path d="M440 68V86" marker-end="url(#ar)"/><path d="M440 138V156" marker-end="url(#ar)"/><path d="M440 208V226" marker-end="url(#ar)"/><path d="M440 278V296" marker-end="url(#ar)"/><path d="M440 348V376" marker-end="url(#ar)"/><path d="M440 438V466" marker-end="url(#ar)"/><path d="M440 518V546" marker-end="url(#ar)"/><path d="M440 598V616" marker-end="url(#ar)"/>
+  <path d="M290 112H212" marker-end="url(#ar)"/><path d="M212 124H290" marker-end="url(#ar)" stroke="#5b3fc4"/>
+  <path d="M590 252c40 0 40-36 0-36" marker-end="url(#ar)"/><path d="M590 420c40 0 40-36 0-36" marker-end="url(#ar)"/>
+  <path d="M590 322H676" marker-end="url(#ar)" stroke-dasharray="5 4"/><path d="M590 486H676" marker-end="url(#ar)" stroke-dasharray="5 4"/><path d="M590 572H676" marker-end="url(#ar)"/>
+  <path d="M630 500C640 440 620 418 594 412" marker-end="url(#ar)"/>
+  <path d="M290 500H212" marker-end="url(#ar)" stroke-dasharray="5 4"/><path d="M290 640H212" marker-end="url(#ar)"/>
+ </svg>
+ <div class="node" style="left:290px;top:30px;width:300px"><b>1</b> Read the repository's agent instructions <span class="chip c1">прочитано</span></div>
+ <div class="node" style="left:290px;top:90px;width:300px"><b>2</b> Plan, then wait ‖ <span class="chip c1">прочитано</span></div>
+ <div class="node u" style="left:16px;top:96px;width:196px">слово на план: проверки, агенты с моделями, оценка</div>
+ <div class="node" style="left:290px;top:160px;width:300px"><b>3</b> Copy <code>&lt;dir&gt;</code> to <code>&lt;base&gt;</code>, then edit</div>
+ <div class="node" style="left:290px;top:230px;width:300px"><b>4</b> Check the format <span class="chip c3">в сессиях</span><div class="sm mut">↻ until it exits 0</div></div>
+ <div class="node cond" style="left:290px;top:300px;width:300px"><b>5</b> Have the text read fresh<div class="sm mut">если Change добавляет шаг, маршрут или файл</div></div>
+ <div class="node a" style="left:680px;top:300px;width:250px"><b>fresh reader</b> · strongest · default<div class="sm mut">stops / guesses / two readings / idle</div></div>
+ <div class="node sel" style="left:290px;top:380px;width:300px"><b>6</b> Run the gate <span class="chip c3">в сессиях 18 из 19</span><div class="sm mut">↻ until it exits 0</div></div>
+ <div class="node cond" style="left:290px;top:470px;width:300px"><b>7</b> Have the dispositions read<div class="sm mut">если гейт сообщил о непрочитанном ответе</div></div>
+ <div class="node a" style="left:680px;top:466px;width:250px"><b>dispositions reader</b> · ordinary<div class="sm mut">holds / does not hold → «Rerun step 6»</div></div>
+ <div class="node u" style="left:16px;top:478px;width:196px">вопрос: вернуть строку или убрать по моему слову</div>
+ <div class="node" style="left:290px;top:550px;width:300px"><b>8</b> Reflect: <code>answers.md</code>, auditor, scorecard</div>
+ <div class="node a" style="left:680px;top:552px;width:250px"><b>auditor</b> · ordinary <span class="chip c3">изменён</span><div class="sm mut">теперь на каждом Change</div></div>
+ <div class="node" style="left:290px;top:620px;width:300px"><b>9</b> Report</div>
+ <div class="node u" style="left:16px;top:622px;width:196px">отчёт; можно попросить retro</div>
+</div></div>
+<div class="side"><div class="sm mut">Маршрут Change · шаг 6 из 9</div><div style="font-size:16px;font-weight:600;margin:2px 0 8px">Run the gate</div>
+<h4>Текст</h4><div class="q">6. <b>Run the gate</b> after the last edit, until it exits 0:<br><code>node "&lt;skill-dir&gt;/scripts/check.mjs" &lt;dir&gt; --against &lt;base&gt; --dispositions &lt;file&gt;</code><br>It lists each line of a Markdown file in <code>&lt;base&gt;</code> that stands nowhere in <code>&lt;dir&gt;</code> now. Answer each with a disposition in <code>&lt;file&gt;</code>…</div><div class="sm mut">rnd/SKILL.md:111-117 · <u>открыть в Тексте</u></div>
+<hr><h4>Что агент делает</h4><div>После последней правки сравнивает навык с копией до правок. Каждую пропавшую строку обязан объяснить: <code>moved</code> с новым местом или <code>retired</code> со словами пользователя.</div>
+<h4 style="margin-top:10px">Зачем строка здесь</h4><div>Чтобы правка не теряла факты молча. Поведение несёт команда, а не просьба в тексте.</div>
+<div class="kv"><span>Основание</span><span><span class="chip c3">прогон</span> «the gate's command ran in 18 of 19 recorded Change sessions» — entrust/DECISIONS.md, D8</span><span>Приходит из</span><span>шаг 4 · шаг 7 («Rerun step 6»)</span><span>Ведёт в</span><span>шаг 7 по условию · шаг 8</span><span>Файлы</span><span><code>&lt;base&gt;</code> читает · <code>&lt;file&gt;</code> читает</span></div>
+<hr><h4>Моё решение по шагу</h4><span class="btn">Так и должно быть<span class="kbd">1</span></span><span class="btn">Не так…<span class="kbd">2</span></span><span class="btn">Комментарий<span class="kbd">c</span></span>
+<div class="sm mut" style="margin-top:8px">← → ходят по шагам · Enter открывает текст шага</div></div></div>
+<div class="legend"><span><span class="chip c1">прочитано</span> цитата стоит по адресу (уровень 1)</span><span><span class="chip c2">второй читатель</span> независимый читатель сказал то же (уровень 2)</span><span><span class="chip c3">в сессиях</span> шаг видели в записанной сессии (уровень 3)</span><span>пунктир — по условию</span></div>
+<div class="note">Текст шагов и строки агентов настоящие (SKILL.md:55-64, 84-135). «18 из 19» — цифра из D8. Остальные метки уровня — пример.</div>
+</div>
+
+<!-- ============ 3. ТЕКСТ ============ -->
+<div class="frame" id="f3">
+<div class="cap"><b>Эскиз 3 · Текст</b> — навык как текст, разбитый на единицы смысла. Полоса слева — выбранный слой. Справа — объяснение единицы и действия.</div>
+<div class="top"><div class="crumb">Навык / entrust:rnd 0.52.2 / Текст / SKILL.md</div><div class="ttl">SKILL.md · 135 строк · 63 единицы</div>
+<div class="tabs"><span>Карта</span><span class="on">Текст</span><span>Решения<span class="n">3</span></span><span>Детали</span><span class="r">слой: <span class="btn on">основание</span><span class="btn">свежий читатель</span><span class="btn">сессии</span><span class="btn">изменение</span> · фильтр: <span class="btn">без основания 4</span></span></div></div>
+<div class="body">
+<div style="width:210px;background:#fff;border-right:1px solid var(--line);padding:14px 12px;font-size:13px">
+ <h4>Файлы</h4>
+ <div style="background:var(--bluebg);border-radius:5px;padding:3px 6px"><b>SKILL.md</b> <span class="mut sm">63</span><div style="height:4px;background:var(--blue);width:29%;border-radius:2px"></div></div>
+ <div style="padding:3px 6px">references/research.md <span class="mut sm">68</span><div style="height:4px;background:#b9c0cc;width:33%;border-radius:2px"></div></div>
+ <div style="padding:3px 6px">references/reflection.md <span class="mut sm">57</span><div style="height:4px;background:#b9c0cc;width:30%;border-radius:2px"></div></div>
+ <div style="padding:3px 6px">references/writing.md <span class="mut sm">23</span><div style="height:4px;background:#b9c0cc;width:8%;border-radius:2px"></div></div>
+ <div style="padding:3px 6px" class="mut">scripts/check.mjs <span class="sm">скрипт</span></div>
+ <hr><h4>Разделы</h4><div class="sm">Choose the route · 5<br>Terms · 7<br><b>Facts · 4</b><br>Agents · 12<br>With no user · 5<br><b>Take the steps · 30</b></div>
+ <hr><h4>По основанию</h4><div class="sm"><i class="bar b3" style="display:inline-block;height:10px"></i> прогон 9<br><i class="bar b2" style="display:inline-block;height:10px"></i> слова владельца 38<br><i class="bar b1" style="display:inline-block;height:10px"></i> источник 12<br><i class="bar b0" style="display:inline-block;height:10px"></i> не названо 4</div>
+</div>
+<div class="main" style="background:#fff">
+ <div style="font-weight:600;font-size:16px;margin:0 0 6px 102px">Facts</div>
+ <div class="unit"><div class="gut"><span class="uid">F0</span><span class="chip">термин</span></div><i class="bar b2"></i><div class="txt">A fact is a value, a row, a case or a condition in <code>&lt;dir&gt;</code>.</div></div>
+ <div class="unit"><div class="gut"><span class="uid">F1</span><span class="chip">условие</span></div><i class="bar b3"></i><div class="txt">A value changes only on the user's words naming the new value.</div></div>
+ <div class="unit"><div class="gut"><span class="uid">F2</span><span class="chip">условие</span></div><i class="bar b2"></i><div class="txt">Two places that disagree, each in any file, are a question for the user, never a merge.</div></div>
+ <div class="unit"><div class="gut"><span class="uid">F3</span><span class="chip">условие</span></div><i class="bar b0"></i><div class="txt">A choice the user leaves to you keeps both disagreeing values where they stand and removes no fact.</div></div>
+ <div style="font-weight:600;font-size:16px;margin:14px 0 6px 102px">Take the steps <span class="mut sm" style="font-weight:400">… шаги 1–5 свёрнуты</span></div>
+ <div class="unit"><div class="gut"><span class="uid">S6</span><span class="chip">шаг</span></div><i class="bar b3"></i><div class="txt">6. <b>Run the gate</b> after the last edit, until it exits 0:<br><code>node "&lt;skill-dir&gt;/scripts/check.mjs" &lt;dir&gt; --against &lt;base&gt; --dispositions &lt;file&gt;</code></div></div>
+ <div class="unit"><div class="gut"><span class="uid">S6.1</span><span class="chip">условие</span></div><i class="bar b3"></i><div class="txt">It lists each line of a Markdown file in <code>&lt;base&gt;</code> that stands nowhere in <code>&lt;dir&gt;</code> now. Answer each with a disposition in <code>&lt;file&gt;</code>, in the forms it prints; a <code>retired</code> one quotes the user's saved words, or the item of the saved list of what goes that names the line's section or page.</div></div>
+ <div class="unit sel"><div class="gut"><span class="uid">S7</span><span class="chip">шаг</span></div><i class="bar b3"></i><div class="txt">7. <b>Have the dispositions read</b> when the dispositions reader's row holds. Start it and give it only the paths of <code>&lt;base&gt;</code>, <code>&lt;dir&gt;</code>, <code>&lt;file&gt;</code> and the user's messages. Its question: does every fact and condition of each listed line stand at the place its disposition names, or do the user's quoted words ask for that very line to go? It marks each disposition <code>holds</code> or <code>does not hold</code>. Restore each <code>does not hold</code>, or put it to the user as a question. <span class="mk">Rerun step 6; it, not a second reader, checks what you restored.</span></div></div>
+ <div class="unit"><div class="gut"><span class="uid">S8</span><span class="chip">шаг</span></div><i class="bar b2"></i><div class="txt">8. <b>Reflect</b>: when the auditor's row holds, write <code>answers.md</code> as reflection.md says, then start the auditor; start each lens the user accepted whose row starts it at step 8; then add the run's rows to the scorecard.</div></div>
+ <div class="sm mut" style="margin:10px 0 0 102px">Жёлтое выделение — мой комментарий к выделенным словам. Клик по единице открывает объяснение справа; <span class="kbd">j</span><span class="kbd">k</span> ходят по единицам, которые ждут решения.</div>
+</div>
+<div class="side"><div class="sm mut">Единица S7 · шаг · SKILL.md:118-122</div><div style="font-size:16px;font-weight:600;margin:2px 0 8px">Have the dispositions read</div>
+<h4>Что заставляет делать</h4><div>Запускает свежего читателя на ответы гейта. Тот проверяет, что факты каждой пропавшей строки стоят там, куда указывает ответ.</div>
+<h4 style="margin-top:10px">Факты единицы · 5</h4>
+<div class="sm">1 · условие: «when the dispositions reader's row holds»<br>2 · вход: только пути <code>&lt;base&gt;</code>, <code>&lt;dir&gt;</code>, <code>&lt;file&gt;</code>, сообщения<br>3 · метки: <code>holds</code> / <code>does not hold</code><br>4 · на <code>does not hold</code>: вернуть или спросить<br>5 · повторить шаг 6, второго читателя нет</div>
+<div class="kv"><span>Основание</span><span><span class="chip c3">прогон</span> «Of 40 lost lines answered moved, 17 hold and 23 do not» — rnd-dense/rounds.md, раунд 3</span><span>В потоках</span><span>Change · шаг 7 · агент dispositions reader</span><span>Ссылается на</span><span>Agents, строка 58 · шаг 6</span><span>Метки</span><span><span class="chip c0">two readings</span> раунд 12 <span class="mut sm">(пример)</span></span></div>
+<hr><h4>Моё решение по единице</h4>
+<span class="btn">Оставить<span class="kbd">1</span></span><span class="btn">Убрать<span class="kbd">2</span></span><span class="btn on">Переписать, смысл тот же<span class="kbd">3</span></span><span class="btn">Смысл не тот…<span class="kbd">4</span></span><span class="btn">Своими словами…<span class="kbd">o</span></span>
+<div class="card sm" style="margin-top:8px;background:#f6f8ff">Факты 1–5 становятся условием следующей ревизии: каждый должен стоять в новом тексте. Проверяет свежий читатель, не автор.</div></div></div>
+<div class="legend"><span><i class="bar b3" style="display:inline-block;height:10px"></i> основание: прогон</span><span><i class="bar b2" style="display:inline-block;height:10px"></i> слова владельца или записанный дефект</span><span><i class="bar b1" style="display:inline-block;height:10px"></i> источник из плана</span><span><i class="bar b0" style="display:inline-block;height:10px"></i> основание не названо</span><span class="mut">четыре основания — из writing.md:7-8 «What earns a line»</span></div>
+<div class="note">Текст и адреса настоящие. Цвета полос и счётчики «по основанию» — пример: такой разметки rnd ещё нет. Цитата раунда 3 настоящая.</div>
+</div>
+
+<!-- ============ 4. ИЗМЕНЕНИЕ ============ -->
+<div class="frame" id="f4">
+<div class="cap"><b>Эскиз 4 · Изменение между ревизиями</b> — не строки, а судьба каждой единицы и каждого факта. Пример: rnd 0.52.1 → 0.52.2 (af90c57 → 99bedf5), настоящий diff.</div>
+<div class="top"><div class="crumb">Навык / entrust:rnd / Изменение af90c57 → 99bedf5</div><div class="ttl">Что стало со смыслом: 3 единицы затронуты, 1 условие ушло, 4 факта добавлены</div>
+<div class="tabs"><span>Карта <span class="chip c3">+1 маршрут</span></span><span class="on">Текст · изменение</span><span>Решения<span class="n">2</span></span><span>Детали</span><span class="r">вид: <span class="btn on">судьба единиц</span><span class="btn">построчно</span></span></div></div>
+<div style="background:#fff;padding:12px 20px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center">
+ <div style="flex:1;height:22px;border-radius:5px;overflow:hidden;display:flex;font-size:12px;color:#fff;line-height:22px;text-align:center"><div style="width:86%;background:#9aa3b2">без изменений · 207 единиц</div><div style="width:4%;background:#5b82e8">1</div><div style="width:6%;background:#2e9b57">2</div><div style="width:4%;background:#c9463d">1</div></div>
+ <span class="chip c2">изменена 1</span><span class="chip c3">добавлены 2</span><span class="chip cr">условие ушло 1</span><span class="chip c1">перенесено 0</span><span class="chip c1">потеряно 0</span>
+</div>
+<div class="body" style="min-height:0"><div class="main" style="padding:16px 20px">
+<div style="position:relative;height:420px">
+ <div class="laneh" style="left:0;top:-4px">До · 0.52.1</div><div class="laneh" style="left:560px;top:-4px">После · 0.52.2</div>
+ <svg width="1060" height="420" style="position:absolute;left:0;top:0" fill="none">
+  <path d="M500 60C530 60 530 60 560 60" stroke="#9aa3b2" stroke-width="2"/>
+  <path d="M500 190C530 190 530 220 560 220" stroke="#5b82e8" stroke-width="10" opacity=".35"/>
+  <path d="M500 210C540 210 520 300 500 300" stroke="#c9463d" stroke-width="2" stroke-dasharray="4 3"/>
+  <path d="M500 366C530 366 530 366 560 366" stroke="#9aa3b2" stroke-width="2"/>
+ </svg>
+ <div class="col" style="left:0">
+  <div class="row" style="top:22px;height:76px"><span class="uid">R4</span> <span class="chip">строка выбора</span><br>| Research | a question about a skill: whether it works… | 1, 2, the work by the research method, 8, 9 |</div>
+  <div class="row" style="top:140px;height:96px"><span class="uid">A5</span> <span class="chip">строка агента</span><br>| auditor | Create; the evaluator's row holds; <span class="del">the fresh reader runs twice;</span> the user gave an instruction after the plan's word; the user asks | default | ordinary |</div>
+  <div class="row" style="top:262px;height:66px;border-color:#f1bcb7;background:#fff8f7"><span class="chip cr">условие ушло</span> «the fresh reader runs twice»<br><span class="sm">по слову владельца: D2 «the fresh reader reads it once»; D9 отклонил второй запуск</span></div>
+  <div class="row" style="top:346px;height:44px"><span class="uid">S2.5</span> <span class="chip">условие</span> - a rough estimate: how many agents and sessions…</div>
+ </div>
+ <div class="col" style="left:560px">
+  <div class="row" style="top:22px;height:40px"><span class="uid">R4</span> | Research | … | <span class="mut">без изменений</span></div>
+  <div class="row" style="top:70px;height:62px;border-color:#b5dcc0;background:#f3fbf5"><span class="uid">R5</span> <span class="chip c3">добавлена</span> <span class="chip c2">слова владельца</span><br><span class="add">| Retro | a retro of a use of rnd; edits no skill | 1, 2, the work by a retro, 9 |</span></div>
+  <div class="row" style="top:172px;height:96px;border-color:#bccbf5"><span class="uid">A5</span> <span class="chip c2">изменена</span> <span class="chip c2">D12</span><br>| auditor | Create; <span class="add">a Change; a retro;</span> the evaluator's row holds; the user gave an instruction after the plan's word; the user asks | default | ordinary |</div>
+  <div class="row" style="top:280px;height:62px;border-color:#b5dcc0;background:#f3fbf5"><span class="uid">S2.5</span> <span class="chip c3">добавлена</span> <span class="chip c2">D4</span><br><span class="add">- on work that runs rounds, the round after which the run stops; the user's number replaces yours;</span></div>
+  <div class="row" style="top:350px;height:40px"><span class="uid">S2.6</span> - a rough estimate: how many agents… <span class="mut">без изменений, сдвинута</span></div>
+ </div>
+</div>
+<div class="card" style="margin-top:6px"><h4>Что изменилось в поведении · по потокам</h4>
+<table><tr><th>Поток</th><th>Было</th><th>Стало</th><th>Основание</th><th>Проверено</th></tr>
+<tr><td>Карта маршрутов</td><td>4 маршрута</td><td>5: добавлен Retro (шаги 1, 2, работа, 9)</td><td><span class="chip c2">слова владельца</span></td><td><span class="chip c1">прочитано</span></td></tr>
+<tr><td>Change · шаг 8 · auditor</td><td>запускался на Change только по условию</td><td>на каждом Change</td><td><span class="chip c2">D12</span></td><td><span class="chip c0">в сессиях нет</span> «the line is untested» — D12, Evidence</td></tr>
+<tr><td>Шаг 2 · план</td><td>—</td><td>план называет раунд остановки</td><td><span class="chip c2">D4</span></td><td><span class="chip c1">прочитано</span></td></tr></table></div>
+</div>
+<div class="side" style="width:330px"><div class="sm mut">Единица A5 · строка агента</div><div style="font-size:16px;font-weight:600;margin:2px 0 8px">auditor: когда запускается</div>
+<h4>Факты до → после</h4><div class="sm">Create — <span class="chip c1">стоит</span><br>the evaluator's row holds — <span class="chip c1">стоит</span><br>the fresh reader runs twice — <span class="chip cr">ушло</span><br>instruction after the plan's word — <span class="chip c1">стоит</span><br>the user asks — <span class="chip c1">стоит</span><br>a Change — <span class="chip c3">новое</span><br>a retro — <span class="chip c3">новое</span><br>default · ordinary — <span class="chip c1">стоит</span></div>
+<hr><h4>Моё решение</h4><span class="btn on">Согласен<span class="kbd">1</span></span><span class="btn">Вернуть ушедшее<span class="kbd">2</span></span><span class="btn">Убрать: моё слово<span class="kbd">3</span></span><span class="btn">Вопрос…</span>
+<div class="card sm" style="margin-top:8px;background:#f6f8ff">«Убрать: моё слово» попадает в экспорт. Гейт rnd принимает <code>retired</code> только с цитатой слов пользователя (SKILL.md:115-117) — экспорт и есть эта цитата.</div></div></div>
+<div class="legend"><span><span class="chip c1">стоит</span> факт на месте</span><span><span class="chip c1">перенесено</span> стоит в другом месте, лента ведёт туда</span><span><span class="chip c2">изменена</span> слова другие</span><span><span class="chip c3">добавлена</span> новая, нужно основание</span><span><span class="chip cr">ушло / потеряно</span> нужен ответ владельца</span></div>
+<div class="note">Diff и цитаты D2, D4, D9, D12 настоящие. Разбивка на факты и счётчик «207 без изменений» — пример ручной разметки.</div>
+</div>
+
+<!-- ============ 5. ЗАГРУЗКА + ФАЙЛЫ ============ -->
+<div class="frame" id="f5">
+<div class="cap"><b>Эскиз 5 · Два потока, которые считает скрипт</b> — «Что когда загружается» и «Файлы прогона».</div>
+<div class="body" style="min-height:0"><div class="main">
+<div class="card"><h4>Что когда загружается · маршрут Change</h4>
+<table class="map"><tr><th style="width:250px">Текст</th><th>знаков</th><th>в списке<br>навыков</th><th>вызов</th><th>шаг 2</th><th>шаг 3</th><th>шаг 4</th><th>шаг 5</th><th>шаг 6</th><th>шаг 7</th><th>шаг 8</th><th>шаг 9</th></tr>
+<tr><td>description <span class="mut sm">SKILL.md:3-8</span></td><td>521</td><td colspan="10" style="padding:6px 2px"><div style="height:12px;background:#9aa3b2;border-radius:3px"></div></td></tr>
+<tr><td>SKILL.md, тело</td><td>9 122</td><td></td><td colspan="9" style="padding:6px 2px"><div style="height:12px;background:#5b82e8;border-radius:3px"></div></td></tr>
+<tr><td>writing.md <span class="mut sm">ссылка SKILL.md:104</span></td><td>2 623</td><td></td><td></td><td></td><td colspan="7" style="padding:6px 2px"><div style="height:12px;background:#5b82e8;border-radius:3px;opacity:.7"></div></td></tr>
+<tr><td>check.mjs <span class="mut sm">запуск, SKILL.md:106, 113</span></td><td>—</td><td></td><td></td><td></td><td></td><td style="padding:6px 2px"><div style="height:12px;background:#2e9b57;border-radius:3px"></div></td><td></td><td style="padding:6px 2px"><div style="height:12px;background:#2e9b57;border-radius:3px"></div></td><td></td><td></td><td></td></tr>
+<tr><td>reflection.md <span class="mut sm">ссылка SKILL.md:124</span></td><td>9 694</td><td></td><td></td><td style="padding:6px 2px"><div style="height:12px;border:2px dashed #5b82e8;border-radius:3px" title="если план называет раунды или линзы"></div></td><td></td><td></td><td></td><td></td><td></td><td colspan="2" style="padding:6px 2px"><div style="height:12px;background:#5b82e8;border-radius:3px;opacity:.7"></div></td></tr>
+<tr><td>research.md <span class="mut sm">ссылка SKILL.md:93</span></td><td>10 513</td><td></td><td></td><td style="padding:6px 2px"><div style="height:12px;border:2px dashed #5b82e8;border-radius:3px"></div></td><td colspan="7" class="sm mut" style="text-align:left">на Change — только если работа запускает сессии</td></tr>
+<tr><td>../claude/references/models.md <span class="mut sm">SKILL.md:52</span></td><td class="mut">вне навыка</td><td></td><td></td><td style="padding:6px 2px"><div style="height:12px;border:2px dashed #9aa3b2;border-radius:3px"></div></td><td colspan="7"></td></tr>
+</table><div class="sm mut" style="margin-top:6px">Сплошная полоса — текст загружен; пунктир — по условию; зелёная — скрипт запускается, а не читается. Ответ на вопрос: сколько текста держит сессия на каждом шаге и какая страница ни разу не открывается на этом маршруте.</div></div>
+
+<div class="card" style="margin-top:14px"><h4>Файлы прогона · кто пишет, кто читает, куда уходит</h4>
+<table><tr><th>Файл</th><th>Пишет</th><th>Читает</th><th>Куда уходит</th><th>Адрес в тексте</th></tr>
+<tr><td class="mono">messages</td><td>сессия, шаг 2</td><td>dispositions reader · auditor · гейт (цитата для retired)</td><td>остаётся в каталоге прогона</td><td class="sm">SKILL.md:86-87, 119</td></tr>
+<tr><td class="mono">&lt;base&gt;</td><td>сессия, шаг 3</td><td>гейт · dispositions reader</td><td>остаётся</td><td class="sm">SKILL.md:33, 103</td></tr>
+<tr><td class="mono">&lt;file&gt;</td><td>сессия, шаг 6</td><td>гейт · dispositions reader</td><td>остаётся</td><td class="sm">SKILL.md:34, 115</td></tr>
+<tr><td class="mono">answers.md</td><td>сессия, шаг 8, без открытия файлов</td><td>auditor, последним</td><td>остаётся</td><td class="sm">reflection.md:11-13, 34</td></tr>
+<tr><td class="mono">scorecard.md</td><td>сессия, шаг 8</td><td>следующий прогон: условие линз</td><td><span class="chip cv">privacy reader</span> → запись навыка</td><td class="sm">reflection.md:103-108, 137</td></tr>
+<tr><td class="mono">sources.md</td><td>сессия, шаг 2, на Create</td><td>линза prior art</td><td><span class="chip cv">privacy reader</span> → запись навыка</td><td class="sm">reflection.md:139-141</td></tr>
+<tr><td class="mono">rounds.md</td><td>сессия, со второго раунда</td><td>план: предлагать ли critic of direction</td><td><span class="chip cv">privacy reader</span> → запись навыка</td><td class="sm">reflection.md:80-83, 141</td></tr></table>
+<div class="sm mut" style="margin-top:6px">Тот же поток можно открыть картинкой «путь данных», как в прототипе review-flows; таблица — вид по умолчанию, потому что здесь девять объектов и мало ветвлений.</div></div>
+</div></div>
+<div class="note">Все адреса и размеры настоящие (wc -c на 99bedf5). Раскладка полос по шагам — чтение ссылок вручную; в плане это считает скрипт.</div>
+</div>
+
+<!-- ============ 6. ЦИКЛ ============ -->
+<div class="frame" id="f6">
+<div class="cap"><b>Эскиз 6 · Как решения владельца ведут следующую ревизию</b></div>
+<div class="body" style="min-height:0"><div class="main">
+<div style="display:flex;gap:10px;align-items:stretch">
+ <div class="card" style="flex:1"><h4>1 · Страница ревизии N</h4>Владелец ставит решения на единицах, шагах и судьбах, пишет комментарии к выделенным словам.<div class="sm mut" style="margin-top:6px">как сейчас: один ответ на пункт, комментарий не отвечает — report-data.md:327-331, 343-347</div></div>
+ <div style="align-self:center;font-size:22px;color:var(--mut)">→</div>
+ <div class="card" style="flex:1"><h4>2 · Экспорт</h4>Один файл: решения с цитатами и адресами, дайджест записи.<div class="q" style="font-size:11.5px">S7 · переписать, смысл тот же · факты 1–5<br>A5 «the fresh reader runs twice» · убрать: моё слово<br>F3 · комментарий: «когда это вообще бывает?»</div></div>
+ <div style="align-self:center;font-size:22px;color:var(--mut)">→</div>
+ <div class="card" style="flex:1"><h4>3 · rnd, маршрут Change</h4>Экспорт — это сохранённые слова пользователя: наблюдение для Change, значение для факта, цитата для <code>retired</code>.<div class="sm mut" style="margin-top:6px">SKILL.md:40, 86, 115-117 · writing.md:7, 49</div></div>
+ <div style="align-self:center;font-size:22px;color:var(--mut)">→</div>
+ <div class="card" style="flex:1"><h4>4 · Страница ревизии N+1</h4>Каждое решение стало требованием: выполнено, не выполнено или спрошено снова. Нетронутые единицы перенесены без перечитывания.<div class="sm mut" style="margin-top:6px">как сейчас: report-data.md:402-408, 373-378</div></div>
+</div>
+<div class="card" style="margin-top:14px"><h4>Что значит каждое решение для следующей ревизии</h4>
+<table><tr><th style="width:230px">Решение на странице</th><th>На чём ставится</th><th>Что получает rnd</th><th>Как страница N+1 это проверяет</th></tr>
+<tr><td><span class="btn">Оставить</span></td><td>единица</td><td>ничего; единица закрыта</td><td>единица стоит дословно</td></tr>
+<tr><td><span class="btn">Убрать</span> / <span class="btn">Убрать: моё слово</span></td><td>единица, факт, метка idle</td><td>слова пользователя для <code>retired</code></td><td>единицы нет, ответ гейта цитирует экспорт</td></tr>
+<tr><td><span class="btn">Переписать, смысл тот же</span></td><td>единица или раздел</td><td>список фактов единицы как условие</td><td>каждый факт: стоит / изменён / потерян, метит свежий читатель</td></tr>
+<tr><td><span class="btn">Смысл не тот…</span></td><td>единица, шаг потока</td><td>новое значение словами владельца</td><td>требование с цитатой; шаг потока изменился</td></tr>
+<tr><td><span class="btn">Вернуть ушедшее</span></td><td>судьба в «Изменении»</td><td>строка к восстановлению</td><td>факт снова стоит</td></tr>
+<tr><td><span class="btn">Комментарий</span></td><td>выделенные слова</td><td>вопрос или замечание, не решение</td><td>ответ в «Ответах на комментарии»</td></tr></table></div>
+</div></div>
+<div class="note">Набор кнопок — предложение (суждение архитектора). Механика экспорта и продолжения — существующая в review.</div>
+</div>
+</body></html>
