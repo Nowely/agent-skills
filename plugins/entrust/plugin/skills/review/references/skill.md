@@ -34,6 +34,10 @@ One route per row of the skill's route table, or, for a skill without one, per b
 
 Routes that take the same step name the same block, so that the page's matrix of route by step can join them.
 
+For a script at a branch, read the implementation as needed and record its input, observable result or effect,
+and the next branch for each outcome. Compare those contracts with the instruction that calls it; a link to the
+script or a claim that it ran does not establish that they agree.
+
 ## Evidence
 
 - What a page makes an agent do is shown only by a session that followed it. A claim of it that rests on reading the

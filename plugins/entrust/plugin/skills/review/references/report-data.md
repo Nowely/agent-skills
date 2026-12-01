@@ -386,6 +386,7 @@ and the checking agents can read them. Cite them by `at` with a quote, by file a
 keys are places in the previous record — questions and ideas by number, findings by id — so it is read with it, and
 only when its `record_sha256` is the sha256 of that `review.json`; otherwise ask for the matching pair. A key the
 record does not hold is left out, and the response says so. A short review applies the same rules in its response.
+On a digest mismatch stop before mapping any response, even when the same key occurs in both records.
 
 - Read what changed since the previous head first — `git diff <previous head>..<head>` when the base stayed,
   `git range-diff <previous base>..<previous head> <base>..<head>` when it moved, the previous saved diff against
