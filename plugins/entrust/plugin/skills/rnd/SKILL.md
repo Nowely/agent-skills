@@ -116,13 +116,11 @@ else the user's.
    It lists each line of a Markdown file in `<base>` that stands nowhere in `<dir>` now. Answer each with a
    disposition in `<file>`, in the forms it prints; a `retired` one quotes the user's saved words, or the item of the
    saved list of what goes that names the line's section or page. An attributable decision must name the exact fact
-   retired; preserve the other duties on that line.
-   When that decision comes from a review export, first validate the record and export as
-   [the review's next revision](../review/references/report-data.md#the-next-revision) requires; an export of a
-   synthetic actor is not the owner's authorization.
+   retired; preserve the other duties on that line. When a decision comes from an exported answer bundle, verify its
+   integrity against its matching source record first; a synthetic actor's output is not the owner's authorization.
 7. **Have the dispositions read** when the dispositions reader's row holds. Start it and give it only the paths of
-   `<base>`, `<dir>`, `<file>` and the user's messages, including the matching record and export when used. Its
-   question: for each fact and condition of a listed line, does it stand where the disposition names, or do the
+   `<base>`, `<dir>`, `<file>` and the user's messages (with the verified source record and exported answers when used).
+   Its question: for each fact and condition of a listed line, does it stand where the disposition names, or do the
    attributable words or approved removal-list item as step 6 says cover its removal? It marks each disposition
    `holds` or `does not hold`. Restore each `does not hold`, or put it to the user as a
    question. Rerun step 6; it, not a second reader, checks what you restored.

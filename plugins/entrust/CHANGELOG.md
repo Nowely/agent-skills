@@ -15,9 +15,10 @@ forensics remain in the repository references and release notes.
   internal code routes; route comparison matches retitled routes by unique name prefix and shows removed previous
   routes; bulk-followed `research/` citations collapse into per-folder summaries while keeping active, unfollowed and
   past-end citations in full.
-- `rnd/SKILL.md` requires attributable fact-level retirement decisions and validates review exports before mapping
-  answers; `review/references/skill.md` documents route compactness, script branch contracts and fact-by-fact checks on
-  skill rewrites.
+- `rnd/SKILL.md` requires attributable fact-level retirement decisions and source-record integrity checks on exported
+  answer bundles without coupling `rnd` to `review`. `review/SKILL.md` routes both whole-skill reviews and skill
+  changes/rewrites to `references/skill.md`, which defines scripts-by-meaning review, map-before-helpers order in multi
+  mode, compact phased routes (`<= 12` steps) and fact-by-fact checks on skill rewrites.
 
 - Review route selection has a named button with its expanded state; keyboard activation keeps focus, closing
   returns it, and requirement links and route navigation remain available (E208).

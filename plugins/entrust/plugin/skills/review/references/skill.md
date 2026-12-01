@@ -1,69 +1,64 @@
-# A skill reviewed as a whole
+# Reviewing an agent skill
 
-A skill reviewed as a whole is a change that adds every line of its folder, in the ordinary record, and its scripts
-are reviewed as code. This page gives only what differs from a review of code. The skill's pages are read against
+An agent skill — reviewed as a whole or as a change/rewrite — uses the ordinary record (`review.json`) and its page.
+This page gives only what differs from a review of code. Read the skill's Markdown pages against
 [rnd's writing page](../../rnd/references/writing.md), the copy this link opens, as code is read against
 [the design standard](design-standard.md).
 
-## The diff, the task and the blocks
+## Diff, task and blocks
 
-- The diff is the skill's folder against the empty tree; with git,
+- **Whole skill:** diff the skill's folder against the empty tree; with git,
   `git diff $(git hash-object -t tree /dev/null) <head> -- <skill-folder>`. `range` names the command, and
   `passport.base` the empty tree.
-- The task is the owner's words on what the skill is for, with the decisions recorded about it and the project rules
-  that name it, each quoted as [the data contract](report-data.md#making-it) says. The skill's own text, its
-  description included, is the change, not the task.
-- When the request does not give the owner's words on what the skill is for, ask for them in the plan; without them
+- **Change or rewrite of a skill:** use the ordinary base..head diff (and `previous` for a continuation).
+- **Task:** the owner's words on what the skill is for, with recorded decisions and project rules that name it, each
+  quoted as [the data contract](report-data.md#making-it) says. The skill's own text, its description included, is the
+  change, not the task. If the request gives no owner words on what the skill is for, ask in the plan; without them
   most blocks become questions.
-- Divide each block `scaffold` writes in a page down to one decision, a numbered step, a table row or a list item,
-  as far as its lines allow.
+- **Blocks:** divide each block `scaffold` writes in a Markdown page down to one decision, numbered step, table row or
+  list item, as far as its lines allow.
 
-## Routes
+## Scripts by meaning
 
-One route per row of the skill's route table, or, for a skill without one, per behaviour as
-[Routes](report-data.md#fields) says. Its steps, one for each of these it meets, in the order it meets them:
+Understand a skill's scripts by **contract and meaning**, not by breaking every internal helper into code blocks and
+low-level call routes:
 
-| What the route meets | Its step |
-|---|---|
-| a numbered step it takes | at that step's block |
-| a wait for the user's word, a question to the user, a report to them | at that line's block, `actor` `user` |
-| a fresh agent started | at the agent's row or brief, `actor` the agent's name as the text gives it |
-| a command run | a further step, at the block of the command's entry in the script |
-| a return to an earlier step, a loop, a turn on a script's exit status | a link, its condition in `via` |
-| a numbered step it skips | none |
+- Record each script's unit jobs, CLI entry, flags/options, observable effects, exit codes and next branch for each
+  outcome; compare those contracts against the Markdown instructions that invoke the script (a link or a passing run
+  does not establish that instruction and script agree).
+- Inspect implementation lines where a contract, edge case, exit code or mismatch is in doubt; keep routine plumbing
+  grouped under cohesive `whole` blocks rather than line-by-line review.
+- The report page renders Markdown files as readable prose blocks by default and summarizes each script by meaning
+  (purpose, calling skill steps, flags, exit codes, imports, exports, review items) with a one-click switch to raw code.
 
-Routes that take the same step name the same block, so that the page's matrix of route by step can join them. Keep
-each skill route concise — one step per logical skill step with its attached waits, agents and script calls, staying
-within the 12-step readability limit; keep low-level script call chains out of the skill's routes (or only where a
-script contract itself is at issue). Write meaningful `via` conditions (triggers, exit codes, returns), not boilerplate
-restatements of the previous step's title.
+## Routes and map order
 
-For a script at a branch, read the implementation as needed and record its input, observable result or effect,
-and the next branch for each outcome. Compare those contracts with the instruction that calls it; a link to the
-script or a claim that it ran does not establish that they agree. The report page renders Markdown files as readable
-prose blocks by default and summarizes each script by meaning (unit purpose, calling steps, flags, exit codes, imports,
-exports, and review items) with a one-click switch to raw diff lines.
+- **Map before direction helpers:** in `multi` mode, build the draft map of blocks and skill routes first, then brief
+  the four direction helpers against that map rather than against an empty scaffold.
+- **One route per skill route row** (or per main workflow if the skill has no route table). Tag each step's `actor`:
+  `user` (approval wait, question or report to the user), `session` (default for prose), an agent's exact name from
+  the skill text, or `script` (a command entry invoked by a step). Use links with meaningful `via` conditions
+  (triggers, exit codes, return loops), never boilerplate restatements of the previous step's title.
+- **Stay readable (`<= 12` steps per route):** attach only the waits, agents and script entries that branch, gate or
+  materially change the flow; share the same session block across routes so the Summary matrix joins them. If a single
+  skill workflow exceeds 12 steps, split it into named phases (e.g. `Create (plan & edit)` and `Create (checks &
+  reflect)`) rather than emitting a 25-step chain. Do not mix internal script function chains into skill routes.
 
 ## Rewrites and revisions
 
-When reviewing a revision of an existing skill (a non-empty base diff or a continuation with `previous`), do not rely
-on line-deletion checks alone: compare rewritten passages fact by fact — conditions, triggers, prohibitions, exit
-codes, agents and ordering — and flag any obligation dropped, inverted or silently narrowed as a finding. Keep route
-names stable (same title or same prefix before `:` / `—`) so the page can pair routes across revisions and surface
-removed ones.
+When reviewing a revision of an existing skill (non-empty base diff or continuation with `previous`), do not rely on
+line-deletion checks alone: compare rewritten passages fact by fact — conditions, triggers, prohibitions, exit codes,
+agents and ordering — and flag any obligation dropped, inverted or silently narrowed as a finding. Keep route titles
+stable (same title or same prefix before `:` / `—`) so the page pairs routes across revisions and surfaces removed ones.
 
-## Evidence
+## Evidence and citations
 
-- What a page makes an agent do is shown only by a session that followed it. A claim of it that rests on reading the
-  page is `read`.
-- A recorded session confirms the steps it shows through `confirmedBy`, as [Routes](report-data.md#fields) says.
-
-## Citations
-
-For added lines, `ground` lists the places it finds outside the skill that cite its lines by `path:line`, such
-as an entry of a ledger of defects or a record of earlier work. Read each, or name in a coverage statement the files
-or folders left unread, such as the records of earlier revisions. A defect a place states that still holds at the
-head is a finding or a question sourced at that place. [Making it](report-data.md#making-it) says when a citation
-counts as followed. `ground` lists at most 2,000 citations and reports how many more it found; paths that are ambiguous
-or cannot be resolved are omitted. Look for other relevant external sources the list may miss; read them or name what was
-not checked and the search limits in coverage.
+- **Evidence:** what a page makes an agent do is shown only by a session that followed it; reading the page alone is
+  `read`. A recorded session confirms the steps it shows through `confirmedBy` (`ran` coverage statement at the
+  reviewed skill revision + quoted record line), as [Routes](report-data.md#fields) says.
+- **Citations:** for added lines, `ground` lists places it finds outside the skill citing its lines as `path:line`
+  (capped at 2,000, reporting how many more it found; ambiguous or unresolvable paths are omitted). Read each active
+  place (such as a defect ledger or decision record) or name unread archive folders in coverage; active and past-end
+  citations stay prominent on the page while bulk-followed `research/` archives collapse into folder summaries. Look
+  for other relevant external sources that `path:line` search misses (such as links by heading), and state the
+  search limits in coverage.

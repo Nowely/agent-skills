@@ -1,9 +1,9 @@
 ---
 name: review
 description: >-
-  User-invoked review of a change, branch or PR, or of a skill as a whole: behavior, unnecessary code,
-  responsibility boundaries and tests, challenged by fresh agents (an independent target, a critic, a verifier),
-  alone or with direction helpers, here or in a subagent.
+  User-invoked review of a change, branch or PR, or of an agent skill (as a whole or a change to one): behavior,
+  unnecessary code, responsibility boundaries and tests, challenged by fresh agents (an independent target, a critic,
+  a verifier), alone or with direction helpers, here or in a subagent.
 disable-model-invocation: true
 metadata:
   version: "0.53.2"
@@ -18,7 +18,7 @@ Review only: change no project code and post nothing unless asked; keep to the u
 
 ## Plan
 
-Identify the diff (base and head, or uncommitted work), the task, the project instructions and the change's size, and for a change reviewed and answered before, the [previous record, its export and head](references/report-data.md#the-next-revision); analyse nothing yet. If the object cannot be identified, ask for it. If the author's description is the only statement of the task, say so in the approval question: approved, its goal is the task; its details stay the author's until confirmed. For a skill reviewed as a whole, [the skill reference](references/skill.md) gives the diff, the task and what else differs from a review of code.
+Identify the diff (base and head, or uncommitted work), the task, the project instructions and the change's size, and for a change reviewed and answered before, the [previous record, its export and head](references/report-data.md#the-next-revision); analyse nothing yet. If the object cannot be identified, ask for it. If the author's description is the only statement of the task, say so in the approval question: approved, its goal is the task; its details stay the author's until confirmed. For an agent skill — reviewed as a whole or as a change/rewrite — [the skill reference](references/skill.md) gives the diff, the task and what else differs from a review of code.
 
 The plan fixes seven choices, the default first: **Mode** — one reviewer, or a coordinator with four direction helpers; **Where** — this session, or a subagent this session conducts; **Checking agents** — an independent target, a critic and a verifier, or none; **Result** — the full record and its page, a [continuation](references/report-data.md#the-next-revision) that reads only what changed, or for a small change a short review answered in the response with no record or page; **Full record** — one comparison reader, or staged self-review; **Agents** — each with its exact model and the session that starts it; **Scope and limits** — what is read and run, `<out>`, what is out of reach. A choice is fixed when the user names it or says to use the defaults; a request or a parent's brief that fixes them all is approval: show the plan in the first lines and start. Otherwise make and show the plan as [the plan reference](references/plan.md) says — what each choice means and costs, and the message the owner scans — and wait for approval before analysis. A bare request to review is not approval. Without an answer, because the user cannot reply or a reviewer was started without an approved plan, return the plan, say the review was not performed, and stop.
 
