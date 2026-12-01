@@ -136,6 +136,31 @@ export function edgesOf(route) {
   for (let v = 0; v < n; v++) if (!seen[v]) visit(v);
   return edges;
 }
+
+// Phases group existing steps. Cross-phase arrows come from the route, not from the phase order.
+export function phaseMapOf(route, edges, obligations = []) {
+  if (!route.phases) return null;
+  const of = [];
+  const phases = route.phases.map((phase, i) => {
+    const steps = phase.steps.map((step) => step - 1);
+    for (const step of steps) of[step] = i;
+    return { title: phase.title, outcome: phase.outcome, steps, next: false,
+      waits: steps.filter((k) => route.steps[k].userWait === true),
+      losses: [] };
+  });
+  const across = [];
+  for (const edge of edges) {
+    const from = of[edge.from], to = of[edge.to];
+    if (from === to) continue;
+    const back = edge.back || to < from;
+    if (!back && to === from + 1) phases[from].next = true;
+    across.push({ from, to, target: edge.to, js: edge.js, back: Boolean(back) });
+  }
+  obligations.forEach((fact, i) => {
+    if (fact.fate === "lost" && Number.isInteger(fact.currentStep)) phases[of[fact.currentStep]]?.losses.push(i);
+  });
+  return { phases, of, across };
+}
 // The routes that have lanes, side by side at the session's steps they share: a column per block that is a step of the
 // session in two or more of them, in block order; a row per such route that takes one of those blocks, in record order,
 // by its index. A cell is null where the route has no session step at the column's block; else it is the route's first session step
@@ -665,10 +690,28 @@ export function check(review, files, directory, trustedRepo) {
     if (route?.kind !== undefined && !["path", "states"].includes(route.kind)) errors.push(`${who}: kind is "path" or "states"`);
     if (!Array.isArray(route?.steps) || route.steps.length < 2) { errors.push(`${who} has fewer than two steps: a route runs through several places`); return; }
     const states = route.kind === "states", steps = route.steps, n = steps.length;
+    if (route.phases !== undefined) {
+      if (states || !filled(route.phases)) errors.push(`${who}: "phases" is a nonempty list for a path`);
+      else {
+        const assigned = new Set();
+        route.phases.forEach((phase, i) => {
+          const w = `${who} phase ${i + 1}`;
+          if (!text(phase?.title) || !text(phase?.outcome)) errors.push(`${w}: give a title and an outcome`);
+          if (!filled(phase?.steps)) { errors.push(`${w}: list at least one step of this route`); return; }
+          if (phase.steps.length > STEP_LIMIT) warnings.push(`${w} has ${phase.steps.length} steps: follow a shorter part, or split the phase`);
+          for (const step of phase.steps) {
+            if (!Number.isInteger(step) || step < 1 || step > n) errors.push(`${w}: step ${step} does not name a step of this route`);
+            else if (assigned.has(step)) errors.push(`${w}: step ${step} already belongs to a phase`);
+            else assigned.add(step);
+          }
+        });
+        if (assigned.size !== n) errors.push(`${who}: phases must cover every step exactly once`);
+      }
+    }
     if (route.links !== undefined && !filled(route.links)) errors.push(`${who}: links lists nothing; leave it out for steps in order`);
     const links = filled(route.links) ? route.links : null;
     if (states && !links) errors.push(`${who} follows states and has no links: each transition is a link, its trigger in "via"`);
-    if (n > STEP_LIMIT) warnings.push(`${who} has ${n} steps: above ${STEP_LIMIT} a flow is hard to follow; follow a shorter part, or split it`);
+    if (n > STEP_LIMIT && route.phases === undefined) warnings.push(`${who} has ${n} steps: above ${STEP_LIMIT} a flow is hard to follow; follow a shorter part, or split it`);
     steps.forEach((step, k) => {
       const w = `${who} step ${k + 1}`, hasBlock = step?.block !== undefined, hasAt = step?.at !== undefined;
       if (hasBlock === hasAt) errors.push(`${w} names ${hasBlock ? "both a block and a place" : "neither a block nor a place"}: a block of the diff, or "at" with the "quote" of its line for code outside it`);
@@ -689,6 +732,8 @@ export function check(review, files, directory, trustedRepo) {
         else if (!reserved && had.name !== step.actor) errors.push(`${w}: the agent "${step.actor}" and "${had.name}" (${had.who}) differ only by case or spaces: one agent has one name`);
       }
       if (step?.value !== undefined && !text(step.value)) errors.push(`${w}: value is empty`);
+      if (step?.userWait !== undefined && (step.actor !== "user" || typeof step.userWait !== "boolean"))
+        errors.push(`${w}: "userWait" is a boolean for a user step`);
       if (links && step?.via !== undefined) errors.push(`${w} has "via", and the route has links: say it on the link into the step`);
       if (!links && k > 0 && !text(step?.via)) errors.push(`${w} has no "via": how it gets what step ${k} produced, with its place`);
       if (step?.stops !== undefined) {

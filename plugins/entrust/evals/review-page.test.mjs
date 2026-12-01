@@ -243,8 +243,8 @@ test("the page carries its runtime, its styles, its catalog and each row's code 
   const besides = html.length - codeOf(html).join("").length;
   // The bound grew with routes, selection comments, carried answers and the shared screen box (PR 109), with flows
   // and checks the owner records (PR 119), and with lanes, the routes side by side and citations (397 KB before them,
-  // 415 KB after): it catches a part carried twice, not the page's own growth.
-  assert.ok(besides <= 440 * 1024, `the themed page carries ${besides} bytes besides its code`);
+  // 415 KB after), and with the phase graph (about 450 KiB): it catches a part carried twice.
+  assert.ok(besides <= 460 * 1024, `the themed page carries ${besides} bytes besides its code`);
   // 30 files, each changed in five hunks of three context lines, four removed and six added, and three more context.
   const FILES = 30, HUNKS = 5, lines = [], blocks = [];
   const source = (f, i, side) => `  const ${side}${f}_${i} = compute(${i}, "text ${f}", { mode: ${i % 3} });`;

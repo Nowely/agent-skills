@@ -38,11 +38,15 @@ low-level call routes:
 - **One route per skill route row** (or per main workflow if the skill has no route table). Tag each step's `actor`:
   `user` (approval wait, question or report to the user), `session` (default for prose), an agent's exact name from
   the skill text, or `script` (a command entry invoked by a step). Use links with meaningful `via` conditions
-  (triggers, exit codes, return loops), never boilerplate restatements of the previous step's title.
-- **Stay readable (`<= 12` steps per route):** attach only the waits, agents and script entries that branch, gate or
-  materially change the flow; share the same session block across routes so the Summary matrix joins them. If a single
-  skill workflow exceeds 12 steps, split it into named phases (e.g. `Create (plan & edit)` and `Create (checks &
-  reflect)`) rather than emitting a 25-step chain. Do not mix internal script function chains into skill routes.
+  (triggers, exit codes, return loops). Mark a user step `userWait: true` when progress waits for their input.
+  A report delivered to the user is not a wait. If the skill does not say what follows, mark the gap with a question:
+  use `stops` at a dead end, or `questions` on the step if other exits are documented.
+- **Name phases by result.** For a full skill route with distinct stages, group its existing steps in
+  [`phases`](report-data.md#fields). Give each phase a short action title and its outcome. Put every step in exactly
+  one phase; keep cross-phase conditions and returns in the route's `links`. Aim for a handful of phases, up to 12
+  steps each. Keep script internals outside skill routes; share the same session block across routes where applicable.
+- **Read the graph on Summary.** Lead with one short verdict paragraph. On the route, make sure the graph shows
+  where the owner is needed, where a failed check returns, and which transition the recorded run actually confirms.
 
 ## Rewrites and revisions
 
@@ -51,10 +55,11 @@ low-level call routes:
    sentence that makes several promises into separate rows; keep its address and exact lines for each. In a continuation
    this baseline is the previous head; otherwise it is the diff's base.
 2. Read the **after** sources, following links, script contracts and alternate branches where the rule could now live.
-   Give every listed obligation one fate with a reason and the evidence in [`skillComparison`](report-data.md#skill-comparison).
-   For a loss, name the bounded area searched and why it was enough; use `unknown` when the available sources or
-   search do not settle it. State the routes, files or behaviors outside that reading in `limits`. Flag a dropped,
-   inverted or silently narrowed obligation as a finding when it should have held.
+    Give every listed obligation one fate with a reason and the evidence in [`skillComparison`](report-data.md#skill-comparison).
+    For a loss, name the bounded area searched and why it was enough; use `unknown` when the available sources or
+   search do not settle it. For a lost obligation, name `currentStep` if a step in the current route should still
+   enforce it; the graph marks that step's phase. State the reading limits. Flag a dropped, inverted or silently
+   narrowed obligation as a finding when it should have held.
 3. Give a second reader in the approved plan the baseline list and both source revisions without the first reader's
    fates. Ask them to account for every listed obligation, missed facts and whether each loss's searched area was
    sufficient. Reconcile the two readings against the sources; record the second reader and any unresolved differences

@@ -1,17 +1,16 @@
 # The review page
 
 A developer's note on the page `report.mjs render` writes: one standalone, offline file in four tabs, drawn from the
-record and its saved diff alone, never a new record field. The reviewer's contract is
-`../../references/report-data.md`, which says only that the page is written, that the owner answers on it and what
-its export returns; the skill does not link this note, since the reviewer only renders the page and gives it to the
-owner.
+record and its saved diff. Rendering leaves the record unchanged. The reviewer's contract is
+`../../references/report-data.md`; the skill does not link this note, since the reviewer renders the page and gives
+it to the owner.
 
 `../page.mjs` writes the file: the record's data as one JSON island, each file's rows once in a `<noscript>` the
 runtime reads back, and the report as a document (`document.mjs`) in two more. `runtime.js` and `page.css` are its
 client, inlined at render; `../decisions.mjs` keeps the owner's answers and builds the export, and `../labels.mjs`
 holds every word in English and Russian. A fact derived from the record — a requirement's state, a unit's and the
-change's lines by verdict, a screen's provenance in `../review.mjs`'s model, a route's edges, who acts at its steps and
-the routes side by side (`edgesOf`, `laneOf`, `routeMatrix` there), a mechanism's weight and the variants a child
+change's lines by verdict, a screen's provenance in `../review.mjs`'s model, a route's edges, phases and who acts at
+its steps, and the routes side by side (`edgesOf`, `phaseMapOf`, `laneOf`, `routeMatrix` there), a mechanism's weight and the variants a child
 question applies under in the page's data, the block a citation's line falls in — has that one owner; the runtime,
 the document and the printout only word it. `evals/review-page.test.mjs` checks what the file carries, and `evals/review-page-browser.test.mjs`
 drives it in Chromium, locally only.
@@ -40,6 +39,11 @@ drives it in Chromium, locally only.
   places that cite its block. Then the
   requirements, established apart from those to confirm, with one status each, and the coverage limits. «Start
   review» goes to the first open item, or with nothing open is «Export answers».
+  When a route has `phases`, Summary folds the reasoning and the matrix and opens the first phased route after
+  the short verdict and route picker. Phase arrows use the route's existing links; branches and returns between
+  phases are separately selectable. Opening a phase gives its steps, marked user waits and any lost obligations
+  assigned to those steps. The selected step or link shows the ordinary context beside the phase, including its
+  sources and evidence. The graph stacks vertically on narrow screens. Flow, List and Lanes remain available.
 - **Decisions** shows every question, finding and idea as one card, with sub-tabs by kind, by state (deferred,
   done) and for the comments, each counting the cards it lists, and the selected card's place among them beside the
   sub-tabs, which stay in view; a side panel adds the card's place, sources and related items. A tab's name says what
@@ -92,7 +96,7 @@ drives it in Chromium, locally only.
   and who acts at them, every card as text, each file's whole diff with every block's verdict, and the details with
   the places that cite the diff's lines; the diff's code is in the page once. It prints
   the summary and every decision with the owner's answer, from the browser's Print or the export dialog.
-- **Links** reach a tab and an item: `#summary/r1`, `#decisions/f3`, `#decisions/comments`, `#diff/b12`,
+- **Links** reach a tab and an item: `#summary/r1`, `#summary/route1/phase2`, `#decisions/f3`, `#decisions/comments`, `#diff/b12`,
   `#diff/line/<file index>:<+new or -old line>`, `#details/<tab>/<row>`.
 - **Syntax.** Code is highlighted at render time by a vendored Shiki bundle (`scripts/vendor/shiki.mjs`, pinned
   `@shikijs` 4.6.0, the JavaScript regex engine — no WASM, no network): each token's pair of GitHub theme colours is

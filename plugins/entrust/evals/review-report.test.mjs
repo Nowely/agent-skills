@@ -45,6 +45,41 @@ const render = (change = () => {}) => {
 // The record as the page carries it to its runtime: the JSON island.
 const dataOf = (pageHtml) => JSON.parse(pageHtml.match(/<script type="application\/json" id="data">(.*?)<\/script>/s)[1]);
 
+test("the phase map groups the route's actual steps, waits, links and linked losses",
+  "missing or duplicated steps and losses assigned to nonexistent steps make a misleading phase graph",
+  () => {
+    const { record, diff, beside } = skillComparisonFixture();
+    const [route] = record.routes;
+    route.steps[0] = { ...route.steps[0], actor: "user", userWait: true };
+    route.phases = [{ title: "Approve", outcome: "The owner gives the word.", steps: [1] },
+      { title: "Handle the result", outcome: "The outcome is recorded.", steps: [2] }];
+    record.skillComparison.routes[0].obligations[3].currentStep = 2;
+    const dir = path.join(run, "phased-skill"), target = path.join(dir, "review.json");
+    fs.mkdirSync(dir);
+    for (const [file, bytes] of Object.entries({ ...beside, "source.diff": diff })) fs.writeFileSync(path.join(dir, file), bytes);
+    const runReport = (mode, draft) => {
+      fs.writeFileSync(target, JSON.stringify(draft));
+      return report(mode, target);
+    };
+    const result = runReport("render", record);
+    if (result.status !== 0) return result.stderr;
+    const { phases, across } = dataOf(fs.readFileSync(path.join(dir, "review.html"), "utf8")).routes[0].phaseMap;
+    if (phases[0].waits.join() !== "0" || phases[1].losses.join() !== "3" || !phases[0].next || across[0].target !== 1)
+      return JSON.stringify({ phases, across });
+    for (const [alter, want] of [
+      [(draft) => { draft.routes[0].phases[1].steps = [1]; }, "step 1 already belongs to a phase"],
+      [(draft) => { draft.routes[0].phases.pop(); }, "phases must cover every step exactly once"],
+      [(draft) => { draft.routes[0].steps[0].actor = "script"; }, '"userWait" is a boolean for a user step'],
+      [(draft) => { draft.skillComparison.routes[0].obligations[3].currentStep = 3; }, "currentStep must name a step of the current route"],
+    ]) {
+      const bad = structuredClone(record);
+      alter(bad);
+      const checked = runReport("check", bad);
+      if (checked.status !== 1 || !checked.stderr.includes(want)) return `Expected ${want}: ${checked.stderr}`;
+    }
+    return true;
+  });
+
 test("the skill comparison binds saved quotes to each revision and keeps the reader's fates despite unchanged roles",
   "a stable route can hide lost obligations, and a wrong address, wrong side, or invented quotation must fail check",
   () => {

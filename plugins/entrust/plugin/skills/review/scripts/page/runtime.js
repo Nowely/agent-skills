@@ -547,7 +547,10 @@ function setHash() {
   else if (S.tab === "diff" && S.sel.diff) h += "/b" + S.sel.diff;
   else if (S.tab === "details") h += "/" + S.sub.details + (sel ? "/" + hashPart(sel) : "");
   else if (S.tab === "summary" && sel?.startsWith("req:")) h += "/r" + hashPart(sel.slice(4));
-  else if (S.tab === "summary" && routeOf(sel)) { const p = routeOf(sel); h += "/route" + (p.i + 1) + (p.kind === "s" ? "/step" + (p.k + 1) : p.kind === "l" ? "/link" + (p.k + 1) : ""); }
+  else if (S.tab === "summary" && routeOf(sel)) {
+    const p = routeOf(sel), part = { s: "step", l: "link", p: "phase" }[p.kind];
+    h += "/route" + (p.i + 1) + (part ? `/${part}${p.k + 1}` : "");
+  }
   // An explicit move to another place adds a history entry, so Back returns there; a step within a list replaces it.
   if (pushNext && location.hash !== "#" + h) history.pushState(null, "", "#" + h); else history.replaceState(null, "", "#" + h);
   pushNext = false;
@@ -565,25 +568,34 @@ function route(hash) {
   if (tab === "diff" && rest && /^b\d+$/.test(rest) && blk(+rest.slice(1))) return goBlock(+rest.slice(1));
   if (tab === "diff" && rest?.startsWith("line/") && rowOfLk(rest.slice(5))) return goLine(rest.slice(5));
   if (tab === "details" && rest) { const [sub, sel] = rest.split("/").map(dec); if (DETAIL_TABS.some((t) => t.id === sub)) { S.sub.details = sub; if (sel) S.sel.details = sel; showTab("details"); if (S.rendered.details) renderDetailBody(); return; } }
-  if (tab === "summary" && rest && /^route\d+(\/(step|link)\d+)?$/.test(rest)) {
-    const [, i, part, k] = /^route(\d+)(?:\/(step|link)(\d+))?$/.exec(rest), r = D.routes[+i - 1];
-    if (r && (!part || (part === "step" ? r.steps : r.links ?? [])[+k - 1])) {
+  const routeHash = tab === "summary" && /^route(\d+)(?:\/(step|link|phase)(\d+))?$/.exec(rest ?? "");
+  if (routeHash) {
+    const [, i, part, k] = routeHash, r = D.routes[+i - 1];
+    if (r && (!part || { step: r.steps, link: r.links, phase: r.phaseMap?.phases }[part]?.[+k - 1])) {
       showTab("summary");
+      if (part === "phase") FLOW.view[+i - 1] = "phases";
       select("summary", `route:${+i - 1}${part ? `:${part[0]}:${+k - 1}` : ""}`, { scroll: !part });
       if (part) requestAnimationFrame(() => {
         const card = $(`#flow-${+i - 1}`), index = +k - 1;
         if (!card) return;
-        let el = part === "step" ? $(`[data-act="flow-step"][data-k="${index}"]`, card) : $(`[data-act="flow-link"][data-j="${index}"]`, card);
+        const target = { step: `[data-act="flow-step"][data-k="${index}"]`, link: `[data-act="flow-link"][data-j="${index}"]`, phase: `[data-act="flow-phase"][data-phase="${index}"]` }[part];
+        let el = $(target, card);
         if (!el && part === "link") {
           const link = r.links[index], first = r.links.findIndex((l) => l.from === link.from && l.to === link.to);
           el = $(`[data-act="flow-link"][data-j="${first}"]`, card);
         }
-        el?.scrollIntoView({ block: "center", inline: "nearest" });
+        const context = $(".phase-context:not([hidden])", card);
+        (context ?? el)?.scrollIntoView({ block: "center", inline: "nearest" });
       });
       return;
     }
   }
   if (tab === "summary" && rest && /^r/.test(rest) && reqById.has(dec(rest.slice(1)))) { showTab("summary"); return select("summary", "req:" + dec(rest.slice(1)), { scroll: true }); }
+  if (tab === "summary" && !rest && PHASED_SUMMARY) {
+    showTab("summary", { push: false });
+    if (FLOW.route !== FIRST_PHASED_ROUTE) { FLOW.route = FIRST_PHASED_ROUTE; renderRoutes(); }
+    return select("summary", null);
+  }
   showTab(tab);
 }
 const RENDER = { summary: renderSummary, decisions: renderDecisions, diff: renderDiff, details: renderDetails };
@@ -615,11 +627,13 @@ function select(tab, sel, { scroll = false, collapsePrev = false } = {}) {
 // table, the diagram one click away; a route that says who acts opens in lanes, a column for each who acts. A step shows
 // the evidence the record names for it and no more: read code, or a run that confirms it with the line that shows it;
 // a step where the path stops names its finding or question.
-const FLOW = { route: null, view: {} };
-const routeOf = (sel) => { const m = /^route:(\d+)(?::(s|l):(\d+))?$/.exec(sel ?? ""); return m && D.routes[+m[1]] ? { i: +m[1], kind: m[2] ?? null, k: m[3] === undefined ? null : +m[3] } : null; };
-const flowView = (i) => FLOW.view[i] ?? (D.routes[i].kind === "states" ? "list" : D.routes[i].lanes ? "lanes" : "flow");
+const FIRST_PHASED_ROUTE = D.routes.findIndex((r) => r.phaseMap);
+const PHASED_SUMMARY = FIRST_PHASED_ROUTE !== -1;
+const FLOW = { route: PHASED_SUMMARY ? FIRST_PHASED_ROUTE : null, view: {} };
+const routeOf = (sel) => { const m = /^route:(\d+)(?::(s|l|p):(\d+))?$/.exec(sel ?? ""); return m && D.routes[+m[1]] ? { i: +m[1], kind: m[2] ?? null, k: m[3] === undefined ? null : +m[3] } : null; };
+const flowView = (i) => FLOW.view[i] ?? (D.routes[i].phaseMap ? "phases" : D.routes[i].kind === "states" ? "list" : D.routes[i].lanes ? "lanes" : "flow");
 // a view drawn as a diagram, whose edges are laid over the steps once they stand
-const drawn = (i) => flowView(i) !== "list";
+const drawn = (i) => ["flow", "lanes"].includes(flowView(i));
 const confirmedOf = (x) => x.confirmedBy && x.confirmedBy.runs.length ? x.confirmedBy : null;
 const testedHere = (x) => Boolean(confirmedOf(x)?.runs.some((run) => run.here));
 const evidenceTag = (x) => !confirmedOf(x) ? `<span class="tag neutral ev">${esc(L("p.flow.read"))}</span>`
@@ -677,14 +691,72 @@ function flowNode(i, k) {
     <span class="fn-role">${prose(s.role)}</span>${s.value ? `<span class="fn-value">${prose(s.value)}</span>` : ""}
     <span class="fn-place" title="${esc(s.block !== null ? blk(s.block).path : s.at)}">${esc(stepPlace(s))}</span>${s.findings.length || s.questions.length ? `<span class="fn-items">${[...s.findings.map((f) => `F${f}`), ...s.questions.map((q) => `Q${q}`)].map(esc).join(" ")}</span>` : ""}${s.stops ? `<span class="fn-stop">${esc(L("route.stops"))} · ${esc(stopRef(s))}</span>` : ""}</button>`;
 }
+function selectedPhase(i) {
+  const p = routeOf(S.sel.summary), r = D.routes[i];
+  if (p?.i !== i || !p.kind) return null;
+  if (p.kind === "p") return p.k;
+  return r.phaseMap.of[p.kind === "s" ? p.k : r.links[p.k].from - 1];
+}
+function phaseTransition(i, edge, caption) {
+  const r = D.routes[i], prefix = edge.back ? "↶ " : "";
+  if (!edge.js.length) return `<li><button class="linkbtn" data-act="flow-step" data-route="${i}" data-k="${edge.target}">${prefix}${caption}</button></li>`;
+  return edge.js.map((j) => {
+    const link = r.links[j], question = link.question === null ? "" : `<span class="tag q">Q${esc(link.question)}</span>`;
+    return `<li><button class="linkbtn" data-act="flow-link" data-route="${i}" data-j="${j}">${prefix}${caption}: ${prose(link.via)}</button> ${evidenceTag(link)} ${question}</li>`;
+  }).join("");
+}
+const phasePair = (edge, phases) => `${esc(phases[edge.from].title)} → ${esc(phases[edge.to].title)}`;
+function phaseContents(i, index) {
+  if (index === null) return "";
+  const r = D.routes[i], { phases, of, across } = r.phaseMap, phase = phases[index];
+  const compared = D.skillComparison?.routes.find((route) => route.currentRoute === i);
+  const steps = phase.steps.map((k) => {
+    const step = r.steps[k];
+    return `<li><button class="phase-step" data-act="flow-step" data-route="${i}" data-k="${k}" aria-current="${S.sel.summary === `route:${i}:s:${k}`}">
+      <span class="muted small">${n(k + 1)}</span><strong>${prose(step.role)}</strong>
+      <span class="phase-roles">${step.lane ? `<span class="fn-actor l-${step.lane}">${esc(actorWord(step))}</span>` : ""}${step.userWait ? `<span class="tag warn">${esc(L("p.phase.wait"))}</span>` : ""}${step.stops ? `<span class="tag q">${esc(L(step.stops.question === null ? "route.stops" : "p.phase.unknown"))} · ${esc(stopRef(step))}</span>` : ""}</span>
+    </button></li>`;
+  }).join("");
+  const losses = phase.losses.map((j) => `<li><button class="linkbtn" data-act="phase-obligation" data-route="${i}" data-obligation="${j}">${esc(compared.obligations[j].text)}</button></li>`).join("");
+  const departures = across.filter((edge) => edge.from === index).map((edge) => phaseTransition(i, edge, phasePair(edge, phases)));
+  const outgoing = new Map();
+  for (const edge of r.edges) outgoing.set(edge.from, (outgoing.get(edge.from) ?? 0) + edge.js.length);
+  const internal = r.edges.filter((edge) => of[edge.from] === index && of[edge.to] === index &&
+    (edge.back || outgoing.get(edge.from) > 1 || edge.js.some((j) => r.links[j].question !== null || confirmedOf(r.links[j]))))
+    .map((edge) => phaseTransition(i, edge, `${n(edge.from + 1)} → ${n(edge.to + 1)}`));
+  return `<h4>${esc(phase.title)}</h4><p class="muted small">${esc(phase.outcome)}</p>
+    ${losses ? `<h5>${esc(L("p.phase.losses"))}</h5><ul class="plain phase-transfers">${losses}</ul>` : ""}
+    <ol class="plain phase-steps">${steps}</ol>
+    ${internal.length ? `<h5>${esc(L("p.phase.branches-within"))}</h5><ul class="plain phase-transfers">${internal.join("")}</ul>` : ""}
+    ${departures.length ? `<h5>${esc(L("p.phase.transitions"))}</h5><ul class="plain phase-transfers">${departures.join("")}</ul>` : ""}`;
+}
+function phaseGraph(i) {
+  const r = D.routes[i], { phases, across } = r.phaseMap, active = selectedPhase(i);
+  const branches = across.filter((edge) => edge.back || edge.to !== edge.from + 1);
+  return `<section class="phase-graph" aria-label="${esc(L("p.flow.view.phases"))}">
+    <p class="muted small phase-guide">${esc(L("p.phase.guide"))}</p>
+    <ol class="phase-board" style="--phase-columns:${phases.length}">
+      ${phases.map((phase, k) => `<li${phase.next ? ' class="phase-next"' : ""}><button class="phase-card" data-act="flow-phase" data-route="${i}" data-phase="${k}" aria-expanded="${k === active}" aria-controls="phase-content-${i}">
+        <strong>${n(k + 1)}. ${esc(phase.title)}</strong><span class="phase-outcome">${esc(phase.outcome)}</span>
+        <span class="phase-roles">${phase.waits.length ? `<span class="tag warn">${esc(L("p.phase.wait"))}</span>` : ""}${phase.losses.length ? `<span class="tag bad">${esc(L("p.phase.loss-count", n(phase.losses.length)))}</span>` : ""}</span>
+      </button></li>`).join("")}
+    </ol>
+    ${branches.length ? `<details class="phase-branches"><summary>${esc(L("p.phase.branches"))} <span class="muted small">${[...new Set(branches.map((edge) => `${edge.back ? "↶ " : ""}${n(edge.from + 1)} → ${n(edge.to + 1)}`))].join(" · ")}</span></summary><ul class="plain phase-transfers">${branches.map((edge) => phaseTransition(i, edge, phasePair(edge, phases))).join("")}</ul></details>` : ""}
+    <div class="phase-detail" ${active === null ? "hidden" : ""}>
+      <section class="phase-contents" id="phase-content-${i}" data-phase="${active ?? ""}" tabindex="-1">${phaseContents(i, active)}</section>
+      <aside class="phase-context" aria-label="${esc(L("p.context"))}" tabindex="-1" hidden></aside>
+    </div>
+  </section>`;
+}
 function flowCard(i) {
-  const r = D.routes[i], view = flowView(i), states = r.kind === "states", words = { flow: L("p.flow.view.flow"), list: L("p.flow.view.list"), lanes: L("p.flow.view.lanes") };
+  const r = D.routes[i], view = flowView(i), states = r.kind === "states", words = { phases: L("p.flow.view.phases"), flow: L("p.flow.view.flow"), list: L("p.flow.view.list"), lanes: L("p.flow.view.lanes") };
   const skill = D.skillComparison?.routes.find((route) => route.currentRoute === i);
-  const body = view === "list" ? flowList(i) : view === "lanes" ? flowLanes(i) : `<div class="flow-scroll"><div class="flow-canvas">${flowRows(r, r.edges).map((row) => `<div class="flow-row">${row.map((k) => flowNode(i, k)).join("")}</div>`).join("")}<svg class="flow-svg" aria-hidden="true"></svg></div></div>`;
-  return `<div class="flow-card" id="flow-${i}" data-route="${i}"><div class="flow-head">${states ? `<span class="lbl">${esc(L("p.flow.states"))}</span>` : ""}
-    <div class="seg" role="group" aria-label="${esc(L("p.flow.view"))}">${["flow", "list", ...(r.lanes ? ["lanes"] : [])].map((v) => `<button data-act="flow-view" data-route="${i}" data-view="${v}" aria-pressed="${view === v}">${esc(words[v])}</button>`).join("")}</div>
-    ${closeX(`data-act="flow-close" data-route="${i}"`, L("p.flow.close"))}</div>${body}<p class="muted small flow-note">${esc(states ? L("p.flow.note.states") : view === "lanes" ? L("p.flow.note.lanes") : L("p.flow.note"))}</p>
-    ${skill ? skillComparisonHtml(D.skillComparison, skill, L, esc) : ""}${comparisonHtml(i)}</div>`;
+  const body = view === "phases" ? phaseGraph(i) : view === "list" ? flowList(i) : view === "lanes" ? flowLanes(i) : `<div class="flow-scroll"><div class="flow-canvas">${flowRows(r, r.edges).map((row) => `<div class="flow-row">${row.map((k) => flowNode(i, k)).join("")}</div>`).join("")}<svg class="flow-svg" aria-hidden="true"></svg></div></div>`;
+  const comparison = (skill ? skillComparisonHtml(D.skillComparison, skill, L, esc) : "") + comparisonHtml(i);
+  return `<div class="flow-card" id="flow-${i}" data-route="${i}" data-view="${view}"><div class="flow-head">${states ? `<span class="lbl">${esc(L("p.flow.states"))}</span>` : ""}
+    <div class="seg" role="group" aria-label="${esc(L("p.flow.view"))}">${[...(r.phaseMap ? ["phases"] : []), "flow", "list", ...(r.lanes ? ["lanes"] : [])].map((v) => `<button data-act="flow-view" data-route="${i}" data-view="${v}" aria-pressed="${view === v}">${esc(words[v])}</button>`).join("")}</div>
+    ${closeX(`data-act="flow-close" data-route="${i}"`, L("p.flow.close"))}</div>${body}
+    ${view === "phases" ? (comparison ? `<details class="phase-comparison"><summary>${esc(L("p.phase.comparison"))}</summary>${comparison}</details>` : "") : `<p class="muted small flow-note">${esc(states ? L("p.flow.note.states") : view === "lanes" ? L("p.flow.note.lanes") : L("p.flow.note"))}</p>${comparison}`}</div>`;
 }
 // Compact rows for Lanes view: when a user, agent or script step has one forward predecessor and its lane is free on
 // that predecessor's row (with no node between their lanes), place it on the same row so interactions read side by side
@@ -979,6 +1051,7 @@ function removedRoutesHtml() {
 }
 // The routes in Summary: grouped into skill flows and script/code routes when both exist; compact req chips.
 function routesHtml() {
+  if (PHASED_SUMMARY) return FLOW.route === null ? "" : `<li class="route-flow" data-sel="route:${FLOW.route}">${flowCard(FLOW.route)}</li>`;
   const row = (r, i) => {
     const reqs = r.requirements.length > 6 ? `${chips("r", r.requirements.slice(0, 6))}<span class="muted small">+${n(r.requirements.length - 6)}</span>` : r.requirements.length ? chips("r", r.requirements) : "";
     return `<li class="route-row${S.sel.summary?.startsWith(`route:${i}`) && routeOf(S.sel.summary)?.i === i ? " sel" : ""}" data-sel="route:${i}" data-act="sel"><button class="route-t" data-act="route-open" data-route="${i}" aria-expanded="${FLOW.route === i}">${prose(r.title)}</button>${r.kind === "states" ? `<span class="tag neutral">${esc(L("p.flow.states"))}</span>` : ""}<span class="muted small">${esc(P("p.count.steps", r.steps.length))}</span><span class="muted small">${esc(L("p.flow.tested-of", n(routeEvidence(r).tested.length), n(routeEvidence(r).items.length)))}</span>${reqs}</li>${FLOW.route === i ? `<li class="route-flow">${flowCard(i)}</li>` : ""}`;
@@ -993,6 +1066,7 @@ function routesHtml() {
 function renderRoutes() {
   const ul = $("#sum-routes"); if (!ul) return;
   ul.innerHTML = routesHtml();
+  const picker = $("#sum-route-picker"); if (picker) picker.value = FLOW.route ?? "";
   if (FLOW.route !== null && drawn(FLOW.route)) drawFlow(FLOW.route);
 }
 // A route selected, or a step or link of it: its flow opens, and stays open while its parts are walked.
@@ -1001,7 +1075,16 @@ function syncFlow(sel) {
   $$("#sum-matrix .mx-step").forEach((el) => el.setAttribute("aria-current", String(sel === `route:${el.dataset.route}:s:${el.dataset.k}`)));
   if (p && FLOW.route !== p.i) { FLOW.route = p.i; return renderRoutes(); }
   if (FLOW.route === null) return;
-  const card = $(`#flow-${FLOW.route}`); if (!card) return renderRoutes();
+  const card = $(`#flow-${FLOW.route}`); if (!card || card.dataset.view !== flowView(FLOW.route)) return renderRoutes();
+  if (card.dataset.view === "phases") {
+    const active = selectedPhase(FLOW.route), contents = $(".phase-contents", card);
+    if (contents.dataset.phase !== String(active ?? "")) {
+      contents.dataset.phase = active ?? "";
+      contents.innerHTML = phaseContents(FLOW.route, active);
+      $(".phase-detail", card).hidden = active === null;
+      $$("[data-act=flow-phase]", card).forEach((el) => el.setAttribute("aria-expanded", String(+el.dataset.phase === active)));
+    }
+  }
   $$("[data-act=flow-step], [data-act=flow-link]", card).forEach((el) => {
     let current = el.dataset.act === "flow-step" ? sel === `route:${el.dataset.route}:s:${el.dataset.k}` : sel === `route:${el.dataset.route}:l:${el.dataset.j}`;
     if (!current && el.classList.contains("flow-lbl") && p?.kind === "l" && p.i === +el.dataset.route) {
@@ -1146,8 +1229,8 @@ function pcExtra(anchor) {
   return saved + draft;
 }
 function refreshPc(anchor) { for (const el of $$(`[data-pcx="${CSS.escape(anchor)}"]`)) el.innerHTML = pcExtra(anchor); }
-function textBlockPc(v, item) {
-  let out = "", list = [], i = 0;
+function textBlockPc(v, item, start = 0) {
+  let out = "", list = [], i = start;
   const flush = () => { if (list.length) { out += `<ul class="bullets">${list.map(([t, a]) => pcWrap(a, `<span class="pf">${prose(t)}</span>`, "li")).join("")}</ul>`; list = []; } };
   for (const line of String(v ?? "").split("\n")) {
     if (/^\s*-\s+/.test(line)) list.push([line.replace(/^\s*-\s+/, ""), `${item}/paragraph.${i++}`]);
@@ -1360,25 +1443,33 @@ function summaryHtml() {
     ...D.requirements.filter((r) => r.not_checked).map((r) => `<li>${chip("r", r.id)} ${prose(r.not_checked)}</li>`)];
   const requests = ITEMS.filter(isRequest);
   const verdicts = ["keep", "fix", "remove", "question"].filter((k) => c.verdicts[k]);
-  return `<section class="verdict-block">
-    <div class="section-h"><h2>${esc(L("verdict"))}</h2></div>
-    ${textBlockPc(D.verdict, "verdict")}
-    <div class="rec"><h3>${esc(L("recommendation"))}</h3>${pcWrap("recommendation/text", `<p class="pf">${prose(D.recommendation)}</p>`)}
-      ${D.steps.length ? `<ol class="steps">${D.steps.map((s, i) => `<li data-sel="step:${i}" data-act="sel" tabindex="0">${pcWrap(`step.${i + 1}/text`, `<span><span class="pf">${prose(s.text)}</span>${s.findings.length ? ` ${chips("f", s.findings)}` : ""}</span>`)}</li>`).join("")}</ol>` : ""}</div>
-    <div class="next"><button class="btn primary" id="start-btn" data-act="start">${esc(L("p.start"))}</button><div class="stat" id="sum-progress">${summaryProgress()}</div></div>
-    </section>
-    <div class="glance">
+  const [lead, ...rest] = D.verdict.trimStart().split("\n");
+  const recommendation = `<div class="rec"><h3>${esc(L("recommendation"))}</h3>${pcWrap("recommendation/text", `<p class="pf">${prose(D.recommendation)}</p>`)}
+    ${D.steps.length ? `<ol class="steps">${D.steps.map((s, i) => `<li data-sel="step:${i}" data-act="sel" tabindex="0">${pcWrap(`step.${i + 1}/text`, `<span><span class="pf">${prose(s.text)}</span>${s.findings.length ? ` ${chips("f", s.findings)}` : ""}</span>`)}</li>`).join("")}</ol>` : ""}</div>`;
+  const glance = `<div class="glance">
       <div class="reqline">${reqLine()}</div>
       <div class="lines-by"><span class="lb-label">${esc(L("p.lines-by"))}</span>${shareBar(shares)}<div class="legend">${verdicts.map((k) => `<span><i class="s-${k}"></i>${esc(verdictWord(k))} ${esc(L("p.legend", P("p.count.blocks", c.verdicts[k]), P("p.count.lines-n", shares[k])))}</span>`).join("")}</div></div>
     </div>
-    ${D.routes.length ? `<div class="section-h" id="summary-routes"><h2>${esc(L("routes"))}</h2><span class="muted">${esc(L("p.routes.note"))}</span></div>
-    ${matrixHtml()}<ul class="routes" id="sum-routes">${routesHtml()}</ul>${removedRoutesHtml()}` : ""}
+    `;
+  const matrix = matrixHtml();
+  const picker = `<label class="phase-picker" for="sum-route-picker"><span>${esc(L("p.route"))}</span><select id="sum-route-picker" data-act="summary-route">
+    <option value=""${FLOW.route === null ? " selected" : ""}>${esc(L("p.phase.choose-route"))}</option>
+    ${D.routes.map((r, i) => `<option value="${i}"${i === FLOW.route ? " selected" : ""}>${esc(r.title)}</option>`).join("")}</select></label>`;
+  const routes = D.routes.length ? `<div class="section-h" id="summary-routes"><h2>${esc(L("routes"))}</h2>${PHASED_SUMMARY ? picker : `<span class="muted">${esc(L("p.routes.note"))}</span>`}</div>
+    ${PHASED_SUMMARY ? "" : matrix}<ul class="routes" id="sum-routes">${routesHtml()}</ul>
+    ${PHASED_SUMMARY && matrix ? `<details class="phase-matrix"><summary>${esc(L("p.matrix.title"))}</summary>${matrix}</details>` : ""}${removedRoutesHtml()}` : "";
+  return `<section class="verdict-block">
+    <div class="section-h"><h2>${esc(L("verdict"))}</h2></div>
+    ${PHASED_SUMMARY ? `${textBlockPc(lead, "verdict")}<details class="phase-verdict"><summary>${esc(L("p.phase.verdict-more"))}</summary>${textBlockPc(rest.join("\n"), "verdict", 1)}${recommendation}</details>` : `${textBlockPc(D.verdict, "verdict")}${recommendation}`}
+    <div class="next"><button class="btn primary" id="start-btn" data-act="start">${esc(L("p.start"))}</button><div class="stat" id="sum-progress">${summaryProgress()}</div></div>
+    </section>
+    ${PHASED_SUMMARY ? routes + glance : glance + routes}
     ${D.skillComparison?.routes.filter((route) => route.currentRoute === null).map((route) => skillComparisonHtml(D.skillComparison, route, L, esc)).join("") ?? ""}${groundHtml()}
     <div class="section-h" id="summary-reqs"><h2>${esc(L("requirements"))}</h2><span class="muted">${esc(L("p.req.note"))}</span></div>
-    <table class="tbl"><thead><tr><th>#</th><th>${esc(L("requirement"))}</th><th>${esc(L("status"))}</th><th class="num">${esc(L("p.diff"))}</th></tr></thead><tbody>
+    ${PHASED_SUMMARY ? '<div class="tbl-scroll">' : ""}<table class="tbl"><thead><tr><th>#</th><th>${esc(L("requirement"))}</th><th>${esc(L("status"))}</th><th class="num">${esc(L("p.diff"))}</th></tr></thead><tbody>
     ${reqGroups().map(([head, list]) => (head ? `<tr class="grp"><th colspan="4">${esc(head)} <span class="muted">${n(list.length)}</span></th></tr>` : "") + list.map((r) => `<tr class="selectable" data-sel="req:${esc(r.id)}" data-act="sel" tabindex="0"><td class="id">R${esc(r.id)}</td><td>${prose(r.text)}<div class="why"><b>${esc(L("source"))}</b>${esc(L("source." + r.source))}${r.sources.length ? ` · <span class="srcs">${srcItems(r.sources)}</span>` : ""}</div>${!r.established && askedIn(r.id).length ? `<div class="why"><b>${esc(L("p.req.asked-in"))}</b>${chips("q", askedIn(r.id))}</div>` : ""}${r.doubt ? `<div class="why"><b>${esc(L("p.req.doubt"))}</b>${prose(r.doubt)}</div>` : ""}</td><td class="req-status">${reqStatus(r)}</td>
       <td class="num">${r.blocks.length ? `<button class="linkbtn nowrap" data-act="req-diff" data-req="${esc(r.id)}" title="${esc(L("p.req.diff-title", r.id))}">${esc(P("p.count.blocks", r.blocks.length))}</button>` : `<span class="muted small">${esc(L("p.req.none-linked"))}</span>`}</td></tr>`).join("")).join("")}
-    </tbody></table>
+    </tbody></table>${PHASED_SUMMARY ? "</div>" : ""}
     <div class="section-h"><h2>${esc(L("p.limits"))}</h2><span class="muted">${esc(L("p.limits.note"))}</span></div>
     <div class="box">
       ${notChecked.length ? `<h3>${esc(L("coverage.not-checked"))}</h3><ul class="dash">${notChecked.join("")}</ul>` : ""}
@@ -1388,7 +1479,7 @@ function summaryHtml() {
     </div>`;
 }
 function renderSummary() {
-  $("#panel-summary").innerHTML = `<div class="frame"><div class="col">${summaryHtml()}</div><aside class="panel" id="ctx-summary" aria-label="${esc(L("p.context"))}"></aside></div>`;
+  $("#panel-summary").innerHTML = `<div class="frame${PHASED_SUMMARY ? " phase-summary" : ""}"><div class="col">${summaryHtml()}</div><aside class="panel" id="ctx-summary" aria-label="${esc(L("p.context"))}"></aside></div>`;
   renderPanel("summary");
   if (FLOW.route !== null && drawn(FLOW.route)) drawFlow(FLOW.route);
 }
@@ -2460,6 +2551,18 @@ function detailsPanel(sel) {
 function renderPanel(tab, { keep = false } = {}) {
   const el = $("#ctx-" + tab); if (!el) return;
   const sel = S.sel[tab], top = el.scrollTop;
+  if (tab === "summary") {
+    const p = routeOf(sel);
+    const inline = FLOW.route === null ? null : $(`#flow-${FLOW.route} .phase-context`);
+    const specific = inline && p?.i === FLOW.route && ["s", "l"].includes(p.kind);
+    if (inline) {
+      inline.hidden = !specific;
+      if (specific) inline.innerHTML = flowPanel(sel);
+    }
+    el.hidden = Boolean(inline && p?.i === FLOW.route);
+    el.parentElement.classList.toggle("summary-context", Boolean(sel && !el.hidden));
+    if (el.hidden) return;
+  }
   el.innerHTML = tab === "summary" ? summaryPanel(sel) : tab === "decisions" ? decisionsPanel(sel) : tab === "diff" ? diffPanel(sel) : detailsPanel(sel);
   el.scrollTop = keep ? top : 0;
 }
@@ -2488,7 +2591,12 @@ function go(spec) {
 }
 function goAnchor(anchor) {
   const [item] = cutLast(anchor, "/"), [part, id] = cut(item, ".");
-  const there = (root) => $(`[data-anchor="${CSS.escape(anchor)}"]`, root)?.scrollIntoView({ block: "center" });
+  const there = (root) => {
+    const target = $(`[data-anchor="${CSS.escape(anchor)}"]`, root);
+    const disclosure = target?.closest(".phase-verdict");
+    if (disclosure) disclosure.open = true;
+    target?.scrollIntoView({ block: "center" });
+  };
   if (["verdict", "recommendation", "step"].includes(part)) { showTab("summary"); return there($("#panel-summary")); }
   if (part === "scenario") return goDetails("scenarios", "scen:" + id);
   if (part === "challenge") return goDetails("challenges", "chal:" + (+id - 1));
@@ -2593,16 +2701,39 @@ document.addEventListener("click", (e) => {
       case "gounit": return goDetails("structure", "unit:" + act.dataset.unit);
       case "gomech": return goDetails("mechanisms", "mech:" + act.dataset.mech);
       case "gocheck": return goDetails("checks", "check:" + act.dataset.check);
+      case "flow-phase": {
+        const i = +act.dataset.route, phase = +act.dataset.phase;
+        const opening = selectedPhase(i) !== phase;
+        select("summary", `route:${i}${opening ? `:p:${phase}` : ""}`);
+        if (opening) {
+          const contents = $(`#phase-content-${i}`);
+          if (e.detail === 0) contents?.focus({ preventScroll: true });
+          $("h4", contents)?.scrollIntoView({ block: "nearest" });
+        }
+        return;
+      }
+      case "phase-obligation": {
+        const comparison = $(`#flow-${act.dataset.route} .phase-comparison`);
+        comparison.open = true;
+        const row = $(`[data-obligation="${act.dataset.obligation}"]`, comparison);
+        row?.focus({ preventScroll: true });
+        return row?.scrollIntoView({ block: "center" });
+      }
       case "flow-step": case "flow-link": {
+        const wasFocused = document.activeElement === act;
         if (S.tab !== "summary") showTab("summary");
         const sel = `route:${act.dataset.route}:${a === "flow-step" ? `s:${act.dataset.k}` : `l:${act.dataset.j}`}`;
         select("summary", sel);
-        if (!act.closest(".flow-card")) $(`#flow-${act.dataset.route}`)?.scrollIntoView({ block: "nearest" });
+        const card = $(`#flow-${act.dataset.route}`), inline = card && $(".phase-context:not([hidden])", card);
+        if (inline) {
+          if (wasFocused && !act.isConnected) inline.focus({ preventScroll: true });
+          inline.scrollIntoView({ block: "nearest" });
+        } else if (!act.closest(".flow-card")) card?.scrollIntoView({ block: "nearest" });
         return;
       }
       case "route-open": { const i = +act.dataset.route, focused = document.activeElement === act; select("summary", `route:${i}`); if (focused) $(`#sum-routes [data-act="route-open"][data-route="${i}"]`)?.focus(); return; }
-      case "flow-view": FLOW.view[+act.dataset.route] = act.dataset.view; renderRoutes(); return $(`#flow-${act.dataset.route} [data-act="flow-view"][data-view="${act.dataset.view}"]`)?.focus();
-      case "flow-close": { const i = +act.dataset.route; FLOW.route = null; select("summary", null); renderRoutes(); return $(`#sum-routes [data-act="route-open"][data-route="${i}"]`)?.focus(); }
+      case "flow-view": FLOW.view[+act.dataset.route] = act.dataset.view; renderRoutes(); renderPanel("summary"); return $(`#flow-${act.dataset.route} [data-act="flow-view"][data-view="${act.dataset.view}"]`)?.focus();
+      case "flow-close": { const i = +act.dataset.route; FLOW.route = null; select("summary", null); renderRoutes(); return ($("#sum-route-picker") ?? $(`#sum-routes [data-act="route-open"][data-route="${i}"]`))?.focus(); }
       case "check-result": { const k = +act.dataset.check, now = state.checks?.["c" + (k + 1)]?.result; recordCheck(k, { result: now === act.dataset.result ? undefined : act.dataset.result }); renderPanel(S.tab, { keep: true });
         return $(`[data-act="check-result"][data-check="${k}"][data-result="${act.dataset.result}"]`)?.focus(); }
       case "goscen": return goDetails("scenarios", "scen:" + act.dataset.scen);
@@ -2665,6 +2796,12 @@ document.addEventListener("click", (e) => {
 });
 document.addEventListener("change", (e) => {
   const t = e.target, a = t.dataset?.act;
+  if (a === "summary-route") {
+    if (t.value !== "") return select("summary", `route:${t.value}`);
+    FLOW.route = null;
+    renderRoutes();
+    return select("summary", null);
+  }
   if (a === "pick") return pick(t.dataset.key, t.dataset.opt);
   if (a === "zone") { setState(DR.markZone(ITEMS, state, t.dataset.key, t.dataset.zone, t.checked)); return afterChange(t.dataset.key, { structural: false }); }
   if (a === "purpose") { if (t.checked) S.diff.purposes.add(t.value); else S.diff.purposes.delete(t.value); S.diff.pinned.clear(); return rerenderDiff(); }

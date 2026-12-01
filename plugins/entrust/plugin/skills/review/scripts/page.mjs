@@ -10,7 +10,7 @@ import { highlight } from "./highlight.mjs";
 import { esc } from "./text.mjs";
 import { decisionRuntime } from "./decisions.mjs";
 import path from "node:path";
-import { edgesOf, hasLanes, keyOf, laneOf, observationCurrent, previousOf, routeMatrix, sameRevision, sourceOf, weightOverview, LANES, PURPOSES, SHOTS } from "./review.mjs";
+import { edgesOf, hasLanes, keyOf, laneOf, observationCurrent, phaseMapOf, previousOf, routeMatrix, sameRevision, sourceOf, weightOverview, LANES, PURPOSES, SHOTS } from "./review.mjs";
 import { documentOf, skillComparisonHtml } from "./page/document.mjs";
 
 const read = (name) => fs.readFileSync(new URL(`./page/${name}`, import.meta.url), "utf8");
@@ -279,12 +279,17 @@ export function page(review, files, model, { syntax, directory } = {}) {
         note: o.note ?? null, by: o.by ?? null, current: observationCurrent(o, review), sameDiff: o.diff === review.diff.sha256,
         revisionKnown: Boolean(o.revision && review.passport?.head) })) })),
     // a route's steps, each with who acts there when the route says it, and its edges as review.mjs derives them
-    routes: (review.routes ?? []).map((r) => ({ title: r.title, kind: r.kind ?? "path", requirements: (r.requirements ?? []).map(String), lanes: hasLanes(r), edges: edgesOf(r),
-      steps: r.steps.map((s) => ({ block: s.block ?? null, at: s.at ?? null, quote: s.quote ?? null, role: s.role, via: s.via ?? "", value: s.value ?? null,
-        actor: s.actor ?? null, lane: hasLanes(r) ? laneOf(s, review) : null,
-        stops: s.stops ? { finding: s.stops.finding === undefined ? null : String(s.stops.finding), question: s.stops.question ?? null } : null, confirmedBy: confirm(s.confirmedBy),
-        findings: (s.findings ?? []).map(String), questions: s.questions ?? [] })),
-      links: r.links ? r.links.map((l) => ({ from: l.from, to: l.to, via: l.via, question: l.question ?? null, confirmedBy: confirm(l.confirmedBy) })) : null })),
+    routes: (review.routes ?? []).map((r, i) => {
+      const edges = edgesOf(r), lanes = hasLanes(r);
+      const obligations = model.skillComparison?.routes.find((c) => c.currentRoute === i)?.obligations;
+      return { title: r.title, kind: r.kind ?? "path", requirements: (r.requirements ?? []).map(String), lanes, edges,
+        phaseMap: phaseMapOf(r, edges, obligations),
+        steps: r.steps.map((s) => ({ block: s.block ?? null, at: s.at ?? null, quote: s.quote ?? null, role: s.role, via: s.via ?? "", value: s.value ?? null,
+          actor: s.actor ?? null, lane: lanes ? laneOf(s, review) : null, userWait: s.userWait === true,
+          stops: s.stops ? { finding: s.stops.finding === undefined ? null : String(s.stops.finding), question: s.stops.question ?? null } : null, confirmedBy: confirm(s.confirmedBy),
+          findings: (s.findings ?? []).map(String), questions: s.questions ?? [] })),
+        links: r.links ? r.links.map((l) => ({ from: l.from, to: l.to, via: l.via, question: l.question ?? null, confirmedBy: confirm(l.confirmedBy) })) : null };
+    }),
     // the routes that say who acts, side by side at the session's steps they share; the lanes in the order they are drawn
     matrix: routeMatrix(review), laneOrder: LANES,
     challenges: (review.challenges ?? []).map((c) => ({ ...c, place: placeOf(c.at) })),

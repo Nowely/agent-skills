@@ -114,8 +114,12 @@ export function checkSkillComparison(review, files, previous, trustedRepo) {
       if (!text(row?.text) || !text(row?.reason)) errors.push(`${where}: name the obligation in "text" and explain its fate in "reason"`);
       if (!SKILL_FATES.includes(row?.fate)) errors.push(`${where}: fate is one of ${SKILL_FATES.join(", ")}`);
       if (row?.fate === "lost" && row.after !== undefined) errors.push(`${where}: a lost obligation cites the searched area, without "after"`);
+      const step = row?.currentStep;
+      if (step !== undefined && (!Number.isInteger(step) || step < 1 || !now?.steps?.[step - 1]))
+        errors.push(`${where}: currentStep must name a step of the current route (from 1)`);
+      else if (step !== undefined && row.fate !== "lost") errors.push(`${where}: currentStep is for a lost obligation`);
       return {
-        text: row?.text, fate: row?.fate, reason: row?.reason,
+        text: row?.text, fate: row?.fate, reason: row?.reason, currentStep: step === undefined ? null : step - 1,
         before: witnesses(`${where} before`, row?.before, true, before),
         after: witnesses(`${where} after`, row?.after, ["preserved", "moved", "changed"].includes(row?.fate), after),
         searched: witnesses(`${where} searched`, row?.searched, row?.fate === "lost", after),

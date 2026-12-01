@@ -1886,6 +1886,46 @@ const SKILL = skillFixture("en"), SKILL_RU = skillFixture("ru");
 const SKILL_URL = render("skill", SKILL.record, SKILL.bytes, false, { "ground.json": JSON.stringify(SKILL.ground) });
 const SKILL_RU_URL = render("skill-ru", SKILL_RU.record, SKILL_RU.bytes, false, { "ground.json": JSON.stringify(SKILL_RU.ground) });
 
+const PHASED = skillFixture("en");
+const [phasedRoute] = PHASED.record.routes;
+phasedRoute.steps[2].userWait = true;
+phasedRoute.links[7].confirmedBy = phasedRoute.steps[5].confirmedBy;
+PHASED.record.questions.push({ at: "skills/notes/SKILL.md:20", kind: "fact", text: "What happens if the user requests changes to the report?" });
+phasedRoute.steps[8].stops = { question: PHASED.record.questions.length };
+phasedRoute.phases = [
+  { title: "Agree on the plan", outcome: "The user approves the plan.", steps: [1, 2, 3] },
+  { title: "Run the check", outcome: "The note is ready to check.", steps: [4, 5, 6] },
+  { title: "Read the exit", outcome: "A loss returns to the check.", steps: [7] },
+  { title: "Deliver the note", outcome: "The user reads the report.", steps: [8, 9] },
+];
+const PHASED_URL = render("phased-skill", PHASED.record, PHASED.bytes);
+test("Summary opens a short verdict and a phase graph; waits, returns and evidence stay reachable at phone width",
+  "a long skill route should not hide the owner wait or the outcome of the gate below the entire route matrix",
+  cased(PHASED_URL, { viewport: { width: 390, height: 844 } }, async (page) => {
+    const headings = await page.locator(".phase-card strong").allTextContents();
+    const columns = await page.locator(".phase-board").evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length);
+    const compact = await page.locator(".phase-verdict").evaluate((el) => !el.open);
+    const fits = await page.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth);
+    await page.locator('.phase-card[data-phase="0"]').click();
+    const wait = await text(page, '.phase-step[data-k="2"]');
+    await page.locator('.phase-card[data-phase="2"]').click();
+    const phaseLink = /\/phase3$/.test(page.url());
+    await page.locator(".phase-contents").getByRole("button", { name: /exit 1: restore and run again/ }).click();
+    const retry = await text(page, ".phase-context");
+    await page.locator(".phase-context").getByRole("button", { name: /Runs the check/ }).click();
+    const landed = await text(page, ".phase-contents h4");
+    await page.locator('.phase-card[data-phase="2"]').click();
+    await page.locator(".phase-contents").getByRole("button", { name: /exit 0/ }).click();
+    const evidence = await text(page, ".phase-context");
+    await page.goto(PHASED_URL + "#summary/route1/phase4");
+    const unknown = await text(page, '.phase-step[data-k="8"]');
+    await page.locator("#sum-route-picker").selectOption("1");
+    const legacy = await page.locator("#flow-1 .lanes").count();
+    return headings.length === 4 && columns === 1 && compact && fits && phaseLink && /Waiting for the user/.test(wait)
+      && /exit 1: restore and run again/.test(retry) && landed === "Run the check" && /Confirmed by a run.*check exits 0/.test(evidence) && legacy === 1
+      && /Next step unknown.*Q2/.test(unknown) || JSON.stringify({ headings, columns, compact, fits, phaseLink, wait, retry, landed, evidence, unknown, legacy });
+  }));
+
 const SKILL_UNKNOWN = skillFixture("en");
 delete SKILL_UNKNOWN.record.passport;
 const SKILL_UNKNOWN_URL = render("skill-unknown", SKILL_UNKNOWN.record, SKILL_UNKNOWN.bytes, false, { "ground.json": JSON.stringify(SKILL_UNKNOWN.ground) });
@@ -2190,6 +2230,27 @@ for (const [language, heading, fates, searched] of [
         && loss.includes("skills/upload/SKILL.md:4-8") && loss.includes("- Escalate after rejection.")
         && displayed.split(marker).length >= 3 && await page.locator("[data-skill-probe]").count() === 0
         || JSON.stringify({ displayed, labels, loss });
+    }));
+}
+
+{
+  const { record, diff, beside } = skillComparisonFixture();
+  record.routes[0].phases = [
+    { title: "Approve", outcome: "The owner gives the word.", steps: [1] },
+    { title: "Handle the result", outcome: "The outcome is recorded.", steps: [2] },
+  ];
+  record.skillComparison.routes[0].obligations[3].currentStep = 2;
+  const url = render("phased-skill-loss", record, diff, false, beside);
+  test("a phase marks a lost obligation where it should still apply and opens its witnesses",
+    "matching step titles must not hide a lost obligation or imply it applies to the whole route",
+    cased(url, {}, async (page) => {
+      const tags = await page.locator(".phase-card .tag.bad").allTextContents();
+      await page.locator('.phase-card[data-phase="1"]').click();
+      await page.getByRole("button", { name: "Escalate after rejection." }).click();
+      const loss = await text(page, '.skill-obligation[data-obligation="3"]');
+      const focus = await page.evaluate(() => document.activeElement?.dataset.obligation);
+      return tags.join() === "Lost obligations: 1" && focus === "3" && /Area searched after the change/.test(loss)
+        || JSON.stringify({ tags, focus, loss });
     }));
 }
 

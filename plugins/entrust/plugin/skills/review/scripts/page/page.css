@@ -215,6 +215,55 @@ ol.steps li.sel { background: var(--accent-bg); }
 .req-note b { font-weight: 600; color: var(--text-3); margin-right: 3px; }
 .req-note.need b { color: var(--warn); }
 
+/* Phase summaries give the map the full width; the selected step's context lives next to the phase. */
+.frame.phase-summary:not(.summary-context) { grid-template-columns: minmax(0, 1fr); }
+.phase-summary > .col { width: 100%; max-width: 1280px; margin-inline: auto; overflow-wrap: anywhere; }
+.phase-summary:not(.summary-context) > .panel { position: static; height: auto; border-left: 0; border-top: 1px solid var(--border); }
+.phase-summary .lead { max-width: 58ch; }
+.phase-picker { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 10px; min-width: 0; }
+.phase-picker select { min-width: 0; max-width: min(100%, 38ch); }
+.phase-verdict, .phase-matrix, .phase-branches, .phase-comparison { color: var(--text-2); }
+.phase-verdict > summary, .phase-matrix > summary, .phase-branches > summary, .phase-comparison > summary { cursor: pointer; }
+.phase-matrix { margin-top: 10px; }
+.phase-guide { margin: 0 0 10px; }
+.phase-board { display: grid; grid-template-columns: repeat(var(--phase-columns), minmax(0, 1fr)); gap: 26px; list-style: none; padding: 0; margin: 0; }
+.phase-board > li { position: relative; min-width: 0; }
+.phase-board > .phase-next::after { content: "→"; position: absolute; inset-inline-end: -21px; top: min(38%, 47px); color: var(--accent); font-weight: 700; }
+.phase-card { display: flex; flex-direction: column; gap: 7px; width: 100%; height: 100%; min-height: 114px; padding: 11px 12px;
+  background: var(--surface); border: 1px solid var(--border-strong); border-radius: 9px; color: var(--text); font: inherit; text-align: start; cursor: pointer; overflow-wrap: anywhere; }
+.phase-card strong { font-size: var(--fs-m); line-height: 1.25; }
+.phase-outcome { color: var(--text-2); font-size: var(--fs-s); line-height: 1.35; }
+.phase-roles { display: flex; flex-wrap: wrap; gap: 4px; align-items: baseline; min-width: 0; }
+.phase-card .phase-roles { margin-top: auto; }
+.phase-card:hover, .phase-card[aria-expanded="true"], .phase-step:hover, .phase-step[aria-current="true"] { border-color: var(--accent); background: var(--accent-bg); }
+.phase-branches, .phase-comparison { margin-top: 10px; }
+.phase-transfers { display: grid; gap: 5px; }
+.phase-transfers .linkbtn { text-align: start; white-space: normal; overflow-wrap: anywhere; }
+.phase-detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 42%); gap: 12px; align-items: start; margin-top: 12px; }
+.phase-detail:has(.phase-context[hidden]) { grid-template-columns: minmax(0, 1fr); }
+.phase-contents, .phase-context { min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+.phase-contents { padding: 12px; }
+.phase-contents h4, .phase-contents h5 { margin: 0 0 6px; }
+.phase-contents h4, .phase-context { scroll-margin-top: calc(var(--hdr) + 10px); }
+.phase-contents h5 { margin-top: 12px; }
+.phase-steps { display: grid; gap: 4px; }
+.phase-step { display: grid; grid-template-columns: 2ch minmax(0, 1fr) minmax(0, auto); gap: 8px; align-items: baseline; width: 100%; padding: 5px 8px;
+  border: 1px solid transparent; border-radius: 6px; text-align: start; color: var(--text); font: inherit; background: var(--surface-2); cursor: pointer; }
+.phase-step strong { font-weight: 600; overflow-wrap: anywhere; }
+.phase-step .fn-actor { overflow-wrap: anywhere; white-space: normal; }
+.phase-context .panel-head { position: static; }
+.phase-context .panel-body { padding-bottom: 12px; }
+.phase-board:has(> li:nth-child(7)) { grid-template-columns: minmax(0, 1fr); }
+.phase-board:has(> li:nth-child(7)) > .phase-next::after { content: "↓"; top: auto; bottom: -22px; inset-inline-end: 50%; }
+@media (max-width: 760px) {
+  .phase-board, .phase-detail { grid-template-columns: minmax(0, 1fr); }
+  .phase-board { gap: 18px; }
+  .phase-board > .phase-next::after, .phase-board:has(> li:nth-child(7)) > .phase-next::after { content: "↓"; top: auto; bottom: -19px; inset-inline-end: 50%; }
+  .phase-card { min-height: 0; }
+  .phase-step { grid-template-columns: 2ch minmax(0, 1fr); }
+  .phase-step .phase-roles { grid-column: 2; }
+}
+
 ul.routes { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); overflow: hidden; }
 .route-row { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; padding: 9px 14px; border-top: 1px solid var(--border); cursor: pointer; }
 .route-row:first-child { border-top: 0; }

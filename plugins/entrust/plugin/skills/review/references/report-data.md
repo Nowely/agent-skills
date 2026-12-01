@@ -237,6 +237,10 @@ Keep the stage ledgers beside the frozen draft for attribution and efficient rep
   - A route that forks, joins or loops gives `links` instead of `via`: each a `from` and a `to` (step numbers) and
     its `via`. `"kind": "states"` makes the steps states and the links transitions, `via` the trigger; several links
     between two states are several triggers, and a state may lead to itself.
+  - A path with distinct stages may give `phases`: an ordered list of `{title, outcome, steps}`. `steps` lists
+    one-based step numbers in reading order. Assign each route step exactly once. The phase graph draws transitions
+    from the existing route; a phase's position is not evidence of a link. Routes without phases use the ordinary
+    flow views.
   - `stops`, on a step the path does not leave, names the finding (a defect) or the question (open) that says whether
     it should go on: `{"finding": id}` or `{"question": n}`. `findings` and `questions` on any step name what the
     review found or asks there without ending the path.
@@ -247,15 +251,16 @@ Keep the stage ledgers beside the frozen draft for attribution and efficient rep
     the user or an agent, because no line names its actor mechanically; without it the page cannot draw that step in
     its lane or mark it in the matrix. A route with an `actor` is drawn in lanes, the user's, the session's, the
     agents' and the scripts'. The blocks that two such routes take as the session's steps are the columns of a
-    matrix of route by step on Summary. A route of `states` takes none.
+    matrix of route by step on Summary. Use `userWait: true` on a `user` step that waits for approval or an answer;
+    the phase graph calls it out. A route of `states` takes no actors or phases.
   - `confirmedBy`, on a step or a link, cites the run that shows it: a `ran` coverage statement by `ref`, and the
     line that shows it, `at` its place with its `quote`, which is a test's assertion or the line of a recorded
     session's record or marks where the session does it. For a session, the statement's `revision` is the revision
     of the skill it ran on. Without it a step is read, and the page never shows it as confirmed by a run; a run
     that shows something else does not confirm it. A run at another revision than the passport's head is warned of
     and shown as run on other code; if either revision is missing, the match is unknown. A step `at` a line this
-    diff changes is warned of: name its block. A route above 12 steps is warned of: follow a shorter part of it, or
-    split it.
+    diff changes is warned of: name its block. A phase, or an ungrouped route, above 12 steps is warned of: follow
+    a shorter part or divide it.
 - **Challenges.** The points the review page says to record: `from` (`target`, `critic` or `verifier`; a difference
   between the two targets is from `target`; for a point two raise, the first, the note naming the other; `reviewer`
   for a candidate of your own you set aside on a place in the code, always `rejected`, so the owner sees it was
@@ -323,11 +328,13 @@ are specific to that revision pair.
   route with no current counterpart. The page lists those comparisons below the current routes. Each route can
   occur only once per side; the explicit pairs take precedence over title matching when the page compares steps.
 - Each row quotes where the before obligation was stated. Give `after` for `preserved` (same obligation in the same
-  part of the workflow), `moved` (same obligation now lives elsewhere) and `changed` (a substantive difference,
-  even if it also moved). For `lost`, omit `after`, give `searched` with the checked head passage(s), and explain
-  in `reason` why the checked area supports the loss. For `unknown`, explain what could not be established and
-  include any relevant `after` or `searched` evidence that is available. The basis for the fate goes in `reason`
-  for every row. `secondRead`, when present, records a reader and the result of that pass in `by` and `note`.
+   part of the workflow), `moved` (same obligation now lives elsewhere) and `changed` (a substantive difference,
+   even if it also moved). For `lost`, omit `after`, give `searched` with the checked head passage(s), and explain
+   in `reason` why the checked area supports the loss. For `unknown`, explain what could not be established and
+   include any relevant `after` or `searched` evidence that is available. The basis for the fate goes in `reason`
+  for every row. For a lost obligation, `currentStep` may name the one-based step in the current route that should
+  still enforce it. The page marks that phase; without a step the obligation remains in the route comparison.
+  `secondRead`, when present, records a reader and the result of that pass in `by` and `note`.
 - Each witness in `before`, `after` or `searched` is `{at, quote}`. Use the exact repository-relative `path:line` or
   inclusive `path:first-last`, with all the full source lines in `quote` joined by `\n`, preserving spaces and with
   no extra final newline. The field selects the revision; the address has no `(base)` suffix, alias, URL or internal

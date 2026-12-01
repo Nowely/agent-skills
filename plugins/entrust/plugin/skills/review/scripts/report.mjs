@@ -106,8 +106,9 @@ function markdown(review, { blocks, requirements, units, target, mechanisms, sce
     // A route follows one behaviour through the code; the checking agents read its roles, links, stops and the tests
     // that confirm them here, and the verifier checks each confirmation against its run and its quoted assertion.
     ...(review.routes?.length ? [`## ${t("routes")}`, ...review.routes.flatMap((r) => [`### ${markdownText(r.title)}${r.kind === "states" ? ` (${t("route.states")})` : ""}${r.requirements?.length ? ` (${t("requirement").toLowerCase()} ${r.requirements.join(", ")})` : ""}`,
+      ...(r.phases ?? []).map((p) => `- **${markdownText(p.title)}** (${t("p.phase.steps", p.steps.join(", "))}): ${markdownText(p.outcome)}`),
       ...r.steps.map((step, k) => `${k + 1}. ${step.block !== undefined ? `B${step.block} \`${blocks[step.block - 1]?.path}:${blocks[step.block - 1]?.where}\`` : `\`${step.at}\` «${step.quote}» (${t("route.unchanged")})`}: ${step.role}`
-        + `${step.actor !== undefined ? ` ${t("route.actor")}: ${step.actor}` : ""}${step.value ? ` ${t("route.value")}: ${step.value}` : ""}${step.via ? ` ${t("route.via")}: ${step.via}` : ""}`
+        + `${step.actor !== undefined ? ` ${t("route.actor")}: ${step.actor}` : ""}${step.userWait ? ` · ${t("p.phase.wait")}` : ""}${step.value ? ` ${t("route.value")}: ${step.value}` : ""}${step.via ? ` ${t("route.via")}: ${step.via}` : ""}`
         + `${step.stops ? ` ${t("route.stops")}: ${step.stops.finding !== undefined ? step.stops.finding : `Q${step.stops.question}`}` : ""}`
         + `${step.findings?.length || step.questions?.length ? ` (${[...(step.findings ?? []).map(String), ...(step.questions ?? []).map((q) => `Q${q}`)].join(", ")})` : ""}${confirmed(step.confirmedBy)}`),
       ...(r.links ?? []).map((l) => `   ${l.from} → ${l.to}: ${l.via}${l.question !== undefined ? ` (Q${l.question})` : ""}${confirmed(l.confirmedBy)}`)]),
