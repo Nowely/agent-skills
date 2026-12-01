@@ -16,6 +16,7 @@ needs, sessions included when authorized, and record their scope and cost. The w
 
 - State what the research can decide, what is observed, and the alternatives that matter.
 - Identify the unit studied; a particular observation is no claim about repeated use or a wider population.
+- For a proposed speedup, define the start and the accepted result. Reconstruct the elapsed path from an existing run, accounting for overlapping work, repeated work and gaps between turns. Bound the total time that removing the target stage could save. If the record cannot support that bound, name the missing observation in the retrospective and collect it in the next baseline before estimating the saving.
 - Choose the evidence by the question:
 
   | The question | Evidence | Control |

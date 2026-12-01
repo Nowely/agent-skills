@@ -5,6 +5,8 @@ forensics remain in the repository references and release notes.
 
 ## Unreleased
 
+- In a retro, rnd checks whether the question studied could change the outcome the owner wanted. For a speedup, it bounds the possible saving against the elapsed path to acceptance.
+
 - Review handoffs carry the reproducing action and expected consumer result into the fix plan.
   Orchestrated deliveries tie promised evidence to the revision handed over. Design work traces a
   named behavioural reference through its interaction and leaves unobserved states open.
