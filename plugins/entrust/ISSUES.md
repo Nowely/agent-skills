@@ -16,12 +16,6 @@ keeps only rows with five fields, so `planRecord` discards the extended row befo
 **Issue text.** Read both launcher plan formats in the live gate so registered agents in extended rows are included
 in the checks of the card and launches.
 
-## E208. A selectable review route is exposed as a list item
-
-**Evidence, level 3.** `review/scripts/page/runtime.js:917` creates a focusable `li` for a route and attaches a click action that opens it. In an isolated Playwright accessibility snapshot it appears as a `listitem`, without an interactive role. The same line is present at base revision `08ee1d47`; screen-reader behaviour was not separately tested.
-
-**Issue text.** Give the route selection an appropriate interactive semantic so assistive technology can identify its action, while preserving route navigation.
-
 ## E207. The gate's exclusion of code spans stands on a rule that rnd no longer has, and a changed value passes as `moved`
 
 **Evidence, level 3.** `rnd/scripts/check.mjs:309` (`parts`) removes backtick spans from a lost line before it counts

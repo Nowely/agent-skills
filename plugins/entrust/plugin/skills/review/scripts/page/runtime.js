@@ -914,7 +914,7 @@ function matrixHtml() {
 }
 // The routes in Summary: one row each, the open one with its flow beneath.
 function routesHtml() {
-  return D.routes.map((r, i) => `<li class="route-row${S.sel.summary?.startsWith(`route:${i}`) && routeOf(S.sel.summary)?.i === i ? " sel" : ""}" data-sel="route:${i}" data-act="sel" tabindex="0"><span class="route-t">${prose(r.title)}</span>${r.kind === "states" ? `<span class="tag neutral">${esc(L("p.flow.states"))}</span>` : ""}<span class="muted small">${esc(P("p.count.steps", r.steps.length))}</span><span class="muted small">${esc(L("p.flow.tested-of", n(routeEvidence(r).tested.length), n(routeEvidence(r).items.length)))}</span>${r.requirements.length ? chips("r", r.requirements) : ""}</li>${FLOW.route === i ? `<li class="route-flow">${flowCard(i)}</li>` : ""}`).join("");
+  return D.routes.map((r, i) => `<li class="route-row${S.sel.summary?.startsWith(`route:${i}`) && routeOf(S.sel.summary)?.i === i ? " sel" : ""}" data-sel="route:${i}" data-act="sel"><button class="route-t" data-act="route-open" data-route="${i}" aria-expanded="${FLOW.route === i}">${prose(r.title)}</button>${r.kind === "states" ? `<span class="tag neutral">${esc(L("p.flow.states"))}</span>` : ""}<span class="muted small">${esc(P("p.count.steps", r.steps.length))}</span><span class="muted small">${esc(L("p.flow.tested-of", n(routeEvidence(r).tested.length), n(routeEvidence(r).items.length)))}</span>${r.requirements.length ? chips("r", r.requirements) : ""}</li>${FLOW.route === i ? `<li class="route-flow">${flowCard(i)}</li>` : ""}`).join("");
 }
 function renderRoutes() {
   const ul = $("#sum-routes"); if (!ul) return;
@@ -2405,8 +2405,9 @@ document.addEventListener("click", (e) => {
         if (!act.closest(".flow-card")) $(`#flow-${act.dataset.route}`)?.scrollIntoView({ block: "nearest" });
         return;
       }
+      case "route-open": { const i = +act.dataset.route, focused = document.activeElement === act; select("summary", `route:${i}`); if (focused) $(`#sum-routes [data-act="route-open"][data-route="${i}"]`)?.focus(); return; }
       case "flow-view": FLOW.view[+act.dataset.route] = act.dataset.view; renderRoutes(); return $(`#flow-${act.dataset.route} [data-act="flow-view"][data-view="${act.dataset.view}"]`)?.focus();
-      case "flow-close": { const i = +act.dataset.route; FLOW.route = null; select("summary", null); renderRoutes(); return $(`#sum-routes [data-sel="route:${i}"]`)?.focus(); }
+      case "flow-close": { const i = +act.dataset.route; FLOW.route = null; select("summary", null); renderRoutes(); return $(`#sum-routes [data-act="route-open"][data-route="${i}"]`)?.focus(); }
       case "check-result": { const k = +act.dataset.check, now = state.checks?.["c" + (k + 1)]?.result; recordCheck(k, { result: now === act.dataset.result ? undefined : act.dataset.result }); renderPanel(S.tab, { keep: true });
         return $(`[data-act="check-result"][data-check="${k}"][data-result="${act.dataset.result}"]`)?.focus(); }
       case "goscen": return goDetails("scenarios", "scen:" + act.dataset.scen);

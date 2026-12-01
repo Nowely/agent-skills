@@ -1449,7 +1449,26 @@ test("Summary says how the change works, one route per behaviour; a route opens 
   "related blocks were a set with no order, roles or connections; then the route lived only in the side panel, away from the summary it explains (PR 119)",
   cased(THEMED_URL + "#summary", {}, async (page) => {
     const rows = await page.locator("#sum-routes .route-row").allInnerTexts();
-    await page.click("#sum-routes .route-row"); await settle(page);
+    const route = page.locator("#sum-routes .route-row").getByRole("button");
+    if (await route.count() !== 1) return "The route row has no accessible button.";
+    const name = (await text(page, "#sum-routes .route-t")).trim();
+    if (await page.locator("#sum-routes .route-row").getByRole("button", { name, exact: true }).count() !== 1)
+      return "The route button's accessible name does not match its title.";
+    const ownsFocus = () => route.evaluate((button) => button === document.activeElement);
+    if (await route.getAttribute("aria-expanded") !== "false") return "The closed route is marked expanded.";
+    await route.press("Enter"); await settle(page);
+    if (!await ownsFocus() || await route.getAttribute("aria-expanded") !== "true" || await page.locator("#flow-0").count() !== 1)
+      return "Opening with Enter loses focus or does not expand the route.";
+    const requirement = page.locator("#sum-routes .route-row").getByRole("link").first();
+    const href = await requirement.getAttribute("href");
+    await requirement.click(); await settle(page);
+    if (!page.url().endsWith(href) || await route.getAttribute("aria-expanded") !== "true" || await page.locator("#flow-0").count() !== 1)
+      return "Selecting a requirement closes the route or fails to open the requirement.";
+    await page.click('#flow-0 [data-act="flow-close"]'); await settle(page);
+    if (!await ownsFocus() || await route.getAttribute("aria-expanded") !== "false") return "Closing does not return focus to the route.";
+    await route.press("Space"); await settle(page);
+    if (!await ownsFocus() || await route.getAttribute("aria-expanded") !== "true" || await page.locator("#flow-0").count() !== 1)
+      return "Opening with Space loses focus or does not expand the route.";
     const nodes = await page.locator("#flow-0 .flow-n").evaluateAll((els) => els.map((e) => e.innerText.replace(/\s+/g, " ").trim()));
     const edges = await page.locator("#flow-0 .flow-svg path.fe").count(), label = await text(page, "#flow-0 .flow-lbl");
     await page.click('#flow-0 .flow-n[data-k="1"]'); await settle(page);
@@ -1460,7 +1479,12 @@ test("Summary says how the change works, one route per behaviour; a route opens 
     const list = await text(page, "#flow-0 .flow-list");
     await page.goto(THEMED_URL + "#summary/route1"); await page.waitForSelector(".tabbar"); await settle(page);
     const linked = await page.locator("#sum-routes .route-row.sel").count() + await page.locator("#flow-0").count();
-    return rows.length === 1 && /2 steps/.test(rows[0]) && nodes.length === 2 && /^1 B1 Reviewer: keep Read Converts the code while it reads each row\. archive\.js/.test(nodes[0])
+    await page.goto(THEMED_URL + "#summary/route1/step2"); await page.waitForSelector(".tabbar"); await settle(page);
+    const stepLinked = await page.locator('#flow-0 [data-act="flow-step"][data-k="1"][aria-current="true"]').count() && await route.getAttribute("aria-expanded") === "true";
+    await page.click('#flow-0 [data-act="flow-close"]'); await settle(page);
+    await page.locator("#sum-routes .route-row").click({ position: { x: 4, y: 4 } }); await settle(page);
+    const rowOpens = await page.locator("#flow-0").count() === 1;
+    return rowOpens && stepLinked && rows.length === 1 && /2 steps/.test(rows[0]) && nodes.length === 2 && /^1 B1 Reviewer: keep Read Converts the code while it reads each row\. archive\.js/.test(nodes[0])
       && /^2 B3 .*Read Checks the three outputs/.test(nodes[1]) && edges === 1 && /readArchive's return/.test(label)
       && /Route · step 2 of 2/.test(panel) && /Gets it from readArchive's return/.test(panel) && /Read The reviewer read this code/.test(panel) && code === 1 && /#summary\/route1\/step2$/.test(url)
       && /#summary\/route1\/step1$/.test(up) && focused === "0" && /1\. Converts the code.*Gets it from ?readArchive's return.*2\. Checks the three outputs/.test(list) && linked === 2

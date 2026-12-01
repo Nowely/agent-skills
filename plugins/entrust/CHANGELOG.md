@@ -5,6 +5,9 @@ forensics remain in the repository references and release notes.
 
 ## Unreleased
 
+- Review route selection has a named button with its expanded state; keyboard activation keeps focus, closing
+  returns it, and requirement links and route navigation remain available (E208).
+
 - Review continuations leave ambiguous blocks for a fresh review. If the same changed lines appeared twice in the
   previous diff and only one occurrence remains, `carry` no longer assigns it the first block’s description or verdict (E209).
 
