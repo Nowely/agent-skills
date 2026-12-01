@@ -1,0 +1,20 @@
+# Behavior direction return
+
+## Candidate: Research skips the fresh delivery check (read, level 2)
+
+The owner's saved requirement 30 in `review/task.md`, under dense 13, says a fresh agent checks the plan and the delivery against the user's messages. For a question whether a skill works, the Research route (`plugins/entrust/plugin/skills/rnd/SKILL.md:21`) reaches step 8 (`:124-130`), which starts the request reader only when its row holds. The row (`:62`) names Create, Change and a retro, but not Research. Thus that route reaches the report without the request reader checking the delivered answer against the request, although its brief explicitly provides for an answer on Research (`references/reflection.md:12-20`). A practical assessment's evaluator (`references/research.md`, Assess) marks evaluated runs, not necessarily the research session's final answer; the auditor (`references/reflection.md:40-68`) checks the run against words and promises but is not given that final answer as the request reader is. The saved requirement does not explicitly single out Research, so check the owner's intended breadth before treating this as binding there. A narrow repair if it applies is adding Research to the reader's condition and ensuring the plan includes it. No session was run; this is a route inferred from the text, not proof of what an agent actually does.
+
+## Existing issues confirmed by reading, not new independent findings
+
+- `plugins/entrust/ISSUES.md` E197 describes the stale request-reader marks after a step 8 change and the differing treatment of unknown in retro; current `SKILL.md:124-127` and `references/reflection.md:133-137` still express those paths. No rerun or second reader was performed.
+- E196 describes the two offer times and missing start after a round; current `SKILL.md:103-104,128-129` and `references/reflection.md:81-97` are the relevant places. Determine whether this applies to an approved rounds route; this return does not resolve it with a session.
+- E180 describes the gate's shared-word approximation. `scripts/check.mjs:395-409,423-427` supports the static mechanics, and `SKILL.md:118-123` gives the dispositions reader the semantic check. The level-3 execution in E180 was performed by an earlier run, not by me; do not treat gate success alone as proof that a fact is preserved.
+- E194 and E186 collect reader ambiguities; they are leads and should not be promoted wholesale to defects. Their historical results were not reopened or independently verified here.
+
+## Question: where does Research's scorecard go?
+
+Research reaches step 8 and creates a scorecard (`SKILL.md:21,127-130`; `references/reflection.md:117-124`). The record names the repository location for the skill the run makes or changes (`references/reflection.md:144-149`), while Research changes no file (`SKILL.md:21`). The text does not explicitly identify a record destination for this route. Is it intended to stay in the temporary run directory, or does the named skill's research record receive it with authorization? This is a question, not a demonstrated unauthorized write; no Research session was run. The separate Create/retro record ambiguity is already listed in E186.
+
+## Scope and evidence
+
+I read the frozen skill's five files, including all of `scripts/check.mjs`, the owner's saved task and decisions as presented by the brief, the direction and skill-review instructions, and the relevant portions of the known-issues ledger. The saved patch lists exactly those five skill files; I read the files at the frozen checkout rather than using a separate patch reading as evidence. I did not systematically trace every owner requirement through every route, inspect every external citation or recorded session, or read the whole ledger; coverage is partial. No historical outcomes or other reviewer returns were opened. No scripts, tests, sessions or project commands were run: only shell reads and searches. Claims above are my static readings except the explicitly attributed historical run. The coordinator must verify each place and decide its impact.

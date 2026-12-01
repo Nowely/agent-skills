@@ -1,0 +1,10 @@
+unmutated copy -> all 24 passed
+mutant: exit ignores problems (:487) -> all 24 passed
+mutant: quote window two lines (:402) -> all 24 passed
+mutant: copy-from-before refusal deleted (:398-399) -> all 24 passed
+mutant: onlyLinks never skips (:417) -> all 24 passed
+mutant: unknown option not refused (:456) -> all 24 passed
+mutant: --installed containment not refused (:461) -> all 24 passed
+mutant: body limit <= (:227) -> all 24 passed
+mutant: shared-word refusal deleted (:407) -> all 24 passed
+mutant: code spans kept in parts (:309) -> 1/24 failed

@@ -6,7 +6,7 @@ Read [making it](#making-it), the [format](#format), the [fields](#fields) and t
 record. Read the rest when the review has it: the [comparison pass](#comparison-pass) for a full draft, [decision
 cards](#decision-cards) for a point the owner decides, [the page](#the-page) once it is rendered, [the next
 revision](#the-next-revision) for a change reviewed before, [generated files](#generated-files) when the diff holds one,
-and [visual evidence](#visual-evidence) for pictures.
+[visual evidence](#visual-evidence) for pictures, and [skill comparison](#skill-comparison) for a skill revision.
 
 ## Making it
 
@@ -41,6 +41,17 @@ and [visual evidence](#visual-evidence) for pictures.
    production code where the script found no entry point stands on the review's reading alone, and the verifier
    confirms it by reading. Run it before the checking agents get the printout, which lists
    those places for them.
+   It also saves `citations`: each place outside the diff's added lines that cites, as `path:line`, a line the diff
+   adds or one past the end of its file, with the citing line, and in `citations_more` how many more it found than it
+    lists. This list too is found by script and not complete; the printout gives the citations the record does not
+    follow.
+    For a changed skill, `ground` can also find unsupported long options in literal `node "<skill-dir>/scripts/…"`
+    calls on changed Markdown lines, or in calls to a changed script. It compares with the supported options of a
+    recognized closed JavaScript `argv` parser. It reads the source without executing the command; other parsers,
+    dynamic arguments and other script contracts still need review.
+    In a shell example, an unquoted `#` at the start of a word ends the command. An instruction of the form
+    “When … add `--option <value>` to this command and step N's” is checked at its own line against the preceding
+    call in the same step. The named step gets the addition when it has one call to the same script.
 4. `node "<skill-dir>/scripts/report.mjs" check <out>/review.json <repo>` until it passes. The repository argument
    authorizes reading that checkout, not a path chosen by `ground.json`. Without it, quotes are checked beside the
    record only and a warning says the repository was not checked. It checks the fields, the
@@ -48,6 +59,14 @@ and [visual evidence](#visual-evidence) for pictures.
    about a large block given one verdict without `whole`, about kept blocks that serve no requirement or only requirements to confirm no
    question asks about, and about a kept unit holding an open block; for the decision-card fields, about an
    external source without a quote, a historical picture without a revision, a `ran` statement on an external source without a revision, and a card thin without broken links.
+   With a `ground.json`, it warns while a citation is not followed, and names apart each such citation of a line past
+   the end of its file. A citation is followed when a place the record names (`at`) is at the citing line or, in a
+   file of prose such as Markdown, anywhere under the heading that holds it; or when a coverage statement names in
+   backticks the citing file or a folder that holds it. Answer the warnings with a finding, a question, an idea or a
+    source at the citing place, or with a coverage statement that names the files not followed.
+     A documented call with an unsupported option warns until a finding or question names the call's line. The
+     call and the parser's address stay visible in the report.
+     For an option added by a separate instruction, cite that instruction's line.
    It cannot check that the words are true, nor that a place named to reject a challenge refutes it.
 5. Read the record itself back as a whole, not the printout, which gives no block's lines: the verdict,
    `now`, `target`, units, mechanism decisions and steps describe one solution; a removal leaves no orphaned state;
@@ -56,6 +75,10 @@ and [visual evidence](#visual-evidence) for pictures.
    trusted checkout, writes `review.html`
    beside it and prints the report as text, every block with its description and verdict but not its lines; the
    JSON is not changed. Link [the page](#the-page).
+   In Diff › As prose, a script card with a recognized parser and the trusted checkout used by `ground` shows
+   documented commands separately, with their additions and source addresses. The parser's accepted options are
+   listed apart from the arguments to each command. A card without that context is labeled partial; visible
+   option spellings in diff hunks do not establish which options the script accepts.
 
 Where writes are not allowed, give the record inline, say which checks could not run, and make no page. A partial
 review has no record and no page. A later page is drawn from the same bytes and the saved diff, with no new analysis;
@@ -113,7 +136,8 @@ of the same diff, so the owner's answers to the items it leaves unchanged come w
                  { "path": "src/a.js", "added": "20-24", "unit": "storeUpload",
                    "does": "...", "serves": [], "verdict": "question", "questions": [1] }],
       "routes": [{ "title": "an upload gets its thumbnails", "requirements": [2],
-                   "steps": [{ "block": 1, "role": "picks the sizes", "value": "[64, 256]" },
+                   "steps": [{ "at": "src/form.js:8", "quote": "onDrop(files)", "role": "drops a picture", "actor": "user" },
+                             { "block": 1, "role": "picks the sizes", "value": "[64, 256]", "via": "the file onDrop passes, src/form.js:9" },
                              { "block": 2, "role": "writes each size", "via": "the sizes storeUpload returns, src/a.js:16" },
                              { "at": "src/store.js:40", "quote": "return put(key, bytes)", "role": "stores each file", "via": "write's call, src/a.js:22" }] }],
       "challenges": [{ "from": "target", "point": "...", "outcome": "rejected", "at": "path:line", "note": "what that place shows" }],
@@ -184,8 +208,8 @@ Keep the stage ledgers beside the frozen draft for attribution and efficient rep
 - **Checks.** Manual scenarios grounded in the code: `from`, `do`, `expect`, `requirements`. Proposals, not runs. A
   gap a test can assert goes to the author as a finding in the `tests` direction; a check may still cover it for a
   person who wants to see it. Optional: `route`, the point of a flow it exercises (`{"route": n, "step": n}`, or
-  `"link": n`, not both). For a step or a transition no test confirms, a check is a charter: what to try there and
-  what to look for, not a script of every keystroke. `confirmedBy`, as on a route, when a test asserts the same scenario; `observations`, the
+  `"link": n`, not both). For a step or a transition no run confirms, a check is a charter: what to try there and
+  what to look for, not a script of every keystroke. `confirmedBy`, as on a route, when a run shows the same scenario; `observations`, the
   results the owner's export carried, each a `result` (`pass`, `fail`, `could-not-run` or `observed`), `diff` (the
   export's `diff_sha256`, which names the diff it was made on), `revision` when the export names one, its
   `conditions` and `note` as written, and `by` when someone other than the owner made it. An observation belongs to
@@ -227,14 +251,30 @@ Keep the stage ledgers beside the frozen draft for attribution and efficient rep
   - A route that forks, joins or loops gives `links` instead of `via`: each a `from` and a `to` (step numbers) and
     its `via`. `"kind": "states"` makes the steps states and the links transitions, `via` the trigger; several links
     between two states are several triggers, and a state may lead to itself.
+  - A path with distinct stages may give `phases`: an ordered list of `{title, outcome, steps}`. `steps` lists
+    one-based step numbers in reading order. Assign each route step exactly once. The phase graph draws transitions
+    from the existing route; a phase's position is not evidence of a link. Routes without phases use the ordinary
+    flow views.
   - `stops`, on a step the path does not leave, names the finding (a defect) or the question (open) that says whether
     it should go on: `{"finding": id}` or `{"question": n}`. `findings` and `questions` on any step name what the
     review found or asks there without ending the path.
-  - `confirmedBy`, on a step or a link, cites the test that asserts it: the run, a `ran` coverage statement by `ref`,
-    and the assertion, `at` its place with its `quote`. Without it a step is read, and the page never shows it as
-    tested; a test that asserts something else does not confirm it. A run at another revision than the passport's
-    head is warned of and shown as tested on other code; if either revision is missing, the match is unknown. A step `at` a line this diff changes is
-    warned of: name its block. A route above 12 steps is warned of.
+  - `actor`, on a step, names who acts there: `user`, the user (a word or an answer the session waits for, the report
+    they get); `session`, the session that follows the text; `script`, a script that runs; any other text, a fresh
+    agent the session starts, by the name the text gives it. A step without it is the session's in a file of prose
+    such as Markdown, and a script's in any other. The reviewer sets it where that default is wrong, at a wait for
+    the user or an agent, because no line names its actor mechanically; without it the page cannot draw that step in
+    its lane or mark it in the matrix. A route with an `actor` is drawn in lanes, the user's, the session's, the
+    agents' and the scripts'. The blocks that two such routes take as the session's steps are the columns of a
+    matrix of route by step on Summary. Use `userWait: true` on a `user` step that waits for approval or an answer;
+    the phase graph calls it out. A route of `states` takes no actors or phases.
+  - `confirmedBy`, on a step or a link, cites the run that shows it: a `ran` coverage statement by `ref`, and the
+    line that shows it, `at` its place with its `quote`, which is a test's assertion or the line of a recorded
+    session's record or marks where the session does it. For a session, the statement's `revision` is the revision
+    of the skill it ran on. Without it a step is read, and the page never shows it as confirmed by a run; a run
+    that shows something else does not confirm it. A run at another revision than the passport's head is warned of
+    and shown as run on other code; if either revision is missing, the match is unknown. A step `at` a line this
+    diff changes is warned of: name its block. A phase, or an ungrouped route, above 12 steps is warned of: follow
+    a shorter part or divide it.
 - **Challenges.** The points the review page says to record: `from` (`target`, `critic` or `verifier`; a difference
   between the two targets is from `target`; for a point two raise, the first, the note naming the other; `reviewer`
   for a candidate of your own you set aside on a place in the code, always `rejected`, so the owner sees it was
@@ -266,6 +306,59 @@ Keep the stage ledgers beside the frozen draft for attribution and efficient rep
   which are computed from the bytes.
 - **Language.** `language` is the session's language tag, such as `en` or `ru-RU`; write the content in that
   language. The page's and the printout's own words are Russian for `ru` and `ru-*` and English for any other tag.
+
+## Skill comparison
+
+For a skill revision, follow the [reading steps](skill.md#rewrites-and-revisions) and add `skillComparison` to the ordinary
+record. Leave it out for existing records with no such reading. `carry` does not copy an old comparison: its witnesses
+are specific to that revision pair.
+
+```json
+{
+  "skillComparison": {
+    "basis": "previous",
+    "routes": [{
+      "previousRoute": 1,
+      "currentRoute": 1,
+      "reader": "Reviewer",
+      "secondRead": { "by": "Verifier", "note": "Agreed on this row after reading both instructions." },
+      "limits": "Read the upload route and its linked checks; did not run a session.",
+      "obligations": [{
+        "text": "Ask before uploading a file.",
+        "fate": "moved",
+        "reason": "The approval gate moved from the main workflow to its linked instructions.",
+        "before": [{ "at": "skills/demo/SKILL.md:12", "quote": "- Ask before uploading a file." }],
+        "after": [{ "at": "skills/demo/references/upload.md:8", "quote": "- Ask before uploading a file." }]
+      }]
+    }]
+  }
+}
+```
+
+- With `previous`, use `basis: "previous"`: Before is its **head**, read from the digest-checked record and diff.
+  Supply a valid `previousRoute` there. Without `previous`, use `basis: "base"`: Before is the **old side of this
+  record's diff**, and `previousRoute` is omitted. After and the searched area are always at this record's **head**.
+  Route numbers start at 1. Supply `currentRoute` for the route that shows these rows; omit it only for a previous
+  route with no current counterpart. The page lists those comparisons below the current routes. Each route can
+  occur only once per side; the explicit pairs take precedence over title matching when the page compares steps.
+- Each row quotes where the before obligation was stated. Give `after` for `preserved` (same obligation in the same
+   part of the workflow), `moved` (same obligation now lives elsewhere) and `changed` (a substantive difference,
+   even if it also moved). For `lost`, omit `after`, give `searched` with the checked head passage(s), and explain
+   in `reason` why the checked area supports the loss. For `unknown`, explain what could not be established and
+   include any relevant `after` or `searched` evidence that is available. The basis for the fate goes in `reason`
+  for every row. For a lost obligation, `currentStep` may name the one-based step in the current route that should
+  still enforce it. The page marks that phase; without a step the obligation remains in the route comparison.
+  `secondRead`, when present, records a reader and the result of that pass in `by` and `note`.
+- Each witness in `before`, `after` or `searched` is `{at, quote}`. Use the exact repository-relative `path:line` or
+  inclusive `path:first-last`, with all the full source lines in `quote` joined by `\n`, preserving spaces and with
+  no extra final newline. The field selects the revision; the address has no `(base)` suffix, alias, URL or internal
+  `ref`. A contiguous range can span multiple hunks only if all its lines are available from the correct revision.
+- `check` and `render` verify these witnesses against the relevant digest-checked saved patch (including hunk
+  context), or, where a full commit hash in the corresponding passport resolves in the explicitly supplied
+  `<repo>`, its committed file. If both contain a cited line they must agree. Neither the working tree nor a file
+  beside the record can fill a missing line. For an uncommitted revision, save the patch with enough context for the
+  witnesses. A missing or mismatched address, quote or route reference is an error. This check establishes the
+  addresses and lines, not meaning, which areas a reader actually searched or whether the inventory is exhaustive.
 
 ## Sources
 
@@ -332,8 +425,10 @@ is the owner's input, not a checked result. Decisions are never carried between 
 
 ## The page
 
-`report.mjs render` writes the page from the record and the saved diff alone, never a new record field. The owner
-answers each item on it and exports the answers as schema 9: proposals for the next step, not edits to the source.
+`report.mjs render` writes a page without a previous record from the record and the saved diff alone, never a new
+record field. When the record names a previous review, the comparison also reads its record and saved diff after
+checking both digests. The owner answers each item on the current page and exports the answers as schema 9: proposals
+for the next step, not edits to the source.
 
 The export is one payload behind the page's preview, its text and its JSON: the record's and the diff's
 digests, the key, `revision` (the passport's head, the revision the answers belong to, or `null`), the progress, and for each item its key, kind and status (`open`, `decided`, `answered`,
@@ -365,6 +460,7 @@ and the checking agents can read them. Cite them by `at` with a quote, by file a
 keys are places in the previous record — questions and ideas by number, findings by id — so it is read with it, and
 only when its `record_sha256` is the sha256 of that `review.json`; otherwise ask for the matching pair. A key the
 record does not hold is left out, and the response says so. A short review applies the same rules in its response.
+On a digest mismatch stop before mapping any response, even when the same key occurs in both records.
 
 - Read what changed since the previous head first — `git diff <previous head>..<head>` when the base stayed,
   `git range-diff <previous base>..<previous head> <base>..<head>` when it moved, the previous saved diff against
@@ -397,6 +493,8 @@ record does not hold is left out, and the response says so. A short review appli
   browser kept for the previous report on the items that read exactly the same in full — a conditional question under
   a parent that reads the same in full and the same variants — never by number; a record of
   a new revision takes the owner's answers through the export, as below.
+
+  A repeated sequence of changed lines in either diff needs a fresh review of that block.
 - **Replies.** Each comment of the export is answered in `replies`: `comment` quoting it, `place` as the export named
   it, `text` and `sources`. Decisions › Comments lists them at the place the comment had, never placed in this diff.
 - Each previous answer goes into this record's own fields; none is carried by number, and a previous item is named

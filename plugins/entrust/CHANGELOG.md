@@ -8,7 +8,64 @@ forensics remain in the repository references and release notes.
 - Review handoffs carry the reproducing action and expected consumer result into the fix plan.
   Orchestrated deliveries tie promised evidence to the revision handed over. Design work traces a
   named behavioural reference through its interaction and leaves unobserved states open.
+- Opening a phase step or transition with the keyboard focuses the revealed answer and scrolls its heading into view.
 - Added review exercises for rechecking findings after a revision, verifying the evidence behind a keep decision and distinguishing a callback observation from a downstream result.
+
+## 0.54.0 — 2026-12-01
+
+- Review summaries open with a verdict and route picker. Phased routes show steps, conditions, returns and evidence
+  under each phase, flag mapped obligation losses on their phase, and stack vertically on narrow screens. Older
+  records still render, with the route matrix and dependency graph available separately.
+- `report.mjs ground` flags unsupported options in literal Node examples that call a recognized closed parser,
+  including conditional flag instructions such as `rnd`'s `--installed`; shell comments are ignored. Script cards
+  separate documented calls from parser options when the reviewed checkout is available and label diff-only evidence.
+- The prose view handles headings with leading indentation, and Russian printouts localize built-in route actors.
+
+- Skill revision reports show the fate of each reviewed obligation alongside its route, with quotations from both
+  revisions or the area checked for a loss. `check` verifies the sources; the reviewer and second reader judge the
+  meaning. A rule can be shown as lost even when both versions use the same step names.
+
+- review's standalone page adds a skill-friendly presentation: Markdown files open in an
+  «As prose» view (formatted blocks with explanations, links and inline answer cards) beside raw «Diff», script files
+  open as «By meaning» summary cards (purpose, calling skill steps, CLI flags, exit codes, imports, exports and review
+  items) with a one-click switch to «Code», and skill reviews label the masthead and units accordingly.
+- Lanes compacts direct helper steps (`user`, `agent`, `script`) onto the same row as their session step with sticky
+  lane headers and responsive columns, omitting boilerplate sequential edge labels. The route matrix uses concise step
+  headings and distinguishes `unknown` from `other` confirmation markers; the route list separates skill flows from
+  internal code routes; route comparison matches retitled routes by unique name prefix and shows removed previous
+  routes; bulk-followed `research/` citations collapse into per-folder summaries while keeping active, unfollowed and
+  past-end citations in full.
+- `rnd/SKILL.md` requires attributable fact-level retirement decisions and source-record integrity checks on exported
+  answer bundles without coupling `rnd` to `review`. `review/SKILL.md` routes both whole-skill reviews and skill
+  changes/rewrites to `references/skill.md`, which defines scripts-by-meaning review, map-before-helpers order in multi
+  mode, compact phased routes (`<= 12` steps) and fact-by-fact checks on skill rewrites.
+
+- Review route selection has a named button with its expanded state; keyboard activation keeps focus, closing
+  returns it, and requirement links and route navigation remain available (E208).
+
+- Review continuations leave ambiguous blocks for a fresh review. If the same changed lines appeared twice in the
+  previous diff and only one occurrence remains, `carry` no longer assigns it the first block’s description or verdict (E209).
+
+- review reviews a skill as a whole. Its new page, `references/skill.md`, says what differs from a review of code:
+  the skill's folder against the empty tree as the diff, the owner's words as the task, a page's blocks divided to a
+  step, a table row or a list item, a route for each row of the skill's route table with the user's waits, the agents
+  it starts and the commands it runs as steps, and the outside places that cite its lines. A review of rnd by 0.53.1
+  left who waits, which agent starts and which script runs as words in a step's role, and found the ledger entries
+  that cite rnd's lines only by search.
+- A route's step may name its `actor`: `user`, `session`, `script`, or a fresh agent by its name; without it a step
+  in a file of prose is the session's and any other a script's. The page draws a route with an actor in lanes, beside
+  Flow and List, and the routes in lanes as a matrix of route by step on Summary; the printout gives each step's actor
+  and the matrix. `check` refuses an actor on a `states` route, a reserved word spelt another way and two spellings of
+  one agent. A record without `actor` is drawn and printed as before.
+- A recorded session confirms a route's step through `confirmedBy`, as a test does: a `ran` statement of what the
+  session did, at the revision of the skill it ran on, and the line of its record that shows the step. So the flow's
+  evidence words say a run where they said a test, «Confirmed by a run» for «Confirmed by a test» and «Подтверждено
+  запуском» for «Подтверждено тестом»: the one change every review shows.
+- `ground` saves in `ground.json` the places outside the diff that cite, as `path:line`, a line the diff adds or one
+  past the end of its file. `check` warns until the record follows each, by a place under the citing line's heading
+  or a coverage statement that names the file or its folder; the page lists them on Summary beside the entry points
+  the script found, and a step's panel lists those that cite its block. A review of a change that no tracked file
+  cites so sees nothing new.
 
 ## 0.53.2 — 2026-11-30
 

@@ -1,7 +1,7 @@
 name: CI
 
-# Every suite that needs no `codex` binary and calls no model, on both OSes: the driver has a macOS-only
-# call (the managed preferences plist), and Linux is otherwise unmeasured. Every job runs on Node 24 only.
+# Offline suites on Node 24. PRs run on Ubuntu without waiting for the hosted macOS queue.
+# Main and manual runs cover both Ubuntu and Apple silicon macOS.
 on:
   push:
     branches: [main]
@@ -10,6 +10,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   entrust:
@@ -24,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu, macos]
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu"]' || '["ubuntu","macos"]') }}
     steps:
       - uses: actions/checkout@v4
         with:

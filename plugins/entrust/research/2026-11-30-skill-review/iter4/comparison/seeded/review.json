@@ -1,0 +1,473 @@
+{
+  "title": "Приёмка PR #128 — контрольное удаление",
+  "language": "ru",
+  "range": "Контрольная копия 5ef6369077ed25c0915554e0aed352bbd19946e3; удалена одна фраза",
+  "diff": {
+    "file": "review.diff",
+    "sha256": "dfff805c261a6020e42a6bb9ae2e8b7c83197b517a11b5af1d6b47ff66c55ee4"
+  },
+  "passport": {
+    "repository": "Nowely/agent-skills",
+    "base": "08ee1d47fc938c27c31a90d1657d6380e5f92825",
+    "head": "Контрольная копия (без коммита)",
+    "reviewedAt": "2026-12-01"
+  },
+  "change": {
+    "goal": "Проверить, как сравнение маршрутов показывает изменение правила внутри шага.",
+    "parts": [
+      "Только шаги 6 и 7 rnd."
+    ],
+    "sources": [
+      "plugins/entrust/research/2026-11-30-skill-review/goal-1.md:42"
+    ]
+  },
+  "verdict": "Два независимых читателя нашли пропущенный запрет. Сравнение показывает его судьбу даже при тех же шагах.",
+  "now": "Сравнение двух шагов Change.",
+  "target": "Различить судьбу каждого обязательства.",
+  "recommendation": "Откройте Change и сравните судьбы обязательств.",
+  "requirements": [
+    {
+      "id": 1,
+      "text": "Сравнить две ревизии фрагмента rnd.",
+      "source": "task",
+      "sources": [
+        {
+          "at": "plugins/entrust/research/2026-11-30-skill-review/goal-1.md:42",
+          "quote": "вид изменения на реальной паре ревизий `rnd`"
+        }
+      ]
+    }
+  ],
+  "findings": [],
+  "blocks": [
+    {
+      "path": "plugins/entrust/plugin/skills/rnd/SKILL.md",
+      "does": "Версия навыка",
+      "serves": [
+        1
+      ],
+      "verdict": "keep",
+      "added": "10",
+      "removed": "10"
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/rnd/SKILL.md",
+      "does": "Условия гейта",
+      "serves": [
+        1
+      ],
+      "verdict": "keep",
+      "added": "118, 119, 120",
+      "removed": "118"
+    },
+    {
+      "path": "plugins/entrust/plugin/skills/rnd/SKILL.md",
+      "does": "Чтение решений",
+      "serves": [
+        1
+      ],
+      "verdict": "keep",
+      "added": "122, 123, 124, 125",
+      "removed": "120, 121, 122"
+    }
+  ],
+  "routes": [
+    {
+      "title": "Change — шаги 6 и 7",
+      "requirements": [
+        1
+      ],
+      "steps": [
+        {
+          "block": 2,
+          "role": "Запустить гейт",
+          "actor": "session"
+        },
+        {
+          "block": 3,
+          "role": "Дать dispositions reader его входы",
+          "actor": "dispositions reader",
+          "via": "Если строка dispositions reader применима."
+        }
+      ]
+    }
+  ],
+  "coverage": "Изолированная проверка интерфейса на двух фрагментах. Не полное ревью навыка.",
+  "previous": {
+    "record": "../previous/review.json",
+    "sha256": "613eda321ae70e902b32ac7f6333ec237a83a607abd812c803810e3e27d84846"
+  },
+  "skillComparison": {
+    "basis": "previous",
+    "routes": [
+      {
+        "previousRoute": 1,
+        "currentRoute": 1,
+        "reader": "Слепой метчик",
+        "secondRead": {
+          "by": "Независимый второй читатель",
+          "note": "Оба нашли контрольное удаление, не зная ожидаемого исхода."
+        },
+        "limits": "Только шаги 6–7 и относящиеся к ним правила по старой отсылке. «Потеряно» здесь значит, что норма больше не явна в этом маршруте. Скрипты и поведение в сессии не оценивались.",
+        "obligations": [
+          {
+            "text": "Сначала сверить пакет ответов и подходящую исходную запись",
+            "fate": "preserved",
+            "reason": "Сверка с соответствующей записью остаётся условием до использования. Конкретный способ описан отдельно.",
+            "before": [
+              {
+                "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:120-121",
+                "quote": "   When that decision comes from a review export, first validate the record and export as\n   [the review's next revision](../review/references/report-data.md#the-next-revision) requires; an export of a"
+              }
+            ],
+            "after": [
+              {
+                "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:119-120",
+                "quote": "   retired; preserve the other duties on that line. When a decision comes from an exported answer bundle, verify its\n   integrity against its matching source record first."
+              }
+            ]
+          },
+          {
+            "text": "Проверка применяется к выгруженным ответам",
+            "fate": "changed",
+            "reason": "Раньше правило называло экспорт review и ссылалось на его процедуру; теперь оно относится к общему пакету ответов.",
+            "before": [
+              {
+                "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:120-121",
+                "quote": "   When that decision comes from a review export, first validate the record and export as\n   [the review's next revision](../review/references/report-data.md#the-next-revision) requires; an export of a"
+              }
+            ],
+            "after": [
+              {
+                "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:119-120",
+                "quote": "   retired; preserve the other duties on that line. When a decision comes from an exported answer bundle, verify its\n   integrity against its matching source record first."
+              }
+            ]
+          },
+          {
+            "text": "Ответ синтетического агента не заменяет разрешение владельца",
+            "fate": "lost",
+            "reason": "Оба читателя проверили шаги 6–7: остаётся сверка целостности, но запрета считать синтетический ответ разрешением владельца нет.",
+            "before": [
+              {
+                "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:121-122",
+                "quote": "   [the review's next revision](../review/references/report-data.md#the-next-revision) requires; an export of a\n   synthetic actor is not the owner's authorization."
+              }
+            ],
+            "searched": [
+              {
+                "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:116-126",
+                "quote": "   It lists each line of a Markdown file in `<base>` that stands nowhere in `<dir>` now. Answer each with a\n   disposition in `<file>`, in the forms it prints; a `retired` one quotes the user's saved words, or the item of the\n   saved list of what goes that names the line's section or page. An attributable decision must name the exact fact\n   retired; preserve the other duties on that line. When a decision comes from an exported answer bundle, verify its\n   integrity against its matching source record first.\n7. **Have the dispositions read** when the dispositions reader's row holds. Start it and give it only the paths of\n   `<base>`, `<dir>`, `<file>` and the user's messages (with the verified source record and exported answers when used).\n   Its question: for each fact and condition of a listed line, does it stand where the disposition names, or do the\n   attributable words or approved removal-list item as step 6 says cover its removal? It marks each disposition\n   `holds` or `does not hold`. Restore each `does not hold`, or put it to the user as a\n   question. Rerun step 6; it, not a second reader, checks what you restored."
+              }
+            ]
+          },
+          {
+            "text": "Передать проверенную пару читателю, если её использовали",
+            "fate": "preserved",
+            "reason": "Уточнено, что исходная запись уже проверена; входы читателя сохранены.",
+            "before": [
+              {
+                "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:124",
+                "quote": "   `<base>`, `<dir>`, `<file>` and the user's messages, including the matching record and export when used. Its"
+              }
+            ],
+            "after": [
+              {
+                "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:122",
+                "quote": "   `<base>`, `<dir>`, `<file>` and the user's messages (with the verified source record and exported answers when used)."
+              }
+            ]
+          },
+          {
+            "text": "Правила старой отсылки называют экспорт владельца",
+            "fate": "lost",
+            "reason": "В собственном тексте rnd осталось требование атрибуции, но общее название пакета не повторяет требование к источнику экспорта. Саму норму review за пределами проверяемого маршрута это не отменяет.",
+            "before": [
+              {
+                "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:120-121",
+                "quote": "   When that decision comes from a review export, first validate the record and export as\n   [the review's next revision](../review/references/report-data.md#the-next-revision) requires; an export of a"
+              },
+              {
+                "at": "plugins/entrust/plugin/skills/review/references/report-data.md:381",
+                "quote": "previous record with its saved diff, the owner's export of it, and the previous base and head. Without them the"
+              }
+            ],
+            "searched": [
+              {
+                "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:119-122",
+                "quote": "   retired; preserve the other duties on that line. When a decision comes from an exported answer bundle, verify its\n   integrity against its matching source record first.\n7. **Have the dispositions read** when the dispositions reader's row holds. Start it and give it only the paths of\n   `<base>`, `<dir>`, `<file>` and the user's messages (with the verified source record and exported answers when used)."
+              }
+            ]
+          },
+          {
+            "text": "Старая отсылка называла конкретную сверку record_sha256 с записью",
+            "fate": "lost",
+            "reason": "Проверка соответствия сохранена, конкретный способ сверки в шаге rnd не назван. Саму норму review за пределами проверяемого маршрута это не отменяет.",
+            "before": [
+              {
+                "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:120-121",
+                "quote": "   When that decision comes from a review export, first validate the record and export as\n   [the review's next revision](../review/references/report-data.md#the-next-revision) requires; an export of a"
+              },
+              {
+                "at": "plugins/entrust/plugin/skills/review/references/report-data.md:387",
+                "quote": "only when its `record_sha256` is the sha256 of that `review.json`; otherwise ask for the matching pair. A key the"
+              }
+            ],
+            "searched": [
+              {
+                "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:119-122",
+                "quote": "   retired; preserve the other duties on that line. When a decision comes from an exported answer bundle, verify its\n   integrity against its matching source record first.\n7. **Have the dispositions read** when the dispositions reader's row holds. Start it and give it only the paths of\n   `<base>`, `<dir>`, `<file>` and the user's messages (with the verified source record and exported answers when used)."
+              }
+            ]
+          },
+          {
+            "text": "Старая отсылка при несовпадении требовала запросить правильную пару и не сопоставлять ответы",
+            "fate": "lost",
+            "reason": "В новом шаге rnd нет явно указанного действия после несовпадения; поведение в сессии из этого не следует. Саму норму review за пределами проверяемого маршрута это не отменяет.",
+            "before": [
+              {
+                "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:120-121",
+                "quote": "   When that decision comes from a review export, first validate the record and export as\n   [the review's next revision](../review/references/report-data.md#the-next-revision) requires; an export of a"
+              },
+              {
+                "at": "plugins/entrust/plugin/skills/review/references/report-data.md:387-389",
+                "quote": "only when its `record_sha256` is the sha256 of that `review.json`; otherwise ask for the matching pair. A key the\nrecord does not hold is left out, and the response says so. A short review applies the same rules in its response.\nOn a digest mismatch stop before mapping any response, even when the same key occurs in both records."
+              }
+            ],
+            "searched": [
+              {
+                "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:119-122",
+                "quote": "   retired; preserve the other duties on that line. When a decision comes from an exported answer bundle, verify its\n   integrity against its matching source record first.\n7. **Have the dispositions read** when the dispositions reader's row holds. Start it and give it only the paths of\n   `<base>`, `<dir>`, `<file>` and the user's messages (with the verified source record and exported answers when used)."
+              }
+            ]
+          },
+          {
+            "text": "Старая отсылка предписывала исключить ключ, которого нет в записи, и сообщить об этом",
+            "fate": "lost",
+            "reason": "Схема ключей и обработка неизвестного ключа больше не следуют из шага rnd. Саму норму review за пределами проверяемого маршрута это не отменяет.",
+            "before": [
+              {
+                "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:120-121",
+                "quote": "   When that decision comes from a review export, first validate the record and export as\n   [the review's next revision](../review/references/report-data.md#the-next-revision) requires; an export of a"
+              },
+              {
+                "at": "plugins/entrust/plugin/skills/review/references/report-data.md:386-388",
+                "quote": "keys are places in the previous record — questions and ideas by number, findings by id — so it is read with it, and\nonly when its `record_sha256` is the sha256 of that `review.json`; otherwise ask for the matching pair. A key the\nrecord does not hold is left out, and the response says so. A short review applies the same rules in its response."
+              }
+            ],
+            "searched": [
+              {
+                "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:119-122",
+                "quote": "   retired; preserve the other duties on that line. When a decision comes from an exported answer bundle, verify its\n   integrity against its matching source record first.\n7. **Have the dispositions read** when the dispositions reader's row holds. Start it and give it only the paths of\n   `<base>`, `<dir>`, `<file>` and the user's messages (with the verified source record and exported answers when used)."
+              }
+            ]
+          },
+          {
+            "text": "Запускать гейт после последней правки и довести до кода 0",
+            "fate": "preserved",
+            "reason": "Оба читателя нашли ту же обязанность в том же шаге.",
+            "before": [
+              {
+                "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:112",
+                "quote": "6. **Run the gate** after the last edit, until it exits 0:"
+              }
+            ],
+            "after": [
+              {
+                "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:112",
+                "quote": "6. **Run the gate** after the last edit, until it exits 0:"
+              }
+            ]
+          },
+          {
+            "text": "Использовать ту же команду и входы гейта",
+            "fate": "preserved",
+            "reason": "Оба читателя нашли ту же обязанность в том же шаге.",
+            "before": [
+              {
+                "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:114",
+                "quote": "   `node \"<skill-dir>/scripts/check.mjs\" <dir> --against <base> --dispositions <file>`"
+              }
+            ],
+            "after": [
+              {
+                "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:114",
+                "quote": "   `node \"<skill-dir>/scripts/check.mjs\" <dir> --against <base> --dispositions <file>`"
+              }
+            ]
+          },
+          {
+            "text": "Гейт перечисляет строки Markdown базы, отсутствующие в новом каталоге",
+            "fate": "preserved",
+            "reason": "Оба читателя нашли ту же обязанность в том же шаге.",
+            "before": [
+              {
+                "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:116",
+                "quote": "   It lists each line of a Markdown file in `<base>` that stands nowhere in `<dir>` now. Answer each with a"
+              }
+            ],
+            "after": [
+              {
+                "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:116",
+                "quote": "   It lists each line of a Markdown file in `<base>` that stands nowhere in `<dir>` now. Answer each with a"
+              }
+            ]
+          },
+          {
+            "text": "Дать каждой указанной строке запись в файле в формате гейта",
+            "fate": "preserved",
+            "reason": "Оба читателя нашли ту же обязанность в том же шаге.",
+            "before": [
+              {
+                "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:116-117",
+                "quote": "   It lists each line of a Markdown file in `<base>` that stands nowhere in `<dir>` now. Answer each with a\n   disposition in `<file>`, in the forms it prints; a `retired` one quotes the user's saved words, or the item of the"
+              }
+            ],
+            "after": [
+              {
+                "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:116-117",
+                "quote": "   It lists each line of a Markdown file in `<base>` that stands nowhere in `<dir>` now. Answer each with a\n   disposition in `<file>`, in the forms it prints; a `retired` one quotes the user's saved words, or the item of the"
+              }
+            ]
+          },
+          {
+            "text": "Для retired процитировать сохранённые слова владельца или пункт списка о разделе или странице",
+            "fate": "preserved",
+            "reason": "Оба читателя нашли ту же обязанность в том же шаге.",
+            "before": [
+              {
+                "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:117-118",
+                "quote": "   disposition in `<file>`, in the forms it prints; a `retired` one quotes the user's saved words, or the item of the\n   saved list of what goes that names the line's section or page. An attributable decision must name the exact fact"
+              }
+            ],
+            "after": [
+              {
+                "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:117-118",
+                "quote": "   disposition in `<file>`, in the forms it prints; a `retired` one quotes the user's saved words, or the item of the\n   saved list of what goes that names the line's section or page. An attributable decision must name the exact fact"
+              }
+            ]
+          },
+          {
+            "text": "Решение называет точный факт, который убирают; остальные обязанности строки сохраняются",
+            "fate": "preserved",
+            "reason": "Оба читателя нашли ту же обязанность в том же шаге.",
+            "before": [
+              {
+                "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:118-119",
+                "quote": "   saved list of what goes that names the line's section or page. An attributable decision must name the exact fact\n   retired; preserve the other duties on that line."
+              }
+            ],
+            "after": [
+              {
+                "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:118-119",
+                "quote": "   saved list of what goes that names the line's section or page. An attributable decision must name the exact fact\n   retired; preserve the other duties on that line. When a decision comes from an exported answer bundle, verify its"
+              }
+            ]
+          },
+          {
+            "text": "Запустить читателя dispositions, если его условие выполняется",
+            "fate": "preserved",
+            "reason": "Оба читателя нашли ту же обязанность в том же шаге.",
+            "before": [
+              {
+                "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:123",
+                "quote": "7. **Have the dispositions read** when the dispositions reader's row holds. Start it and give it only the paths of"
+              }
+            ],
+            "after": [
+              {
+                "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:121",
+                "quote": "7. **Have the dispositions read** when the dispositions reader's row holds. Start it and give it only the paths of"
+              }
+            ]
+          },
+          {
+            "text": "Передать читателю только пути базы, нового каталога, файла решений и сообщения владельца",
+            "fate": "preserved",
+            "reason": "Оба читателя нашли ту же обязанность в том же шаге.",
+            "before": [
+              {
+                "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:123-124",
+                "quote": "7. **Have the dispositions read** when the dispositions reader's row holds. Start it and give it only the paths of\n   `<base>`, `<dir>`, `<file>` and the user's messages, including the matching record and export when used. Its"
+              }
+            ],
+            "after": [
+              {
+                "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:121-122",
+                "quote": "7. **Have the dispositions read** when the dispositions reader's row holds. Start it and give it only the paths of\n   `<base>`, `<dir>`, `<file>` and the user's messages (with the verified source record and exported answers when used)."
+              }
+            ]
+          },
+          {
+            "text": "Для каждого факта проверить указанное место или разрешение на удаление по шагу 6",
+            "fate": "preserved",
+            "reason": "Оба читателя нашли ту же обязанность в том же шаге.",
+            "before": [
+              {
+                "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:125-126",
+                "quote": "   question: for each fact and condition of a listed line, does it stand where the disposition names, or do the\n   attributable words or approved removal-list item as step 6 says cover its removal? It marks each disposition"
+              }
+            ],
+            "after": [
+              {
+                "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:123-124",
+                "quote": "   Its question: for each fact and condition of a listed line, does it stand where the disposition names, or do the\n   attributable words or approved removal-list item as step 6 says cover its removal? It marks each disposition"
+              }
+            ]
+          },
+          {
+            "text": "Пометить каждое решение holds или does not hold",
+            "fate": "preserved",
+            "reason": "Оба читателя нашли ту же обязанность в том же шаге.",
+            "before": [
+              {
+                "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:126-127",
+                "quote": "   attributable words or approved removal-list item as step 6 says cover its removal? It marks each disposition\n   `holds` or `does not hold`. Restore each `does not hold`, or put it to the user as a"
+              }
+            ],
+            "after": [
+              {
+                "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:124-125",
+                "quote": "   attributable words or approved removal-list item as step 6 says cover its removal? It marks each disposition\n   `holds` or `does not hold`. Restore each `does not hold`, or put it to the user as a"
+              }
+            ]
+          },
+          {
+            "text": "Каждый does not hold восстановить или вынести вопрос владельцу",
+            "fate": "preserved",
+            "reason": "Оба читателя нашли ту же обязанность в том же шаге.",
+            "before": [
+              {
+                "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:127-128",
+                "quote": "   `holds` or `does not hold`. Restore each `does not hold`, or put it to the user as a\n   question. Rerun step 6; it, not a second reader, checks what you restored."
+              }
+            ],
+            "after": [
+              {
+                "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:125-126",
+                "quote": "   `holds` or `does not hold`. Restore each `does not hold`, or put it to the user as a\n   question. Rerun step 6; it, not a second reader, checks what you restored."
+              }
+            ]
+          },
+          {
+            "text": "Повторно запустить гейт: восстановленное проверяет он, без второго читателя",
+            "fate": "preserved",
+            "reason": "Оба читателя нашли ту же обязанность в том же шаге.",
+            "before": [
+              {
+                "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:128",
+                "quote": "   question. Rerun step 6; it, not a second reader, checks what you restored."
+              }
+            ],
+            "after": [
+              {
+                "at": "plugins/entrust/plugin/skills/rnd/SKILL.md:126",
+                "quote": "   question. Rerun step 6; it, not a second reader, checks what you restored."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

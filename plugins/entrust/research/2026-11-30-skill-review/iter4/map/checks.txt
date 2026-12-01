@@ -1,0 +1,3 @@
+Scope: rnd steps 6–7 at 5ef6369077ed25c0915554e0aed352bbd19946e3; target files were not edited.
+Ran: node plugins/entrust/evals/skill-check.test.mjs from the repository root — all 24 passed.
+The script and its suite match the reviewed commit. The tests exercise gate outcomes, not the dispositions reader or owner branch.

@@ -3,6 +3,11 @@
 // and their callers, dispatch cases, listeners, handlers, routes — matched against the record's routes. The script's
 // list is never complete: static search misses calls made through names it cannot see, and finds functions that are no
 // behaviour. What it is for is the disagreement: a quote that is not where it says, and a place no route follows.
+// It also lists the places outside the diff that cite the diff's lines as `path:line` — a ledger's entry, a note, a
+// comment — for the record to follow or to say it did not. That search has its limits: it reads `path:line` only, so a
+// decision that names a heading is not found; it cannot tell a citation of an earlier revision from one of this one; a
+// citation of an unchanged line that insertions above have moved is not found; a bare base name that several tracked
+// files share, and a path written relative to the citing file with ./ or ../, name no file and are left out.
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
@@ -10,6 +15,10 @@ import { address } from "./diff.mjs";
 import { purposeOfPath, sameRevision } from "./review.mjs";
 
 const git = (dir, args) => spawnSync("git", ["-C", dir, ...args], { encoding: "utf8", maxBuffer: 512 * 1024 * 1024 });
+// A line of `git grep -n <commit>`: its path, its line number and its text.
+const grepRow = (row) => /^[^:]+:(.+?):(\d+):(.*)$/.exec(row);
+// A Markdown heading: where scaffold divides a page into blocks, and where a citation's section begins.
+export const HEADING = /^#{1,6}\s/;
 // The text without its whitespace, but whitespace inside a quoted string is kept: `"a b"` is not `"ab"`. `open` is the
 // string the text begins in, when it begins inside one.
 function strip(s, open = "") {
@@ -26,7 +35,7 @@ function strip(s, open = "") {
   return out;
 }
 // A place `path:line` or `path:line-line`; one marked `(base)` is at the base and is not read here.
-const placeOf = (at) => { const m = /^(.+?):(\d+)(?:-(\d+))?$/.exec(String(at).trim()); return m ? { path: m[1], from: +m[2], to: +(m[3] ?? m[2]) } : null; };
+export const placeOf = (at) => { const m = /^(.+?):(\d+)(?:-(\d+))?$/.exec(String(at).trim()); return m ? { path: m[1], from: +m[2], to: +(m[3] ?? m[2]) } : null; };
 const looksLikeFile = (p) => /[/\\]/.test(p) || /\.[A-Za-z0-9]{1,6}$/.test(p);
 
 // The checkout a review was made from: its top level and the commit it is at, or the directory alone when it is no git
@@ -41,7 +50,8 @@ export function checkoutOf(dir) {
 // file, and a line keeps no carriage return. `many` reads a list of files at the commit in one git process.
 const linesOf = (text) => text.split("\n").map((l) => l.replace(/\r$/, ""));
 function reader(root, sha) {
-  const cache = new Map();
+  const cache = new Map(), diagnostics = new Map();
+  let failed = false;
   const inside = (rel) => { const abs = path.resolve(root, rel); return abs !== root && abs.startsWith(root + path.sep) ? path.relative(root, abs).split(path.sep).join("/") : null; };
   const many = (rels) => {
     const want = [...new Set(rels)].filter((rel) => !cache.has(rel));
@@ -49,15 +59,23 @@ function reader(root, sha) {
     const ok = want.filter((rel) => { const at = inside(rel); if (!at || /\n/.test(at)) { cache.set(rel, null); return false; } return true; });
     if (!ok.length) return;
     const r = spawnSync("git", ["-C", root, "cat-file", "--batch"], { input: ok.map((rel) => `${sha}:${inside(rel)}\n`).join(""), maxBuffer: 1024 * 1024 * 1024 });
+    if (r.status !== 0 || r.signal || r.error || r.stderr?.length) {
+      failed = true;
+      console.error(`warning: git cat-file --batch status ${r.status}${r.signal ? `, signal ${r.signal}` : ""}${r.error ? `, ${r.error}` : ""}${r.stderr?.length ? `\n${r.stderr.toString("utf8").trimEnd()}` : ""}`);
+    }
     const out = r.status === 0 ? r.stdout : Buffer.alloc(0);
     let at = 0;
     for (const rel of ok) {
       const eol = out.indexOf(10, at);
-      if (eol < 0) { cache.set(rel, null); continue; }
-      const head = out.subarray(at, eol).toString("utf8").split(" ");
+      if (eol < 0) { diagnostics.set(rel, `incomplete output: ${out.subarray(at).toString("utf8")}`); cache.set(rel, null); continue; }
+      const line = out.subarray(at, eol).toString("utf8"), head = line.split(" ");
       at = eol + 1;
-      if (head.length !== 3) { cache.set(rel, null); continue; }
+      if (head.length !== 3) { diagnostics.set(rel, line); cache.set(rel, null); continue; }
       const size = +head[2];
+      if (!Number.isSafeInteger(size) || size < 0 || at + size >= out.length || out[at + size] !== 10) {
+        diagnostics.set(rel, `incomplete output after ${line}`); cache.set(rel, null); at = out.length; continue;
+      }
+      if (head[1] !== "blob") diagnostics.set(rel, line);
       cache.set(rel, head[1] === "blob" ? linesOf(out.subarray(at, at + size).toString("utf8")) : null);
       at += size + 1;
     }
@@ -74,22 +92,28 @@ function reader(root, sha) {
     return lines;
   };
   read.many = many;
+  read.failed = () => failed;
+  read.diagnostic = (rel) => diagnostics.get(rel);
   return read;
 }
 
-// Every {at, quote} in the record that claims the reviewed code or the files beside the record. A reply's place is in
-// the previous review's diff, and the previous record and the comparison inventory have their own: none is read here.
-export function quotedPlaces(review) {
-  const out = [], SKIP = new Set(["diff", "replies", "previous", "comparisonReview"]);
+// Every entry of the record that names a place, `at`, with where it stands in the record: the places the record claims
+// in the reviewed code or the files beside it. A reply's place is in the previous review's diff, and the previous record
+// and the comparison inventory have their own: none of theirs is taken.
+function placesIn(review) {
+  const out = [], SKIP = new Set(["diff", "replies", "previous", "comparisonReview", "skillComparison"]);
   const walk = (v, where) => {
     if (Array.isArray(v)) return v.forEach((x, i) => walk(x, `${where}/${i}`));
     if (!v || typeof v !== "object") return;
-    if (typeof v.at === "string" && typeof v.quote === "string" && v.quote.trim()) out.push({ who: where || "/", at: v.at, quote: v.quote, revision: typeof v.revision === "string" ? v.revision : null });
+    if (typeof v.at === "string") out.push({ who: where || "/", item: v });
     for (const [k, x] of Object.entries(v)) if (!SKIP.has(k)) walk(x, `${where}/${k}`);
   };
   walk(review, "");
   return out;
 }
+// Every {at, quote} of those places, each to be read at its place.
+export const quotedPlaces = (review) => placesIn(review).filter(({ item }) => typeof item.quote === "string" && item.quote.trim())
+  .map(({ who, item }) => ({ who, at: item.at, quote: item.quote, revision: typeof item.revision === "string" ? item.revision : null }));
 
 // The string a text is inside at position p, read from its start: "" or the quote character that opened it.
 function openAt(s, p) {
@@ -366,7 +390,7 @@ export function candidatesOf(files, checkout, { perName = 12, calls = 120 } = {}
     // a call: the name, or a member of one object, `m.total(`, `this.save(`; never one deeper in a chain
     CALL.re = new RegExp(`(?<![\\w$.])((?:[A-Za-z_$][\\w$]*\\.)?)(${names.join("|")})\\s*\\(`, "g");
     const per = new Map();
-    const rows = (r.status === 0 ? r.stdout.split("\n") : []).map((row) => /^[^:]+:(.+?):(\d+):(.*)$/.exec(row)).filter((m) => m && running(m[1]));
+    const rows = (r.status === 0 ? r.stdout.split("\n") : []).map(grepRow).filter((m) => m && running(m[1]));
     const added = new Set(files.flatMap((f) => f.hunks.flat().filter((l) => l.kind === "add").map((l) => `${f.path}:${l.new}`)));
     const hits = rows.filter((m) => !added.has(`${m[1]}:${m[2]}`)).flatMap((m) => callsIn(m[3], /\.py$/.test(m[1])).map((hit) => ({ m, hit }))).filter(({ m, hit }) => definitionIn(m[3]) !== hit[2]);
     read.many(hits.map(({ m }) => m[1]));
@@ -436,6 +460,225 @@ export function onRoute(c, review, owner) {
   const named = (hay) => new RegExp(`(?<![\\w$-])${c.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w$-])`).test(hay);
   return routes.some((r) => (r.steps ?? []).some((s) => blocks.has(s.block - 1) || (s.at && same(s.at)))
     || [...text(r).matchAll(/([\w./-]+:\d+(?:-\d+)?)/g)].some((m) => same(m[1])) || (c.kind !== "call" && named(code(r))));
+}
+
+// The places in the repository's tracked text files at the reviewed commit that cite a line the diff adds, or a line
+// past the end of a file of the diff, as `path:line` or `path:line-line`; a line the diff adds cites nothing outside it.
+// One search, at the commit, for the base names of the diff's files, each followed by a colon; a token's path names a
+// file when it is that tracked path or a tail of exactly one at a `/`. A citation keeps its line as its quote, and in a
+// page the section it stands in, from its heading to the line before the next, where a place of the record follows it;
+// one past the end keeps the file's length. Callers are not listed without a commit, nor are these: null then. `limit` bounds the list,
+// as `perName` and `calls` bound the candidates, and `more` counts what it left out.
+export function citationsOf(files, checkout, { limit = 2000 } = {}) {
+  if (!checkout.sha) return null;
+  const tree = git(checkout.root, ["ls-tree", "-r", "-z", "--name-only", checkout.sha]);
+  const bases = [...new Set(files.map((f) => path.posix.basename(f.path)))];
+  const hits = git(checkout.root, ["grep", "-z", "-n", "-I", "-F", "--full-name", ...bases.flatMap((b) => ["-e", `${b}:`]), checkout.sha, "--"]);
+  let unconfirmed = false;
+  for (const [name, result, statuses] of [["ls-tree", tree, [0]], ["grep", hits, [0, 1]]]) {
+    if (result.error || result.signal || !statuses.includes(result.status) || result.stderr) {
+      console.error(`warning: citation search not confirmed: git ${name} status ${result.status}${result.signal ? `, signal ${result.signal}` : ""}${result.error ? `, ${result.error}` : ""}${result.stderr ? `\n${result.stderr.trimEnd()}` : ""}`);
+      unconfirmed = true;
+    }
+  }
+  if (unconfirmed) return null;
+  const tracked = tree.stdout.split("\0").filter(Boolean), read = reader(path.resolve(checkout.root), checkout.sha), named = new Map();
+  const fileOf = (p) => { if (!named.has(p)) { const all = tracked.filter((t) => t === p || t.endsWith(`/${p}`)); named.set(p, all.length === 1 ? all[0] : null); } return named.get(p); };
+  const inDiff = new Set(files.map((f) => f.path)), added = new Set(files.flatMap((f) => f.hunks.flat().filter((l) => l.kind === "add").map((l) => `${f.path}:${l.new}`)));
+  const token = new RegExp(`([\\w.@/-]*(?:${bases.map((b) => b.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})):(\\d+)(?:-(\\d+))?`, "g");
+  // With -z, Git separates the revision:path and line number with NULs, then ends the text with a newline.
+  const rows = [], output = hits.stdout, prefix = `${checkout.sha}:`;
+  for (let at = 0; at < output.length;) {
+    const endPath = output.indexOf("\0", at), endNumber = output.indexOf("\0", endPath + 1), endText = output.indexOf("\n", endNumber + 1);
+    const name = endPath < 0 ? "" : output.slice(at, endPath), n = endNumber < 0 ? "" : output.slice(endPath + 1, endNumber);
+    if (endPath < 0 || endNumber < 0 || endText < 0 || !name.startsWith(prefix) || !/^[1-9]\d*$/.test(n)) {
+      console.error("warning: citation search not confirmed: git grep returned incomplete or unrecognised output");
+      return null;
+    }
+    const rel = name.slice(prefix.length);
+    if (!added.has(`${rel}:${n}`)) rows.push([null, rel, n, output.slice(endNumber + 1, endText)]);
+    at = endText + 1;
+  }
+  if (hits.status === 0 && !output.length) {
+    console.error("warning: citation search not confirmed: git grep returned no output with status 0");
+    return null;
+  }
+  const length = (p) => { const lines = read(p); return lines && (lines.at(-1) === "" ? lines.length - 1 : lines.length); };
+  // A page's headings: a citation's section runs from the one above it to the next.
+  const headings = new Map(), sectionOf = (p, n) => {
+    if (!headings.has(p)) headings.set(p, (read(p) ?? []).flatMap((t, k) => HEADING.test(t) ? [k + 1] : []));
+    const all = headings.get(p), next = all.find((h) => h > n);
+    return [all.filter((h) => h <= n).at(-1) ?? 1, (next ?? length(p) + 1) - 1];
+  };
+  const required = [...new Set(rows.flatMap((m) => [m[1], ...[...m[3].matchAll(token)].map((t) => fileOf(t[1])).filter((p) => p && inDiff.has(p))]))];
+  read.many(required);
+  for (const rel of required) if (!read(rel)) {
+    console.error(`warning: citation search not confirmed: git cat-file could not read ${rel}: ${read.diagnostic(rel) ?? "no output"}`);
+    return null;
+  }
+  const citations = [], seen = new Set();
+  let more = 0;
+  for (const [, at, n, text] of rows) for (const t of text.matchAll(token)) {
+    const file = fileOf(t[1]), from = +t[2], to = Math.max(from, +(t[3] ?? t[2])), size = file && inDiff.has(file) ? length(file) : null;
+    if (size === null) continue;
+    let adds = false;
+    for (let k = from; k <= Math.min(to, size) && !adds; k++) adds = added.has(`${file}:${k}`);
+    const cites = `${file}:${from}${to > from ? `-${to}` : ""}`, key = `${at}:${n}\n${cites}`;
+    if ((!adds && from <= size) || seen.has(key)) continue;
+    seen.add(key);
+    if (citations.length >= limit) { more++; continue; }
+    citations.push({ at: `${at}:${n}`, cites, quote: text.trim().slice(0, 160), ...(purposeOfPath(at) === "docs" ? { in: sectionOf(at, +n) } : {}), ...(adds ? {} : { beyond: true, lines: size }) });
+  }
+  if (read.failed()) return null;
+  return { citations, more };
+}
+
+// The places outside the diff that `ground` found citing its lines, each with its citing file and marked whether the
+// record follows it: a place the record claims (an `at`, as placesIn takes them) lies in the citing file and overlaps
+// the citation's section, from its heading to the next, or its line where it has none; or a coverage statement names in
+// backticks the citing file or a directory that holds it, as onRoute reads a route's words for a name. Counted as
+// listed, with those found past the limit and not listed; null when `ground` listed none, as it did not before it looked.
+export function followedCitations(g, review) {
+  if (!Array.isArray(g?.citations)) return null;
+  const places = placesIn(review).map(({ item }) => placeOf(item.at)).filter(Boolean);
+  const named = (Array.isArray(review.coverageStructured) ? review.coverageStructured : [])
+    .flatMap((c) => typeof c?.text === "string" ? [...c.text.matchAll(/`([^`]+)`/g)].map((m) => m[1].trim()).filter(Boolean) : []);
+  const list = g.citations.map((c) => {
+    const p = placeOf(c?.at ?? ""), span = p && (Array.isArray(c.in) ? { path: p.path, from: c.in[0], to: c.in[1] } : p);
+    const followed = Boolean(p) && (places.some((q) => overlaps(q, span)) || named.some((n) => p.path === n || p.path.startsWith(n.endsWith("/") ? n : `${n}/`)));
+    return { at: c?.at, file: p?.path ?? c?.at, cites: c?.cites, quote: c?.quote ?? "", in: Array.isArray(c?.in) ? c.in : null, beyond: c?.beyond === true, lines: Number.isInteger(c?.lines) ? c.lines : null, followed };
+  });
+  return { found: list.length, files: new Set(list.map((c) => c.file)).size, beyond: list.filter((c) => c.beyond).length,
+    more: Number.isInteger(g.citations_more) ? g.citations_more : 0, list };
+}
+
+// Recognize the closed argv loop used by skill checkers. A usage string or a
+// collection of flag literals alone is not evidence that other options fail.
+function closedOptions(lines) {
+  const loop = /^\s*for \(let args = process\.argv\.slice\(2\), i = 0; i < args\.length; i\+\+\) \{$/;
+  const option = /^\s*if \((.+)\) option\[args\[i\]\.slice\(2\)\] = args\[\+\+i\] \?\? "";$/;
+  const reject = /^\s*const unknown = dirs\.find\(\(d\) => d\.startsWith\("-"\)\);$/;
+  const start = lines.findIndex((line) => loop.test(line));
+  if (start === -1) return null;
+  const condition = option.exec(lines[start + 1] ?? "")?.[1];
+  if (!condition || lines[start + 2]?.trim() !== "else dirs.push(args[i]);" || lines[start + 3]?.trim() !== "}") return null;
+  const guard = lines.findIndex((line, i) => i > start && reject.test(line));
+  if (guard === -1 || !/^\s*if \(unknown\) usage\(/.test(lines[guard + 1] ?? "")) return null;
+  const usage = lines.findIndex((line, i) => i > start && /^\s*const usage = \(\w+\) => \{$/.test(line));
+  if (usage === -1 || usage > guard || !/^\s*process\.exit\(2\);\s*\};/m.test(lines.slice(usage, guard).join("\n"))) return null;
+  const options = condition.split(/\s+\|\|\s+/).map((part) => /^args\[i\] === "(--[a-z][\w-]*)"$/.exec(part)?.[1]);
+  return options.every(Boolean) ? { options, line: start + 2 } : null;
+}
+
+const skillFolder = (name) => /^((?:.*\/)?skills\/[^/]+)\//.exec(name)?.[1];
+const markdownPage = /\.md$/i;
+const jsEntry = /\.[cm]?js$/;
+
+// Literal words only. An unquoted # at the start of a word ends the shell example.
+function literalArgs(command) {
+  const words = [], word = /\s*((?:"[^"]*"|'[^']*'|[^\s"'])+)/gy;
+  for (let m; (m = word.exec(command));) {
+    if (m[1].startsWith("#")) return words;
+    if (/[;&|$\\`]/.test(m[1])) return null;
+    words.push(m[1]);
+    if (word.lastIndex === command.length) return words;
+  }
+  return null;
+}
+
+function optionWords(args, options) {
+  const flags = new Set();
+  for (let k = 0; k < args.length; k++) {
+    const arg = args[k].replace(/^(['"])(.*)\1$/, "$2");
+    if (/^--[a-z][\w-]*(?:=.*)?$/.test(arg)) flags.add(arg);
+    if (options.includes(arg)) k++;
+  }
+  return [...flags];
+}
+
+// Inspect documented calls in the skill whose page or script changed. The closed
+// parser also supplies the script card's accepted options, separate from each invocation.
+export function cliEvidenceOf(files, checkout) {
+  const changed = new Map(files.filter((f) => markdownPage.test(f.path) || jsEntry.test(f.path)).map((f) => [f.path,
+    new Set(f.hunks.flat().filter((l) => l.kind === "add").map((l) => l.new))]));
+  const skills = [...new Set([...changed.keys()].map(skillFolder).filter(Boolean))];
+  const mismatches = [], contracts = new Map();
+  if (!skills.length) return { mismatches, contracts };
+  let pages = [...changed.keys(), ...skills.map((folder) => `${folder}/SKILL.md`)];
+  if (checkout.sha) {
+    const tree = git(checkout.root, ["ls-tree", "-r", "-z", "--name-only", checkout.sha, "--", ...skills]);
+    if (tree.status !== 0 || tree.stderr) return { mismatches, contracts };
+    pages = tree.stdout.split("\0");
+  }
+  const read = reader(path.resolve(checkout.root), checkout.sha), parsers = new Map();
+  const docs = [...new Set(pages)].filter((name) => markdownPage.test(name) && skills.includes(skillFolder(name)));
+  read.many(docs);
+  const inspect = (script, parser, source, args) => {
+    const { at, quote } = source;
+    for (const flag of optionWords(args, parser.options).filter((flag) => !parser.options.includes(flag))) {
+      mismatches.push({ at, quote, flag, scriptAt: `${script}:${parser.line}`, options: parser.options });
+    }
+  };
+  for (const name of docs) {
+    const calls = [], additions = [];
+    let step = null, last = null;
+    const lines = read(name) ?? [];
+    for (const [i, line] of lines.entries()) {
+      const trimmed = line.trim(), numbered = /^(\d+)\.\s+(?:\*\*([^*]+)\*\*)?/.exec(trimmed);
+      if (numbered) step = { number: numbered[1], title: numbered[2] ?? null };
+      if (numbered || !trimmed || /^(?:#{1,6}\s|```)/.test(trimmed)) last = null;
+      if (/^#{1,6}\s/.test(trimmed)) step = null;
+      const at = `${name}:${i + 1}`, edited = changed.get(name)?.has(i + 1);
+      // rnd writes this immediately after the command it modifies, in the same paragraph or numbered step.
+      const addition = /^When\b.*\badd `(--[a-z][\w-]* <[\w-]+>)` to this command(?: and step (\d+)'s)?\.$/.exec(trimmed);
+      if (addition && last) additions.push({ call: last, also: addition[2], at, quote: trimmed, edited, args: addition[1].split(" ") });
+      const inline = [...line.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
+      for (const code of inline.length && !/^node\s/.test(trimmed) ? inline : [trimmed]) {
+        const quote = code.trim(), call = /^(node\s+(?:"<skill-dir>\/([^"]+)"|'<skill-dir>\/([^']+)'|<skill-dir>\/([^\s]+)))\s+(.+)$/.exec(quote);
+        if (!call) continue;
+        last = null;
+        const entry = call[2] ?? call[3] ?? call[4];
+        if (!/^scripts\/(?:[\w.-]+\/)*[\w.-]+\.[cm]?js$/.test(entry) || entry.split("/").includes("..")) continue;
+        const args = literalArgs(call[5]);
+        if (!args) continue;
+        const script = `${skillFolder(name)}/${entry}`;
+        if (!changed.has(name) && !changed.has(script)) continue;
+        if (!parsers.has(script)) parsers.set(script, closedOptions(read(script) ?? []));
+        if (!parsers.get(script)) continue;
+        const command = [call[1], ...args].join(" ");
+        last = { at, quote, step, script, command, args, edited, additions: [] };
+        calls.push(last);
+        if (edited || changed.has(script)) inspect(script, parsers.get(script), last, args);
+      }
+    }
+    for (const addition of additions) {
+      const { call, also, at, quote, args, edited } = addition, { script } = call;
+      const source = { at, quote };
+      call.additions.push(source);
+      const other = also ? calls.filter((c) => c.step?.number === also && c.script === script && c !== call) : [];
+      if (other.length === 1) other[0].additions.push(source);
+      if (edited || call.edited || changed.has(script) || (other.length === 1 && other[0].edited))
+        inspect(script, parsers.get(script), source, args);
+    }
+    for (const { script, at, command, step, additions } of calls) {
+      if (!changed.has(script)) continue;
+      const parser = parsers.get(script);
+      if (!contracts.has(script)) contracts.set(script, { at: `${script}:${parser.line}`, options: parser.options, commands: [] });
+      contracts.get(script).commands.push({ at, command, title: step?.title ?? null, additions });
+    }
+  }
+  return { mismatches, contracts };
+}
+
+export function followedCliMismatches(ground, review) {
+  const issues = [...(Array.isArray(review.findings) ? review.findings : []), ...(Array.isArray(review.questions) ? review.questions : [])]
+    .map((item) => placeOf(item?.at)).filter(Boolean);
+  return (Array.isArray(ground?.cliMismatches) ? ground.cliMismatches : []).flatMap((m) => {
+    const place = placeOf(m?.at), script = placeOf(m?.scriptAt);
+    if (!place || !script || typeof m.flag !== "string" || typeof m.quote !== "string" || !Array.isArray(m.options) ||
+      !m.options.every((option) => typeof option === "string")) return [];
+    return [{ ...m, followed: issues.some((other) => overlaps(place, other)) }];
+  });
 }
 
 // The places the script found that enter the change: all but the helpers it keeps as `inner`.

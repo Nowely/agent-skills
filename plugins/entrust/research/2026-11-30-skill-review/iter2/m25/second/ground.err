@@ -1,0 +1,10 @@
+Fix these 9 and run check again:
+- "title" is missing
+- "range" is missing
+- "verdict" is missing
+- "now" is missing
+- "target" is missing
+- "recommendation" is missing
+- "change.goal" is missing
+- "change.parts" lists nothing
+- "change.sources" lists nothing
