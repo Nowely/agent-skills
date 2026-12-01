@@ -3,6 +3,10 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## Unreleased
+
+- Added review exercises for rechecking findings after a revision, verifying the evidence behind a keep decision and distinguishing a callback observation from a downstream result.
+
 ## 0.53.2 — 2026-11-30
 
 - orchestrate presents plans with short bold section labels and nested lists, and lists each agent by model and effort before its
