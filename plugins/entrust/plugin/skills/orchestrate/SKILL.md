@@ -51,6 +51,8 @@ user conversation and the synthesis; agents do the work.
    when an agent needs a decision and [results.md](references/results.md) when work fails, a worktree needs
    landing or writers collide. Continue a worker to correct its own work. With several workers, a
    [foreman](references/foreman.md) may run them where the host allows nested agents.
+   When only a worker can advance the task, choose a bounded wait based on the expected work and one that wakes
+   on a result or question. On timeout, check the worker's current state before waiting again.
 6. Read every return and compare each launch's model and effort with the card, the effective ones as the host
    reports them, else `unknown`; reconcile a deviation before going on. When any worker's diff adds a concept,
    brief one fresh plan critic, never the thread that judged the plan, once the last worker has returned, for
