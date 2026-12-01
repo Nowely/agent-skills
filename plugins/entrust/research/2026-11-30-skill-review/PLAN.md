@@ -34,57 +34,37 @@ D4, with an outside critic on each choice.
 | 11-30 01:25–01:50 | gaps, mock-ups, verifier, auditor, critic of direction | done | [iter1/](iter1/), [scorecard.md](scorecard.md) |
 | 11-30 ~02:00–06:13 | quota exhausted; resumed after the reset | — | decisions.md item 21 (next commit) |
 | 11-30 06:20 | iteration 1 record and ISSUES committed, privacy-read; draft PR | done | PR [#128](https://github.com/Nowely/agent-skills/pull/128) |
-| 11-30 06:15 | iteration 2 design (v1) by the architect | done, not yet committed | `iter2/design-v1.md` (run directory) |
+| 11-30 06:15 | iteration 2 design (v1) by the architect | done, archived | [iter2/design-v1.md](iter2/design-v1.md) |
 | 11-30 06:15–06:35 | plan critic P2 on iteration 2: change, five objections applied | done | `iter2/p2/`, `iter2/writers-amend.md` (run directory) |
 | 11-30 06:35 | the run's repository pinned: a worktree at `08ee1d4` outside the repository; protocol and goal amended | done | `v0/run.md`, `goal-3.md` amendments (run directory) |
 | 11-30 06:40–07:40 | writers T (text), R (interface, then citations), P (page: Lanes, matrix, citations) | done | commits 39ffd0e, db9c30c, 33eca36, dd42092 |
 | 11-30 07:40–07:55 | fresh reader F1, gate (exit 0, 22 moved, 1 retired on the owner's word), dispositions reader R2, plan critic's second read P2b and one round of answers | done | commits a119616, 89aa996 |
-| 11-30 07:55 | verifier V2: K2.1–K2.4 hold | done | `iter2/v2/` (run directory) |
+| 11-30 07:55 | verifier V2: K2.1–K2.4 reported as holding | historical report; subsequent reflection leaves K2.3 open | [iter2/v2/](iter2/v2/), [independent reflection](iter2/independent-reflection.md) |
 | 11-30 08:01–09:01 | one review run of review v1 on rnd: 60 min, 2,734,271 tokens (v0: 59 min, 2,813,848); 264 blocks, 59 requirements, 25 findings, 10 questions, 13 ideas | done | [iter2/review/](iter2/review/) (`response.md`, `review.html`) |
 | 11-30 09:00–11:40 | quota exhausted; resumed | — | |
 | 11-30 11:45 | the measure, v1 against v0: steps with `actor` 0 → 54; page steps confirmed by a run 0 → 4; places citing rnd listed by `ground` 0 → 1,699; blocks typed by hand 123 → 247 | done | [iter2/m25/measure.md](iter2/m25/measure.md) |
 | 11-30 11:50 | iteration 2 drafts committed after a scan for the owner's words; the privacy reader stopped to save quota, so the gate files and the plan critics' returns stay in the run directory | done | `iter2/` |
 
-## Where the run stopped (weekly quota nearly spent)
+## Current state and next work (2026-12-01)
 
-Left, in order, for the next session:
-
-1. Done: M1 counted by one fresh counter on both pages ([iter2/m1/count.md](iter2/m1/count.md)): of 37 fields of
-   mock-up frames (a), (b), (d), v0's page draws 24 from the record and leaves 13 empty, v1's draws all 37; counting only
-   fields that own the fact (not words inside a free-text field), 13 of 37 against 30 of 37.
-2. Iteration 2's [coordinator reflection](iter2/coordinator-reflection.md) and
-   [independent reflection](iter2/independent-reflection.md) are recorded against the preserved sources.
-   The request reader, auditor and critic of direction assessed the public snapshot. The original private
-   materials and raw v1 timing records were unavailable. The published v0 and v1 runs were not repeated.
-3. A privacy read of what stays in the run directory (`iter2/gate/`, `iter2/r2/`, `iter2/p2/`, `iter2/p2b/`,
-   `decisions.md` items 21 on, `messages.md`, `metrics.md`), then commit.
-4. Iteration 3, not started: meaning-preserving rewrites. Its ground is in the v1 review's critic (`iter2/review/
-   checks/critic.md`, point 5): rnd's gate sees only text that disappears; an added "Never", a condition appended to a
-   cell or a row cut from one of two tables pass with 0 lost.
-5. The version bump of entrust, its own commit, at the PR's last iteration; the PR then leaves draft.
-
-## Next, in order
-
-Iteration 2 — review v1 (card: the run directory's `card.md`, section "Iteration 2"):
-
-1. Apply P2's objections to the card and the design; commit `iter2/design-v1.md` and the measure after a privacy read.
-2. Copy of `review` at `08ee1d4` as the gate's base (`git show 08ee1d4:plugins/entrust/plugin/skills/review/...`).
-3. Writer R (Opus) lands the interface alone: `actor` on a route step; `laneOf`, `edgesOf`, `routeMatrix` in
-   `review.mjs`; label keys; the `citations` shape of `ground.json`.
-4. Writers T (Opus: `SKILL.md` link, `references/skill.md`, `report-data.md`, CHANGELOG Unreleased), R (Opus:
-   `review.mjs`, `ground.mjs`, `report.mjs`, `labels.mjs`, `evals/review-report.test.mjs`) and P (Opus: `page.mjs`,
-   `page/runtime.js`, `page.css`, `document.mjs`, `page/README.md`, `evals/review-page*.test.mjs`), no shared file.
-5. Checks: rnd's `check.mjs` on `review` with `--installed plugins/entrust/plugin`; `node scripts/skills.test.mjs`; the
-   review suites; v0's record rendered under v1 unchanged; fresh reader F1 (Fable); gate against the base with
-   dispositions, R2 (Sonnet) if any; P2's second read (Opus); verifier V2 (Sonnet).
-6. Commit v1 (one theme per commit), then one review run of v1 on the material by `v0/run.md`; its gaps turn; the
-   measure by `iter2/measure/measure.mjs`; metrics.
-7. Reflection: request reader (Fable), `answers.md`, auditor (Sonnet), critic of direction (Fable), scorecard.
-8. Privacy read (Opus), commit the iteration's record, version bump of entrust as its own commit, PR updated.
-
-Iteration 3 — review v2, if the owner's limit allows: meaning-preserving rewrites (facts of a unit and their fate
-between revisions), which A1 deferred until a trial showed rnd's gate misses lost facts; v0 showed it (a changed value
-in a code span answered `moved`, a changed constant in a script, a typo-tolerated value).
+- Iteration 2's six code fixes from the owner's review (F1, F16, F19, F20, F21 and F22) are applied;
+  the follow-up Chromium run covered F21. [Errata](errata.md) records corrections without rewriting frozen evidence.
+  E209 is fixed and its regression reproduced before the fix. Coordinator and independent reflections are recorded:
+  [coordinator](iter2/coordinator-reflection.md), [independent](iter2/independent-reflection.md).
+- M1 counted 24/37 fields marked for v0 and 37/37 for v1; counting only fields that own the fact, 13 against
+  30. The arithmetic was recounted, but the marks allow partly present or off-panel information and do not establish
+  complete visual coverage. See [the count](iter2/m1/count.md) and [independent reflection](iter2/independent-reflection.md).
+- K2.3 remains open: finding backlinks does not prove that instructions and scripts agree. The v1 design set automatic
+  mismatch detection aside; the published evidence cannot establish the owner's approval of that scope choice.
+- Archival gaps remain: original private conversation and some gate materials, returns and raw v1 timing records were
+  unavailable. The reflections assess the preserved public record; the historical runs were not repeated. See
+  [errata](errata.md) and [independent reflection](iter2/independent-reflection.md).
+- Iteration 3 is not started. The next design has two tracks: **one HTML for two versions of flow** and **questions
+  about skill behavior**. The earlier iteration 3 direction was meaning-preserving rewrites (facts of a unit and
+  their fate between revisions); decide its place in the next design with the owner, rather than treating it as done.
+  The v1 review critic's point 5 documents examples the gate misses.
+- The owner's questions remain open below. After the last iteration, bump entrust's version in its own commit and
+  prepare the release; PR #128 remains draft until publication is explicitly requested.
 
 ## How to take over
 
@@ -101,10 +81,9 @@ in a code span answered `moved`, a changed constant in a script, a typo-tolerate
 - Whether the owner's answers on a review page count as their word for `retired` in rnd's gate (the architect's
   question; not needed before iteration 3).
 
-## The owner's review comment on PR #128 (2026-11-30 11:36), to answer in the next session
+## The owner's review comment on PR #128 (2026-11-30 11:36; historical intake)
 
-[The comment](https://github.com/Nowely/agent-skills/pull/128#issuecomment) reviewed `19739f3`. Session's reading,
-not yet acted on:
+[The comment](https://github.com/Nowely/agent-skills/pull/128#issuecomment) reviewed `19739f3`. Session's reading at intake; the current state is above:
 
 - Code of v1, to fix with tests (all hold on reading): F1 a matrix cell may select another actor's step (the
   coordinator kept it as designed; the reproduction refutes that); F16 the past-the-end warning blames the citing file
@@ -116,7 +95,7 @@ not yet acted on:
   copied; paths are run-local); 12 goal-1/2 call the paraphrase verbatim; 13 E183, E202, E200 wording; 14 README stale
   and linking `issues-draft.md`; 15 `printout-final.txt` not committed; 17 one audit line; 18 relative links in the
   frozen task files.
-- The pre-existing focusable `li` without a role (runtime.js:917): an ISSUES entry.
+- The pre-existing focusable `li` without a role was recorded as E208 and addressed in the follow-up.
 - For the owner: Q3 (is the paraphrase of the goal right) and Q4 (does "scripts by meaning" set review depth or only
   presentation).
 - "The browser suite did not run" holds for that review's environment; here it ran 141 of 141 (`iter2/v2/ledger.md`).
