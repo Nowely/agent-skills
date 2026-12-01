@@ -75,6 +75,12 @@ user conversation and the synthesis; agents do the work.
 You put the verifier on every card, and the plan critic on every card with several workers, as the minimum; only
 the user's word drops or changes either, and an architecture critic stands in for neither. Any other role joins only when the card names why.
 
+For a single reversible metadata edit, offer one worker when the request identifies the object and field and the
+service can read back the result. Name the omitted roles on the card. Only the owner's choice of this route
+replaces the critics, verifier and final reader for this edit. The worker reads the current object, performs the
+authorised edit, then reads it again and compares the requested value and the fields to preserve. An ambiguous
+target or unexpected delta goes back to the owner. Report an explicit rejection as failed and a missing read-back as unverified.
+
 ## Other providers
 
 A provider, model or route other than the host's own appears only when the user names it, in the conversation or
