@@ -15,10 +15,11 @@ When to read each section:
 
 ## The card
 
-Start the card in the user's language with one sentence on its goal. Use short bold labels for peer sections; brief
-content may follow a label on the same line. Number the main steps and nest related details beneath them.
-When one action answers several questions, put each question beneath that action in its own subitem.
-Give independent actions, results and constraints separate items, grouping related constraints. Start each action with
+Start the card in the user's language with one sentence on its goal. Use short bold labels for peer sections.
+Number the main steps. A single brief point may follow its section label on the same line.
+Where several points are independent, give them separate list items. Group related points and nest supporting details beneath their
+parent. When a point has several distinct details or questions, give each its own subitem. Put any approval condition
+beside the action it governs. Start each action with
 a specific verb in the natural form for the language (the infinitive in Russian). State each condition and verification
 criterion once. Number agents separately, one per line, with model and effort before one short role name from its
 skill's catalogue. Add a brief task only when needed to make its responsibility clear. Order models from weaker to stronger within a family's
@@ -36,14 +37,16 @@ Include the information below; its labels are not required section names:
   call it unknown. Show each agent's and continuation's concrete effort under the orchestration policy, not
   `inherited`. If the inherited value is unknown, propose a concrete effort for approval without presenting it as
   confirmed. A provider ID only when it disambiguates, a route only when it differs from the host's native one.
-- Writes: allowed directories, temporary artifacts, any isolated worktrees and network constraints.
+- Bounds: state what may be read, what may be changed or written and where, and applicable worktree, network,
+  shell and tool restrictions. Give read and write permissions separate items when both apply; put the card link
+  with temporary writes. For an action outside the requested permissions, say that approval must come before execution.
 - Checks: who verifies what and which evidence decides; only when the plan has an external route, or a usage window
   is near its limit: the adapter status's source and freshness, the OpenCode model list's source (Desktop or the whole
   catalogue), the quota windows and the exact launch validation.
 
 Show worker concurrency only when it affects parallel work; count nested workers by the host's rules.
 
-A plan to check a CSV export might use these two lists.
+A plan to check a CSV export might use these fragments.
 
 > **Investigation**
 >
@@ -55,6 +58,12 @@ A plan to check a CSV export might use these two lists.
 >
 > 1. **Terra `high`** — `worker`
 > 2. **Terra `high`** — `verifier`
+>
+> **Boundaries**
+>
+> - Read the exporter and existing fixtures.
+> - Write sample exports only to the temporary run directory.
+> - Ask for approval before regenerating a tracked fixture.
 
 ## Composition
 
