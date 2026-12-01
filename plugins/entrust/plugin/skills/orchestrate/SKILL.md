@@ -58,7 +58,7 @@ user conversation and the synthesis; agents do the work.
    verified, pending and blocked, in their language.
 7. After the verifier, draft the answer and have it read as [answer.md](references/answer.md) says. Lint the draft
    with `node "<skill-dir>/scripts/lint-draft.mjs" --agents "<Model> <id>, …" --receipts <ledger> <draft>`, the
-   workers' and the verifier's ledgers as receipts (`--help` defines them).
+   workers' and the verifier's ledgers as receipts (`--help` defines them). On the owner-selected metadata route below, use the worker's ledger alone.
 
 ## The default team
 
@@ -74,7 +74,8 @@ You put the verifier on every card, and the plan critic on every card with sever
 the user's word drops or changes either, and an architecture critic stands in for neither. Any other role joins only when the card names why.
 
 For a single reversible metadata edit, offer one worker when the request identifies the object and field and the
-service can read back the result. Name the omitted roles on the card. Only the owner's choice of this route
+service can read back the result. Resolve the intended value from the request or the agreed convention before
+writing. Name the omitted roles on the card. Only the owner's choice of this route
 replaces the critics, verifier and final reader for this edit. The worker reads the current object, performs the
 authorised edit, then reads it again and compares the requested value and the fields to preserve. An ambiguous
 target or unexpected delta goes back to the owner. Report an explicit rejection as failed and a missing read-back as unverified.
