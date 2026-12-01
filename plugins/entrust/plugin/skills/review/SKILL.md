@@ -87,6 +87,8 @@ A challenge is a point that could change a requirement, a verdict, a finding or 
 - **Reject** a point only on a place in the code or the task's sources that refutes it: name the place, quote what it says and why that contradicts the point.
 - **Send to the owner** every other point, naming the fact, evidence or decision that would settle it and what depends on it.
 
+For a finding passed to a fix plan, state the reproducing action and what the next consumer should read after it. If you cannot trace that result, state where the trace stops.
+
 When reconciling rewritten or merged points, ask “Could the author follow this recommendation exactly and still leave the original discrepancy in place?” If so, restore the missing action or choice.
 
 ## Record and respond

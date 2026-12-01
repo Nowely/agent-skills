@@ -20,6 +20,7 @@ pack](references/pack.md#reviewing-an-implementation).
 - **The references.** List each with its role in [`review.md`](references/review.md): a target frame, a detail of
   one, or context.
 - **The product.** Find the closest working UI (its kit components, tokens, assets) and who calls what you change.
+- **A working reference for behaviour.** Trace the named interaction to its rendered states, including any request and response it uses. Leave presentation open for states the evidence does not show.
 - **The data's limits.** Each field's longest legal value and who says so; how many entries repeat; the narrowest
   supported width and its contract or owner source. If the minimum is not stated, record it as unknown and ask; choose
   a test width from the available evidence without presenting it as a product bound. Where nothing bounds a field,
