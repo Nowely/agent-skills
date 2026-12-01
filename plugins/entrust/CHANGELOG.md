@@ -3,6 +3,12 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## Unreleased
+
+- Review handoffs carry the reproducing action and expected consumer result into the fix plan.
+  Orchestrated deliveries tie promised evidence to the revision handed over. Design work traces a
+  named behavioural reference through its interaction and leaves unobserved states open.
+
 ## 0.53.2 — 2026-11-30
 
 - orchestrate presents plans with short bold section labels and nested lists, and lists each agent by model and effort before its
