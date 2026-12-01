@@ -111,7 +111,8 @@ test("--help names every mode a coordinator uses and exits 0, and --help-all add
     return true;
   });
 
-test("the launcher runs when the path it is invoked by goes through a symbolic link",
+const SYMLINK_ENTRY = "the launcher runs when the path it is invoked by goes through a symbolic link";
+test(SYMLINK_ENTRY,
   "E56: it compared the path as typed with its own real path, so through a link ($TMPDIR on macOS, a linked checkout) it printed nothing and exited 0, and the wrapper ran it again 64 times (measured 2026-09-27)",
   async () => {
     const link = path.join(tempDir("agent-run-link."), "scripts");
@@ -2188,4 +2189,6 @@ test("--handback does not call a run live on a claim file or a pid it cannot sho
     return problems.length === 0 || problems.join("; ");
   });
 
-process.exit(summarize(await runCases(CASES), CASES.length));
+const selected = process.argv.includes("--macos-smoke") ? CASES.filter((c) => c.name === SYMLINK_ENTRY) : CASES;
+if (!selected.length) throw new Error("No launcher checks selected");
+process.exit(summarize(await runCases(selected), selected.length));

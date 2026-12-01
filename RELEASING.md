@@ -36,8 +36,9 @@ All product work, reviews, and local checks finish on the PR branch before setti
 
 ## 2. Wait for PR CI
 
-Push the branch, open the PR, and wait for required CI (`gh pr checks <n> --watch`). PR CI is the full offline run — do
-not duplicate the full matrix locally or rerun green CI on the same head. A red run blocks the release.
+Push the branch, open the PR, and wait for required CI (`gh pr checks <n> --watch`). CI runs the full offline set on
+Ubuntu; a review-only PR runs a reduced macOS set. Do not duplicate the full matrix locally or rerun green CI on the
+same head. A red run blocks the release.
 
 ## 3. Publish
 
@@ -59,8 +60,9 @@ not duplicate the full matrix locally or rerun green CI on the same head. A red 
    node scripts/release.mjs verify <plugin> <X.Y.Z> --head <head>
    ```
 
-   Stop if verification fails (non-empty diff means `main` moved under the plugin during merge). Do not wait for
-   post-merge CI on `main`; it repeats the PR run.
+    Stop if verification fails (non-empty diff means `main` moved under the plugin during merge). If the PR used the
+    reduced macOS set, wait for the full CI run on `main` for `$MERGE` before tagging. A full green PR run needs no
+    post-merge repeat.
 3. **Tag and create the GitHub release:**
 
    ```bash

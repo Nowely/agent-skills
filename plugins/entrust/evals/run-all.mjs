@@ -2,6 +2,7 @@
 // Every suite under evals/, in one command.
 //
 //   node evals/run-all.mjs
+//   node evals/run-all.mjs --macos-smoke  # the macOS checks retained on review-only PRs
 //
 // Suites run side by side, as many at once as the machine has cores. They spend most of their time
 // waiting on the driver's real timers, not computing (worktree: 66 s wall, 11 s CPU), so one at a time left
@@ -40,12 +41,20 @@ if (unlisted.length || missing.length) {
 }
 const requireLive = process.argv.includes("--require-live") || process.env.REQUIRE_LIVE_CODEX === "1";
 const skipConformance = process.argv.includes("--skip-conformance");
+const macosSmoke = process.argv.includes("--macos-smoke");
+if (macosSmoke && requireLive) {
+  console.error("run-all: --macos-smoke cannot be combined with a required live run");
+  process.exit(2);
+}
+// Keep real filesystem coverage (including case aliases and symlink entry) and review's temp-Git integration.
+const suites = macosSmoke ? ["lock", "review-eval", "worktree", "cleanup", "agent-run"] : SUITES;
 const JOBS = os.availableParallelism();
 
 function runSuite(name) {
   return new Promise((resolve) => {
     const args = [path.join(HERE, `${name}.test.mjs`), ...(name === "fidelity" && requireLive ? ["--require-live"] : []),
-      ...(name === "conformance" && skipConformance ? ["--skip-conformance"] : [])];
+      ...(name === "conformance" && skipConformance ? ["--skip-conformance"] : []),
+      ...(name === "agent-run" && macosSmoke ? ["--macos-smoke"] : [])];
     const p = spawn(process.execPath, args, { stdio: ["ignore", "pipe", "pipe"] });
     let out = "";
     const started = Date.now();
@@ -57,12 +66,12 @@ function runSuite(name) {
   });
 }
 
-// Indexed by SUITES, so the summary lists suites in a fixed order whatever order they finished in.
+// Indexed by the selected suite list, so the summary order does not depend on when they finish.
 const results = [];
 let next = 0;
 async function worker() {
-  while (next < SUITES.length) {
-    const i = next++, name = SUITES[i];
+  while (next < suites.length) {
+    const i = next++, name = suites[i];
     const r = await runSuite(name);
     const count = parseCount(r.out);
     // A suite killed by a signal reports `code` null, and `process.exit(null)` exits 0: a killed suite
@@ -72,20 +81,20 @@ async function worker() {
     process.stdout.write(`\n=== ${name} (${(r.ms / 1000).toFixed(0)}s) ===\n${r.out}`);
   }
 }
-console.log(`run-all: ${SUITES.length} suites, ${JOBS} at a time`);
+console.log(`run-all: ${suites.length} suites, ${JOBS} at a time${macosSmoke ? " (macOS smoke)" : ""}`);
 const started = Date.now();
-await Promise.all(Array.from({ length: Math.min(JOBS, SUITES.length) }, worker));
+await Promise.all(Array.from({ length: Math.min(JOBS, suites.length) }, worker));
 
 const failed = results.filter((r) => r.red);
 // A red suite is not also counted as not run, and a suite that measured nothing is not green.
 const notRun = results.filter((r) => !r.red && !measured(r.count)).length;
-const green = SUITES.length - failed.length - notRun;
+const green = suites.length - failed.length - notRun;
 const listing = results.map((r) => `${r.name} ${r.count}${r.red ? " FAILED" : ""} (${(r.ms / 1000).toFixed(0)}s)`).join(", ");
 const wall = `${((Date.now() - started) / 1000).toFixed(0)}s`;
 
 console.log(failed.length
-  ? `\nrun-all: ${failed.map((r) => `${r.name} FAILED (${r.why})`).join(", ")}; ${green}/${SUITES.length} suites green, ${notRun} not run, in ${wall}: ${listing}`
+  ? `\nrun-all: ${failed.map((r) => `${r.name} FAILED (${r.why})`).join(", ")}; ${green}/${suites.length} suites green, ${notRun} not run, in ${wall}: ${listing}`
   : notRun
-    ? `\nrun-all: ${green}/${SUITES.length} suites green, ${notRun} not run, in ${wall}: ${listing}`
-    : `\nrun-all: all ${SUITES.length} suites green in ${wall}: ${listing}`);
+    ? `\nrun-all: ${green}/${suites.length} suites green, ${notRun} not run, in ${wall}: ${listing}`
+    : `\nrun-all: all ${suites.length} suites green in ${wall}: ${listing}`);
 process.exit(failed.length ? failed[0].code : 0);
