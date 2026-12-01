@@ -23,22 +23,29 @@ drives it in Chromium, locally only.
   record: a step selected shows its place, value, code and evidence beside it, a link its words and evidence, and the
   arrow keys walk the steps; a route of states opens as its transition table, its diagram one click away; each step
   is read or confirmed by a run — a test, or a recorded session for a skill's text — with the line that shows it,
-  never more than the record names. A route whose steps say who acts opens in «Lanes»: the same rows and edges, a
-  column for each who acts in it — the user, the session, an agent by its name, a script — and a step the record
-  names no one for in the session's column in a page and the script's in code; the step's panel says who acts. Above
-  the routes, when two or more of them say who acts, «Routes and steps» sets them side by side: a row per route, a
-  column per step of the session they share, each cell the route's step there with who else an edge joins to it, a
-  return into it, its findings and questions and the run that confirms it, opening the step in its route's flow.
+  never more than the record names. A route whose steps say who acts opens in «Lanes»: a sticky-headed grid with a
+  column for each who acts in it — the user, the session, an agent by its name, a script — compacting direct helper
+  steps onto the same row as their session step so interactions read side by side; the step's panel says who acts and
+  folds raw source behind a toggle for script steps. Above the routes, when two or more of them say who acts, «Routes
+  and steps» sets them side by side with concise step titles and distinct confirmation markers (`confirmed`, `other`,
+  `unknown`). When both skill routes (with lanes) and internal code routes exist, the route list separates them. When
+  the record names a `previous` review, each route shows a side-by-side comparison (matching by unique title or unique
+  route-name prefix) and removed previous routes appear beneath the list.
   Below the routes, what the script found: the places in the changed code no route names, the steps it found no
-  entry point for, and the places outside the diff that cite the diff's lines, by citing file, those the record does
-  not follow first, each cited line opening in Diff; a step's panel lists the places that cite its block. Then the
+  entry point for, and the places outside the diff that cite the diff's lines, keeping active and unfollowed citations
+  first and collapsing bulk-followed `research/` folders into per-folder summaries; a step's panel lists the active
+  places that cite its block. Then the
   requirements, established apart from those to confirm, with one status each, and the coverage limits. «Start
   review» goes to the first open item, or with nothing open is «Export answers».
 - **Decisions** shows every question, finding and idea as one card, with sub-tabs by kind, by state (deferred,
   done) and for the comments, each counting the cards it lists, and the selected card's place among them beside the
   sub-tabs, which stay in view; a side panel adds the card's place, sources and related items. A tab's name says what
   its number counts.
-- **Diff** is the diff with the open decisions in its margin and kept code folded. A finding, question or idea sits on
+- **Diff** is the diff with the open decisions in its margin and kept code folded. When a diff holds Markdown files
+  (and by default for a skill review containing `SKILL.md`), an «As prose» / «Diff» toggle renders Markdown blocks as
+  readable prose with their explanations, links and inline answer cards, and renders script files as «By meaning»
+  summary cards (purpose, calling skill steps, CLI flags, exit codes, imports, exports and review items) with a
+  one-click switch to raw «Code». A finding, question or idea sits on
   the blocks that name it, else on the block that owns a changed line its place names (`page.mjs` decides it once), and a
   kept block an item sits on is drawn as one that needs the owner: j and k walk the open decisions in file, block and
   item order, including after filtering,

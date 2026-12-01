@@ -139,8 +139,8 @@ function previousAnswers(review, directory) {
   return { key: keyOf(prev.review), pairs: [...now].filter(([, v]) => onceNow.get(v) === 1 && byRead.has(v)).map(([k, v]) => [k, byRead.get(v)]) };
 }
 
-// Compare whole routes only when their titles identify exactly one route on each side. Steps keep their own
-// order and source: repeated roles or source lines do not imply that individual steps correspond.
+// Compare whole routes by unique title first, then by unique route-name prefix (before `:` or `—`) when a route was
+// retitled between revisions. Steps keep their own order and source.
 function routeComparison(review, files, owner, directory) {
   if (!review.previous || !directory) return null;
   const prev = previousOf(review, directory);
@@ -160,9 +160,35 @@ function routeComparison(review, files, owner, directory) {
   const count = (routes, title) => routes.filter((r) => r.title === title).length;
   const pairs = now.routes.map((r, i) => ({ current: i, previous: count(now.routes, r.title) === 1 && count(before.routes, r.title) === 1
     ? before.routes.findIndex((p) => p.title === r.title) : null }));
-  const paired = new Set(pairs.map((p) => p.previous).filter((i) => i !== null));
-  before.routes.forEach((_, i) => { if (!paired.has(i)) pairs.push({ previous: i, current: null }); });
+  const pairedPrev = new Set(pairs.map((p) => p.previous).filter((i) => i !== null));
+  // Fallback for retitled routes: unique prefix before `:` / `—` / `–` (e.g. "Create: ..." -> "Create — ...")
+  const prefixOf = (t) => { const m = /^([^:—–]{3,}?)\s*[:—–]/.exec(String(t ?? "").trim()); return m ? m[1].trim().toLowerCase() : ""; };
+  const freeNow = pairs.filter((p) => p.previous === null).map((p) => [p, prefixOf(now.routes[p.current].title)]).filter(([, k]) => k);
+  const freePrev = before.routes.map((r, i) => [i, prefixOf(r.title)]).filter(([i, k]) => !pairedPrev.has(i) && k);
+  const countKey = (list, key) => list.filter(([, k]) => k === key).length;
+  for (const [pair, key] of freeNow) {
+    if (countKey(freeNow, key) !== 1 || countKey(freePrev, key) !== 1) continue;
+    const prevIdx = freePrev.find(([, k]) => k === key)[0];
+    pair.previous = prevIdx; pair.by = "prefix"; pairedPrev.add(prevIdx);
+  }
+  before.routes.forEach((_, i) => { if (!pairedPrev.has(i)) pairs.push({ previous: i, current: null }); });
   return { before, now, pairs };
+}
+
+// Keep every unfollowed, past-the-end, or active-file citation in full; collapse bulk-followed historical research/
+// citations into per-folder summaries so the standalone HTML stays fast and focused on live links.
+function citationsForPage(cites, placedOn, placeOf) {
+  if (!cites) return null;
+  const list = [], arch = new Map();
+  for (const c of cites.list) {
+    const m = c.followed && !c.beyond ? /^((?:.*\/)?research\/[^/]+)\//.exec(c.file) : null;
+    if (m) {
+      const entry = arch.get(m[1]) ?? { dir: m[1], places: 0, files: new Set() };
+      entry.places++; entry.files.add(c.file); arch.set(m[1], entry);
+    } else list.push({ ...c, block: placedOn(c.cites)[0] ?? null, place: placeOf(c.cites) });
+  }
+  const archived = [...arch.values()].map((a) => ({ dir: a.dir, places: a.places, files: a.files.size })).sort((a, b) => b.places - a.places);
+  return { ...cites, list, archived };
 }
 
 export function page(review, files, model, { syntax, directory } = {}) {
@@ -201,8 +227,9 @@ export function page(review, files, model, { syntax, directory } = {}) {
   const questionBlocks = model.questions.map((q) => on(model.blocks.filter((b) => b.questions.includes(q.id)).map((b) => b.id), q.at));
   const ideaBlocks = (review.ideas ?? []).map((i) => placedOn(i.at));
   const sitting = (lists, ids, bid) => lists.flatMap((list, n) => list.includes(bid) ? [String(ids[n])] : []);
+  const skill = files.some((f) => /(?:^|\/)SKILL\.md$/i.test(f.path));
   const data = {
-    title: review.title, range: review.range, language, labels,
+    title: review.title, range: review.range, language, labels, skill,
     change: review.change, verdict: review.verdict, now: review.now, target: review.target, recommendation: review.recommendation,
     steps: (review.steps ?? []).map((s) => ({ text: s.text, findings: (s.findings ?? []).map(String) })),
     coverage: review.coverage, coverageStructured: (review.coverageStructured ?? []).map((c) => ({ kind: c.kind, text: c.text, revision: c.revision, by: c.by ?? null, where: c.where ?? null, sources: sources(c.sources) })),
@@ -213,8 +240,7 @@ export function page(review, files, model, { syntax, directory } = {}) {
     ground: model.ground ? { found: model.ground.found, checked: model.ground.checked,
       unlisted: model.ground.unlisted.map((c) => ({ kind: c.kind, name: c.name, at: c.at, quote: c.quote, place: placeOf(c.at) })),
       steps: model.ground.steps ?? 0, unseen: (model.ground.unseen ?? []).map((u) => ({ route: u.route, step: u.step, block: u.block, at: u.at })),
-      citations: model.ground.citations ? { ...model.ground.citations,
-        list: model.ground.citations.list.map((c) => ({ ...c, block: placedOn(c.cites)[0] ?? null, place: placeOf(c.cites) })) } : null } : null,
+      citations: citationsForPage(model.ground.citations, placedOn, placeOf) } : null,
     screens: model.screens.map((s) => ({ name: s.name, match: Boolean(s.match), missing: s.missing, revision: s.revision ?? null, provenance: s.provenance,
       sources: sources(s.sources), differences: s.differences.map((d) => ({ what: d.what, why: d.why, finding: d.finding === undefined ? null : String(d.finding) })),
       // A picture given as a file travels once, in the document's <img data-pic>; the runtime takes it from there.
@@ -278,7 +304,7 @@ export function page(review, files, model, { syntax, directory } = {}) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(labels.kind)}: ${esc(review.title)}</title>
+<title>${esc(labels[skill ? "kind.skill" : "kind"])}: ${esc(review.title)}</title>
 <style>
 ${STYLE}${syntax?.css ?? ""}
 </style>

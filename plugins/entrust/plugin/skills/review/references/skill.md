@@ -32,11 +32,25 @@ One route per row of the skill's route table, or, for a skill without one, per b
 | a return to an earlier step, a loop, a turn on a script's exit status | a link, its condition in `via` |
 | a numbered step it skips | none |
 
-Routes that take the same step name the same block, so that the page's matrix of route by step can join them.
+Routes that take the same step name the same block, so that the page's matrix of route by step can join them. Keep
+each skill route concise — one step per logical skill step with its attached waits, agents and script calls, staying
+within the 12-step readability limit; keep low-level script call chains out of the skill's routes (or only where a
+script contract itself is at issue). Write meaningful `via` conditions (triggers, exit codes, returns), not boilerplate
+restatements of the previous step's title.
 
 For a script at a branch, read the implementation as needed and record its input, observable result or effect,
 and the next branch for each outcome. Compare those contracts with the instruction that calls it; a link to the
-script or a claim that it ran does not establish that they agree.
+script or a claim that it ran does not establish that they agree. The report page renders Markdown files as readable
+prose blocks by default and summarizes each script by meaning (unit purpose, calling steps, flags, exit codes, imports,
+exports, and review items) with a one-click switch to raw diff lines.
+
+## Rewrites and revisions
+
+When reviewing a revision of an existing skill (a non-empty base diff or a continuation with `previous`), do not rely
+on line-deletion checks alone: compare rewritten passages fact by fact — conditions, triggers, prohibitions, exit
+codes, agents and ordering — and flag any obligation dropped, inverted or silently narrowed as a finding. Keep route
+names stable (same title or same prefix before `:` / `—`) so the page can pair routes across revisions and surface
+removed ones.
 
 ## Evidence
 

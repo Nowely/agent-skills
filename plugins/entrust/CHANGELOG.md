@@ -5,6 +5,20 @@ forensics remain in the repository references and release notes.
 
 ## Unreleased
 
+- review's standalone page adds a skill-friendly presentation without new record fields: Markdown files open in an
+  «As prose» view (formatted blocks with explanations, links and inline answer cards) beside raw «Diff», script files
+  open as «By meaning» summary cards (purpose, calling skill steps, CLI flags, exit codes, imports, exports and review
+  items) with a one-click switch to «Code», and skill reviews label the masthead and units accordingly.
+- Lanes compacts direct helper steps (`user`, `agent`, `script`) onto the same row as their session step with sticky
+  lane headers and responsive columns, omitting boilerplate sequential edge labels. The route matrix uses concise step
+  headings and distinguishes `unknown` from `other` confirmation markers; the route list separates skill flows from
+  internal code routes; route comparison matches retitled routes by unique name prefix and shows removed previous
+  routes; bulk-followed `research/` citations collapse into per-folder summaries while keeping active, unfollowed and
+  past-end citations in full.
+- `rnd/SKILL.md` requires attributable fact-level retirement decisions and validates review exports before mapping
+  answers; `review/references/skill.md` documents route compactness, script branch contracts and fact-by-fact checks on
+  skill rewrites.
+
 - Review route selection has a named button with its expanded state; keyboard activation keeps focus, closing
   returns it, and requirement links and route navigation remain available (E208).
 

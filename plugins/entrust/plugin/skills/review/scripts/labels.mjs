@@ -790,12 +790,38 @@ export const CATALOGS = { en: LABELS, ru: {
   "p.toast.superseded": "{n} с тех пор изменён: ничего не отменено.", "p.print.answer": "Ответ владельца:",
 } };
 
-Object.assign(CATALOGS.en, { "p.compare": "Routes across reviews", "p.compare.before": "Previous review (read only)",
+Object.assign(CATALOGS.en, {
+  "kind.skill": "Skill review",
+  "p.compare": "Routes across reviews", "p.compare.before": "Previous review (read only)",
   "p.compare.now": "Current review", "p.compare.none": "No unambiguous matching route", "p.compare.revision": "Revision",
-  "p.compare.unknown": "not recorded", "p.compare.note": "Routes match only by a title unique in both records. Steps are not matched." });
-Object.assign(CATALOGS.ru, { "p.compare": "Маршруты двух ревью", "p.compare.before": "Предыдущее ревью (только чтение)",
+  "p.compare.unknown": "not recorded", "p.compare.note": "Routes match by a unique title or unique route-name prefix in both records.",
+  "p.compare.removed": "Removed or unmatched routes from previous review", "p.compare.matched-by-prefix": "matched by route name",
+  "p.compare.steps-delta": "{n} → {m} steps", "p.compare.show-code": "Show lines",
+  "p.diff.view": "View", "p.diff.view.prose": "As prose", "p.diff.view.diff": "Diff",
+  "p.script.view.summary": "By meaning", "p.script.view.code": "Code", "p.script.purpose": "Purpose",
+  "p.script.steps": "Run by skill steps", "p.script.flags": "Options and flags", "p.script.exits": "Exit codes",
+  "p.script.imports": "Imports", "p.script.exports": "Exports", "p.script.items": "Review items",
+  "p.script.lines": "{n} lines", "p.script.none": "None detected",
+  "p.routes.skill": "Skill flows", "p.routes.code": "Script and code routes",
+  "p.ground.archived": "Archived research", "p.ground.archived-summary": "{n} places in {m} files (covered by directory)",
+  "p.unit.written.skill": "Units, as written", "p.flow.show-code": "Show source",
+});
+Object.assign(CATALOGS.ru, {
+  "kind.skill": "Ревью навыка",
+  "p.compare": "Маршруты двух ревью", "p.compare.before": "Предыдущее ревью (только чтение)",
   "p.compare.now": "Текущее ревью", "p.compare.none": "Однозначно соответствующий маршрут не найден", "p.compare.revision": "Ревизия",
-  "p.compare.unknown": "не указана", "p.compare.note": "Маршруты сопоставлены только по уникальному в обеих записях названию. Шаги не сопоставляются." });
+  "p.compare.unknown": "не указана", "p.compare.note": "Маршруты сопоставлены по уникальному названию или уникальному имени маршрута в обеих записях.",
+  "p.compare.removed": "Удалённые или несопоставленные маршруты прошлого ревью", "p.compare.matched-by-prefix": "сопоставлено по имени маршрута",
+  "p.compare.steps-delta": "шагов: {n} → {m}", "p.compare.show-code": "Показать строки",
+  "p.diff.view": "Вид", "p.diff.view.prose": "Как текст", "p.diff.view.diff": "Diff",
+  "p.script.view.summary": "По смыслу", "p.script.view.code": "Код", "p.script.purpose": "Назначение",
+  "p.script.steps": "Запускают шаги навыка", "p.script.flags": "Опции и флаги", "p.script.exits": "Коды выхода",
+  "p.script.imports": "Импортирует", "p.script.exports": "Экспортирует", "p.script.items": "Пункты ревью",
+  "p.script.lines": "строк: {n}", "p.script.none": "Не обнаружено",
+  "p.routes.skill": "Маршруты навыка", "p.routes.code": "Внутренние маршруты скриптов и кода",
+  "p.ground.archived": "Архив исследований", "p.ground.archived-summary": "{n} мест в {m} файлах (покрыто каталогом)",
+  "p.unit.written.skill": "Единицы, как написано", "p.flow.show-code": "Показать код",
+});
 
 // Russian for "ru" and "ru-*", English for any other tag; the plural rules follow the same language.
 export const languageOf = (review) => (review.language ?? "").toLowerCase().split("-")[0] === "ru" ? "ru" : "en";

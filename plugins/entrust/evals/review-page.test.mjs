@@ -399,3 +399,61 @@ test("a continuation compares only unique route titles, with each record's own s
   delete current.previous;
   assert.equal(islandOf(page(current, files, model, { directory: dir })).comparison, null);
 });
+
+test("a continuation pairs retitled routes by unique prefix and lists removed previous routes in the document", () => {
+  const before = structuredClone(ACTED), current = structuredClone(ACTED);
+  before.passport.head = "old-head"; current.passport.head = "new-head";
+  before.routes[0].title = "Create: rewrite a whole skill";
+  current.routes[0].title = "Create — new skill or rewrite";
+  before.routes[1].title = "Removed route";
+  current.routes.splice(1, 1);
+  const dir = `${run}/route-prefix-comparison`; fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(`${dir}/source.diff`, diffText);
+  const bytes = JSON.stringify(before); fs.writeFileSync(`${dir}/before.json`, bytes);
+  current.previous = { record: "before.json", sha256: createHash("sha256").update(bytes).digest("hex") };
+  const files = parseDiff(diffText), base = check(current, files, run), model = modelOf(current, files, base.owner, dir);
+  const html = page(current, files, model, { directory: dir }), data = islandOf(html);
+  assert.deepEqual(data.comparison.pairs[0], { current: 0, previous: 0, by: "prefix" });
+  assert.ok(data.comparison.pairs.some((p) => p.previous === 1 && p.current === null));
+  const report = html.match(/<noscript id="static-report">([\s\S]*?)<\/noscript>/)[1];
+  assert.ok(report.includes("Removed route") && report.includes("matched by route name"));
+});
+
+test("skill reviews collapse followed research/ citations into folder summaries while keeping active, unfollowed and past-end citations", () => {
+  const skillDiff = [
+    "diff --git a/skills/demo/SKILL.md b/skills/demo/SKILL.md",
+    "new file mode 100644",
+    "--- /dev/null",
+    "+++ b/skills/demo/SKILL.md",
+    "@@ -0,0 +1,2 @@",
+    "+# Demo",
+    "+Run it.",
+    ""
+  ].join("\n");
+  const skillRecord = {
+    title: "Demo skill", range: "all-added", language: "en",
+    diff: { file: "demo.diff", sha256: createHash("sha256").update(skillDiff).digest("hex") },
+    change: { goal: "Demo.", parts: ["One page."], sources: ["task"] }, verdict: "Keep.", now: "One page.", target: "One page.", recommendation: "Keep.",
+    requirements: [{ id: 1, text: "Demo runs.", source: "task", met: "read", sources: [{ at: "task", quote: "demo" }] }],
+    blocks: [{ path: "skills/demo/SKILL.md", added: "1-2", does: "Runs demo.", serves: [1], verdict: "keep" }],
+    findings: [], questions: [], challenges: [], coverage: "Read.",
+    coverageStructured: [{ kind: "read", text: "Covered `plugins/demo/research/`.", sources: [{ at: "task", quote: "demo" }] }]
+  };
+  const dir = fs.mkdtempSync(`${run}/skill-cited-`);
+  fs.writeFileSync(`${dir}/demo.diff`, skillDiff);
+  fs.writeFileSync(`${dir}/ground.json`, JSON.stringify({
+    diff_sha256: skillRecord.diff.sha256, repo: "/nowhere", candidates: [], citations_more: 0,
+    citations: [
+      { at: "plugins/demo/ISSUES.md:5", cites: "skills/demo/SKILL.md:1", quote: "active issue" },
+      { at: "plugins/demo/research/2026-11-30-run/notes.md:10", cites: "skills/demo/SKILL.md:1", quote: "followed research" },
+      { at: "plugins/demo/research/2026-11-30-run/old.md:12", cites: "skills/demo/SKILL.md:99", quote: "past end research", beyond: true, lines: 2 }
+    ]
+  }));
+  const files = parseDiff(skillDiff), { errors, owner, ground } = check(skillRecord, files, dir);
+  assert.deepEqual(errors, []);
+  const html = page(skillRecord, files, { ...modelOf(skillRecord, files, owner, dir), ground }), island = islandOf(html);
+  assert.equal(island.skill, true);
+  assert.ok(html.includes("<title>Skill review: Demo skill</title>"));
+  assert.deepEqual(island.ground.citations.list.map((c) => c.at), ["plugins/demo/ISSUES.md:5", "plugins/demo/research/2026-11-30-run/old.md:12"]);
+  assert.deepEqual(island.ground.citations.archived, [{ dir: "plugins/demo/research/2026-11-30-run", places: 1, files: 1 }]);
+});
