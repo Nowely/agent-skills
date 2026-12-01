@@ -52,8 +52,9 @@ Left, in order, for the next session:
 1. Done: M1 counted by one fresh counter on both pages ([iter2/m1/count.md](iter2/m1/count.md)): of 37 fields of
    mock-up frames (a), (b), (d), v0's page draws 24 from the record and leaves 13 empty, v1's draws all 37; counting only
    fields that own the fact (not words inside a free-text field), 13 of 37 against 30 of 37.
-2. Iteration 2's reflection: request reader (Fable, one row per requirement T1–T12 of `goal-1.md`), `answers.md`,
-   auditor (Sonnet), critic of direction (Fable), scorecard.
+2. Iteration 2's [coordinator reflection](iter2/coordinator-reflection.md) is recorded against the preserved sources.
+   The independent request reader, auditor and critic of direction remain open. The original private working
+   materials were unavailable for this follow-up. The published v0 and v1 runs were not repeated.
 3. A privacy read of what stays in the run directory (`iter2/gate/`, `iter2/r2/`, `iter2/p2/`, `iter2/p2b/`,
    `decisions.md` items 21 on, `messages.md`, `metrics.md`), then commit.
 4. Iteration 3, not started: meaning-preserving rewrites. Its ground is in the v1 review's critic (`iter2/review/
@@ -118,3 +119,12 @@ not yet acted on:
 - For the owner: Q3 (is the paraphrase of the goal right) and Q4 (does "scripts by meaning" set review depth or only
   presentation).
 - "The browser suite did not run" holds for that review's environment; here it ran 141 of 141 (`iter2/v2/ledger.md`).
+
+
+## Follow-up verification (2026-12-01)
+
+- The local Chromium suite ran with a fresh headless browser and passed all 142 cases, including the F21
+  matrix labels for unknown and different revisions. This run checks the follow-up fixes, separately from
+  the frozen v1 run.
+- The E209 regression test reproduced the wrong description before the fix. After the fix, the report suite
+  passed all 83 cases. Continuation leaves ambiguous changed lines for a fresh review.
