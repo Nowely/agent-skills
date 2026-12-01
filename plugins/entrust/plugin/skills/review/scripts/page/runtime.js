@@ -1853,50 +1853,53 @@ const mdInline = (raw) => esc(raw)
   .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<span class="pmd-link">$1 <span class="pmd-href">$2</span></span>');
 function renderMd(lines) {
   let out = "", i = 0;
+  const fence = /^\s*```/, heading = /^\s*(#{1,6})\s+(.*)$/, bullet = /^\s*[-*]\s+/, numbered = /^\s*\d+\.\s+/;
   const isSep = (l) => /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(l);
+  const isTable = (at) => lines[at].includes("|") && at + 1 < lines.length && isSep(lines[at + 1]);
+  const startsBlock = (l) => fence.test(l) || heading.test(l) || bullet.test(l) || numbered.test(l);
+  const isCont = (l) => l.trim() && /^\s+\S/.test(l) && !startsBlock(l);
   const cells = (l) => l.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
   while (i < lines.length) {
     const line = lines[i];
     if (!line.trim()) { i++; continue; }
-    if (/^\s*```/.test(line)) {
+    if (fence.test(line)) {
       const buf = []; i++;
-      while (i < lines.length && !/^\s*```/.test(lines[i])) buf.push(lines[i++]);
+      while (i < lines.length && !fence.test(lines[i])) buf.push(lines[i++]);
       if (i < lines.length) i++;
       out += `<pre class="pmd-pre"><code>${esc(buf.join("\n"))}</code></pre>`;
       continue;
     }
-    const hm = /^(#{1,6})\s+(.*)$/.exec(line);
+    const hm = heading.exec(line);
     if (hm) { const lv = Math.min(hm[1].length, 3); out += `<div class="pmd-h pmd-h-${lv}">${mdInline(hm[2])}</div>`; i++; continue; }
-    if (line.includes("|") && i + 1 < lines.length && isSep(lines[i + 1])) {
+    if (isTable(i)) {
       const head = cells(line); i += 2;
       const body = [];
       while (i < lines.length && lines[i].includes("|") && lines[i].trim()) body.push(cells(lines[i++]));
       out += `<table class="pmd-tbl"><thead><tr>${head.map((c) => `<th>${mdInline(c)}</th>`).join("")}</tr></thead><tbody>${body.map((r) => `<tr>${r.map((c) => `<td>${mdInline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
       continue;
     }
-    const isCont = (l) => l.trim() && /^\s+\S/.test(l) && !/^\s*(?:[-*]\s|\d+\.\s|```|#{1,6}\s)/.test(l);
-    if (/^\s*[-*]\s+/.test(line)) {
+    if (bullet.test(line)) {
       const items = [];
-      while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) {
-        let txt = lines[i++].replace(/^\s*[-*]\s+/, "");
+      while (i < lines.length && bullet.test(lines[i])) {
+        let txt = lines[i++].replace(bullet, "");
         while (i < lines.length && isCont(lines[i])) txt += " " + lines[i++].trim();
         items.push(txt);
       }
       out += `<ul class="pmd-ul">${items.map((x) => `<li>${mdInline(x)}</li>`).join("")}</ul>`;
       continue;
     }
-    if (/^\s*\d+\.\s+/.test(line)) {
+    if (numbered.test(line)) {
       const start = +/^\s*(\d+)\./.exec(line)[1], items = [];
-      while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
-        let txt = lines[i++].replace(/^\s*\d+\.\s+/, "");
+      while (i < lines.length && numbered.test(lines[i])) {
+        let txt = lines[i++].replace(numbered, "");
         while (i < lines.length && isCont(lines[i])) txt += " " + lines[i++].trim();
         items.push(txt);
       }
       out += `<ol class="pmd-ol"${start > 1 ? ` start="${start}"` : ""}>${items.map((x) => `<li>${mdInline(x)}</li>`).join("")}</ol>`;
       continue;
     }
-    const para = [];
-    while (i < lines.length && lines[i].trim() && !/^\s*(?:```|#{1,6}\s|[-*]\s|\d+\.\s)/.test(lines[i]) && !(lines[i].includes("|") && i + 1 < lines.length && isSep(lines[i + 1]))) para.push(lines[i++]);
+    const para = [lines[i++]];
+    while (i < lines.length && lines[i].trim() && !startsBlock(lines[i]) && !isTable(i)) para.push(lines[i++]);
     out += `<p class="pmd-p">${mdInline(para.join(" "))}</p>`;
   }
   return out;
@@ -1934,6 +1937,7 @@ function proseFileHtml(fi, items) {
 }
 function scriptCardHtml(fi) {
   const f = F[fi], rawLines = f.hunks.flatMap((h) => h.rows.filter((r) => r[0] !== 2).map((r) => ({ line: r[2], text: plainLine(r[4]) })));
+  const cli = f.cli;
   const imports = [...new Set(rawLines.flatMap(({ text }) => [...text.matchAll(/(?:from|require\()\s*["']([^"']+)["']/g)].map((m) => m[1])))];
   const exports = [...new Set(rawLines.flatMap(({ text }) => { const m = /^\s*export\s+(?:default\s+)?(?:async\s+)?(?:function|const|let|class)\s+([A-Za-z_$][\w$]*)/.exec(text); return m ? [m[1]] : []; }))];
   const flags = [...new Set(rawLines.flatMap(({ text }) => [...text.matchAll(/(?:^|[\s"'`(])(--[a-z][a-z0-9-]{1,30})\b/g)].map((m) => m[1])))];
@@ -1941,13 +1945,19 @@ function scriptCardHtml(fi) {
   const fblocks = fileBlocks[fi], blockIds = new Set(fblocks.map((b) => b.id));
   const units = D.units.filter((u) => u.blocks.some((id) => blockIds.has(id)));
   const mechs = D.mechanisms.filter((m) => m.blocks.some((id) => blockIds.has(id)));
-  const steps = D.routes.flatMap((r, ri) => r.steps.map((s, k) => s.block && blockIds.has(s.block) ? { ri, k, r, s, ins: (r.links ?? []).filter((l) => l.to === k + 1), outs: (r.links ?? []).filter((l) => l.from === k + 1) } : null).filter(Boolean));
+  const steps = D.routes.flatMap((r, ri) => r.steps.flatMap((s, k) => blockIds.has(s.block) || (s.at && cutLast(s.at, ":")[0] === f.path)
+    ? [{ ri, k, r, s, ins: (r.links ?? []).filter((l) => l.to === k + 1), outs: (r.links ?? []).filter((l) => l.from === k + 1) }]
+    : []));
   const attnBlocks = fblocks.filter(attn);
   const pills = (list) => list.length ? list.map((x) => `<code>${esc(x)}</code>`).join(" ") : `<span class="muted small">${esc(L("p.script.none"))}</span>`;
-  return `<div class="scard-wrap"><dl class="scard-grid">
+  const commands = cli ? `<dt>${esc(L("p.script.commands"))}</dt><dd><ul class="plain scard-steps">${cli.commands.map((c) =>
+    `<li>${c.title ? `<b>${esc(c.title)}</b> ` : ""}<span class="mono small muted">${esc(c.at)}</span><div><code>${esc(c.command)}</code></div>
+    ${c.additions.map((a) => `<div class="small">${prose(a.quote)} <span class="mono muted">${esc(a.at)}</span></div>`).join("")}</li>`).join("")}</ul></dd>
+    <dt>${esc(L("p.script.accepted"))}</dt><dd class="scard-pills">${pills(cli.options)} <span class="mono small muted">${esc(cli.at)}</span></dd>` : "";
+  return `<div class="scard-wrap"><p class="muted small">${esc(L(cli ? "p.script.hunks" : "p.script.partial"))}</p><dl class="scard-grid">
     <dt>${esc(L("p.script.purpose"))}</dt><dd>${units.length ? units.map((u) => `<div><b>${esc(u.name)}</b>${u.jobs.length ? `: ${u.jobs.map(prose).join("; ")}` : ""}</div>`).join("") : `<span class="muted small">${esc(L("p.script.lines", n(rawLines.length)))}</span>`}${mechs.length ? `<ul class="plain small sub gap-top">${mechs.map((m) => `<li><b>${esc(m.name)}</b>${m.purpose ? ` — ${prose(m.purpose)}` : ""}</li>`).join("")}</ul>` : ""}</dd>
     <dt>${esc(L("p.script.steps"))}</dt><dd>${steps.length ? `<ul class="plain scard-steps">${steps.map(({ ri, k, r, s, ins, outs }) => `<li><button class="linkbtn" data-act="flow-step" data-route="${ri}" data-k="${k}">${prose(r.title)} · #${n(k + 1)} ${prose(s.role)}</button>${ins.length ? `<div class="small muted">← ${ins.map((l) => prose(l.via)).join("; ")}</div>` : ""}${outs.length ? `<div class="small muted">→ ${outs.map((l) => prose(l.via)).join("; ")}</div>` : ""}</li>`).join("")}</ul>` : `<span class="muted small">${esc(L("p.script.none"))}</span>`}</dd>
-    <dt>${esc(L("p.script.flags"))}</dt><dd class="scard-pills">${pills(flags)}</dd>
+    ${commands || `<dt>${esc(L("p.script.flags"))}</dt><dd class="scard-pills">${pills(flags)}</dd>`}
     <dt>${esc(L("p.script.exits"))}</dt><dd>${exits.length ? `<ul class="plain mono small">${exits.map((e) => `<li><button class="linkbtn mono small" data-act="goline" data-lk="${fi}:+${e.line}">:${n(e.line)}</button> ${esc(e.text.trim().slice(0, 110))}</li>`).join("")}</ul>` : `<span class="muted small">${esc(L("p.script.none"))}</span>`}</dd>
     <dt>${esc(L("p.script.imports"))}</dt><dd class="scard-pills">${pills(imports)}</dd>
     <dt>${esc(L("p.script.exports"))}</dt><dd class="scard-pills">${pills(exports)}</dd>

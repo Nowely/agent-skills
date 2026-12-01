@@ -201,7 +201,7 @@ function citationsForPage(cites, placedOn, placeOf) {
   return { ...cites, list, archived };
 }
 
-export function page(review, files, model, { syntax, directory } = {}) {
+export function page(review, files, model, { syntax, directory, cliContracts } = {}) {
   const language = languageOf(review), labels = CATALOGS[language];
   // The render-time Shiki syntax when the caller built it; the built-in pattern highlighter otherwise.
   const hl = syntax ? (l) => syntax.line(l) : (l, path) => highlight(l.text, path);
@@ -311,6 +311,7 @@ export function page(review, files, model, { syntax, directory } = {}) {
     purposes: PURPOSES, purposeCounts: model.purpose.counts,
     order: treeOrder(files),
     files: files.map((f, fi) => ({ path: f.path, status: model.files[fi].status, purpose: model.files[fi].purpose,
+      cli: cliContracts?.get(f.path),
       add: f.hunks.flat().filter((l) => l.kind === "add").length, del: f.hunks.flat().filter((l) => l.kind === "del").length })),
   };
   const doc = documentOf(data, t, (si, kind) => model.screens[si][kind].data);

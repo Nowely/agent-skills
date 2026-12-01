@@ -574,46 +574,100 @@ const skillFolder = (name) => /^((?:.*\/)?skills\/[^/]+)\//.exec(name)?.[1];
 const markdownPage = /\.md$/i;
 const jsEntry = /\.[cm]?js$/;
 
-// Inspect documented calls in the skill whose page or script changed. A
-// command may be inline code or a standalone line of a shell example.
-export function cliMismatchesOf(files, checkout) {
+// Literal words only. An unquoted # at the start of a word ends the shell example.
+function literalArgs(command) {
+  const words = [], word = /\s*((?:"[^"]*"|'[^']*'|[^\s"'])+)/gy;
+  for (let m; (m = word.exec(command));) {
+    if (m[1].startsWith("#")) return words;
+    if (/[;&|$\\`]/.test(m[1])) return null;
+    words.push(m[1]);
+    if (word.lastIndex === command.length) return words;
+  }
+  return null;
+}
+
+function optionWords(args, options) {
+  const flags = new Set();
+  for (let k = 0; k < args.length; k++) {
+    const arg = args[k].replace(/^(['"])(.*)\1$/, "$2");
+    if (/^--[a-z][\w-]*(?:=.*)?$/.test(arg)) flags.add(arg);
+    if (options.includes(arg)) k++;
+  }
+  return [...flags];
+}
+
+// Inspect documented calls in the skill whose page or script changed. The closed
+// parser also supplies the script card's accepted options, separate from each invocation.
+export function cliEvidenceOf(files, checkout) {
   const changed = new Map(files.filter((f) => markdownPage.test(f.path) || jsEntry.test(f.path)).map((f) => [f.path,
     new Set(f.hunks.flat().filter((l) => l.kind === "add").map((l) => l.new))]));
   const skills = [...new Set([...changed.keys()].map(skillFolder).filter(Boolean))];
-  if (!skills.length) return [];
+  const mismatches = [], contracts = new Map();
+  if (!skills.length) return { mismatches, contracts };
   let pages = [...changed.keys(), ...skills.map((folder) => `${folder}/SKILL.md`)];
   if (checkout.sha) {
     const tree = git(checkout.root, ["ls-tree", "-r", "-z", "--name-only", checkout.sha, "--", ...skills]);
-    if (tree.status !== 0 || tree.stderr) return [];
+    if (tree.status !== 0 || tree.stderr) return { mismatches, contracts };
     pages = tree.stdout.split("\0");
   }
-  const read = reader(path.resolve(checkout.root), checkout.sha), parsers = new Map(), mismatches = [];
+  const read = reader(path.resolve(checkout.root), checkout.sha), parsers = new Map();
   const docs = [...new Set(pages)].filter((name) => markdownPage.test(name) && skills.includes(skillFolder(name)));
   read.many(docs);
-  for (const name of docs) for (const [i, line] of (read(name) ?? []).entries()) {
-    const inline = [...line.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
-    for (const code of inline.length ? inline : [line.trim()]) {
-      const call = /^node\s+(?:"<skill-dir>\/([^"]+)"|'<skill-dir>\/([^']+)'|<skill-dir>\/([^\s]+))\s+(.+)$/.exec(code.trim());
-      if (!call) continue;
-      const entry = call[1] ?? call[2] ?? call[3], command = call[4];
-      if (!/^scripts\/(?:[\w.-]+\/)*[\w.-]+\.[cm]?js$/.test(entry) || entry.split("/").includes("..") || /[;&|$\\]/.test(command)) continue;
-      const script = `${skillFolder(name)}/${entry}`;
-      if (!changed.get(name)?.has(i + 1) && !changed.has(script)) continue;
-      if (!parsers.has(script)) parsers.set(script, closedOptions(read(script) ?? []));
-      const parser = parsers.get(script);
-      if (!parser) continue;
-      const args = command.match(/"[^"]*"|'[^']*'|\S+/g) ?? [];
-      const unknown = new Set();
-      for (let k = 0; k < args.length; k++) {
-        const arg = args[k].replace(/^(['"])(.*)\1$/, "$2");
-        if (parser.options.includes(arg)) k++;
-        else if (/^--[a-z][\w-]*(?:=\S*)?$/.test(arg)) unknown.add(arg);
+  const inspect = (script, parser, source, args) => {
+    const { at, quote } = source;
+    for (const flag of optionWords(args, parser.options).filter((flag) => !parser.options.includes(flag))) {
+      mismatches.push({ at, quote, flag, scriptAt: `${script}:${parser.line}`, options: parser.options });
+    }
+  };
+  for (const name of docs) {
+    const calls = [], additions = [];
+    let step = null, last = null;
+    const lines = read(name) ?? [];
+    for (const [i, line] of lines.entries()) {
+      const trimmed = line.trim(), numbered = /^(\d+)\.\s+(?:\*\*([^*]+)\*\*)?/.exec(trimmed);
+      if (numbered) step = { number: numbered[1], title: numbered[2] ?? null };
+      if (numbered || !trimmed || /^(?:#{1,6}\s|```)/.test(trimmed)) last = null;
+      if (/^#{1,6}\s/.test(trimmed)) step = null;
+      const at = `${name}:${i + 1}`, edited = changed.get(name)?.has(i + 1);
+      // rnd writes this immediately after the command it modifies, in the same paragraph or numbered step.
+      const addition = /^When\b.*\badd `(--[a-z][\w-]* <[\w-]+>)` to this command(?: and step (\d+)'s)?\.$/.exec(trimmed);
+      if (addition && last) additions.push({ call: last, also: addition[2], at, quote: trimmed, edited, args: addition[1].split(" ") });
+      const inline = [...line.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
+      for (const code of inline.length && !/^node\s/.test(trimmed) ? inline : [trimmed]) {
+        const quote = code.trim(), call = /^(node\s+(?:"<skill-dir>\/([^"]+)"|'<skill-dir>\/([^']+)'|<skill-dir>\/([^\s]+)))\s+(.+)$/.exec(quote);
+        if (!call) continue;
+        last = null;
+        const entry = call[2] ?? call[3] ?? call[4];
+        if (!/^scripts\/(?:[\w.-]+\/)*[\w.-]+\.[cm]?js$/.test(entry) || entry.split("/").includes("..")) continue;
+        const args = literalArgs(call[5]);
+        if (!args) continue;
+        const script = `${skillFolder(name)}/${entry}`;
+        if (!changed.has(name) && !changed.has(script)) continue;
+        if (!parsers.has(script)) parsers.set(script, closedOptions(read(script) ?? []));
+        if (!parsers.get(script)) continue;
+        const command = [call[1], ...args].join(" ");
+        last = { at, quote, step, script, command, args, edited, additions: [] };
+        calls.push(last);
+        if (edited || changed.has(script)) inspect(script, parsers.get(script), last, args);
       }
-      for (const flag of unknown) mismatches.push({ at: `${name}:${i + 1}`, quote: code.trim(), flag,
-        scriptAt: `${script}:${parser.line}`, options: parser.options });
+    }
+    for (const addition of additions) {
+      const { call, also, at, quote, args, edited } = addition, { script } = call;
+      const source = { at, quote };
+      call.additions.push(source);
+      const other = also ? calls.filter((c) => c.step?.number === also && c.script === script && c !== call) : [];
+      if (other.length === 1) other[0].additions.push(source);
+      if (edited || call.edited || changed.has(script) || (other.length === 1 && other[0].edited))
+        inspect(script, parsers.get(script), source, args);
+    }
+    for (const { script, at, command, step, additions } of calls) {
+      if (!changed.has(script)) continue;
+      const parser = parsers.get(script);
+      if (!contracts.has(script)) contracts.set(script, { at: `${script}:${parser.line}`, options: parser.options, commands: [] });
+      contracts.get(script).commands.push({ at, command, title: step?.title ?? null, additions });
     }
   }
-  return mismatches;
+  return { mismatches, contracts };
 }
 
 export function followedCliMismatches(ground, review) {

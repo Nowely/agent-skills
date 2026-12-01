@@ -18,7 +18,7 @@ import { check, edgesOf, hasLanes, laneOf, modelOf, routeMatrix, weightOverview,
 import { page } from "../plugin/skills/review/scripts/page.mjs";
 import { createSyntax, highlight } from "../plugin/skills/review/scripts/highlight.mjs";
 import { parseDiff } from "../plugin/skills/review/scripts/diff.mjs";
-import { candidatesOf, checkoutOf, checkQuotes, citationsOf, driftOf, entriesOf } from "../plugin/skills/review/scripts/ground.mjs";
+import { candidatesOf, checkoutOf, checkQuotes, citationsOf, cliEvidenceOf, driftOf, entriesOf } from "../plugin/skills/review/scripts/ground.mjs";
 import { SKILL_FATES } from "../plugin/skills/review/scripts/skill-comparison.mjs";
 
 const { cases: TESTS, test } = registry();
@@ -875,18 +875,24 @@ test("the printout names who acts at a step and sets the routes in lanes side by
     const was = "## How it works\n### An archived invoice shows its currency in upper case (requirement 1)\n1. B1 `src/invoices/archive.js:+2, 4 -3`: Converts the code while it reads each row.\n"
       + "2. B3 `test/outputs.test.js:+1-13`: Checks the three outputs of the conversion. Gets it from: readArchive's return, test/outputs.test.js:3\n\n## Verdict";
     if (plain.status !== 0 || !plain.stdout.includes(was) || THEMED.routes.some(hasLanes) || routeMatrix(THEMED) !== null) return `no actor: ${plain.stderr} ${plain.stdout.slice(plain.stdout.indexOf("## How it works"), plain.stdout.indexOf("## Verdict"))}`;
-    const done = render((r) => { Object.assign(r, structuredClone(THEMED)); r.routes = [LANED(), { title: "The conversion, checked", steps: [
+    const printLanes = (language) => render((r) => { Object.assign(r, structuredClone(THEMED)); r.language = language; r.routes = [LANED(), { title: "The conversion, checked", steps: [
       { block: 1, actor: "session", role: "Converts the code." },
-      { block: 3, actor: "session", role: "Checks the outputs.", via: "readArchive's return", confirmedBy: [{ ref: "/coverageStructured/0" }, { at: "test/archive.test.js:5", quote: "assert upper" }] },
-      { at: "src/main.js:4", quote: "print(row.code)", actor: "outputs reader", role: "Reads what was printed.", via: "the printed code" }] }];
+      { block: 3, actor: "session", role: "Checks the outputs.", confirmedBy: [{ ref: "/coverageStructured/0" }, { at: "test/archive.test.js:5", quote: "assert upper" }] },
+      { at: "src/main.js:4", quote: "print(row.code)", actor: "outputs reader", role: "Reads what was printed." },
+      { block: 2, actor: "script", role: "Prints the result." }],
+      links: [{ from: 1, to: 2, via: "readArchive's return" }, { from: 2, to: 3, via: "the printed code" }, { from: 2, to: 4, via: "the checked outputs" }] }];
       r.routes[0].steps[1].findings = [1]; r.routes[0].steps[2].actor = "session"; });
+    const done = printLanes("en");
     if (done.status !== 0) return `refused: ${done.stderr}`;
     const part = done.stdout.slice(done.stdout.indexOf("## How it works"), done.stdout.indexOf("## Verdict"));
-    const want = ["1. B2 `test/archive.test.js:+1-8`: The owner says to go. Who acts: user", "3. `src/main.js:4` «print(row.code)» (unchanged code): Reads what was printed. Who acts: outputs reader Gets it from: the printed code",
+    const want = ["1. B2 `test/archive.test.js:+1-8`: The owner says to go. Who acts: user", "3. `src/main.js:4` «print(row.code)» (unchanged code): Reads what was printed. Who acts: outputs reader", "2 → 3: the printed code",
       "Routes side by side at the session's steps they share: B1, B3", "- A word, then the conversion: B1 2 (user 1; 1 item) · B3 3",
-      "- The conversion, checked: B1 1 · B3 2 (outputs reader 3; Confirmed by a run)"];
+      "- The conversion, checked: B1 1 · B3 2 (outputs reader 3; script 4; Confirmed by a run)"];
     const missing = want.filter((w) => !part.includes(w));
-    return !missing.length || `missing ${JSON.stringify(missing)} in:\n${part}`;
+    if (missing.length) return `missing ${JSON.stringify(missing)} in:\n${part}`;
+    const ru = printLanes("ru"), matrix = ru.stdout.split("\n").filter((line) => /^- (?:A word, then the conversion|The conversion, checked):/.test(line)).join("\n");
+    return ru.status === 0 && matrix.includes("пользователь 1") && matrix.includes("outputs reader 3; скрипт 4") && !/\b(?:user|script) \d/.test(matrix)
+      || `Russian matrix:\n${matrix}\n${ru.stderr}`;
   });
 
 // ---- outside places that cite the diff's lines (v1, C3), as ground lists them in ground.json and check follows them
@@ -1024,10 +1030,17 @@ test("ground finds unsupported options in documented skill calls and keeps them 
     fs.mkdirSync(out);
     const git = (...args) => spawnSync("git", ["-C", repoDir, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", ...args], { encoding: "utf8" }).stdout;
     const put = (file, contents) => fs.writeFileSync(path.join(repoDir, file), contents);
-    const command = 'node "<skill-dir>/scripts/check.mjs" <dir> --against <base>';
-    put(skill, `# Sample\nRun \`${command} --outputs <file>\`.\n`);
+    const nodeCheck = 'node "<skill-dir>/scripts/check.mjs"', command = `${nodeCheck} <dir> --against <base>`;
+    const instructions = (installed) => [
+      "", "4. **Check the format.**", `   \`${nodeCheck} <skills>\``,
+      `   When the skill sits in a plugin, add \`${installed} <plugin-root>\` to this command and step 6's.`,
+      "", "6. **Run the gate.**", "", "   ```sh",
+      `   ${command} --dispositions <file> --result "# value" --shell-typo # no --bogus here; \`verbatim\``,
+      "   ```", "",
+    ].join("\n");
+    put(skill, `# Sample\nRun \`${command} --outputs <file>\`.\n${instructions("--installed")}`);
     const parser = (flag) => `const dirs = [], option = {};\nfor (let args = process.argv.slice(2), i = 0; i < args.length; i++) {
-  if (args[i] === "--against" || args[i] === "${flag}") option[args[i].slice(2)] = args[++i] ?? "";
+  if (args[i] === "--against" || args[i] === "--dispositions" || args[i] === "--installed" || args[i] === "${flag}") option[args[i].slice(2)] = args[++i] ?? "";
   else dirs.push(args[i]);
 }
 const usage = (refused) => {
@@ -1040,7 +1053,7 @@ throw new Error("ground must never execute this file");\n`;
     put(script, parser("--outputs"));
     put(opaque, 'console.log("usage: --something");\n');
     git("init", "-q"); git("add", "-A"); git("commit", "-qm", "base");
-    put(skill, `# Sample\nRun \`${command} --outputs <file>\`.\nRun \`${command} --output <file>\`.\nRun \`${command} --result "--value"\`.\nRun \`node "<skill-dir>/scripts/opaque.mjs" --dynamic\`.\n`);
+    put(skill, `# Sample\nRun \`${command} --outputs <file>\`.\nRun \`${command} --output <file>\`.\nRun \`${command} --result "--value"\`.\nRun \`node "<skill-dir>/scripts/opaque.mjs" --dynamic\`.\n${instructions("--instaled")}`);
     put(script, parser("--result"));
     git("add", "-A"); git("commit", "-qm", "head");
     // A worktree edit after the commit is immaterial.
@@ -1048,7 +1061,7 @@ throw new Error("ground must never execute this file");\n`;
     const diffText = git("diff", "--no-color", "HEAD~1..HEAD");
     const file = path.join(out, "review.json");
     const r = { ...twoUnits(diffText, [
-      { path: skill, added: "3-5", does: "Documents the commands.", serves: [1], verdict: "keep" },
+       { path: skill, added: "3-5,9", removed: "6", does: "Documents the commands.", serves: [1], verdict: "keep" },
       { path: script, added: "3", removed: "3", does: "Enumerates the accepted flags.", serves: [1], verdict: "keep" },
     ]), units: [] };
     fs.writeFileSync(path.join(out, "source.diff"), diffText);
@@ -1057,15 +1070,32 @@ throw new Error("ground must never execute this file");\n`;
     const grounded = report("ground", file, repoDir);
     const { cliMismatches } = JSON.parse(fs.readFileSync(path.join(out, "ground.json"), "utf8"));
     const listed = cliMismatches?.map(({ at, scriptAt, flag, options }) => [at, scriptAt, flag, options.join(" ")]);
-    const expected = [[`${skill}:2`, `${script}:3`, "--outputs", "--against --result"], [`${skill}:3`, `${script}:3`, "--output", "--against --result"]];
+    const accepted = "--against --dispositions --installed --result";
+    const expected = [[2, "--outputs"], [3, "--output"], [14, "--shell-typo"], [9, "--instaled"]]
+      .map(([line, flag]) => [`${skill}:${line}`, `${script}:3`, flag, accepted]);
     if (grounded.status !== 0 || JSON.stringify(listed) !== JSON.stringify(expected) || !grounded.stderr.includes(`${skill}:3 uses --output,`))
       return `ground: ${grounded.stderr}\n${JSON.stringify(listed)}`;
     r.questions = [{ at: `${skill}:3`, kind: "fact", text: "Which spelling should the instruction use for --output?" }];
     save();
     const rendered = report("render", file, repoDir);
     const island = dataOf(fs.readFileSync(path.join(out, "review.html"), "utf8"));
+    const contract = island.files.find((f) => f.path === script).cli;
+    const [format, gate] = contract?.commands.filter((c) => c.title) ?? [];
+    if (format?.title !== "Check the format." || format.command !== `${nodeCheck} <skills>` ||
+      gate?.title !== "Run the gate." || gate.command !== `${command} --dispositions <file> --result "# value" --shell-typo` ||
+      format.additions[0]?.at !== `${skill}:9` || gate.additions[0]?.at !== `${skill}:9` ||
+      contract.options.join(" ") !== accepted || JSON.stringify(contract).includes("ground must never execute"))
+      return `command contract: ${JSON.stringify(contract)}`;
+    const legacy = report("render", file);
+    if (legacy.status !== 0 || dataOf(fs.readFileSync(path.join(out, "review.html"), "utf8")).files.some((f) => f.cli))
+      return `render without a trusted checkout: ${legacy.stderr}`;
+    // Only the prose line changes; neither invocation nor the parser appears in this diff.
+    put(skill, fs.readFileSync(path.join(repoDir, skill), "utf8").replace("--instaled", "--installled"));
+    git("add", "--", skill); git("commit", "-qm", "change the addition only");
+    const { mismatches } = cliEvidenceOf(parseDiff(git("diff", "--no-color", "HEAD~1..HEAD")), checkoutOf(repoDir));
+    if (mismatches.map((m) => `${m.at} ${m.flag}`).join() !== `${skill}:9 --installled`) return `prose only: ${JSON.stringify(mismatches)}`;
     return rendered.status === 0 && !rendered.stderr.includes(`${skill}:3 uses --output,`) && rendered.stderr.includes(`${skill}:2 uses --outputs,`)
-      && rendered.stdout.includes("Documented calls with unsupported options") && island.ground.cliMismatches.map((m) => m.followed).join() === "false,true"
+      && rendered.stdout.includes("Documented calls with unsupported options") && island.ground.cliMismatches.map((m) => m.followed).join() === "false,true,false,false"
       || `${rendered.stderr}\n${JSON.stringify(island.ground.cliMismatches)}`;
   });
 

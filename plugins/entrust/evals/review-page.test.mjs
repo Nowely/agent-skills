@@ -8,6 +8,7 @@ import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
+import { runInNewContext } from "node:vm";
 import { page } from "../plugin/skills/review/scripts/page.mjs";
 import { check, modelOf } from "../plugin/skills/review/scripts/review.mjs";
 import { parseDiff } from "../plugin/skills/review/scripts/diff.mjs";
@@ -15,6 +16,7 @@ import { createSyntax } from "../plugin/skills/review/scripts/highlight.mjs";
 import { decisionRuntime } from "../plugin/skills/review/scripts/decisions.mjs";
 import { cliMismatchHtml, skillComparisonHtml } from "../plugin/skills/review/scripts/page/document.mjs";
 import { CATALOGS } from "../plugin/skills/review/scripts/labels.mjs";
+import { esc } from "../plugin/skills/review/scripts/text.mjs";
 import { prepare } from "./review/prepare.mjs";
 import { reportFixtures, hostileFixture, hostileThemed, HOSTILE, HOSTILE_PATH } from "./review/report-fixtures.mjs";
 
@@ -51,6 +53,36 @@ test("the runtime is a file Node can parse, and the page hands it decisions.mjs'
   const { html } = draw(THEMED, diffText), source = fs.readFileSync(RUNTIME, "utf8").trim();
   assert.ok(html.includes(`${source}(${decisionRuntime.toString()}, ${skillComparisonHtml.toString()}, ${cliMismatchHtml.toString()});`), "the page does not call its runtime with the decision runtime and shared renderers");
   assert.equal(html.split(decisionRuntime.toString()).length, 2, "the decision runtime is in the page other than once");
+});
+
+test("As prose treats an indented heading as a block and reaches the following paragraph", () => {
+  const source = fs.readFileSync(RUNTIME, "utf8");
+  const render = source.slice(source.indexOf("const mdInline"), source.indexOf("function blockNoteInner"));
+  const lines = ["A paragraph.", "  ## Heading", "After the heading."];
+  const result = runInNewContext(`${render}\nrenderMd(lines)`, { esc, lines }, { timeout: 500 });
+  assert.equal(result, '<p class="pmd-p">A paragraph.</p><div class="pmd-h pmd-h-2">Heading</div><p class="pmd-p">After the heading.</p>');
+});
+
+test("script cards show distinct invocations and describe hunk-only evidence as partial", () => {
+  const source = fs.readFileSync(RUNTIME, "utf8");
+  const card = source.slice(source.indexOf("function scriptCardHtml"), source.indexOf("function fileBodyHtml"));
+  const path = "skills/sample/scripts/check.mjs";
+  const render = (cli) => runInNewContext(`${card}\nscriptCardHtml(0)`, {
+    D: { units: [], mechanisms: [], routes: [{ title: "Gate route", steps: [{ at: `${path}:9`, role: "Checks the result." }] }] },
+    F: [{ path, cli, hunks: [{ rows: [[1, null, 2, 0, 'const help = "--sample";']] }] }],
+    fileBlocks: [[]], attn: () => false, L: (key, value) => CATALOGS.en[key].replace("{n}", value),
+    esc, plainLine: (line) => line, prose: esc, n: String, cutLast: (s, sep) => [s.slice(0, s.lastIndexOf(sep))],
+  });
+  const result = render({ at: `${path}:9`, options: ["--installed", "--against"], commands: [
+    { title: "Check the format", command: "node check.mjs <skill>", at: "SKILL.md:2", additions: [] },
+    { title: "Run the gate", command: "node check.mjs <skill> --against <base>", at: "SKILL.md:8", additions: [] },
+  ] });
+  assert.match(result, /Check the format<\/b>[\s\S]*<code>node check\.mjs &lt;skill&gt;<\/code>[\s\S]*Run the gate<\/b>[\s\S]*<code>node check\.mjs &lt;skill&gt; --against &lt;base&gt;<\/code>/);
+  assert.match(result, /Options accepted by the parser[\s\S]*<code>--installed<\/code>/);
+  assert.match(result, /data-act="flow-step" data-route="0" data-k="0">Gate route/);
+  const partial = render(undefined);
+  assert.match(partial, /Partial view[\s\S]*Option spellings visible in diff[\s\S]*<code>--sample<\/code>/);
+  assert.doesNotMatch(partial, /Options accepted by the parser|Documented commands/);
 });
 
 test("the page is standalone: inline styles and scripts, nothing loaded or linked, the record's language and its catalog", () => {

@@ -21,11 +21,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { address, blank, changedLines, numberOf, parseDiff } from "./diff.mjs";
 import { comparisons } from "./comparisons.mjs";
-import { candidatesOf, checkoutOf, citationsOf, cliMismatchesOf, driftOf, GROUND, HEADING } from "./ground.mjs";
+import { candidatesOf, checkoutOf, citationsOf, cliEvidenceOf, driftOf, GROUND, HEADING } from "./ground.mjs";
 import { labelsOf, languageOf } from "./labels.mjs";
 import { createSyntax } from "./highlight.mjs";
 import { page } from "./page.mjs";
-import { check, compact, lineRead, modelOf, mechanismCounts, observationCurrent, ownerOf, routeMatrix, sameRevision, sourceOf, staleCarried, weightCountsText, weightOverview, ESTABLISHED, VERDICTS, PURPOSES, SHOTS } from "./review.mjs";
+import { check, compact, lineRead, modelOf, mechanismCounts, observationCurrent, ownerOf, routeMatrix, sameRevision, sourceOf, staleCarried, weightCountsText, weightOverview, ACTORS, ESTABLISHED, VERDICTS, PURPOSES, SHOTS } from "./review.mjs";
 
 const cited = (ids) => ids?.length ? ` (${ids.join(", ")})` : "";
 // What a block or unit rests on: its findings, or for a question the questions it waits on.
@@ -80,7 +80,8 @@ function markdown(review, { blocks, requirements, units, target, mechanisms, sce
   // with the steps of the user, the agents and the scripts an edge joins to it, a return into it, its findings and
   // questions, and the run that confirms it.
   const matrix = routeMatrix(review);
-  const cell = (route, c) => { const marks = [...c.users.map((k) => `user ${k + 1}`), ...c.agents.map((a) => `${a.name} ${a.k + 1}`), ...c.scripts.map((k) => `script ${k + 1}`),
+  const actorWord = (actor) => t(`p.lane.${actor}`).toLowerCase();
+  const cell = (route, c) => { const marks = [...c.users.map((k) => `${actorWord("user")} ${k + 1}`), ...c.agents.map((a) => `${a.name} ${a.k + 1}`), ...c.scripts.map((k) => `${actorWord("script")} ${k + 1}`),
     ...(c.back ? ["↩"] : []), ...(c.items ? [t.count("p.count.items", c.items)] : []), ...(c.confirmed ? [t(evidenceKey(route.steps[c.step].confirmedBy))] : [])];
     return `${c.step + 1}${marks.length ? ` (${marks.join("; ")})` : ""}`; };
   // The places outside the diff that cite its lines and that nothing in the record follows, by the file that cites.
@@ -108,7 +109,7 @@ function markdown(review, { blocks, requirements, units, target, mechanisms, sce
     ...(review.routes?.length ? [`## ${t("routes")}`, ...review.routes.flatMap((r) => [`### ${markdownText(r.title)}${r.kind === "states" ? ` (${t("route.states")})` : ""}${r.requirements?.length ? ` (${t("requirement").toLowerCase()} ${r.requirements.join(", ")})` : ""}`,
       ...(r.phases ?? []).map((p) => `- **${markdownText(p.title)}** (${t("p.phase.steps", p.steps.join(", "))}): ${markdownText(p.outcome)}`),
       ...r.steps.map((step, k) => `${k + 1}. ${step.block !== undefined ? `B${step.block} \`${blocks[step.block - 1]?.path}:${blocks[step.block - 1]?.where}\`` : `\`${step.at}\` «${step.quote}» (${t("route.unchanged")})`}: ${step.role}`
-        + `${step.actor !== undefined ? ` ${t("route.actor")}: ${step.actor}` : ""}${step.userWait ? ` · ${t("p.phase.wait")}` : ""}${step.value ? ` ${t("route.value")}: ${step.value}` : ""}${step.via ? ` ${t("route.via")}: ${step.via}` : ""}`
+        + `${step.actor !== undefined ? ` ${t("route.actor")}: ${ACTORS.includes(step.actor) ? actorWord(step.actor) : step.actor}` : ""}${step.userWait ? ` · ${t("p.phase.wait")}` : ""}${step.value ? ` ${t("route.value")}: ${step.value}` : ""}${step.via ? ` ${t("route.via")}: ${step.via}` : ""}`
         + `${step.stops ? ` ${t("route.stops")}: ${step.stops.finding !== undefined ? step.stops.finding : `Q${step.stops.question}`}` : ""}`
         + `${step.findings?.length || step.questions?.length ? ` (${[...(step.findings ?? []).map(String), ...(step.questions ?? []).map((q) => `Q${q}`)].join(", ")})` : ""}${confirmed(step.confirmedBy)}`),
       ...(r.links ?? []).map((l) => `   ${l.from} → ${l.to}: ${l.via}${l.question !== undefined ? ` (Q${l.question})` : ""}${confirmed(l.confirmedBy)}`)]),
@@ -336,7 +337,7 @@ try {
     if (drift) throw new Error(`${checkout.root}${checkout.sha ? ` at ${checkout.sha.slice(0, 12)}` : ""} is not the reviewed state: ${drift}. Check out the reviewed head and run ground again`);
     if (!checkout.sha) console.error(`warning: ${checkout.root} is no git checkout: its files are read as they are now, and no callers or citations of its lines are listed`);
     if (!review.passport?.head && files.every((f) => !f.hunks.flat().some((l) => l.kind === "add"))) console.error("warning: the diff has no added lines and names no reviewed head; the checkout's revision is not established");
-    const cites = citationsOf(files, checkout), cliMismatches = cliMismatchesOf(files, checkout);
+    const cites = citationsOf(files, checkout), { mismatches: cliMismatches } = cliEvidenceOf(files, checkout);
     fs.writeFileSync(path.join(directory, GROUND), `${JSON.stringify({ diff_sha256: review.diff.sha256, repo: checkout.root, sha: checkout.sha, candidates: candidatesOf(files, checkout),
       ...(cites ? { citations: cites.citations, citations_more: cites.more } : {}), ...(cliMismatches.length ? { cliMismatches } : {}) }, null, 1)}\n`);
     const { errors, warnings, ground } = check(review, files, directory, checkout.root);
@@ -350,7 +351,7 @@ try {
   } else if (["render", "check"].includes(command) && argument) {
     const bytes = fs.readFileSync(argument), review = JSON.parse(bytes.toString("utf8")), directory = path.dirname(path.resolve(argument));
     const trustedRepo = process.argv[4] ? path.resolve(process.argv[4]) : undefined;
-    const { files, fault } = changeOf(review, directory), { errors, warnings = [], owner, ground = null, skillComparison } = fault
+    const { files, fault } = changeOf(review, directory), { errors, warnings = [], owner, ground = null, checkout, skillComparison } = fault
       ? { errors: [fault], owner: new Map() } : check(review, files, directory, trustedRepo);
     if (errors.length) {
       console.error(`The review does not match the diff; fix these ${errors.length} and check again:\n${errors.map((e) => `- ${e}`).join("\n")}`);
@@ -371,7 +372,8 @@ try {
     const target = argument.replace(/(\.json)?$/, ".html");
     // One Shiki highlighter per render: the page receives ready spans and CSS, and the HTML loads nothing.
     const syntax = await createSyntax(files);
-    fs.writeFileSync(target, page(review, files, model, { syntax, directory }));
+    const cliContracts = checkout && !driftOf(files, checkout, review.passport?.head) ? cliEvidenceOf(files, checkout).contracts : undefined;
+    fs.writeFileSync(target, page(review, files, model, { syntax, directory, cliContracts }));
     console.log(`${markdown(review, model, labelsOf(review))}\n\n${labelsOf(review)("page")}: ${target}`);
   } else {
     console.error("usage: report.mjs scaffold <diff> <review.json> | report.mjs carry <previous/review.json> <review.json> | report.mjs lines <diff | review.json> | report.mjs ground <review.json> <repo> | report.mjs comparisons <review.json> [<base-root> <head-root>] | report.mjs check <review.json> [<repo>] | report.mjs render <review.json> [<repo>]");

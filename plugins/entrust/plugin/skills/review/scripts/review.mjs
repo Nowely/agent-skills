@@ -822,7 +822,7 @@ export function check(review, files, directory, trustedRepo) {
   }
   // With the repository's reading beside the record, every quote is read at its place again — one that is not there is
   // a fault — and the places the script found in the changed code are matched against the routes as they stand.
-  let ground = null;
+  let ground = null, checkout = null;
   const g = readGround(review, directory);
   if (g?.fault) warnings.push(g.fault);
   else if (g && g.diff_sha256 !== review.diff?.sha256) warnings.push(`${GROUND} was made for another diff: run report.mjs ground again`);
@@ -832,9 +832,10 @@ export function check(review, files, directory, trustedRepo) {
     let trusted = false;
     try { trusted = Boolean(trustedRepo && here && fs.realpathSync(trustedRepo) === fs.realpathSync(g.repo)); } catch { /* no trusted checkout */ }
     const known = trusted && (!g.sha || spawnSync("git", ["-C", trustedRepo, "cat-file", "-e", `${g.sha}^{commit}`]).status === 0);
+    if (known) checkout = { root: trustedRepo, sha: g.sha ?? null };
     if (!trusted) warnings.push(`the checkout in ${GROUND} was not supplied as a trusted repository: quotes were read beside the record only`);
     else if (!known) warnings.push(`the commit ${GROUND} names (${g.sha}) is not in the supplied repository: quotes were read beside the record only`);
-    const quotes = checkQuotes(review, { roots: [{ root: directory, sha: null }, ...(known ? [{ root: trustedRepo, sha: g.sha ?? null }] : [])], diffFiles: files, heads: [known ? g.sha : null, review.passport?.head] });
+    const quotes = checkQuotes(review, { roots: [{ root: directory, sha: null }, ...(checkout ? [checkout] : [])], diffFiles: files, heads: [checkout?.sha, review.passport?.head] });
     const words = (who) => who.slice(1).split("/").map((x) => /^\d+$/.test(x) ? +x + 1 : x).join(" ");
     for (const m of quotes.mismatches) errors.push(`${words(m.who)}: «${m.quote}» is not at ${m.at}${m.line !== null ? `, which reads «${m.line.trim()}»` : ", past the end of its file"}`);
     for (const m of quotes.base) warnings.push(`${words(m.who)}: ${m.at} quotes a line the diff removes: mark the place (base)`);
@@ -854,10 +855,10 @@ export function check(review, files, directory, trustedRepo) {
     if (past.length) warnings.push(`${past.length} places outside the diff cite a line past the end of its file, and nothing in the record follows them (${past.slice(0, 6).map((c) => `${c.at} cites ${c.cites}, past the end of ${placeOf(c.cites)?.path ?? c.cites}${c.lines === null ? "" : `, which has ${c.lines} lines`}`).join("; ")}${past.length > 6 ? `; ${past.length - 6} more` : ""}): the line is absent at the checked revision: check the cited revision and context before treating the citing file as defective, or name the file in backticks in a coverage statement`);
     const cliMismatches = followedCliMismatches(g, review);
     for (const m of cliMismatches.filter((m) => !m.followed))
-      warnings.push(`${m.at} uses ${m.flag}, which ${m.scriptAt} does not accept (options: ${m.options.join(", ")}): record a finding or question at the call`);
+      warnings.push(`${m.at} uses ${m.flag}, which ${m.scriptAt} does not accept (options: ${m.options.join(", ")}): record a finding or question at the documented option`);
     ground = { found: found.length, unlisted, unseen, steps: of, checked: quotes.checked, skipped: quotes.skipped, citations, cliMismatches };
   }
-  return { errors, warnings, owner, ground, skillComparison: skill.comparison };
+  return { errors, warnings, owner, ground, checkout, skillComparison: skill.comparison };
 }
 
 export { sourceOf } from "./sources.mjs";

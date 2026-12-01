@@ -66,6 +66,9 @@ drives it in Chromium, locally only.
   pictures, fonts and `assets/`, `icons/`, `keysets/` assets; `.md/.mdx/.rst/.txt` and changelog/readme/license
   docs; `package.json`, lock files, `tsconfig*`, `a.yaml`, `.eslintrc` and the like config; the rest production. A
   block whose own `kind` is `test` in a production file counts as tests.
+  The command and parser evidence on script cards comes from the same scoped source reading as `ground`'s
+  option check, at the checkout used to check quotes. Route-step links still come from the record; imports,
+  exports and exit statements shown on the card come from the diff hunks.
 - **Details** holds the structure, mechanisms, scenarios, checks by hand — each with what stands behind it kept
   apart: proposed and not run, confirmed by a run, observed by the owner at this revision or an earlier one, and the
   owner's own result here with its conditions, which goes into the export, not into the decisions — challenges, screens with their

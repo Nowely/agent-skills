@@ -49,6 +49,9 @@ revision](#the-next-revision) for a change reviewed before, [generated files](#g
     calls on changed Markdown lines, or in calls to a changed script. It compares with the supported options of a
     recognized closed JavaScript `argv` parser. It reads the source without executing the command; other parsers,
     dynamic arguments and other script contracts still need review.
+    In a shell example, an unquoted `#` at the start of a word ends the command. An instruction of the form
+    “When … add `--option <value>` to this command and step N's” is checked at its own line against the preceding
+    call in the same step. The named step gets the addition when it has one call to the same script.
 4. `node "<skill-dir>/scripts/report.mjs" check <out>/review.json <repo>` until it passes. The repository argument
    authorizes reading that checkout, not a path chosen by `ground.json`. Without it, quotes are checked beside the
    record only and a warning says the repository was not checked. It checks the fields, the
@@ -61,8 +64,9 @@ revision](#the-next-revision) for a change reviewed before, [generated files](#g
    file of prose such as Markdown, anywhere under the heading that holds it; or when a coverage statement names in
    backticks the citing file or a folder that holds it. Answer the warnings with a finding, a question, an idea or a
     source at the citing place, or with a coverage statement that names the files not followed.
-    A documented call with an unsupported option warns until a finding or question names the call's line. The
-    call and the parser's address stay visible in the report.
+     A documented call with an unsupported option warns until a finding or question names the call's line. The
+     call and the parser's address stay visible in the report.
+     For an option added by a separate instruction, cite that instruction's line.
    It cannot check that the words are true, nor that a place named to reject a challenge refutes it.
 5. Read the record itself back as a whole, not the printout, which gives no block's lines: the verdict,
    `now`, `target`, units, mechanism decisions and steps describe one solution; a removal leaves no orphaned state;
@@ -71,6 +75,10 @@ revision](#the-next-revision) for a change reviewed before, [generated files](#g
    trusted checkout, writes `review.html`
    beside it and prints the report as text, every block with its description and verdict but not its lines; the
    JSON is not changed. Link [the page](#the-page).
+   In Diff › As prose, a script card with a recognized parser and the trusted checkout used by `ground` shows
+   documented commands separately, with their additions and source addresses. The parser's accepted options are
+   listed apart from the arguments to each command. A card without that context is labeled partial; visible
+   option spellings in diff hunks do not establish which options the script accepts.
 
 Where writes are not allowed, give the record inline, say which checks could not run, and make no page. A partial
 review has no record and no page. A later page is drawn from the same bytes and the saved diff, with no new analysis;
