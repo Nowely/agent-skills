@@ -1,13 +1,18 @@
 # Decisions: the repository
 
-What the owner decided among options for the repository as a whole, with each option refused and why, kept by the
-Decisions rule of [AGENTS.md](AGENTS.md). D-numbers are this file's.
+Owner decisions among options for the repository as a whole, kept so later sessions do not re-propose rejected options.
+D-numbers are local to this file.
+
+**Format:** `## D<n>. <one-sentence decision>`, then `Date`, `Word` (link to the owner's decision), `Stands at` (rule
+file and heading, or `no rule`), `Rejected` (each rejected option and why), and `Evidence`. Link rules and records
+rather than restating them; if a decision disagrees with a rule, the rule stands and this entry needs updating. A
+reversal replaces the entry and lists the old decision under `Rejected`. Check privacy before committing.
 
 ## D1. A plan the owner approved that names its agents with their models is the owner's word for them, as is a reply to that plan that leaves the decision to the session, and a plan is approved only as the owner last saw it.
 
 - Date: 2026-11-28
 - Word: [rnd-dense/messages.md][dm] items 8 and 14; [session-retro/messages.md](plugins/entrust/research/2026-11-28-session-retro/messages.md) item 7 for the delegating reply
-- Stands at: [AGENTS.md](AGENTS.md), "Fan-outs"
+- Stands at: [AGENTS.md](AGENTS.md), "Subagent fan-outs"
 - Rejected: a word asked for each launch, because under it, by one session reader's count (not recounted), whether an
   approved plan counts was asked four times before an answer, and 13 of 25 launches were named only after they started; a general go-ahead, or a plan changed
   after the owner saw it, taken as the word for agents it does not name, because launches went beyond the owner's word
@@ -18,7 +23,7 @@ Decisions rule of [AGENTS.md](AGENTS.md). D-numbers are this file's.
 
 - Date: 2026-11-28
 - Word: [rnd-dense/messages.md][dm] items 16 to 18
-- Stands at: [AGENTS.md](AGENTS.md), "Design principles", its last sentence
+- Stands at: no rule (removed from [AGENTS.md](AGENTS.md) during repository cleanup; still applies when a workflow such as rnd calls for a critic)
 - Rejected: a bare question where no analysis exists, because that path only let the analysis arrive after the
   question; the coordinator's own leaning without a critic, because in round 11 the critic differed from it and the
   owner took the critic's
@@ -30,7 +35,7 @@ Decisions rule of [AGENTS.md](AGENTS.md). D-numbers are this file's.
 
 - Date: 2026-11-28
 - Word: [rnd-research/messages.md][rm], the direction comment
-- Stands at: [AGENTS.md](AGENTS.md), the link to rnd above its rules; rnd's [research.md][research]
+- Stands at: [AGENTS.md](AGENTS.md), "Where to look"; rnd's [research.md][research]
 - Rejected: a root `RESEARCH.md`, where the method stood before PR 120, because rnd may link nothing outside its
   installed files
 - Evidence: [rnd-research/README.md][rr], "What PR 120 changes" and its Decisions, (d); [rnd-dense/requirements.md][dq],
@@ -41,9 +46,8 @@ Decisions rule of [AGENTS.md](AGENTS.md). D-numbers are this file's.
 
 - Date: 2026-11-29
 - Word: [session-retro/messages.md][sm], items 1, 4 and 7; [goal.md][goal], its last paragraph
-- Stands at: no rule. [AGENTS.md](AGENTS.md), "Design principles", its last sentence, owns the form of what does reach
-  the owner (D2), and "Fan-outs" a reply that leaves the decision to the session (D1); rnd's step 2 still waits for
-  the word on a plan
+- Stands at: no rule. [AGENTS.md](AGENTS.md), "Subagent fan-outs", covers a reply that leaves the decision to the
+  session (D1); rnd's step 2 still waits for the word on a plan
 - Rejected:
   - every critic item put to the owner with a recommendation, because the owner then took the recommended ones and
     the same two questions reached them three and four times (the session readers' count);

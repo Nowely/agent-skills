@@ -83,3 +83,5 @@ jobs:
         run: for f in scripts/*.mjs; do node --check "$f"; done
       - name: Skill pages
         run: node scripts/skills.test.mjs
+      - name: Release helper
+        run: node scripts/release.test.mjs
