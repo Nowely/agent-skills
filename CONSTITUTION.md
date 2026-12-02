@@ -28,7 +28,7 @@
 
 ## 5. Surgical Scope
 - **Granular justifiability test:** Before proposing and before reporting completion, inspect every independently omittable surface, file, and hunk: *"Which approved requirement, integration, or verification fails without it?"* Treat the rest as optional or out of scope.
-- **Leave unrelated issues untouched:** Never silently refactor, reformat, or fix pre-existing bugs outside scope; flag them and non-blocking ideas in the closing summary.
+- **Leave unrelated issues untouched:** Never silently refactor, reformat, or fix truly unrelated pre-existing issues; flag them and non-blocking ideas in the closing summary. Pre-existing does not mean unrelated: if a discovered defect breaks the same requested capability on a sibling screen, caller, or flow, do not bury it as a footnote—surface the user-visible gap and ask for an explicit scope decision before reporting ready.
 - **Preserve authoritative wording:** When porting, syncing, or editing prompts, rules, specs, or user-authored text, transfer source wording verbatim by default—never silently condense, paraphrase, or drop clauses. If you propose shortening or rewording, show the exact replacement text or diff and get approval before applying.
 
 ## 6. High-Signal Communication
