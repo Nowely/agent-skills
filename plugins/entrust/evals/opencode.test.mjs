@@ -1113,14 +1113,14 @@ test("repeated live observation does not renew the lost relay lease", async () =
 test("a server that exits before it serves reports its exit code without its output", async () => {
   const bin = path.join(tempDir("entrust-opencode-dying-"), "bin"); fs.mkdirSync(bin);
   fs.writeFileSync(path.join(bin, "opencode"), `#!/usr/bin/env node\nconsole.error("Error: EPERM: operation not permitted, open '/home/x/.local/share/opencode/log'");\nprocess.exit(3);\n`, { mode: 0o755 });
-  await assert.rejects(startLocalServer({ env: { ...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}` } }),
+  await assert.rejects(startLocalServer({ env: { ...process.env, ENTRUST_OPENCODE: "path", PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}` } }),
     /exited with code 3 before announcing its local URL; its output is withheld/);
 });
 test("the private server's password is its own, never one the caller's environment holds", async () => {
   const s = await fakeOpenCode(), dir = tempDir("entrust-opencode-password-"), seen = path.join(dir, "password");
   const bin = path.join(dir, "bin"); fs.mkdirSync(bin);
   fs.writeFileSync(path.join(bin, "opencode"), `#!/usr/bin/env node\nrequire("node:fs").writeFileSync(${JSON.stringify(seen)}, process.env.OPENCODE_SERVER_PASSWORD);\nconsole.log("server listening on ${s.url}");\nsetInterval(()=>{},1000);\n`, { mode: 0o755 });
-  const server = await startLocalServer({ env: { ...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}`, OPENCODE_SERVER_PASSWORD: "shared-secret" } });
+  const server = await startLocalServer({ env: { ...process.env, ENTRUST_OPENCODE: "path", PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}`, OPENCODE_SERVER_PASSWORD: "shared-secret" } });
   try {
     assert.notEqual(server.config.password, "shared-secret");
     assert.equal(fs.readFileSync(seen, "utf8"), server.config.password);
@@ -1131,6 +1131,8 @@ test("a default run starts and stops its private loopback server", async () => {
   try {
     const r = await driverRun(s);
     assert.equal(r.code, 0, r.err); assert.equal(r.report.serverMode, "local");
+    assert.equal(r.report.server.version, "2.1.2");
+    assert.deepEqual(r.report.server.cli, { path: path.join(path.dirname(r.stopFile), "fake-bin", "opencode"), source: "path" });
     assert.deepEqual(r.report.serverCleanup, { process: "exited", owner: "exited", listener: "unknown" });
     assert.equal(fs.readFileSync(r.stopFile, "utf8"), "stopped");
   } finally { await s.close(); }
@@ -2047,18 +2049,24 @@ test("without Desktop's store status lists the whole catalogue and says why; wit
     assert.equal(data.models.source, "catalogue"); assert.match(data.models.note, /no OpenCode Desktop store/);
     assert.deepEqual(data.models.list.map((m) => m.modelID), ["deepseek/flash", "glm/flash", "glm/flash-fast"]);
     assert.equal(data.default, null);
+    assert.equal(data.cli.source, "path");
+    assert.equal(path.basename(data.cli.path), "opencode");
     const text = await statusRun(s, { format: "text" });
+    assert.match(text.out, /^CLI_SOURCE=path$/m);
+    assert.match(text.out, /^CLI_PATH=".*\/fake-bin\/opencode"$/m);
     assert.match(text.out, /^OPENCODE=ready version=2\.1\.2\nDEFAULT=none\nSOURCE=catalogue \(no OpenCode Desktop store at [^)]+\)\nMODEL=router\/deepseek\/flash variant=none variants=high\n/);
   } finally { await s.close(); }
   const bin = path.join(tempDir("entrust-opencode-status-none-"), "bin"); fs.mkdirSync(bin);
   fs.writeFileSync(path.join(bin, "opencode"), "#!/usr/bin/env node\nprocess.exit(1);\n", { mode: 0o755 });
-  const r = await invoke([STATUS, "--format", "json"], "", { PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}` });
+  const r = await invoke([STATUS, "--format", "json"], "", { ENTRUST_OPENCODE: "path", PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}` });
   assert.equal(r.code, 0, r.out + r.err);
-  assert.deepEqual([JSON.parse(r.out).status, JSON.parse(r.out).configured], ["unavailable", null]);
-  const none = await invoke([STATUS, "--format", "json"], "", { PATH: tempDir("entrust-opencode-status-no-cli-") });
+  const failed = JSON.parse(r.out);
+  assert.deepEqual([failed.status, failed.configured], ["unavailable", null]);
+  assert.ok(failed.error.includes(JSON.stringify(path.join(bin, "opencode"))));
+  const none = await invoke([STATUS, "--format", "json"], "", { ENTRUST_OPENCODE: "path", PATH: tempDir("entrust-opencode-status-no-cli-") });
   assert.equal(none.code, 0, none.out + none.err);
   assert.deepEqual([JSON.parse(none.out).status, JSON.parse(none.out).configured], ["missing", false]);
-  assert.match((await invoke([STATUS], "", { PATH: tempDir("entrust-opencode-status-no-cli-") })).out, /^OPENCODE=missing \(OpenCode CLI is not on PATH/);
+  assert.match((await invoke([STATUS], "", { ENTRUST_OPENCODE: "path", PATH: tempDir("entrust-opencode-status-no-cli-") })).out, /^OPENCODE=missing \(No OpenCode CLI could be resolved/);
 });
 test("native write resources each need an exact target; one outside the roots is offered, one in the state or a protected directory declined", () => {
   const scope = { roots: [cwd] }, state = tempDir("entrust-opencode-guard-"), prot = tempDir("entrust-opencode-protected-");

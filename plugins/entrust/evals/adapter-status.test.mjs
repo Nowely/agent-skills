@@ -39,7 +39,7 @@ add("the CLI applies --skip codex without host JSON or a Codex probe", async () 
   const bin = path.join(tempDir("entrust-adapter-status-state-"), "bin"); fs.mkdirSync(bin);
   fs.writeFileSync(path.join(bin, "opencode"), "#!/usr/bin/env node\nprocess.exit(1);\n", { mode: 0o755 });
   const { child, done } = spawnNode([SCRIPT, "--skip", "codex"], { stdio: ["ignore", "pipe", "pipe"], env: {
-    PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}`,
+    ENTRUST_OPENCODE: "path", PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}`,
   }, killAfterMs: 10000 });
   const r = await done;
   assert.equal(r.code, 0, r.out + r.err);
@@ -63,6 +63,8 @@ add("OpenCode's status carries the models Desktop shows that its private server'
     assert.equal(r.code, 0, r.out + r.err);
     const report = JSON.parse(r.out).adapters.find((adapter) => adapter.id === "opencode").result;
     assert.equal(report.status, "ready");
+    assert.equal(report.cli.source, "path");
+    assert.equal(path.basename(report.cli.path), "opencode");
     assert.deepEqual(report.models.list.map((model) => model.modelID), ["glm/flash"]);
   } finally { await server.close(); }
 });

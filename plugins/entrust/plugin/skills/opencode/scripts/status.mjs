@@ -16,7 +16,7 @@ for (let i = 0; i < args.length; i++) {
   else { console.error("usage: status.mjs [--format text|json] [--catalogue]"); process.exit(2); }
 }
 
-// `configured` as every adapter's status says it: true once a server answered, false with no `opencode` on PATH,
+// `configured` as every adapter's status says it: true once a server answered, false when there is no CLI,
 // and null when one could not be started or read for another reason.
 async function observe(cwd) {
   let server;
@@ -37,7 +37,7 @@ async function observe(cwd) {
       ? { source: "desktop", note: null, list: desktop.models.filter(offered).map((m) => entry(offered(m), m.variant)) }
       : { source: "catalogue", note: fullCatalogue ? null : desktop.absent ?? desktop.error, list: catalogue.map((c) => entry(c)) };
     if (desktop.error) process.stderr.write(`entrust: ${desktop.error}; listing the whole catalogue\n`);
-    return { status: "ready", configured: true, version, default: preset ? modelKey(preset) : null, catalogueCompleteness: "unknown", models };
+    return { status: "ready", configured: true, version, cli: server.config.cli, default: preset ? modelKey(preset) : null, catalogueCompleteness: "unknown", models };
   } catch (e) { return { status: "unavailable", configured: null, error: e.message }; }
   finally { await server.close(); }
 }
@@ -55,4 +55,6 @@ else {
   for (const m of seen.models.list)
     console.log(`MODEL=${modelKey(m)} variant=${m.variant ?? "none"} variants=${m.variants.join(",") || "none"}`);
   console.log(`CATALOGUE_COMPLETENESS=${seen.catalogueCompleteness}`);
+  console.log(`CLI_SOURCE=${seen.cli.source}`);
+  console.log(`CLI_PATH=${seen.cli.path === null ? "unknown" : JSON.stringify(seen.cli.path)}`);
 }

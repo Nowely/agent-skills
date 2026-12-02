@@ -16,6 +16,8 @@ Resolve `<skill-dir>` to this installed directory. The adapter starts a private 
 installed `opencode` CLI for each worker and stops it when that worker finishes. It uses the user's
 existing OpenCode configuration and credentials; there is no server to configure. Every worker gets its
 own session. Continuing a worker reuses that session under a fresh report path.
+On macOS, Entrust prefers the bundled Desktop CLI when it is strictly newer than the CLI on PATH or no
+PATH CLI is present. Set `ENTRUST_OPENCODE=path` to use PATH, or set it to an absolute executable path.
 
 ## Route named models
 
@@ -52,7 +54,7 @@ prompt. The driver checks the model and requested variant on its own server befo
    Use the same `--catalogue` check after a miss in the ordinary `SOURCE=catalogue` list or in aggregated status.
    `--catalogue` returns a fresh snapshot after a bounded wait. Both lists have unknown completeness
    (`CATALOGUE_COMPLETENESS=unknown` in text, `catalogueCompleteness` in JSON). `MODEL=none` means the list was empty.
-   `DEFAULT=` is the OpenCode configuration's `model`; `OPENCODE=missing` is no `opencode` on PATH, and
+   `DEFAULT=` is the OpenCode configuration's `model`. `OPENCODE=missing` means no CLI could be resolved.
    `OPENCODE=unavailable` says why no server answered.
 2. Choose `MODEL: inherit` only when the user did not name a model family: it selects `DEFAULT` and is
    refused when that is `none`. When the user names a family such as DeepSeek or GLM, use the first listed
