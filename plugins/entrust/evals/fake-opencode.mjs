@@ -5,7 +5,7 @@ const answer = (result = "checked") => JSON.stringify({ status: "done", result, 
 // The V2 stand-in for an OpenCode server: the routes, envelopes and acknowledgement statuses the
 // adapter speaks. List results arrive wrapped in `data`; replies acknowledge with 204 and no body.
 export async function fakeOpenCode(mode = "normal") {
-  let seq = 0;
+  let seq = 0, catalogueReads = 0;
   const sessions = new Map(), calls = [], replies = [], questions = [], mutations = [];
   // `defaultModel` is the configuration's `model`, which MODEL: inherit selects; none is set unless a case sets it.
   const state = { mode, sessions, calls, replies, questions, mutations, prompts: 0, aborts: [], url: null, defaultModel: null };
@@ -82,8 +82,15 @@ export async function fakeOpenCode(mode = "normal") {
       { id: "glm/flash", modelID: "glm/flash", providerID: "router", enabled: true, status: "active", name: "GLM", variants: [] },
       { id: "glm/flash-fast", modelID: "glm/flash", providerID: "router", enabled: true, status: "active", name: "GLM fast", variants: [] },
     ];
-    if (p === "/api/model" && mode === "slow-catalogue") await new Promise((resolve) => setTimeout(resolve, 1500));
-    if (p === "/api/model") return json({ location: { directory: u.searchParams.get("location[directory]") ?? "/fake" }, data: catalogue });
+    if (p === "/api/model") {
+      if (mode === "catalogue-http-error") return json({ error: "catalogue unavailable" }, 503);
+      if (mode === "slow-catalogue") {
+        res.on("close", () => { if (!res.writableEnded) state.catalogueCancelled = true; });
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+      }
+      const data = state.catalogueAt ? state.catalogueAt(++catalogueReads, catalogue) : catalogue;
+      return json({ location: { directory: u.searchParams.get("location[directory]") ?? "/fake" }, data });
+    }
     if (p === "/api/config") return json([{ type: "document", path: "/fake/opencode.json", info: state.defaultModel ? { model: state.defaultModel } : {} }]);
     if (p === "/api/model/default") {
       const [providerID, ...rest] = (state.defaultModel ?? "router/glm/flash").split("/");
@@ -270,7 +277,7 @@ export function fakeCli(url, dir) {
   const startFile = path.join(dir, "opencode-started");
   const script = path.join(bin, "opencode");
   fs.writeFileSync(script, `#!/usr/bin/env node\nconst fs=require("node:fs");\nfs.writeFileSync(process.env.FAKE_OPENCODE_START_FILE,"started");\nsetTimeout(()=>console.log("server listening on "+process.env.FAKE_OPENCODE_URL),Number(process.env.FAKE_OPENCODE_DELAY_MS||0));\nprocess.on("SIGTERM",()=>{fs.writeFileSync(process.env.FAKE_OPENCODE_STOP_FILE,"stopped");process.exit(0)});\nsetInterval(()=>{},1000);\n`, { mode: 0o755 });
-  return { stopFile, env: { PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}`,
+  return { stopFile, env: { ENTRUST_OPENCODE: "path", PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}`,
     FAKE_OPENCODE_URL: url, FAKE_OPENCODE_START_FILE: startFile, FAKE_OPENCODE_STOP_FILE: stopFile }, startFile };
 }
 

@@ -72,6 +72,9 @@ in Desktop's order, and without that store the whole catalogue, which the config
 even when the Desktop store exists. It retains provider and model IDs separately; a router
 display name is not the provider key. `MODEL: inherit` selects the configuration's `model` and is
 refused when none is set; a plan pins its resolved ID. An explicit model is checked by exact catalogue ID.
+Full catalogue means unfiltered by Desktop's store; it is still a snapshot of unknown completeness.
+The worker rereads its location's catalogue on a miss until the exact enabled ID and requested variant
+appear together or the wait expires.
 
 Reports attribute only observed invocation messages and commands. Root and child usage are distinct.
 Unknown command exit, usage, delivery or cancellation cannot become a fabricated zero or success.
