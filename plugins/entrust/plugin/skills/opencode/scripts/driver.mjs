@@ -913,7 +913,7 @@ function buildReport(ctx, base) {
     sessionID: ctx.sessionID ?? null,
     turnId: ctx.rootInputID ?? null,
     turnIds: [...(ctx.invocationInputs ?? [])],
-    server: { url: ctx.server?.url ?? null, version: ctx.server?.version ?? null },
+    server: { url: ctx.server?.url ?? null, version: ctx.server?.version ?? null, cli: ctx.localServer?.config.cli ?? null },
     model: base.model ?? null,
     requestedModel: ctx.ref ? modelKey(ctx.ref) : (ctx.requestedModel ?? null),
     variant: ctx.variant ?? null,
@@ -1060,7 +1060,7 @@ async function execute(opts, parsed) {
   if (ctx.abortRequested) return cutExit(ctx, EARLY);
   ctx.routes = ROUTES;
   const missing = routeError(ctx);
-  if (missing) return fail(ctx, missing, EXIT.USAGE);
+  if (missing) return fail(ctx, `${missing}; selected OpenCode CLI ${JSON.stringify(ctx.config.cli.path ?? "opencode")}`, EXIT.USAGE);
 
   // A continuation with no RIGHTS line keeps the rights its report recorded.
   if (!parsed.rights) {
@@ -1246,9 +1246,8 @@ async function resolveModel(ctx) {
   // selection on resume, and must not discard the variant from the earlier invocation.
   if (ctx.resume && ctx.priorModel && modelKey(ref) === modelKey(ctx.priorModel)) variant ??= ctx.priorVariant;
   let info;
-  try { info = await ctx.client.model(ref, ctx.cwd); } catch (e) { return { error: e.message }; }
-  if (variant && !info.variants.includes(variant))
-    return { error: `variant ${variant} is not advertised for ${modelKey(ref)}; refusing before the model call` };
+  try { info = await ctx.client.model(ref, ctx.cwd, { variant, signal: ctx.startup?.signal }); }
+  catch (e) { return { error: e.message }; }
   return { ref, variant: variant ?? null, info };
 }
 

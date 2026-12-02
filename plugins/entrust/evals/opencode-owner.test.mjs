@@ -5,7 +5,7 @@ import path from "node:path";
 import { ChildProcess, spawn, spawnSync } from "node:child_process";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { startLocalServer, startOwnedServer } from "../plugin/skills/opencode/scripts/local-server.mjs";
+import { resolveOpenCodeCli, startLocalServer, startOwnedServer } from "../plugin/skills/opencode/scripts/local-server.mjs";
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const localModule = pathToFileURL(fileURLToPath(new URL("../plugin/skills/opencode/scripts/local-server.mjs", import.meta.url))).href;
@@ -43,18 +43,58 @@ process.on('SIGTERM',()=>{if(!${ignoreTerm})server.close(()=>process.exit(0))});
 setTimeout(()=>server.listen(0,'127.0.0.1',()=>{state.url='http://127.0.0.1:'+server.address().port;fs.writeFileSync(record,JSON.stringify(state));console.log('server listening on '+state.url)}),${delayMs});
 setInterval(()=>{},1000);
 `, { mode: 0o755 });
-  const env = { ...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}`, OWNER_FAKE_RECORD: record, OWNER_HELD: held, OWNER_ENV_MARKER: "synthetic-env", OWNER_CWD: dir };
+  const env = { ...process.env, ENTRUST_OPENCODE: "path", PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}`, OWNER_FAKE_RECORD: record, OWNER_HELD: held, OWNER_ENV_MARKER: "synthetic-env", OWNER_CWD: dir };
   return { dir, cli, record, held, env, cleanup() {
     const rec = readJson(record); killFixture(rec?.pid, cli); killFixture(rec?.ppid, ownerScript);
     fs.rmSync(dir, { recursive: true, force: true });
   } };
 }
 
+test("CLI selection uses the only installation and prefers Desktop only when it is known to be newer", async () => {
+  const dir = fs.mkdtempSync("/tmp/entrust-cli-selection-"), bin = path.join(dir, "bin");
+  const applications = ["system apps", "user apps"].map((name) => path.join(dir, name));
+  const desktop = (appDir) => path.join(appDir, "OpenCode.app", "Contents", "Resources", "opencode-cli");
+  const cli = path.join(bin, "opencode"), bundled = desktop(applications[0]);
+  const versionCommand = (file, version) => fs.writeFileSync(file, `#!/bin/sh\nprintf '%s\\n' '${version}'\n`, { mode: 0o755 });
+  const emptyPath = path.join(dir, "empty");
+  const pick = (env = {}, platform = "darwin") => resolveOpenCodeCli({ cwd: dir, env: { PATH: bin, ...env }, platform, applications });
+  try {
+    fs.mkdirSync(bin);
+    fs.mkdirSync(emptyPath);
+    await assert.rejects(pick(), { code: "ENOENT" });
+    versionCommand(cli, "opencode v2.1.2");
+    assert.deepEqual(await pick(), { path: cli, source: "path" });
+    fs.mkdirSync(path.dirname(bundled), { recursive: true });
+    versionCommand(bundled, "opencode v2.4.3");
+    assert.equal((await pick({ PATH: emptyPath })).path, bundled);
+    assert.deepEqual(await pick(), { path: bundled, source: "desktop", version: [2, 4, 3] });
+    fs.writeFileSync(`${bundled}.version`, "2.4.3\n");
+    assert.deepEqual(await pick(), { path: bundled, source: "desktop", version: [2, 4, 3] });
+    for (const version of ["opencode v2.4.3", "opencode v2.10.0", "opencode v2.1.2-beta.1", "unknown"]) {
+      versionCommand(cli, version);
+      assert.deepEqual(await pick(), { path: cli, source: "path" }, version);
+    }
+    versionCommand(cli, "opencode v2.1.2");
+    assert.deepEqual(await pick({ ENTRUST_OPENCODE: "path" }), { path: cli, source: "path" });
+    await assert.rejects(pick({ ENTRUST_OPENCODE: "path", PATH: emptyPath }), { code: "ENOENT" });
+    assert.deepEqual(await pick({ ENTRUST_OPENCODE: cli }), { path: cli, source: "override" });
+    await assert.rejects(pick({ ENTRUST_OPENCODE: "./bin/opencode" }), /ENTRUST_OPENCODE.*absolute path/);
+    await assert.rejects(pick({ ENTRUST_OPENCODE: path.join(dir, "not-installed") }), /ENTRUST_OPENCODE.*executable/);
+    assert.deepEqual(await pick({}, "linux"), { path: cli, source: "path" });
+    const other = desktop(applications[1]);
+    fs.mkdirSync(path.dirname(other), { recursive: true });
+    versionCommand(other, "opencode v2.5.0");
+    assert.deepEqual(await pick(), { path: cli, source: "path" });
+    await assert.rejects(pick({ PATH: emptyPath }), { code: "ENOENT" });
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
 test("normal close reaps its child, closes its listener, and leaves a foreign process alone", { timeout: 15000 }, async () => {
   const f = fixture(), foreign = spawn(process.execPath, ["-e", "setInterval(()=>{},1000)"], { stdio: "ignore" });
   let server;
   try {
     server = await startLocalServer({ env: f.env });
+    assert.deepEqual(server.config.cli, { path: f.cli, source: "path" });
     const rec = await waitFor(() => readJson(f.record));
     assert.equal(rec.ipc, false); assert.notEqual(rec.ppid, process.pid);
     assert.equal(await portOpen(rec.url), true);

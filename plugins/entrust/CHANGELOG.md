@@ -3,7 +3,10 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
-## Unreleased
+## 0.55.0 — 2026-12-02
+
+- On macOS, Entrust can start OpenCode with only Desktop installed. If both installations are available, it uses the bundled Desktop CLI when its stable version is newer. Status and run reports show the selected CLI.
+- OpenCode workers retry catalogue reads for up to five seconds when the requested model or variant has not loaded. `status --catalogue` refreshes the snapshot and reports that its completeness is unknown.
 
 - In a retro, rnd checks whether the question studied could change the outcome the owner wanted. For a speedup, it bounds the possible saving against the elapsed path to acceptance.
 
