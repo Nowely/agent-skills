@@ -1246,9 +1246,8 @@ async function resolveModel(ctx) {
   // selection on resume, and must not discard the variant from the earlier invocation.
   if (ctx.resume && ctx.priorModel && modelKey(ref) === modelKey(ctx.priorModel)) variant ??= ctx.priorVariant;
   let info;
-  try { info = await ctx.client.model(ref, ctx.cwd); } catch (e) { return { error: e.message }; }
-  if (variant && !info.variants.includes(variant))
-    return { error: `variant ${variant} is not advertised for ${modelKey(ref)}; refusing before the model call` };
+  try { info = await ctx.client.model(ref, ctx.cwd, { variant, signal: ctx.startup?.signal }); }
+  catch (e) { return { error: e.message }; }
   return { ref, variant: variant ?? null, info };
 }
 

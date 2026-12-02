@@ -39,6 +39,9 @@ What an explicit request authorizes the provider to receive is the shared call p
 
 ## Select and launch
 
+If the user supplied a complete `provider/model` ID, skip step 1 and keep that exact ID in the plan or
+prompt. The driver checks the model and requested variant on its own server before submitting input.
+
 1. Run `node <skill-dir>/scripts/status.mjs`. It starts a private server for the current directory, as a
    worker's does, and lists `MODEL=` lines: the models OpenCode Desktop shows in its picker that the
    catalogue still offers (`SOURCE=desktop`), or without Desktop's store the whole catalogue
@@ -46,6 +49,9 @@ What an explicit request authorizes the provider to receive is the shared call p
    If a named model is absent from the Desktop list, run the same command with `--catalogue` and search
    that list before reporting it unavailable. This mode lists enabled catalogue entries and advertised
    variants, without Desktop's selected variant; it does not prove a model call will succeed.
+   Use the same `--catalogue` check after a miss in the ordinary `SOURCE=catalogue` list or in aggregated status.
+   `--catalogue` returns a fresh snapshot after a bounded wait. Both lists have unknown completeness
+   (`CATALOGUE_COMPLETENESS=unknown` in text, `catalogueCompleteness` in JSON). `MODEL=none` means the list was empty.
    `DEFAULT=` is the OpenCode configuration's `model`; `OPENCODE=missing` is no `opencode` on PATH, and
    `OPENCODE=unavailable` says why no server answered.
 2. Choose `MODEL: inherit` only when the user did not name a model family: it selects `DEFAULT` and is
@@ -57,6 +63,8 @@ What an explicit request authorizes the provider to receive is the shared call p
    listed after the catalogue check, report the unresolved family before launching. A
    continuation retains its previous model and variant. Explicit `MODEL: provider/model` overrides
    selection; preserve slashes inside the model ID.
+   A single visible route in a snapshot does not establish uniqueness. If route selection depends on it,
+   show the exact IDs observed and ask for a choice unless the user already chose the route or delegated that choice.
    `VARIANT:` must be advertised by that model; `EFFORT:` is an alias for an explicit variant. A requested
    variant is not proof of the provider's effective reasoning effort. Under orchestrate use its
    [model and effort policy](../orchestrate/SKILL.md#capacity-and-models); otherwise the coordinator chooses low,

@@ -252,16 +252,26 @@ test("HTTP mutation is never retried after a response is lost", async () => {
     assert.equal(count, 1);
   } finally { await new Promise((resolve) => server.close(resolve)); }
 });
-test("the catalogue names a model by its catalogue id, lists only enabled models, is read for the run's directory once, and never substitutes", async () => {
+test("the catalogue names a model by its catalogue id, lists only enabled models, reads the run's directory and never substitutes", async () => {
   const client = new Client({ config: { url: "http://localhost" } });
   const routes = [];
   client.call = async (method, route) => { routes.push(route); return [
     { id: "deepseek/deepseek-flash", modelID: "deepseek/deepseek-flash", providerID: "router", enabled: false },
     { id: "glm/flash-fast", modelID: "glm/flash", providerID: "router", enabled: true, variants: [{ id: "high" }] }]; };
-  await assert.rejects(client.model(splitModel(model), "/work"), /unavailable/);
-  await assert.rejects(client.model(splitModel("router/glm/flash"), "/work"), /no substitute/);
+  await assert.rejects(client.model(splitModel(model), "/work", { waitMs: 40 }), /did not appear/);
+  await assert.rejects(client.model(splitModel("router/glm/flash"), "/work", { waitMs: 40 }), /no substitute/);
   assert.deepEqual(await client.model(splitModel("router/glm/flash-fast"), "/work"), { providerID: "router", modelID: "glm/flash-fast", variants: ["high"] });
-  assert.deepEqual(routes, ["/api/model?location[directory]=%2Fwork"]);
+  assert.equal(routes.length, 3);
+  assert.ok(routes.every((route) => route === "/api/model?location[directory]=%2Fwork"));
+});
+test("catalogue lookup deadline bounds a stalled HTTP read", async () => {
+  const s = await fakeOpenCode("slow-catalogue");
+  try {
+    const client = new Client({ config: { url: s.url } });
+    await assert.rejects(client.model(splitModel("router/deepseek/flash"), cwd, { waitMs: 500 }),
+      /GET \/api\/model: transport outcome unknown \(TimeoutError\)/);
+    assert.equal(s.calls.filter((c) => c.path === "/api/model").length, 1);
+  } finally { await s.close(); }
 });
 test("HTTP error bodies and query strings do not escape into diagnostics", async () => {
   const server = http.createServer((req, res) => { res.writeHead(503); res.end("SYNTHETIC_SECRET_BODY"); });
@@ -945,6 +955,62 @@ async function driverRun(server, { allowNoCommands = true, timeout = 9, idle = 4
     return { ...result, report: fs.existsSync(report) ? JSON.parse(fs.readFileSync(report)) : null, path: report, box, stopFile: cli.stopFile };
   } finally { if (p.child.exitCode === null) p.child.kill("SIGKILL"); }
 }
+test("catalogue lookup waits through a nonempty miss and a model without its requested variant", async () => {
+  const s = await fakeOpenCode();
+  try {
+    s.catalogueAt = (read, [target, ...others]) => read === 1 ? others : read === 2 ? [{ ...target, variants: [] }, ...others] : [target, ...others];
+    const r = await driverRun(s, { headers: "VARIANT: high\n", more: { ENTRUST_PLAN_MODEL: "router/deepseek/flash" } });
+    assert.equal(r.code, 0, r.err);
+    assert.equal(r.report.model, "router/deepseek/flash");
+    const createAt = s.calls.findIndex((c) => c.method === "POST" && c.path === "/api/session");
+    const reads = s.calls.filter((c) => c.path === "/api/model");
+    assert.equal(reads.length, 3);
+    assert.equal(s.calls.slice(0, createAt).filter((c) => c.path === "/api/model").length, 3);
+    assert.ok(reads.every((c) => new URLSearchParams(c.query).get("location[directory]") === cwd));
+    assert.deepEqual(s.calls[createAt].body.model, { providerID: "router", id: "deepseek/flash", variant: "high" });
+    assert.equal(s.prompts, 1);
+  } finally { await s.close(); }
+});
+test("catalogue lookup in a continuation waits for its retained variant before submitting input", async () => {
+  const s = await fakeOpenCode();
+  try {
+    const first = await driverRun(s, { headers: "MODEL: router/deepseek/flash\nVARIANT: high\n" });
+    assert.equal(first.code, 0, first.err);
+    assert.equal(s.calls.filter((c) => c.path === "/api/model").length, 1);
+    const start = s.calls.length;
+    s.catalogueAt = (read, [target, ...others]) => read === 1 ? [{ ...target, variants: [] }, ...others] : [target, ...others];
+    const r = await driverRun(s, { resume: first.path, beside: first.path });
+    assert.equal(r.code, 0, r.err);
+    assert.equal(r.report.sessionID, first.report.sessionID);
+    assert.equal(r.report.variant, "high");
+    const calls = s.calls.slice(start);
+    const promptAt = calls.findIndex((c) => c.method === "POST" && c.path.endsWith("/prompt"));
+    assert.ok(promptAt > 0);
+    assert.equal(calls.slice(0, promptAt).filter((c) => c.path === "/api/model").length, 2);
+    assert.ok(!calls.some((c) => c.method === "POST" && (c.path === "/api/session" || c.path.endsWith("/model"))));
+  } finally { await s.close(); }
+});
+test("catalogue lookup distinguishes a deadline from HTTP and invalid responses before any POST", async () => {
+  for (const [mode, catalogueAt, message, retry] of [
+    ["normal", (_read, [, ...others]) => others, /did not appear within 5 seconds/, true],
+    ["catalogue-http-error", null, /GET \/api\/model: HTTP 503/, false],
+    ["normal", () => ({}), /expected a model array/, false],
+  ]) {
+    const s = await fakeOpenCode(mode);
+    try {
+      s.catalogueAt = catalogueAt;
+      const r = await driverRun(s, { headers: "MODEL: router/deepseek/flash\n" });
+      assert.equal(r.code, 2, r.err);
+      assert.match(r.report.error, message);
+      const readCount = s.calls.filter((c) => c.path === "/api/model").length;
+      assert.equal(retry ? readCount > 1 : readCount === 1, true, `catalogue reads: ${readCount}`);
+      assert.equal(r.report.sessionID, null);
+      assert.strictEqual(r.report.receiptOk, false);
+      assert.deepEqual(s.calls.filter((c) => c.method === "POST"), []);
+      assert.equal(fs.readFileSync(r.stopFile, "utf8"), "stopped");
+    } finally { await s.close(); }
+  }
+});
 test("advertised variants are passed to OpenCode without claiming provider-confirmed effort", async () => {
   const s = await fakeOpenCode();
   try {
@@ -1954,6 +2020,20 @@ test("catalogue mode includes enabled models hidden or absent in Desktop without
     assert.match(text.out, /MODEL=router\/glm\/flash variant=none/);
   } finally { await s.close(); }
 });
+test("catalogue lookup status shows snapshot uncertainty and returns only the refreshed entries", async () => {
+  const s = await fakeOpenCode();
+  try {
+    s.catalogueAt = (read, [first, second]) => read === 1 ? [] : read === 2 ? [second] : [first];
+    const normal = await statusRun(s, { format: "text" });
+    assert.match(normal.out, /^MODEL=none$/m);
+    assert.match(normal.out, /^CATALOGUE_COMPLETENESS=unknown$/m);
+    assert.equal(s.calls.filter((c) => c.path === "/api/model").length, 1);
+    const full = await statusRun(s, { catalogue: true });
+    assert.equal(full.data.catalogueCompleteness, "unknown");
+    assert.deepEqual(full.data.models.list.map((m) => m.modelID), ["deepseek/flash"]);
+    assert.equal(s.calls.filter((c) => c.path === "/api/model").length, 3);
+  } finally { await s.close(); }
+});
 test("status rejects duplicate and incomplete options before starting a server", async () => {
   for (const args of [["--catalogue", "--catalogue"], ["--format"], ["--format", "text", "--format", "json"]]) {
     const result = await invoke([STATUS, ...args]);
@@ -2024,6 +2104,7 @@ test("Stop before the session exists, with the server ready, ends in a terminal 
     assert.equal(r.report.model, null); assert.equal(r.report.sessionID, null); assert.equal(r.report.requestedModel, "router/deepseek/flash");
     assert.equal(s.calls.some((c) => c.method === "POST" && c.path === "/api/session" && !c.path.includes("ses_")), false, "a session was created after the Stop");
     assert.equal(s.prompts, 0); assert.equal(fs.existsSync(r.stopFile), true);
+    assert.equal(s.catalogueCancelled, true, "Stop aborts the catalogue HTTP request in flight");
   } finally { await s.close(); }
 });
 test("one official --stop at the OpenCode startup boundary returns the terminal lines, and --handback recovers them exactly", async () => {

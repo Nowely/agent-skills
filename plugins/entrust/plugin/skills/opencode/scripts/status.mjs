@@ -25,7 +25,7 @@ async function observe(cwd) {
   try {
     const client = new Client({ config: server.config });
     const { version } = await client.probe();
-    const catalogue = await client.models(cwd);
+    const catalogue = await (fullCatalogue ? client.refreshedModels(cwd) : client.models(cwd));
     const preset = await client.defaultModel(cwd);
     const desktop = fullCatalogue ? {} : await desktopModels();
     const offered = (m) => catalogue.find((c) => c.providerID === m.providerID && c.id === m.modelID);
@@ -37,7 +37,7 @@ async function observe(cwd) {
       ? { source: "desktop", note: null, list: desktop.models.filter(offered).map((m) => entry(offered(m), m.variant)) }
       : { source: "catalogue", note: fullCatalogue ? null : desktop.absent ?? desktop.error, list: catalogue.map((c) => entry(c)) };
     if (desktop.error) process.stderr.write(`entrust: ${desktop.error}; listing the whole catalogue\n`);
-    return { status: "ready", configured: true, version, default: preset ? modelKey(preset) : null, models };
+    return { status: "ready", configured: true, version, default: preset ? modelKey(preset) : null, catalogueCompleteness: "unknown", models };
   } catch (e) { return { status: "unavailable", configured: null, error: e.message }; }
   finally { await server.close(); }
 }
@@ -54,4 +54,5 @@ else {
   if (!seen.models.list.length) console.log("MODEL=none");
   for (const m of seen.models.list)
     console.log(`MODEL=${modelKey(m)} variant=${m.variant ?? "none"} variants=${m.variants.join(",") || "none"}`);
+  console.log(`CATALOGUE_COMPLETENESS=${seen.catalogueCompleteness}`);
 }
