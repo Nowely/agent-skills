@@ -10,13 +10,22 @@ This page gives only what differs from a review of code. Read the skill's Markdo
 - **Whole skill:** diff the skill's folder against the empty tree; with git,
   `git diff $(git hash-object -t tree /dev/null) <head> -- <skill-folder>`. `range` names the command, and
   `passport.base` the empty tree.
-- **Change or rewrite of a skill:** use the ordinary base..head diff (and `previous` for a continuation).
+- **Next revision of a skill reviewed whole, or after an [rnd](../../rnd/SKILL.md) Change:** the whole skill at its new
+  state, as above, with `previous` naming the last review's record where one exists: a record of a change maps only
+  the changed lines, so only a whole record is a base for the review after it. Read what changed since as
+  [the next revision](report-data.md#the-next-revision) says; after an rnd Change, rnd's `<base>` against `<dir>`
+  shows it, and the task includes the user's messages and plan that run saved.
+- **Change or rewrite of a skill not reviewed whole before:** use the ordinary base..head diff (and `previous` for a
+  continuation).
 - **Task:** the owner's words on what the skill is for, with recorded decisions and project rules that name it, each
   quoted as [the data contract](report-data.md#making-it) says. The skill's own text, its description included, is the
   change, not the task. If the request gives no owner words on what the skill is for, ask in the plan; without them
   most blocks become questions.
-- **Blocks:** divide each block `scaffold` writes in a Markdown page down to one decision, numbered step, table row or
-  list item, as far as its lines allow.
+- **Blocks:** on a Markdown page, divide each block `scaffold` writes only where the verdict, `serves`, the unit or the
+  route step differs: a numbered step, a table, a list, a section's paragraph. Give each block its
+  [meanings](report-data.md#meanings), which divide the rest; a block whose one meaning repeats its `does` is cut too
+  fine. A page left without meanings, named in coverage, divides down to one decision, numbered step, table row or list
+  item, as far as its lines allow.
 
 ## Scripts by meaning
 
@@ -32,8 +41,10 @@ low-level call routes:
   call, or in a coverage statement.
 - Inspect implementation lines where a contract, edge case, exit code or mismatch is in doubt; keep routine plumbing
   grouped under cohesive `whole` blocks rather than line-by-line review.
-- The report page renders Markdown files as readable prose blocks by default and summarizes each script by meaning
-  (purpose, calling skill steps, flags, exit codes, imports, exports, review items) with a one-click switch to raw code.
+- The report page renders a Markdown page that has meanings by them, each with its lines on demand, and one without
+  as readable prose blocks; it summarizes each script by meaning (its unit's jobs as its purpose, calling skill steps,
+  flags, each exit code with the words of the links that name it, imports, exports, review items) with a one-click
+  switch to raw code.
 
 ## Routes and map order
 
@@ -42,9 +53,11 @@ low-level call routes:
 - **One route per skill route row** (or per main workflow if the skill has no route table). Tag each step's `actor`:
   `user` (approval wait, question or report to the user), `session` (default for prose), an agent's exact name from
   the skill text, or `script` (a command entry invoked by a step). Use links with meaningful `via` conditions
-  (triggers, exit codes, return loops). Mark a user step `userWait: true` when progress waits for their input.
+  (triggers, exit codes, return loops), and give a link that leaves a script's step on an exit code its
+  [`exit`](report-data.md#fields). Mark a user step `userWait: true` when progress waits for their input.
   A report delivered to the user is not a wait. If the skill does not say what follows, mark the gap with a question:
-  use `stops` at a dead end, or `questions` on the step if other exits are documented.
+  use `stops` at a dead end, or `questions` on the step if other exits are documented; for a script's exit, place it
+  `at` the line where the code arises.
 - **Name phases by result.** For a full skill route with distinct stages, group its existing steps in
   [`phases`](report-data.md#fields). Give each phase a short action title and its outcome. Put every step in exactly
   one phase; keep cross-phase conditions and returns in the route's `links`. Aim for a handful of phases, up to 12
@@ -56,8 +69,11 @@ low-level call routes:
 
 1. For a revision of an existing skill, read the **before** sources of each in-scope route. List its distinct
    obligations before reading the rewrite: conditions, triggers, prohibitions, exits, actors and ordering. Break a
-   sentence that makes several promises into separate rows; keep its address and exact lines for each. In a continuation
-   this baseline is the previous head; otherwise it is the diff's base.
+   sentence that makes several promises into separate rows; keep its address and exact lines for each. With `previous`,
+   as in a continuation, this baseline is the previous head; otherwise it is the diff's base. Where the previous record
+   gives the blocks of a route's steps [meanings](report-data.md#meanings), they are that route's list: each becomes a
+   row with its `text`, and its witnesses as `before`; none is listed afresh and none is dropped. List the rest as
+   above, the lines of a block carried there without meanings included.
 2. Read the **after** sources, following links, script contracts and alternate branches where the rule could now live.
     Give every listed obligation one fate with a reason and the evidence in [`skillComparison`](report-data.md#skill-comparison).
     For a loss, name the bounded area searched and why it was enough; use `unknown` when the available sources or

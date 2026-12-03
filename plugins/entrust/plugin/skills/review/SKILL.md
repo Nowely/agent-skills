@@ -79,7 +79,7 @@ Scrutinise the fixes the same way, and after a large removal reassess what remai
 
 **Full draft.** Save, check and freeze one [comparison inventory](references/report-data.md#comparison-pass). Give the same reader the full draft and three successive briefs: [structure](references/comparison-structure.md), [paths](references/comparison-paths.md), then [decisions](references/comparison-decisions.md). Deliver each after the previous return is saved. Verify and reconcile the results into the record before challenge.
 
-If the plan includes checking agents, print the reconciled draft with `report.mjs render <out>/review.json <repo>`, which gives every block's description and verdict but not its lines; give that printout to the critic and the verifier at once, and the independent target's sketch to the critic. A block's lines come from `report.mjs lines <out>/review.json`. A short review gives them its draft response instead.
+If the plan includes checking agents, print the reconciled draft with `report.mjs render <out>/review.json <repo>`, which gives every block's description, verdict and meanings but not its lines; give that printout to the critic and the verifier at once, and the independent target's sketch to the critic. A block's lines come from `report.mjs lines <out>/review.json`. A short review gives them its draft response instead.
 
 A challenge is a point that could change a requirement, a verdict, a finding or its rank, or a question. A point two agents raise is one challenge; a citation the verifier corrects is fixed in place. Record no agreement; a point its own agent argued against is an agreement.
 
@@ -97,7 +97,7 @@ Before a point goes to the owner, settle by reading or a scout what the scope re
 
 Fill the record, run `node "<skill-dir>/scripts/report.mjs" check <out>/review.json <repo>` until it passes and its warnings are answered, read it back as the data contract says, and render the page with the same trusted repository. A short review skips this and answers from its analysis.
 
-Give the owner the page, `review.html` beside the record: they answer there, and what they export goes on as [the data contract](references/report-data.md#the-page) says.
+Give the owner the page, `review.html` beside the record: they answer there, and what they export goes on as [the data contract](references/report-data.md#the-page) says. Name the folder that keeps the record, its saved diff and the page: a review of [the next revision](references/report-data.md#the-next-revision) starts from them.
 
 Respond from the record, or a short review's analysis, not from a second set of findings. Lead with the verdict and the recommendation (accept, fix in place, or reshape toward the target), what decides it, and its material limits. Then the ordered steps, each structural one with the burden it removes; the findings by impact, each once, with direction, evidence, place, problem and smallest fix; questions; ideas; open owner tradeoffs and their consequences; the challenges rejected or sent to the owner, each with its reason, and in a line what the accepted ones changed; the checks that did not run; what was not read.
 
@@ -105,4 +105,4 @@ If the diff or a requested direction, a helper's included, could not be covered,
 
 ## Modes
 
-In multi mode the coordinator reads the whole diff and owns the analysis, the target, the record and the result; it briefs one helper per direction by [the agents reference](references/agents.md#direction-helpers), and settles disagreements from evidence, not agreement. In [orchestrate](../orchestrate/SKILL.md) the parent makes the plan and conducts, and the reviewer is its [cross-reviewer](../orchestrate/references/roles.md).
+In multi mode the coordinator reads the whole diff and owns the analysis, the target, the record and the result; it briefs one helper per direction by [the agents reference](references/agents.md#direction-helpers), and settles disagreements from evidence, not agreement. In [orchestrate](../orchestrate/SKILL.md) the parent makes the plan and conducts, and the reviewer is its [cross-reviewer](../orchestrate/references/roles.md). A session that changed a skill under [rnd](../rnd/SKILL.md) is such a parent when its user takes the review it offers: the user's yes to its plan, which fixes the seven choices, invokes this skill; the session conducts, and the reviewer is a fresh agent that wrote none of the change.
