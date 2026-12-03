@@ -2267,6 +2267,9 @@ const meaningsAt = (edit = () => {}) => {
   write(record);
   return { record, diff, files: parseDiff(diff), facts, dir, target, write, run: (mode) => report(mode, target) };
 };
+// A file's added lines in an all-added diff, and an all-added diff section of a file: the next heads of a continuation.
+const pageLinesOf = (text, file) => { const rest = text.split(`+++ b/${file}\n`)[1].split("\n").slice(1); return rest.slice(0, rest.findIndex((l) => !l.startsWith("+")) >>> 0).map((l) => l.slice(1)); };
+const addedSection = (file, lines) => [`diff --git a/${file} b/${file}`, "new file mode 100644", "--- /dev/null", `+++ b/${file}`, `@@ -0,0 +1,${lines.length} @@`, ...lines.map((l) => `+${l}`)].join("\n");
 const warningsOf = (stderr) => stderr.split("\n").filter((line) => line.startsWith("warning: ")).map((line) => line.slice(9));
 const EXIT_2 = "skills/demo/scripts/check.mjs:8 exits 2, and no link from its step names that exit";
 
@@ -2392,7 +2395,6 @@ test("a continuation carries each block's meanings to the lines they now stand o
   "a continuation's record held meanings only for the lines read again, so the review after it had no whole baseline; a meaning moved by guess would cite lines that no longer say it, and one dropped in silence would be lost",
   () => {
     const { record, diff, facts } = meaningsFixture(), dir = fs.mkdtempSync(path.join(run, "continue-")), prevDir = path.join(dir, "previous"), target = path.join(dir, "review.json");
-    const pageLines = (text, file) => { const rest = text.split(`+++ b/${file}\n`)[1].split("\n").slice(1); return rest.slice(0, rest.findIndex((l) => !l.startsWith("+")) >>> 0).map((l) => l.slice(1)); };
     // The previous whole-skill review, its third block given a unit, so it is carried in a page that holds a block read again.
     const previous = structuredClone(record);
     previous.units.push({ name: "batch", jobs: ["handles a batch of files"], verdict: "keep", reason: "One rule of the page." });
@@ -2402,9 +2404,8 @@ test("a continuation carries each block's meanings to the lines they now stand o
     fs.writeFileSync(path.join(prevDir, "review.json"), JSON.stringify(previous));
     // The next head, again from the empty tree: a row of the table changes and a row is added, so the page's last block
     // moves down one line; block 2's fourth meaning cites the changed rows.
-    const page = pageLines(diff, facts.page), next = [...page.slice(0, 12), "| files | 3 |", page[13], "| kinds | text |", ...page.slice(14)];
-    const section = (file, lines) => [`diff --git a/${file} b/${file}`, "new file mode 100644", "--- /dev/null", `+++ b/${file}`, `@@ -0,0 +1,${lines.length} @@`, ...lines.map((l) => `+${l}`)].join("\n");
-    fs.writeFileSync(path.join(dir, "next.diff"), [section(facts.page, next), section(facts.limits, pageLines(diff, facts.limits)), section(facts.script, pageLines(diff, facts.script))].join("\n") + "\n");
+    const page = pageLinesOf(diff, facts.page), next = [...page.slice(0, 12), "| files | 3 |", page[13], "| kinds | text |", ...page.slice(14)];
+    fs.writeFileSync(path.join(dir, "next.diff"), [addedSection(facts.page, next), addedSection(facts.limits, pageLinesOf(diff, facts.limits)), addedSection(facts.script, pageLinesOf(diff, facts.script))].join("\n") + "\n");
     const made = report("scaffold", path.join(dir, "next.diff"), target), carried = made.status ? made : report("carry", path.join(prevDir, "review.json"), target);
     if (carried.status !== 0) return carried.stderr;
     const dropped = `B3 «Upload the file only within the limits of the table.» (B2.4 of the previous record, at ${facts.page}:9, ${facts.page}:13-14)`;
@@ -2451,6 +2452,38 @@ test("a continuation carries each block's meanings to the lines they now stand o
     whole.blocks[3].meanings.shift();
     const lost = checked(whole);
     return lost.status === 1 && lost.stderr.includes(`${facts.page}: no meaning covers added 17`) || `a carried block's line left without a meaning: ${lost.stderr}`;
+  });
+
+test("a meaning whose witness spans two carried blocks is left out and listed when a line comes between them, never stretched over that line",
+  "two blocks can each be carried line for line while the passage a meaning cites across them is cut by a new line; one address over both would quote a line the meaning never cited",
+  () => {
+    const { record, diff, facts } = meaningsFixture(), dir = fs.mkdtempSync(path.join(run, "apart-")), prevDir = path.join(dir, "previous"), target = path.join(dir, "review.json");
+    const page = pageLinesOf(diff, facts.page), at = (from, to = from) => ({ at: `${facts.page}:${from}${to === from ? "" : `-${to}`}`, quote: page.slice(from - 1, to).join("\n") });
+    // The previous record: the page's last block divided at the blank line before the command, both halves of one unit,
+    // and a meaning of the first half whose witness runs on from the link to the end of the command.
+    const previous = structuredClone(record), [batch, steps, limits, script] = [previous.blocks[2], previous.blocks[1], previous.blocks[3], previous.blocks[4]];
+    previous.units.push({ name: "batch", jobs: ["handles a batch of files"], verdict: "keep", reason: "One rule of the page." });
+    const first = { ...batch, added: "15-17", unit: "batch", meanings: [batch.meanings[0], batch.meanings[1], { text: "See the limits, then run the check.", witnesses: [at(17, 21)] }] };
+    const second = { ...batch, added: "18-21", unit: "batch", does: "The check's command.", meanings: [batch.meanings[2]] };
+    previous.blocks = [previous.blocks[0], steps, first, second, limits, script];
+    previous.routes[0].steps.forEach((s) => { s.block = { 4: 5, 5: 6 }[s.block] ?? s.block; });
+    fs.mkdirSync(prevDir);
+    fs.writeFileSync(path.join(prevDir, "source.diff"), diff);
+    fs.writeFileSync(path.join(prevDir, "review.json"), JSON.stringify(previous));
+    const valid = check(previous, parseDiff(diff), prevDir).errors;
+    if (valid.length) return `the previous record: ${valid.join("; ")}`;
+    // The next head: one line between the link and the blank line before the command, so each half reads as before and
+    // the second moves down one line.
+    const next = [...page.slice(0, 17), "Read the limits before the check.", ...page.slice(17)];
+    fs.writeFileSync(path.join(dir, "next.diff"), [addedSection(facts.page, next), addedSection(facts.limits, pageLinesOf(diff, facts.limits)), addedSection(facts.script, pageLinesOf(diff, facts.script))].join("\n") + "\n");
+    const made = report("scaffold", path.join(dir, "next.diff"), target), carried = made.status ? made : report("carry", path.join(prevDir, "review.json"), target);
+    if (carried.status !== 0) return carried.stderr;
+    const after = JSON.parse(fs.readFileSync(target, "utf8")), ats = (b) => JSON.stringify((b?.meanings ?? []).map((m) => m.witnesses.map((w) => w.at)));
+    const [one, two] = after.blocks.filter((b) => b.unit === "batch");
+    if (!one?.carried || !two?.carried || ats(one) !== JSON.stringify([[`${facts.page}:16`], [`${facts.page}:17`]]) || ats(two) !== JSON.stringify([[`${facts.page}:20-22`]]))
+      return `the halves: ${JSON.stringify([one, two])}`;
+    const listed = `B4 «See the limits, then run the check.» (B3.3 of the previous record, at ${facts.page}:17-21)`;
+    return carried.stdout.includes(listed) && carried.stdout.includes("9 meanings came with their blocks") || carried.stdout;
   });
 
 test("witness fills each meaning's quote from the saved diff, keeps a quote that is there, and refuses an address the diff's new side does not hold, writing nothing",
