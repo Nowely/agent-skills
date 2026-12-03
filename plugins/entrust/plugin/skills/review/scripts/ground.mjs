@@ -554,8 +554,9 @@ export function followedCitations(g, review) {
     more: Number.isInteger(g.citations_more) ? g.citations_more : 0, list };
 }
 
-// Recognize the closed argv loop used by skill checkers. A usage string or a
-// collection of flag literals alone is not evidence that other options fail.
+// Recognize one shape only: the closed argv loop of rnd's check.mjs (and the skill checkers written like it). Any other
+// parser is unread and left to the reviewer. A usage string or a collection of flag literals alone is not evidence that
+// other options fail.
 function closedOptions(lines) {
   const loop = /^\s*for \(let args = process\.argv\.slice\(2\), i = 0; i < args\.length; i\+\+\) \{$/;
   const option = /^\s*if \((.+)\) option\[args\[i\]\.slice\(2\)\] = args\[\+\+i\] \?\? "";$/;

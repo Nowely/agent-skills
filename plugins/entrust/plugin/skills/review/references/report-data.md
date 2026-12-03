@@ -46,12 +46,13 @@ revision](#the-next-revision) for a change reviewed before, [generated files](#g
     lists. This list too is found by script and not complete; the printout gives the citations the record does not
     follow.
     For a changed skill, `ground` can also find unsupported long options in literal `node "<skill-dir>/scripts/…"`
-    calls on changed Markdown lines, or in calls to a changed script. It compares with the supported options of a
-    recognized closed JavaScript `argv` parser. It reads the source without executing the command; other parsers,
+    calls on changed Markdown lines, or in calls to a changed script. It recognizes one shape only: the option loop
+    of `rnd`'s `check.mjs` (a closed `process.argv` loop with a usage function and an unknown-option guard), whose
+    options it compares with the call. It reads the source without executing the command; every other parser,
     dynamic arguments and other script contracts still need review.
     In a shell example, an unquoted `#` at the start of a word ends the command. An instruction of the form
-    “When … add `--option <value>` to this command and step N's” is checked at its own line against the preceding
-    call in the same step. The named step gets the addition when it has one call to the same script.
+    “When … add `--option <value>` to this command and step N's”, the sentence `rnd` uses, is checked at its own line
+    against the preceding call in the same step. The named step gets the addition when it has one call to the same script.
 4. `node "<skill-dir>/scripts/report.mjs" check <out>/review.json <repo>` until it passes. The repository argument
    authorizes reading that checkout, not a path chosen by `ground.json`. Without it, quotes are checked beside the
    record only and a warning says the repository was not checked. It checks the fields, the
@@ -75,7 +76,7 @@ revision](#the-next-revision) for a change reviewed before, [generated files](#g
    trusted checkout, writes `review.html`
    beside it and prints the report as text, every block with its description and verdict but not its lines; the
    JSON is not changed. Link [the page](#the-page).
-   In Diff › As prose, a script card with a recognized parser and the trusted checkout used by `ground` shows
+   In Diff › As prose, a script card whose parser has that shape and the trusted checkout used by `ground` shows
    documented commands separately, with their additions and source addresses. The parser's accepted options are
    listed apart from the arguments to each command. A card without that context is labeled partial; visible
    option spellings in diff hunks do not establish which options the script accepts.
