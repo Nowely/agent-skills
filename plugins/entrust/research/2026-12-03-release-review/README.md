@@ -61,7 +61,8 @@ Answers given in the session to the coordinator's questions, with the option cho
     «Не нужно доп подтверждения», «Не жди сиай», then «Если я прошу оформить релиз, это значит что нужно делать это
     немедленно, а не ждать причины не делать этого. Если валилось в main, значит main уже не важно что там будет.
     Пусть даже трижды красный сиай» — and on macOS: «Если машина под мак не выделилась за минуту, будто и ждать нечего
-    его - не критично». Recorded as the repository's D7.
+    его - не критично» — a release request is the approval; no CI, Ubuntu or macOS, is waited for. Recorded as the
+    repository's D7.
 
 ## Not changed, left as questions
 

@@ -5,8 +5,9 @@ releases. Never move or recreate a published tag, and never publish from an uncl
 
 > Entrust tags start at `entrust@0.16.0`; earlier `codex-delegate@*` tags are the same plugin under its previous name.
 
-**A request to release is the go-ahead.** When the owner asks for a release, it starts at once and runs to the end:
-no further approval, no waiting on CI, and no rerun of the suites, which run throughout development
+**A request to release is the go-ahead.** When the owner asks for a release, it starts at once and runs to the end.
+The request covers the push, the PR, the squash merge, the tag and the GitHub release: no further approval, no
+waiting on CI, and no rerun of the suites, which run throughout development
 ([D7](DECISIONS.md#d7-a-release-starts-when-the-owner-asks-for-it-and-runs-to-the-end-without-waiting-on-ci-ci-on-main-never-holds-it)).
 The checks below take seconds. A CI result already known when the release starts, green or red, goes into the report;
 it does not hold the release. Token-spending or live checks (`fidelity.test.mjs --require-live`,
@@ -28,14 +29,15 @@ it does not hold the release. Token-spending or live checks (`fidelity.test.mjs 
    node scripts/release.mjs verify <plugin> <X.Y.Z>
    ```
 
+   `node scripts/skills.test.mjs` runs here too, since the bump edits every `SKILL.md`; it takes under a second.
    Push the branch and open the PR if it is not open.
 
 ## 2. Publish
 
-> **Already merged candidate:** when publishing an already merged, versioned PR, start at step 2. Do not reopen
-> development, edit the changelog, or propose new tests, live checks, or reviews.
+> **Already merged candidate:** when publishing an already merged, versioned PR, start at step 2 of this section. Do
+> not reopen development, edit the changelog, or propose new tests, live checks, or reviews.
 
-1. **Merge** right after the push, without waiting for its CI:
+1. **Merge** right after the push, without waiting for its CI (`<head>` is the commit `verify` passed on):
 
    ```bash
    gh pr merge <n> --squash --match-head-commit <head>
@@ -50,8 +52,9 @@ it does not hold the release. Token-spending or live checks (`fidelity.test.mjs 
    node scripts/release.mjs verify <plugin> <X.Y.Z> --head <head>
    ```
 
-   Stop if verification fails: a non-empty diff means `main` moved under the plugin during the merge. CI on `main`,
-   Ubuntu and macOS alike, is not waited for and does not hold the release; a failure there is fixed in a patch.
+   Stop if verification fails: a non-empty diff means `main` moved under the release paths (the plugin, `AGENTS.md`,
+   `RELEASING.md`, `.claude-plugin`) during the merge. CI on `main`, Ubuntu and macOS alike, is not waited for and does
+   not hold the release; a failure there goes into the report.
 3. **Tag and create the GitHub release:**
 
    ```bash
@@ -64,8 +67,9 @@ it does not hold the release. Token-spending or live checks (`fidelity.test.mjs 
 
    Confirm with `gh release view <plugin>@<X.Y.Z> --json isDraft,url` that it is published (not draft), and leave the
    worktree on `$MERGE`. A session that may not push tags or create releases (an HTTP 403) gives the owner these
-   commands with `$MERGE` filled in, and stops there.
+   commands with `$MERGE` filled in, then reports (step 5).
 4. **Update local plugins** when the owner asks:
    - Claude Code: `claude plugin update <plugin>@nowely` then `claude plugin list`.
    - Codex: `codex plugin marketplace upgrade nowely` then `codex plugin list`.
-5. **Report** the version, the changelog notes, the merge commit, and the CI results known at that moment.
+5. **Report** the version, the changelog notes, the merge commit, the release URL (or the commands left to the owner),
+   and the CI results known at that moment.

@@ -87,14 +87,15 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
 ## D7. A release starts when the owner asks for it and runs to the end without waiting on CI; CI on main never holds it.
 
 - Date: 2026-12-03
-- Word: [release-review][relrev], «Owner decisions», item 15.
-- Stands at: [RELEASING.md](RELEASING.md), the opening paragraph and «Publish».
+- Word: [release-review][relrev], "Owner decisions", item 15
+- Stands at: [RELEASING.md](RELEASING.md), the opening paragraph and "2. Publish"
 - Rejected: waiting for CI on `main` after the merge, because the merged tree is the verified head when `main` has
-  not moved (`verify --head` catches it when it has) and a red result then leads to a patch anyway; an Apple silicon
-  run as a gate before or after the merge, because the hosted queue often assigns no runner and a macOS failure is
-  fixed in a patch; a separate approval of the release package, because the owner's request is the approval;
-  rerunning the suites at release time, because they run throughout development.
-- Evidence: the 0.55.1 release — the merge commit's tree equalled the verified head's; the macOS job on `main` was
+  not moved (`verify --head` catches a move under the release paths) and a red result then changes nothing already
+  published; an Apple silicon run as a gate before or after the merge, because the hosted queue often assigns no
+  runner and a macOS failure is reported, not awaited; a separate approval of the release package, because the
+  owner's request is the approval, and the word D4 reserves for the merge, the tag and the PR; rerunning the suites
+  at release time, because they run throughout development.
+- Evidence: the 0.55.1 release: the merge commit's tree equalled the verified head's; the macOS job on `main` was
   cancelled after 15 minutes without a runner and passed on its re-run; since macOS left pull-request CI, three of six
   pushes to `main` had their macOS job cancelled that way.
 
