@@ -48,8 +48,8 @@ Live probes established:
   `id`, which an alias (a `-fast` entry) does not share with its `modelID`; `enabled` and `variants[]` (an
   array of `{id}`) come with it. A provider that is disabled, denied by a `provider.use` policy or not
   connected is absent from the catalogue, and `GET /api/provider` answers `[]` on a directory's first
-  read, so it is not consulted. The configuration's `model` is `GET /api/model/default`; with none set
-  the server names a default nobody selected. The router provider's own models run without a transport
+  read, so it is not consulted. The configuration's `model` is read from `GET /api/config` (see
+  `MODEL: inherit` below); `GET /api/model/default` is the server's own default, which is not asked. The router provider's own models run without a transport
   override (a live `openrouter/z-ai/glm-5.3-flash` worker answered through the plain OpenRouter
   integration).
 

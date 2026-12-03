@@ -62,7 +62,9 @@ prompt. The driver checks the model and requested variant on its own server befo
    `--catalogue`, that the list had not held for 1.5 s at the cap). Both lists have unknown completeness
    (`CATALOGUE_COMPLETENESS=unknown` in text, `catalogueCompleteness` in JSON). `MODEL=none` means the list was empty.
    `DESKTOP_NOT_OFFERED=<provider/model>` lines (`models.desktopNotOffered` in JSON, plain status only) name stored
-   entries the settled catalogue does not offer. Do not launch them: report each as not offered.
+   entries the settled catalogue does not offer. Do not launch them: report each as not offered. With
+   `CATALOGUE_SETTLED=no` the line carries `provisional=yes` (`models.desktopNotOfferedProvisional` is `true`): the
+   entry may only be missing from an incomplete read, so run status once more before reporting it.
    `DEFAULT=` is the model the OpenCode configuration names (its last document that sets `model`), not the server's
    own fallback. `OPENCODE=missing` means no CLI could be resolved. `OPENCODE=unavailable` says why no server answered.
 2. Choose `MODEL: inherit` only when the user did not name a model family: it runs `DEFAULT`, waits for that exact

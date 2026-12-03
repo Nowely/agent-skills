@@ -66,8 +66,8 @@ first poll that listed any; "last change" is the poll that saw the list stop cha
 
 Read across a column: on 2.1.2 the first answer arrives 0.79 to 0.88 s after spawn and the list stops changing 0.22 to
 0.90 s later; on 2.4.3 the first answer is empty and arrives 0.39 to 0.68 s after spawn (1.57 s once, when the first read blocked), the first models
-0.60 to 0.74 s after it, and the list stops changing 0.60 to 0.92 s after it; the one 2.4.4 run lists models 0.38 s
-after its first answer. The longest time from the first answer to the last change in these twelve runs is 0.92 s.
+0.60 to 0.74 s after it, and the list stops changing 0.60 to 0.92 s after it; the one 2.4.4 run answers empty 0.45 s after spawn and lists models 0.38 s
+after that first answer, so the 2.4.3 range is not a range for all of 2.4.x. The longest time from the first answer to the last change in these twelve runs is 0.92 s.
 In runs d1, d3, e2 and e3 the list changed after the first models (the 11th model, `beam-free`, dropped when the
 models.dev refresh landed), so "first models" and "last change" differ there. Earlier summaries gave 0.7 to 1.8 s;
 that range measured from the first read being sent, or from spawn, and the 1.77 s value was run e1 counted from the
@@ -89,7 +89,7 @@ after its model with nothing to announce it.
 What the data supports:
 
 - The first read on 2.4.x usually answers an empty list in about 0.1 s but once blocked for 1.2 s; the models arrive
-  0.6 to 0.74 s after that first answer. A single read, which `status` used before this change, shows `MODEL=none` against a Desktop store.
+  0.60 to 0.74 s after that first answer on 2.4.3 (0.38 s in the one 2.4.4 run). A single read, which `status` used before this change, shows `MODEL=none` against a Desktop store.
 - On 2.1.2 the first read blocks until plugins have activated and returns the bundled snapshot; the cold refresh that
   replaced five of the ten free models landed within about 0.9 s of the first answer (0.22 to 0.90 s in the four runs).
 - Every cold list stopped changing within 0.92 s of the first answer (table above). A wait of 1.5 s of unchanged
