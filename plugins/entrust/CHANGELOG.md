@@ -3,6 +3,31 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## Unreleased
+
+- OpenCode `status` waits for the model catalogue to settle: it re-reads until the model list and the plugin
+  inventory have held for 1.5 s, at most 5 s after the first answer, so a cold OpenCode 2.4 server no longer lists no
+  models. `--catalogue` reads to that cap. `CATALOGUE_SETTLED=no` says the cap came first, and
+  `DESKTOP_NOT_OFFERED=` lines name Desktop models the catalogue does not offer (both also in the JSON).
+- An OpenCode worker's model check gives the first catalogue read its normal timeout and starts the five-second wait
+  at its answer. A wait that ends during a read reports that the model did not appear, HTTP 503 is retried and named
+  when it lasts the whole wait, and `MODEL: inherit` waits while a cold server answers a null default.
+- OpenCode Desktop's CLI is found on Windows and Linux as well as macOS: in its install directory or in the copy
+  Desktop stages in its data directory, whichever has the highest stable version. Its model store is read on every
+  platform. On macOS two Desktop apps now resolve to the newer one instead of neither. The Windows and Linux paths
+  come from Desktop's source and have not been observed on a machine.
+- opencode resolves a named model family to its first listed model and asks only when several providers offer the
+  family or the requested version is missing.
+- review: a coverage statement that names a folder answers the citations from files under `research/` only;
+  elsewhere name the file. The documented-option check's description names the one option loop and sentence it reads.
+- orchestrate's owner-selected single-worker route covers one writable field of one named record that the service can
+  read back.
+- Correction to earlier notes: the 0.55.0 section lists two changes that shipped in 0.54.0 (review handoffs that carry
+  the reproducing action and the expected consumer result, with their orchestrate and design-to-code companions, and
+  keyboard focus in opened phase answers), omits 0.55.0's owner-selected single-worker route for one reversible
+  metadata edit in orchestrate, and its line on review exercises describes research, not the plugin. In 0.54.0,
+  "compact phased routes (`<= 12` steps)" means at most 12 steps per phase.
+
 ## 0.55.0 — 2026-12-02
 
 - On macOS, Entrust can start OpenCode with only Desktop installed. If both installations are available, it uses the bundled Desktop CLI when its stable version is newer. Status and run reports show the selected CLI.
