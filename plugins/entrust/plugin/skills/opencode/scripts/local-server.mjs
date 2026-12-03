@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
-import { DESKTOP_APP_ID, SERVER_USER, configHome, platformPath, sleep } from "./config.mjs";
+import { DESKTOP_APP_ID, SERVER_USER, desktopUserData, platformPath, sleep } from "./config.mjs";
 
 const LISTENING = /server\s+listening\s+(?:on|at)\s+(https?:\/\/[^\s]+)/i;
 const runFile = promisify(execFile);
@@ -29,24 +29,23 @@ function compareVersions(left, right) {
 // Where OpenCode Desktop (prod channel, app id ai.opencode.desktop) keeps the CLI it ships, as a pure function of
 // the platform and the roots it is given: its bundled copies, the directory holding the copies it stages before
 // running one (`<version>-<arch>/<executable>`), and that executable's name. macOS: the bundle in an
-// Applications directory (source-confirmed). Windows: the per-user NSIS install under %LOCALAPPDATA%\Programs
-// (the installer script names the app id directory; the Programs root is electron-builder's default, unverified).
+// Applications directory (source-confirmed). Windows: the per-user NSIS install under %LOCALAPPDATA%\Programs, with
+// <home>\AppData\Local when that is unset (the installer script names the app id directory; the Programs root is
+// electron-builder's default, unverified). The staged copies sit under Desktop's userData directory, as its store does.
 // Linux: /opt/OpenCode, electron-builder's deb/rpm convention (unverified). The staged copies also cover AppImage
 // and non-default install directories. research/2026-12-03-opencode-catalogue/README.md has the sources.
 export function desktopCandidates({ platform, home, env, optRoot = "/opt", applications }) {
   const p = platformPath(platform);
+  const stagedRoot = p.join(desktopUserData({ platform, home, env }), "cli");
   if (platform === "win32") {
-    return { executable: "opencode-cli.exe",
-      bundles: env.LOCALAPPDATA ? [p.join(env.LOCALAPPDATA, "Programs", DESKTOP_APP_ID, "resources", "opencode-cli.exe")] : [],
-      stagedRoot: env.APPDATA ? p.join(env.APPDATA, DESKTOP_APP_ID, "cli") : null };
+    return { executable: "opencode-cli.exe", stagedRoot,
+      bundles: [p.join(env.LOCALAPPDATA || p.join(home, "AppData", "Local"), "Programs", DESKTOP_APP_ID, "resources", "opencode-cli.exe")] };
   }
   if (platform === "darwin") {
-    return { executable: "opencode-cli",
-      bundles: (applications ?? ["/Applications", p.join(home, "Applications")]).map((dir) => p.join(dir, "OpenCode.app", "Contents", "Resources", "opencode-cli")),
-      stagedRoot: p.join(home, "Library", "Application Support", DESKTOP_APP_ID, "cli") };
+    return { executable: "opencode-cli", stagedRoot,
+      bundles: (applications ?? ["/Applications", p.join(home, "Applications")]).map((dir) => p.join(dir, "OpenCode.app", "Contents", "Resources", "opencode-cli")) };
   }
-  return { executable: "opencode-cli", bundles: [p.join(optRoot, "OpenCode", "resources", "opencode-cli")],
-    stagedRoot: p.join(configHome(env, platform, home), DESKTOP_APP_ID, "cli") };
+  return { executable: "opencode-cli", stagedRoot, bundles: [p.join(optRoot, "OpenCode", "resources", "opencode-cli")] };
 }
 
 // Packaged Desktop ships its CLI version beside the executable, under one name on every platform (not
