@@ -62,7 +62,7 @@ revision](#the-next-revision) for a change reviewed before, [generated files](#g
    With a `ground.json`, it warns while a citation is not followed, and names apart each such citation of a line past
    the end of its file. A citation is followed when a place the record names (`at`) is at the citing line or, in a
    file of prose such as Markdown, anywhere under the heading that holds it; or when a coverage statement names in
-   backticks the citing file or a folder that holds it. Answer the warnings with a finding, a question, an idea or a
+   backticks the citing file, or a folder that holds it when the citing file lies under a `research/` path segment. Answer the warnings with a finding, a question, an idea or a
     source at the citing place, or with a coverage statement that names the files not followed.
      A documented call with an unsupported option warns until a finding or question names the call's line. The
      call and the parser's address stay visible in the report.

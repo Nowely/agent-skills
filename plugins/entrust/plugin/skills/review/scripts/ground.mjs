@@ -536,7 +536,9 @@ export function citationsOf(files, checkout, { limit = 2000 } = {}) {
 // The places outside the diff that `ground` found citing its lines, each with its citing file and marked whether the
 // record follows it: a place the record claims (an `at`, as placesIn takes them) lies in the citing file and overlaps
 // the citation's section, from its heading to the next, or its line where it has none; or a coverage statement names in
-// backticks the citing file or a directory that holds it, as onRoute reads a route's words for a name. Counted as
+// backticks the citing file, or a directory that holds it when the citing file lies under a `research/` path segment
+// (records of past runs, where a directory is named for its many files), as onRoute reads a route's words for a name.
+// A directory elsewhere follows nothing: a statement about a folder of live documents is not about each citation. Counted as
 // listed, with those found past the limit and not listed; null when `ground` listed none, as it did not before it looked.
 export function followedCitations(g, review) {
   if (!Array.isArray(g?.citations)) return null;
@@ -545,7 +547,7 @@ export function followedCitations(g, review) {
     .flatMap((c) => typeof c?.text === "string" ? [...c.text.matchAll(/`([^`]+)`/g)].map((m) => m[1].trim()).filter(Boolean) : []);
   const list = g.citations.map((c) => {
     const p = placeOf(c?.at ?? ""), span = p && (Array.isArray(c.in) ? { path: p.path, from: c.in[0], to: c.in[1] } : p);
-    const followed = Boolean(p) && (places.some((q) => overlaps(q, span)) || named.some((n) => p.path === n || p.path.startsWith(n.endsWith("/") ? n : `${n}/`)));
+    const followed = Boolean(p) && (places.some((q) => overlaps(q, span)) || named.some((n) => p.path === n || (/(^|\/)research\//.test(p.path) && p.path.startsWith(n.endsWith("/") ? n : `${n}/`))));
     return { at: c?.at, file: p?.path ?? c?.at, cites: c?.cites, quote: c?.quote ?? "", in: Array.isArray(c?.in) ? c.in : null, beyond: c?.beyond === true, lines: Number.isInteger(c?.lines) ? c.lines : null, followed };
   });
   return { found: list.length, files: new Set(list.map((c) => c.file)).size, beyond: list.filter((c) => c.beyond).length,
