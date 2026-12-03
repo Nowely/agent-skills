@@ -235,16 +235,19 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
 - Evidence: the [archived Change route](research/2026-11-30-skill-review/iter3/review-corrected.json) takes 27 steps
   and 40 links. Its five phases retain the user wait, the return after a loss and the return from the audit.
 
-## D20. opencode uses the first listed model of a named family and asks only when several providers offer it or the requested version is missing.
+## D20. opencode resolves a named model family on the OpenCode catalogue, by model ID, and asks only when several providers offer it or the requested version is missing.
 
 - Date: 2026-12-03
-- Word: [release-review][relrev], «Owner decisions», items 1 to 3.
-- Stands at: opencode's [SKILL.md](plugin/skills/opencode/SKILL.md), «Select and launch», step 2.
-- Rejected: asking whenever a single route is visible (0.55.0's «A single visible route in a snapshot does not
-  establish uniqueness»), because every request by family would open with a question; running `--catalogue` before
-  using a model Desktop lists, because the user enabled that model in Desktop; asking between two models of one
-  provider's family, because list order already settles it.
-- Evidence: the two disagreeing sentences of step 2 at entrust 0.55.0; [the catalogue measurements][occat].
+- Word: [release-review][relrev], «Owner decisions», items 1, 3 and 9.
+- Stands at: opencode's [SKILL.md](plugin/skills/opencode/SKILL.md), «Select and launch».
+- Rejected: Desktop's stored list as the source, first in the order Desktop stores it (this entry's first form, the
+  same day), because Desktop's picker also shows models it makes visible itself and sorts them by name, so Entrust's
+  "first" could differ from what the user sees, and mirroring the picker would copy Desktop's interface rules;
+  asking whenever a single route is visible (0.55.0's «A single visible route in a snapshot does not establish
+  uniqueness»), because every request by family would open with a question; asking between two models of one
+  provider's family, because their order by ID settles it.
+- Evidence: the owner's review of PR 140, point 3 (Desktop's visibility and ordering rules); the two disagreeing
+  sentences of step 2 at entrust 0.55.0; [the catalogue measurements][occat].
 
 ## D21. In review, a coverage statement that names a folder follows only the citations from files under `research/`.
 

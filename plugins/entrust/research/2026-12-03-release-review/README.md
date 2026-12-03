@@ -40,6 +40,10 @@ Answers given in the session to the coordinator's questions, with the option cho
 6. The flow label: «Оставить «run»» — «Confirmed by a run» / «Подтверждено запуском» stays for every review.
 7. rnd's agents on these Changes: «Добавить 3 агента» — a fresh reader, a dispositions reader and the auditor.
 8. Evidence: «Да, оба» — a research record of the OpenCode measurements and decision entries.
+9. After the owner's review of the pull request found that Desktop's picker shows more models than its stored list
+   and sorts them differently: «Должно быть предсказуемое поведение без костылей», then «По каталогу OpenCode» — a
+   named family is resolved on the catalogue in model-ID order; Desktop's list is for display only. This replaces
+   the Desktop part of items 1 to 3.
 
 ## Not changed, left as questions
 
