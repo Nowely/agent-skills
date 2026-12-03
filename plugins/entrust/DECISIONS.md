@@ -286,6 +286,24 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
 - Evidence: [field-workflows](research/2026-12-01-field-workflows/README.md), the title edits it measured; the owner's
   review of PR 140, point 5.
 
+## D24. review reads a skill by its meanings, each with the lines that state it, and opens its pages on the meanings with the lines on demand; a script by its jobs and exits.
+
+- Date: 2026-12-03
+- Word: the owner's answer to Q4 of [the skill-review plan][srplan] (does "scripts by meaning" set the review's depth
+  or only its presentation), iteration 5's item 26: work with meanings, mapped to the lines as review maps its blocks,
+  the lines visible on demand; with item 7 on scripts: their meaning matters, not their code line by line. Both are
+  paraphrased in [the request reader's table][rr5], rows 11, 17 and 18. The page calls them «Смыслы» / "Meanings",
+  by the owner's approval of the architect's recommendations that [the plan][srplan]'s iteration 5 table records;
+  the comparison of two revisions keeps its word for obligations.
+- Stands at: review's [data contract][rdata], «Meanings»; its [skill reference][rskill], «Diff, task and blocks» and
+  «Scripts by meaning»; the page in [page/README.md][page], «Diff».
+- Rejected: lines first with one description beside them, the page at `9d2c878`, because a line belongs to one block,
+  so a duty that shares its line with another is seen by neither and a later revision has no list to give fates to;
+  a line-by-line reading of a skill's scripts, because the owner asked for their meaning, not their code (item 7).
+- Evidence: [the request reader's table][rr5], rows 17 and 18 and finding 2: a mapping by meaning existed for one
+  passage of one pair of revisions, and for Markdown the page showed the lines first; [the visual check][vq5], defect
+  7: a skill's script card had no meaning in its meaning slot.
+
 [agents]: ../../AGENTS.md
 [issues]: ISSUES.md
 [skill]: plugin/skills/rnd/SKILL.md
@@ -317,3 +335,8 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
 [pr126]: https://github.com/Nowely/agent-skills/pull/126
 [relrev]: research/2026-12-03-release-review/README.md
 [occat]: research/2026-12-03-opencode-catalogue/README.md
+[srplan]: research/2026-11-30-skill-review/PLAN.md
+[rr5]: research/2026-11-30-skill-review/iter5/rr/return.md
+[vq5]: research/2026-11-30-skill-review/iter5/vq/return.md
+[rdata]: plugin/skills/review/references/report-data.md
+[rskill]: plugin/skills/review/references/skill.md
