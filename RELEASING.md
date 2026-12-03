@@ -5,9 +5,15 @@ releases. Never move or recreate a published tag, and never publish from an uncl
 
 > Entrust tags start at `entrust@0.16.0`; earlier `codex-delegate@*` tags are the same plugin under its previous name.
 
-## 1. Prepare on the PR branch
+**A request to release is the go-ahead.** When the owner asks for a release, it starts at once and runs to the end.
+The request covers the push, the PR, the squash merge, the tag and the GitHub release: no further approval, no
+waiting on CI, and no rerun of the suites, which run throughout development
+([D7](DECISIONS.md#d7-a-release-starts-when-the-owner-asks-for-it-and-runs-to-the-end-without-waiting-on-ci-ci-on-main-never-holds-it)).
+The checks below take seconds. A CI result already known when the release starts, green or red, goes into the report;
+it does not hold the release. Token-spending or live checks (`fidelity.test.mjs --require-live`,
+`orchestrate-live.test.mjs`, `clarity` trigger runs, cross-plugin live probes) run only when the owner asks for them.
 
-All product work, reviews, and local checks finish on the PR branch before setting the version.
+## 1. Prepare on the PR branch
 
 1. **Bump version and changelog** in one command (updates `plugin.json`, every `SKILL.md` `metadata.version`,
    entrust's `driver.mjs` `VERSION` when present, and promotes `## Unreleased` in `CHANGELOG.md`):
@@ -17,35 +23,21 @@ All product work, reviews, and local checks finish on the PR branch before setti
    ```
 
    Commit the bump as its own commit on the PR branch.
-2. **Run local checks for what changed:**
-   - `node scripts/skills.test.mjs` when any `SKILL.md` or linked file changed.
-   - `entrust`: affected suites in `plugins/entrust/evals/` (including `node evals/conformance.test.mjs` if the Codex
-     driver, fixture, or conformance suite changed).
-   - `terse`: `node plugins/terse/evals/pages.test.mjs` and `node plugins/terse/plugin/skills/rewrite/scripts/selftest.mjs`.
-   - Token-spending or live checks (`fidelity.test.mjs --require-live`, `orchestrate-live.test.mjs`, `clarity` trigger
-     runs, cross-plugin live probes) are not release requirements and run only when explicitly requested.
-3. **Review and verify:** review the release diff (no scratch files or credentials) and run:
+2. **Review and verify:** read the release diff for scratch files or credentials, then run:
 
    ```bash
    node scripts/release.mjs verify <plugin> <X.Y.Z>
    ```
 
-4. **Get one approval for the package:** show the version, diff summary, changelog notes, checks run (and live checks
-   not run), and whether local plugin caches should be updated. One approval covers push, PR, squash merge, tag, GitHub
-   release, and any listed local update; editing the tree afterwards voids it.
+   `node scripts/skills.test.mjs` runs here too, since the bump edits every `SKILL.md`; it takes under a second.
+   Push the branch and open the PR if it is not open.
 
-## 2. Wait for PR CI
+## 2. Publish
 
-Push the branch, open the PR, and wait for required CI (`gh pr checks <n> --watch`). PR CI runs the full offline set
-on Ubuntu. Test macOS behaviour locally when the diff touches it. Do not rerun green CI on the same head.
-A red PR run blocks the release.
+> **Already merged candidate:** when publishing an already merged, versioned PR, start at step 2 of this section. Do
+> not reopen development, edit the changelog, or propose new tests, live checks, or reviews.
 
-## 3. Publish
-
-> **Already merged candidate:** when publishing an already merged, versioned PR, confirm required PR CI was green on its
-> head and start here. Do not reopen development, edit the changelog, or propose new tests, live checks, or reviews.
-
-1. **Merge** (skip if already merged):
+1. **Merge** right after the push, without waiting for its CI (`<head>` is the commit `verify` passed on):
 
    ```bash
    gh pr merge <n> --squash --match-head-commit <head>
@@ -60,9 +52,9 @@ A red PR run blocks the release.
    node scripts/release.mjs verify <plugin> <X.Y.Z> --head <head>
    ```
 
-    Stop if verification fails (non-empty diff means `main` moved under the plugin during merge). Before tagging
-    `entrust`, confirm the full offline suite passes on Apple silicon at `$MERGE`. Use the macOS CI job on `main`,
-    or run `(cd plugins/entrust && CI=true node evals/run-all.mjs --skip-conformance)` locally on Apple silicon.
+   Stop if verification fails: a non-empty diff means `main` moved under the release paths (the plugin, `AGENTS.md`,
+   `RELEASING.md`, `.claude-plugin`) during the merge. CI on `main`, Ubuntu and macOS alike, is not waited for and does
+   not hold the release; a failure there goes into the report.
 3. **Tag and create the GitHub release:**
 
    ```bash
@@ -74,7 +66,10 @@ A red PR run blocks the release.
    ```
 
    Confirm with `gh release view <plugin>@<X.Y.Z> --json isDraft,url` that it is published (not draft), and leave the
-   worktree on `$MERGE`.
-4. **Update local plugins** (only when approved/requested):
+   worktree on `$MERGE`. A session that may not push tags or create releases (an HTTP 403) gives the owner these
+   commands with `$MERGE` filled in, then reports (step 5).
+4. **Update local plugins** when the owner asks:
    - Claude Code: `claude plugin update <plugin>@nowely` then `claude plugin list`.
    - Codex: `codex plugin marketplace upgrade nowely` then `codex plugin list`.
+5. **Report** the version, the changelog notes, the merge commit, the release URL (or the commands left to the owner),
+   and the CI results known at that moment.
