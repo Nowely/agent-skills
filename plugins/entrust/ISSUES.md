@@ -16,6 +16,58 @@ keeps only rows with five fields, so `planRecord` discards the extended row befo
 **Issue text.** Read both launcher plan formats in the live gate so registered agents in extended rows are included
 in the checks of the card and launches.
 
+## E213. review's printout escapes Markdown in titles as HTML entities, and leaves roles and `via` raw
+
+**Evidence, level 3.** `review/scripts/report.mjs:35-36` `markdownText` replaces `` \ ` * _ { } [ ] < > # | ~ & `` with
+numeric entities; it is applied to route and phase titles, the skill comparison and the passport revisions
+(`:109-123`), while a step's `role`, `value` and `via` stay raw (`:111-112`). The printout is what the critic and the
+verifier read, so a title such as `` `--installed` flag `` reaches them as `&#96;--installed&#96; flag`.
+
+**Issue text.** Decide what the printout must protect (a title breaking a Markdown heading or list), escape only that,
+and treat titles and step text alike. The owner has not decided this; it was left as a question in the release review.
+
+## E212. A coverage statement that says citations were not walked counts them as followed
+
+**Evidence, level 3.** `review/scripts/ground.mjs` `followedCitations` marks a citation followed when a coverage
+statement names its file, or a `research/` folder that holds it, whatever the statement says. The archived skill reviews
+name `plugins/entrust/research` in statements that say the citations were not read («не читали каждый адрес
+ground.json»; «Не пройдены: `plugins/entrust/research/`»), and the page then counts about 1,680 citations as followed.
+
+**Issue text.** Keep "answered by the record" apart from "read": count a statement of what was not read as answered,
+and let the page say how many citations were read and how many were only named.
+
+## E211. On Windows an npm-installed `opencode.cmd` cannot be started
+
+**Evidence, level 2 (inferred, no Windows host).** The adapter spawns the CLI without a shell
+(`opencode/scripts/local-server.mjs`). Node refuses to spawn a `.cmd` or `.bat` file without a shell (EINVAL, since
+Node 18.20.2 and 20.12.2), and the npm installation of OpenCode on Windows places a `.cmd` shim on PATH. The PATH lookup
+therefore accepts only `opencode.exe` and `opencode.com`.
+
+**Check.** On Windows with only the npm installation, run `status.mjs`; then with Desktop installed.
+
+**Issue text.** Start a `.cmd` shim safely (resolve the script it runs, or spawn through `cmd.exe` with quoted
+arguments), or document that Windows needs Desktop or a native `opencode.exe`.
+
+## E210. Skill rules shipped without a comparative advantage in their own research
+
+**Evidence, level 3.** In 0.54.0 and 0.55.0 three changes added rules whose research did not show the rule doing better
+than the text before it:
+- #135 (review handoffs, orchestrate's delivered revision, design-to-code's behavioural reference):
+  [handoff rounds](research/2026-12-01-handoff/rounds.md), rounds 3 to 5 tied; the commit says «No general improvement
+  in defect detection or production cost was established».
+- #138 (rnd's retro and the speedup bound): [outcome-first](research/2026-12-02-outcome-first/README.md) «did not
+  demonstrate fewer returns or faster delivery» for the intervention it measured; the retro instruction was shown usable
+  on one case only.
+- #134 (orchestrate's single-worker metadata route): two synthetic examples showed lower cost at equal quality, but the
+  shipped wording is a later revision that was read, not measured
+  ([field-workflows](research/2026-12-01-field-workflows/README.md)).
+
+**Check.** A paired comparison of the shipped wording against the text before it, on tasks the rule targets, with
+first-handoff quality and cost as outcomes.
+
+**Issue text.** Run that comparison for each rule, then keep it with its evidence or retire it. Until then each rule
+stays as shipped (the owner's decision in the release review).
+
 ## E207. The gate's exclusion of code spans stands on a rule that rnd no longer has, and a changed value passes as `moved`
 
 **Evidence, level 3.** `rnd/scripts/check.mjs:309` (`parts`) removes backtick spans from a lost line before it counts
