@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
-import { SERVER_USER, sleep } from "./config.mjs";
+import { DESKTOP_APP_ID, SERVER_USER, desktopUserData, platformPath, sleep } from "./config.mjs";
 
 const LISTENING = /server\s+listening\s+(?:on|at)\s+(https?:\/\/[^\s]+)/i;
 const runFile = promisify(execFile);
@@ -26,23 +26,81 @@ function compareVersions(left, right) {
   return 0;
 }
 
-function desktopCli(applications) {
-  const candidates = new Map();
-  for (const dir of applications) {
-    const file = path.join(dir, "OpenCode.app", "Contents", "Resources", "opencode-cli");
-    if (!executablePath(file)) continue;
-    try { candidates.set(fs.realpathSync(file), file); } catch {}
+// Where OpenCode Desktop (prod channel, app id ai.opencode.desktop) keeps the CLI it ships, as a pure function of
+// the platform and the roots it is given: its bundled copies, the directory holding the copies it stages before
+// running one (`<version>-<arch>/<executable>`), and that executable's name. macOS: the bundle in an
+// Applications directory (source-confirmed). Windows: the per-user NSIS install under %LOCALAPPDATA%\Programs, with
+// <home>\AppData\Local when that is unset (the installer script names the app id directory; the Programs root is
+// electron-builder's default, unverified). The staged copies sit under Desktop's userData directory, as its store does.
+// Linux: /opt/OpenCode, electron-builder's deb/rpm convention (unverified). The staged copies also cover AppImage
+// and non-default install directories. research/2026-12-03-opencode-catalogue/README.md has the sources.
+export function desktopCandidates({ platform, home, env, optRoot = "/opt", applications }) {
+  const p = platformPath(platform);
+  const stagedRoot = p.join(desktopUserData({ platform, home, env }), "cli");
+  if (platform === "win32") {
+    return { executable: "opencode-cli.exe", stagedRoot,
+      bundles: [p.join(env.LOCALAPPDATA || p.join(home, "AppData", "Local"), "Programs", DESKTOP_APP_ID, "resources", "opencode-cli.exe")] };
   }
-  if (candidates.size !== 1) return null;
-  const [file] = candidates.values();
-  let version = null;
-  try {
-    // Packaged Desktop ships its CLI version here so discovery need not launch a second binary.
-    const metadata = `${file}.version`;
-    const stat = fs.statSync(metadata);
-    if (stat.isFile() && stat.size <= 256) version = stableVersion(fs.readFileSync(metadata, "utf8"));
-  } catch {}
-  return { path: file, source: "desktop", version };
+  if (platform === "darwin") {
+    return { executable: "opencode-cli", stagedRoot,
+      bundles: (applications ?? ["/Applications", p.join(home, "Applications")]).map((dir) => p.join(dir, "OpenCode.app", "Contents", "Resources", "opencode-cli")) };
+  }
+  return { executable: "opencode-cli", stagedRoot, bundles: [p.join(optRoot, "OpenCode", "resources", "opencode-cli")] };
+}
+
+// Packaged Desktop ships its CLI version beside the executable, under one name on every platform (not
+// `opencode-cli.exe.version`), so discovery need not launch a second binary.
+export function desktopVersionFile(file, platform) {
+  const p = platformPath(platform);
+  return p.join(p.dirname(file), "opencode-cli.version");
+}
+
+// The executables a PATH search tries, in order. On Windows only opencode.exe and opencode.com: a .cmd or .bat shim
+// cannot be spawned without a shell (EINVAL since Node 18.20.2), so it is never a candidate and the host's own
+// lookup stays in charge when none of these exists.
+export function pathCandidates({ platform, cwd, env }) {
+  const p = platformPath(platform);
+  if (platform === "win32") {
+    return (env.PATH ?? env.Path ?? "").split(p.delimiter).filter(Boolean)
+      .flatMap((dir) => ["opencode.exe", "opencode.com"].map((name) => p.resolve(cwd, dir, name)));
+  }
+  return (env.PATH ?? "/usr/bin:/bin").split(p.delimiter).map((dir) => p.resolve(cwd, dir, "opencode"));
+}
+
+// The Desktop CLI to use among the candidates that exist: the highest stable version (a tie keeps the earlier
+// candidate: macOS /Applications, then ~/Applications, then staged copies; elsewhere the bundle, then staged
+// copies). A candidate states its version in the version file beside a bundle or, for a staged copy, in its
+// directory name; one without a stable version is not run to ask while another has one. With no stable version
+// anywhere the single distinct installation is used, and several are none.
+function desktopCli(options) {
+  const { platform, arch } = options;
+  const p = platformPath(platform);
+  const { bundles, stagedRoot, executable } = desktopCandidates(options);
+  const found = [];
+  const add = (file, version) => {
+    if (!executablePath(file)) return;
+    let real;
+    try { real = fs.realpathSync(file); } catch { return; }
+    if (!found.some((candidate) => candidate.real === real)) found.push({ file, real, version });
+  };
+  for (const file of bundles) {
+    let version = null;
+    try {
+      const metadata = desktopVersionFile(file, platform);
+      const stat = fs.statSync(metadata);
+      if (stat.isFile() && stat.size <= 256) version = stableVersion(fs.readFileSync(metadata, "utf8"));
+    } catch {}
+    add(file, version);
+  }
+  if (stagedRoot) {
+    let names = [];
+    try { names = fs.readdirSync(stagedRoot, { withFileTypes: true }).filter((e) => e.isDirectory() && e.name.endsWith(`-${arch}`)).map((e) => e.name).sort(); } catch {}
+    for (const name of names) add(p.join(stagedRoot, name, executable), stableVersion(name.slice(0, -(arch.length + 1))));
+  }
+  const versioned = found.filter((candidate) => candidate.version);
+  const chosen = versioned.length ? versioned.reduce((best, c) => (compareVersions(c.version, best.version) > 0 ? c : best))
+    : found.length === 1 ? found[0] : null;
+  return chosen ? { path: chosen.file, source: "desktop", version: chosen.version } : null;
 }
 
 async function probeVersion(file, options) {
@@ -52,20 +110,17 @@ async function probeVersion(file, options) {
   } catch { return null; }
 }
 
-export async function resolveOpenCodeCli({ cwd, env, signal, platform = process.platform,
-  applications = ["/Applications", path.join(env.HOME || os.homedir(), "Applications")] }) {
+export async function resolveOpenCodeCli({ cwd, env, signal, platform = process.platform, applications,
+  arch = process.arch, optRoot = "/opt", home = env.HOME || env.USERPROFILE || os.homedir() }) {
   const forced = env.ENTRUST_OPENCODE;
   if (forced && forced !== "path") {
     if (!path.isAbsolute(forced) || !executablePath(forced))
       throw new Error(`ENTRUST_OPENCODE must be path or an absolute path to an executable; got ${JSON.stringify(forced)}`);
     return { path: forced, source: "override" };
   }
-  // Preserve the host's PATH lookup on Windows, where executable suffix and search rules differ.
-  if (platform === "win32") return { path: null, source: "path" };
-  const file = (env.PATH ?? "/usr/bin:/bin").split(path.delimiter)
-    .map((dir) => path.resolve(cwd, dir, "opencode")).find(executablePath);
+  const file = pathCandidates({ platform, cwd, env }).find(executablePath);
   const fromPath = file ? { path: file, source: "path" } : null;
-  const desktop = platform === "darwin" && forced !== "path" ? desktopCli(applications) : null;
+  const desktop = forced !== "path" ? desktopCli({ platform, home, env, arch, optRoot, applications }) : null;
   if (desktop && !fromPath) return desktop;
   if (desktop) {
     const options = { cwd, env, signal };
@@ -76,6 +131,8 @@ export async function resolveOpenCodeCli({ cwd, env, signal, platform = process.
       return { ...desktop, version: desktopVersion };
   }
   if (fromPath) return fromPath;
+  // Preserve the host's PATH lookup on Windows, where executable suffix and search rules differ.
+  if (platform === "win32") return { path: null, source: "path" };
   throw Object.assign(new Error("No OpenCode CLI could be resolved; install OpenCode or set ENTRUST_OPENCODE"), { code: "ENOENT" });
 }
 

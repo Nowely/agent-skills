@@ -136,6 +136,19 @@ test("a receipt from a capture-check ledger supports a claim only when its check
     return (r.code === 1 && flagged.join(",") === "2,3") || `exit ${r.code}, flagged lines ${flagged.join(",") || "none"}: ${r.out}`;
   });
 
+test("a mechanical edit's answer is linted with the worker's ledger alone: a claim its check supports exits 0, one it does not exits 1 as unsupported-success",
+  "the single-worker route keeps the final-answer lint; it drops the critics, the verifier and the final reader, not the receipt check",
+  async () => {
+    const ledger = path.join(TMP, "worker-ledger.jsonl");
+    fs.writeFileSync(ledger, JSON.stringify({ label: "title read-back", exit: "0", lines: 2 }) + "\n");
+    const supported = path.join(TMP, "edit-supported.md"), unsupported = path.join(TMP, "edit-unsupported.md");
+    fs.writeFileSync(supported, "The title read-back passed.\n");
+    fs.writeFileSync(unsupported, "The title read-back passed.\nThe fix works.\n");
+    const ok = await cli(["--receipts", ledger, supported]), bad = await cli(["--receipts", ledger, unsupported]);
+    const flagged = bad.lines.filter((l) => l.startsWith("LINT=unsupported-success")).map((l) => l.split(": ")[1]);
+    return (ok.code === 0 && bad.code === 1 && flagged.join(",") === "2") || `supported exit ${ok.code}: ${ok.out}; unsupported exit ${bad.code}, flagged ${flagged.join(",") || "none"}: ${bad.out}`;
+  });
+
 test("every agent that ran is named by model and id, and an id alone is red",
   "F20a: the answer is where the user learns who did what; an id without its model is machinery, and an agent never named is a dropped one nobody reported",
   () => all(

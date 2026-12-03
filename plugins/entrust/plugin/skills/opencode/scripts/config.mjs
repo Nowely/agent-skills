@@ -11,18 +11,36 @@ export function splitModel(value) {
   if (i < 1 || i === value.length - 1 || /[\s\x00-\x1f]/.test(value)) throw new Error("MODEL needs provider/model, retaining slashes inside the model ID");
   return { providerID: value.slice(0, i), modelID: value.slice(i + 1) };
 }
-// OpenCode Desktop keeps the models a user shows in its picker, and the variant chosen for each, in its own
-// store, and no server route serves them. ENTRUST_OPENCODE_DESKTOP_STATE names another store: the suites set
-// it to a fixture, since the default is the user's real one, and only the macOS location is known.
-export function desktopStateFile(env = process.env) {
-  return env.ENTRUST_OPENCODE_DESKTOP_STATE
-    || path.join(os.homedir(), "Library", "Application Support", "ai.opencode.desktop", "drafts.sqlite");
+export const DESKTOP_APP_ID = "ai.opencode.desktop";
+// The path module that spells a platform's own paths, so a Windows path can be built and tested on any host.
+export const platformPath = (platform) => (platform === "win32" ? path.win32 : path.posix);
+// Where Electron puts app data on Linux: an absolute XDG_CONFIG_HOME, else ~/.config.
+export function configHome(env, platform, home) {
+  const p = platformPath(platform);
+  return env.XDG_CONFIG_HOME && p.isAbsolute(env.XDG_CONFIG_HOME) ? env.XDG_CONFIG_HOME : p.join(home, ".config");
+}
+// Desktop's userData directory, where it keeps its model store (`drafts.sqlite`) and stages the CLI copies it runs
+// (`cli/<version>-<arch>/`): appData + the app id, computed once for both. appData is macOS
+// ~/Library/Application Support, Windows %APPDATA% (else <home>\AppData\Roaming), Linux ${XDG_CONFIG_HOME:-~/.config}
+// (Electron's convention). The macOS location is source-confirmed; the others are unverified.
+export function desktopUserData({ platform, home, env }) {
+  const p = platformPath(platform);
+  const appData = platform === "darwin" ? p.join(home, "Library", "Application Support")
+    : platform === "win32" ? env.APPDATA || p.join(home, "AppData", "Roaming") : configHome(env, platform, home);
+  return p.join(appData, DESKTOP_APP_ID);
+}
+// The store holds, among other state, the models Desktop's own list marks visible and the variant chosen for each; no
+// server route serves it. ENTRUST_OPENCODE_DESKTOP_STATE names another store: the suites set it to a fixture, since
+// the default is the user's real one.
+export function desktopStateFile(env = process.env, platform = process.platform, home = os.homedir()) {
+  if (env.ENTRUST_OPENCODE_DESKTOP_STATE) return env.ENTRUST_OPENCODE_DESKTOP_STATE;
+  return platformPath(platform).join(desktopUserData({ platform, home, env }), "drafts.sqlite");
 }
 
-// The models Desktop shows, in its order: { models: [{ providerID, modelID, variant }] }, or { absent } with no
+// The entries Desktop's store marks `visibility: show`, in stored order: { models: [{ providerID, modelID, variant }] }, or { absent } with no
 // store, or { error } for one that cannot be read. A variant `default` is the provider's own, so none.
-export async function desktopModels(env = process.env) {
-  const file = desktopStateFile(env);
+export async function desktopModels(env = process.env, { platform = process.platform, home = os.homedir() } = {}) {
+  const file = desktopStateFile(env, platform, home);
   if (!fs.existsSync(file)) return { absent: `no OpenCode Desktop store at ${file}` };
   let DatabaseSync;
   try { ({ DatabaseSync } = await import("node:sqlite")); }

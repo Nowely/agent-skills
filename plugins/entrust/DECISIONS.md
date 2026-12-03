@@ -235,6 +235,57 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
 - Evidence: the [archived Change route](research/2026-11-30-skill-review/iter3/review-corrected.json) takes 27 steps
   and 40 links. Its five phases retain the user wait, the return after a loss and the return from the audit.
 
+## D20. opencode resolves a named model family on the OpenCode catalogue, newest release first, and asks only when several providers offer it or the requested version is missing.
+
+- Date: 2026-12-03
+- Word: [release-review][relrev], «Owner decisions», items 1, 3, 9, 10, 11 and 14.
+- Stands at: opencode's [SKILL.md](plugin/skills/opencode/SKILL.md), «Select and launch».
+- Rejected: Desktop's stored list as the source, first in the order Desktop stores it (this entry's first form, the
+  same day), because Desktop's picker also shows models it makes visible itself and sorts them by name, so Entrust's
+  "first" could differ from what the user sees, and mirroring the picker would copy Desktop's interface rules;
+  asking whenever a single route is visible (0.55.0's «A single visible route in a snapshot does not establish
+  uniqueness»), because every request by family would open with a question; asking between two models of one
+  provider's family, because the catalogue's order settles it; the first model by ID, because it usually names the
+  oldest release (`glm-4.5` before `glm-5.1`); asking when the catalogue has not settled twice, because the owner
+  prefers a choice from the last list with its incompleteness said; the variant Desktop keeps for a model, because
+  Desktop's list is for display only (item 9) and the effort policy chooses among the variants the catalogue
+  advertises; matching a family on the route text (`provider/model`), because a route such as `glm-gateway/deepseek-v3`
+  matched «GLM» (the owner's second review, point 1) — the model's identity decides, the exact family line first;
+  a newest-first rule across adapters, because each adapter keeps its own routing and D20 applies within OpenCode.
+- Evidence: the owner's review of PR 140, point 3 (Desktop's visibility and ordering rules); the two disagreeing
+  sentences of step 2 at entrust 0.55.0; [the catalogue measurements][occat].
+
+## D21. In review, a coverage statement that names a folder follows only the citations from files under `research/`.
+
+- Date: 2026-12-03
+- Word: [release-review][relrev], «Owner decisions», item 5.
+- Stands at: review's [data contract](plugin/skills/review/references/report-data.md), the citations of `ground`.
+- Rejected: naming the exact file everywhere, because the archived skill reviews would turn about 1,680 followed
+  citations into warnings and lose the page's summary of `research/` folders; any folder, as in 0.54.0, because a
+  statement naming a broad folder such as `plugins` silenced every warning.
+- Evidence: on the archived skill reviews (`research/2026-11-30-skill-review/iter2` and `iter3`) every citation
+  followed only by a folder statement cites from `research/`, so the rule loses none of them.
+
+## D22. review keeps «Confirmed by a run» («Подтверждено запуском») on every review, code reviews included.
+
+- Date: 2026-12-03
+- Word: [release-review][relrev], «Owner decisions», item 6.
+- Stands at: review's [labels][labels].
+- Rejected: «test» for a test's assertion and «run» for a recorded session, because one word for every confirming
+  run was the intent of the 0.54.0 change.
+- Evidence: the 0.54.0 changelog entry on `confirmedBy`.
+
+## D23. orchestrate's single-worker route covers a mechanical edit, defined by its properties, not by a list of fields.
+
+- Date: 2026-12-03
+- Word: [release-review][relrev], «Owner decisions», item 12.
+- Stands at: orchestrate's [SKILL.md](plugin/skills/orchestrate/SKILL.md), «The default team».
+- Rejected: any one writable field (this pull request's first wording), because content such as an article body
+  would skip independent verification (the owner's review, point 5); a list of fields such as title, label or tag,
+  because a list does not say why those fields are safe and misses others that are.
+- Evidence: [field-workflows](research/2026-12-01-field-workflows/README.md), the title edits it measured; the owner's
+  review of PR 140, point 5.
+
 [agents]: ../../AGENTS.md
 [issues]: ISSUES.md
 [skill]: plugin/skills/rnd/SKILL.md
@@ -264,3 +315,5 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
 [page]: plugin/skills/review/scripts/page/README.md
 [labels]: plugin/skills/review/scripts/labels.mjs
 [pr126]: https://github.com/Nowely/agent-skills/pull/126
+[relrev]: research/2026-12-03-release-review/README.md
+[occat]: research/2026-12-03-opencode-catalogue/README.md

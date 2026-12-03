@@ -5,7 +5,11 @@ import path from "node:path";
 import { ChildProcess, spawn, spawnSync } from "node:child_process";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { resolveOpenCodeCli, startLocalServer, startOwnedServer } from "../plugin/skills/opencode/scripts/local-server.mjs";
+import * as local from "../plugin/skills/opencode/scripts/local-server.mjs";
+import { desktopModels, desktopStateFile } from "../plugin/skills/opencode/scripts/config.mjs";
+import { desktopStore } from "./fake-opencode.mjs";
+
+const { resolveOpenCodeCli, startLocalServer, startOwnedServer } = local;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const localModule = pathToFileURL(fileURLToPath(new URL("../plugin/skills/opencode/scripts/local-server.mjs", import.meta.url))).href;
@@ -57,7 +61,7 @@ test("CLI selection uses the only installation and prefers Desktop only when it 
   const cli = path.join(bin, "opencode"), bundled = desktop(applications[0]);
   const versionCommand = (file, version) => fs.writeFileSync(file, `#!/bin/sh\nprintf '%s\\n' '${version}'\n`, { mode: 0o755 });
   const emptyPath = path.join(dir, "empty");
-  const pick = (env = {}, platform = "darwin") => resolveOpenCodeCli({ cwd: dir, env: { PATH: bin, ...env }, platform, applications });
+  const pick = (env = {}, platform = "darwin") => resolveOpenCodeCli({ cwd: dir, env: { PATH: bin, HOME: path.join(dir, "home"), ...env }, platform, applications, optRoot: path.join(dir, "opt"), arch: "x64" });
   try {
     fs.mkdirSync(bin);
     fs.mkdirSync(emptyPath);
@@ -84,11 +88,187 @@ test("CLI selection uses the only installation and prefers Desktop only when it 
     const other = desktop(applications[1]);
     fs.mkdirSync(path.dirname(other), { recursive: true });
     versionCommand(other, "opencode v2.5.0");
+    fs.rmSync(`${bundled}.version`);
+    // Two different Desktop apps resolve to the highest stable version instead of being ignored; neither says its
+    // version here, so with no version in either metadata file they are still two installations and none is chosen.
     assert.deepEqual(await pick(), { path: cli, source: "path" });
     await assert.rejects(pick({ PATH: emptyPath }), { code: "ENOENT" });
+    fs.writeFileSync(`${other}.version`, "2.5.0");
+    assert.deepEqual(await pick(), { path: other, source: "desktop", version: [2, 5, 0] });
+    assert.deepEqual(await pick({ PATH: emptyPath }), { path: other, source: "desktop", version: [2, 5, 0] });
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
+// Desktop discovery on every platform. The candidate paths are a pure function of the platform, home, environment,
+// architecture and the injected roots, so they are tested as strings (win32 with path.win32); the selection among
+// the candidates that exist runs over temp trees. None of these cases reads the real /opt, home or environment dirs.
+const hasFunction = (name) => assert.equal(typeof local[name], "function", `local-server.mjs exports ${name}`);
+const versioned = (file, version) => {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, `#!/bin/sh\nif [ -n "$PROBE_MARK" ]; then echo probed >> "$PROBE_MARK"; fi\nprintf '%s\\n' 'opencode v${version}'\n`, { mode: 0o755 });
+};
+
+test("Desktop candidates on macOS are the two applications dirs' bundles and the staged-copy root under Application Support", () => {
+  hasFunction("desktopCandidates");
+  assert.deepEqual(local.desktopCandidates({ platform: "darwin", home: "/Users/u", env: {}, arch: "arm64", applications: ["/Applications", "/Users/u/Applications"] }), {
+    bundles: ["/Applications/OpenCode.app/Contents/Resources/opencode-cli", "/Users/u/Applications/OpenCode.app/Contents/Resources/opencode-cli"],
+    stagedRoot: "/Users/u/Library/Application Support/ai.opencode.desktop/cli", executable: "opencode-cli" });
+  assert.deepEqual(local.desktopCandidates({ platform: "darwin", home: "/Users/u", env: {}, arch: "arm64" }).bundles,
+    ["/Applications/OpenCode.app/Contents/Resources/opencode-cli", "/Users/u/Applications/OpenCode.app/Contents/Resources/opencode-cli"]);
+});
+
+test("Desktop candidates on Windows come from LOCALAPPDATA and APPDATA with the .exe name, falling back to the home's AppData directories", () => {
+  hasFunction("desktopCandidates");
+  const env = { LOCALAPPDATA: "C:\\Users\\u\\AppData\\Local", APPDATA: "C:\\Users\\u\\AppData\\Roaming" };
+  assert.deepEqual(local.desktopCandidates({ platform: "win32", home: "C:\\Users\\u", env, arch: "x64" }), {
+    bundles: [path.win32.join(env.LOCALAPPDATA, "Programs", "ai.opencode.desktop", "resources", "opencode-cli.exe")],
+    stagedRoot: path.win32.join(env.APPDATA, "ai.opencode.desktop", "cli"), executable: "opencode-cli.exe" });
+  assert.deepEqual(local.desktopCandidates({ platform: "win32", home: "D:\\home\\u", env: {}, arch: "x64" }), {
+    bundles: [path.win32.join("D:\\home\\u", "AppData", "Local", "Programs", "ai.opencode.desktop", "resources", "opencode-cli.exe")],
+    stagedRoot: path.win32.join("D:\\home\\u", "AppData", "Roaming", "ai.opencode.desktop", "cli"), executable: "opencode-cli.exe" });
+});
+
+test("the model store and the staged CLIs sit under one userData root on every platform, with the same fallbacks", () => {
+  hasFunction("desktopCandidates");
+  const cases = [
+    ["darwin", "/Users/u", {}], ["linux", "/home/u", {}], ["linux", "/home/u", { XDG_CONFIG_HOME: "/xdg" }],
+    ["win32", "C:\\Users\\u", { APPDATA: "C:\\Roaming" }], ["win32", "C:\\Users\\u", {}], ["win32", "C:\\Users\\u", { LOCALAPPDATA: "C:\\Local" }],
+  ];
+  for (const [platform, home, env] of cases) {
+    const p = platform === "win32" ? path.win32 : path.posix;
+    const store = desktopStateFile(env, platform, home), staged = local.desktopCandidates({ platform, home, env, arch: "x64", optRoot: "/opt" }).stagedRoot;
+    assert.equal(typeof staged, "string", `${platform} ${JSON.stringify(env)} has a staged root`);
+    assert.equal(p.dirname(staged), p.dirname(store), `${platform} ${JSON.stringify(env)}: one userData root`);
+    assert.equal(p.basename(store), "drafts.sqlite"); assert.equal(p.basename(staged), "cli");
+    assert.equal(p.basename(p.dirname(store)), "ai.opencode.desktop");
+  }
+});
+
+test("Desktop candidates on Linux are the /opt bundle and the staged-copy root under XDG_CONFIG_HOME or ~/.config", () => {
+  hasFunction("desktopCandidates");
+  assert.deepEqual(local.desktopCandidates({ platform: "linux", home: "/home/u", env: {}, arch: "x64", optRoot: "/opt" }), {
+    bundles: ["/opt/OpenCode/resources/opencode-cli"], stagedRoot: "/home/u/.config/ai.opencode.desktop/cli", executable: "opencode-cli" });
+  assert.equal(local.desktopCandidates({ platform: "linux", home: "/home/u", env: { XDG_CONFIG_HOME: "/xdg" }, arch: "x64", optRoot: "/opt" }).stagedRoot,
+    "/xdg/ai.opencode.desktop/cli");
+  assert.equal(local.desktopCandidates({ platform: "linux", home: "/home/u", env: { XDG_CONFIG_HOME: "relative" }, arch: "x64", optRoot: "/opt" }).stagedRoot,
+    "/home/u/.config/ai.opencode.desktop/cli");
+});
+
+test("the version file sits beside the executable under the platform's own name, also on Windows", () => {
+  hasFunction("desktopVersionFile");
+  assert.equal(local.desktopVersionFile("/opt/OpenCode/resources/opencode-cli", "linux"), "/opt/OpenCode/resources/opencode-cli.version");
+  assert.equal(local.desktopVersionFile("C:\\p\\resources\\opencode-cli.exe", "win32"), "C:\\p\\resources\\opencode-cli.version");
+});
+
+test("the PATH lookup on Windows tries opencode.exe and opencode.com only, from PATH or Path, and never a .cmd or .bat shim", () => {
+  hasFunction("pathCandidates");
+  assert.deepEqual(local.pathCandidates({ platform: "win32", cwd: "C:\\w", env: { Path: "C:\\bin;D:\\tools" } }),
+    ["C:\\bin\\opencode.exe", "C:\\bin\\opencode.com", "D:\\tools\\opencode.exe", "D:\\tools\\opencode.com"]);
+  assert.deepEqual(local.pathCandidates({ platform: "win32", cwd: "C:\\w", env: { PATH: "C:\\a", Path: "C:\\b" } }),
+    ["C:\\a\\opencode.exe", "C:\\a\\opencode.com"]);
+  assert.deepEqual(local.pathCandidates({ platform: "win32", cwd: "C:\\w", env: {} }), []);
+  assert.deepEqual(local.pathCandidates({ platform: "linux", cwd: "/w", env: { PATH: "/a:rel" } }), ["/a/opencode", "/w/rel/opencode"]);
+});
+
+test("Desktop is found on Linux in /opt, in a staged copy, with the highest stable version winning and a tie going to the bundle", async () => {
+  const dir = fs.mkdtempSync("/tmp/entrust-desktop-linux-"), home = path.join(dir, "home"), optRoot = path.join(dir, "opt"), empty = path.join(dir, "empty");
+  const bundle = path.join(optRoot, "OpenCode", "resources", "opencode-cli");
+  const staged = (version, arch = "x64") => path.join(home, ".config", "ai.opencode.desktop", "cli", `${version}-${arch}`, "opencode-cli");
+  const pick = (extra = {}) => resolveOpenCodeCli({ cwd: dir, env: { PATH: empty, HOME: home, ...extra.env }, platform: "linux", optRoot, arch: "x64", ...extra.options });
+  try {
+    fs.mkdirSync(empty);
+    await assert.rejects(pick(), { code: "ENOENT" });
+    versioned(bundle, "2.4.3");
+    fs.writeFileSync(`${bundle}.version`, "2.4.3");
+    assert.deepEqual(await pick(), { path: bundle, source: "desktop", version: [2, 4, 3] });
+    versioned(staged("2.4.3"), "2.4.3");
+    assert.equal((await pick()).path, bundle, "a tie goes to the bundle");
+    versioned(staged("2.5.0"), "2.5.0"); versioned(staged("2.9.0", "arm64"), "2.9.0"); versioned(staged("2.9.1-beta.1"), "2.9.1");
+    assert.deepEqual(await pick(), { path: staged("2.5.0"), source: "desktop", version: [2, 5, 0] });
+    assert.deepEqual(await pick({ env: { ENTRUST_OPENCODE: "path" } }).catch((e) => e.code), "ENOENT", "ENTRUST_OPENCODE=path disables Desktop on Linux too");
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("Desktop discovery compares the highest Desktop version with the CLI on PATH on Linux as on macOS", async () => {
+  const dir = fs.mkdtempSync("/tmp/entrust-desktop-linux-path-"), bin = path.join(dir, "bin"), optRoot = path.join(dir, "opt");
+  const bundle = path.join(optRoot, "OpenCode", "resources", "opencode-cli");
+  try {
+    versioned(path.join(bin, "opencode"), "2.4.4");
+    versioned(bundle, "2.4.3");
+    fs.writeFileSync(`${bundle}.version`, "2.4.3");
+    const pick = () => resolveOpenCodeCli({ cwd: dir, env: { PATH: bin, HOME: path.join(dir, "home") }, platform: "linux", optRoot, arch: "x64" });
+    assert.deepEqual(await pick(), { path: path.join(bin, "opencode"), source: "path" });
+    fs.writeFileSync(`${bundle}.version`, "2.4.5");
+    assert.deepEqual(await pick(), { path: bundle, source: "desktop", version: [2, 4, 5] });
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("two different Desktop apps on macOS resolve to the highest version, with /Applications before ~/Applications on a tie, and staged copies join the choice", async () => {
+  const dir = fs.mkdtempSync("/tmp/entrust-desktop-mac-"), home = path.join(dir, "home"), empty = path.join(dir, "empty");
+  const applications = [path.join(dir, "system apps"), path.join(home, "Applications")];
+  const app = (appDir) => path.join(appDir, "OpenCode.app", "Contents", "Resources", "opencode-cli");
+  const staged = (version) => path.join(home, "Library", "Application Support", "ai.opencode.desktop", "cli", `${version}-arm64`, "opencode-cli");
+  const pick = () => resolveOpenCodeCli({ cwd: dir, env: { PATH: empty, HOME: home }, platform: "darwin", applications, arch: "arm64" });
+  try {
+    fs.mkdirSync(empty);
+    versioned(app(applications[0]), "2.4.3"); fs.writeFileSync(`${app(applications[0])}.version`, "2.4.3");
+    versioned(app(applications[1]), "2.4.3"); fs.writeFileSync(`${app(applications[1])}.version`, "2.4.3");
+    assert.equal((await pick()).path, app(applications[0]), "a tie goes to /Applications");
+    fs.writeFileSync(`${app(applications[1])}.version`, "2.5.0");
+    assert.deepEqual(await pick(), { path: app(applications[1]), source: "desktop", version: [2, 5, 0] });
+    versioned(staged("2.6.0"), "2.6.0");
+    assert.deepEqual(await pick(), { path: staged("2.6.0"), source: "desktop", version: [2, 6, 0] });
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("Desktop candidates without a stable version are used only when exactly one distinct installation exists, and are not probed when another has a version", async () => {
+  const dir = fs.mkdtempSync("/tmp/entrust-desktop-unversioned-"), home = path.join(dir, "home"), empty = path.join(dir, "empty"), mark = path.join(dir, "probed");
+  const applications = [path.join(dir, "a"), path.join(dir, "b")];
+  const app = (appDir) => path.join(appDir, "OpenCode.app", "Contents", "Resources", "opencode-cli");
+  const pick = () => resolveOpenCodeCli({ cwd: dir, env: { PATH: empty, HOME: home, PROBE_MARK: mark }, platform: "darwin", applications, arch: "arm64" });
+  try {
+    fs.mkdirSync(empty);
+    versioned(app(applications[0]), "2.4.3");
+    assert.equal((await pick()).path, app(applications[0]));
+    versioned(app(applications[1]), "2.4.3");
+    await assert.rejects(pick(), { code: "ENOENT" });
+    fs.writeFileSync(`${app(applications[1])}.version`, "2.4.0");
+    assert.equal((await pick()).path, app(applications[1]));
+    // With an older CLI on PATH the comparison runs, and still only the PATH CLI is asked for its version.
+    const bin = path.join(dir, "bin"); fs.mkdirSync(bin);
+    fs.writeFileSync(path.join(bin, "opencode"), "#!/bin/sh\nprintf '%s\\n' 'opencode v2.1.2'\n", { mode: 0o755 });
+    const withPath = await resolveOpenCodeCli({ cwd: dir, env: { PATH: bin, HOME: home, PROBE_MARK: mark }, platform: "darwin", applications, arch: "arm64" });
+    assert.equal(withPath.path, app(applications[1]));
+    assert.equal(fs.existsSync(mark), false, "the candidate without a version was not run with --version");
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("on Windows with no OpenCode on PATH and no Desktop the host lookup stays in charge", async () => {
+  const dir = fs.mkdtempSync("/tmp/entrust-desktop-win-");
+  try {
+    assert.deepEqual(await resolveOpenCodeCli({ cwd: dir, env: { PATH: "" }, platform: "win32", optRoot: path.join(dir, "opt"), arch: "x64" }), { path: null, source: "path" });
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("the Desktop model store is where each platform keeps it, and ENTRUST_OPENCODE_DESKTOP_STATE keeps priority", () => {
+  const store = (env, platform, home) => desktopStateFile(env, platform, home);
+  assert.equal(store({}, "darwin", "/Users/u"), "/Users/u/Library/Application Support/ai.opencode.desktop/drafts.sqlite");
+  assert.equal(store({ APPDATA: "C:\\Users\\u\\AppData\\Roaming" }, "win32", "C:\\Users\\u"), path.win32.join("C:\\Users\\u\\AppData\\Roaming", "ai.opencode.desktop", "drafts.sqlite"));
+  assert.equal(store({}, "win32", "C:\\Users\\u"), path.win32.join("C:\\Users\\u", "AppData", "Roaming", "ai.opencode.desktop", "drafts.sqlite"));
+  assert.equal(store({}, "linux", "/home/u"), "/home/u/.config/ai.opencode.desktop/drafts.sqlite");
+  assert.equal(store({ XDG_CONFIG_HOME: "/xdg" }, "linux", "/home/u"), "/xdg/ai.opencode.desktop/drafts.sqlite");
+  assert.equal(store({ XDG_CONFIG_HOME: "/xdg", ENTRUST_OPENCODE_DESKTOP_STATE: "/own.sqlite" }, "linux", "/home/u"), "/own.sqlite");
+});
+
+test("the Desktop model list is read from the Linux store location", async () => {
+  const dir = fs.mkdtempSync("/tmp/entrust-desktop-store-"), home = path.join(dir, "home");
+  try {
+    fs.mkdirSync(path.join(home, ".config", "ai.opencode.desktop"), { recursive: true });
+    const made = await desktopStore(dir, { user: [{ providerID: "router", modelID: "m1", visibility: "show" }], recent: [], variant: {} });
+    fs.renameSync(made, path.join(home, ".config", "ai.opencode.desktop", "drafts.sqlite"));
+    assert.deepEqual(await desktopModels({}, { platform: "linux", home }), { models: [{ providerID: "router", modelID: "m1", variant: null }] });
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
 test("normal close reaps its child, closes its listener, and leaves a foreign process alone", { timeout: 15000 }, async () => {
   const f = fixture(), foreign = spawn(process.execPath, ["-e", "setInterval(()=>{},1000)"], { stdio: "ignore" });
   let server;

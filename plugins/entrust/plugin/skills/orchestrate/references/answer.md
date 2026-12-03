@@ -14,7 +14,7 @@ Recommend only what an analysis stands behind. For each item the user must decid
 
 ## The read
 
-On the [owner-selected metadata route](../SKILL.md#the-default-team), report the worker's read-back or its failure and finish here.
+On the [mechanical-edit route](../SKILL.md#the-default-team), lint the draft with the worker's ledger alone, then report the worker's read-back or its failure and finish here: no final reader reads it.
 
 One reader reads the linted draft before it goes out, never per return; a publication (a README, a changelog, a
 synthesis) is read the same way. The card decides who reads: when it ran the architecture critic or no verifier,

@@ -46,12 +46,13 @@ revision](#the-next-revision) for a change reviewed before, [generated files](#g
     lists. This list too is found by script and not complete; the printout gives the citations the record does not
     follow.
     For a changed skill, `ground` can also find unsupported long options in literal `node "<skill-dir>/scripts/…"`
-    calls on changed Markdown lines, or in calls to a changed script. It compares with the supported options of a
-    recognized closed JavaScript `argv` parser. It reads the source without executing the command; other parsers,
+    calls on changed Markdown lines, or in calls to a changed script. It recognizes one shape only: the option loop
+    of `rnd`'s `check.mjs` (a closed `process.argv` loop with a usage function and an unknown-option guard), whose
+    options it compares with the call. It reads the source without executing the command; every other parser,
     dynamic arguments and other script contracts still need review.
     In a shell example, an unquoted `#` at the start of a word ends the command. An instruction of the form
-    “When … add `--option <value>` to this command and step N's” is checked at its own line against the preceding
-    call in the same step. The named step gets the addition when it has one call to the same script.
+    “When … add `--option <value>` to this command and step N's”, the sentence in `rnd`'s SKILL.md that adds `--installed`, is checked at its own line
+    against the preceding call in the same step. The named step gets the addition when it has one call to the same script.
 4. `node "<skill-dir>/scripts/report.mjs" check <out>/review.json <repo>` until it passes. The repository argument
    authorizes reading that checkout, not a path chosen by `ground.json`. Without it, quotes are checked beside the
    record only and a warning says the repository was not checked. It checks the fields, the
@@ -62,7 +63,7 @@ revision](#the-next-revision) for a change reviewed before, [generated files](#g
    With a `ground.json`, it warns while a citation is not followed, and names apart each such citation of a line past
    the end of its file. A citation is followed when a place the record names (`at`) is at the citing line or, in a
    file of prose such as Markdown, anywhere under the heading that holds it; or when a coverage statement names in
-   backticks the citing file or a folder that holds it. Answer the warnings with a finding, a question, an idea or a
+   backticks the citing file, or a folder that holds it when the citing file lies under a `research/` path segment. Answer the warnings with a finding, a question, an idea or a
     source at the citing place, or with a coverage statement that names the files not followed.
      A documented call with an unsupported option warns until a finding or question names the call's line. The
      call and the parser's address stay visible in the report.
@@ -75,7 +76,7 @@ revision](#the-next-revision) for a change reviewed before, [generated files](#g
    trusted checkout, writes `review.html`
    beside it and prints the report as text, every block with its description and verdict but not its lines; the
    JSON is not changed. Link [the page](#the-page).
-   In Diff › As prose, a script card with a recognized parser and the trusted checkout used by `ground` shows
+   In Diff › As prose, a script card whose parser is the `check.mjs` option loop and the trusted checkout used by `ground` shows
    documented commands separately, with their additions and source addresses. The parser's accepted options are
    listed apart from the arguments to each command. A card without that context is labeled partial; visible
    option spellings in diff hunks do not establish which options the script accepts.

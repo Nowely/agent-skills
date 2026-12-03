@@ -16,6 +16,81 @@ keeps only rows with five fields, so `planRecord` discards the extended row befo
 **Issue text.** Read both launcher plan formats in the live gate so registered agents in extended rows are included
 in the checks of the card and launches.
 
+## E215. Older ambiguities in opencode's and orchestrate's model naming that the release review left
+
+**Evidence, level 3 (fresh readers of the release review's changes, on text this PR did not change).**
+- `opencode/SKILL.md`, «Select and launch» step 2: «Choose `MODEL: inherit` only when the user did not name a model
+  family» permits rather than instructs, so a request such as «Задействуй модели OpenCode» with no family leaves open
+  whether to inherit, take a model or ask; that `inherit` is refused under orchestrate is said only in step 3 and
+  `references/orchestration.md`.
+- `orchestrate/references/plan.md` (the card's agent lines) names a model by its display name, while
+  `opencode/references/orchestration.md` requires rows to carry a concrete `provider/model` ID.
+- `references/parity.md`'s Desktop-paths section repeats SKILL.md's sentence on when Desktop's CLI is preferred.
+
+**Issue text.** Say in step 2 what a request without a family does; carry `provider/model` on the card or say how the
+display name maps to it; keep one statement of each fact.
+
+## E214. A phased route has no limit on its total steps
+
+**Evidence, level 3.** `review/scripts/review.mjs` warns about a phase above 12 steps and skips the whole-route
+warning when a route has `phases` (`check`, the phase and route step limits); `references/report-data.md` says the
+same. 0.54.0's changelog described the result as "compact phased routes (`<= 12` steps)".
+
+**Issue text.** Decide whether a phased route keeps a total limit (or a limit on its phases) and say it in the data
+contract; the owner has not decided this.
+
+## E213. review's printout escapes Markdown in titles as HTML entities, and leaves roles and `via` raw
+
+**Evidence, level 3.** `review/scripts/report.mjs:35-36` `markdownText` replaces `` \ ` * _ { } [ ] < > # | ~ & `` with
+numeric entities; it is applied to route and phase titles, the skill comparison and the passport revisions
+(`:109-123`), while a step's `role`, `value` and `via` stay raw (`:111-112`). The printout is what the critic and the
+verifier read, so a title such as `` `--installed` flag `` reaches them as `&#96;--installed&#96; flag`.
+
+**Issue text.** Decide what the printout must protect (a title breaking a Markdown heading or list), escape only that,
+and treat titles and step text alike. The owner has not decided this; it was left as a question in the release review.
+
+## E212. A coverage statement that says citations were not walked counts them as followed
+
+**Evidence, level 3.** `review/scripts/ground.mjs` `followedCitations` marks a citation followed when a coverage
+statement names its file, or a `research/` folder that holds it, whatever the statement says. The archived skill reviews
+name `plugins/entrust/research` in statements that say the citations were not read («не читали каждый адрес
+ground.json»; «Не пройдены: `plugins/entrust/research/`»), and the page then counts about 1,680 citations, each followed only by such a statement, as followed.
+
+**Issue text.** Keep "answered by the record" apart from "read": count a statement of what was not read as answered,
+and let the page say how many citations were read and how many were only named.
+
+## E211. On Windows an npm-installed `opencode.cmd` cannot be started
+
+**Evidence, level 2 (inferred, no Windows host).** The adapter spawns the CLI without a shell
+(`opencode/scripts/local-server.mjs`). Node refuses to spawn a `.cmd` or `.bat` file without a shell (EINVAL, since
+Node 18.20.2 and 20.12.2), and the npm installation of OpenCode on Windows places a `.cmd` shim on PATH. The PATH lookup
+therefore accepts only `opencode.exe` and `opencode.com`.
+
+**Check.** On Windows with only the npm installation, run `status.mjs`; then with Desktop installed.
+
+**Issue text.** Start a `.cmd` shim safely (resolve the script it runs, or spawn through `cmd.exe` with quoted
+arguments), or document that Windows needs Desktop or a native `opencode.exe`.
+
+## E210. Skill rules shipped without a comparative advantage in their own research
+
+**Evidence, level 3.** In 0.54.0 and 0.55.0 three changes added rules whose research did not show the rule doing better
+than the text before it:
+- #135 (review handoffs, orchestrate's delivered revision, design-to-code's behavioural reference):
+  [handoff rounds](research/2026-12-01-handoff/rounds.md), rounds 3 to 5 tied; the commit says «No general improvement
+  in defect detection or production cost was established».
+- #138 (rnd's retro and the speedup bound): [outcome-first](research/2026-12-02-outcome-first/README.md) «did not
+  demonstrate fewer returns or faster delivery» for the intervention it measured; the retro instruction was shown usable
+  on one case only.
+- #134 (orchestrate's single-worker metadata route): two synthetic examples showed lower cost at equal quality, but the
+  shipped wording is a later revision that was read, not measured
+  ([field-workflows](research/2026-12-01-field-workflows/README.md)).
+
+**Check.** A paired comparison of the shipped wording against the text before it, on tasks the rule targets, with
+first-handoff quality and cost as outcomes.
+
+**Issue text.** Run that comparison for each rule, then keep it with its evidence or retire it. Until then each rule
+stays as shipped (the owner's decision in the release review).
+
 ## E207. The gate's exclusion of code spans stands on a rule that rnd no longer has, and a changed value passes as `moved`
 
 **Evidence, level 3.** `rnd/scripts/check.mjs:309` (`parts`) removes backtick spans from a lost line before it counts
@@ -899,22 +974,22 @@ is refused before the continuation assertions.
 **Issue text.** D6 relies on the checkout being an admissible write target, so its result depends on where the
 repository was cloned. Use an isolated admissible fixture repository for this test; keep the production guard.
 
-## E141. An early OpenCode model snapshot can hide available models
+## E141. OpenCode offers no signal that its model catalogue is final, so a bounded wait can still end early
 
-**Evidence, level 3.** On OpenCode 2.1.2, an outside-sandbox catalogue read on one fresh server returned
-16 models at 348 ms, then 20 at 1,452 ms, including Carbon and Kimi. Desktop already listed both. The
-`GET /api/model` description explicitly permits a snapshot preceding initial plugin settlement.
-`plugin/skills/opencode/scripts/status.mjs:25-42` reads one snapshot and then closes its server, so the
-observed missing-model report was premature. No model turn or configuration change was needed to reproduce it.
+**Evidence, level 3.** No route of OpenCode's V2 API says that a location's model list is final
+([opencode-catalogue](research/2026-12-03-opencode-catalogue/README.md)). The adapter now waits instead: `status`
+re-reads until the plugin inventory is not empty and the model list has held for 1.5 s, at most 5 s after the first answer, and
+says `CATALOGUE_SETTLED=no` when the cap ends first; a worker re-reads for up to 5 s after the first answer
+(`opencode/scripts/client.mjs`). On cold OpenCode 2.1.2, 2.4.3 and 2.4.4 servers the list settled within about 2 s of the
+first answer, but a plugin that takes N seconds to set up delays its models by about N, and the 2.4 models.dev refresh
+can drop a model an earlier read listed.
 
-**Related inference, level 2.** `plugin/skills/opencode/scripts/client.mjs:54-64` reads the same snapshot,
-caches it for model resolution and rejects an absent ID. A worker can therefore encounter the same startup
-boundary; a worker refusal was not reproduced in this observation, and the later Carbon judgment started.
+**Related inference, level 2.** A worker accepts the first read that lists its model, so a model a later refresh
+removes can still be submitted; and a plugin slower than the cap leaves its models unlisted.
 
-**Check.** With a configured plugin-supplied model, compare the initial `/api/model` response with a later
-response from the same server after plugin initialization. Distinguish an incomplete catalogue from a
-settled catalogue that genuinely lacks the requested model; do not silently substitute another model.
+**Check.** With a plugin-supplied model whose plugin takes longer than 5 s to set up, run `status.mjs` and a worker
+naming that model; with a model the refresh removes, run a worker naming it.
 
-**Issue text.** Make model discovery/resolution respect OpenCode's documented plugin-initialization boundary
-before declaring a requested model unavailable. Prefer a readiness signal to an arbitrary fixed sleep.
-No installed adapter or user configuration was changed during the review experiment that found this.
+**Issue text.** Use a final-catalogue signal if OpenCode adds one (an event or a route that says a location's providers
+and plugins have settled), and until then keep the wait bounded and reported. Revisit the 1.5 s and 5 s values when new
+measurements disagree with them.

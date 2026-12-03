@@ -1238,7 +1238,7 @@ async function resolveModel(ctx) {
       ref = ctx.priorModel; variant ??= ctx.priorVariant;
     }
     else {
-      try { ref = await ctx.client.defaultModel(ctx.cwd); } catch (e) { return { error: e.message }; }
+      try { ref = await ctx.client.defaultModel(ctx.cwd, { signal: ctx.startup?.signal }); } catch (e) { return { error: e.message }; }
       if (!ref) return { error: "MODEL: inherit takes the OpenCode configuration's `model`, and none is set; set MODEL to provider/model" };
     }
   } else ref = { providerID: ctx.parsed.model.providerID, modelID: ctx.parsed.model.modelID };
