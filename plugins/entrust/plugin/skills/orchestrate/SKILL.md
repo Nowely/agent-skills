@@ -74,12 +74,12 @@ You put the verifier on every card, and the plan critic on every card with sever
 the user's word drops or changes either, and an architecture critic stands in for neither. Any other role joins only when the card names why.
 
 For a metadata edit, meaning one writable field (such as a title) of one named record in a service that can read
-that record back, offer one worker when the request names the record and the field. Bulk writes, irreversible
-actions and ambiguous targets stay outside this route. Resolve the intended value from the request or the agreed convention before
+that record back, offer the owner a team of one worker when the request names that record and field. Bulk writes,
+irreversible actions and ambiguous targets are outside this route. Resolve the intended value from the request or the agreed convention before
 writing. Name the omitted roles on the card. Only the owner's choice of this route
-replaces the critics, verifier and final reader for this edit. The worker reads the current object, performs the
+replaces the critics, verifier and final reader for this edit. The worker reads the current record, performs the
 authorised edit, then reads it again and compares the requested value and the fields to preserve. An ambiguous
-target or unexpected delta goes back to the owner. Report an explicit rejection as failed and a missing read-back as unverified.
+target is outside the route: the worker returns it to the owner without writing. An unexpected delta also goes back to the owner. Report an explicit rejection as failed and a missing read-back as unverified.
 
 ## Other providers
 
