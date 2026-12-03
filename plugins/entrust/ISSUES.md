@@ -951,22 +951,23 @@ is refused before the continuation assertions.
 **Issue text.** D6 relies on the checkout being an admissible write target, so its result depends on where the
 repository was cloned. Use an isolated admissible fixture repository for this test; keep the production guard.
 
-## E141. An early OpenCode model snapshot can hide available models
+## E141. OpenCode offers no signal that its model catalogue is final, so a bounded wait can still end early
 
-**Evidence, level 3.** On OpenCode 2.1.2, an outside-sandbox catalogue read on one fresh server returned
-16 models at 348 ms, then 20 at 1,452 ms, including Carbon and Kimi. Desktop already listed both. The
-`GET /api/model` description explicitly permits a snapshot preceding initial plugin settlement.
-`plugin/skills/opencode/scripts/status.mjs:25-42` reads one snapshot and then closes its server, so the
-observed missing-model report was premature. No model turn or configuration change was needed to reproduce it.
+**Evidence, level 3.** No route of OpenCode's V2 API says that a location's model list is final
+([opencode-catalogue](research/2026-12-03-opencode-catalogue/README.md)). The adapter now waits instead: `status`
+re-reads until the model list and the plugin inventory have held for 1.5 s, at most 5 s after the first answer, and
+says `CATALOGUE_SETTLED=no` when the cap ends first; a worker re-reads for up to 5 s after the first answer
+(`opencode/scripts/client.mjs`). On cold OpenCode 2.1.2, 2.4.3 and 2.4.4 servers the list settled within about 2 s of the
+first answer, but a plugin that takes N seconds to set up delays its models by about N, and the 2.4 models.dev refresh
+can drop a model an earlier read listed.
 
-**Related inference, level 2.** `plugin/skills/opencode/scripts/client.mjs:54-64` reads the same snapshot,
-caches it for model resolution and rejects an absent ID. A worker can therefore encounter the same startup
-boundary; a worker refusal was not reproduced in this observation, and the later Carbon judgment started.
+**Related inference, level 2.** A worker accepts the first read that lists its model, so a model a later refresh
+removes can still be submitted; and a plugin slower than the cap leaves its models unlisted.
 
-**Check.** With a configured plugin-supplied model, compare the initial `/api/model` response with a later
-response from the same server after plugin initialization. Distinguish an incomplete catalogue from a
-settled catalogue that genuinely lacks the requested model; do not silently substitute another model.
+**Check.** With a plugin-supplied model whose plugin takes longer than 5 s to set up, run `status.mjs` and a worker
+naming that model; with a model the refresh removes, run a worker naming it.
 
-**Issue text.** Make model discovery/resolution respect OpenCode's documented plugin-initialization boundary
-before declaring a requested model unavailable. Prefer a readiness signal to an arbitrary fixed sleep.
-No installed adapter or user configuration was changed during the review experiment that found this.
+**Issue text.** Use a final-catalogue signal if OpenCode adds one (an event or a route that says a location's providers
+and plugins have settled), and until then keep the wait bounded and reported. Revisit the 1.5 s and 5 s values when new
+measurements disagree with them.
+
