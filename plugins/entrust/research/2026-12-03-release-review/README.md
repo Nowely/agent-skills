@@ -45,6 +45,14 @@ Answers given in the session to the coordinator's questions, with the option cho
    named family is resolved on the catalogue in model-ID order; Desktop's list is for display only. This replaces
    the Desktop part of items 1 to 3.
 
+10. Which model of a family on the catalogue: «Новейшую» — the newest by release date, ties broken by model ID.
+11. A catalogue that does not settle twice in a row during selection: «Выбрать по тому, что есть» — apply the family
+    rule to the last list and say that the catalogue may have been incomplete.
+12. The single-worker route in orchestrate: «…речь про например, механические действия. Привязываться к конкретному
+    перечню странно. Обдумай логически» — the route is defined by what makes an edit mechanical, not by a list of
+    fields.
+13. rnd's readers on the review fixes: «Запустить обоих, D12 оставить» — the fresh reader and the auditor run again.
+
 ## Not changed, left as questions
 
 - A phased route has no limit on its total steps; 0.54.0's notes promised compact routes ([E214](../../ISSUES.md)).

@@ -235,17 +235,19 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
 - Evidence: the [archived Change route](research/2026-11-30-skill-review/iter3/review-corrected.json) takes 27 steps
   and 40 links. Its five phases retain the user wait, the return after a loss and the return from the audit.
 
-## D20. opencode resolves a named model family on the OpenCode catalogue, by model ID, and asks only when several providers offer it or the requested version is missing.
+## D20. opencode resolves a named model family on the OpenCode catalogue, newest release first, and asks only when several providers offer it or the requested version is missing.
 
 - Date: 2026-12-03
-- Word: [release-review][relrev], «Owner decisions», items 1, 3 and 9.
+- Word: [release-review][relrev], «Owner decisions», items 1, 3, 9, 10 and 11.
 - Stands at: opencode's [SKILL.md](plugin/skills/opencode/SKILL.md), «Select and launch».
 - Rejected: Desktop's stored list as the source, first in the order Desktop stores it (this entry's first form, the
   same day), because Desktop's picker also shows models it makes visible itself and sorts them by name, so Entrust's
   "first" could differ from what the user sees, and mirroring the picker would copy Desktop's interface rules;
   asking whenever a single route is visible (0.55.0's «A single visible route in a snapshot does not establish
   uniqueness»), because every request by family would open with a question; asking between two models of one
-  provider's family, because their order by ID settles it.
+  provider's family, because the catalogue's order settles it; the first model by ID, because it usually names the
+  oldest release (`glm-4.5` before `glm-5.1`); asking when the catalogue has not settled twice, because the owner
+  prefers a choice from the last list with its incompleteness said.
 - Evidence: the owner's review of PR 140, point 3 (Desktop's visibility and ordering rules); the two disagreeing
   sentences of step 2 at entrust 0.55.0; [the catalogue measurements][occat].
 
@@ -268,6 +270,17 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
 - Rejected: «test» for a test's assertion and «run» for a recorded session, because one word for every confirming
   run was the intent of the 0.54.0 change.
 - Evidence: the 0.54.0 changelog entry on `confirmedBy`.
+
+## D23. orchestrate's single-worker route covers a mechanical edit, defined by its properties, not by a list of fields.
+
+- Date: 2026-12-03
+- Word: [release-review][relrev], «Owner decisions», item 12.
+- Stands at: orchestrate's [SKILL.md](plugin/skills/orchestrate/SKILL.md), «The default team».
+- Rejected: any one writable field (this pull request's first wording), because content such as an article body
+  would skip independent verification (the owner's review, point 5); a list of fields such as title, label or tag,
+  because a list does not say why those fields are safe and misses others that are.
+- Evidence: [field-workflows](research/2026-12-01-field-workflows/README.md), the title edits it measured; the owner's
+  review of PR 140, point 5.
 
 [agents]: ../../AGENTS.md
 [issues]: ISSUES.md
