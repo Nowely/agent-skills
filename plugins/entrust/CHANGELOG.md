@@ -17,8 +17,11 @@ forensics remain in the repository references and release notes.
   `exit`, finding or question answers. Each route of a skill comparison counts its rows by fate, and a skill's
   printout says text where a code review's says code.
 - The meanings of a whole-skill record are the baseline of the next revision's comparison, so a skill's next review,
-  and one after an rnd Change, reads the whole skill, with `previous` naming the last record. `carry` does not bring
-  meanings yet.
+  and one after an rnd Change, reads the whole skill, with `previous` naming the last record.
+- A continuation keeps that baseline whole: `carry` brings a block's meanings with it, each witness at the lines its
+  block's lines moved to, and lists a meaning that cites a line read anew instead of moving it. `check` asks a meaning
+  of a carried block's lines as of any other, and warns of a previous block's meaning that its lines' block here does
+  not say again, until it is written again or given a row in the skill comparison.
 - The page opens a skill's Markdown on its meanings, the lines one click away, and so does a step's panel; a script's
   card gives its unit's jobs and each exit with its link's words. A skill comparison counts its losses and lists them
   first in their own colour; Show in Diff from a script's step lands on its line; excerpts of prose wrap; the prose

@@ -16,20 +16,6 @@ keeps only rows with five fields, so `planRecord` discards the extended row befo
 **Issue text.** Read both launcher plan formats in the live gate so registered agents in extended rows are included
 in the checks of the card and launches.
 
-## E216. `carry` leaves a carried block without its meanings, so a continuation's record is no whole baseline
-
-**Evidence, level 1.** `review/scripts/report.mjs` `carry` builds each carried block from a fixed list of fields
-(`path`, `added`, `removed`, `does`, `serves`, `unit`, `kind`, `verdict`, `carried`), so a block's `meanings` stay in
-the previous record. `review/scripts/skill-comparison.mjs` `checkMeanings` skips the lines of a block marked
-`carried`, so the continuation still checks. `references/report-data.md`, «Meanings», says `carry` brings no
-meanings; `references/skill.md`, «Rewrites and revisions» step 1, lists the lines of such a block afresh. A
-continuation of a whole-skill review therefore records meanings for the lines read again only, and the review after
-it has no full list of meanings to take as its baseline.
-
-**Issue text.** Let `carry` take a carried block's meanings with it, their witnesses moved to the block's new lines,
-and refuse or report a witness that reaches into a neighbour that changed; then drop the afresh listing from step 1.
-Whether such a witness can be moved is unbuilt and unknown (the architecture critic's open point, iteration 5).
-
 ## E215. Older ambiguities in opencode's and orchestrate's model naming that the release review left
 
 **Evidence, level 3 (fresh readers of the release review's changes, on text this PR did not change).**

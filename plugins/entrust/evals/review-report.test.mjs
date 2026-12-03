@@ -2328,7 +2328,7 @@ test("check refuses a meaning that does not hold: a changed quote, a missing mea
     return errors.includes("block 1: meanings are for a block with added lines, and it has none") || errors.join("; ");
   });
 
-test("a line needs no meaning when it is structural by one rule — blank, a heading, a fence, a table's delimiter row and the header above it — or a carried block's",
+test("a line needs no meaning when it is structural by one rule — blank, a heading, a fence, a table's delimiter row and the header above it — and a carried block's lines need theirs",
   "a rule that asked a meaning of every line would fill a page that opens on meanings with entries that say nothing, and one that skipped a table row would let a value go unread",
   () => {
     const { diff, facts } = meaningsFixture(), lines = diff.split(`+++ b/${facts.page}`)[1].split("\n").slice(2, 23).map((l) => l.slice(1));
@@ -2337,13 +2337,14 @@ test("a line needs no meaning when it is structural by one rule — blank, a hea
     for (const [text, next, want] of [["  ```js", undefined, true], ["~~~", undefined, true], ["#tag is not a heading", undefined, false], ["| a | b |", "| c | d |", false],
       ["| a | b |", "| :--- | ---: |", true], ["a | b", "--- | ---", true], ["- a list item", undefined, false], ["   ", undefined, true]])
       if (structuralLine([text, next], 0) !== want) return `«${text}» above «${next}» is ${want ? "" : "not "}structural`;
-    // a carried block's lines need none; the same block not carried and without meanings leaves its lines uncovered
+    // a block without meanings leaves its lines uncovered, carried or not: carry brings a carried block's meanings with it
     const m = meaningsAt((r) => { delete r.blocks[2].meanings; }), owner = check(m.record, m.files, m.dir).owner;
-    const open = checkMeanings(m.record, m.files, owner).errors;
-    if (open.join() !== `${facts.page}: no meaning covers added 16-17, 20`) return `not carried: ${open}`;
-    m.record.blocks[2].carried = true;
-    const carried = checkMeanings(m.record, m.files, owner);
-    return !carried.errors.length && carried.meanings.files[0].cover === 8 || `carried: ${carried.errors} ${JSON.stringify(carried.meanings?.files)}`;
+    for (const carried of [false, true]) {
+      m.record.blocks[2].carried = carried;
+      const open = checkMeanings(m.record, m.files, owner).errors;
+      if (open.join() !== `${facts.page}: no meaning covers added 16-17, 20`) return `carried ${carried}: ${open}`;
+    }
+    return true;
   });
 
 test("a skill's record with no meanings checks with one warning a page, a large kept block with meanings is not warned of as one verdict, and a code review gets neither",
@@ -2385,6 +2386,71 @@ test("a row of the next revision's comparison that copies a previous record's me
     m.write(next);
     const refused = m.run("check");
     return refused.status === 1 && refused.stderr.includes(`obligation 1 before 1: ${m.facts.page}:7: the quote differs at line 7`) || refused.stderr;
+  });
+
+test("a continuation carries each block's meanings to the lines they now stand on, leaves out and lists one that cites a line read anew, and checks whole once that one is said again",
+  "a continuation's record held meanings only for the lines read again, so the review after it had no whole baseline; a meaning moved by guess would cite lines that no longer say it, and one dropped in silence would be lost",
+  () => {
+    const { record, diff, facts } = meaningsFixture(), dir = fs.mkdtempSync(path.join(run, "continue-")), prevDir = path.join(dir, "previous"), target = path.join(dir, "review.json");
+    const pageLines = (text, file) => { const rest = text.split(`+++ b/${file}\n`)[1].split("\n").slice(1); return rest.slice(0, rest.findIndex((l) => !l.startsWith("+")) >>> 0).map((l) => l.slice(1)); };
+    // The previous whole-skill review, its third block given a unit, so it is carried in a page that holds a block read again.
+    const previous = structuredClone(record);
+    previous.units.push({ name: "batch", jobs: ["handles a batch of files"], verdict: "keep", reason: "One rule of the page." });
+    previous.blocks[2].unit = "batch";
+    fs.mkdirSync(prevDir);
+    fs.writeFileSync(path.join(prevDir, "source.diff"), diff);
+    fs.writeFileSync(path.join(prevDir, "review.json"), JSON.stringify(previous));
+    // The next head, again from the empty tree: a row of the table changes and a row is added, so the page's last block
+    // moves down one line; block 2's fourth meaning cites the changed rows.
+    const page = pageLines(diff, facts.page), next = [...page.slice(0, 12), "| files | 3 |", page[13], "| kinds | text |", ...page.slice(14)];
+    const section = (file, lines) => [`diff --git a/${file} b/${file}`, "new file mode 100644", "--- /dev/null", `+++ b/${file}`, `@@ -0,0 +1,${lines.length} @@`, ...lines.map((l) => `+${l}`)].join("\n");
+    fs.writeFileSync(path.join(dir, "next.diff"), [section(facts.page, next), section(facts.limits, pageLines(diff, facts.limits)), section(facts.script, pageLines(diff, facts.script))].join("\n") + "\n");
+    const made = report("scaffold", path.join(dir, "next.diff"), target), carried = made.status ? made : report("carry", path.join(prevDir, "review.json"), target);
+    if (carried.status !== 0) return carried.stderr;
+    const dropped = `B3 «Upload the file only within the limits of the table.» (B2.4 of the previous record, at ${facts.page}:9, ${facts.page}:13-14)`;
+    if (!carried.stdout.includes("9 meanings came with their blocks") || !carried.stdout.includes(`write each again in its block: ${dropped}.`)) return carried.stdout;
+    const after = JSON.parse(fs.readFileSync(target, "utf8")), ats = (b) => JSON.stringify((b.meanings ?? []).map((m) => m.witnesses.map((w) => w.at)));
+    const quotes = (b) => JSON.stringify((b.meanings ?? []).map((m) => m.witnesses.map((w) => w.quote)));
+    const [, , steps, batch, limits, script] = after.blocks;
+    // the last block moved down one line, its quotes as they were; the other page's block stands where it stood
+    if (!batch.carried || ats(batch) !== JSON.stringify([[`${facts.page}:17`], [`${facts.page}:18`], [`${facts.page}:20-22`]]) || quotes(batch) !== quotes(previous.blocks[2]))
+      return `the moved block: ${JSON.stringify(batch)}`;
+    if (!limits.carried || ats(limits) !== ats(previous.blocks[3]) || !script.carried || script.meanings) return `the blocks that stayed: ${JSON.stringify([limits, script])}`;
+    // the steps' block is read again in a changed page: three meanings came with it, the fourth did not
+    if (steps.carried || steps.verdict !== "" || JSON.stringify(steps.meanings.map((m) => m.text)) !== JSON.stringify(previous.blocks[1].meanings.slice(0, 3).map((m) => m.text)))
+      return `the steps: ${JSON.stringify(steps)}`;
+    // the reviewer writes the blocks read anew; the steps keep three meanings until the fourth is said again
+    const at = (from, to = from) => ({ at: `${facts.page}:${from}${to === from ? "" : `-${to}`}`, quote: next.slice(from - 1, to).join("\n") });
+    const meaning = (text, ...witnesses) => ({ text, witnesses });
+    const fourth = previous.blocks[1].meanings[3].text;
+    const fill = (steps4) => {
+      const r = { ...structuredClone(record), units: after.units, requirements: after.requirements, routes: after.routes, diff: after.diff, previous: after.previous, blocks: structuredClone(after.blocks) };
+      Object.assign(r.blocks[0], { does: "The skill's name and trigger.", serves: [1], verdict: "keep",
+        meanings: [meaning("The skill is named demo.", at(2)), meaning("The skill is for uploading a file the user names, after asking.", at(3))] });
+      Object.assign(r.blocks[1], { does: "Its purpose and the limits of an upload.", serves: [1], verdict: "keep",
+        meanings: [meaning("One upload takes one file the user names.", at(6)), meaning("At most 3 files are uploaded.", at(13)), meaning("A file is at most 10 MB.", at(14)), meaning("Only text files are uploaded.", at(15))] });
+      Object.assign(r.blocks[2], { verdict: "keep", meanings: [...r.blocks[2].meanings, ...steps4] });
+      return r;
+    };
+    const checked = (r) => { fs.writeFileSync(target, JSON.stringify(r)); return report("check", target); };
+    const open = checked(fill([]));
+    if (open.status !== 1 || !open.stderr.includes(`${facts.page}: no meaning covers added 9`)) return `the fourth meaning left out: ${open.status} ${open.stderr}`;
+    const reworded = checked(fill([meaning("Upload only files within the table's limits.", at(9), at(13, 15))]));
+    const warned = `block 3 holds the lines of the previous record's block 2, and not its meaning 4, «${fourth}»`;
+    if (reworded.status !== 0 || !warningsOf(reworded.stderr).some((w) => w.startsWith(warned))) return `reworded: ${reworded.stderr}`;
+    const rowed = fill([meaning("Upload only files within the table's limits.", at(9), at(13, 15))]);
+    rowed.skillComparison = { basis: "previous", routes: [{ previousRoute: 1, currentRoute: 1, reader: "Reviewer", limits: "The upload route.",
+      obligations: [{ text: fourth, fate: "changed", reason: "The table now has three rows.", before: previous.blocks[1].meanings[3].witnesses, after: [at(9), at(13, 15)] }] }] };
+    const answered = checked(rowed);
+    if (answered.status !== 0 || warningsOf(answered.stderr).some((w) => w.startsWith(warned))) return `a comparison row: ${answered.stderr}`;
+    const whole = fill([meaning(fourth, at(9), at(13, 15))]), done = checked(whole);
+    if (done.status !== 0 || warningsOf(done.stderr).join("\n") !== EXIT_2) return `said again: ${done.stderr}`;
+    // the record is a whole baseline: every line of the page to cover, the carried block's included, has a meaning
+    const files = parseDiff(fs.readFileSync(path.join(dir, after.diff.file), "utf8")), { meanings } = check(whole, files, dir);
+    if (JSON.stringify(meanings.files[0]) !== JSON.stringify({ path: facts.page, count: 13, cover: 12, structural: 10 })) return `totals ${JSON.stringify(meanings.files)}`;
+    whole.blocks[3].meanings.shift();
+    const lost = checked(whole);
+    return lost.status === 1 && lost.stderr.includes(`${facts.page}: no meaning covers added 17`) || `a carried block's line left without a meaning: ${lost.stderr}`;
   });
 
 test("witness fills each meaning's quote from the saved diff, keeps a quote that is there, and refuses an address the diff's new side does not hold, writing nothing",

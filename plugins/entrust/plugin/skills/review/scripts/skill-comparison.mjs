@@ -1,7 +1,7 @@
 // Verify the source addresses of a skill comparison, and the meanings a review of a skill gives its pages' blocks.
 // The reader supplies the fates, the meanings' texts and the search limits.
 import { spawnSync } from "node:child_process";
-import { address, changedLines } from "./diff.mjs";
+import { changedLines } from "./diff.mjs";
 import { HEADING, placeOf } from "./ground.mjs";
 import { compact, isSkillReview } from "./review.mjs";
 
@@ -154,9 +154,10 @@ export function structuralLine(lines, i) {
 
 // The meanings of a skill's pages: a block of a Markdown page lists the facts and duties its added lines state, each
 // with the full lines that state it, quoted at the head. A meaning stands in the block that owns its first witnessed
-// line and may run on past it; in a page any block of which has meanings, every added line but a structural one or a
-// carried block's is witnessed. The check proves the addresses, the quotes and the cover, never that a text is true of
-// its lines or that a passage was cut into the right number of meanings. `owner` is check's map of changed lines.
+// line and may run on past it; in a page any block of which has meanings, every added line but a structural one is
+// witnessed, a carried block's included. The check proves the addresses, the quotes and the cover, never that a text is
+// true of its lines or that a passage was cut into the right number of meanings. `owner` is check's map of changed
+// lines.
 export function checkMeanings(review, files, owner, trustedRepo) {
   const errors = [], warnings = [], blocks = Array.isArray(review.blocks) ? review.blocks : [];
   const head = sourceSide(files, "new", review.passport?.head, review.diff?.sha256, trustedRepo);
@@ -191,11 +192,12 @@ export function checkMeanings(review, files, owner, trustedRepo) {
       return { n: j + 1, text: meaning?.text, lines, witnesses };
     });
   });
-  // Each Markdown page's added lines, apart from a carried block's: structural, or a meaning's to cover.
+  // Each Markdown page's added lines: structural, or a meaning's to cover. A carried block's are covered too, by the
+  // meanings carry brought with it.
   const skill = isSkillReview(files), stats = [];
   for (const file of files.filter((f) => markdown(f.path))) {
     const side = head.lines(file.path);
-    const added = changedLines(file).filter((l) => l.kind === "add" && blocks[owner.get(`${file.path}\n${address(l)}`)]?.carried !== true);
+    const added = changedLines(file).filter((l) => l.kind === "add");
     const cover = added.filter((l) => !structuralLine(side, l.new - 1)).map((l) => l.new);
     if (pages.has(file.path)) {
       const loose = cover.filter((n) => !witnessed.has(`${file.path}\n${n}`));

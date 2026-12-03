@@ -807,6 +807,18 @@ export function check(review, files, directory, trustedRepo) {
   const meanings = checkMeanings(review, files, owner, trustedRepo);
   errors.push(...meanings.errors);
   warnings.push(...meanings.warnings);
+  // A block whose lines read as a previous block's holds that block's meanings again, as carry brings them; one carry
+  // left out, since a line it cites was read anew, is said again in the block or given a row in the skill comparison.
+  if (prev && !prev.fault) {
+    const before = new Map(prev.review.blocks.map((b, i) => [`${b.path}\n${blockLines(prev.files, prev.owner, i, b.path)}`, i]));
+    const rows = new Set((Array.isArray(review.skillComparison?.routes) ? review.skillComparison.routes : []).flatMap((r) => Array.isArray(r?.obligations) ? r.obligations.map((o) => o?.text) : []));
+    review.blocks.forEach((b, i) => {
+      const j = before.get(`${b.path}\n${blockLines(files, owner, i, b.path)}`), said = new Set((Array.isArray(b.meanings) ? b.meanings : []).map((m) => m?.text));
+      (j === undefined || !Array.isArray(prev.review.blocks[j].meanings) ? [] : prev.review.blocks[j].meanings).forEach((m, n) => {
+        if (!said.has(m?.text) && !rows.has(m?.text)) warnings.push(`block ${i + 1} holds the lines of the previous record's block ${j + 1}, and not its meaning ${n + 1}, «${m?.text}»: carry leaves out a meaning one of whose lines was read anew; write it again in this block, or give it a row in the skill comparison`);
+      });
+    });
+  }
   const usedPrevious = (skill.comparison?.routes ?? []).filter((r) => r.previousRoute !== null);
   if (usedPrevious.length) {
     const previous = prev.review;
