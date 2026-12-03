@@ -25,8 +25,7 @@ in the checks of the card and launches.
   `references/orchestration.md`.
 - `orchestrate/references/plan.md` (the card's agent lines) names a model by its display name, while
   `opencode/references/orchestration.md` requires rows to carry a concrete `provider/model` ID.
-- Plain `status` text shows no line for the CLI that served it beyond `CLI_SOURCE`/`CLI_PATH`, and
-  `references/parity.md`'s Desktop-paths section repeats SKILL.md's sentence on Desktop's CLI.
+- `references/parity.md`'s Desktop-paths section repeats SKILL.md's sentence on when Desktop's CLI is preferred.
 
 **Issue text.** Say in step 2 what a request without a family does; carry `provider/model` on the card or say how the
 display name maps to it; keep one statement of each fact.
