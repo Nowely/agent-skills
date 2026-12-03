@@ -7,10 +7,11 @@ forensics remain in the repository references and release notes.
 
 - OpenCode `status` waits for the model catalogue to settle: once the plugin inventory is not empty, it re-reads
   until the model list, in order, has held for 1.5 s, at most 5 s after the first answer, so a cold OpenCode 2.4
-  server no longer lists no models. The settled flag belongs to the list returned: `CATALOGUE_SETTLED=no` says the
-  cap came first or the list was empty. `--catalogue` reads to the cap and lists the models newest release first.
-  `DESKTOP_NOT_OFFERED=` lines name models in Desktop's stored list that the catalogue does not offer (both also in
-  the JSON).
+  server no longer lists no models. The settled flag belongs to the list in the order it is printed:
+  `CATALOGUE_SETTLED=no` says the cap came first or the list was empty. `--catalogue` reads to the cap, lists the
+  models newest release first with their `family`, `name` and upstream model ID, and with `--family <name>` prints
+  the family rule's outcome. `DESKTOP_NOT_OFFERED=` lines name models in Desktop's stored list that the catalogue
+  does not offer, marked provisional while the catalogue has not settled (all also in the JSON).
 - An OpenCode worker's model check gives the first catalogue read its normal timeout and starts the five-second wait
   at its answer. A wait that ends during a read reports that the model did not appear, HTTP 503 is retried and named
   when it lasts the whole wait. `MODEL: inherit` takes the model the configuration sets (its last document; the
@@ -23,16 +24,19 @@ forensics remain in the repository references and release notes.
   newer one instead of neither. The macOS layout and the
   staged copy are read from Desktop's source; the Windows install root and Linux `/opt/OpenCode` follow packaging
   conventions. None of these paths has been observed on a machine.
-- opencode resolves a named model family on the OpenCode catalogue: the newest release of the family, ties by provider
-  ID then model ID, with its exact ID reported. It asks only when several providers offer the family or the requested version is
-  missing, and when the catalogue has not settled twice it chooses from the last list and says so. Desktop's stored
-  list is shown but no longer chooses a model or its variant.
+- opencode resolves a named model family in code, on the OpenCode catalogue and the model's identity (`family`, else
+  its name, else its upstream model ID; never the provider or route ID). The family line named exactly like the
+  request is used alone, its sub-lines only when named; without such a line, the lines that start with the name.
+  It takes the newest release, ties by provider ID then model ID, and reports the exact ID. It asks only when several
+  providers offer the family or the requested version is missing, and when the catalogue has not settled twice it
+  chooses from the last list and says so. A model that advertises no variants runs without `VARIANT:` when the user
+  named no effort. Desktop's stored list is shown but no longer chooses a model or its variant.
 - review: a coverage statement that names a folder answers the citations from files under `research/` only;
   elsewhere name the file. The documented-option check's description names the one option loop and sentence it reads.
 - orchestrate's owner-selected single-worker route covers a mechanical edit: the request fixes the record, field and
   value, the read-back is the whole check, the old value can be restored, and the change sets off nothing the
-  read-back cannot show. Writing content keeps the default team. orchestrate also resolves a named model family on
-  the adapter's catalogue.
+  read-back cannot show. Writing content keeps the default team, and the answer is still linted against the
+  worker's ledger. orchestrate routes a named model through the adapter that lists it, for OpenCode its catalogue.
 - Correction to earlier notes: the 0.55.0 section lists two changes that shipped in 0.54.0 (review handoffs that carry
   the reproducing action and the expected consumer result, with their orchestrate and design-to-code companions, and
   keyboard focus in opened phase answers), omits 0.55.0's owner-selected single-worker route for one reversible
