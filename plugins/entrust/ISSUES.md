@@ -16,6 +16,21 @@ keeps only rows with five fields, so `planRecord` discards the extended row befo
 **Issue text.** Read both launcher plan formats in the live gate so registered agents in extended rows are included
 in the checks of the card and launches.
 
+## E215. Older ambiguities in opencode's and orchestrate's model naming that the release review left
+
+**Evidence, level 3 (fresh readers of the release review's changes, on text this PR did not change).**
+- `opencode/SKILL.md`, «Select and launch» step 2: «Choose `MODEL: inherit` only when the user did not name a model
+  family» permits rather than instructs, so a request such as «Задействуй модели OpenCode» with no family leaves open
+  whether to inherit, take a model or ask; that `inherit` is refused under orchestrate is said only in step 3 and
+  `references/orchestration.md`.
+- `orchestrate/references/plan.md` (the card's agent lines) names a model by its display name, while
+  `opencode/references/orchestration.md` requires rows to carry a concrete `provider/model` ID.
+- Plain `status` text shows no line for the CLI that served it beyond `CLI_SOURCE`/`CLI_PATH`, and
+  `references/parity.md`'s Desktop-paths section repeats SKILL.md's sentence on Desktop's CLI.
+
+**Issue text.** Say in step 2 what a request without a family does; carry `provider/model` on the card or say how the
+display name maps to it; keep one statement of each fact.
+
 ## E214. A phased route has no limit on its total steps
 
 **Evidence, level 3.** `review/scripts/review.mjs` warns about a phase above 12 steps and skips the whole-route
