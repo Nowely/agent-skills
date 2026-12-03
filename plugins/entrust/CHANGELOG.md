@@ -26,7 +26,7 @@ forensics remain in the repository references and release notes.
   target; a skill's page says text where a code review's says code.
 - review and rnd name each other in a cycle: rnd offers a review of the whole skill after a Change's step 7, the
   review starts on the user's yes, and its export goes to the next rnd Change, whose step 6 verifies it against the
-  record. review already read a skill's pages against rnd's writing page, and `ground` reads rnd's option loop.
+  record.
 
 ## 0.55.1 — 2026-12-03
 
