@@ -78,10 +78,11 @@ No server route says which models a user prefers, and Entrust does not guess it 
 resolved on the OpenCode catalogue by [Select and launch](../SKILL.md#select-and-launch), which owns the rule, the
 order of the list and the wait. It retains provider and model IDs separately; a router display name is not the
 provider key. The configuration can shorten the catalogue with `disabled` models and `provider.use` policies. An
-explicit model is checked by exact catalogue ID; a plan pins its resolved ID.
+explicit model is checked by exact catalogue ID; a plan pins its resolved ID. The full catalogue means unfiltered by
+Desktop's store; it is still a snapshot of unknown completeness.
 
-`MODEL: inherit` runs the model the configuration names, read as OpenCode reads it: the last `document` entry of
-`/api/config` that sets `model`, as `provider/model` or an object. `/api/model/default` is never asked, because a
+`MODEL: inherit` selects the configuration's `model`, read as OpenCode reads it: the last `document` entry of
+`/api/config` that sets `model`, as `provider/model` or an object; it is refused when none is set. `/api/model/default` is never asked, because a
 server that has not loaded the configured model answers null and then its own fallback. A `#variant` in the configured
 model is not inherited, as OpenCode's own default does not take it.
 
