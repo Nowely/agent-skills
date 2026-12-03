@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // OpenCode status: the models to choose from and the configured default, as a private local server answers for
-// the current directory's configuration, the way each run's server does. The list is the models OpenCode Desktop
-// shows in its picker that the catalogue still offers; --catalogue or a missing store selects the whole catalogue.
-// Both read the catalogue through one listing: the first read, then re-reads until the list has held still or the
-// cap, so a list read before the server finished loading is not reported as the catalogue.
-import { Client } from "./client.mjs";
+// the current directory's configuration, the way each run's server does. --catalogue lists the enabled catalogue,
+// newest release first: a named family is resolved there. Without it, the list is what OpenCode Desktop's store
+// marks `visibility: show`, in stored order, that the catalogue still offers (the whole catalogue without a store),
+// for display only. Both read the catalogue through one listing: the first read, then re-reads until the list has
+// held still or the cap, so a list read before the server finished loading is not reported as the catalogue.
+import { Client, newestFirst } from "./client.mjs";
 import { desktopModels, modelKey } from "./config.mjs";
 import { startLocalServer } from "./local-server.mjs";
 
@@ -27,7 +28,8 @@ async function observe(cwd) {
   try {
     const client = new Client({ config: server.config });
     const { version } = await client.probe();
-    const { models: catalogue, settled } = await client.listModels(cwd, { untilCap: fullCatalogue });
+    const listing = await client.listModels(cwd, { untilCap: fullCatalogue });
+    const { settled } = listing, catalogue = fullCatalogue ? newestFirst(listing.models) : listing.models;
     const preset = await client.defaultModel(cwd);
     const desktop = fullCatalogue ? {} : await desktopModels();
     const offered = (m) => catalogue.find((c) => c.providerID === m.providerID && c.id === m.modelID);
@@ -35,7 +37,7 @@ async function observe(cwd) {
       const variants = (c.variants ?? []).map((v) => v?.id).filter(Boolean);
       return { providerID: c.providerID, modelID: c.id, variant: variants.includes(variant) ? variant : null, variants };
     };
-    // Desktop shows these but the settled catalogue does not offer them: they cannot be launched until it does.
+    // Stored entries the settled catalogue does not offer: they cannot be launched until it does.
     const models = desktop.models
       ? { source: "desktop", note: null, list: desktop.models.filter(offered).map((m) => entry(offered(m), m.variant)),
           desktopNotOffered: desktop.models.filter((m) => !offered(m)).map(modelKey) }

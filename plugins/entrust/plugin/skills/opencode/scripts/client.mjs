@@ -5,8 +5,8 @@ import { modelKey, SERVER_USER } from "./config.mjs";
 // 2.1.2 (up to 5 s, then HTTP 503), the plugin inventory and the `plugin.updated` event cover plugins only, and a
 // refreshed or late-registering catalogue changes without a signal. What is measured
 // (research/2026-12-03-opencode-catalogue/README.md, Linux x64, no credentials):
-//   2.4.x answers the first read with `[]` in about 0.1 s (once it blocked 1.2 s) and the models arrive about
-//   0.7 s later; every cold list was stable 0.7 to 1.8 s after the first response;
+//   2.4.x answers the first read with `[]` in about 0.1 s (once it blocked 1.2 s) and the models arrive 0.6 to 0.74 s
+//   after that first answer; in twelve cold runs every list stopped changing within 0.92 s of the first answer;
 //   2.1.2 blocks the first read until plugins have activated (a 3 s plugin: 3.6 s) and answers 503 after about 5 s;
 //   a variant can appear about 3.75 s after its model with no event.
 // So a read waits for a window that opens when the first response arrives, and the listing helper takes the list
@@ -16,6 +16,15 @@ export const CATALOGUE = {
   pollMs: 250, // between re-reads
   settleMs: 1500, // how long a non-empty list (and plugin inventory) must stay unchanged
 };
+
+// The catalogue newest release first, then provider ID, then model ID, each by code unit (no locale or numeric
+// collation). `time.released` is OpenCode's release date; a model without a finite one (OpenCode writes 0 for an
+// unknown date) sorts as 0, after the dated models, and among those by ID.
+export function newestFirst(models) {
+  const released = (m) => (Number.isFinite(m.time?.released) ? m.time.released : 0);
+  const order = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+  return [...models].sort((a, b) => released(b) - released(a) || order(a.providerID, b.providerID) || order(a.id, b.id));
+}
 
 export class ApiError extends Error {
   constructor(message, status = null) { super(message); this.status = status; }

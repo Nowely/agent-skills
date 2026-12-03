@@ -45,36 +45,34 @@ What an explicit request authorizes the provider to receive is the shared call p
 If the user supplied a complete `provider/model` ID, skip step 1 and keep that exact ID in the plan or
 prompt. The driver checks the model and requested variant on its own server before submitting input.
 
-1. Run `node <skill-dir>/scripts/status.mjs`. It starts a private server for the current directory, as a
-   worker's does, and lists `MODEL=` lines: the models OpenCode Desktop shows in its picker that the
-   catalogue still offers (`SOURCE=desktop`), or without Desktop's store the whole catalogue
-   (`SOURCE=catalogue`), each with the variant Desktop keeps for it and the variants it advertises.
-   If a named model is absent from the Desktop list, run the same command with `--catalogue` and search
-   that list before reporting it unavailable. This mode lists enabled catalogue entries and advertised
-   variants, without Desktop's selected variant; it does not prove a model call will succeed.
-   Use the same `--catalogue` check after a miss in the ordinary `SOURCE=catalogue` list or in aggregated status.
+1. Run `node <skill-dir>/scripts/status.mjs --catalogue` once for every named family in the request. It starts a
+   private server for the current directory, as a worker's does, and lists `MODEL=` lines for the enabled catalogue
+   models (`SOURCE=catalogue`): newest release first, then provider ID, then model ID in code-unit order, a model
+   without a release date after the dated ones, each with the variants it advertises. It does not prove a model call
+   will succeed. Plain `node <skill-dir>/scripts/status.mjs` lists, for display only, the entries Desktop's store
+   marks `visibility: show`, in stored order, that the catalogue still offers (`SOURCE=desktop`; the whole
+   catalogue without that store), each with the variant stored for it. That list is not Desktop's picker and
+   never selects a model.
    Both modes read the catalogue after a bounded wait: they re-read until the plugin inventory is not empty (or its
-   route is absent) and the model list has held for 1.5 s, at most 5 s after the first answer; `--catalogue` always reads to that cap and returns its last list.
-   `CATALOGUE_SETTLED=no` (`catalogueSettled: false` in JSON) says the cap ended while the list was still changing or
-   empty (with `--catalogue`, that the list had not held for 1.5 s at the cap). Run status once more before
-   reporting a model missing; if it is still `CATALOGUE_SETTLED=no`, report the model as not found in an unsettled
-   catalogue and ask for an exact `provider/model` or a later retry. Both lists have unknown completeness
+   route is absent) and the model list, in order, has held for 1.5 s, at most 5 s after the first answer;
+   `--catalogue` always reads to that cap and returns its last list. `CATALOGUE_SETTLED=no`
+   (`catalogueSettled: false` in JSON) says the cap ended while the list was still changing or empty (with
+   `--catalogue`, that the list had not held for 1.5 s at the cap). Both lists have unknown completeness
    (`CATALOGUE_COMPLETENESS=unknown` in text, `catalogueCompleteness` in JSON). `MODEL=none` means the list was empty.
-   `DESKTOP_NOT_OFFERED=<provider/model>` lines (`models.desktopNotOffered` in JSON) name models Desktop shows that
-   the settled catalogue does not offer. Do not launch them: report each as not offered (rerun status once first
-   when `CATALOGUE_SETTLED=no`). A family whose only Desktop models are not offered counts as absent from the
-   Desktop list, so step 2's `--catalogue` search applies.
-   `DEFAULT=` is the OpenCode configuration's `model`. `OPENCODE=missing` means no CLI could be resolved.
-   `OPENCODE=unavailable` says why no server answered.
-2. Choose `MODEL: inherit` only when the user did not name a model family: it selects `DEFAULT` and is
-   refused when that is `none`. When the user names a family such as DeepSeek or GLM, use the first listed
-   model of that family — Desktop's list, or the catalogue without Desktop's store — with its listed variant as
-   `VARIANT:` when the effort policy below permits; run `--catalogue` only when the family is absent from that
-   list, then use the first model of the family it lists. Ask, showing the exact IDs, only when more than one
-   provider offers the family or the requested version is not offered, judged on the list just read (Desktop's, or
-   the catalogue's when `--catalogue` was used); preserve an explicitly requested version
-   or exact ID. Never use `inherit` or another family for that request. If no model of the family is
-   listed after the catalogue check, report the unresolved family before launching. A
+   `DESKTOP_NOT_OFFERED=<provider/model>` lines (`models.desktopNotOffered` in JSON, plain status only) name stored
+   entries the settled catalogue does not offer. Do not launch them: report each as not offered.
+   `DEFAULT=` is the model the OpenCode configuration names (its last document that sets `model`), not the server's
+   own fallback. `OPENCODE=missing` means no CLI could be resolved. `OPENCODE=unavailable` says why no server answered.
+2. Choose `MODEL: inherit` only when the user did not name a model family: it runs `DEFAULT`, waits for that exact
+   model to appear in the catalogue, does not inherit a `#variant` written in the configuration, and is refused when
+   `DEFAULT` is `none`. When the user names a family such as DeepSeek or GLM, resolve it on the `--catalogue` list
+   (by its IDs and names), never on Desktop's list. If one provider offers the family, use its first listed model,
+   the newest, and report the exact ID chosen; its `VARIANT:` is one it advertises, chosen by the effort policy
+   below. If more than one provider offers the family, or the requested version is not in the list, ask, showing the
+   exact IDs. If the list has `CATALOGUE_SETTLED=no`, run status once more; if it is still `no`, apply this rule to
+   that last list and report that the catalogue may have been incomplete. If no model of the family is listed,
+   report the unresolved family before launching. Never use `inherit` or another family for that request;
+   preserve an explicitly requested version or exact ID. A
    continuation retains its previous model and variant. Explicit `MODEL: provider/model` overrides
    selection; preserve slashes inside the model ID.
    `VARIANT:` must be advertised by that model; `EFFORT:` is an alias for an explicit variant. A requested

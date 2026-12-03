@@ -37,7 +37,7 @@ export function desktopStateFile(env = process.env, platform = process.platform,
   return platformPath(platform).join(desktopUserData({ platform, home, env }), "drafts.sqlite");
 }
 
-// The models Desktop shows, in its order: { models: [{ providerID, modelID, variant }] }, or { absent } with no
+// The entries Desktop's store marks `visibility: show`, in stored order: { models: [{ providerID, modelID, variant }] }, or { absent } with no
 // store, or { error } for one that cannot be read. A variant `default` is the provider's own, so none.
 export async function desktopModels(env = process.env, { platform = process.platform, home = os.homedir() } = {}) {
   const file = desktopStateFile(env, platform, home);
