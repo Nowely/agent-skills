@@ -247,7 +247,9 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
   uniqueness»), because every request by family would open with a question; asking between two models of one
   provider's family, because the catalogue's order settles it; the first model by ID, because it usually names the
   oldest release (`glm-4.5` before `glm-5.1`); asking when the catalogue has not settled twice, because the owner
-  prefers a choice from the last list with its incompleteness said.
+  prefers a choice from the last list with its incompleteness said; the variant Desktop keeps for a model, because
+  Desktop's list is for display only (item 9) and the effort policy chooses among the variants the catalogue
+  advertises.
 - Evidence: the owner's review of PR 140, point 3 (Desktop's visibility and ordering rules); the two disagreeing
   sentences of step 2 at entrust 0.55.0; [the catalogue measurements][occat].
 

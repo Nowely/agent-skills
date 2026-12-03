@@ -23,8 +23,8 @@ forensics remain in the repository references and release notes.
   newer one instead of neither. The macOS layout and the
   staged copy are read from Desktop's source; the Windows install root and Linux `/opt/OpenCode` follow packaging
   conventions. None of these paths has been observed on a machine.
-- opencode resolves a named model family on the OpenCode catalogue: the newest release of the family, ties by model
-  ID, with its exact ID reported. It asks only when several providers offer the family or the requested version is
+- opencode resolves a named model family on the OpenCode catalogue: the newest release of the family, ties by provider
+  ID then model ID, with its exact ID reported. It asks only when several providers offer the family or the requested version is
   missing, and when the catalogue has not settled twice it chooses from the last list and says so. Desktop's stored
   list is shown but no longer chooses a model or its variant.
 - review: a coverage statement that names a folder answers the citations from files under `research/` only;

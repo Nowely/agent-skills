@@ -42,10 +42,10 @@ Answers given in the session to the coordinator's questions, with the option cho
 8. Evidence: «Да, оба» — a research record of the OpenCode measurements and decision entries.
 9. After the owner's review of the pull request found that Desktop's picker shows more models than its stored list
    and sorts them differently: «Должно быть предсказуемое поведение без костылей», then «По каталогу OpenCode» — a
-   named family is resolved on the catalogue in model-ID order; Desktop's list is for display only. This replaces
-   the Desktop part of items 1 to 3.
-
-10. Which model of a family on the catalogue: «Новейшую» — the newest by release date, ties broken by model ID.
+   named family is resolved on the catalogue (in the order item 10 sets); Desktop's list, and the variant it keeps,
+   are for display only. This replaces the Desktop part of items 1 to 3.
+10. Which model of a family on the catalogue: «Новейшую» — the newest by release date, ties broken by provider ID,
+    then model ID.
 11. A catalogue that does not settle twice in a row during selection: «Выбрать по тому, что есть» — apply the family
     rule to the last list and say that the catalogue may have been incomplete.
 12. The single-worker route in orchestrate: «…речь про например, механические действия. Привязываться к конкретному
