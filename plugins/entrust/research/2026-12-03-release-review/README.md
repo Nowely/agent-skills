@@ -2,8 +2,9 @@
 
 The owner asked for a review of the two latest releases, then for its meaning and quality rather than its process.
 The review read both release diffs (0.53.2..0.54.0 and 0.54.0..0.55.0), their changelog sections, the research each
-change cites, and ran the offline suites at the 0.55.0 tag. An independent checker re-read every claim against the
-repository; a plan critic read each plan before work started.
+change cites, and ran the offline suites at the 0.55.0 tag. An independent checker re-read the review's claims
+against the repository (it sampled the page's escaping and could not finish the suites behind the container
+failures); a plan critic read each plan before work started.
 
 ## What the review found
 
@@ -41,6 +42,10 @@ Answers given in the session to the coordinator's questions, with the option cho
 
 ## Not changed, left as questions
 
+- A phased route has no limit on its total steps; 0.54.0's notes promised compact routes ([E214](../../ISSUES.md)).
+- review's `references/skill.md` and `references/report-data.md` carry list items with drifting indentation.
+- The two releases added about 20 MiB of research, rendered pages and logs among it, some byte-identical.
+- The tag `entrust@0.53.2` points at a commit that is not on `main`.
 - The review printout escapes Markdown characters in route and phase titles as HTML entities ([E213](../../ISSUES.md)).
 - macOS left pull-request CI in 0.54.0's last pull request; the 0.54.0 merge and its tag had no CI run of their own.
 - The GitHub release texts of 0.54.0 and 0.55.0 carry the same misattributions as the changelog.

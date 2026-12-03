@@ -14,8 +14,9 @@ forensics remain in the repository references and release notes.
   when it lasts the whole wait, and `MODEL: inherit` waits while a cold server answers a null default.
 - OpenCode Desktop's CLI is found on Windows and Linux as well as macOS: in its install directory or in the copy
   Desktop stages in its data directory, whichever has the highest stable version. Its model store is read on every
-  platform. On macOS two Desktop apps now resolve to the newer one instead of neither. The Windows and Linux paths
-  come from Desktop's source and have not been observed on a machine.
+  platform. On macOS two Desktop apps now resolve to the newer one instead of neither. The macOS layout and the
+  staged copy are read from Desktop's source; the Windows install root and Linux `/opt/OpenCode` follow packaging
+  conventions. None of these paths has been observed on a machine.
 - opencode resolves a named model family to its first listed model and asks only when several providers offer the
   family or the requested version is missing.
 - review: a coverage statement that names a folder answers the citations from files under `research/` only;
@@ -25,8 +26,9 @@ forensics remain in the repository references and release notes.
 - Correction to earlier notes: the 0.55.0 section lists two changes that shipped in 0.54.0 (review handoffs that carry
   the reproducing action and the expected consumer result, with their orchestrate and design-to-code companions, and
   keyboard focus in opened phase answers), omits 0.55.0's owner-selected single-worker route for one reversible
-  metadata edit in orchestrate, and its line on review exercises describes research, not the plugin. In 0.54.0,
-  "compact phased routes (`<= 12` steps)" means at most 12 steps per phase.
+  metadata edit in orchestrate, and its line on review exercises describes research, not the plugin. 0.54.0's
+  "compact phased routes (`<= 12` steps)" is a limit `check` applies to each phase; a phased route has no total limit
+  (E214).
 
 ## 0.55.0 — 2026-12-02
 
