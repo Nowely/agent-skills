@@ -2285,9 +2285,9 @@ test("incomplete initial descendants refuse admission and preserve unknown cance
   } finally { await s.close(); }
 });
 // Status asks a private server for the current directory, as a run does; the fake CLI on PATH announces the fake.
-async function statusRun(server, { format = "json", desktop = undefined, catalogue = false } = {}) {
+async function statusRun(server, { format = "json", desktop = undefined, catalogue = false, family = [] } = {}) {
   const state = tempDir("entrust-opencode-status-"), cli = fakeCli(server.url, state);
-  const r = await invoke([STATUS, ...(format === "json" ? ["--format", "json"] : []), ...(catalogue ? ["--catalogue"] : [])], "", {
+  const r = await invoke([STATUS, ...(format === "json" ? ["--format", "json"] : []), ...(catalogue ? ["--catalogue"] : []), ...family.flatMap((f) => ["--family", f])], "", {
     ...cli.env, ENTRUST_OPENCODE_DESKTOP_STATE: desktop ?? path.join(state, "no-desktop.sqlite") });
   assert.equal(r.code, 0, r.out + r.err);
   assert.equal(fs.readFileSync(cli.stopFile, "utf8"), "stopped", "status closes the server it started");
@@ -2303,11 +2303,12 @@ test("status lists the stored Desktop entries that the catalogue offers, in stor
     const { data } = await statusRun(s, { desktop });
     assert.equal(data.adapter, "opencode"); assert.equal(data.status, "ready"); assert.equal(data.configured, true); assert.equal(data.default, "router/glm/flash");
     assert.deepEqual(data.models, { source: "desktop", note: null, list: [
-      { providerID: "router", modelID: "glm/flash-fast", variant: null, variants: [] },
-      { providerID: "router", modelID: "deepseek/flash", variant: "high", variants: ["high"] }], desktopNotOffered: ["router/retired"] });
+      { providerID: "router", modelID: "glm/flash-fast", variant: null, variants: [], family: null, name: "GLM fast", upstreamModelID: "glm/flash" },
+      { providerID: "router", modelID: "deepseek/flash", variant: "high", variants: ["high"], family: null, name: "Flash", upstreamModelID: "deepseek/flash" }],
+      desktopNotOffered: ["router/retired"] });
     assert.equal(data.catalogueCompleteness, "unknown"); assert.equal(data.catalogueSettled, true);
     const text = await statusRun(s, { format: "text", desktop });
-    assert.match(text.out, /^MODEL=router\/deepseek\/flash variant=high variants=high\nDESKTOP_NOT_OFFERED=router\/retired\nCATALOGUE_COMPLETENESS=unknown\nCATALOGUE_SETTLED=yes\n/m);
+    assert.match(text.out, /^MODEL=router\/deepseek\/flash variant=high variants=high family=none name="Flash" upstream=deepseek\/flash\nDESKTOP_NOT_OFFERED=router\/retired\nCATALOGUE_COMPLETENESS=unknown\nCATALOGUE_SETTLED=yes\n/m);
   } finally { await s.close(); }
 });
 test("status without a Desktop model missing from the catalogue prints no DESKTOP_NOT_OFFERED line and reports an empty array", async () => {
@@ -2357,7 +2358,7 @@ test("catalogue lookup status shows snapshot uncertainty and returns only the re
   try {
     s.catalogueAt = (read, [first, second]) => read === 1 ? [] : read === 2 ? [second] : [first];
     const normal = await statusRun(s, { format: "text" });
-    assert.match(normal.out, /^MODEL=router\/deepseek\/flash variant=none variants=high$/m);
+    assert.match(normal.out, /^MODEL=router\/deepseek\/flash variant=none variants=high family=none name="Flash" upstream=deepseek\/flash$/m);
     assert.doesNotMatch(normal.out, /^MODEL=none$/m);
     assert.match(normal.out, /^CATALOGUE_COMPLETENESS=unknown$/m);
     assert.match(normal.out, /^CATALOGUE_SETTLED=yes$/m);
@@ -2409,6 +2410,78 @@ test("status without Desktop's store, and with it, keeps the server's order and 
     assert.deepEqual((await statusRun(s, { desktop })).data.models.list.map((m) => m.modelID), ["m-old", "m-new"]);
   } finally { await s.close(); }
 });
+// A named family is matched on the model's identity, never on the provider ID or the catalogue ID: the `family` field as
+// lowercase hyphen tokens, else the `name`, else the last segment of the upstream `modelID`. An exact family line wins
+// over its sub-lines unless the request names them; with no exact line, lines that start with the request's tokens.
+const identity = (providerID, id, fields = {}) => ({ id, modelID: fields.modelID ?? id, providerID, enabled: true, status: "active",
+  name: fields.name ?? id, variants: (fields.variants ?? []).map((v) => ({ id: v })), ...(fields.family ? { family: fields.family } : {}),
+  ...(fields.released === undefined ? {} : { time: { released: fields.released } }) });
+const OWNER_FIXTURE = [
+  identity("glm-gateway", "deepseek-v3", { name: "DeepSeek V3", modelID: "deepseek-v3", family: "deepseek", released: 200 }),
+  identity("router", "primary", { name: "GLM 5.2", modelID: "glm-5.2", family: "glm", released: 100 }),
+];
+const familyLine = (out, request) => out.split("\n").find((l) => l.startsWith(`FAMILY=${JSON.stringify(request)} `));
+test("status --catalogue --family resolves a family on model identity: an alias whose family is GLM, and a gateway route that serves DeepSeek", async () => {
+  const s = await fakeOpenCode();
+  try {
+    s.catalogueAt = () => OWNER_FIXTURE;
+    const r = await statusRun(s, { format: "text", catalogue: true, family: ["GLM", "DeepSeek"] });
+    assert.equal(familyLine(r.out, "GLM"), 'FAMILY="GLM" RESULT=use MODEL=router/primary');
+    assert.equal(familyLine(r.out, "DeepSeek"), 'FAMILY="DeepSeek" RESULT=use MODEL=glm-gateway/deepseek-v3');
+    assert.match(r.out, /^MODEL=router\/primary variant=none variants=none family=glm name="GLM 5\.2" upstream=glm-5\.2$/m);
+    const json = await statusRun(s, { catalogue: true, family: ["GLM"] });
+    assert.deepEqual(json.data.families, [{ request: "GLM", result: "use", model: "router/primary", reason: null, candidates: ["router/primary"] }]);
+    const mine = json.data.models.list.find((m) => m.modelID === "primary");
+    assert.deepEqual([mine.family, mine.name, mine.upstreamModelID], ["glm", "GLM 5.2", "glm-5.2"]);
+  } finally { await s.close(); }
+});
+test("status --family needs --catalogue and a name", async () => {
+  for (const args of [["--family", "GLM"], ["--catalogue", "--family"], ["--catalogue", "--family", " "]]) {
+    const result = await invoke([STATUS, ...args]);
+    assert.equal(result.code, 2, args.join(" ")); assert.match(result.err, /usage: status.mjs/);
+  }
+});
+test("family resolution: the exact family line wins over its sub-lines, a sub-line is chosen when named, and prefixes are used when no line is exact", async () => {
+  const family = await import("../plugin/skills/opencode/scripts/family.mjs").catch(() => ({}));
+  assert.equal(typeof family.resolveFamily, "function", "family.mjs exports resolveFamily(models, request)");
+  const catalogue = [
+    identity("a", "glm-flash-new", { name: "GLM Flash New", family: "glm-flash", released: 900 }),
+    identity("a", "glm-5.2", { name: "GLM 5.2", family: "glm", released: 500 }),
+    identity("a", "glm-5.1", { name: "GLM 5.1", family: "glm", released: 400 }),
+    identity("a", "deepseek-flash-x", { name: "DeepSeek Flash", family: "deepseek-flash", released: 800 }),
+    identity("a", "deepseek-pro-x", { name: "DeepSeek Pro", family: "deepseek-pro", released: 700 }),
+  ];
+  const sorted = (await import("../plugin/skills/opencode/scripts/client.mjs")).newestFirst(catalogue);
+  const pick = (request) => family.resolveFamily(sorted, request);
+  assert.equal(pick("GLM").model, "a/glm-5.2", "glm over the newer glm-flash");
+  assert.equal(pick("glm").candidates.join(), "a/glm-5.2,a/glm-5.1");
+  assert.equal(pick("GLM Flash").model, "a/glm-flash-new");
+  assert.equal(pick("DeepSeek").model, "a/deepseek-flash-x", "no exact line: the newest across the lines that start with it");
+  assert.equal(pick("DeepSeek").candidates.join(), "a/deepseek-flash-x,a/deepseek-pro-x");
+  assert.equal(pick("GLM 5.1").model, "a/glm-5.1", "a version is matched against name or upstream ID tokens");
+  const missing = pick("GLM 5.3");
+  assert.deepEqual([missing.result, missing.reason, missing.model], ["ask", "version-missing", null]);
+  assert.deepEqual(pick("Kimi"), { request: "Kimi", result: "unresolved", model: null, reason: null, candidates: [] });
+});
+test("family resolution asks when several providers offer the family, and never matches on provider ID, catalogue ID or another family", async () => {
+  const family = await import("../plugin/skills/opencode/scripts/family.mjs").catch(() => ({}));
+  assert.equal(typeof family.resolveFamily, "function");
+  const catalogue = [
+    identity("routerA", "glm-5", { name: "GLM 5", family: "glm" }), identity("routerB", "glm-5", { name: "GLM 5", family: "glm" }),
+    identity("glm-gateway", "deepseek-v3", { name: "DeepSeek V3", family: "deepseek" }),
+    identity("other", "chimera-1", { name: "DeepSeek R1 Chimera", family: "chimera" }),
+    identity("zai", "z1", { name: "GLM 5" }), identity("zai2", "z2", { name: "Turbo", modelID: "vendor/glm" }),
+    identity("zai3", "glm-turbo", { name: "ZAI Turbo", modelID: "vendor/glm-turbo" }),
+    identity("misc", "glm-lookalike", { name: "Something Else", modelID: "misc-model" }),
+  ];
+  const several = family.resolveFamily(catalogue, "GLM");
+  assert.deepEqual([several.result, several.reason, several.model], ["ask", "several-providers", null]);
+  assert.equal(several.candidates.join(), "routerA/glm-5,routerB/glm-5,zai/z1,zai2/z2",
+    "a model with no family matches on its name, then the upstream ID's last segment; a sub-line (glm-turbo) is left out while an exact line exists");
+  assert.equal(family.resolveFamily(catalogue, "DeepSeek").model, "glm-gateway/deepseek-v3", "family chimera is not DeepSeek, whatever its name says");
+  assert.equal(family.resolveFamily(catalogue, "Gateway").result, "unresolved", "the provider ID never decides a family");
+  assert.equal(family.resolveFamily(catalogue, "Lookalike").result, "unresolved", "nor does the catalogue ID");
+});
 test("status rejects duplicate and incomplete options before starting a server", async () => {
   for (const args of [["--catalogue", "--catalogue"], ["--format"], ["--format", "text", "--format", "json"]]) {
     const result = await invoke([STATUS, ...args]);
@@ -2427,7 +2500,7 @@ test("without Desktop's store status lists the whole catalogue and says why; wit
     const text = await statusRun(s, { format: "text" });
     assert.match(text.out, /^CLI_SOURCE=path$/m);
     assert.match(text.out, /^CLI_PATH=".*\/fake-bin\/opencode"$/m);
-    assert.match(text.out, /^OPENCODE=ready version=2\.1\.2\nDEFAULT=none\nSOURCE=catalogue \(no OpenCode Desktop store at [^)]+\)\nMODEL=router\/deepseek\/flash variant=none variants=high\n/);
+    assert.match(text.out, /^OPENCODE=ready version=2\.1\.2\nDEFAULT=none\nSOURCE=catalogue \(no OpenCode Desktop store at [^)]+\)\nMODEL=router\/deepseek\/flash variant=none variants=high family=none name="Flash" upstream=deepseek\/flash\n/);
   } finally { await s.close(); }
   const bin = path.join(tempDir("entrust-opencode-status-none-"), "bin"); fs.mkdirSync(bin);
   fs.writeFileSync(path.join(bin, "opencode"), "#!/usr/bin/env node\nprocess.exit(1);\n", { mode: 0o755 });
