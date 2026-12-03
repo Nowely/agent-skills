@@ -10,8 +10,8 @@ import { highlight } from "./highlight.mjs";
 import { esc } from "./text.mjs";
 import { decisionRuntime } from "./decisions.mjs";
 import path from "node:path";
-import { edgesOf, hasLanes, keyOf, laneOf, observationCurrent, phaseMapOf, previousOf, routeMatrix, sameRevision, sourceOf, weightOverview, LANES, PURPOSES, SHOTS } from "./review.mjs";
-import { cliMismatchHtml, documentOf, skillComparisonHtml } from "./page/document.mjs";
+import { edgesOf, hasLanes, isSkillReview, keyOf, laneOf, observationCurrent, phaseMapOf, previousOf, routeMatrix, sameRevision, sourceOf, weightOverview, LANES, PURPOSES, SHOTS } from "./review.mjs";
+import { cliMismatchHtml, documentOf, skillComparisonHtml, witnessesHtml } from "./page/document.mjs";
 
 const read = (name) => fs.readFileSync(new URL(`./page/${name}`, import.meta.url), "utf8");
 const RUNTIME = read("runtime.js").trim(), STYLE = read("page.css");
@@ -49,13 +49,49 @@ function treeOrder(files) {
   return order;
 }
 
+// The places a Markdown file's links may name, each at its line on the head side: a heading by its slug, as GitHub
+// writes it (a repeated one with -1, -2), and an element by its id.
+function anchorsOf(file) {
+  if (!/\.mdx?$/i.test(file.path)) return null;
+  const anchors = {}, seen = new Map();
+  for (const l of file.hunks.flat()) {
+    if (l.kind === "del") continue;
+    const heading = /^ {0,3}#{1,6}\s+(.*?)\s*#*\s*$/.exec(l.text);
+    if (heading) {
+      const base = heading[1].toLowerCase().replace(/<[^>]*>/g, "").replace(/[^\p{L}\p{N}\s_-]/gu, "").replace(/\s/g, "-"), k = seen.get(base) ?? 0;
+      seen.set(base, k + 1);
+      anchors[k ? `${base}-${k}` : base] ??= l.new;
+    }
+    for (const m of l.text.matchAll(/\b(?:id|name)=["']([^"']+)["']/g)) anchors[m[1]] ??= l.new;
+  }
+  return anchors;
+}
+// A meaning's witnesses as the page draws them: each address with its lines; the lines themselves only when the diff's
+// rows of the file do not hold them all, since the code travels once.
+function meaningsOf(meanings, file) {
+  if (!meanings) return null;
+  const shown = new Set((file?.hunks.flat() ?? []).filter((l) => l.kind !== "del").map((l) => l.new));
+  return meanings.map((m) => ({ n: m.n, text: m.text, lines: m.lines, witnesses: m.witnesses.map((w) => {
+    const held = Array.from({ length: w.to - w.from + 1 }, (_, k) => w.from + k).every((line) => shown.has(line));
+    return held ? { at: w.at, from: w.from, to: w.to } : { at: w.at, from: w.from, to: w.to, quote: w.quote };
+  }) }));
+}
+
 // The screens a list of sources cites, by their index: their pictures are shown beside the claim.
 const screensCited = (list) => [...new Set((list ?? []).map((x) => /^\/screens\/(\d+)$/.exec(String(x?.ref))?.[1]).filter((i) => i !== undefined).map(Number))];
 
+// A source's place as a link to a file beside the record: a relative path, with no "..", of a file under the record's
+// folder, its line left off; anything else is not linked.
+function besideOf(at, directory) {
+  const file = typeof at === "string" ? at.trim().replace(/:\d+(?:-\d+)?$/, "") : "";
+  if (!directory || !file || path.isAbsolute(file) || /^[a-z][a-z\d+.-]*:/i.test(file) || file.split(/[\\/]/).some((part) => part === ".." || part === "")) return null;
+  try { return fs.statSync(path.join(directory, file)).isFile() ? file.split("/").map(encodeURIComponent).join("/") : null; } catch { return null; }
+}
+
 // Sources as the page links them: an internal ref to a requirement, finding, question, idea, block or mechanism
 // becomes its id; one to an entry of Details becomes its tab and, where it has one, its row; an external place stays
-// the text sourceOf gives it.
-function sourcer(review) {
+// the text sourceOf gives it, linked when it names a file beside the record.
+function sourcer(review, directory) {
   const KINDS = { requirements: "r", findings: "f", questions: "q", ideas: "i", blocks: "b", mechanisms: "m" };
   const DETAILS = { units: ["structure", (i) => `unit:${i}`], target_units: ["structure"], checks: ["checks", (i) => `check:${i}`],
     scenarios: ["scenarios", (i) => `scen:${review.scenarios[i].id}`], challenges: ["challenges", (i) => `chal:${i}`], screens: ["screens"],
@@ -65,7 +101,7 @@ function sourcer(review) {
     const m = s?.ref !== undefined && /^\/([A-Za-z_]+)\/(\d+)$/.exec(String(s.ref));
     if (m && DETAILS[m[1]] && review[m[1]]?.[+m[2]] !== undefined) { const [sub, sel] = DETAILS[m[1]]; return { ref: "d", sub, sel: sel ? sel(+m[2]) : "", text }; }
     const kind = m && KINDS[m[1]];
-    if (!kind) return { text };
+    if (!kind) { const href = s?.ref === undefined ? besideOf(s?.at, directory) : null; return href ? { text, href } : { text }; }
     const id = m[1] === "requirements" ? review.requirements[+m[2]]?.id : m[1] === "findings" ? review.findings[+m[2]]?.id : +m[2] + 1;
     return id === undefined ? { text } : { ref: kind, id: String(id), text };
   });
@@ -205,7 +241,7 @@ export function page(review, files, model, { syntax, directory, cliContracts } =
   const language = languageOf(review), labels = CATALOGS[language];
   // The render-time Shiki syntax when the caller built it; the built-in pattern highlighter otherwise.
   const hl = syntax ? (l) => syntax.line(l) : (l, path) => highlight(l.text, path);
-  const placeOf = placer(files), sources = sourcer(review);
+  const placeOf = placer(files), sources = sourcer(review, directory);
   const claims = (list) => (list ?? []).map((c) => ({ text: c.text, sources: sources(c.sources) }));
   const hunks = files.map((f) => rowsOf(f, model, hl));
   // A mechanism's weight as the printout words it, by kind, with the blocks it shares.
@@ -237,7 +273,7 @@ export function page(review, files, model, { syntax, directory, cliContracts } =
   const questionBlocks = model.questions.map((q) => on(model.blocks.filter((b) => b.questions.includes(q.id)).map((b) => b.id), q.at));
   const ideaBlocks = (review.ideas ?? []).map((i) => placedOn(i.at));
   const sitting = (lists, ids, bid) => lists.flatMap((list, n) => list.includes(bid) ? [String(ids[n])] : []);
-  const skill = files.some((f) => /(?:^|\/)SKILL\.md$/i.test(f.path));
+  const skill = isSkillReview(files);
   const data = {
     title: review.title, range: review.range, language, labels, skill,
     change: review.change, verdict: review.verdict, now: review.now, target: review.target, recommendation: review.recommendation,
@@ -288,7 +324,7 @@ export function page(review, files, model, { syntax, directory, cliContracts } =
           actor: s.actor ?? null, lane: lanes ? laneOf(s, review) : null, userWait: s.userWait === true,
           stops: s.stops ? { finding: s.stops.finding === undefined ? null : String(s.stops.finding), question: s.stops.question ?? null } : null, confirmedBy: confirm(s.confirmedBy),
           findings: (s.findings ?? []).map(String), questions: s.questions ?? [] })),
-        links: r.links ? r.links.map((l) => ({ from: l.from, to: l.to, via: l.via, question: l.question ?? null, confirmedBy: confirm(l.confirmedBy) })) : null };
+        links: r.links ? r.links.map((l) => ({ from: l.from, to: l.to, via: l.via, question: l.question ?? null, exit: l.exit ?? null, confirmedBy: confirm(l.confirmedBy) })) : null };
     }),
     // the routes that say who acts, side by side at the session's steps they share; the lanes in the order they are drawn
     matrix: routeMatrix(review), laneOrder: LANES,
@@ -301,7 +337,10 @@ export function page(review, files, model, { syntax, directory, cliContracts } =
     together: model.together && { names: model.together.names, ...weightOf(model.together) },
     blocks: model.blocks.map((b) => ({ id: b.id, path: b.path, file: model.blockFile[b.id], verdict: b.verdict, unit: b.unit ?? null, does: b.does, whole: b.whole ?? null, kind: b.kind ?? null,
       serves: b.serves.map(String), findings: sitting(findingBlocks, review.findings.map((f) => f.id), b.id),
-      questions: sitting(questionBlocks, model.questions.map((q) => q.id), b.id), ideas: sitting(ideaBlocks, ideaBlocks.map((_, n) => n + 1), b.id), where: b.where, size: b.size, purpose: model.purpose.block[b.id] })),
+      questions: sitting(questionBlocks, model.questions.map((q) => q.id), b.id), ideas: sitting(ideaBlocks, ideaBlocks.map((_, n) => n + 1), b.id), where: b.where, size: b.size, purpose: model.purpose.block[b.id],
+      meanings: meaningsOf(model.meanings?.byBlock[b.id], files.find((f) => f.path === b.path)) })),
+    // the meanings of the skill's pages, counted by page; each block's own are on the block
+    meanings: model.meanings ? { count: model.meanings.count, files: model.meanings.files } : null,
     unasked: model.unasked,
     carried: model.carried ?? [], history: historyOf(review, directory),
     previous: previousAnswers(review, directory),
@@ -311,7 +350,7 @@ export function page(review, files, model, { syntax, directory, cliContracts } =
     purposes: PURPOSES, purposeCounts: model.purpose.counts,
     order: treeOrder(files),
     files: files.map((f, fi) => ({ path: f.path, status: model.files[fi].status, purpose: model.files[fi].purpose,
-      cli: cliContracts?.get(f.path),
+      cli: cliContracts?.get(f.path), exits: model.exits?.[f.path] ?? [], anchors: anchorsOf(f),
       add: f.hunks.flat().filter((l) => l.kind === "add").length, del: f.hunks.flat().filter((l) => l.kind === "del").length })),
   };
   const doc = documentOf(data, t, (si, kind) => model.screens[si][kind].data);
@@ -333,7 +372,7 @@ ${data.order.map((fi) => fileMarkup(fi, files[fi], hunks[fi], data.blocks, doc.b
 ${doc.details}
 <script type="application/json" id="data">${json}</script>
 <script>
-${RUNTIME}(${decisionRuntime.toString()}, ${skillComparisonHtml.toString()}, ${cliMismatchHtml.toString()});
+${RUNTIME}(${decisionRuntime.toString()}, ${skillComparisonHtml.toString()}, ${cliMismatchHtml.toString()}, ${witnessesHtml.toString()});
 </script>
 </body>
 </html>

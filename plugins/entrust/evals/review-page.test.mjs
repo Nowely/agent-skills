@@ -14,11 +14,11 @@ import { check, modelOf } from "../plugin/skills/review/scripts/review.mjs";
 import { parseDiff } from "../plugin/skills/review/scripts/diff.mjs";
 import { createSyntax } from "../plugin/skills/review/scripts/highlight.mjs";
 import { decisionRuntime } from "../plugin/skills/review/scripts/decisions.mjs";
-import { cliMismatchHtml, skillComparisonHtml } from "../plugin/skills/review/scripts/page/document.mjs";
+import { cliMismatchHtml, skillComparisonHtml, witnessesHtml } from "../plugin/skills/review/scripts/page/document.mjs";
 import { CATALOGS } from "../plugin/skills/review/scripts/labels.mjs";
 import { esc } from "../plugin/skills/review/scripts/text.mjs";
 import { prepare } from "./review/prepare.mjs";
-import { reportFixtures, hostileFixture, hostileThemed, HOSTILE, HOSTILE_PATH } from "./review/report-fixtures.mjs";
+import { reportFixtures, hostileFixture, hostileThemed, meaningsFixture, HOSTILE, HOSTILE_PATH } from "./review/report-fixtures.mjs";
 
 const SCRIPTS = new URL("../plugin/skills/review/scripts/", import.meta.url);
 const RUNTIME = fileURLToPath(new URL("page/runtime.js", SCRIPTS)), CSS = fs.readFileSync(new URL("page/page.css", SCRIPTS), "utf8");
@@ -51,7 +51,7 @@ test("the runtime is a file Node can parse, and the page hands it decisions.mjs'
   const parsed = spawnSync(process.execPath, ["--check", RUNTIME], { encoding: "utf8" });
   assert.equal(parsed.status, 0, parsed.stderr);
   const { html } = draw(THEMED, diffText), source = fs.readFileSync(RUNTIME, "utf8").trim();
-  assert.ok(html.includes(`${source}(${decisionRuntime.toString()}, ${skillComparisonHtml.toString()}, ${cliMismatchHtml.toString()});`), "the page does not call its runtime with the decision runtime and shared renderers");
+  assert.ok(html.includes(`${source}(${decisionRuntime.toString()}, ${skillComparisonHtml.toString()}, ${cliMismatchHtml.toString()}, ${witnessesHtml.toString()});`), "the page does not call its runtime with the decision runtime and shared renderers");
   assert.equal(html.split(decisionRuntime.toString()).length, 2, "the decision runtime is in the page other than once");
 });
 
@@ -63,26 +63,59 @@ test("As prose treats an indented heading as a block and reaches the following p
   assert.equal(result, '<p class="pmd-p">A paragraph.</p><div class="pmd-h pmd-h-2">Heading</div><p class="pmd-p">After the heading.</p>');
 });
 
-test("script cards show distinct invocations and describe hunk-only evidence as partial", () => {
+test("script cards show distinct invocations and describe hunk-only evidence as partial; they say what the script does by its units' jobs or its header comment, and each exit by what explains it", () => {
   const source = fs.readFileSync(RUNTIME, "utf8");
   const card = source.slice(source.indexOf("function scriptCardHtml"), source.indexOf("function fileBodyHtml"));
   const path = "skills/sample/scripts/check.mjs";
-  const render = (cli) => runInNewContext(`${card}\nscriptCardHtml(0)`, {
-    D: { units: [], mechanisms: [], routes: [{ title: "Gate route", steps: [{ at: `${path}:9`, role: "Checks the result." }] }] },
-    F: [{ path, cli, hunks: [{ rows: [[1, null, 2, 0, 'const help = "--sample";']] }] }],
-    fileBlocks: [[]], attn: () => false, L: (key, value) => CATALOGS.en[key].replace("{n}", value),
-    esc, plainLine: (line) => line, prose: esc, n: String, cutLast: (s, sep) => [s.slice(0, s.lastIndexOf(sep))],
+  const rows = [[1, null, 1, 1, "#!/usr/bin/env node"], [1, null, 2, 1, "// Checks a sample: exits 1 on a loss,"], [1, null, 3, 1, "// 0 otherwise."], [1, null, 4, 1, 'const help = "--sample";'], [1, null, 5, 1, "process.exit(lost ? 1 : 0);"]];
+  const exits = [{ code: 0, lines: [5], links: [{ route: 0, link: 0 }], items: [] }, { code: 1, lines: [5], links: [], items: [] }];
+  const render = (cli, units = []) => runInNewContext(`${card}\nscriptCardHtml(0)`, {
+    D: { units, mechanisms: [], routes: [{ title: "Gate route", steps: [{ at: `${path}:9`, role: "Checks the result." }, { at: "SKILL.md:3", role: "Reports." }], links: [{ from: 1, to: 2, via: "exit 0: report" }] }] },
+    F: [{ path, cli, exits, hunks: [{ rows }] }],
+    fileBlocks: [[{ id: 1 }]], attn: () => false, L: (key, value) => CATALOGS.en[key].replace("{n}", value),
+    esc, plainLine: (line) => line, prose: esc, n: String, cutLast: (s, sep) => [s.slice(0, s.lastIndexOf(sep))], chip: (kind, id) => `<a>${kind}${id}</a>`,
   });
   const result = render({ at: `${path}:9`, options: ["--installed", "--against"], commands: [
     { title: "Check the format", command: "node check.mjs <skill>", at: "SKILL.md:2", additions: [] },
     { title: "Run the gate", command: "node check.mjs <skill> --against <base>", at: "SKILL.md:8", additions: [] },
-  ] });
+  ] }, [{ name: "check", jobs: ["finds lost lines", "exits 1 on one"], blocks: [1] }]);
   assert.match(result, /Check the format<\/b>[\s\S]*<code>node check\.mjs &lt;skill&gt;<\/code>[\s\S]*Run the gate<\/b>[\s\S]*<code>node check\.mjs &lt;skill&gt; --against &lt;base&gt;<\/code>/);
   assert.match(result, /Options accepted by the parser[\s\S]*<code>--installed<\/code>/);
   assert.match(result, /data-act="flow-step" data-route="0" data-k="0">Gate route/);
+  assert.match(result, /class="scard-purpose"><div><b>check<\/b>: finds lost lines; exits 1 on one/);
+  assert.match(result, /<li data-code="0"><b>Exit 0<\/b><div><button class="linkbtn" data-act="flow-link" data-route="0" data-j="0">exit 0: report<\/button>[\s\S]*data-lk="0:\+5"/);
+  assert.match(result, /<li data-code="1" class="unexplained"><b>Exit 1<\/b><div class="muted small">No link, finding or question explains this exit/);
+  assert.match(result, /<details class="scard-details"><summary>Code details<\/summary>[\s\S]*Imports[\s\S]*Exports/);
   const partial = render(undefined);
   assert.match(partial, /Partial view[\s\S]*Option spellings visible in diff[\s\S]*<code>--sample<\/code>/);
   assert.doesNotMatch(partial, /Options accepted by the parser|Documented commands/);
+  assert.match(partial, /Purpose not recorded<\/span><div class="scard-header"><span class="lbl">Header comment<\/span>Checks a sample: exits 1 on a loss, 0 otherwise\.<\/div>/);
+  assert.doesNotMatch(partial, /\d+ lines/);
+});
+
+test("a skill read by meaning: the page gets each block's meanings by place with their addresses, a witness's lines only where the diff's rows lack them, each script's exits, each page's anchors, a link's exit and a source beside the record as a link", () => {
+  const { record, diff, beside, facts } = meaningsFixture(), dir = fs.mkdtempSync(`${run}/meanings-`);
+  for (const [name, text] of Object.entries(beside)) fs.writeFileSync(`${dir}/${name}`, text);
+  const files = parseDiff(diff), { errors, owner, meanings } = check(record, files, dir);
+  assert.deepEqual(errors, []);
+  const model = { ...modelOf(record, files, owner, dir), meanings }, html = page(record, files, model, { directory: dir }), island = islandOf(html);
+  const two = island.blocks[facts.twoDuties.block - 1].meanings;
+  assert.deepEqual(two.slice(0, 2).map((m) => [m.n, m.lines, m.witnesses]), facts.twoDuties.meanings.map((n) => [n, [facts.twoDuties.line], [{ at: `${facts.page}:${facts.twoDuties.line}`, from: facts.twoDuties.line, to: facts.twoDuties.line }]]));
+  assert.equal(island.blocks[4].meanings, null);
+  assert.deepEqual(island.meanings, { count: meanings.count, files: meanings.files });
+  // the rows hold every witnessed line, so the island carries none of them
+  assert.ok(!JSON.stringify(island).includes(record.blocks[1].meanings[0].witnesses[0].quote), "the island carries a witness's line the rows hold");
+  const script = island.files.find((f) => f.path === facts.script);
+  assert.deepEqual(script.exits.map((e) => [e.code, e.lines, e.links.length]), [[0, [11], 1], [1, [11], 1], [2, [facts.unanswered.line], 0]]);
+  assert.equal(island.files.find((f) => f.path === facts.limits).anchors.limits, 1);
+  assert.deepEqual(island.routes[0].links.map((l) => l.exit), [null, null, 0, 1]);
+  assert.equal(island.requirements[0].sources[0].href, "task.md");
+  // the document without JavaScript keeps sources as text: the page links nothing outside itself there
+  assert.doesNotMatch(markupOf(html), /href="(?!#)/);
+  // without JavaScript, each block's meanings follow its line in the file's diff, and Report details counts them by page
+  const noscript = html.match(/<noscript id="diff-\d+"><section class="sfile"><h3>skills\/demo\/SKILL\.md<\/h3>[\s\S]*?<\/noscript>/)[0];
+  assert.match(noscript, /<tr class="bn-m"><td colspan="3"><ul><li><b>B2\.1<\/b> Ask the user before uploading\. <span class="muted">\(skills\/demo\/SKILL\.md:7\)<\/span><\/li>/);
+  assert.match(html, /<dt>Meanings<\/dt><dd><code>skills\/demo\/SKILL\.md<\/code>: 12 meanings over \d+ lines/);
 });
 
 test("the page is standalone: inline styles and scripts, nothing loaded or linked, the record's language and its catalog", () => {
@@ -275,8 +308,9 @@ test("the page carries its runtime, its styles, its catalog and each row's code 
   const besides = html.length - codeOf(html).join("").length;
   // The bound grew with routes, selection comments, carried answers and the shared screen box (PR 109), with flows
   // and checks the owner records (PR 119), and with lanes, the routes side by side and citations (397 KB before them,
-  // 415 KB after), and with the phase graph (about 450 KiB): it catches a part carried twice.
-  assert.ok(besides <= 460 * 1024, `the themed page carries ${besides} bytes besides its code`);
+  // 415 KB after), with the phase graph (about 450 KiB), and with a skill read by meaning, its scripts by their exits, the
+  // fates counted and live links (464 KB before them, 480 KB after): it catches a part carried twice.
+  assert.ok(besides <= 480 * 1024, `the themed page carries ${besides} bytes besides its code`);
   // 30 files, each changed in five hunks of three context lines, four removed and six added, and three more context.
   const FILES = 30, HUNKS = 5, lines = [], blocks = [];
   const source = (f, i, side) => `  const ${side}${f}_${i} = compute(${i}, "text ${f}", { mode: ${i % 3} });`;

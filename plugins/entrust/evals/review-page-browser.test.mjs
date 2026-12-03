@@ -17,7 +17,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { ROOT, registry, runCases, summarize } from "./lib/harness.mjs";
 import { prepare } from "./review/prepare.mjs";
-import { reportFixtures, hostileFixture, hostileThemed, skillComparisonFixture } from "./review/report-fixtures.mjs";
+import { reportFixtures, hostileFixture, hostileThemed, meaningsFixture, skillComparisonFixture } from "./review/report-fixtures.mjs";
 
 const { cases: TESTS, test } = registry();
 const SCRIPT = path.join(ROOT, "skills", "review", "scripts", "report.mjs");
@@ -2226,8 +2226,8 @@ test("the comparison shows both source contexts and the current report exports i
   }));
 
 for (const [language, heading, fates, searched] of [
-  ["en", "Obligations across revisions", "Preserved,Moved,Changed,Lost,Unknown", "Area searched after the change"],
-  ["ru-RU", "Обязательства в двух ревизиях", "Сохранено,Перенесено,Изменено,Потеряно,Неизвестно", "Проверенная область после изменения"],
+  ["en", "Obligations across revisions", "Lost,Unknown,Changed,Moved,Preserved", "Area searched after the change"],
+  ["ru-RU", "Обязательства в двух ревизиях", "Потеряно,Неизвестно,Изменено,Перенесено,Сохранено", "Проверенная область после изменения"],
 ]) {
   const { record, diff, beside, marker } = skillComparisonFixture();
   const url = render(`skill-fates-${language}`, { ...record, language }, diff, false, beside);
@@ -2238,7 +2238,8 @@ for (const [language, heading, fates, searched] of [
       const box = page.locator("#flow-0 .skill-comparison");
       const displayed = await box.innerText();
       const labels = await box.locator(".skill-obligation .tag").allTextContents();
-      const loss = await box.locator(".skill-obligation").nth(3).innerText();
+      // a loss is drawn first (VQ 1)
+      const loss = await box.locator(".skill-obligation").nth(0).innerText();
       return displayed.includes(heading) && labels.join() === fates
         && displayed.includes("previous-head") && displayed.includes("seeded-head")
         && displayed.includes("skills/upload/SKILL.md:3") && displayed.includes("- Upload up to 2 files.")
@@ -2269,6 +2270,284 @@ for (const [language, heading, fates, searched] of [
         || JSON.stringify({ tags, focus, loss });
     }));
 }
+
+// ---- review v3: a skill's pages read by meaning, its scripts by their jobs and exits, and the page fixes of the visual check
+// The meanings fixture (report-fixtures.mjs), in English and in Russian, phased as written; a copy with a second route
+// whose steps stand at the block with the long line and at an unchanged line of a Markdown page; a copy whose script has
+// no unit. Each case below was run against the page as it was before review v3 and failed there.
+const MEANING = meaningsFixture(), MF = MEANING.facts;
+const MEANING_URL = render("meanings", MEANING.record, MEANING.diff, false, MEANING.beside);
+const MEANING_RU = { ...structuredClone(MEANING.record), language: "ru" }, MEANING_RU_URL = render("meanings-ru", MEANING_RU, MEANING.diff, false, MEANING.beside);
+const MEANING_RU_FLAT = (() => { const r = structuredClone(MEANING_RU); delete r.routes[0].phases; return r; })();
+const MEANING_RU_FLAT_URL = render("meanings-ru-flat", MEANING_RU_FLAT, MEANING.diff, false, MEANING.beside);
+const LONG_WORDS = "When the user names several files, ask about each one in turn and upload only those the user agrees to; keep a receipt for every upload, ";
+const MEANING_WIDE_URL = (() => {
+  const r = structuredClone(MEANING.record);
+  r.routes.push({ title: "Upload a batch", steps: [{ block: 3, actor: "session", role: "Asks about each named file in turn." },
+    { at: "skills/demo/README.md:3", quote: LONG_WORDS.repeat(2) + MF.longLine.lastWord, actor: "session", role: "Points to the batch rule of the page.", via: "the batch rule, SKILL.md:16" }] });
+  return render("meanings-wide", r, MEANING.diff, false, MEANING.beside);
+})();
+const MEANING_NO_UNIT_URL = (() => {
+  const r = structuredClone(MEANING.record);
+  delete r.units; delete r.blocks[4].unit;
+  return render("meanings-no-unit", r, MEANING.diff, false, MEANING.beside);
+})();
+// A Markdown page outside a skill whose links lead to the web, to nowhere and to script.
+const LINKS_URL = (() => {
+  const lines = ["# Links", "Read [the guide](https://example.com/guide) first.", "Never follow [this](javascript:alert(1)).", "See [the notes](../notes/missing.md#top)."];
+  const bytes = `diff --git a/docs/links.md b/docs/links.md\nnew file mode 100644\n--- /dev/null\n+++ b/docs/links.md\n@@ -0,0 +1,${lines.length} @@\n${lines.map((l) => `+${l}`).join("\n")}\n`;
+  const r = { ...structuredClone(big), title: "Links", diff: { file: "source.diff", sha256: createHash("sha256").update(bytes).digest("hex") }, units: [], findings: [], questions: [],
+    blocks: [{ path: "docs/links.md", added: "1-4", does: "Links out.", serves: [1], verdict: "keep" }] };
+  return render("links", r, bytes, false);
+})();
+const fileSection = (page, path) => page.locator(`section.file[aria-label="${path}"]`);
+// The segments of a Markdown file as drawn, and the first line of each meaning listed in them, top to bottom.
+const segmentsOf = (page, path) => fileSection(page, path).locator(".pblock").evaluateAll((els) => els.map((el) => ({ b: el.dataset.b, from: +el.dataset.from, to: +el.dataset.to,
+  firsts: [...el.querySelectorAll(".meaning")].map((m) => +m.dataset.first), top: el.getBoundingClientRect().top })));
+const pressIfThere = async (locator) => { if (await locator.count()) { await locator.first().click(); return true; } return false; };
+
+test("a skill's Markdown page opens in Diff by meaning: each block's meanings listed with their addresses, no source words on screen until a meaning's lines are asked for, and «Text» the prose",
+  "the owner works with meanings, and wants the lines when he asks for them (item 26); the page drew a skill's text as lines with one description per block",
+  cased(MEANING_URL + "#diff", {}, async (page) => {
+    await settle(page);
+    const toolbar = await page.locator('.toolbar [data-act="diff-view"]').allTextContents();
+    const file = fileSection(page, MF.page);
+    const listed = await file.locator(".meaning").count(), limits = await fileSection(page, MF.limits).locator(".meaning").count();
+    const pressed = await file.locator('.fh [data-act="md-view"][aria-pressed="true"]').allTextContents();
+    const quiet = await file.innerText({ timeout: 3000 }).catch(() => "");
+    const two = file.locator(`.meaning[data-m="${MF.twoDuties.block}.${MF.twoDuties.meanings[1]}"]`);
+    const closedWords = /stop on refusal/.test(quiet) || quiet.includes(MF.longLine.lastWord);
+    await pressIfThere(two.locator('[data-act="meaning"]'));
+    const opened = (await two.count()) ? await two.innerText() : "";
+    const expanded = (await two.count()) ? await two.locator('[data-act="meaning"]').getAttribute("aria-expanded") : null;
+    await pressIfThere(file.locator('.fh [data-act="md-view"][data-mode="text"]'));
+    const prose = await file.innerText({ timeout: 3000 }).catch(() => "");
+    return toolbar.join() === "By meaning,Diff" && listed === 12 && limits === 3 && pressed.join() === "By meaning" && !closedWords
+      && expanded === "true" && opened.includes(`${MF.page}:${MF.twoDuties.line}`) && opened.includes("1. Ask before uploading; stop on refusal.")
+      && /Show in Diff/.test(opened) && /Copy path:line/.test(opened)
+      && prose.includes("Ask before uploading; stop on refusal.") && await file.locator(".meaning").count() === 0
+      || JSON.stringify({ toolbar, listed, limits, pressed, closedWords, opened, expanded, prose: prose.slice(0, 200) });
+  }));
+
+test("a session's step whose block has meanings lists them in its panel, each opening its lines, with the block's excerpt folded",
+  "a step's panel ended in the block's lines, so the owner read the source to learn what the step promises",
+  cased(MEANING_URL + "#summary/route1/step1", {}, async (page) => {
+    await settle(page);
+    const panel = page.locator(".phase-context:not([hidden]), #ctx-summary:not([hidden])").first();
+    const head = (await panel.locator("h3").allTextContents()).map((s) => s.trim());
+    const listed = await panel.locator(".meaning").count();
+    const folded = await panel.locator("details.step-code").evaluateAll((els) => els.map((d) => d.open));
+    const words = await panel.innerText();
+    await pressIfThere(panel.locator('.meaning[data-m="2.3"] [data-act="meaning"]'));
+    const lines = await panel.locator('.meaning[data-m="2.3"]').innerText().catch(() => "");
+    return head.includes("Meanings") && listed === 4 && folded.join() === "false" && !words.includes("2. Check the file with")
+      && lines.includes(`${MF.page}:8`) && lines.includes("2. Check the file with `node scripts/check.mjs <file>`.")
+      || JSON.stringify({ head, listed, folded, words: words.slice(0, 300), lines });
+  }));
+
+test("VQ 7: a script's card says what it does by its unit's jobs, and each exit by the link that leaves its step with that code; with no unit, the script's header comment, never a count of lines",
+  "the card put «504 lines in diff hunks» where the purpose belongs and listed raw process.exit lines with no meaning (visual check, defect 7)",
+  async () => {
+    const card = async (url) => {
+      const o = await open(url + "#diff");
+      try {
+        await settle(o.page);
+        await o.page.click('.toolbar [data-act="mode"][data-mode="all"]'); await settle(o.page);
+        const box = fileSection(o.page, MF.script);
+        await pressIfThere(box.locator('.fh [data-act="script-view"][data-mode="summary"]'));
+        await o.page.waitForTimeout(150);
+        const purpose = await box.locator(".scard-purpose").innerText({ timeout: 3000 }).catch(() => "");
+        const exits = await box.locator(".scard-exits > li").evaluateAll((els) => els.map((li) => ({ code: li.dataset.code, text: li.innerText.replace(/\s+/g, " ") })));
+        const details = await box.locator("details.scard-details").evaluateAll((els) => els.map((d) => [d.open, d.querySelector("summary")?.textContent.trim()]));
+        const all = await box.innerText({ timeout: 3000 }).catch(() => "");
+        return { purpose, exits, details, all, errors: o.errors };
+      } finally { await o.close(); }
+    };
+    const withUnit = await card(MEANING_URL), noUnit = await card(MEANING_NO_UNIT_URL);
+    const [jobA, jobB] = MEANING.record.units[0].jobs, codes = withUnit.exits.map((e) => e.code).join();
+    const row = (code) => withUnit.exits.find((e) => e.code === code)?.text ?? "";
+    return !withUnit.errors.length && !noUnit.errors.length && withUnit.purpose.includes(jobA) && withUnit.purpose.includes(jobB) && codes === "0,1,2"
+      && row("0").includes("the check passes the file") && row("1").includes("the file is over the limit")
+      && row("2").includes("No link, finding or question explains this exit") && /:8/.test(row("2"))
+      && withUnit.details.length === 1 && withUnit.details[0].join() === "false,Code details"
+      && /Purpose not recorded/.test(noUnit.purpose) && noUnit.purpose.includes("Checks a file before it is uploaded: exits 2 on a call without a file,")
+      && !/\d+ lines/.test(noUnit.all)
+      || JSON.stringify({ withUnit: { ...withUnit, all: undefined }, noUnit: { ...noUnit, all: noUnit.all.slice(0, 300) } });
+  });
+
+{
+  const { record, diff, beside } = skillComparisonFixture();
+  const flat = render("vq1-fates", record, diff, false, beside);
+  const phased = structuredClone(record);
+  phased.routes[0].phases = [{ title: "Approve", outcome: "The owner gives the word.", steps: [1] }, { title: "Handle the result", outcome: "The outcome is recorded.", steps: [2] }];
+  const phasedUrl = render("vq1-fates-phased", phased, diff, false, beside);
+  test("VQ 1: a comparison counts its obligations by fate above the cards, a loss first and in a style of its own, and a fate pressed leaves only its cards; the folded comparison of a phase graph says the same counts",
+    "four lost obligations sat among twenty cards with no count and no filter, styled as «changed» (visual check, defect 1)",
+    async () => {
+      const o = await open(flat + "#summary");
+      let flatSeen;
+      try {
+        await o.page.click('#sum-routes [data-act="route-open"][data-route="0"]'); await settle(o.page);
+        const box = o.page.locator("#flow-0 .skill-comparison");
+        const counts = (await box.locator(".fate-counts [data-fate]").allTextContents()).map((s) => s.replace(/\s+/g, " ").trim());
+        const first = await box.locator(".skill-obligation .tag").first().innerText();
+        const indices = await box.locator(".skill-obligation").evaluateAll((els) => els.map((el) => el.dataset.obligation).join());
+        const bg = (fate) => box.locator(`.skill-obligation[data-fate="${fate}"] .tag`).first().evaluate((el) => getComputedStyle(el).backgroundColor).catch(() => null);
+        const lost = await bg("lost"), changed = await bg("changed");
+        await pressIfThere(box.locator('.fate-counts [data-fate="lost"]'));
+        const visible = await box.locator(".skill-obligation:visible").count();
+        flatSeen = { counts, first, indices, lost, changed, visible, errors: o.errors };
+      } finally { await o.close(); }
+      const p = await open(phasedUrl + "#summary");
+      try {
+        const summary = await p.page.locator(".phase-comparison > summary").innerText().catch(() => "");
+        const { counts, first, indices, lost, changed, visible, errors } = flatSeen;
+        return !errors.length && !p.errors.length && counts.join() === "Lost 1,Unknown 1,Changed 1,Moved 1,Preserved 1" && first === "Lost" && indices === "3,4,2,1,0"
+          && lost && changed && lost !== changed && visible === 1 && /Lost 1/.test(summary)
+          || JSON.stringify({ ...flatSeen, summary });
+      } finally { await p.close(); }
+    });
+}
+
+test("VQ 2: «Show in Diff» from a script's step opens the script's code at the block, the «Code» view pressed, the block's rows in view",
+  "from a script step the address became #diff/b25 and nothing scrolled: the file was drawn by meaning, where no block has a row (visual check, defect 2)",
+  cased(MEANING_URL + "#summary/route1/step3", {}, async (page) => {
+    await settle(page);
+    const panel = page.locator(".phase-context:not([hidden]), #ctx-summary:not([hidden])").first();
+    await panel.locator("details.step-code > summary").click();
+    await panel.locator('details.step-code .ex-more [data-go="b:5"]').click();
+    await page.waitForTimeout(900);
+    const hash = await page.evaluate(() => location.hash);
+    const row = await page.evaluate(() => { const r = document.querySelector('#files tr.r[data-b="5"]')?.getBoundingClientRect(); return r ? { top: r.top, bottom: r.bottom, h: innerHeight } : null; });
+    const code = await fileSection(page, MF.script).locator('.fh [data-act="script-view"][data-mode="code"]').getAttribute("aria-pressed").catch(() => null);
+    return hash === "#diff/b5" && row && row.top >= 0 && row.bottom <= row.h && code === "true" || JSON.stringify({ hash, row, code });
+  }));
+
+test("VQ 3: a Markdown excerpt in a step's panel wraps, its last word inside the panel, and an unchanged Markdown line quoted at a step wraps too; a script's excerpt keeps whole lines",
+  "excerpts were cut after about 45 characters, so the one word that differed could not be seen (visual check, defect 3)",
+  async () => {
+    const o = await open(MEANING_WIDE_URL + "#summary/route2/step1");
+    try {
+      const page = o.page;
+      await settle(page);
+      const panel = page.locator("#ctx-summary");
+      await pressIfThere(panel.locator("details.step-code:not([open]) > summary"));
+      const md = await panel.locator(".ex-code").first().evaluate((el, word) => {
+        const box = el.closest(".panel").getBoundingClientRect(), range = document.createRange(), walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        let hit = null;
+        for (let t = walker.nextNode(); t && !hit; t = walker.nextNode()) { const i = t.textContent.indexOf(word); if (i >= 0) { range.setStart(t, i); range.setEnd(t, i + word.length); hit = range.getBoundingClientRect(); } }
+        return { fits: el.scrollWidth <= el.clientWidth, word: Boolean(hit), inside: Boolean(hit) && hit.left >= box.left && hit.right <= box.right };
+      }, MF.longLine.lastWord);
+      await page.goto(MEANING_WIDE_URL + "#summary/route2/step2"); await page.waitForSelector(".tabbar"); await settle(page);
+      const quote = await page.locator("#ctx-summary .quote-line").evaluate((el) => el.scrollWidth <= el.clientWidth).catch(() => null);
+      await page.goto(MEANING_WIDE_URL + "#summary/route1/step3"); await page.waitForSelector(".tabbar"); await settle(page);
+      const inline = page.locator(".phase-context:not([hidden])");
+      await pressIfThere(inline.locator("details.step-code:not([open]) > summary"));
+      const script = await inline.locator(".ex-code td.cd").first().evaluate((el) => getComputedStyle(el).whiteSpace).catch(() => null);
+      return !o.errors.length && md.fits && md.word && md.inside && quote === true && script === "pre" || JSON.stringify({ md, quote, script, errors: o.errors });
+    } finally { await o.close(); }
+  });
+
+test("VQ 4: a Markdown file is drawn in the order of its lines, a block that resumes after another drawn again where it resumes, in «Text» and by meaning",
+  "«As prose» drew blocks by id, so a block with a gap ran its parts together and a sentence ran into the list after it (visual check, defect 4)",
+  cased(MEANING_URL + "#diff", {}, async (page) => {
+    await settle(page);
+    const ascending = (list) => list.every((x, i) => i === 0 || x > list[i - 1]), rising = (list) => list.every((x, i) => i === 0 || x >= list[i - 1]);
+    const byMeaning = await segmentsOf(page, MF.page);
+    await pressIfThere(fileSection(page, MF.page).locator('.fh [data-act="md-view"][data-mode="text"]'));
+    await settle(page);
+    const text = await segmentsOf(page, MF.page);
+    const resumed = await fileSection(page, MF.page).locator('.pblock[data-b="1"]').nth(1).innerText().catch(() => "");
+    const order = MF.segments.join();
+    return text.map((s) => s.b).join() === order && ascending(text.map((s) => s.from)) && /B1 continues/.test(resumed)
+      && byMeaning.map((s) => s.b).join() === order && ascending(byMeaning.map((s) => s.from)) && rising(byMeaning.flatMap((s) => s.firsts)) && byMeaning.flatMap((s) => s.firsts).length === 12
+      || JSON.stringify({ text, byMeaning, resumed });
+  }));
+
+test("VQ 6: a step has one number everywhere, its number in the route: the rows of an open phase, its panel and the edges that name it",
+  "a phase's row read «1. 8 Check the format» beside the edges' «9 → 8» (visual check, defect 6)",
+  cased(MEANING_URL + "#summary/route1/phase2", {}, async (page) => {
+    await settle(page);
+    const rows = await page.locator(".phase-steps > li").evaluateAll((els) => els.map((li, i) => {
+      const marker = getComputedStyle(li).display === "list-item" && getComputedStyle(li).listStyleType !== "none" ? `${i + 1}. ` : "";
+      return (marker + li.innerText).replace(/\s+/g, " ").trim();
+    }));
+    const twice = rows.filter((t) => /^\d+\.?\s+\d+\b/.test(t));
+    const shown = (await page.locator('.phase-step[data-k="2"]').innerText()).trim().split(/\s+/)[0];
+    const edge = await page.locator('.phase-contents [data-act="flow-link"]').first().innerText();
+    await page.locator('.phase-step[data-k="2"]').click(); await settle(page);
+    const kicker = await page.locator(".phase-context .panel-kicker").innerText();
+    return !twice.length && shown === "3" && /step 3 of 5/.test(kicker) && /^3 → /.test(edge.trim()) || JSON.stringify({ rows, twice, shown, kicker, edge });
+  }));
+
+test("VQ 8: a Markdown link to a file of the diff opens that file at the heading it names, a link to the web leaves the page, anything else stays text marked as outside; a source beside the record is a link to it",
+  "no page held a single link to a file or a record: a skill's own cross-references were dead spans with their raw target (visual check, defect 8)",
+  async () => {
+    const o = await open(MEANING_URL + "#diff");
+    try {
+      const page = o.page;
+      await settle(page);
+      await pressIfThere(fileSection(page, MF.page).locator('.fh [data-act="md-view"][data-mode="text"]'));
+      await settle(page);
+      const link = fileSection(page, MF.page).locator('a[href^="#diff/line/"]', { hasText: "the limits" });
+      const href = await link.getAttribute("href").catch(() => null);
+      const spans = await fileSection(page, MF.page).locator(".pmd-link", { hasText: "the limits" }).count();
+      if (href) await link.click();
+      await page.waitForTimeout(900);
+      const landed = await page.evaluate((path) => {
+        const sec = [...document.querySelectorAll("section.file")].find((s) => s.getAttribute("aria-label") === path);
+        const r = sec?.querySelector('tr.r[data-lk$=":+1"]')?.getBoundingClientRect();
+        return r ? { top: r.top, bottom: r.bottom, h: innerHeight, text: sec.querySelector('tr.r[data-lk$=":+1"]').innerText.trim() } : null;
+      }, MF.limits);
+      await page.goto(MEANING_URL + "#summary"); await page.waitForSelector(".tabbar"); await settle(page);
+      const task = await page.locator('a[href="task.md"]').count();
+      const outward = await page.evaluate(() => [...document.querySelectorAll("a[href]")].filter((a) => !a.getAttribute("href").startsWith("#")).length);
+      const l = await open(LINKS_URL + "#diff");
+      try {
+        await l.page.click('.toolbar [data-act="mode"][data-mode="all"]'); await l.page.click('.toolbar [data-act="diff-view"][data-view="prose"]'); await settle(l.page);
+        const all = l.page.locator("#files");
+        const web = await all.locator('a[href="https://example.com/guide"]').getAttribute("rel").catch(() => null);
+        const hostile = await all.locator('a[href^="javascript"]').count(), words = await all.innerText();
+        return !o.errors.length && !l.errors.length && /^#diff\/line\/\d+:\+1$/.test(href ?? "") && spans === 0 && landed && landed.top >= 0 && landed.bottom <= landed.h && /## Limits/.test(landed.text)
+          && task >= 1 && outward >= 1 && /noopener/.test(web ?? "") && hostile === 0 && words.includes("javascript:alert(1)") && /outside the diff/.test(words)
+          || JSON.stringify({ href, spans, landed, task, outward, web, hostile, words: words.slice(0, 300) });
+      } finally { await l.close(); }
+    } finally { await o.close(); }
+  });
+
+test("VQ 9: a skill's review speaks of text where a code review speaks of code, on every tab and without JavaScript; the code review keeps its words",
+  "a skill's page read «step by step through the code», «Unchanged code», «Outside the code units» and «Code units» (visual check, defect 9)",
+  async () => {
+    const CODE = ["шаг за шагом по коду", "Неизменённый код", "Вне единиц кода", "Единицы кода"];
+    const seen = [];
+    for (const url of [MEANING_RU_URL, MEANING_RU_FLAT_URL]) {
+      for (const hash of ["#summary", "#summary/route1", "#summary/r1", "#decisions", "#diff", "#details/structure", "#details/coverage", "#details/report"]) {
+        const o = await open(url + hash);
+        try {
+          await settle(o.page);
+          if (hash === "#diff") await o.page.click(".toolbar [data-act=find-open]");
+          const words = (await o.page.locator("body").innerText()) + " " + await o.page.evaluate(() => [...document.querySelectorAll("[title], [placeholder], [aria-label]")].map((el) => [el.title, el.placeholder, el.getAttribute("aria-label")].join(" ")).join(" "));
+          for (const w of CODE) if (words.includes(w)) seen.push(`${hash}: ${w}`);
+          if (o.errors.length) seen.push(`${hash}: ${o.errors.join("; ")}`);
+          if (hash === "#summary" && url === MEANING_RU_URL && !(await o.page.locator(".masthead .kicker").innerText()).includes("Ревью навыка")) seen.push("title");
+          if (hash === "#diff" && (await o.page.locator('[data-tab="diff"]').innerText()).trim().split(/\s+/)[0] !== "Diff") seen.push("the Diff tab");
+        } finally { await o.close(); }
+      }
+    }
+    const d = await open(MEANING_RU_URL, { js: false });
+    try { const words = await d.page.locator("body").innerText(); for (const w of CODE) if (words.includes(w)) seen.push(`no JavaScript: ${w}`); } finally { await d.close(); }
+    // the code review keeps its words at the same keys
+    const c = await open(RU_URL + "#diff");
+    try {
+      await settle(c.page);
+      const note = await c.page.evaluate(() => document.querySelector("#find-q")?.placeholder);
+      await c.page.goto(RU_URL + "#summary"); await c.page.waitForSelector(".tabbar"); await settle(c.page);
+      const summary = await c.page.locator("#panel-summary").innerText();
+      if (note !== "Поиск по коду — во всех файлах, отрисованных и нет") seen.push(`code review find: ${note}`);
+      if (!summary.includes("шаг за шагом по коду")) seen.push("code review routes' note");
+    } finally { await c.close(); }
+    return !seen.length || seen.join(" | ");
+  });
 
 // ---- the next review of the same change (PR 109: C2, C7, C1.f)
 test("a continuation offers the answers this browser kept for the previous report on the items that read the same, marks carried code, and lists replies to earlier comments",
