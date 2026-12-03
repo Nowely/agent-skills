@@ -68,7 +68,8 @@ A plan to check a CSV export might use these fragments.
 ## Composition
 
 Allocate by the work, not to fill a team size: the smallest team that meets the work and its verification.
-For one metadata field of one named record in a service that can read it back, the [default team](../SKILL.md#the-default-team) names an owner-selected exception.
+For a mechanical edit (the request fixes the value; the read-back is the whole check; the old value is restorable;
+nothing else is triggered), the [default team](../SKILL.md#the-default-team) names an owner-selected exception.
 Give each deliverable one owner, keep dependent execution together, and settle shared interfaces before parallel
 writes; who verifies is the orchestrate page's [Verification](../SKILL.md#verification). Apply its
 [model and effort defaults](../SKILL.md#capacity-and-models), and leave cost estimates off the card.

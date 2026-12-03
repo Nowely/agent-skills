@@ -73,13 +73,16 @@ user conversation and the synthesis; agents do the work.
 You put the verifier on every card, and the plan critic on every card with several workers, as the minimum; only
 the user's word drops or changes either, and an architecture critic stands in for neither. Any other role joins only when the card names why.
 
-For a metadata edit, meaning one writable field (such as a title) of one named record in a service that can read
-that record back, offer the owner a team of one worker when the request names that record and field. Bulk writes,
-irreversible actions and ambiguous targets are outside this route. Resolve the intended value from the request or the agreed convention before
-writing. Name the omitted roles on the card. Only the owner's choice of this route
+For a mechanical edit, offer the owner a team of one worker. An edit is mechanical when (a) the request names the
+record, the field and the exact new value, or an agreed convention fixes the value, so the worker chooses nothing;
+(b) the service can read the record back, and comparing that read-back with the request and the fields to keep is the
+whole check; (c) the previous value is recorded and can be restored; (d) the change sets off nothing the read-back
+cannot show, such as automation, notifications or bulk changes. Writing or rewriting content is not mechanical: it
+needs judgment and keeps the default team. Name the omitted roles on the card. Only the owner's choice of this route
 replaces the critics, verifier and final reader for this edit. The worker reads the current record, performs the
-authorised edit, then reads it again and compares the requested value and the fields to preserve. An ambiguous
-target is outside the route: the worker returns it to the owner without writing. An unexpected delta also goes back to the owner. Report an explicit rejection as failed and a missing read-back as unverified.
+authorised edit, then reads it again and compares the requested value and the fields to keep. An ambiguous target
+is outside the route: the worker returns it to the owner without writing. An unexpected delta also goes back to the
+owner. Report an explicit rejection as failed and a missing read-back as unverified.
 
 ## Other providers
 
