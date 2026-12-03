@@ -5,7 +5,7 @@ const answer = (result = "checked") => JSON.stringify({ status: "done", result, 
 // The V2 stand-in for an OpenCode server: the routes, envelopes and acknowledgement statuses the
 // adapter speaks. List results arrive wrapped in `data`; replies acknowledge with 204 and no body.
 export async function fakeOpenCode(mode = "normal") {
-  let seq = 0, catalogueReads = 0, pluginReads = 0;
+  let seq = 0, catalogueReads = 0, pluginReads = 0, defaultReads = 0;
   const sessions = new Map(), calls = [], replies = [], questions = [], mutations = [];
   // `defaultModel` is the configuration's `model`, which MODEL: inherit selects; none is set unless a case sets it.
   const state = { mode, sessions, calls, replies, questions, mutations, prompts: 0, aborts: [], url: null, defaultModel: null };
@@ -105,6 +105,8 @@ export async function fakeOpenCode(mode = "normal") {
     }
     if (p === "/api/config") return json([{ type: "document", path: "/fake/opencode.json", info: state.defaultModel ? { model: state.defaultModel } : {} }]);
     if (p === "/api/model/default") {
+      // A cold 2.4.x server answers `data: null` until the location's catalogue has loaded; `state.defaultNullReads` is how many reads do.
+      if (++defaultReads <= (state.defaultNullReads ?? 0)) return json({ location: { directory: "/fake" }, data: null });
       const [providerID, ...rest] = (state.defaultModel ?? "router/glm/flash").split("/");
       return json({ location: { directory: "/fake" }, data: catalogue.find((m) => m.providerID === providerID && m.id === rest.join("/")) ?? null });
     }

@@ -352,6 +352,29 @@ test("a Stop between catalogue reads is a cancellation, not a missing model, and
     assert.equal(catalogueReads(s), reads);
   } finally { await s.close(); }
 });
+// A cold 2.4.x server answers the configuration's default model as null until the catalogue has loaded (observed on
+// 2.4.4: about 0.5 to 0.8 s), which would read as "no model is set" and refuse MODEL: inherit.
+const defaultReads = (s) => s.calls.filter((c) => c.path === "/api/model/default").length;
+test("the configured default model is read again while a cold server answers null for it, within the window", async () => {
+  const s = await fakeOpenCode();
+  try {
+    s.defaultModel = "router/glm/flash"; s.defaultNullReads = 2;
+    const client = new Client({ config: { url: s.url } });
+    const found = await client.defaultModel(cwd, { waitMs: 1000, pollMs: 20 });
+    assert.deepEqual(found, { providerID: "router", modelID: "glm/flash" });
+    assert.equal(defaultReads(s), 3);
+    s.defaultNullReads = 1000;
+    assert.equal(await client.defaultModel(cwd, { waitMs: 150, pollMs: 20 }), null);
+    assert.ok(defaultReads(s) - 3 > 1, "a default that stays null is read until the window ends");
+  } finally { await s.close(); }
+});
+test("a configuration that sets no model is not asked for its default", async () => {
+  const s = await fakeOpenCode();
+  try {
+    assert.equal(await new Client({ config: { url: s.url } }).defaultModel(cwd, { waitMs: 150, pollMs: 20 }), null);
+    assert.equal(defaultReads(s), 0);
+  } finally { await s.close(); }
+});
 // The listing helper behind status: poll until the list is non-empty and unchanged, or until the cap.
 const LISTING = { pollMs: 20, settleMs: 100, capMs: 2000 };
 const ids = (models) => models.map((m) => m.id);
@@ -1337,6 +1360,13 @@ test("MODEL: inherit takes the configuration's `model` and pins it at session cr
     assert.deepEqual(s.calls.filter((c) => c.path === "/api/model").map((c) => c.query), [`?location[directory]=${encodeURIComponent(cwd)}`]);
     assert.equal(s.calls.some((c) => ["/api/provider", "/api/event"].includes(c.path)), false);
     assert.equal(s.calls.some((c) => !c.path.startsWith("/api/") && c.path !== "/openapi.json" && c.path !== "/api/info"), false);
+  } finally { await s.close(); }
+});
+test("MODEL: inherit on a cold server whose default model answers null at first still takes the configuration's model", async () => {
+  const s = await fakeOpenCode(); s.defaultNullReads = 2;
+  try {
+    const r = await driverRun(s); assert.equal(r.code, 0, r.err); assert.equal(r.report.model, "router/deepseek/flash");
+    assert.equal(s.calls.filter((c) => c.path === "/api/model/default").length, 3);
   } finally { await s.close(); }
 });
 test("MODEL: inherit with no `model` in the configuration is refused before any session; a catalogue alias runs by its own id", async () => {
