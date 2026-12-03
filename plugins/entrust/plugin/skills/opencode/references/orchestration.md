@@ -26,8 +26,9 @@ uses a concrete model ID, never `inherit` or a display name. Its prompt carries 
 which runs on the row's; `inherit` or another model is refused.
 Model selection and launch-time validation follow [Select and launch](../SKILL.md#select-and-launch).
 The worker validates the pinned ID independently of the discovery snapshot.
-If a requested family is absent from the Desktop list, search the full catalogue as the adapter page says.
-If it is absent there too, report the gap and ask for an exact
+A named family is resolved as [Select and launch](../SKILL.md#select-and-launch) says, on the catalogue; a model
+status lists only as `DESKTOP_NOT_OFFERED` is not in the catalogue and cannot be pinned. When the family cannot be
+resolved, report the gap and ask for an exact
 `provider/model`; do not substitute another listed model silently.
 The saved backend and plan model follow the detached keeper; mutable defaults cannot reroute it.
 Amend the approved plan before adding a worker or changing its model or write scope.

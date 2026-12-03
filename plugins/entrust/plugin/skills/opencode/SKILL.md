@@ -8,7 +8,7 @@ description: >-
   model the coordinator (“Прокси на GLM”) is answered with the explicit proxy command; ordinary native
   Codex/Claude delegation uses native agents.
 metadata:
-  version: "0.55.0"
+  version: "0.55.1"
 license: MIT
 ---
 
@@ -16,8 +16,9 @@ Resolve `<skill-dir>` to this installed directory. The adapter starts a private 
 installed `opencode` CLI for each worker and stops it when that worker finishes. It uses the user's
 existing OpenCode configuration and credentials; there is no server to configure. Every worker gets its
 own session. Continuing a worker reuses that session under a fresh report path.
-On macOS, Entrust prefers the bundled Desktop CLI when it is strictly newer than the CLI on PATH or no
-PATH CLI is present. Set `ENTRUST_OPENCODE=path` to use PATH, or set it to an absolute executable path.
+On every platform, Entrust prefers OpenCode Desktop's CLI when it is strictly newer than the CLI on PATH or no
+PATH CLI is present (where it looks: [parity](references/parity.md#where-desktop-keeps-its-files)). Set
+`ENTRUST_OPENCODE` to the literal value `path` to use PATH, or to an absolute executable path.
 
 ## Route named models
 
@@ -44,29 +45,48 @@ What an explicit request authorizes the provider to receive is the shared call p
 If the user supplied a complete `provider/model` ID, skip step 1 and keep that exact ID in the plan or
 prompt. The driver checks the model and requested variant on its own server before submitting input.
 
-1. Run `node <skill-dir>/scripts/status.mjs`. It starts a private server for the current directory, as a
-   worker's does, and lists `MODEL=` lines: the models OpenCode Desktop shows in its picker that the
-   catalogue still offers (`SOURCE=desktop`), or without Desktop's store the whole catalogue
-   (`SOURCE=catalogue`), each with the variant Desktop keeps for it and the variants it advertises.
-   If a named model is absent from the Desktop list, run the same command with `--catalogue` and search
-   that list before reporting it unavailable. This mode lists enabled catalogue entries and advertised
-   variants, without Desktop's selected variant; it does not prove a model call will succeed.
-   Use the same `--catalogue` check after a miss in the ordinary `SOURCE=catalogue` list or in aggregated status.
-   `--catalogue` returns a fresh snapshot after a bounded wait. Both lists have unknown completeness
+1. Run `node <skill-dir>/scripts/status.mjs --catalogue` once for the whole request, adding `--family <name>` for
+   each named family (the user's own wording, such as `--family "GLM 5.2"`). It starts a private server for the
+   current directory, as a worker's does, and lists `MODEL=` lines for the enabled catalogue models
+   (`SOURCE=catalogue`): newest release first, then provider ID, then model ID in code-unit order, a model without a
+   release date after the dated ones, each with the variants it advertises and the identity it carries
+   (`family=`, `name=`, `upstream=`). It does not prove a model call will succeed. Plain
+   `node <skill-dir>/scripts/status.mjs` lists, for display only, the entries Desktop's store marks
+   `visibility: show`, in stored order, that the catalogue still offers (`SOURCE=desktop`; the whole catalogue
+   without that store), each with the variant stored for it. That list is not Desktop's picker and never selects a
+   model.
+   Both modes read the catalogue after a bounded wait: they re-read until the plugin inventory is not empty (or its
+   route is absent) and the model list, in order, has held for 1.5 s, at most 5 s after the first answer;
+   `--catalogue` always reads to that cap and returns its last list. `CATALOGUE_SETTLED=no`
+   (`catalogueSettled: false` in JSON) says the cap ended while the list was still changing or empty (with
+   `--catalogue`, that the list had not held for 1.5 s at the cap). Both lists have unknown completeness
    (`CATALOGUE_COMPLETENESS=unknown` in text, `catalogueCompleteness` in JSON). `MODEL=none` means the list was empty.
-   `DEFAULT=` is the OpenCode configuration's `model`. `OPENCODE=missing` means no CLI could be resolved.
-   `OPENCODE=unavailable` says why no server answered.
-2. Choose `MODEL: inherit` only when the user did not name a model family: it selects `DEFAULT` and is
-   refused when that is `none`. When the user names a family such as DeepSeek or GLM, use the first listed
-   model of that family when the route is unambiguous, with its listed variant as `VARIANT:` when permitted by
-   the effort policy below; never use `inherit` or another family for that request. Preserve an explicitly
-   requested version or exact ID; if only a different version is offered, or several routes are ambiguous,
-   show the alternatives and ask for a choice. If no model of the family is
-   listed after the catalogue check, report the unresolved family before launching. A
+   `DESKTOP_NOT_OFFERED=<provider/model>` lines (`models.desktopNotOffered` in JSON, plain status only) name stored
+   entries the settled catalogue does not offer. Do not launch them: report each as not offered. With
+   `CATALOGUE_SETTLED=no` the line carries `provisional=yes` (`models.desktopNotOfferedProvisional` is `true`): the
+   entry may only be missing from an incomplete read, so run status once more before reporting it.
+   `DEFAULT=` is the model the OpenCode configuration names (its last document that sets `model`), not the server's
+   own fallback. `OPENCODE=missing` means no CLI could be resolved. `OPENCODE=unavailable` says why no server answered.
+2. Choose `MODEL: inherit` only when the user did not name a model family: it runs `DEFAULT`, waits for that exact
+   model to appear in the catalogue, does not inherit a `#variant` written in the configuration, and is refused when
+   `DEFAULT` is `none`. When the user names a family such as DeepSeek or GLM, the `FAMILY=` line that step 1's
+   `--family` printed for it decides, on the catalogue and never on Desktop's list: `RESULT=use` names the `MODEL=`
+   to launch, by its catalogue `provider/id`, and you report that exact ID; `RESULT=ask` means ask the user, showing
+   the `CANDIDATES=` IDs (`REASON=several-providers`, or `version-missing` when the requested version, such as 5.2,
+   is in none of them); `RESULT=unresolved` means report the unresolved family before launching. The code matches on
+   what a model is, not on how it is routed: its `family` field as lowercase tokens (an exact family line, such as
+   `glm`, is the only one used while it exists, so `GLM` does not take `glm-flash`, which `GLM Flash` names; with no
+   exact line, every line starting with the request's tokens, newest first across them); for a model with no
+   `family`, its `name`, then the last segment of its upstream ID; a version must be a token of the name or upstream
+   ID. The provider ID and the catalogue ID never decide a family. If the list says `CATALOGUE_SETTLED=no`, run the
+   same `--catalogue --family` command once more; if it still says `no`, follow the outcome of that last run and
+   report that the catalogue may have been incomplete, also when the answer is unresolved. For a chosen model,
+   `VARIANT:` is one it advertises, picked by the effort policy below; when the user left effort unspecified and
+   the model advertises none (`variants=none`), omit `VARIANT:`; when the user requires an effort the model does not
+   advertise, the policy below decides instead of an omission. Never use `inherit` or another family for that
+   request; preserve an explicitly requested version or exact ID. A
    continuation retains its previous model and variant. Explicit `MODEL: provider/model` overrides
    selection; preserve slashes inside the model ID.
-   A single visible route in a snapshot does not establish uniqueness. If route selection depends on it,
-   show the exact IDs observed and ask for a choice unless the user already chose the route or delegated that choice.
    `VARIANT:` must be advertised by that model; `EFFORT:` is an alias for an explicit variant. A requested
    variant is not proof of the provider's effective reasoning effort. Under orchestrate use its
    [model and effort policy](../orchestrate/SKILL.md#capacity-and-models); otherwise the coordinator chooses low,

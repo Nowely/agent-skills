@@ -26,8 +26,10 @@ low-level call routes:
 - Record each script's unit jobs, CLI entry, flags/options, observable effects, exit codes and next branch for each
   outcome; compare those contracts against the Markdown instructions that invoke the script (a link or a passing run
   does not establish that instruction and script agree).
-- Follow `ground`'s unsupported-option warnings with a finding or question at the call. Check commands that the
-  scanner cannot read against the parser yourself.
+- Follow `ground`'s unsupported-option warnings with a finding or question at the call. `ground` reads only the
+  option loop of `rnd`'s `check.mjs` and `rnd`'s "add `--option <value>` to this command" sentence; check any other
+  commands, parsers or instructions against the script yourself and record the check as a finding or question at the
+  call, or in a coverage statement.
 - Inspect implementation lines where a contract, edge case, exit code or mismatch is in doubt; keep routine plumbing
   grouped under cohesive `whole` blocks rather than line-by-line review.
 - The report page renders Markdown files as readable prose blocks by default and summarizes each script by meaning

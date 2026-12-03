@@ -5,7 +5,7 @@ description: >-
   work, and synthesise their evidence while this session keeps the plan, the decisions and a small context.
 disable-model-invocation: true
 metadata:
-  version: "0.55.0"
+  version: "0.55.1"
 license: MIT
 ---
 
@@ -58,7 +58,7 @@ user conversation and the synthesis; agents do the work.
    verified, pending and blocked, in their language.
 7. After the verifier, draft the answer and have it read as [answer.md](references/answer.md) says. Lint the draft
    with `node "<skill-dir>/scripts/lint-draft.mjs" --agents "<Model> <id>, …" --receipts <ledger> <draft>`, the
-   workers' and the verifier's ledgers as receipts (`--help` defines them). On the owner-selected metadata route below, use the worker's ledger alone.
+   workers' and the verifier's ledgers as receipts (`--help` defines them). On the mechanical-edit route below, use the worker's ledger alone.
 
 ## The default team
 
@@ -73,19 +73,25 @@ user conversation and the synthesis; agents do the work.
 You put the verifier on every card, and the plan critic on every card with several workers, as the minimum; only
 the user's word drops or changes either, and an architecture critic stands in for neither. Any other role joins only when the card names why.
 
-For a single reversible metadata edit, offer one worker when the request identifies the object and field and the
-service can read back the result. Resolve the intended value from the request or the agreed convention before
-writing. Name the omitted roles on the card. Only the owner's choice of this route
-replaces the critics, verifier and final reader for this edit. The worker reads the current object, performs the
-authorised edit, then reads it again and compares the requested value and the fields to preserve. An ambiguous
-target or unexpected delta goes back to the owner. Report an explicit rejection as failed and a missing read-back as unverified.
+For an edit to a record in a service (an edit to code or files keeps the default team), the plan card may offer the
+owner a team of one worker, the mechanical-edit route; it applies only when the owner chooses it. An edit is mechanical when (a) the request names the
+record, the field and the exact new value, or an agreed convention fixes the value, so the worker chooses nothing;
+(b) the service can read the record back, and comparing that read-back with the request and the fields to keep is the
+whole check; (c) the previous value is recorded and can be restored; (d) the change sets off nothing the read-back
+cannot show, such as automation, notifications or bulk changes. Writing or rewriting content is not mechanical: it
+needs judgment and keeps the default team. Name the omitted roles on the card. Only the owner's choice of this route
+replaces the critics, verifier and final reader for this edit. The worker reads the current record, performs the
+authorised edit, then reads it again and compares the requested value and the fields to keep. An ambiguous target
+is outside the route: the worker returns it to the owner without writing. An unexpected delta also goes back to the
+owner. Report an explicit rejection as failed and a missing read-back as unverified.
 
 ## Other providers
 
 A provider, model or route other than the host's own appears only when the user names it, in the conversation or
 the user's or project's instructions (CLAUDE.md, AGENTS.md). Each named model the host runs natively is native. For any other, run
 `node "<skill-dir>/scripts/adapter-status.mjs" --skip <the adapter of the host's own provider>` and route each named
-model through the adapter that lists it; then follow [external.md](references/external.md) and that adapter's page.
+model through the adapter that lists it; for OpenCode, "lists it" means `status.mjs --catalogue --family <name>`
+of the opencode adapter, run only when OpenCode is a candidate route (Desktop's stored list is display only). Then follow [external.md](references/external.md) and that adapter's page.
 Nothing proposes another provider unprompted, a cross-family second opinion included. The
 [main proxy mode](references/main-proxy.md) is the proxy skill's.
 
