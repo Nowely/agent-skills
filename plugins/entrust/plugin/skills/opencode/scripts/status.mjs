@@ -33,10 +33,16 @@ async function observe(cwd) {
   try {
     const client = new Client({ config: server.config });
     const { version } = await client.probe();
-    const listing = await client.listModels(cwd, { untilCap: fullCatalogue });
-    const { settled } = listing, catalogue = fullCatalogue ? newestFirst(listing.models) : listing.models;
-    const preset = await client.defaultModel(cwd);
     const desktop = fullCatalogue ? {} : await desktopModels();
+    // The listing is compared in the order it prints: newest first for --catalogue; Desktop's stored entries first, in
+    // stored order, then the rest as the server lists them, for the plain list (the server's order without a store).
+    const stored = (all) => {
+      const first = [...new Set((desktop.models ?? []).map((m) => all.find((c) => c.providerID === m.providerID && c.id === m.modelID)).filter(Boolean))];
+      return [...first, ...all.filter((c) => !first.includes(c))];
+    };
+    const listing = await client.listModels(cwd, { untilCap: fullCatalogue, order: fullCatalogue ? newestFirst : stored });
+    const { settled, models: catalogue } = listing;
+    const preset = await client.defaultModel(cwd);
     const offered = (m) => catalogue.find((c) => c.providerID === m.providerID && c.id === m.modelID);
     // The catalogue ID to launch with, the variants it advertises and the identity it carries, which a family is matched on.
     const entry = (c, variant = null) => {
@@ -48,8 +54,8 @@ async function observe(cwd) {
     // Stored entries the settled catalogue does not offer: they cannot be launched until it does.
     const models = desktop.models
       ? { source: "desktop", note: null, list: desktop.models.filter(offered).map((m) => entry(offered(m), m.variant)),
-          desktopNotOffered: desktop.models.filter((m) => !offered(m)).map(modelKey) }
-      : { source: "catalogue", note: fullCatalogue ? null : desktop.absent ?? desktop.error, list: catalogue.map((c) => entry(c)), desktopNotOffered: [] };
+          desktopNotOffered: desktop.models.filter((m) => !offered(m)).map(modelKey), desktopNotOfferedProvisional: !settled }
+      : { source: "catalogue", note: fullCatalogue ? null : desktop.absent ?? desktop.error, list: catalogue.map((c) => entry(c)), desktopNotOffered: [], desktopNotOfferedProvisional: false };
     if (desktop.error) process.stderr.write(`entrust: ${desktop.error}; listing the whole catalogue\n`);
     return { status: "ready", configured: true, version, cli: server.config.cli, default: preset ? modelKey(preset) : null,
       catalogueCompleteness: "unknown", catalogueSettled: settled, models,
@@ -70,7 +76,8 @@ else {
   if (!seen.models.list.length) console.log("MODEL=none");
   for (const m of seen.models.list)
     console.log(`MODEL=${modelKey(m)} variant=${m.variant ?? "none"} variants=${m.variants.join(",") || "none"} family=${m.family ?? "none"} name=${JSON.stringify(m.name)} upstream=${m.upstreamModelID ?? "none"}`);
-  for (const key of seen.models.desktopNotOffered) console.log(`DESKTOP_NOT_OFFERED=${key}`);
+  for (const key of seen.models.desktopNotOffered)
+    console.log(`DESKTOP_NOT_OFFERED=${key}${seen.models.desktopNotOfferedProvisional ? " provisional=yes" : ""}`);
   for (const f of seen.families ?? [])
     console.log(`FAMILY=${JSON.stringify(f.request)} RESULT=${f.result}${f.model ? ` MODEL=${f.model}` : ""}${f.reason ? ` REASON=${f.reason}` : ""}${f.result === "ask" ? ` CANDIDATES=${f.candidates.join(",")}` : ""}`);
   console.log(`CATALOGUE_COMPLETENESS=${seen.catalogueCompleteness}`);

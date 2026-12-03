@@ -102,9 +102,10 @@ export class Client {
   // and its models and variants, in order, have held for `settleMs` since the later of its last change and the moment
   // the inventory became ready. `models` and `settled` describe the same snapshot: a window that ends in the
   // inventory read returns the new list as not settled, and one that ends in a catalogue read returns the last
-  // list with its own settled. `untilCap` keeps reading to the cap, for the full-catalogue listing. HTTP 503 is
-  // retried; any other error, and the caller's `signal`, end the listing at once.
-  async listModels(cwd, { signal, capMs = CATALOGUE.capMs, pollMs = CATALOGUE.pollMs, settleMs = CATALOGUE.settleMs, untilCap = false } = {}) {
+  // list with its own settled. `order` puts each read in the order the caller will print before it is compared and
+  // returned. `untilCap` keeps reading to the cap, for the full-catalogue listing. HTTP 503 is retried; any other
+  // error, and the caller's `signal`, end the listing at once.
+  async listModels(cwd, { signal, capMs = CATALOGUE.capMs, pollMs = CATALOGUE.pollMs, settleMs = CATALOGUE.settleMs, untilCap = false, order = (models) => models } = {}) {
     let deadline = null, readSignal = signal, models = null, unavailable = null;
     let signature = null, changedAt = 0, readyAt = null, settled = false;
     const open = () => {
@@ -114,13 +115,14 @@ export class Client {
     };
     for (;;) {
       try {
-        const list = await this.models(cwd, { signal: readSignal });
+        const list = order(await this.models(cwd, { signal: readSignal }));
         open();
         models = list; settled = false;
         if (readyAt === null && (await this.pluginInventory(cwd, { signal: readSignal })) !== "empty") readyAt = performance.now();
         const now = performance.now();
-        // The order is part of the snapshot: the first candidate of a family rule changes with it.
-        const seen = list.map((m) => `${m.providerID}/${m.id}:${(m.variants ?? []).map((v) => v?.id).join(",")}`).join("\n");
+        // What the caller sees is what is compared: the list in `order`, with every field status prints, so a change
+        // of the first model, its identity or its variants unsettles it, and a change of order the caller never sees does not.
+        const seen = list.map((m) => JSON.stringify([m.providerID, m.id, m.modelID, m.family ?? null, m.name ?? null, (m.variants ?? []).map((v) => v?.id)])).join("\n");
         if (seen !== signature) { signature = seen; changedAt = now; }
         settled = list.length > 0 && readyAt !== null && now - Math.max(changedAt, readyAt) >= settleMs;
         if (settled && !untilCap) break;
