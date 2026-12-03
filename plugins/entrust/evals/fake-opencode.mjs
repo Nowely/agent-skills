@@ -103,10 +103,14 @@ export async function fakeOpenCode(mode = "normal") {
       const data = state.catalogueAt ? state.catalogueAt(read, catalogue) : catalogue;
       return json({ location: { directory: u.searchParams.get("location[directory]") ?? "/fake" }, data });
     }
-    if (p === "/api/config") return json([{ type: "document", path: "/fake/opencode.json", info: state.defaultModel ? { model: state.defaultModel } : {} }]);
+    // `state.configRaw` answers /api/config as given; otherwise one document whose `model` is `state.defaultModel`.
+    if (p === "/api/config") return json(state.configRaw ?? [{ type: "document", path: "/fake/opencode.json", info: state.defaultModel ? { model: state.defaultModel } : {} }]);
     if (p === "/api/model/default") {
-      // A cold 2.4.x server answers `data: null` until the location's catalogue has loaded; `state.defaultNullReads` is how many reads do.
-      if (++defaultReads <= (state.defaultNullReads ?? 0)) return json({ location: { directory: "/fake" }, data: null });
+      // The server's own default, which is not the configured model: `state.defaultAt(read)` answers each read with a model or null,
+      // `state.defaultFailAt(read)` with an HTTP status. Entrust must never choose a model from this route.
+      const read = ++defaultReads, failed = state.defaultFailAt?.(read);
+      if (failed) return json({ error: "default unavailable" }, failed);
+      if (state.defaultAt) return json({ location: { directory: "/fake" }, data: state.defaultAt(read) });
       const [providerID, ...rest] = (state.defaultModel ?? "router/glm/flash").split("/");
       return json({ location: { directory: "/fake" }, data: catalogue.find((m) => m.providerID === providerID && m.id === rest.join("/")) ?? null });
     }
