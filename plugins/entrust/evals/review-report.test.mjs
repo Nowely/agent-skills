@@ -948,8 +948,10 @@ test("check reads the places ground found citing the diff's lines, marks each on
       ["false,false,false", (r) => { r.ideas[0].at = "docs/ledger.md:8"; }],
       ["false,true,false", (r) => { r.findings[0].at = "src/use.js:7"; }],
       ["false,false,false", (r) => { r.findings[0].at = "src/use.js:8"; }],
-      ["false,false,true", (r) => { r.coverageStructured[0].text = "`notes/old/` holds records of earlier revisions; their citations were not followed."; }],
-      ["false,false,true", (r) => { r.coverageStructured[0].text = "Not followed: `notes/old`."; }],
+      // a statement naming a folder that is not under a research/ path segment follows nothing; one naming the file does
+      ["false,false,false", (r) => { r.coverageStructured[0].text = "`notes/old/` holds records of earlier revisions; their citations were not followed."; }],
+      ["false,false,false", (r) => { r.coverageStructured[0].text = "Not followed: `notes/old`."; }],
+      ["false,false,true", (r) => { r.coverageStructured[0].text = "Not followed: `notes/old/log.md`."; }],
       ["false,false,false", (r) => { r.coverageStructured[0].text = "Not followed: `notes/ol`."; }],
       ["false,true,false", (r) => { r.coverageStructured[0].text = "`src/use.js` cites an older revision."; }],
       // a reply's places are of the previous review, as check reads its quotes: they follow nothing here
@@ -957,10 +959,19 @@ test("check reads the places ground found citing the diff's lines, marks each on
     const wrong = cases.map(([want, edit], i) => [want, i, followed(edit)]).filter(([want, , got]) => want !== got).map(([want, i, got]) => `case ${i + 1}: ${got}, not ${want}`);
     if (wrong.length) return wrong.join("\n");
     // each warning goes when what it names is followed
-    const lines = cited((r) => { r.ideas[0].at = "docs/ledger.md:3"; r.coverageStructured[0].text = "`notes/old/` was not followed."; });
+    const lines = cited((r) => { r.ideas[0].at = "docs/ledger.md:3"; r.coverageStructured[0].text = "`notes/old/log.md` was not followed."; });
     if (words(lines.warnings).length !== 1 || !words(lines.warnings)[0].startsWith("1 places outside the diff cite a line past the end")) return `lines followed: ${JSON.stringify(lines.warnings)}`;
-    const all = cited((r) => { r.ideas[0].at = "docs/ledger.md:3"; r.coverageStructured[0].text = "`notes/old/` and `src/use.js` were not followed."; });
+    const all = cited((r) => { r.ideas[0].at = "docs/ledger.md:3"; r.coverageStructured[0].text = "`notes/old/log.md` and `src/use.js` were not followed."; });
     if (words(all.warnings).length) return `all followed: ${JSON.stringify(all.warnings)}`;
+    // a folder statement follows citing files under a research/ path segment, and only those
+    const archive = [{ at: "plugins/x/research/2026-01-a/log.md:2", cites: "test/outputs.test.js:3", quote: "outputs.test.js:3 checks it", in: [1, 2] },
+      { at: "docs/research-notes/log.md:2", cites: "test/outputs.test.js:3", quote: "outputs.test.js:3 checks it", in: [1, 2] },
+      { at: "docs/log.md:2", cites: "test/outputs.test.js:3", quote: "outputs.test.js:3 checks it", in: [1, 2] }];
+    const folder = (text) => cited((r) => { r.coverageStructured[0].text = text; }, { citations: archive, citations_more: 0 }).ground.citations.list.map((x) => x.followed).join();
+    const folders = [["true,false,false", "`plugins/x/research/` was not walked."], ["true,false,false", "`plugins/x/research/2026-01-a` was not walked."], ["true,false,false", "`plugins/x/research` was not walked."],
+      ["false,false,false", "`docs/` was not walked."], ["false,false,false", "`docs/research-notes/` was not walked."], ["false,false,true", "`docs/log.md` was not walked."], ["true,false,false", "`plugins/x/research/2026-01-a/log.md` was not walked."]]
+      .map(([want, text]) => [want, text, folder(text)]).filter(([want, , got]) => want !== got).map(([want, text, got]) => `${text} ${got}, not ${want}`);
+    if (folders.length) return folders.join("\n");
     // a citation past the end without the file's length names none
     const unsized = cited(undefined, { citations: [{ ...CITATIONS[1], lines: undefined }] }).warnings.find((w) => /past the end/.test(w));
     if (!unsized?.includes("past the end of test/archive.test.js)")) return `no length: ${unsized}`;

@@ -370,7 +370,7 @@ test("the page carries who acts and the routes side by side: each route's lanes,
 });
 
 // What `ground` saved beside the record: three places outside the diff cite its lines, one past the end of its file;
-// the record follows the first by an idea in its section and the third by a coverage statement naming its directory.
+// the record follows the first by an idea in its section and the third by a coverage statement naming its file.
 test("the page carries the places outside the diff that cite its lines, each with the block that owns the cited line and its place in the diff, and whether the record follows it; the page without JavaScript lists them", () => {
   const dir = fs.mkdtempSync(`${run}/cited-`);
   for (const name of ["before.png", "after.png"]) fs.copyFileSync(`${run}/${name}`, `${dir}/${name}`);
@@ -380,7 +380,7 @@ test("the page carries the places outside the diff that cite its lines, each wit
     { at: "notes/old.md:3", cites: "test/archive.test.js:2-3", quote: "the test at test/archive.test.js:2-3" }] }));
   const record = structuredClone(THEMED);
   record.ideas.push({ title: "Follow the ledger", at: "docs/ledger.md:11", text: "E1." });
-  record.coverageStructured.push({ kind: "read", text: "`notes/` holds old notes; their citations were not followed.", sources: [{ at: "notes/old.md:1", quote: "old" }] });
+  record.coverageStructured.push({ kind: "read", text: "`notes/old.md` holds old notes; their citations were not followed.", sources: [{ at: "notes/old.md:1", quote: "old" }] });
   // report.mjs hands the model what check read from ground.json
   const files = parseDiff(diffText), { errors, owner, ground } = check(record, files, dir);
   assert.deepEqual(errors, []);
