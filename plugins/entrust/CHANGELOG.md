@@ -5,8 +5,8 @@ forensics remain in the repository references and release notes.
 
 ## Unreleased
 
-- OpenCode `status` waits for the model catalogue to settle: it re-reads until the model list and the plugin
-  inventory have held for 1.5 s, at most 5 s after the first answer, so a cold OpenCode 2.4 server no longer lists no
+- OpenCode `status` waits for the model catalogue to settle: it re-reads until the plugin inventory is not empty
+  and the model list has held for 1.5 s, at most 5 s after the first answer, so a cold OpenCode 2.4 server no longer lists no
   models. `--catalogue` reads to that cap. `CATALOGUE_SETTLED=no` says the cap came first, and
   `DESKTOP_NOT_OFFERED=` lines name Desktop models the catalogue does not offer (both also in the JSON).
 - An OpenCode worker's model check gives the first catalogue read its normal timeout and starts the five-second wait

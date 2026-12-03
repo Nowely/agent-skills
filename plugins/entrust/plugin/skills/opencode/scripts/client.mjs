@@ -161,7 +161,7 @@ export class Client {
   // The configuration's own `model`, or null when no document sets one: the server then names a default
   // nobody selected.
   // A cold 2.4.x server answers the default as null until the location's catalogue has loaded (observed on 2.4.4:
-  // about 0.5 to 0.8 s), so a configured default that reads null is read again inside the wait window, which opens
+  // null at about 0.3 s, set by about 0.6 s), so a configured default that reads null is read again inside the wait window, which opens
   // at the first answer; one that stays null is reported as none.
   async defaultModel(cwd, { signal, waitMs = CATALOGUE.capMs, pollMs = CATALOGUE.pollMs } = {}) {
     const docs = await this.call("GET", located("/api/config", cwd), undefined, { signal });

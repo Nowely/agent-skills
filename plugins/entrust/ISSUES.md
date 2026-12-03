@@ -964,7 +964,7 @@ repository was cloned. Use an isolated admissible fixture repository for this te
 
 **Evidence, level 3.** No route of OpenCode's V2 API says that a location's model list is final
 ([opencode-catalogue](research/2026-12-03-opencode-catalogue/README.md)). The adapter now waits instead: `status`
-re-reads until the model list and the plugin inventory have held for 1.5 s, at most 5 s after the first answer, and
+re-reads until the plugin inventory is not empty and the model list has held for 1.5 s, at most 5 s after the first answer, and
 says `CATALOGUE_SETTLED=no` when the cap ends first; a worker re-reads for up to 5 s after the first answer
 (`opencode/scripts/client.mjs`). On cold OpenCode 2.1.2, 2.4.3 and 2.4.4 servers the list settled within about 2 s of the
 first answer, but a plugin that takes N seconds to set up delays its models by about N, and the 2.4 models.dev refresh
@@ -979,4 +979,3 @@ naming that model; with a model the refresh removes, run a worker naming it.
 **Issue text.** Use a final-catalogue signal if OpenCode adds one (an event or a route that says a location's providers
 and plugins have settled), and until then keep the wait bounded and reported. Revisit the 1.5 s and 5 s values when new
 measurements disagree with them.
-

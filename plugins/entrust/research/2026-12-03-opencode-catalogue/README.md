@@ -74,7 +74,7 @@ What the data supports:
   seconds adds about N, so a cap of 5 s does not cover plugins slower than that, and the output says when the cap ended
   the wait (`catalogueSettled: false`).
 - `GET /api/model/default` follows the same pattern. With a project configuration that sets `model`, a cold 2.4.4
-  server answered it `200` with `data: null` for the first 0.25 to 0.5 s (and the catalogue as an empty list), then
+  server answered it `200` with `data: null` until between about 0.3 and 0.6 s after the server listened (and the catalogue as an empty list), then
   with the model; 2.1.2 blocked the first read for 0.5 s and answered the model at once. A run that reads the
   default before any catalogue read, as the driver does, would be told that no model is set, so a configured default
   that reads `null` is read again inside the usual window. (observed, one run per version)

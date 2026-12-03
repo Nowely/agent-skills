@@ -4,7 +4,8 @@ The owner asked for a review of the two latest releases, then for its meaning an
 The review read both release diffs (0.53.2..0.54.0 and 0.54.0..0.55.0), their changelog sections, the research each
 change cites, and ran the offline suites at the 0.55.0 tag. An independent checker re-read the review's claims
 against the repository (it sampled the page's escaping and could not finish the suites behind the container
-failures); a plan critic read each plan before work started.
+failures); a plan critic read each plan before work started. After the fixes, rnd's fresh reader, dispositions
+reader and auditor read the change; their points were fixed in the texts or recorded here and in ISSUES.md.
 
 ## What the review found
 

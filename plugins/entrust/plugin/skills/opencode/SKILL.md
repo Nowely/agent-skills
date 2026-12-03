@@ -53,8 +53,8 @@ prompt. The driver checks the model and requested variant on its own server befo
    that list before reporting it unavailable. This mode lists enabled catalogue entries and advertised
    variants, without Desktop's selected variant; it does not prove a model call will succeed.
    Use the same `--catalogue` check after a miss in the ordinary `SOURCE=catalogue` list or in aggregated status.
-   Both modes read the catalogue after a bounded wait: they re-read until the list and the plugin inventory have held
-   for 1.5 s, at most 5 s after the first answer; `--catalogue` always reads to that cap and returns its last list.
+   Both modes read the catalogue after a bounded wait: they re-read until the plugin inventory is not empty (or its
+   route is absent) and the model list has held for 1.5 s, at most 5 s after the first answer; `--catalogue` always reads to that cap and returns its last list.
    `CATALOGUE_SETTLED=no` (`catalogueSettled: false` in JSON) says the cap ended while the list was still changing or
    empty (with `--catalogue`, that the list had not held for 1.5 s at the cap). Run status once more before
    reporting a model missing; if it is still `CATALOGUE_SETTLED=no`, report the model as not found in an unsettled

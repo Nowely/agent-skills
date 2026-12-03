@@ -353,7 +353,7 @@ test("a Stop between catalogue reads is a cancellation, not a missing model, and
   } finally { await s.close(); }
 });
 // A cold 2.4.x server answers the configuration's default model as null until the catalogue has loaded (observed on
-// 2.4.4: about 0.5 to 0.8 s), which would read as "no model is set" and refuse MODEL: inherit.
+// 2.4.4: null at about 0.3 s, set by about 0.6 s), which would read as "no model is set" and refuse MODEL: inherit.
 const defaultReads = (s) => s.calls.filter((c) => c.path === "/api/model/default").length;
 test("the configured default model is read again while a cold server answers null for it, within the window", async () => {
   const s = await fakeOpenCode();
