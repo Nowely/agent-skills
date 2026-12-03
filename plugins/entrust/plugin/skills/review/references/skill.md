@@ -10,13 +10,12 @@ This page gives only what differs from a review of code. Read the skill's Markdo
 - **Whole skill:** diff the skill's folder against the empty tree; with git,
   `git diff $(git hash-object -t tree /dev/null) <head> -- <skill-folder>`. `range` names the command, and
   `passport.base` the empty tree.
-- **Next revision of a skill reviewed whole, or after an [rnd](../../rnd/SKILL.md) Change:** the whole skill at its new
-  state, as above, with `previous` naming the last review's record where one exists: a record of a change maps only
-  the changed lines, so only a whole record is a base for the review after it. Read what changed since as
-  [the next revision](report-data.md#the-next-revision) says; after an rnd Change, rnd's `<base>` against `<dir>`
-  shows it, and the task includes the user's messages and plan that run saved.
-- **Change or rewrite of a skill not reviewed whole before:** use the ordinary base..head diff (and `previous` for a
-  continuation).
+- **Change or rewrite of a skill:** use the ordinary base..head diff (and `previous` for a continuation). For a skill
+  reviewed whole, after an [rnd](../../rnd/SKILL.md) Change too, the base stays that review's, the empty tree, and a
+  [continuation](report-data.md#the-next-revision), where the plan offers one, reads only what changed: `carry` brings
+  each unchanged block with its meanings. Only a record of the whole skill, or a continuation of one, is a base for
+  the review after it; a record of the changed lines alone is not. After an rnd Change, rnd's `<base>` against `<dir>`
+  shows what changed since, and the task includes the user's messages and plan that run saved.
 - **Task:** the owner's words on what the skill is for, with recorded decisions and project rules that name it, each
   quoted as [the data contract](report-data.md#making-it) says. The skill's own text, its description included, is the
   change, not the task. If the request gives no owner words on what the skill is for, ask in the plan; without them
@@ -72,8 +71,8 @@ low-level call routes:
    sentence that makes several promises into separate rows; keep its address and exact lines for each. With `previous`,
    as in a continuation, this baseline is the previous head; otherwise it is the diff's base. Where the previous record
    gives the blocks of a route's steps [meanings](report-data.md#meanings), they are that route's list: each becomes a
-   row with its `text`, and its witnesses as `before`; none is listed afresh and none is dropped. List the rest as
-   above, the lines of a block carried there without meanings included.
+   row with its `text`, and its witnesses as `before`; none is listed afresh and none is dropped, a carried block's
+   meanings included.
 2. Read the **after** sources, following links, script contracts and alternate branches where the rule could now live.
     Give every listed obligation one fate with a reason and the evidence in [`skillComparison`](report-data.md#skill-comparison).
     For a loss, name the bounded area searched and why it was enough; use `unknown` when the available sources or

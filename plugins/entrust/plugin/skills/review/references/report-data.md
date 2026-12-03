@@ -78,7 +78,7 @@ comparison](#skill-comparison) for a skill revision.
    trusted checkout, writes `review.html`
    beside it and prints the report as text, every block with its description, verdict and meanings but not its lines; the
    JSON is not changed. Link [the page](#the-page).
-   In Diff › As prose, a script card whose parser is the `check.mjs` option loop and the trusted checkout used by `ground` shows
+   In Diff › As prose (By meaning on a record with meanings), a script card whose parser is the `check.mjs` option loop and the trusted checkout used by `ground` shows
    documented commands separately, with their additions and source addresses. The parser's accepted options are
    listed apart from the arguments to each command. A card without that context is labeled partial; visible
    option spellings in diff hunks do not establish which options the script accepts.
@@ -348,10 +348,14 @@ revisions. A line with two duties gives two meanings, both witnessing it.
 
 A meaning stands in the block that owns its first witnessed line and may run on past that block; the page and the
 printout name it by that place, `B12.2` for block 12's second. In a page any block of which has meanings, at least one
-meaning witnesses every added line but a structural one and a line of a block marked `carried`. Structural lines are
-blank lines, headings, the fence lines of a code block or of frontmatter, and a table's delimiter row with the header
-row directly above it; a meaning may still cite one. `carry` brings no meanings: a block it marks `carried` needs
-none, and one it brings to be judged again gets its meanings anew.
+meaning witnesses every added line but a structural one, a carried block's included. Structural lines are blank
+lines, headings, the fence lines of a code block or of frontmatter, and a table's delimiter row with the header row
+directly above it; a meaning may still cite one.
+
+In a [continuation](#the-next-revision), `carry` brings each block's meanings with it, every witness at the lines its
+block's lines moved to. A meaning that cites a line read anew, one that changed or a changed neighbour's, it leaves out
+and lists; write each again in its block, or give it a row in the [skill comparison](#skill-comparison). Until then
+`check` warns of each previous meaning that the block holding its lines here does not say again.
 
 Write each witness's `at`, then fill the quotes from the saved diff:
 
@@ -543,7 +547,8 @@ On a digest mismatch stop before mapping any response, even when the same key oc
   review whole. After `scaffold`, `node "<skill-dir>/scripts/report.mjs" carry <out>/previous/review.json
   <out>/review.json` takes over each previous block whose changed lines read the same, in the same order and found
   once: a block the previous record kept stays kept, marked `carried`, not read again; one it did not keep keeps its
-  description and is judged again. The previous requirements come with them, by their ids, so a carried block serves
+  description and is judged again. Each comes with its [meanings](#meanings).
+  The previous requirements come with them, by their ids, so a carried block serves
   what it served; each is checked again, and the export's answers add their own. So do the units and target units,
   a unit the previous record did not keep left without a verdict to judge, the mechanisms with their carried blocks,
   and each route whose every step was carried, renumbered; what pointed at the previous findings and questions is

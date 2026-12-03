@@ -16,8 +16,9 @@ forensics remain in the repository references and release notes.
   `process.exit(…)` in JavaScript and TypeScript, and warns of each exit of a script on a route that no link's new
   `exit`, finding or question answers. Each route of a skill comparison counts its rows by fate, and a skill's
   printout says text where a code review's says code.
-- The meanings of a whole-skill record are the baseline of the next revision's comparison, so a skill's next review,
-  and one after an rnd Change, reads the whole skill, with `previous` naming the last record.
+- The meanings of a whole-skill record are the baseline of the next revision's comparison. A skill's next review, one
+  after an rnd Change included, keeps that record's base, the empty tree, with `previous` naming it, so a continuation
+  reads only what changed.
 - A continuation keeps that baseline whole: `carry` brings a block's meanings with it, each witness at the lines its
   block's lines moved to, and lists a meaning that cites a line read anew instead of moving it. `check` asks a meaning
   of a carried block's lines as of any other, and warns of a previous block's meaning that its lines' block here does
@@ -27,7 +28,7 @@ forensics remain in the repository references and release notes.
   first in their own colour; Show in Diff from a script's step lands on its line; excerpts of prose wrap; the prose
   view keeps the file's line order; a step carries one number, its place in the route; Markdown links open their
   target; a skill's page says text where a code review's says code.
-- review and rnd name each other in a cycle: rnd offers a review of the whole skill after a Change's step 7, the
+- review and rnd name each other in a cycle: rnd offers a review of the skill after a Change's step 7, the
   review starts on the user's yes, and its export goes to the next rnd Change, whose step 6 verifies it against the
   record.
 
