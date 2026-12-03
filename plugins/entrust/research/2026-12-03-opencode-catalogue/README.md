@@ -65,15 +65,16 @@ first poll that listed any; "last change" is the poll that saw the list stop cha
 | second reader f1 | 2.4.4 | 328 | 454 (82) | 0 | 376 | 376 |
 
 Read across a column: on 2.1.2 the first answer arrives 0.79 to 0.88 s after spawn and the list stops changing 0.22 to
-0.90 s later; on 2.4.3 the first answer is empty and arrives 0.39 to 0.57 s after spawn (1.57 s once), the first models
+0.90 s later; on 2.4.3 the first answer is empty and arrives 0.39 to 0.68 s after spawn (1.57 s once, when the first read blocked), the first models
 0.60 to 0.74 s after it, and the list stops changing 0.60 to 0.92 s after it; the one 2.4.4 run lists models 0.38 s
 after its first answer. The longest time from the first answer to the last change in these twelve runs is 0.92 s.
 In runs d1, d3, e2 and e3 the list changed after the first models (the 11th model, `beam-free`, dropped when the
 models.dev refresh landed), so "first models" and "last change" differ there. Earlier summaries gave 0.7 to 1.8 s;
 that range measured from the first read being sent, or from spawn, and the 1.77 s value was run e1 counted from the
-blocked read's start. They are not comparable with the table. Raw per-poll data exists for every row above; the
-warm-start, delayed-plugin and late-registration figures below are from runs whose raw data was also kept, but their
-per-model lists (the five free models replaced on 2.1.2) were not recomputed here.
+blocked read's start. They are not comparable with the table. The recorded polls behind every row were kept by the researchers but are not
+tracked in this repository (they hold local paths), so the table can be re-derived only by repeating the runs; the
+warm-start, delayed-plugin and late-registration figures below come from the same untracked runs, and the per-model
+lists (the five free models replaced on 2.1.2) were not recomputed here.
 
 Warm start (same data and cache directories): 2.1.2 first read 10 models and no change in 4 s; 2.4.3 first read 0, then
 10 at 1.08 s.
@@ -92,8 +93,8 @@ What the data supports:
 - On 2.1.2 the first read blocks until plugins have activated and returns the bundled snapshot; the cold refresh that
   replaced five of the ten free models landed within about 0.9 s of the first answer (0.22 to 0.90 s in the four runs).
 - Every cold list stopped changing within 0.92 s of the first answer (table above). A wait of 1.5 s of unchanged
-  lists after the first answer, capped at 5 s, covers the twelve runs with at least 0.58 s to spare and costs 1.5 s
-  to 2 s when nothing is late. A plugin that needs N seconds adds about N, so a cap of 5 s does not cover plugins
+  lists after the first answer, capped at 5 s, covers the twelve runs with at least 0.58 s to spare. It costs 1.5 s when the list is already
+  stable at the first answer and up to about 2.4 s (0.92 s plus 1.5 s) when it changes late. A plugin that needs N seconds adds about N, so a cap of 5 s does not cover plugins
   slower than that, and the output says when the cap ended the wait (`catalogueSettled: false`).
 - `GET /api/model/default` follows the same pattern. With a project configuration that sets `model`, a cold 2.4.4
   server answered it `200` with `data: null` until between about 0.3 and 0.6 s after the server listened (and the catalogue as an empty list), then
