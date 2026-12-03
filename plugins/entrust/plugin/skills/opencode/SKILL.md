@@ -52,8 +52,13 @@ prompt. The driver checks the model and requested variant on its own server befo
    that list before reporting it unavailable. This mode lists enabled catalogue entries and advertised
    variants, without Desktop's selected variant; it does not prove a model call will succeed.
    Use the same `--catalogue` check after a miss in the ordinary `SOURCE=catalogue` list or in aggregated status.
-   `--catalogue` returns a fresh snapshot after a bounded wait. Both lists have unknown completeness
+   Both modes read the catalogue after a bounded wait: they re-read until the list and the plugin inventory have held
+   for 1.5 s, at most 5 s after the first answer; `--catalogue` always reads to that cap and returns its last list.
+   `CATALOGUE_SETTLED=no` (`catalogueSettled: false` in JSON) says the cap ended while the list was still changing or
+   empty: run status again before reporting a model missing. Both lists have unknown completeness
    (`CATALOGUE_COMPLETENESS=unknown` in text, `catalogueCompleteness` in JSON). `MODEL=none` means the list was empty.
+   `DESKTOP_NOT_OFFERED=<provider/model>` lines (`models.desktopNotOffered` in JSON) name models Desktop shows that
+   the settled catalogue does not offer; they cannot be launched until it does.
    `DEFAULT=` is the OpenCode configuration's `model`. `OPENCODE=missing` means no CLI could be resolved.
    `OPENCODE=unavailable` says why no server answered.
 2. Choose `MODEL: inherit` only when the user did not name a model family: it selects `DEFAULT` and is

@@ -2,6 +2,8 @@
 // OpenCode status: the models to choose from and the configured default, as a private local server answers for
 // the current directory's configuration, the way each run's server does. The list is the models OpenCode Desktop
 // shows in its picker that the catalogue still offers; --catalogue or a missing store selects the whole catalogue.
+// Both read the catalogue through one listing: the first read, then re-reads until the list has held still or the
+// cap, so a list read before the server finished loading is not reported as the catalogue.
 import { Client } from "./client.mjs";
 import { desktopModels, modelKey } from "./config.mjs";
 import { startLocalServer } from "./local-server.mjs";
@@ -25,7 +27,7 @@ async function observe(cwd) {
   try {
     const client = new Client({ config: server.config });
     const { version } = await client.probe();
-    const catalogue = await (fullCatalogue ? client.refreshedModels(cwd) : client.models(cwd));
+    const { models: catalogue, settled } = await client.listModels(cwd, { untilCap: fullCatalogue });
     const preset = await client.defaultModel(cwd);
     const desktop = fullCatalogue ? {} : await desktopModels();
     const offered = (m) => catalogue.find((c) => c.providerID === m.providerID && c.id === m.modelID);
@@ -33,11 +35,14 @@ async function observe(cwd) {
       const variants = (c.variants ?? []).map((v) => v?.id).filter(Boolean);
       return { providerID: c.providerID, modelID: c.id, variant: variants.includes(variant) ? variant : null, variants };
     };
+    // Desktop shows these but the settled catalogue does not offer them: they cannot be launched until it does.
     const models = desktop.models
-      ? { source: "desktop", note: null, list: desktop.models.filter(offered).map((m) => entry(offered(m), m.variant)) }
-      : { source: "catalogue", note: fullCatalogue ? null : desktop.absent ?? desktop.error, list: catalogue.map((c) => entry(c)) };
+      ? { source: "desktop", note: null, list: desktop.models.filter(offered).map((m) => entry(offered(m), m.variant)),
+          desktopNotOffered: desktop.models.filter((m) => !offered(m)).map(modelKey) }
+      : { source: "catalogue", note: fullCatalogue ? null : desktop.absent ?? desktop.error, list: catalogue.map((c) => entry(c)), desktopNotOffered: [] };
     if (desktop.error) process.stderr.write(`entrust: ${desktop.error}; listing the whole catalogue\n`);
-    return { status: "ready", configured: true, version, cli: server.config.cli, default: preset ? modelKey(preset) : null, catalogueCompleteness: "unknown", models };
+    return { status: "ready", configured: true, version, cli: server.config.cli, default: preset ? modelKey(preset) : null,
+      catalogueCompleteness: "unknown", catalogueSettled: settled, models };
   } catch (e) { return { status: "unavailable", configured: null, error: e.message }; }
   finally { await server.close(); }
 }
@@ -54,7 +59,9 @@ else {
   if (!seen.models.list.length) console.log("MODEL=none");
   for (const m of seen.models.list)
     console.log(`MODEL=${modelKey(m)} variant=${m.variant ?? "none"} variants=${m.variants.join(",") || "none"}`);
+  for (const key of seen.models.desktopNotOffered) console.log(`DESKTOP_NOT_OFFERED=${key}`);
   console.log(`CATALOGUE_COMPLETENESS=${seen.catalogueCompleteness}`);
+  console.log(`CATALOGUE_SETTLED=${seen.catalogueSettled ? "yes" : "no"}`);
   console.log(`CLI_SOURCE=${seen.cli.source}`);
   console.log(`CLI_PATH=${seen.cli.path === null ? "unknown" : JSON.stringify(seen.cli.path)}`);
 }

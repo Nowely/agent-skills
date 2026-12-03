@@ -73,8 +73,16 @@ even when the Desktop store exists. It retains provider and model IDs separately
 display name is not the provider key. `MODEL: inherit` selects the configuration's `model` and is
 refused when none is set; a plan pins its resolved ID. An explicit model is checked by exact catalogue ID.
 Full catalogue means unfiltered by Desktop's store; it is still a snapshot of unknown completeness.
+No route says a location's catalogue is final (measurements and sources: the repository's research,
+`research/2026-12-03-opencode-catalogue/`), so status reads it
+through one listing: the first read, then re-reads every 250 ms until the list is non-empty, the plugin inventory
+is not empty and the model and variant IDs have held for 1.5 s, at most 5 s after the first answer (`--catalogue`
+reads to that cap and returns the last list). When the cap ends first, `CATALOGUE_SETTLED=no`. A model Desktop shows
+that the settled list lacks is reported as `DESKTOP_NOT_OFFERED`, never dropped silently.
 The worker rereads its location's catalogue on a miss until the exact enabled ID and requested variant
-appear together or the wait expires.
+appear together or its 5-second window, which opens when the first answer arrives, expires. HTTP 503 inside the
+window is retried, any other HTTP error fails at once, and a window that ends during a read is reported as a model
+or variant that did not appear, not as a transport failure.
 
 Reports attribute only observed invocation messages and commands. Root and child usage are distinct.
 Unknown command exit, usage, delivery or cancellation cannot become a fabricated zero or success.

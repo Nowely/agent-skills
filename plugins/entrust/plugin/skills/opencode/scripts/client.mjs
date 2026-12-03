@@ -1,9 +1,21 @@
 import { setTimeout as delay } from "node:timers/promises";
 import { modelKey, SERVER_USER } from "./config.mjs";
 
-const CATALOGUE_WAIT_MS = 5000;
-const CATALOGUE_POLL_MS = 250;
-const CATALOGUE_REFRESH_MS = 4000;
+// No route of the V2 server says that a location's model catalogue is final: the plugin-activation wait of
+// 2.1.2 (up to 5 s, then HTTP 503), the plugin inventory and the `plugin.updated` event cover plugins only, and a
+// refreshed or late-registering catalogue changes without a signal. What is measured
+// (research/2026-12-03-opencode-catalogue/README.md, Linux x64, no credentials):
+//   2.4.x answers the first read with `[]` in about 0.1 s (once it blocked 1.2 s) and the models arrive about
+//   0.7 s later; every cold list was stable 0.7 to 1.8 s after the first response;
+//   2.1.2 blocks the first read until plugins have activated (a 3 s plugin: 3.6 s) and answers 503 after about 5 s;
+//   a variant can appear about 3.75 s after its model with no event.
+// So a read waits for a window that opens when the first response arrives, and the listing helper takes the list
+// that has held for SETTLE_MS, giving up at the cap. The first request keeps the client's own timeout.
+export const CATALOGUE = {
+  capMs: 5000, // the window after the first response
+  pollMs: 250, // between re-reads
+  settleMs: 1500, // how long a non-empty list (and plugin inventory) must stay unchanged
+};
 
 export class ApiError extends Error {
   constructor(message, status = null) { super(message); this.status = status; }
@@ -62,29 +74,86 @@ export class Client {
     if (!Array.isArray(models)) throw new ApiError("/api/model: expected a model array");
     return models.filter((m) => m?.enabled === true && typeof m.providerID === "string" && typeof m.id === "string");
   }
-  async refreshedModels(cwd) {
-    const started = performance.now();
-    const signal = AbortSignal.timeout(CATALOGUE_WAIT_MS);
-    await this.models(cwd, { signal });
-    // The first read starts loading the location. A later snapshot can gain or lose models.
-    await delay(Math.max(0, CATALOGUE_REFRESH_MS - (performance.now() - started)), undefined, { signal });
-    return this.models(cwd, { signal });
+  // The location's plugin inventory: "empty" until its plugins have activated, "ready" once it lists some, and
+  // "none" where the route does not exist or answers in a shape that cannot say.
+  async pluginInventory(cwd, { signal } = {}) {
+    try {
+      const inventory = await this.call("GET", located("/api/plugin", cwd), undefined, { unwrap: true, signal });
+      return !Array.isArray(inventory) ? "none" : inventory.length ? "ready" : "empty";
+    } catch (e) {
+      if (e.status === 404) return "none";
+      if (signal?.aborted) throw e;
+      return "empty";
+    }
   }
-  // Use catalogue id: aliases can share an upstream modelID and have different variants.
-  async model(ref, cwd, { variant = null, signal, waitMs = CATALOGUE_WAIT_MS } = {}) {
-    const deadline = AbortSignal.timeout(waitMs);
-    const readSignal = signal ? AbortSignal.any([signal, deadline]) : deadline;
-    let model;
-    do {
-      const catalogue = await this.models(cwd, { signal: readSignal });
-      model = catalogue.find((m) => m.providerID === ref.providerID && m.id === ref.modelID);
-      if (model) {
-        const variants = (model.variants ?? []).map((v) => v?.id).filter(Boolean);
-        if (variant === null || variants.includes(variant)) return { ...ref, variants };
+  // The catalogue as a window of reads sees it: the first read keeps the client's request timeout, the window
+  // opens when the first response arrives (an HTTP 503 included), and the list is re-read every `pollMs` until it
+  // is non-empty, the plugin inventory is not empty and the model and variant ids have held for `settleMs`. A
+  // window that ends while a read is in flight returns the last list read; `settled` says whether it had held.
+  // `untilCap` keeps reading to the cap, for the full-catalogue listing. HTTP 503 is retried; any other error,
+  // and the caller's `signal`, end the listing at once.
+  async listModels(cwd, { signal, capMs = CATALOGUE.capMs, pollMs = CATALOGUE.pollMs, settleMs = CATALOGUE.settleMs, untilCap = false } = {}) {
+    let deadline = null, readSignal = signal, models = null, unavailable = null;
+    let signature = null, since = 0, inventory = "empty", settled = false;
+    const open = () => {
+      if (deadline) return;
+      deadline = AbortSignal.timeout(capMs);
+      readSignal = signal ? AbortSignal.any([signal, deadline]) : deadline;
+    };
+    for (;;) {
+      try {
+        const list = await this.models(cwd, { signal: readSignal });
+        open();
+        models = list;
+        if (inventory !== "none") inventory = await this.pluginInventory(cwd, { signal: readSignal });
+        const now = performance.now();
+        const seen = list.map((m) => `${m.providerID}/${m.id}:${(m.variants ?? []).map((v) => v?.id).join(",")}`).sort().join("\n");
+        if (seen !== signature) { signature = seen; since = now; }
+        settled = list.length > 0 && inventory !== "empty" && now - since >= settleMs;
+        if (settled && !untilCap) break;
+      } catch (e) {
+        if (signal?.aborted) throw e;
+        if (deadline?.aborted) break;
+        if (e.status !== 503) throw e;
+        unavailable = e;
+        open();
       }
-      try { await delay(CATALOGUE_POLL_MS, undefined, { signal: readSignal }); }
-      catch (e) { if (signal?.aborted || !deadline.aborted) throw e; }
-    } while (!deadline.aborted);
+      try { await delay(pollMs, undefined, { signal: readSignal }); }
+      catch (e) { if (signal?.aborted) throw e; break; }
+    }
+    if (models === null) throw unavailable;
+    return { models, settled };
+  }
+  // Use catalogue id: aliases can share an upstream modelID and have different variants. The window opens at the
+  // first response; a model, and its variant when one is asked for, must appear together inside it.
+  async model(ref, cwd, { variant = null, signal, waitMs = CATALOGUE.capMs, pollMs = CATALOGUE.pollMs } = {}) {
+    let deadline = null, readSignal = signal, model = null, unavailable = null, answered = false;
+    const open = () => {
+      if (deadline) return;
+      deadline = AbortSignal.timeout(waitMs);
+      readSignal = signal ? AbortSignal.any([signal, deadline]) : deadline;
+    };
+    for (;;) {
+      try {
+        const catalogue = await this.models(cwd, { signal: readSignal });
+        open();
+        answered = true;
+        model = catalogue.find((m) => m.providerID === ref.providerID && m.id === ref.modelID);
+        if (model) {
+          const variants = (model.variants ?? []).map((v) => v?.id).filter(Boolean);
+          if (variant === null || variants.includes(variant)) return { ...ref, variants };
+        }
+      } catch (e) {
+        if (signal?.aborted) throw e;
+        if (deadline?.aborted) break;
+        if (e.status !== 503) throw e;
+        unavailable = e;
+        open();
+      }
+      try { await delay(pollMs, undefined, { signal: readSignal }); }
+      catch (e) { if (signal?.aborted) throw e; break; }
+    }
+    if (!answered) throw unavailable;
     const key = modelKey(ref), seconds = waitMs / 1000;
     const reason = model ? `variant ${variant} was not advertised for ${key}` : `model ${key} did not appear`;
     throw new ApiError(`${reason} within ${seconds} seconds; no substitute selected`);
