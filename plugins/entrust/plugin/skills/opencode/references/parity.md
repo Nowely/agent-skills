@@ -75,38 +75,28 @@ in the data directory: macOS `~/Library/Application Support/ai.opencode.desktop`
 ## Model selection and evidence
 
 No server route says which models a user prefers, and Entrust does not guess it from Desktop: a named family is
-resolved on the OpenCode catalogue. `status.mjs --catalogue` lists the enabled catalogue newest release first
-(`time.released`), then by provider ID and model ID in code-unit order; a model with no release date sorts after the
-dated ones. When one provider offers the family, its newest model is used and its exact ID reported; several
-providers, or a requested version the catalogue lacks, are asked about. The configuration can shorten the catalogue
-with `disabled` models and `provider.use` policies. It retains provider and model IDs separately; a router display
-name is not the provider key. `MODEL: inherit` selects the configuration's `model`, read as OpenCode reads it
-(the last `document` entry of `/api/config` that sets `model`, as `provider/model` or an object), and waits for that
-exact ID in the catalogue; `/api/model/default` is never asked, because a server that has not loaded the configured
-model answers null and then its own fallback. A `#variant` in the configured model is not inherited, as OpenCode's own
-default does not take it. Inherit is refused when none is set; a plan pins its resolved ID. An explicit model is
-checked by exact catalogue ID.
+resolved on the OpenCode catalogue by [Select and launch](../SKILL.md#select-and-launch), which owns the rule, the
+order of the list and the wait. It retains provider and model IDs separately; a router display name is not the
+provider key. The configuration can shorten the catalogue with `disabled` models and `provider.use` policies. An
+explicit model is checked by exact catalogue ID; a plan pins its resolved ID.
 
-Plain `status.mjs` adds Desktop's stored entries for display. Desktop keeps, in its own store (`drafts.sqlite` in its
-data directory, above; read only), the entries it marks `visibility: show` and the variant stored for each; status
-lists those the catalogue still offers in stored order, and without that store the whole catalogue. This is not
-Desktop's picker, which also shows models that are visible by default and sorts by display name, and it never selects
-a model or a variant: `VARIANT:` is one the chosen model advertises, picked by the effort policy. Full catalogue means
-unfiltered by Desktop's store; it is still a snapshot of unknown completeness.
+`MODEL: inherit` runs the model the configuration names, read as OpenCode reads it: the last `document` entry of
+`/api/config` that sets `model`, as `provider/model` or an object. `/api/model/default` is never asked, because a
+server that has not loaded the configured model answers null and then its own fallback. A `#variant` in the configured
+model is not inherited, as OpenCode's own default does not take it.
+
+Desktop's store (`drafts.sqlite`, above; read only) keeps the entries Desktop marks `visibility: show` and the variant
+stored for each. Plain status lists those the catalogue still offers, in stored order, for display. Desktop's picker
+also shows models that are visible by default and sorts by display name, so the stored list is neither the picker nor
+a selector, and its variants never choose a `VARIANT:`.
+
 No route says a location's catalogue is final (measurements and sources: the repository's research,
-`research/2026-12-03-opencode-catalogue/`), so status reads it
-through one listing: the first read, then re-reads every 250 ms until the list is non-empty, the plugin inventory
-is not empty and the model and variant IDs, in order, have held for 1.5 s since the later of the last change and the inventory becoming ready, at most 5 s after the first answer. The inventory
-lists OpenCode's built-in plugins once the location has activated (89 to 103 entries in the measurements), so a
-user with no plugins of their own still settles. `--catalogue` reads to the cap and returns the last list;
-`CATALOGUE_SETTLED=yes` there means the last read met the same test, `no` that the list was still changing or empty.
-When the cap ends first in the default mode, `CATALOGUE_SETTLED=no`. The order of the list is part of the test, and a
-list is reported settled only with its own inventory read. A stored Desktop entry that the settled list lacks is
-reported as `DESKTOP_NOT_OFFERED`, never dropped silently.
-The worker rereads its location's catalogue on a miss until the exact enabled ID and requested variant
-appear together or its 5-second window, which opens when the first answer arrives, expires. HTTP 503 inside the
-window is retried, any other HTTP error fails at once, and a window that ends during a read is reported as a model
-or variant that did not appear, not as a transport failure.
+`research/2026-12-03-opencode-catalogue/`), so status waits as SKILL.md's step 1 says. The plugin inventory lists
+OpenCode's built-in plugins once the location has activated (89 to 103 entries in the measurements), so a user with no
+plugins of their own still settles. The worker's own check rereads its location's catalogue on a miss until the exact
+enabled ID and requested variant appear together or its 5-second window, which opens when the first answer arrives,
+expires. HTTP 503 inside the window is retried, any other HTTP error fails at once, and a window that ends during a
+read is reported as a model or variant that did not appear, not as a transport failure.
 
 Reports attribute only observed invocation messages and commands. Root and child usage are distinct.
 Unknown command exit, usage, delivery or cancellation cannot become a fabricated zero or success.

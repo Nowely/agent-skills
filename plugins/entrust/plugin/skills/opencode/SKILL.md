@@ -18,7 +18,7 @@ existing OpenCode configuration and credentials; there is no server to configure
 own session. Continuing a worker reuses that session under a fresh report path.
 On every platform, Entrust prefers OpenCode Desktop's CLI when it is strictly newer than the CLI on PATH or no
 PATH CLI is present (where it looks: [parity](references/parity.md#where-desktop-keeps-its-files)). Set
-`ENTRUST_OPENCODE=path` to use PATH, or set it to an absolute executable path.
+`ENTRUST_OPENCODE` to the literal value `path` to use PATH, or to an absolute executable path.
 
 ## Route named models
 
@@ -45,14 +45,14 @@ What an explicit request authorizes the provider to receive is the shared call p
 If the user supplied a complete `provider/model` ID, skip step 1 and keep that exact ID in the plan or
 prompt. The driver checks the model and requested variant on its own server before submitting input.
 
-1. Run `node <skill-dir>/scripts/status.mjs --catalogue` once for every named family in the request. It starts a
-   private server for the current directory, as a worker's does, and lists `MODEL=` lines for the enabled catalogue
-   models (`SOURCE=catalogue`): newest release first, then provider ID, then model ID in code-unit order, a model
-   without a release date after the dated ones, each with the variants it advertises. It does not prove a model call
-   will succeed. Plain `node <skill-dir>/scripts/status.mjs` lists, for display only, the entries Desktop's store
-   marks `visibility: show`, in stored order, that the catalogue still offers (`SOURCE=desktop`; the whole
-   catalogue without that store), each with the variant stored for it. That list is not Desktop's picker and
-   never selects a model.
+1. Run `node <skill-dir>/scripts/status.mjs --catalogue` once for the whole request: one call lists the catalogue
+   for every named family. It starts a private server for the current directory, as a worker's does, and lists
+   `MODEL=` lines for the enabled catalogue models (`SOURCE=catalogue`): newest release first, then provider ID, then
+   model ID in code-unit order, a model without a release date after the dated ones, each with the variants it
+   advertises. It does not prove a model call will succeed. Plain `node <skill-dir>/scripts/status.mjs` lists, for
+   display only, the entries Desktop's store marks `visibility: show`, in stored order, that the catalogue still
+   offers (`SOURCE=desktop`; the whole catalogue without that store), each with the variant stored for it. That list
+   is not Desktop's picker and never selects a model.
    Both modes read the catalogue after a bounded wait: they re-read until the plugin inventory is not empty (or its
    route is absent) and the model list, in order, has held for 1.5 s, at most 5 s after the first answer;
    `--catalogue` always reads to that cap and returns its last list. `CATALOGUE_SETTLED=no`
@@ -65,14 +65,18 @@ prompt. The driver checks the model and requested variant on its own server befo
    own fallback. `OPENCODE=missing` means no CLI could be resolved. `OPENCODE=unavailable` says why no server answered.
 2. Choose `MODEL: inherit` only when the user did not name a model family: it runs `DEFAULT`, waits for that exact
    model to appear in the catalogue, does not inherit a `#variant` written in the configuration, and is refused when
-   `DEFAULT` is `none`. When the user names a family such as DeepSeek or GLM, resolve it on the `--catalogue` list
-   (by its IDs and names), never on Desktop's list. If one provider offers the family, use its first listed model,
-   the newest, and report the exact ID chosen; its `VARIANT:` is one it advertises, chosen by the effort policy
-   below. If more than one provider offers the family, or the requested version is not in the list, ask, showing the
-   exact IDs. If the list has `CATALOGUE_SETTLED=no`, run status once more; if it is still `no`, apply this rule to
-   that last list and report that the catalogue may have been incomplete. If no model of the family is listed,
-   report the unresolved family before launching. Never use `inherit` or another family for that request;
-   preserve an explicitly requested version or exact ID. A
+   `DEFAULT` is `none`. When the user names a family such as DeepSeek or GLM, resolve it on the `--catalogue` list,
+   never on Desktop's list. A model belongs to the family when the name the user gave appears in the `provider/model`
+   text of its `MODEL=` line, ignoring case (display names are not listed). Apply, in this order:
+   (a) the user asked for a version (such as GLM 5.2) that no model of the family in the list has: ask, showing the
+   exact IDs, even when one provider offers the family; (b) more than one provider offers the family: ask, showing
+   the exact IDs; (c) one provider offers it, and the requested version if any is present: use that provider's
+   first listed model that has the version, the newest, and report the exact ID chosen, with a `VARIANT:` that model
+   advertises, chosen by the effort policy below; (d) no model of the family is listed: report the unresolved
+   family before launching. If the list says `CATALOGUE_SETTLED=no`, run `status.mjs --catalogue` once more; if it
+   still says `no`, apply (a) to (d) to that last list and report that the catalogue may have been incomplete,
+   also when the answer is (d). Never use `inherit` or another family for that request; preserve an explicitly
+   requested version or exact ID. A
    continuation retains its previous model and variant. Explicit `MODEL: provider/model` overrides
    selection; preserve slashes inside the model ID.
    `VARIANT:` must be advertised by that model; `EFFORT:` is an alias for an explicit variant. A requested
