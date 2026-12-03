@@ -65,15 +65,14 @@ prompt. The driver checks the model and requested variant on its own server befo
    `OPENCODE=unavailable` says why no server answered.
 2. Choose `MODEL: inherit` only when the user did not name a model family: it selects `DEFAULT` and is
    refused when that is `none`. When the user names a family such as DeepSeek or GLM, use the first listed
-   model of that family when the route is unambiguous, with its listed variant as `VARIANT:` when permitted by
-   the effort policy below; never use `inherit` or another family for that request. Preserve an explicitly
-   requested version or exact ID; if only a different version is offered, or several routes are ambiguous,
-   show the alternatives and ask for a choice. If no model of the family is
+   model of that family — Desktop's list, or the catalogue without Desktop's store — with its listed variant as
+   `VARIANT:` when the effort policy below permits; run `--catalogue` only when the family is absent from that
+   list, then use the first model of the family it lists. Ask, showing the exact IDs, only when more than one
+   provider offers the family or the requested version is not offered; preserve an explicitly requested version
+   or exact ID. Never use `inherit` or another family for that request. If no model of the family is
    listed after the catalogue check, report the unresolved family before launching. A
    continuation retains its previous model and variant. Explicit `MODEL: provider/model` overrides
    selection; preserve slashes inside the model ID.
-   A single visible route in a snapshot does not establish uniqueness. If route selection depends on it,
-   show the exact IDs observed and ask for a choice unless the user already chose the route or delegated that choice.
    `VARIANT:` must be advertised by that model; `EFFORT:` is an alias for an explicit variant. A requested
    variant is not proof of the provider's effective reasoning effort. Under orchestrate use its
    [model and effort policy](../orchestrate/SKILL.md#capacity-and-models); otherwise the coordinator chooses low,
