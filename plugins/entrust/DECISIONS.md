@@ -238,7 +238,7 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
 ## D20. opencode resolves a named model family on the OpenCode catalogue, newest release first, and asks only when several providers offer it or the requested version is missing.
 
 - Date: 2026-12-03
-- Word: [release-review][relrev], «Owner decisions», items 1, 3, 9, 10 and 11.
+- Word: [release-review][relrev], «Owner decisions», items 1, 3, 9, 10, 11 and 14.
 - Stands at: opencode's [SKILL.md](plugin/skills/opencode/SKILL.md), «Select and launch».
 - Rejected: Desktop's stored list as the source, first in the order Desktop stores it (this entry's first form, the
   same day), because Desktop's picker also shows models it makes visible itself and sorts them by name, so Entrust's
@@ -249,7 +249,9 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
   oldest release (`glm-4.5` before `glm-5.1`); asking when the catalogue has not settled twice, because the owner
   prefers a choice from the last list with its incompleteness said; the variant Desktop keeps for a model, because
   Desktop's list is for display only (item 9) and the effort policy chooses among the variants the catalogue
-  advertises.
+  advertises; matching a family on the route text (`provider/model`), because a route such as `glm-gateway/deepseek-v3`
+  matched «GLM» (the owner's second review, point 1) — the model's identity decides, the exact family line first;
+  a newest-first rule across adapters, because each adapter keeps its own routing and D20 applies within OpenCode.
 - Evidence: the owner's review of PR 140, point 3 (Desktop's visibility and ordering rules); the two disagreeing
   sentences of step 2 at entrust 0.55.0; [the catalogue measurements][occat].
 

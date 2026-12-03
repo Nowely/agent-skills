@@ -52,6 +52,11 @@ Answers given in the session to the coordinator's questions, with the option cho
     перечню странно. Обдумай логически» — the route is defined by what makes an edit mechanical, not by a list of
     fields.
 13. rnd's readers on the review fixes: «Запустить обоих, D12 оставить» — the fresh reader and the auditor run again.
+14. Which lines a family request covers, after the owner's second review showed that matching on route text picked
+    a model of another family: «Основная, если есть» — a family line named exactly like the request (`glm`) is used
+    alone, its sub-lines (`glm-flash`, `glm-flash-free`) only when named; without such a line (DeepSeek), the lines
+    that start with the request's name. Matching uses the model's identity (`family`, else `name`, else the upstream
+    model ID), never the provider or route ID.
 
 ## Not changed, left as questions
 
