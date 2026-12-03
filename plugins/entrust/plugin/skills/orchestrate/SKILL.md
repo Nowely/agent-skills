@@ -58,7 +58,7 @@ user conversation and the synthesis; agents do the work.
    verified, pending and blocked, in their language.
 7. After the verifier, draft the answer and have it read as [answer.md](references/answer.md) says. Lint the draft
    with `node "<skill-dir>/scripts/lint-draft.mjs" --agents "<Model> <id>, …" --receipts <ledger> <draft>`, the
-   workers' and the verifier's ledgers as receipts (`--help` defines them). On the mechanical-edit route below, skip the draft and the lint: finish with the worker's receipt as [answer.md](references/answer.md) says.
+   workers' and the verifier's ledgers as receipts (`--help` defines them). On the mechanical-edit route below, use the worker's ledger alone.
 
 ## The default team
 
@@ -90,9 +90,8 @@ owner. Report an explicit rejection as failed and a missing read-back as unverif
 A provider, model or route other than the host's own appears only when the user names it, in the conversation or
 the user's or project's instructions (CLAUDE.md, AGENTS.md). Each named model the host runs natively is native. For any other, run
 `node "<skill-dir>/scripts/adapter-status.mjs" --skip <the adapter of the host's own provider>` and route each named
-model through the adapter that offers it on its catalogue, newest release first within one adapter; if two adapters
-offer the family, ask the user which. Desktop's stored list is display only and does not choose the adapter or the
-model. Then follow [external.md](references/external.md) and that adapter's page.
+model through the adapter that lists it; for OpenCode, "lists it" means `status.mjs --catalogue --family <name>`
+of the opencode adapter, run only when OpenCode is a candidate route (Desktop's stored list is display only). Then follow [external.md](references/external.md) and that adapter's page.
 Nothing proposes another provider unprompted, a cross-family second opinion included. The
 [main proxy mode](references/main-proxy.md) is the proxy skill's.
 

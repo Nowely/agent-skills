@@ -41,7 +41,7 @@ Include the information below; its labels are not required section names:
   shell and tool restrictions. Give read and write permissions separate items when both apply; put the card link
   with temporary writes. For an action outside the requested permissions, say that approval must come before execution.
 - Checks: who verifies what and which evidence decides; only when the plan has an external route, or a usage window
-  is near its limit: the adapter status's source, the OpenCode catalogue's source and settle state, the newest release first it picked (Desktop's list is display only), the quota windows and the exact launch validation.
+  is near its limit: the adapter status's source and freshness, the OpenCode catalogue's source and settle state (Desktop's list is display only), the quota windows and the exact launch validation.
 
 Show worker concurrency only when it affects parallel work; count nested workers by the host's rules.
 
