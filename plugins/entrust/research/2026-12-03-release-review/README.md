@@ -57,6 +57,12 @@ Answers given in the session to the coordinator's questions, with the option cho
     alone, its sub-lines (`glm-flash`, `glm-flash-free`) only when named; without such a line (DeepSeek), the lines
     that start with the request's name. Matching uses the model's identity (`family`, else `name`, else the upstream
     model ID), never the provider or route ID.
+15. How a release runs, after the owner was asked to approve the package and CI on `main` was awaited for 0.55.1:
+    «Не нужно доп подтверждения», «Не жди сиай», then «Если я прошу оформить релиз, это значит что нужно делать это
+    немедленно, а не ждать причины не делать этого. Если валилось в main, значит main уже не важно что там будет.
+    Пусть даже трижды красный сиай» — and on macOS: «Если машина под мак не выделилась за минуту, будто и ждать нечего
+    его - не критично» — a release request is the approval; no CI, Ubuntu or macOS, is waited for. Recorded as the
+    repository's D7.
 
 ## Not changed, left as questions
 
