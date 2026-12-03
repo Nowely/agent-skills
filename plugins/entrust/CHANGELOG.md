@@ -3,7 +3,7 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
-## Unreleased
+## 0.55.1 — 2026-12-03
 
 - OpenCode `status` waits for the model catalogue to settle: once the plugin inventory is not empty, it re-reads
   until the model list, in order, has held for 1.5 s, at most 5 s after the first answer, so a cold OpenCode 2.4
