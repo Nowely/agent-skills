@@ -16,10 +16,9 @@ Resolve `<skill-dir>` to this installed directory. The adapter starts a private 
 installed `opencode` CLI for each worker and stops it when that worker finishes. It uses the user's
 existing OpenCode configuration and credentials; there is no server to configure. Every worker gets its
 own session. Continuing a worker reuses that session under a fresh report path.
-Entrust prefers OpenCode Desktop's CLI when it is strictly newer than the CLI on PATH or no PATH CLI is
-present: the bundled copy (macOS `OpenCode.app` in `/Applications` or `~/Applications`, the Windows per-user
-install, Linux `/opt/OpenCode`) or the copy Desktop stages in its data directory, whichever has the highest
-stable version. Set `ENTRUST_OPENCODE=path` to use PATH, or set it to an absolute executable path.
+On every platform, Entrust prefers OpenCode Desktop's CLI when it is strictly newer than the CLI on PATH or no
+PATH CLI is present (where it looks: [parity](references/parity.md#where-desktop-keeps-its-files)). Set
+`ENTRUST_OPENCODE=path` to use PATH, or set it to an absolute executable path.
 
 ## Route named models
 
@@ -57,10 +56,14 @@ prompt. The driver checks the model and requested variant on its own server befo
    Both modes read the catalogue after a bounded wait: they re-read until the list and the plugin inventory have held
    for 1.5 s, at most 5 s after the first answer; `--catalogue` always reads to that cap and returns its last list.
    `CATALOGUE_SETTLED=no` (`catalogueSettled: false` in JSON) says the cap ended while the list was still changing or
-   empty: run status again before reporting a model missing. Both lists have unknown completeness
+   empty (with `--catalogue`, that the list had not held for 1.5 s at the cap). Run status once more before
+   reporting a model missing; if it is still `CATALOGUE_SETTLED=no`, report the model as not found in an unsettled
+   catalogue and ask for an exact `provider/model` or a later retry. Both lists have unknown completeness
    (`CATALOGUE_COMPLETENESS=unknown` in text, `catalogueCompleteness` in JSON). `MODEL=none` means the list was empty.
    `DESKTOP_NOT_OFFERED=<provider/model>` lines (`models.desktopNotOffered` in JSON) name models Desktop shows that
-   the settled catalogue does not offer; they cannot be launched until it does.
+   the settled catalogue does not offer. Do not launch them: report each as not offered (rerun status once first
+   when `CATALOGUE_SETTLED=no`). A family whose only Desktop models are not offered counts as absent from the
+   Desktop list, so step 2's `--catalogue` search applies.
    `DEFAULT=` is the OpenCode configuration's `model`. `OPENCODE=missing` means no CLI could be resolved.
    `OPENCODE=unavailable` says why no server answered.
 2. Choose `MODEL: inherit` only when the user did not name a model family: it selects `DEFAULT` and is
@@ -68,7 +71,8 @@ prompt. The driver checks the model and requested variant on its own server befo
    model of that family — Desktop's list, or the catalogue without Desktop's store — with its listed variant as
    `VARIANT:` when the effort policy below permits; run `--catalogue` only when the family is absent from that
    list, then use the first model of the family it lists. Ask, showing the exact IDs, only when more than one
-   provider offers the family or the requested version is not offered; preserve an explicitly requested version
+   provider offers the family or the requested version is not offered, judged on the list just read (Desktop's, or
+   the catalogue's when `--catalogue` was used); preserve an explicitly requested version
    or exact ID. Never use `inherit` or another family for that request. If no model of the family is
    listed after the catalogue check, report the unresolved family before launching. A
    continuation retains its previous model and variant. Explicit `MODEL: provider/model` overrides

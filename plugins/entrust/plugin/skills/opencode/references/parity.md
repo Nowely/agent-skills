@@ -62,6 +62,16 @@ The installed server's `/openapi.json`, actual responses and pinned upstream sou
 over examples for other versions: [server docs](https://opencode.ai/v2/docs/api),
 [the V2 migration guide](https://opencode.ai/v2/docs/migrate-v1).
 
+## Where Desktop keeps its files
+
+Desktop's CLI is looked for in its bundle and in the copies Desktop stages as `<data>/cli/<version>-<arch>/`; the
+highest stable version wins. Labels: the macOS bundle (`OpenCode.app` in `/Applications` or `~/Applications`) and the
+staged layout are source-confirmed; the Windows install root (`%LOCALAPPDATA%\Programs\ai.opencode.desktop`) comes
+from the installer's NSIS macro plus electron-builder's default and is unverified; Linux `/opt/OpenCode` is an
+electron-builder convention and is unverified. None was observed on a machine. The model store is `drafts.sqlite`
+in the data directory: macOS `~/Library/Application Support/ai.opencode.desktop`, Windows
+`%APPDATA%\ai.opencode.desktop`, Linux `${XDG_CONFIG_HOME:-~/.config}/ai.opencode.desktop` (the last two unverified).
+
 ## Model selection and evidence
 
 No server route says which models a user prefers. OpenCode Desktop keeps the ones it shows in its
@@ -77,8 +87,11 @@ Full catalogue means unfiltered by Desktop's store; it is still a snapshot of un
 No route says a location's catalogue is final (measurements and sources: the repository's research,
 `research/2026-12-03-opencode-catalogue/`), so status reads it
 through one listing: the first read, then re-reads every 250 ms until the list is non-empty, the plugin inventory
-is not empty and the model and variant IDs have held for 1.5 s, at most 5 s after the first answer (`--catalogue`
-reads to that cap and returns the last list). When the cap ends first, `CATALOGUE_SETTLED=no`. A model Desktop shows
+is not empty and the model and variant IDs have held for 1.5 s, at most 5 s after the first answer. The inventory
+lists OpenCode's built-in plugins once the location has activated (89 to 103 entries in the measurements), so a
+user with no plugins of their own still settles. `--catalogue` reads to the cap and returns the last list;
+`CATALOGUE_SETTLED=yes` there means the last read met the same test, `no` that the list was still changing or empty.
+When the cap ends first in the default mode, `CATALOGUE_SETTLED=no`. A model Desktop shows
 that the settled list lacks is reported as `DESKTOP_NOT_OFFERED`, never dropped silently.
 The worker rereads its location's catalogue on a miss until the exact enabled ID and requested variant
 appear together or its 5-second window, which opens when the first answer arrives, expires. HTTP 503 inside the

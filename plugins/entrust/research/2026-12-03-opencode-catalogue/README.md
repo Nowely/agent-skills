@@ -87,8 +87,9 @@ What the data supports:
 ## Desktop packaging (prod channel, app id `ai.opencode.desktop`)
 
 At v2.4.3 Desktop is Electron with electron-builder (`packages/desktop/package.json`, `electron-builder.config.ts`),
-not Tauri. No Desktop binary was observed on any platform; every cell below is read from source unless it says
-convention.
+not Tauri. No Desktop install was observed on any machine. Labels used below: source-confirmed (macOS bundle and
+staged layout, read from the pinned source); unverified (Windows install root: the installer's NSIS macro plus
+electron-builder's default; Linux `/opt/OpenCode`: an electron-builder convention).
 
 | Platform | Bundled CLI | Version file | Model store | Label |
 | --- | --- | --- | --- | --- |
@@ -125,5 +126,7 @@ rows are unverified against a real install.
 - Linux x64 only; a macOS or Windows server may differ in start time.
 - Plugin delays were synthetic; real plugins (package installs, network) can take longer than the 5 s cap.
 - The 2.4.4 result is one cold run.
-- Desktop facts are source-only; `/opt/OpenCode`, the Windows install root and the app-data locations are conventions.
+- Desktop facts are source-only and none was observed: the macOS bundle and staged layout are source-confirmed; the
+  Windows install root (NSIS macro plus electron-builder default), `/opt/OpenCode` (electron-builder convention) and
+  the Windows and Linux app-data locations are unverified.
 - Not changed: pre-release Desktop builds (they are other apps and their versions are rejected).
