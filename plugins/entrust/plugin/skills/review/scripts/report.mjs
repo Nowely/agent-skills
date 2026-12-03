@@ -4,6 +4,7 @@
 //   node report.mjs scaffold <diff> <review.json>   write the record's mechanical part: one block per run of changed lines
 //   node report.mjs carry <previous/review.json> <review.json>   on a fresh scaffold, take over the previous record's blocks whose lines are unchanged
 //   node report.mjs lines <diff | review.json>   print every changed line of a diff, or of a record's saved diff, with its address
+//   node report.mjs witness <review.json>   fill each meaning's witness that has an address and no quote from the saved diff
 //   node report.mjs comparisons <review.json> [<base-root> <head-root>]   emit the independent reader's source inventory as JSON
 //   node report.mjs ground <review.json> <repo>   read every quote at its place in the repository, list the entry points
 //                                          the changed code makes and the places outside the diff that cite its lines,
@@ -21,11 +22,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { address, blank, changedLines, numberOf, parseDiff } from "./diff.mjs";
 import { comparisons } from "./comparisons.mjs";
-import { candidatesOf, checkoutOf, citationsOf, cliEvidenceOf, driftOf, GROUND, HEADING } from "./ground.mjs";
+import { candidatesOf, checkoutOf, citationsOf, cliEvidenceOf, driftOf, placeOf, GROUND, HEADING } from "./ground.mjs";
 import { labelsOf, languageOf } from "./labels.mjs";
 import { createSyntax } from "./highlight.mjs";
 import { page } from "./page.mjs";
-import { check, compact, lineRead, modelOf, mechanismCounts, observationCurrent, ownerOf, routeMatrix, sameRevision, sourceOf, staleCarried, weightCountsText, weightOverview, ACTORS, ESTABLISHED, VERDICTS, PURPOSES, SHOTS } from "./review.mjs";
+import { check, compact, isSkillReview, lineRead, modelOf, mechanismCounts, observationCurrent, ownerOf, routeMatrix, sameRevision, sourceOf, staleCarried, weightCountsText, weightOverview, ACTORS, ESTABLISHED, VERDICTS, PURPOSES, SHOTS } from "./review.mjs";
 
 const cited = (ids) => ids?.length ? ` (${ids.join(", ")})` : "";
 // What a block or unit rests on: its findings, or for a question the questions it waits on.
@@ -42,7 +43,10 @@ function witnessBlock(quote) {
 
 // The review in the shape SKILL.md gives the report. The full text carries the decision cards, the tradeoffs and
 // the coverage limits: the critic and the verifier read this, not the page, so nothing analytical lives only in HTML.
-function markdown(review, { blocks, requirements, units, target, mechanisms, scenarios, together, questions, screens, key, recordSha, purpose, carried, ground, skillComparison }, t) {
+function markdown(review, { blocks, requirements, units, target, mechanisms, scenarios, together, questions, screens, key, recordSha, purpose, carried, ground, skillComparison, files, meanings }, words) {
+  // A skill's review says "text" where a code review says "code": the variant takes its key's place wherever it is asked.
+  const variant = isSkillReview(files) ? { "units": "units.skill", "evidence.read": "evidence.read.skill", "route.unchanged": "route.unchanged.skill" } : {};
+  const t = Object.assign((key, n, m) => words(variant[key] ?? key, n, m), { count: words.count });
   const list = (items, line) => items?.length ? items.map(line) : [t("none")];
   const word = (kind, value) => t(`${kind}.${value}`), capital = (text) => text[0].toUpperCase() + text.slice(1);
   const coverageWord = (kind) => t(kind === "not_checked" ? "coverage.not-checked" : `coverage.${kind}`);
@@ -89,6 +93,15 @@ function markdown(review, { blocks, requirements, units, target, mechanisms, sce
   const citing = [...loose.reduce((m, c) => m.set(c.file, [...(m.get(c.file) ?? []), c]), new Map())];
   const resultWord = (r) => ({ pass: t("check.result.pass"), fail: t("check.result.fail"), "could-not-run": t("check.result.could-not-run"), observed: t("check.result.observed") })[r];
   const skillSides = { before: "skill.compare.before", after: "skill.compare.after", searched: "skill.compare.searched" };
+  // The meanings of the skill's pages, by block, and their totals: what each page holds, the lines two or more meanings
+  // witness, and the meanings that run on past the block that owns their first line.
+  const meaningLines = (b) => (meanings?.byBlock[b.id] ?? []).map((m) => `  - B${b.id}.${m.n} ${m.text} (${m.witnesses.map((w) => w.at).join(", ")})`);
+  const meaningTotals = () => {
+    const all = Object.entries(meanings.byBlock).flatMap(([id, list]) => list.map((m) => ({ m, b: blocks[id - 1] }))), times = new Map();
+    for (const { m, b } of all) for (const n of m.lines) times.set(`${b.path}\n${n}`, (times.get(`${b.path}\n${n}`) ?? 0) + 1);
+    const shared = [...times.values()].filter((n) => n > 1).length, past = all.filter(({ m, b }) => m.lines.some((n) => !b.added.includes(n))).length;
+    return `${t("meanings")}: ${meanings.count}. ${meanings.files.map((f) => `${f.path}: ${t("meanings.page", f.count, f.cover)}`).join("; ")}. ${capital(t("meanings.shared", shared))}. ${capital(t("meanings.past", past))}.`;
+  };
   const obligations = skillComparison ? [`## ${t("skill.compare")}`, t("skill.compare.note"), ...skillComparison.routes.flatMap((route) => [
     `### ${markdownText(route.currentTitle ?? route.previousTitle)}`,
     ...["before", "after"].map((key) => `${t(skillSides[key])}: ${markdownText(skillComparison[key].revision ?? t("p.compare.unknown"))} · ${t("passport.diffSha")} ${skillComparison[key].diff}`),
@@ -160,7 +173,8 @@ function markdown(review, { blocks, requirements, units, target, mechanisms, sce
     // lines stay on the page and in `lines`.
     `## ${t("map")}`, `${t("map-summary", blocks.length)} ${VERDICTS.map((v) => `${word("verdict", v)}: ${blocks.filter((b) => b.verdict === v).length}`).join("; ")}.`,
     `${t("purpose")}: ${PURPOSES.map((p) => `${t(`purpose.${p}`)} ${purpose.counts[p].blocks}`).join("; ")}. ${t("purpose.lines-note")}`,
-    ...blocks.map((b) => `- B${b.id} \`${b.path}:${b.where}\`: ${b.does ? `${b.does} ` : ""}${b.serves.length ? `${t("serves")} ${b.serves.join(", ")}` : t("serves-nothing")}. ${capital(word("verdict", b.verdict))}${grounds(b)}${b.carried ? ` (${t("carried").toLowerCase()})` : ""}.${b.whole ? ` ${t("whole")}: ${b.whole}` : ""}`),
+    ...(meanings ? [meaningTotals()] : []),
+    ...blocks.flatMap((b) => [`- B${b.id} \`${b.path}:${b.where}\`: ${b.does ? `${b.does} ` : ""}${b.serves.length ? `${t("serves")} ${b.serves.join(", ")}` : t("serves-nothing")}. ${capital(word("verdict", b.verdict))}${grounds(b)}${b.carried ? ` (${t("carried").toLowerCase()})` : ""}.${b.whole ? ` ${t("whole")}: ${b.whole}` : ""}`, ...meaningLines(b)]),
     ...requirements.filter((r) => !r.blocks.length).map((r) => `- ${t("requirement")} ${r.id}: ${t("no-block")}.`), "",
     ...(review.challenges?.length ? [`## ${t("challenges")}`, ...review.challenges.map((c, index) =>
       `${index + 1}. ${t(`challenger.${c.from}`)}: ${c.point} ${capital(t(`outcome.${c.outcome}`))}: ${c.note}${c.at ? ` (\`${c.at}\`)` : ""}`), ""] : []),
@@ -297,6 +311,29 @@ function carry(previousPath, target) {
   return { kept, judge: carriedBlocks.length - kept, fresh: rest.length, routes: [routes.length, (prev.routes ?? []).length], unsourced };
 }
 
+// The quotes a reviewer leaves to the script: each witness of a meaning with an address and no quote takes its full lines
+// from the new side of the saved diff, read after the digest check. A quote that is there stays as it is; an address
+// that side does not hold refuses the record, and nothing is written.
+function witness(target) {
+  const review = JSON.parse(fs.readFileSync(target, "utf8")), { files, fault } = changeOf(review, path.dirname(path.resolve(target)));
+  if (fault) throw new Error(fault);
+  const newSide = new Map(files.map((f) => [f.path, new Map(f.hunks.flat().filter((l) => l.kind !== "del").map((l) => [l.new, l.text.replace(/\r$/, "")]))]));
+  const refused = [];
+  let filled = 0, kept = 0;
+  (Array.isArray(review.blocks) ? review.blocks : []).forEach((block, i) => (Array.isArray(block?.meanings) ? block.meanings : []).forEach((meaning, j) =>
+    (Array.isArray(meaning?.witnesses) ? meaning.witnesses : []).forEach((w, k) => {
+      if (w?.at === undefined) return;
+      if (w.quote !== undefined) { kept++; return; }
+      const p = typeof w.at === "string" ? placeOf(w.at) : null, side = p && p.to >= p.from && newSide.get(p.path);
+      const lines = side ? Array.from({ length: p.to - p.from + 1 }, (_, n) => side.get(p.from + n)) : [undefined];
+      if (lines.includes(undefined)) refused.push(`block ${i + 1} meaning ${j + 1} witness ${k + 1}: ${w.at}`);
+      else { w.quote = lines.join("\n"); filled++; }
+    })));
+  if (refused.length) throw new Error(`The new side of the saved diff does not hold these ${refused.length} addresses, and nothing was written:\n${refused.map((r) => `- ${r}`).join("\n")}`);
+  fs.writeFileSync(target, `${JSON.stringify(review, null, 2)}\n`);
+  return { filled, kept };
+}
+
 // The diff a record judges is the copy saved beside it, checked against its digest.
 function changeOf(review, directory) {
   if (review.diff === undefined) return { files: [], fault: "the record has no saved diff" };
@@ -322,6 +359,9 @@ try {
     if (fault) throw new Error(fault);
     const inventory = comparisons(review, files, process.argv[4], process.argv[5]);
     console.log(JSON.stringify(inventory, null, 2));
+  } else if (command === "witness" && argument) {
+    const made = witness(argument);
+    console.log(`${argument}: ${made.filled} quotes written from the saved diff; ${made.kept} quotes that were there left as they were. Run check.`);
   } else if (command === "lines" && argument) {
     // A record's own diff when given a record, so the addresses are the ones its check reads.
     const files = argument.endsWith(".json") ? (({ files, fault }) => { if (fault) throw new Error(fault); return files; })(
@@ -351,18 +391,19 @@ try {
   } else if (["render", "check"].includes(command) && argument) {
     const bytes = fs.readFileSync(argument), review = JSON.parse(bytes.toString("utf8")), directory = path.dirname(path.resolve(argument));
     const trustedRepo = process.argv[4] ? path.resolve(process.argv[4]) : undefined;
-    const { files, fault } = changeOf(review, directory), { errors, warnings = [], owner, ground = null, checkout, skillComparison } = fault
+    const { files, fault } = changeOf(review, directory), { errors, warnings = [], owner, ground = null, checkout, skillComparison, meanings = null } = fault
       ? { errors: [fault], owner: new Map() } : check(review, files, directory, trustedRepo);
     if (errors.length) {
       console.error(`The review does not match the diff; fix these ${errors.length} and check again:\n${errors.map((e) => `- ${e}`).join("\n")}`);
       process.exit(1);
     }
     // The record's identity is computed from its bytes, never stored in it; the page and the printout carry it.
-    const model = { ...modelOf(review, files, owner, directory), recordSha: createHash("sha256").update(bytes).digest("hex"), ground, skillComparison };
+    const model = { ...modelOf(review, files, owner, directory), recordSha: createHash("sha256").update(bytes).digest("hex"), ground, skillComparison, meanings };
     for (const warning of warnings) console.error(`warning: ${warning}`);
     // One verdict over a large block is where a needless part hides: the check cannot see decisions, only size. A block
-    // that says in "whole" why it is one decision is not warned of; the printout carries the reason to the critic.
-    for (const b of model.blocks.filter((b) => b.verdict === "keep" && !b.whole && b.weightLines.added + b.weightLines.removed >= 40))
+    // that says in "whole" why it is one decision is not warned of; the printout carries the reason to the critic. Nor
+    // is one with meanings, which lists its parts.
+    for (const b of model.blocks.filter((b) => b.verdict === "keep" && !b.whole && !b.meanings && b.weightLines.added + b.weightLines.removed >= 40))
       console.error(`warning: block ${b.id} (${b.path} ${b.where}) keeps ${b.weightLines.added + b.weightLines.removed} lines under one verdict; divide it, or say in "whole" why it is one decision`);
     for (const [ids, what] of [[model.unasked.unlinked, "serve no requirement"], [model.unasked.assumed, "serve only requirements to confirm"]])
       if (ids.length) console.error(`warning: kept blocks ${ids.join(", ")} ${what}; name what each serves, or make it a question or an idea for the owner`);
@@ -376,7 +417,7 @@ try {
     fs.writeFileSync(target, page(review, files, model, { syntax, directory, cliContracts }));
     console.log(`${markdown(review, model, labelsOf(review))}\n\n${labelsOf(review)("page")}: ${target}`);
   } else {
-    console.error("usage: report.mjs scaffold <diff> <review.json> | report.mjs carry <previous/review.json> <review.json> | report.mjs lines <diff | review.json> | report.mjs ground <review.json> <repo> | report.mjs comparisons <review.json> [<base-root> <head-root>] | report.mjs check <review.json> [<repo>] | report.mjs render <review.json> [<repo>]");
+    console.error("usage: report.mjs scaffold <diff> <review.json> | report.mjs carry <previous/review.json> <review.json> | report.mjs lines <diff | review.json> | report.mjs witness <review.json> | report.mjs ground <review.json> <repo> | report.mjs comparisons <review.json> [<base-root> <head-root>] | report.mjs check <review.json> [<repo>] | report.mjs render <review.json> [<repo>]");
     process.exit(2);
   }
 } catch (error) {

@@ -178,3 +178,81 @@ export function skillComparisonFixture() {
   }] };
   return { ...current, before: prev, beside: { "previous.json": bytes, "previous.diff": prev.diff }, marker };
 }
+
+// One small skill as an all-added diff with no repository, read by meaning: its page in blocks that interleave, a
+// reference page, and a script read by its jobs and exits. Witnesses are read from the saved patch. Exit 2 of the
+// script has nothing that explains it, so check warns of it once, and of nothing else.
+export function meaningsFixture() {
+  const page = "skills/demo/SKILL.md", limits = "skills/demo/references/limits.md", script = "skills/demo/scripts/check.mjs";
+  const lastWord = "albatross";
+  const text = {
+    [page]: ["---", "name: demo", "description: Uploads a file the user names, after asking.", "---", "# Demo",
+      "Upload one file the user names.",
+      "1. Ask before uploading; stop on refusal.",
+      "2. Check the file with `node scripts/check.mjs <file>`.",
+      "3. Upload the file within the limits below.",
+      "",
+      "| Limit | Value |", "|---|---|", "| files | 2 |", "| size | 10 MB |",
+      "",
+      `When the user names several files, ask about each one in turn and upload only those the user agrees to; keep a receipt for every upload, say which file was refused and why, and report the batch as done only after the last file, never before the ${lastWord}`,
+      "See [the limits](references/limits.md#limits).",
+      "",
+      "```sh", "node scripts/check.mjs upload.txt", "```"],
+    [limits]: ["## Limits", "- At most 2 files per upload.", "- At most 10 MB each.", "- After a refusal, ask again before another upload."],
+    [script]: ["#!/usr/bin/env node", "// Checks a file before it is uploaded: exits 2 on a call without a file,", "// 1 when the file is over the size limit, and 0 when it passes.",
+      'import fs from "node:fs";', "const file = process.argv[2];", "if (!file) {", '  console.error("usage: check.mjs <file>");', "  process.exit(2);", "}",
+      "const failed = fs.statSync(file).size > 10 * 1024 * 1024;", "process.exit(failed ? 1 : 0);"],
+  };
+  const diff = Object.entries(text).map(([file, lines]) => [`diff --git a/${file} b/${file}`, "new file mode 100644", "--- /dev/null", `+++ b/${file}`,
+    `@@ -0,0 +1,${lines.length} @@`, ...lines.map((line) => `+${line}`)].join("\n")).join("\n") + "\n";
+  const at = (file, from, to = from) => ({ at: `${file}:${from}${to === from ? "" : `-${to}`}`, quote: text[file].slice(from - 1, to).join("\n") });
+  const meaning = (words, ...witnesses) => ({ text: words, witnesses });
+  const record = {
+    title: "The demo skill, whole", language: "en", range: "skills/demo from the empty tree",
+    diff: { file: "source.diff", sha256: createHash("sha256").update(diff).digest("hex") },
+    passport: { repository: "fixture", base: "the empty tree", head: "demo-head", reviewedAt: "2026-01-01" },
+    change: { goal: "Add the demo skill.", parts: ["Its page, its limits and its check."], sources: ["task.md"] },
+    verdict: "The skill asks before an upload and checks the file.", now: "No skill uploads files.", target: "The skill as written.", recommendation: "Explain exit 2.",
+    requirements: [{ id: 1, text: "Upload a file only after the user agrees.", source: "task", sources: [{ at: "task.md:1", quote: "Upload a file only after the user agrees." }] }],
+    findings: [], questions: [],
+    units: [{ name: "check", jobs: ["refuses a call without a file, exiting 2", "exits 1 when the file is over 10 MB, and 0 when it passes"], verdict: "keep", reason: "Two jobs of one short check, read whole." }],
+    blocks: [
+      { path: page, added: "1-6, 11-14", does: "The skill's name and trigger, and the limits of an upload.", serves: [1], verdict: "keep", meanings: [
+        meaning("The skill is named demo.", at(page, 2)),
+        meaning("The skill is for uploading a file the user names, after asking.", at(page, 3)),
+        meaning("One upload takes one file the user names.", at(page, 6)),
+        meaning("At most 2 files are uploaded.", at(page, 13)),
+        meaning("A file is at most 10 MB.", at(page, 14))] },
+      { path: page, added: "7-10", does: "The steps of an upload.", serves: [1], verdict: "keep", meanings: [
+        meaning("Ask the user before uploading.", at(page, 7)),
+        meaning("Stop when the user refuses.", at(page, 7)),
+        meaning("Check the file with the script before uploading it.", at(page, 8)),
+        meaning("Upload the file only within the limits of the table.", at(page, 9), at(page, 13, 14))] },
+      { path: page, added: "15-21", does: "How a batch is handled, where the limits are, and the check's command.", serves: [1], verdict: "keep", meanings: [
+        meaning("Ask about each named file in turn, and report the batch only once the last file is handled.", at(page, 16)),
+        meaning("The limits are stated in references/limits.md.", at(page, 17)),
+        meaning("The check runs as `node scripts/check.mjs upload.txt`.", at(page, 19, 21))] },
+      { path: limits, added: "1-4", does: "The limits of an upload.", serves: [1], verdict: "keep", meanings: [
+        meaning("At most 2 files per upload.", at(limits, 2)),
+        meaning("A file is at most 10 MB.", at(limits, 3)),
+        meaning("After a refusal, ask again before another upload.", at(limits, 4))] },
+      { path: script, added: "1-11", unit: "check", does: "Refuses a call without a file and fails a file over the size limit.", serves: [1], verdict: "keep" },
+    ],
+    routes: [{ title: "Upload a file", requirements: [1],
+      steps: [{ block: 2, actor: "session", role: "Asks the user before uploading." },
+        { block: 2, actor: "user", userWait: true, role: "Agrees to the upload or refuses it." },
+        { block: 5, actor: "script", role: "Checks the file against the size limit." },
+        { block: 2, actor: "session", role: "Uploads the file." },
+        { block: 4, actor: "session", role: "Tells the user which limit the file breaks." }],
+      phases: [{ title: "Ask", outcome: "The user agrees or refuses.", steps: [1, 2] },
+        { title: "Check and upload", outcome: "The file is uploaded, or the user learns which limit it breaks.", steps: [3, 4, 5] }],
+      links: [{ from: 1, to: 2, via: "the question of step 1" }, { from: 2, to: 3, via: "the user's yes, then the command of step 2" },
+        { from: 3, to: 4, via: "the check passes the file", exit: 0 }, { from: 3, to: 5, via: "the file is over the limit", exit: 1 }] }],
+    coverage: "Every added line was read.",
+  };
+  // What the cases assert on: the line that holds two duties, the long line and its last word, the page's blocks in
+  // line order (block 1 has a gap that block 2 fills), and the exit nothing explains.
+  const facts = { page, limits, script, twoDuties: { line: 7, block: 2, meanings: [1, 2] }, longLine: { line: 16, lastWord },
+    segments: [1, 2, 1, 3], unanswered: { line: 8, code: 2 } };
+  return { record, diff, beside: { "task.md": "Upload a file only after the user agrees.\n" }, facts };
+}
