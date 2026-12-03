@@ -461,14 +461,17 @@ test("the settled listing also waits for a non-empty plugin inventory, and drops
 });
 // Readiness belongs to the snapshot that is returned: the order of the list is part of it, the settle interval starts
 // when the plugin inventory is ready, and a list is not reported settled before its own inventory read has finished.
-test("a listing whose catalogue turns empty while the inventory read hits the cap returns the empty list as not settled", async () => {
+test("a listing whose cap cuts the inventory read of a new list returns that list, not settled, after the stalled read was made", async () => {
   const s = await fakeOpenCode();
   try {
     assert.equal(typeof Client.prototype.listModels, "function");
-    s.catalogueAt = (read, [first, second]) => read <= 4 ? [first, second] : [];
+    s.pluginAt = () => [];
+    s.catalogueAt = (read, [first, second]) => read <= 4 ? [first, second] : [first];
     s.pluginDelayAt = (read) => read >= 5 ? 1500 : 0;
     const out = await new Client({ config: { url: s.url } }).listModels(cwd, { pollMs: 20, settleMs: 50, capMs: 400, untilCap: true });
-    assert.deepEqual(out, { models: [], settled: false });
+    assert.equal(pluginReads(s), 5, "the inventory was empty through read 4, and the fifth read is the one the cap cut");
+    assert.deepEqual(out, { models: out.models, settled: false });
+    assert.deepEqual(ids(out.models), ["deepseek/flash"], "the list of the read whose inventory read was cut, not the list before it");
   } finally { await s.close(); }
 });
 test("the same models in a different order on every read are never settled", async () => {
@@ -500,6 +503,19 @@ test("the settle interval starts when the inventory became ready, not when the l
     const { settled } = await new Client({ config: { url: s.url } }).listModels(cwd, LISTING);
     assert.equal(settled, true);
     assert.ok(catalogueReads(s) >= 8, `a list unchanged since read 1 still waits settleMs after the inventory is ready at read 5: ${catalogueReads(s)} reads`);
+  } finally { await s.close(); }
+});
+test("a listing compares the order it returns: release dates that flip the first model late leave it unsettled until the new first has held", async () => {
+  const s = await fakeOpenCode();
+  try {
+    assert.equal(typeof Client.prototype.listModels, "function");
+    const { newestFirst } = await import("../plugin/skills/opencode/scripts/client.mjs");
+    // The API order never changes; the newest release moves from the first model to the second at read 5.
+    s.catalogueAt = (read, [first, second]) => [{ ...first, time: { released: read < 5 ? 200 : 100 } }, { ...second, time: { released: read < 5 ? 100 : 200 } }];
+    const { models, settled } = await new Client({ config: { url: s.url } }).listModels(cwd, { pollMs: 20, settleMs: 200, capMs: 3000, order: newestFirst });
+    assert.deepEqual(ids(models), ["glm/flash", "deepseek/flash"], "the list is returned in the order it was compared in");
+    assert.equal(settled, true);
+    assert.ok(catalogueReads(s) >= 14, `the new first model held for settleMs after read 5: ${catalogueReads(s)} reads`);
   } finally { await s.close(); }
 });
 test("a listing whose cap ends while the list still changes or is empty returns the last list as not settled", async () => {
@@ -2305,7 +2321,7 @@ test("status lists the stored Desktop entries that the catalogue offers, in stor
     assert.deepEqual(data.models, { source: "desktop", note: null, list: [
       { providerID: "router", modelID: "glm/flash-fast", variant: null, variants: [], family: null, name: "GLM fast", upstreamModelID: "glm/flash" },
       { providerID: "router", modelID: "deepseek/flash", variant: "high", variants: ["high"], family: null, name: "Flash", upstreamModelID: "deepseek/flash" }],
-      desktopNotOffered: ["router/retired"] });
+      desktopNotOffered: ["router/retired"], desktopNotOfferedProvisional: false });
     assert.equal(data.catalogueCompleteness, "unknown"); assert.equal(data.catalogueSettled, true);
     const text = await statusRun(s, { format: "text", desktop });
     assert.match(text.out, /^MODEL=router\/deepseek\/flash variant=high variants=high family=none name="Flash" upstream=deepseek\/flash\nDESKTOP_NOT_OFFERED=router\/retired\nCATALOGUE_COMPLETENESS=unknown\nCATALOGUE_SETTLED=yes\n/m);
@@ -2319,6 +2335,20 @@ test("status without a Desktop model missing from the catalogue prints no DESKTO
     assert.deepEqual((await statusRun(s, { desktop })).data.models.desktopNotOffered, []);
     assert.doesNotMatch((await statusRun(s, { format: "text", desktop })).out, /DESKTOP_NOT_OFFERED/);
     assert.deepEqual((await statusRun(s)).data.models.desktopNotOffered, []);
+  } finally { await s.close(); }
+});
+test("a Desktop entry the catalogue lacks is reported as provisional while the catalogue has not settled", async () => {
+  const s = await fakeOpenCode();
+  try {
+    s.catalogueAt = (read, [first, second]) => read % 2 ? [first] : [first, second];
+    const desktop = await desktopStore(tempDir("entrust-opencode-status-provisional-"), { user: [
+      { providerID: "router", modelID: "deepseek/flash", visibility: "show" }, { providerID: "router", modelID: "retired", visibility: "show" }], recent: [], variant: {} });
+    const json = await statusRun(s, { desktop });
+    assert.equal(json.data.catalogueSettled, false);
+    assert.deepEqual([json.data.models.desktopNotOffered, json.data.models.desktopNotOfferedProvisional], [["router/retired"], true]);
+    const text = await statusRun(s, { format: "text", desktop });
+    assert.match(text.out, /^DESKTOP_NOT_OFFERED=router\/retired provisional=yes$/m);
+    assert.match(text.out, /^CATALOGUE_SETTLED=no$/m);
   } finally { await s.close(); }
 });
 test("catalogue mode includes enabled models hidden or absent in Desktop without changing the default list", async () => {
