@@ -1,0 +1,129 @@
+# OpenCode model catalogue readiness and Desktop packaging (2026-12-03)
+
+Two questions behind entrust 0.54.0 and 0.55.0's OpenCode adapter:
+
+1. Does the OpenCode V2 server offer any signal that a location's model catalogue is final, so that `status` and a
+   worker's model check could wait for it instead of guessing a delay?
+2. Where do OpenCode Desktop builds put the CLI they ship and the model store they keep, on macOS, Windows and Linux?
+
+Both are answered from the public source at pinned tags and from runs of the released CLI binaries. The labels used
+below: **observed** (a run on this container), **source** (read from the pinned source, not run), **convention**
+(a framework default not stated in the OpenCode source), **unverified** (nothing read or run supports it).
+
+## Method
+
+- Catalogue timings: the released Linux x64 builds of `@opencode/cli` 2.1.2, 2.4.3 and, for one cold run, 2.4.4 were
+  started with `serve --hostname 127.0.0.1 --port 0` as the adapter starts them. Each run used an empty home and
+  empty XDG directories, a random server password, no provider credentials and an empty project directory, so only
+  the built-in free `opencode` models exist (10 or 11 models, not the 16 to 20 a signed-in user has). Each run
+  polled `GET /api/model?location[directory]=<project>` and `GET /api/plugin?location[directory]=<project>` every
+  100 ms for six seconds from the first read and listened to `GET /api/event`. Times below are milliseconds after the
+  process was spawned unless they say "after the first read". Every server was killed afterwards.
+- A local plugin whose `setup` waits 3 s (and one that waits 7 s) and a plugin that registers a model transform 3 s
+  after `setup` returns were used to separate plugin settlement from other catalogue changes.
+- Source: `https://raw.githubusercontent.com/anomalyco/opencode/v2.1.2/` and `.../v2.4.3/` (the same tags are served
+  under `sst/opencode`); Desktop packaging: `https://raw.githubusercontent.com/sst/opencode/v2.4.3/packages/desktop/`.
+- Each fact was re-checked by a second reader who re-ran the binaries and re-fetched the sources; where the second
+  reader disagreed the corrected value is used here.
+
+## Is there a "catalogue is final" signal? No
+
+| Candidate | Finding | Label |
+| --- | --- | --- |
+| `GET /api/model` waits for plugins (2.1.2 only) | The handler waits up to 5 s for the location's plugins to activate (`packages/server/src/handlers/model.ts`, `packages/server/src/location.ts`), then answers HTTP 503. A 3 s plugin made the first read take 3.6 s; a 7 s plugin made it answer 503 after 5.1 s, and a retry then blocked until activation finished (2.5 s) and answered 200. The wait is gone in 2.4.3 and 2.4.4 (no `awaitPlugins` in either file); the served OpenAPI text says "The snapshot may precede initial plugin settlement." in both. | source + observed |
+| `GET /api/info` | No readiness field (`version`, `pid`, `urls`, `paths`, `capabilities`, and `hostname` from 2.4.3). Server-wide, not per location. | observed |
+| `POST /api/plugin/await-activation` | Exists only in an older beta build. 404 on 2.1.2 and 2.4.3. | observed |
+| `plugin.updated` on `GET /api/event` | Fires after plugin setup ends (3.85 s after spawn on 2.1.2 and 4.2 s on 2.4.3 for the 3 s plugin) and again on any later inventory change. Volatile by contract ("events during disconnection are missed"), so a client must subscribe before the location is first touched. It does not cover a plugin that registers later by itself. | source + observed |
+| `GET /api/plugin` inventory | `[]` until the location's first activation ends, then 89 to 90 entries (2.1.2) or 102 to 103 (2.4.3). It is not a catalogue-final signal: in cold 2.4.3 runs models appeared before the inventory in one run, and in two others the list changed again about 145 ms after the inventory filled. | observed |
+| `models-dev.refreshed` (global event) | Published only when the fetched body differs from the cache digest, so it fires on a cold cache (1.2 to 1.8 s after spawn on 2.1.2; 2.0 and 2.9 s in two 2.4.3 runs) and never on a warm start. Absence means nothing. | source + observed |
+| `model.updated` (location event) | A "changed" signal that fires for the refresh and for a plugin's late transform. It never says "last". | observed |
+
+Consequence: nothing marks the catalogue final. What exists settles plugins only. List changes after that (the
+models.dev refresh on a cold cache, a plugin registering later) have no covering signal, so a bounded poll until the
+list stops changing is the strongest design the routes allow. `catalogueCompleteness` therefore stays `unknown`.
+
+## Observed timings
+
+Cold runs (no cache), each row one run, ms after spawn unless noted:
+
+| Version | Server listening | First `/api/model` read | Models in the first answer | List changed again | Stable after the first read |
+| --- | --- | --- | --- | --- | --- |
+| 2.1.2 (3 runs) | 308 to 371 | 350 to 409; the read itself took 444 to 470 | 10 | at 1.03 to 1.78 s | 0.68 to 1.37 s |
+| 2.4.3 (3 runs) | 265 to 410 | 307 to 466; the read took 84 to 104 | 0 | 0 to 10 or 11 models at 0.99 to 1.31 s, then to 10 at 1.25 to 1.42 s | 0.84 to 1.02 s |
+| 2.4.3 (4 further runs by the second reader) | | | 0 | models arrived 0.71 to 0.76 s after the first read | 0.71 to 0.91 s; one run: the first read blocked 1.17 s and the list was stable only 1.77 s after it |
+| 2.4.4 (1 cold run) | | first read 82 ms | 0 | 10 models 0.46 s after the first read | stable |
+
+Warm start (same data and cache directories): 2.1.2 first read 10 models and no change in 4 s; 2.4.3 first read 0, then
+10 at 1.08 s.
+
+Delayed plugin (3 s `setup`): 2.1.2 blocks the first read for 3.3 to 3.6 s (also for a second, cold directory on a warm
+server: 3.26 s); 2.4.3 answers 0 models in 39 to 104 ms and the plugin's change is visible at 4.1 to 5.0 s.
+
+Late registration (a plugin adds a model transform 3 s after `setup` returned): the catalogue changed at 3.7 to 3.8 s
+and a model that had had no variants for about 3 s gained one, with no `plugin.updated`. A variant can therefore appear
+after its model with nothing to announce it.
+
+What the data supports:
+
+- The first read on 2.4.x usually answers an empty list in about 0.1 s but once blocked for 1.2 s; the models arrive about
+  0.7 s later. A single read, which `status` used before this change, shows `MODEL=none` against a Desktop store.
+- On 2.1.2 the first read blocks until plugins have activated and returns the bundled snapshot; the cold refresh that
+  replaced five of the ten free models landed 0.7 to 1.4 s later.
+- Every cold list was stable 0.7 to 1.8 s after the first response. A wait of 1.5 s of unchanged lists after the first
+  response, capped at 5 s, covers the measured cases and costs 1.5 s to 2 s when nothing is late. A plugin that needs N
+  seconds adds about N, so a cap of 5 s does not cover plugins slower than that, and the output says when the cap ended
+  the wait (`catalogueSettled: false`).
+- `GET /api/model/default` follows the same pattern. With a project configuration that sets `model`, a cold 2.4.4
+  server answered it `200` with `data: null` for the first 0.25 to 0.5 s (and the catalogue as an empty list), then
+  with the model; 2.1.2 blocked the first read for 0.5 s and answered the model at once. A run that reads the
+  default before any catalogue read, as the driver does, would be told that no model is set, so a configured default
+  that reads `null` is read again inside the usual window. (observed, one run per version)
+- A model seen early in a catalogue can leave it when a later refresh lands (the 11th model of the cold 2.4.3 runs);
+  the worker's check returns on the first match, so it can pass a model a later list drops. Not changed here.
+- The model check a worker runs before creating a session now opens its 5 s window when the first response arrives,
+  retries HTTP 503 inside the window (2.1.2's plugin-wait timeout), and reports a window that ends mid-read as "did not
+  appear", not as a transport failure.
+
+## Desktop packaging (prod channel, app id `ai.opencode.desktop`)
+
+At v2.4.3 Desktop is Electron with electron-builder (`packages/desktop/package.json`, `electron-builder.config.ts`),
+not Tauri. No Desktop binary was observed on any platform; every cell below is read from source unless it says
+convention.
+
+| Platform | Bundled CLI | Version file | Model store | Label |
+| --- | --- | --- | --- | --- |
+| macOS | `OpenCode.app/Contents/Resources/opencode-cli`, in `/Applications` or `~/Applications` | `opencode-cli.version` beside it, bare `X.Y.Z` | `~/Library/Application Support/ai.opencode.desktop/drafts.sqlite` | source (bundle layout, store); the install directory is the user's choice |
+| Windows | `%LOCALAPPDATA%\Programs\ai.opencode.desktop\resources\opencode-cli.exe` | `opencode-cli.version` (the same name, not `opencode-cli.exe.version`) | `%APPDATA%\ai.opencode.desktop\drafts.sqlite` | the NSIS macro rewrites the install directory to the app id (`resources/windows/installer.nsh`); the `%LOCALAPPDATA%\Programs` root is the electron-builder default: convention |
+| Linux deb/rpm | `/opt/OpenCode/resources/opencode-cli` | `opencode-cli.version` beside it | `${XDG_CONFIG_HOME:-~/.config}/ai.opencode.desktop/drafts.sqlite` | `/opt/OpenCode` and the Electron app-data location: convention, unverified |
+| Linux AppImage | none fixed (a squashfs mounted at a random path while it runs) | | same as deb | covered only through the staged copy below |
+
+Facts that hold on every platform (source):
+
+- The extra resources `opencode-cli`, `opencode-cli.exe` and `opencode-cli.version` are copied to the resources directory
+  (`electron-builder.config.ts` `extraResources`); the release build fails when the version file is empty (`afterPack`).
+  The version file holds the CLI package's `version` with no newline (`script/utils.ts`).
+- Before spawning, Desktop stages a second copy of the CLI at `<userData>/cli/<version>-<arch>/opencode-cli[.exe]`
+  (`src/main/service/desktop-cli.ts`, `cli-version.ts`), with userData = appData + app id (`src/main/lifecycle/configure.ts`).
+  That copy, not the bundle path, is what Desktop runs, and it exists for AppImage and non-default installs.
+- "Install CLI..." exists on macOS only and copies the CLI to `~/.opencode/bin/opencode`; on Windows and Linux Desktop never
+  puts `opencode` on PATH.
+- Beta and dev builds are other apps (`OpenCode Beta`, `ai.opencode.desktop.beta`, version `0.0.0-beta-<run>`); a version
+  that is not `X.Y.Z` is rejected by the adapter's stable-version check, so they never win a comparison.
+- The store is `drafts.sqlite` with table `state(name, key, value)`; the `opencode.global.dat`/`model` row the adapter reads
+  is defined in the renderer and was not found in the main-process source.
+
+What the adapter now does with them: it looks for the bundle on each platform, for staged copies on every platform (only
+directories ending in `-<arch>`), takes the highest stable version (a tie prefers the bundle, on macOS `/Applications`
+first), and reads the store from the platform's location. On macOS two different Desktop apps now resolve to the highest
+version instead of being ignored. All platform paths other than macOS are synthetic in the tests: the Windows and Linux
+rows are unverified against a real install.
+
+## Limits
+
+- No provider credentials, so catalogue sizes are 10 or 11, not those of a signed-in user; the link between a real user's
+  late providers and the models.dev refresh is an inference.
+- Linux x64 only; a macOS or Windows server may differ in start time.
+- Plugin delays were synthetic; real plugins (package installs, network) can take longer than the 5 s cap.
+- The 2.4.4 result is one cold run.
+- Desktop facts are source-only; `/opt/OpenCode`, the Windows install root and the app-data locations are conventions.
+- Not changed: pre-release Desktop builds (they are other apps and their versions are rejected).
