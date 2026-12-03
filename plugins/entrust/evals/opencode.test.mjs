@@ -520,11 +520,25 @@ test("the full-catalogue listing polls to the cap even when the list is already 
   const s = await fakeOpenCode();
   try {
     assert.equal(typeof Client.prototype.listModels, "function");
-    s.catalogueAt = (read, [first, second, third]) => read < 8 ? [first] : [first, second, third];
-    const { models, settled } = await new Client({ config: { url: s.url } }).listModels(cwd, { pollMs: 20, settleMs: 40, capMs: 400, untilCap: true });
+    // The list is unchanged for reads 1 to 4, so a listing that stopped when settled would return it; the change at
+    // read 5 is far from the cap, whatever the load, and only a listing that reads on can return it.
+    s.catalogueAt = (read, [first, second, third]) => read < 5 ? [first] : [first, second, third];
+    const { models, settled } = await new Client({ config: { url: s.url } }).listModels(cwd, { pollMs: 20, settleMs: 40, capMs: 1500, untilCap: true });
     assert.deepEqual(ids(models), ["deepseek/flash", "glm/flash", "glm/flash-fast"]);
     assert.equal(settled, true);
-    assert.ok(catalogueReads(s) >= 10, `reads: ${catalogueReads(s)}`);
+    assert.ok(catalogueReads(s) >= 6, `reads: ${catalogueReads(s)}`);
+  } finally { await s.close(); }
+});
+test("a stable list whose inventory was ready early stays settled at the cap, and the inventory is not read again once ready", async () => {
+  const s = await fakeOpenCode();
+  try {
+    assert.equal(typeof Client.prototype.listModels, "function");
+    s.pluginDelayAt = (read) => read >= 2 ? 1500 : 0;
+    const out = await new Client({ config: { url: s.url } }).listModels(cwd, { pollMs: 20, settleMs: 50, capMs: 600, untilCap: true });
+    assert.equal(out.settled, true);
+    assert.equal(out.models.length, 3);
+    assert.equal(pluginReads(s), 1, "the inventory's readiness is monotonic: it is read until ready, then not again");
+    assert.ok(catalogueReads(s) >= 4, `reads: ${catalogueReads(s)}`);
   } finally { await s.close(); }
 });
 test("a listing retries 503, starts its window at the first response, and returns the last good list when a read stalls past the cap", async () => {
