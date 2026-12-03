@@ -25,7 +25,7 @@ host transports user messages and Claude's replies.
 ### The worker
 
 On the [owner-selected metadata route](../SKILL.md#the-default-team), the worker owns only the authorised field
-of the named service object. Its receipt contains the before and after reads or the failure instead of a file diff.
+of the named record. Its receipt contains the before and after reads or the failure instead of a file diff.
 
 It writes the code the way the codebase's owner would: before adding anything it reads how the surrounding code
 already does the same thing, reuses what exists, follows the local conventions and adds nothing it would not want
