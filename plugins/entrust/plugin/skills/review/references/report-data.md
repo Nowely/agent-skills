@@ -352,10 +352,13 @@ meaning witnesses every added line but a structural one, a carried block's inclu
 lines, headings, the fence lines of a code block or of frontmatter, and a table's delimiter row with the header row
 directly above it; a meaning may still cite one.
 
-In a [continuation](#the-next-revision), `carry` brings each block's meanings with it, every witness at the lines its
-block's lines moved to. A meaning that cites a line read anew, one that changed or a changed neighbour's, it leaves out
-and lists; write each again in its block, or give it a row in the [skill comparison](#skill-comparison). Until then
-`check` warns of each previous meaning that the block holding its lines here does not say again.
+In a [continuation](#the-next-revision), `carry` brings the meanings of each block it carries over, every witness
+moved to the new place of the lines it cites, whichever carried block brought them, a neighbour's too. A meaning that
+cites a line no carried block brought, one that changed or a changed block's, or whose witness's lines no longer stand
+together, it leaves out and lists; write each again in its block, or give it a row in the
+[skill comparison](#skill-comparison). Until then `check` warns of it: for a block whose changed lines read exactly as
+a previous block's, of each of that block's meanings it does not say again. A block whose lines changed gets no such
+warning; the cover rule above asks it for meanings anew.
 
 Write each witness's `at`, then fill the quotes from the saved diff:
 
