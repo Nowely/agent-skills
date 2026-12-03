@@ -51,7 +51,7 @@ add("the CLI applies --skip codex without host JSON or a Codex probe", async () 
   assert.equal(child.killed, false);
 });
 
-add("OpenCode's status carries the models Desktop shows that its private server's catalogue offers", async () => {
+add("OpenCode's status carries the stored Desktop entries that its private server's catalogue offers, and names those it does not", async () => {
   const server = await fakeOpenCode(), state = tempDir("entrust-adapter-status-models-");
   try {
     const desktop = await desktopStore(state, { user: [{ providerID: "router", modelID: "glm/flash", visibility: "show" },

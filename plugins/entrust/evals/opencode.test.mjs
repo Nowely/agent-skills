@@ -2279,7 +2279,7 @@ async function statusRun(server, { format = "json", desktop = undefined, catalog
   assert.equal(fs.readFileSync(cli.stopFile, "utf8"), "stopped", "status closes the server it started");
   return { ...r, data: format === "json" ? JSON.parse(r.out) : null };
 }
-test("status lists the models Desktop shows that the catalogue offers, in Desktop's order with its advertised variants, and the configured default", async () => {
+test("status lists the stored Desktop entries that the catalogue offers, in stored order with their advertised variants, and the configured default", async () => {
   const s = await fakeOpenCode(); s.defaultModel = "router/glm/flash";
   try {
     const desktop = await desktopStore(tempDir("entrust-opencode-status-desktop-"), { user: [
@@ -2365,6 +2365,34 @@ test("status that finds the catalogue still changing at its cap says so and list
     assert.ok(data.models.list.length >= 1);
     const text = await statusRun(s, { format: "text" });
     assert.match(text.out, /^CATALOGUE_SETTLED=no$/m);
+  } finally { await s.close(); }
+});
+// A named family is resolved on the catalogue, so `status --catalogue` orders it newest release first, then provider ID,
+// then model ID, by code unit. A model with no release date (OpenCode writes 0 for an unknown one) follows the dated ones.
+const catalogued = (providerID, id, released) => ({ id, modelID: id, providerID, enabled: true, status: "active", name: id, variants: [],
+  ...(released === undefined ? {} : { time: { released } }) });
+const UNSORTED = [catalogued("zeta", "m-old", 100), catalogued("alpha", "undated"), catalogued("beta", "b-new", 300), catalogued("alpha", "m-new", 300),
+  catalogued("alpha", "zero", 0), catalogued("alpha", "Z-tie", 300)];
+test("status --catalogue lists the catalogue newest release first, then by provider and model ID in code-unit order, undated models last", async () => {
+  const s = await fakeOpenCode();
+  try {
+    s.catalogueAt = () => UNSORTED;
+    const full = await statusRun(s, { catalogue: true });
+    assert.deepEqual(full.data.models.list.map((m) => `${m.providerID}/${m.modelID}`),
+      ["alpha/Z-tie", "alpha/m-new", "beta/b-new", "zeta/m-old", "alpha/undated", "alpha/zero"]);
+    const text = await statusRun(s, { format: "text", catalogue: true });
+    assert.deepEqual([...text.out.matchAll(/^MODEL=(\S+)/gm)].map((m) => m[1]),
+      ["alpha/Z-tie", "alpha/m-new", "beta/b-new", "zeta/m-old", "alpha/undated", "alpha/zero"]);
+  } finally { await s.close(); }
+});
+test("status without Desktop's store, and with it, keeps the server's order and Desktop's order rather than sorting", async () => {
+  const s = await fakeOpenCode();
+  try {
+    s.catalogueAt = () => UNSORTED;
+    assert.deepEqual((await statusRun(s)).data.models.list.map((m) => m.modelID), UNSORTED.map((m) => m.id));
+    const desktop = await desktopStore(tempDir("entrust-opencode-status-order-"), { user: [
+      { providerID: "zeta", modelID: "m-old", visibility: "show" }, { providerID: "alpha", modelID: "m-new", visibility: "show" }], recent: [], variant: {} });
+    assert.deepEqual((await statusRun(s, { desktop })).data.models.list.map((m) => m.modelID), ["m-old", "m-new"]);
   } finally { await s.close(); }
 });
 test("status rejects duplicate and incomplete options before starting a server", async () => {
