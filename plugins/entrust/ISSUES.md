@@ -16,6 +16,15 @@ keeps only rows with five fields, so `planRecord` discards the extended row befo
 **Issue text.** Read both launcher plan formats in the live gate so registered agents in extended rows are included
 in the checks of the card and launches.
 
+## E214. A phased route has no limit on its total steps
+
+**Evidence, level 3.** `review/scripts/review.mjs` warns about a phase above 12 steps and skips the whole-route
+warning when a route has `phases` (`check`, the phase and route step limits); `references/report-data.md` says the
+same. 0.54.0's changelog described the result as "compact phased routes (`<= 12` steps)".
+
+**Issue text.** Decide whether a phased route keeps a total limit (or a limit on its phases) and say it in the data
+contract; the owner has not decided this.
+
 ## E213. review's printout escapes Markdown in titles as HTML entities, and leaves roles and `via` raw
 
 **Evidence, level 3.** `review/scripts/report.mjs:35-36` `markdownText` replaces `` \ ` * _ { } [ ] < > # | ~ & `` with
@@ -31,7 +40,7 @@ and treat titles and step text alike. The owner has not decided this; it was lef
 **Evidence, level 3.** `review/scripts/ground.mjs` `followedCitations` marks a citation followed when a coverage
 statement names its file, or a `research/` folder that holds it, whatever the statement says. The archived skill reviews
 name `plugins/entrust/research` in statements that say the citations were not read («не читали каждый адрес
-ground.json»; «Не пройдены: `plugins/entrust/research/`»), and the page then counts about 1,680 citations as followed.
+ground.json»; «Не пройдены: `plugins/entrust/research/`»), and the page then counts about 1,680 citations, each followed only by such a statement, as followed.
 
 **Issue text.** Keep "answered by the record" apart from "read": count a statement of what was not read as answered,
 and let the page say how many citations were read and how many were only named.
