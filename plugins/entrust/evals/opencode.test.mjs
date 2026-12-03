@@ -459,6 +459,49 @@ test("the settled listing also waits for a non-empty plugin inventory, and drops
     assert.ok(catalogueReads(s) - before[0] >= 4);
   } finally { await s.close(); }
 });
+// Readiness belongs to the snapshot that is returned: the order of the list is part of it, the settle interval starts
+// when the plugin inventory is ready, and a list is not reported settled before its own inventory read has finished.
+test("a listing whose catalogue turns empty while the inventory read hits the cap returns the empty list as not settled", async () => {
+  const s = await fakeOpenCode();
+  try {
+    assert.equal(typeof Client.prototype.listModels, "function");
+    s.catalogueAt = (read, [first, second]) => read <= 4 ? [first, second] : [];
+    s.pluginDelayAt = (read) => read >= 5 ? 1500 : 0;
+    const out = await new Client({ config: { url: s.url } }).listModels(cwd, { pollMs: 20, settleMs: 50, capMs: 400, untilCap: true });
+    assert.deepEqual(out, { models: [], settled: false });
+  } finally { await s.close(); }
+});
+test("the same models in a different order on every read are never settled", async () => {
+  const s = await fakeOpenCode();
+  try {
+    assert.equal(typeof Client.prototype.listModels, "function");
+    s.catalogueAt = (read, [first, second]) => read % 2 ? [first, second] : [second, first];
+    const out = await new Client({ config: { url: s.url } }).listModels(cwd, { pollMs: 20, settleMs: 100, capMs: 400 });
+    assert.equal(out.settled, false);
+    assert.ok(catalogueReads(s) >= 6, `reads: ${catalogueReads(s)}`);
+  } finally { await s.close(); }
+});
+test("a list that gains a model right after the inventory became ready is not returned as it was", async () => {
+  const s = await fakeOpenCode();
+  try {
+    assert.equal(typeof Client.prototype.listModels, "function");
+    s.pluginAt = (read) => read < 4 ? [] : [{ id: "p" }];
+    s.catalogueAt = (read, [first, second]) => read < 5 ? [first] : [first, second];
+    const { models, settled } = await new Client({ config: { url: s.url } }).listModels(cwd, { pollMs: 20, settleMs: 40, capMs: 2000 });
+    assert.deepEqual(ids(models), ["deepseek/flash", "glm/flash"]);
+    assert.equal(settled, true);
+  } finally { await s.close(); }
+});
+test("the settle interval starts when the inventory became ready, not when the list last changed", async () => {
+  const s = await fakeOpenCode();
+  try {
+    assert.equal(typeof Client.prototype.listModels, "function");
+    s.pluginAt = (read) => read < 5 ? [] : [{ id: "p" }];
+    const { settled } = await new Client({ config: { url: s.url } }).listModels(cwd, LISTING);
+    assert.equal(settled, true);
+    assert.ok(catalogueReads(s) >= 8, `a list unchanged since read 1 still waits settleMs after the inventory is ready at read 5: ${catalogueReads(s)} reads`);
+  } finally { await s.close(); }
+});
 test("a listing whose cap ends while the list still changes or is empty returns the last list as not settled", async () => {
   const s = await fakeOpenCode();
   try {

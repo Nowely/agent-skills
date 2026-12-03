@@ -83,10 +83,12 @@ export async function fakeOpenCode(mode = "normal") {
       { id: "glm/flash-fast", modelID: "glm/flash", providerID: "router", enabled: true, status: "active", name: "GLM fast", variants: [] },
     ];
     // The location's plugin inventory: empty until its plugins have activated. `state.pluginAt(read)` answers
-    // each read; `state.pluginStatus` answers every read with that HTTP status instead.
+    // each read; `state.pluginStatus` answers every read with that HTTP status instead, `state.pluginDelayAt(read)` stalls a read.
     if (p === "/api/plugin") {
       const read = ++pluginReads;
       if (state.pluginStatus) return json({ error: "no such route" }, state.pluginStatus);
+      const stall = state.pluginDelayAt?.(read) ?? 0;
+      if (stall) await new Promise((resolve) => setTimeout(resolve, stall));
       return json({ data: state.pluginAt ? state.pluginAt(read) : [{ id: "fake-plugin", state: { status: "active" } }] });
     }
     if (p === "/api/model") {
