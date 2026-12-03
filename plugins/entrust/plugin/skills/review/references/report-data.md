@@ -51,7 +51,7 @@ revision](#the-next-revision) for a change reviewed before, [generated files](#g
     options it compares with the call. It reads the source without executing the command; every other parser,
     dynamic arguments and other script contracts still need review.
     In a shell example, an unquoted `#` at the start of a word ends the command. An instruction of the form
-    “When … add `--option <value>` to this command and step N's”, the sentence `rnd` uses, is checked at its own line
+    “When … add `--option <value>` to this command and step N's”, the sentence in `rnd`'s SKILL.md that adds `--installed`, is checked at its own line
     against the preceding call in the same step. The named step gets the addition when it has one call to the same script.
 4. `node "<skill-dir>/scripts/report.mjs" check <out>/review.json <repo>` until it passes. The repository argument
    authorizes reading that checkout, not a path chosen by `ground.json`. Without it, quotes are checked beside the
@@ -76,7 +76,7 @@ revision](#the-next-revision) for a change reviewed before, [generated files](#g
    trusted checkout, writes `review.html`
    beside it and prints the report as text, every block with its description and verdict but not its lines; the
    JSON is not changed. Link [the page](#the-page).
-   In Diff › As prose, a script card whose parser has that shape and the trusted checkout used by `ground` shows
+   In Diff › As prose, a script card whose parser is the `check.mjs` option loop and the trusted checkout used by `ground` shows
    documented commands separately, with their additions and source addresses. The parser's accepted options are
    listed apart from the arguments to each command. A card without that context is labeled partial; visible
    option spellings in diff hunks do not establish which options the script accepts.
