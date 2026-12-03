@@ -98,8 +98,10 @@ What the data supports:
 - `GET /api/model/default` follows the same pattern. With a project configuration that sets `model`, a cold 2.4.4
   server answered it `200` with `data: null` until between about 0.3 and 0.6 s after the server listened (and the catalogue as an empty list), then
   with the model; 2.1.2 blocked the first read for 0.5 s and answered the model at once. A run that reads the
-  default before any catalogue read, as the driver does, would be told that no model is set, so a configured default
-  that reads `null` is read again inside the usual window. (observed, one run per version)
+  default before any catalogue read would be told that no model is set; and OpenCode's own default falls back to
+  another provider's model when the configured one is not yet listed (`packages/core/src/model.ts` at v2.4.4). So
+  `MODEL: inherit` now reads the model the configuration sets and waits for that model in the catalogue; it no longer
+  asks the server for its default. (observed, one run per version, plus a second probe of 2.4.4)
 - A model seen early in a catalogue can leave it when a later refresh lands (the 11th model of the cold 2.4.3 runs);
   the worker's check returns on the first match, so it can pass a model a later list drops. Not changed here.
 - The model check a worker runs before creating a session now opens its 5 s window when the first response arrives,
