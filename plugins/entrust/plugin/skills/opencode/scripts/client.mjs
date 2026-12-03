@@ -87,14 +87,16 @@ export class Client {
     }
   }
   // The catalogue as a window of reads sees it: the first read keeps the client's request timeout, the window
-  // opens when the first response arrives (an HTTP 503 included), and the list is re-read every `pollMs` until it
-  // is non-empty, the plugin inventory is not empty and the model and variant ids have held for `settleMs`. A
-  // window that ends while a read is in flight returns the last list read; `settled` says whether it had held.
-  // `untilCap` keeps reading to the cap, for the full-catalogue listing. HTTP 503 is retried; any other error,
-  // and the caller's `signal`, end the listing at once.
+  // opens when the first response arrives (an HTTP 503 included), and the list is re-read every `pollMs`. A list
+  // is settled when it is not empty, the plugin inventory read for it is not empty (or its route is absent) and
+  // its models and variants, in order, have held for `settleMs` since the later of its last change and the moment
+  // the inventory became ready. `models` and `settled` always describe the same snapshot: a list is returned
+  // not settled until its own inventory read has finished, so a window that ends in that read returns the new list
+  // as not settled. `untilCap` keeps reading to the cap, for the full-catalogue listing. HTTP 503 is retried; any
+  // other error, and the caller's `signal`, end the listing at once.
   async listModels(cwd, { signal, capMs = CATALOGUE.capMs, pollMs = CATALOGUE.pollMs, settleMs = CATALOGUE.settleMs, untilCap = false } = {}) {
     let deadline = null, readSignal = signal, models = null, unavailable = null;
-    let signature = null, since = 0, inventory = "empty", settled = false;
+    let signature = null, changedAt = 0, readyAt = null, inventory = "empty", settled = false;
     const open = () => {
       if (deadline) return;
       deadline = AbortSignal.timeout(capMs);
@@ -104,12 +106,15 @@ export class Client {
       try {
         const list = await this.models(cwd, { signal: readSignal });
         open();
-        models = list;
+        models = list; settled = false;
         if (inventory !== "none") inventory = await this.pluginInventory(cwd, { signal: readSignal });
         const now = performance.now();
-        const seen = list.map((m) => `${m.providerID}/${m.id}:${(m.variants ?? []).map((v) => v?.id).join(",")}`).sort().join("\n");
-        if (seen !== signature) { signature = seen; since = now; }
-        settled = list.length > 0 && inventory !== "empty" && now - since >= settleMs;
+        // The order is part of the snapshot: the first candidate of a family rule changes with it.
+        const seen = list.map((m) => `${m.providerID}/${m.id}:${(m.variants ?? []).map((v) => v?.id).join(",")}`).join("\n");
+        if (seen !== signature) { signature = seen; changedAt = now; }
+        if (inventory === "empty") readyAt = null;
+        else readyAt ??= now;
+        settled = list.length > 0 && readyAt !== null && now - Math.max(changedAt, readyAt) >= settleMs;
         if (settled && !untilCap) break;
       } catch (e) {
         if (signal?.aborted) throw e;
