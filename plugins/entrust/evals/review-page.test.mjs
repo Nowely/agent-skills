@@ -69,9 +69,9 @@ test("script cards show distinct invocations and describe hunk-only evidence as 
   const path = "skills/sample/scripts/check.mjs";
   const rows = [[1, null, 1, 1, "#!/usr/bin/env node"], [1, null, 2, 1, "// Checks a sample: exits 1 on a loss,"], [1, null, 3, 1, "// 0 otherwise."], [1, null, 4, 1, 'const help = "--sample";'], [1, null, 5, 1, "process.exit(lost ? 1 : 0);"]];
   const exits = [{ code: 0, lines: [5], links: [{ route: 0, link: 0 }], items: [] }, { code: 1, lines: [5], links: [], items: [] }];
-  const render = (cli, units = []) => runInNewContext(`${card}\nscriptCardHtml(0)`, {
+  const render = (cli, units = [], file = { path, exits }) => runInNewContext(`${card}\nscriptCardHtml(0)`, {
     D: { units, mechanisms: [], routes: [{ title: "Gate route", steps: [{ at: `${path}:9`, role: "Checks the result." }, { at: "SKILL.md:3", role: "Reports." }], links: [{ from: 1, to: 2, via: "exit 0: report" }] }] },
-    F: [{ path, cli, exits, hunks: [{ rows }] }],
+    F: [{ ...file, cli, hunks: [{ rows }] }],
     fileBlocks: [[{ id: 1 }]], attn: () => false, L: (key, value) => CATALOGS.en[key].replace("{n}", value),
     esc, plainLine: (line) => line, prose: esc, n: String, cutLast: (s, sep) => [s.slice(0, s.lastIndexOf(sep))], chip: (kind, id) => `<a>${kind}${id}</a>`,
   });
@@ -84,13 +84,15 @@ test("script cards show distinct invocations and describe hunk-only evidence as 
   assert.match(result, /data-act="flow-step" data-route="0" data-k="0">Gate route/);
   assert.match(result, /class="scard-purpose"><div><b>check<\/b>: finds lost lines; exits 1 on one/);
   assert.match(result, /<li data-code="0"><b>Exit 0<\/b><div><button class="linkbtn" data-act="flow-link" data-route="0" data-j="0">exit 0: report<\/button>[\s\S]*data-lk="0:\+5"/);
-  assert.match(result, /<li data-code="1" class="unexplained"><b>Exit 1<\/b><div class="muted small">No link, finding or question explains this exit/);
+  assert.match(result, /<li data-code="1"><b>Exit 1<\/b><div class="muted small">No link, finding or question explains this exit/);
   assert.match(result, /<details class="scard-details"><summary>Code details<\/summary>[\s\S]*Imports[\s\S]*Exports/);
   const partial = render(undefined);
   assert.match(partial, /Partial view[\s\S]*Option spellings visible in diff[\s\S]*<code>--sample<\/code>/);
   assert.doesNotMatch(partial, /Options accepted by the parser|Documented commands/);
   assert.match(partial, /Purpose not recorded<\/span><div class="scard-header"><span class="lbl">Header comment<\/span>Checks a sample: exits 1 on a loss, 0 otherwise\.<\/div>/);
   assert.doesNotMatch(partial, /\d+ lines/);
+  // a script in a language whose exits are not read says so
+  assert.match(render(undefined, [], { path: "skills/sample/scripts/check.py", exits: null }), /Exits<\/dt><dd><span class="muted small">Exit codes are read from JavaScript and TypeScript only/);
 });
 
 test("a skill read by meaning: the page gets each block's meanings by place with their addresses, a witness's lines only where the diff's rows lack them, each script's exits, each page's anchors, a link's exit and a source beside the record as a link", () => {

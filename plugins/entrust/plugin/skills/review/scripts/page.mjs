@@ -77,6 +77,10 @@ function meaningsOf(meanings, file) {
   }) }));
 }
 
+// The fates in the order the page counts and draws a comparison's obligations, what was lost first: the one order both
+// renderers take, from the page's data.
+const FATE_ORDER = ["lost", "unknown", "changed", "moved", "preserved"];
+
 // The screens a list of sources cites, by their index: their pictures are shown beside the claim.
 const screensCited = (list) => [...new Set((list ?? []).map((x) => /^\/screens\/(\d+)$/.exec(String(x?.ref))?.[1]).filter((i) => i !== undefined).map(Number))];
 
@@ -245,7 +249,7 @@ export function page(review, files, model, { syntax, directory, cliContracts } =
   const claims = (list) => (list ?? []).map((c) => ({ text: c.text, sources: sources(c.sources) }));
   const hunks = files.map((f) => rowsOf(f, model, hl));
   // A mechanism's weight as the printout words it, by kind, with the blocks it shares.
-  const t = labelsOf(review);
+  const skill = isSkillReview(files), t = labelsOf(review, skill);
   const weightOf = (weight) => weight && { rows: weightOverview(weight, t, language).map((row) => ({ kind: t(`weight.category.${row.kind}`), text: row.text })), shared: weight.shared };
   // A run that confirms a step, a link or a check, as the page shows it: each run it cites, with who ran it and where,
   // and each line that shows it at its place with its quote.
@@ -273,7 +277,6 @@ export function page(review, files, model, { syntax, directory, cliContracts } =
   const questionBlocks = model.questions.map((q) => on(model.blocks.filter((b) => b.questions.includes(q.id)).map((b) => b.id), q.at));
   const ideaBlocks = (review.ideas ?? []).map((i) => placedOn(i.at));
   const sitting = (lists, ids, bid) => lists.flatMap((list, n) => list.includes(bid) ? [String(ids[n])] : []);
-  const skill = isSkillReview(files);
   const data = {
     title: review.title, range: review.range, language, labels, skill,
     change: review.change, verdict: review.verdict, now: review.now, target: review.target, recommendation: review.recommendation,
@@ -345,12 +348,13 @@ export function page(review, files, model, { syntax, directory, cliContracts } =
     carried: model.carried ?? [], history: historyOf(review, directory),
     previous: previousAnswers(review, directory),
     comparison: routeComparison(review, files, model.owner, directory, model.skillComparison),
-    skillComparison: model.skillComparison ?? null,
+    skillComparison: model.skillComparison ? { ...model.skillComparison, fates: FATE_ORDER } : null,
     replies: (review.replies ?? []).map((x) => ({ comment: x.comment, place: x.place, text: x.text, at: x.at ?? null, quote: x.quote ?? null, sources: sources(x.sources) })),
     purposes: PURPOSES, purposeCounts: model.purpose.counts,
     order: treeOrder(files),
     files: files.map((f, fi) => ({ path: f.path, status: model.files[fi].status, purpose: model.files[fi].purpose,
-      cli: cliContracts?.get(f.path), exits: model.exits?.[f.path] ?? [], anchors: anchorsOf(f),
+      // a script's exit codes as review.mjs's exitsOf reads them, from JavaScript and TypeScript alone: null for another language
+      cli: cliContracts?.get(f.path), exits: /\.(?:[cm]?[jt]s|[jt]sx)$/i.test(f.path) ? model.exits?.[f.path] ?? [] : null, anchors: anchorsOf(f),
       add: f.hunks.flat().filter((l) => l.kind === "add").length, del: f.hunks.flat().filter((l) => l.kind === "del").length })),
   };
   const doc = documentOf(data, t, (si, kind) => model.screens[si][kind].data);
@@ -360,7 +364,7 @@ export function page(review, files, model, { syntax, directory, cliContracts } =
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(labels[skill ? "kind.skill" : "kind"])}: ${esc(review.title)}</title>
+<title>${esc(t("kind"))}: ${esc(review.title)}</title>
 <style>
 ${STYLE}${syntax?.css ?? ""}
 </style>

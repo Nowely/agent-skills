@@ -26,6 +26,7 @@ import { candidatesOf, checkoutOf, citationsOf, cliEvidenceOf, driftOf, placeOf,
 import { labelsOf, languageOf } from "./labels.mjs";
 import { createSyntax } from "./highlight.mjs";
 import { page } from "./page.mjs";
+import { sourceSide } from "./skill-comparison.mjs";
 import { check, compact, isSkillReview, lineRead, modelOf, mechanismCounts, observationCurrent, ownerOf, routeMatrix, sameRevision, sourceOf, staleCarried, weightCountsText, weightOverview, ACTORS, ESTABLISHED, VERDICTS, PURPOSES, SHOTS } from "./review.mjs";
 
 const cited = (ids) => ids?.length ? ` (${ids.join(", ")})` : "";
@@ -43,10 +44,7 @@ function witnessBlock(quote) {
 
 // The review in the shape SKILL.md gives the report. The full text carries the decision cards, the tradeoffs and
 // the coverage limits: the critic and the verifier read this, not the page, so nothing analytical lives only in HTML.
-function markdown(review, { blocks, requirements, units, target, mechanisms, scenarios, together, questions, screens, key, recordSha, purpose, carried, ground, skillComparison, files, meanings }, words) {
-  // A skill's review says "text" where a code review says "code": the variant takes its key's place wherever it is asked.
-  const variant = isSkillReview(files) ? { "units": "units.skill", "evidence.read": "evidence.read.skill", "route.unchanged": "route.unchanged.skill" } : {};
-  const t = Object.assign((key, n, m) => words(variant[key] ?? key, n, m), { count: words.count });
+function markdown(review, { blocks, requirements, units, target, mechanisms, scenarios, together, questions, screens, key, recordSha, purpose, carried, ground, skillComparison, meanings }, t) {
   const list = (items, line) => items?.length ? items.map(line) : [t("none")];
   const word = (kind, value) => t(`${kind}.${value}`), capital = (text) => text[0].toUpperCase() + text.slice(1);
   const coverageWord = (kind) => t(kind === "not_checked" ? "coverage.not-checked" : `coverage.${kind}`);
@@ -317,16 +315,15 @@ function carry(previousPath, target) {
 function witness(target) {
   const review = JSON.parse(fs.readFileSync(target, "utf8")), { files, fault } = changeOf(review, path.dirname(path.resolve(target)));
   if (fault) throw new Error(fault);
-  const newSide = new Map(files.map((f) => [f.path, new Map(f.hunks.flat().filter((l) => l.kind !== "del").map((l) => [l.new, l.text.replace(/\r$/, "")]))]));
-  const refused = [];
+  const head = sourceSide(files, "new"), refused = [];
   let filled = 0, kept = 0;
   (Array.isArray(review.blocks) ? review.blocks : []).forEach((block, i) => (Array.isArray(block?.meanings) ? block.meanings : []).forEach((meaning, j) =>
     (Array.isArray(meaning?.witnesses) ? meaning.witnesses : []).forEach((w, k) => {
       if (w?.at === undefined) return;
       if (w.quote !== undefined) { kept++; return; }
-      const p = typeof w.at === "string" ? placeOf(w.at) : null, side = p && p.to >= p.from && newSide.get(p.path);
-      const lines = side ? Array.from({ length: p.to - p.from + 1 }, (_, n) => side.get(p.from + n)) : [undefined];
-      if (lines.includes(undefined)) refused.push(`block ${i + 1} meaning ${j + 1} witness ${k + 1}: ${w.at}`);
+      const p = typeof w.at === "string" ? placeOf(w.at) : null, side = p && p.to >= p.from && head.lines(p.path);
+      const lines = side ? Array.from({ length: p.to - p.from + 1 }, (_, n) => side[p.from - 1 + n]) : [null];
+      if (lines.some((line) => typeof line !== "string")) refused.push(`block ${i + 1} meaning ${j + 1} witness ${k + 1}: ${w.at}`);
       else { w.quote = lines.join("\n"); filled++; }
     })));
   if (refused.length) throw new Error(`The new side of the saved diff does not hold these ${refused.length} addresses, and nothing was written:\n${refused.map((r) => `- ${r}`).join("\n")}`);
@@ -415,7 +412,7 @@ try {
     const syntax = await createSyntax(files);
     const cliContracts = checkout && !driftOf(files, checkout, review.passport?.head) ? cliEvidenceOf(files, checkout).contracts : undefined;
     fs.writeFileSync(target, page(review, files, model, { syntax, directory, cliContracts }));
-    console.log(`${markdown(review, model, labelsOf(review))}\n\n${labelsOf(review)("page")}: ${target}`);
+    console.log(`${markdown(review, model, labelsOf(review, isSkillReview(files)))}\n\n${labelsOf(review)("page")}: ${target}`);
   } else {
     console.error("usage: report.mjs scaffold <diff> <review.json> | report.mjs carry <previous/review.json> <review.json> | report.mjs lines <diff | review.json> | report.mjs witness <review.json> | report.mjs ground <review.json> <repo> | report.mjs comparisons <review.json> [<base-root> <head-root>] | report.mjs check <review.json> [<repo>] | report.mjs render <review.json> [<repo>]");
     process.exit(2);

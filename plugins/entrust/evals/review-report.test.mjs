@@ -1558,6 +1558,8 @@ process.on("exit", () => fs.writeFileSync(${JSON.stringify(asked)}, JSON.stringi
       computed.push(...JSON.parse(fs.readFileSync(asked, "utf8")).filter((key) => !Object.hasOwn(LABELS, key) && key !== "toJSON"));
     }
     const asking = new Set([...named, ...built]);
+    // A skill's review reads a key's `<key>.skill` variant wherever it asks for the key: labelsOf and the runtime's L.
+    for (const key of [...asking]) if (Object.hasOwn(LABELS, `${key}.skill`)) asking.add(`${key}.skill`);
     const missing = [...new Set([...asking, ...computed])].filter((key) => !Object.hasOwn(LABELS, key) || !Object.hasOwn(CATALOGS.ru, key));
     if (missing.length) return `asked for, but not in both catalogs: ${missing.join(", ")}`;
     const unused = Object.keys(LABELS).filter((key) => !asking.has(key));
@@ -2472,6 +2474,21 @@ test("each route of a skill comparison counts its rows by fate",
     changed.skillComparison.routes[0].obligations[0].fate = "changed";
     const two = counts(changed);
     return two === JSON.stringify({ preserved: 0, moved: 1, changed: 2, lost: 1, unknown: 1 }) || two;
+  });
+
+test("in a skill's review a key with a .skill variant reads as the variant, every other key as itself, and a code review never reads a variant",
+  "the skill's words were chosen key by key in two mechanisms, a map in the printout and a ternary at each place in the page, and a place that missed one said code of a skill's text",
+  () => {
+    for (const language of ["en", "ru"]) {
+      const skill = labelsOf({ language }, true), code = labelsOf({ language }), words = CATALOGS[language];
+      const variants = Object.keys(words).filter((key) => key.endsWith(".skill") && Object.hasOwn(words, key.slice(0, -6)));
+      if (variants.length < 15) return `${language}: only ${variants.length} variants`;
+      const filled = (key) => words[key].replace("{n}", "N").replace("{m}", "M");
+      const wrong = variants.filter((key) => skill(key.slice(0, -6), "N", "M") !== filled(key) || code(key.slice(0, -6), "N", "M") !== filled(key.slice(0, -6)));
+      if (wrong.length) return `${language}: ${wrong.join(", ")}`;
+      if (skill("verdict") !== words.verdict || skill("p.count.lines", 3, 4) !== code("p.count.lines", 3, 4)) return `${language}: a key with no variant changed`;
+    }
+    return labelsOf({ language: "ru" }, true)("units") === "Единицы" || "units";
   });
 
 test("a skill's printout says text where a code review's says code, and a code review's printout keeps its words",

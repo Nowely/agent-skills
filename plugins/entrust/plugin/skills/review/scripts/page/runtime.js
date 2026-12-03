@@ -1,7 +1,6 @@
 // The review page's client: Summary, Decisions, Diff and Details over one record. page.mjs inlines this file and
 // calls it with decisions.mjs's runtime, the one owner of the owner's answers; the record comes from the JSON island,
-// the diff's rows from each file's <noscript>, and every word from the record language's catalog in labels.mjs. A skill's
-// review speaks of text where a code review speaks of code: the page names each such word's .skill key outright.
+// the diff's rows from each file's <noscript>, and every word from the record language's catalog in labels.mjs.
 (function reviewPage(decisionRuntime, skillComparisonHtml, cliMismatchHtml, witnessesHtml) {
 "use strict";
 performance.mark("app-start");
@@ -12,11 +11,10 @@ const app = document.getElementById("app");
 // ---------------------------------------------------------------- words: the catalog, its plurals and numbers
 const PLURAL = new Intl.PluralRules(D.language);
 const n = (x) => Number(x).toLocaleString(D.language);
-const L = (key, a, b) => String(D.labels[key] ?? key).replace("{n}", a).replace("{m}", b);
+// In a skill's review a key that has a variant `<key>.skill` reads as the variant: the words for a skill's text where a
+// code review's say code, by labels.mjs's convention.
+const L = (key, a, b) => String(D.labels[D.skill && Object.hasOwn(D.labels, `${key}.skill`) ? `${key}.skill` : key] ?? key).replace("{n}", a).replace("{m}", b);
 const P = (key, count) => L(`${key}.${PLURAL.select(count)}`, n(count));
-// The words a skill's review says of text, each its own key.
-const UNCHANGED = L(D.skill ? "p.flow.unchanged.skill" : "p.flow.unchanged");
-const evidenceWord = (kind) => D.skill && kind === "read" ? L("evidence.read.skill") : L("evidence." + kind);
 
 // ---------------------------------------------------------------- helpers
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -310,7 +308,7 @@ const chips = (kind, ids) => ids.length ? `<span class="chips">${ids.map((id) =>
 // An entry of Details, linked by its tab and row.
 const detailsChip = (s) => `<a class="chip" href="${esc(`#details/${hashPart(s.sub)}${s.sel ? "/" + hashPart(s.sel) : ""}`)}" data-go="d:${esc(s.sub)}/${esc(s.sel)}">${esc(s.text)}</a>`;
 // a source that names a file beside the record opens it
-const srcItems = (sources) => sources.map((s) => s.ref === "d" ? detailsChip(s) : s.ref ? chip(s.ref, s.id) : s.href ? `<a class="src-file" href="${esc(s.href)}" target="_blank" rel="noopener">${esc(s.text)}</a>` : esc(s.text)).join(", ");
+const srcItems = (sources) => sources.map((s) => s.ref === "d" ? detailsChip(s) : s.ref ? chip(s.ref, s.id) : s.href ? `<a class="src-file" href="${esc(s.href)}">${esc(s.text)}</a>` : esc(s.text)).join(", ");
 const srcList = (sources) => !sources?.length ? "" : `<span class="srcs">${esc(L("p.sources"))}: ${srcItems(sources)}</span>`;
 const refsIn = (lists, kind) => [...new Set(lists.flat().filter((s) => s?.ref === kind).map((s) => s.id))];
 function relations(kind, id) {
@@ -330,7 +328,7 @@ function relations(kind, id) {
     const f = D.findings.find((x) => x.id === id), c = itemByKey.get("f" + id);
     add("p.rel.breaks", chips("r", f.breaks)); add("p.rel.no-test-for", chips("r", f.untested));
     add("p.rel.blocks", chips("b", c.blocks));
-    add(D.skill ? "p.rel.units.skill" : "p.rel.units", unitLinks(D.units.filter((u) => u.findings.includes(id)).map((u) => u.name)));
+    add("p.rel.units", unitLinks(D.units.filter((u) => u.findings.includes(id)).map((u) => u.name)));
     add("p.rel.mechanisms", mechLinks(D.mechanisms.map((m, i) => [m, i]).filter(([m]) => m.findings.includes(id))));
     add("p.rel.steps", D.steps.map((s, i) => [s, i]).filter(([s]) => s.findings.includes(id)).map(([, i]) => `<button class="linkbtn" data-act="gostep" data-step="${i}">${esc(L("p.rel.step", i + 1))}</button>`).join(", "));
     add("p.rel.scenarios", scenLinks(f.scenarios));
@@ -339,7 +337,7 @@ function relations(kind, id) {
     const q = D.questions.find((x) => x.id === id), c = itemByKey.get("q" + id);
     const srcs = [q.context.flatMap((x) => x.sources), q.variants.flatMap((v) => v.consequences.flatMap((x) => x.sources)), q.recommendation?.sources ?? [], q.zones.flatMap((z) => z.sources)];
     add("p.rel.blocks", chips("b", c.blocks));
-    add(D.skill ? "p.rel.units.skill" : "p.rel.units", unitLinks(D.units.filter((u) => u.questions.includes(id)).map((u) => u.name)));
+    add("p.rel.units", unitLinks(D.units.filter((u) => u.questions.includes(id)).map((u) => u.name)));
     add("p.rel.depends-on", q.parent ? chip("q", q.parent.question) : "");
     add("p.rel.conditional", chips("q", q.children));
     add("p.rel.evidence-kept", chips("q", q.remainingEvidence));
@@ -349,7 +347,7 @@ function relations(kind, id) {
 }
 function typeText(c) {
   const r = c.ref, who = r.resolver ? " · " + r.resolver : "";
-  if (c.kind === "finding") return `${L("p.type.finding")} · ${L("direction." + r.direction)} · ${evidenceWord(r.evidence)}`;
+  if (c.kind === "finding") return `${L("p.type.finding")} · ${L("direction." + r.direction)} · ${L("evidence." + r.evidence)}`;
   if (c.kind === "idea") return L("p.type.idea");
   return L({ decision: "p.type.decision", fact: "p.type.fact", evidence: "p.type.evidence" }[c.kind]) + who;
 }
@@ -475,7 +473,7 @@ const dialogHead = (id, title) => `<div class="dialog-head"><h2 id="${id}" tabin
 function renderShell() {
   const c = D.counters;
   app.innerHTML = `
-  <header class="masthead"><div class="mh-main"><div class="kicker"><span>${esc(D.skill ? L("kind.skill") : L("kind"))}</span><span class="sep" aria-hidden="true">/</span><span>${esc(P("p.count.files", c.files))}${c.addedFiles || c.removedFiles ? ` (${esc([c.addedFiles && P("p.count.new", c.addedFiles), c.removedFiles && P("p.count.deleted", c.removedFiles)].filter(Boolean).join(", "))})` : ""}</span><span class="sep" aria-hidden="true">·</span><span>${esc(L("p.count.lines", n(c.lines.added), n(c.lines.removed)))}</span><span class="sep" aria-hidden="true">·</span><span>${esc(P("p.count.blocks", c.blocks))}</span></div>
+  <header class="masthead"><div class="mh-main"><div class="kicker"><span>${esc(L("kind"))}</span><span class="sep" aria-hidden="true">/</span><span>${esc(P("p.count.files", c.files))}${c.addedFiles || c.removedFiles ? ` (${esc([c.addedFiles && P("p.count.new", c.addedFiles), c.removedFiles && P("p.count.deleted", c.removedFiles)].filter(Boolean).join(", "))})` : ""}</span><span class="sep" aria-hidden="true">·</span><span>${esc(L("p.count.lines", n(c.lines.added), n(c.lines.removed)))}</span><span class="sep" aria-hidden="true">·</span><span>${esc(P("p.count.blocks", c.blocks))}</span></div>
     <h1>${esc(D.title)}</h1></div>
     <div class="mh-right"><button class="btn sm" data-act="export" aria-haspopup="dialog">${esc(L("p.export"))}</button><div class="pop" id="theme-pop"><button class="btn sm icon menu-btn" data-act="theme-menu" aria-expanded="false" aria-haspopup="true" id="theme-btn"></button>
       <div class="pop-menu theme-menu" hidden role="group" aria-label="${esc(L("p.theme.menu"))}">${["light", "dark", "auto"].map((t) => `<button class="mi" data-act="theme-pick" data-theme="${t}" aria-pressed="false"><span>${ICON[t]}</span><span>${esc(L({ light: "p.theme.item.light", dark: "p.theme.item.dark", auto: "p.theme.item.auto" }[t]))}</span></button>`).join("")}</div></div></div></header>
@@ -693,7 +691,7 @@ function flowRows(r, edges) {
 function flowNode(i, k) {
   const r = D.routes[i], s = r.steps[k], b = s.block !== null ? blk(s.block) : null, cur = S.sel.summary === `route:${i}:s:${k}`;
   return `<button class="flow-n${s.lane ? ` l-${s.lane}` : ""}${s.stops ? " stops" : ""}${b && attn(b) ? " open-v" : ""}" data-act="flow-step" data-route="${i}" data-k="${k}" aria-current="${cur}">
-    <span class="fn-top"><span class="fn-num">${n(k + 1)}</span>${s.actor !== null ? `<span class="fn-actor l-${s.lane}">${esc(actorWord(s))}</span>` : ""}${b ? `<span class="fn-id">B${b.id}</span>${attn(b) ? verdictTag(b.verdict) : ""}` : `<span class="fn-id muted">${esc(UNCHANGED)}</span>`}${evidenceTag(s)}</span>
+    <span class="fn-top"><span class="fn-num">${n(k + 1)}</span>${s.actor !== null ? `<span class="fn-actor l-${s.lane}">${esc(actorWord(s))}</span>` : ""}${b ? `<span class="fn-id">B${b.id}</span>${attn(b) ? verdictTag(b.verdict) : ""}` : `<span class="fn-id muted">${esc(L("p.flow.unchanged"))}</span>`}${evidenceTag(s)}</span>
     <span class="fn-role">${prose(s.role)}</span>${s.value ? `<span class="fn-value">${prose(s.value)}</span>` : ""}
     <span class="fn-place" title="${esc(s.block !== null ? blk(s.block).path : s.at)}">${esc(stepPlace(s))}</span>${s.findings.length || s.questions.length ? `<span class="fn-items">${[...s.findings.map((f) => `F${f}`), ...s.questions.map((q) => `Q${q}`)].map(esc).join(" ")}</span>` : ""}${s.stops ? `<span class="fn-stop">${esc(L("route.stops"))} · ${esc(stopRef(s))}</span>` : ""}</button>`;
 }
@@ -760,7 +758,7 @@ function flowCard(i) {
   const body = view === "phases" ? phaseGraph(i) : view === "list" ? flowList(i) : view === "lanes" ? flowLanes(i) : `<div class="flow-scroll"><div class="flow-canvas">${flowRows(r, r.edges).map((row) => `<div class="flow-row">${row.map((k) => flowNode(i, k)).join("")}</div>`).join("")}<svg class="flow-svg" aria-hidden="true"></svg></div></div>`;
   const comparison = (skill ? skillComparisonHtml(D.skillComparison, skill, L, esc, witnessesHtml, true) : "") + comparisonHtml(i);
   // folded in a phase graph, the comparison still says what each fate counts, in the order its cards are drawn
-  const fates = skill ? ` <span class="fate-sum">${["lost", "unknown", "changed", "moved", "preserved"].map((fate) => `<span${fate === "lost" && skill.counts.lost ? ' class="fate-lost"' : ""}>${esc(L("skill.fate." + fate))} ${n(skill.counts[fate])}</span>`).join(" · ")}</span>` : "";
+  const fates = skill ? ` <span class="fate-sum">${D.skillComparison.fates.map((fate) => `<span${fate === "lost" && skill.counts.lost ? ' class="fate-lost"' : ""}>${esc(L("skill.fate." + fate))} ${n(skill.counts[fate])}</span>`).join(" · ")}</span>` : "";
   return `<div class="flow-card" id="flow-${i}" data-route="${i}" data-view="${view}"><div class="flow-head">${states ? `<span class="lbl">${esc(L("p.flow.states"))}</span>` : ""}
     <div class="seg" role="group" aria-label="${esc(L("p.flow.view"))}">${[...(r.phaseMap ? ["phases"] : []), "flow", "list", ...(r.lanes ? ["lanes"] : [])].map((v) => `<button data-act="flow-view" data-route="${i}" data-view="${v}" aria-pressed="${view === v}">${esc(words[v])}</button>`).join("")}</div>
     ${closeX(`data-act="flow-close" data-route="${i}"`, L("p.flow.close"))}</div>${body}
@@ -907,7 +905,7 @@ function flowPanel(sel) {
     const ins = (r.links ?? []).map((l, j) => [l, j]).filter(([l]) => l.to === k + 1 && l.from !== k + 1), outs = (r.links ?? []).map((l, j) => [l, j]).filter(([l]) => l.from === k + 1);
     const linkRows = (list, word) => list.map(([l, j]) => `<li><button class="linkbtn" data-act="flow-link" data-route="${p.i}" data-j="${j}">${prose(l.via)}</button> <span class="muted small">${esc(word(l))}</span></li>`).join("");
     const [atPath, atLine] = b ? [] : cutLast(s.at, ":");
-    const code = b ? excerptHtml(b.id) : `<div class="excerpt"><div class="ex-h"><span class="ex-path">${pathHtml(atPath)} <span class="muted">${esc(atLine)}</span></span><span class="tag neutral">${esc(UNCHANGED)}</span></div><pre class="quote-line${isProseFile({ path: atPath }) ? " wrap" : ""}">${esc(s.quote)}</pre></div>`;
+    const code = b ? excerptHtml(b.id) : `<div class="excerpt"><div class="ex-h"><span class="ex-path">${pathHtml(atPath)} <span class="muted">${esc(atLine)}</span></span><span class="tag neutral">${esc(L("p.flow.unchanged"))}</span></div><pre class="quote-line${isProseFile({ path: atPath }) ? " wrap" : ""}">${esc(s.quote)}</pre></div>`;
     const meanings = b?.meanings ? `<div class="psec"><h3>${esc(L("p.meanings"))}</h3>${meaningsList(b, b.meanings)}</div>` : "";
     const nav = (d, word) => k + d >= 0 && k + d < total ? `<button class="btn sm" data-act="flow-step" data-route="${p.i}" data-k="${k + d}">${esc(word)}</button>` : `<span></span>`;
     return panelWrap(esc(`${L("p.route")} · ${L("p.route.of", n(k + 1), n(total))}`), prose(s.role), `<div class="psec"><p class="small">${back}</p><dl class="kv">
@@ -941,7 +939,7 @@ function flowPanel(sel) {
     : `<li><button class="linkbtn" data-act="flow-link" data-route="${p.i}" data-j="${k}">${n(x.from)} → ${n(x.to)}: ${prose(x.via)}</button> ${evidenceTag(x)}</li>`).join("");
   return panelWrap(esc(`${L("p.route")} · ${P("p.count.steps", r.steps.length)}${r.kind === "states" ? ` · ${L("p.flow.states")}` : ""}`), prose(r.title), `<div class="psec">
     ${r.requirements.length ? `<p class="small"><span class="lbl">${esc(L("p.route.serves"))}</span>${chips("r", r.requirements)}</p>` : ""}
-    <dl class="kv"><dt>${esc(L("p.flow.confirmed"))}</dt><dd>${esc(L("p.flow.tested-of", n(ev.tested.length), n(ev.items.length)))}</dd><dt>${esc(UNCHANGED)}</dt><dd>${n(unchanged)}</dd><dt>${esc(L("route.stops"))}</dt><dd>${n(stops)}</dd></dl>
+    <dl class="kv"><dt>${esc(L("p.flow.confirmed"))}</dt><dd>${esc(L("p.flow.tested-of", n(ev.tested.length), n(ev.items.length)))}</dd><dt>${esc(L("p.flow.unchanged"))}</dt><dd>${n(unchanged)}</dd><dt>${esc(L("route.stops"))}</dt><dd>${n(stops)}</dd></dl>
     <p class="muted small gap-top">${esc(L("p.flow.select"))}</p></div>
     ${readOnly ? `<div class="psec"><h3>${esc(L("p.flow.untested"))}</h3><p class="small sub">${esc(L("p.flow.untested-note"))}</p><ul class="plain">${readOnly}</ul></div>` : ""}${checkLinks(checksOn(p.i))}`);
 }
@@ -1207,14 +1205,14 @@ function codeMap(r) {
     const b = blk(id), open = S.cmap[key] === id;
     return `<button class="cmap-tog${mine.has(id) ? "" : " aside"}" data-act="cmap" data-key="${esc(key)}" data-b="${id}" aria-expanded="${open}"><span class="cmap-line">${step ? `<span class="cmap-n">${step}</span>` : ""}<span class="cmap-id">B${id}</span><span class="cmap-place" title="${esc(b.path)}">${esc(splitPath(b.path)[1])} <span class="muted">${esc(b.where)}</span></span>${mine.has(id) ? "" : `<span class="cmap-aside" title="${esc(L("p.cmap.aside-title"))}">${esc(L("p.cmap.aside"))}</span>`}${attention(id) ? verdictTag(b.verdict) : ""}</span><span class="cmap-text">${prose(text || b.does)}</span></button>${open ? `<div class="cmap-ex">${excerptHtml(id)}</div>` : ""}`;
   };
-  const groups = D.routes.map((rt, i) => [rt, i]).filter(([rt]) => rt.requirements.includes(r.id)).map(([rt, i]) => `<div class="cmap-g"><div class="cmap-gh"><button class="linkish" data-act="goroute" data-route="${i}">${esc(L("p.route"))}</button> ${prose(rt.title)}</div>${rt.steps.map((s, k) => { if (s.block === null) return `<button class="cmap-tog aside" data-act="flow-step" data-route="${i}" data-k="${k}"><span class="cmap-line"><span class="cmap-n">${k + 1}</span><span class="cmap-id muted">${esc(UNCHANGED)}</span><span class="cmap-place" title="${esc(s.at)}">${esc(stepPlace(s))}</span></span><span class="cmap-text">${prose(s.role)}</span></button>`; seen.add(s.block); return row(s.block, s.role, k + 1); }).join("")}</div>`);
+  const groups = D.routes.map((rt, i) => [rt, i]).filter(([rt]) => rt.requirements.includes(r.id)).map(([rt, i]) => `<div class="cmap-g"><div class="cmap-gh"><button class="linkish" data-act="goroute" data-route="${i}">${esc(L("p.route"))}</button> ${prose(rt.title)}</div>${rt.steps.map((s, k) => { if (s.block === null) return `<button class="cmap-tog aside" data-act="flow-step" data-route="${i}" data-k="${k}"><span class="cmap-line"><span class="cmap-n">${k + 1}</span><span class="cmap-id muted">${esc(L("p.flow.unchanged"))}</span><span class="cmap-place" title="${esc(s.at)}">${esc(stepPlace(s))}</span></span><span class="cmap-text">${prose(s.role)}</span></button>`; seen.add(s.block); return row(s.block, s.role, k + 1); }).join("")}</div>`);
   const byUnit = new Map();
   for (const id of r.blocks.filter((id) => !seen.has(id))) { const u = blk(id).unit ?? ""; byUnit.set(u, [...(byUnit.get(u) ?? []), id]); }
   const units = [...byUnit].map(([u, ids]) => [u, ids.sort((a, b) => attention(b) - attention(a) || at(a) - at(b))])
     .sort(([ua, a], [ub, b]) => (ua === "") - (ub === "") || b.some(attention) - a.some(attention) || at(a[0]) - at(b[0]));
   for (const [u, ids] of units) {
     const unit = D.units.find((x) => x.name === u);
-    groups.push(`<div class="cmap-g"><div class="cmap-gh">${u ? `<span class="lbl">${esc(L("unit"))}</span><span class="mono">${esc(u)}</span>${unit?.jobs?.length ? ` <span class="muted">— ${esc(unit.jobs.join("; "))}</span>` : ""}` : `<span class="lbl">${esc(L(D.skill ? "p.cmap.no-unit.skill" : "p.cmap.no-unit"))}</span>`}</div>${ids.map((id) => row(id)).join("")}</div>`);
+    groups.push(`<div class="cmap-g"><div class="cmap-gh">${u ? `<span class="lbl">${esc(L("unit"))}</span><span class="mono">${esc(u)}</span>${unit?.jobs?.length ? ` <span class="muted">— ${esc(unit.jobs.join("; "))}</span>` : ""}` : `<span class="lbl">${esc(L("p.cmap.no-unit"))}</span>`}</div>${ids.map((id) => row(id)).join("")}</div>`);
   }
   return `<div class="cmap">${groups.join("")}</div>`;
 }
@@ -1425,7 +1423,7 @@ function shareBar(s, cls = "") {
 const REQ_TAG = { permission: "neutral", fail: "bad", met: "ok", unchecked: "open" };
 function reqPrimary(r) {
   const tag = `<span class="tag ${REQ_TAG[r.state]}">${esc(L("p.req." + r.state))}</span>`;
-  return { key: r.state, html: r.state === "fail" ? `${tag} ${chips("f", r.broken)}` : r.state === "met" ? `${tag} <span class="small muted">${esc(evidenceWord(r.met))}</span>` : tag };
+  return { key: r.state, html: r.state === "fail" ? `${tag} ${chips("f", r.broken)}` : r.state === "met" ? `${tag} <span class="small muted">${esc(L("evidence." + r.met))}</span>` : tag };
 }
 function reqStatus(r) {
   const notes = [];
@@ -1465,7 +1463,7 @@ function summaryHtml() {
   const picker = `<label class="phase-picker" for="sum-route-picker"><span>${esc(L("p.route"))}</span><select id="sum-route-picker" data-act="summary-route">
     <option value=""${FLOW.route === null ? " selected" : ""}>${esc(L("p.phase.choose-route"))}</option>
     ${D.routes.map((r, i) => `<option value="${i}"${i === FLOW.route ? " selected" : ""}>${esc(r.title)}</option>`).join("")}</select></label>`;
-  const routes = D.routes.length ? `<div class="section-h" id="summary-routes"><h2>${esc(L("routes"))}</h2>${PHASED_SUMMARY ? picker : `<span class="muted">${esc(L(D.skill ? "p.routes.note.skill" : "p.routes.note"))}</span>`}</div>
+  const routes = D.routes.length ? `<div class="section-h" id="summary-routes"><h2>${esc(L("routes"))}</h2>${PHASED_SUMMARY ? picker : `<span class="muted">${esc(L("p.routes.note"))}</span>`}</div>
     ${PHASED_SUMMARY ? "" : matrix}<ul class="routes" id="sum-routes">${routesHtml()}</ul>
     ${PHASED_SUMMARY && matrix ? `<details class="phase-matrix"><summary>${esc(L("p.matrix.title"))}</summary>${matrix}</details>` : ""}${removedRoutesHtml()}` : "";
   return `<section class="verdict-block">
@@ -1920,11 +1918,11 @@ function renderMd(lines, fi) {
   return out;
 }
 // A Markdown link, resolved from its file's folder: to a file of the diff, a link that opens it at the heading or id its
-// fragment names, else at its first line; to the web, a link that leaves the page; anything else stays text, marked as
+// fragment names, else at its first line; to the web, a link out; anything else stays text, marked as
 // outside the diff, its target shown.
 function mdLink(text, target, fi) {
   const words = mdText(text);
-  if (/^https?:\/\//i.test(target)) return `<a class="pmd-a" href="${esc(target)}" target="_blank" rel="noopener noreferrer">${words}</a>`;
+  if (/^https?:\/\//i.test(target)) return `<a class="pmd-a" href="${esc(target)}" rel="noopener">${words}</a>`;
   const [file, fragment] = cut(target, "#"), from = fi === undefined ? "" : F[fi].path;
   const to = file ? joinPath(splitPath(from)[0], file) : from, tf = fileByPath.get(to);
   if (tf !== undefined) {
@@ -2025,7 +2023,7 @@ function scriptCardHtml(fi) {
     const links = e.links.map(({ route, link }) => { const r = D.routes[route], l = r.links[link];
       return `<div><button class="linkbtn" data-act="flow-link" data-route="${route}" data-j="${link}">${prose(l.via)}</button> <span class="muted small">${prose(r.title)} · → ${n(l.to)}. ${prose(r.steps[l.to - 1].role)}</span></div>`; });
     const items = e.items.map((key) => chip(key[0], key.slice(1))).join("");
-    return `<li data-code="${e.code}"${!links.length && !items ? ' class="unexplained"' : ""}><b>${esc(L("p.script.exit", n(e.code)))}</b>${links.join("")}${items ? `<div>${items}</div>` : ""}${!links.length && !items ? `<div class="muted small">${esc(L("p.script.exit.none"))}</div>` : ""}
+    return `<li data-code="${e.code}"><b>${esc(L("p.script.exit", n(e.code)))}</b>${links.join("")}${items ? `<div>${items}</div>` : ""}${!links.length && !items ? `<div class="muted small">${esc(L("p.script.exit.none"))}</div>` : ""}
       ${e.lines.length ? `<div class="scard-lines">${e.lines.map((line) => `<button class="linkbtn mono small" data-act="goline" data-lk="${fi}:+${line}">:${n(line)}</button>`).join(" ")}</div>` : ""}</li>`;
   };
   const commands = cli ? `<dt>${esc(L("p.script.commands"))}</dt><dd><ul class="plain scard-steps">${cli.commands.map((c) =>
@@ -2034,7 +2032,7 @@ function scriptCardHtml(fi) {
     <dt>${esc(L("p.script.accepted"))}</dt><dd class="scard-pills">${pills(cli.options)} <span class="mono small muted">${esc(cli.at)}</span></dd>` : "";
   return `<div class="scard-wrap"><p class="muted small">${esc(L(cli ? "p.script.hunks" : "p.script.partial"))}</p><dl class="scard-grid">
     <dt>${esc(L("p.script.purpose"))}</dt><dd class="scard-purpose">${purpose}${mechs.length ? `<ul class="plain small sub gap-top">${mechs.map((m) => `<li><b>${esc(m.name)}</b>${m.purpose ? ` — ${prose(m.purpose)}` : ""}</li>`).join("")}</ul>` : ""}</dd>
-    <dt>${esc(L("p.script.exits"))}</dt><dd>${f.exits.length ? `<ul class="plain scard-exits">${f.exits.map(exit).join("")}</ul>` : `<span class="muted small">${esc(L("p.script.none"))}</span>`}</dd>
+    <dt>${esc(L("p.script.exits"))}</dt><dd>${f.exits?.length ? `<ul class="plain scard-exits">${f.exits.map(exit).join("")}</ul>` : `<span class="muted small">${esc(L(f.exits ? "p.script.none" : "p.script.exit.unread"))}</span>`}</dd>
     <dt>${esc(L("p.script.steps"))}</dt><dd>${steps.length ? `<ul class="plain scard-steps">${steps.map(({ ri, k, r, s, ins, outs }) => `<li><button class="linkbtn" data-act="flow-step" data-route="${ri}" data-k="${k}">${prose(r.title)} · #${n(k + 1)} ${prose(s.role)}</button>${ins.length ? `<div class="small muted">← ${ins.map((l) => prose(l.via)).join("; ")}</div>` : ""}${outs.length ? `<div class="small muted">→ ${outs.map((l) => prose(l.via)).join("; ")}</div>` : ""}</li>`).join("")}</ul>` : `<span class="muted small">${esc(L("p.script.none"))}</span>`}</dd>
     ${commands || `<dt>${esc(L("p.script.flags"))}</dt><dd class="scard-pills">${pills(flags)}</dd>`}
   </dl><details class="scard-details"><summary>${esc(L("p.script.details"))}</summary><dl class="scard-grid">
@@ -2102,10 +2100,10 @@ function renderDiff() {
       <div class="pop-menu req-menu" hidden role="group" aria-label="${esc(L("requirement"))}">${reqOpts}</div></div>
     <span id="unit-token"></span>
     <div class="search"><input type="search" id="file-q" data-act="q" placeholder="${esc(L("p.diff.filter"))}" aria-label="${esc(L("p.diff.filter-label"))}" value="${esc(S.diff.q)}">${kbd("/")}</div>
-    <button class="btn sm" data-act="find-open" title="${esc(L(D.skill ? "p.find.title.skill" : "p.find.title", MOD))}">${esc(L("p.find"))}</button>
+    <button class="btn sm" data-act="find-open" title="${esc(L("p.find.title", MOD))}">${esc(L("p.find"))}</button>
     <div class="pos" id="pos"></div>
     <button class="btn sm" data-act="ctx" aria-pressed="${S.diff.ctx}" aria-controls="ctx-diff" title="${esc(L("p.diff.ctx-title"))}">${esc(L("p.context"))}</button>
-    <div class="findbar" id="findbar"${S.find.open ? "" : " hidden"} role="search" aria-label="${esc(L(D.skill ? "p.find.label.skill" : "p.find.label"))}"><input type="search" id="find-q" data-act="find-q" placeholder="${esc(L(D.skill ? "p.find.placeholder.skill" : "p.find.placeholder"))}" aria-label="${esc(L(D.skill ? "p.find.label.skill" : "p.find.label"))}" value="${esc(S.find.q)}"><span id="find-count" aria-live="polite" class="small muted"></span><button class="btn sm icon" data-act="find-prev" aria-label="${esc(L("p.find.prev"))}">‹</button><button class="btn sm icon" data-act="find-next" aria-label="${esc(L("p.find.next"))}">›</button>${closeX('data-act="find-close"', L("p.find.close"))}</div>
+    <div class="findbar" id="findbar"${S.find.open ? "" : " hidden"} role="search" aria-label="${esc(L("p.find.label"))}"><input type="search" id="find-q" data-act="find-q" placeholder="${esc(L("p.find.placeholder"))}" aria-label="${esc(L("p.find.label"))}" value="${esc(S.find.q)}"><span id="find-count" aria-live="polite" class="small muted"></span><button class="btn sm icon" data-act="find-prev" aria-label="${esc(L("p.find.prev"))}">‹</button><button class="btn sm icon" data-act="find-next" aria-label="${esc(L("p.find.next"))}">›</button>${closeX('data-act="find-close"', L("p.find.close"))}</div>
   </div>
   <div class="frame diff${S.diff.tree ? "" : " no-tree"}${S.diff.ctx ? " ctx" : ""}" id="diff-frame"><a class="skip" href="#files" data-act="skip">${esc(L("p.skip"))}</a><div class="tree-rail" id="tree-rail"${S.diff.tree ? " hidden" : ""}><button class="rail-btn" data-act="tree" aria-expanded="false" aria-controls="tree" title="${esc(L("p.tree.show"))}">${ICON.panel}<span>${esc(L("files"))}</span></button></div><nav class="tree" id="tree" aria-label="${esc(L("files"))}"${S.diff.tree ? "" : " hidden"}></nav><div class="files" id="files" tabindex="-1"></div><aside class="panel" id="ctx-diff" aria-label="${esc(L("p.context"))}"${S.diff.ctx ? "" : " hidden"}></aside></div>`;
   syncToolbar(); syncTbar(); measureCpl(); renderFiles(); renderTree(); renderPanel("diff"); updatePos(); if (S.find.open) runFind();
@@ -2471,7 +2469,7 @@ function diffPanel(sel) {
   for (const c of items) {
     const r = c.ref, st = statusOf(c);
     let basis = "";
-    if (c.kind === "finding") basis = `<dl class="kv"><dt>${esc(L("p.field.what"))}</dt><dd>${prose(r.what)}</dd><dt>${esc(L("shown-by"))}</dt><dd>${prose(r.shown_by)}</dd><dt>${esc(L("p.evidence"))}</dt><dd>${esc(evidenceWord(r.evidence))}</dd></dl>`;
+    if (c.kind === "finding") basis = `<dl class="kv"><dt>${esc(L("p.field.what"))}</dt><dd>${prose(r.what)}</dd><dt>${esc(L("shown-by"))}</dt><dd>${prose(r.shown_by)}</dd><dt>${esc(L("p.evidence"))}</dt><dd>${esc(L("evidence." + r.evidence))}</dd></dl>`;
     else if (c.type === "q") basis = `${r.context.length ? `<ul class="plain">${r.context.map((x) => `<li>${prose(x.text)} ${srcList(x.sources)}</li>`).join("")}</ul>` : `<p class="muted small">${esc(L("p.no-context", c.label))}</p>`}${r.recommendation?.sources.length ? `<p class="small">${esc(L("recommendation"))} ${srcList(r.recommendation.sources)}</p>` : ""}`;
     else if (c.kind === "idea") basis = `<p>${prose(r.text)}</p>${r.sources.length ? `<p>${srcList(r.sources)}</p>` : ""}`;
     body += `<div class="psec"><h3>${c.label} · ${esc(typeText(c))} <span class="status" data-status="${esc(c.key)}">${tagHtml(st)}</span></h3><p class="strong">${prose(itemTitle(c))}</p><div class="answer-line small" data-answer="${esc(c.key)}">${answerHtml(st)}</div>${basis}<h3 class="gap-top">${esc(L("p.related"))}</h3>${relations(c.type, r.id)}</div>`;
@@ -2530,8 +2528,8 @@ function renderDetailBody() {
   if (sub === "structure") {
     const units = D.units;
     html = `<div class="twocol"><div class="box"><h3>${esc(L("now"))}</h3><div class="prose">${textBlock(D.now)}</div></div><div class="box"><h3>${esc(L("target"))}</h3><div class="prose">${textBlock(D.target)}</div></div></div>
-      <div class="section-h"><h2>${esc(D.skill ? L("p.unit.written.skill") : L("p.units.written"))}</h2><span class="muted">${esc(P("p.count.units", units.length))}</span>${units.length ? `<span class="right"><span class="seg" role="group" aria-label="${esc(L("p.units.view"))}"><button data-act="sview" data-view="table" aria-pressed="${S.structView === "table"}">${esc(L("p.units.table"))}</button><button data-act="sview" data-view="graph" aria-pressed="${S.structView === "graph"}">${esc(L("p.units.graph"))}</button></span></span>` : ""}</div>
-      ${!units.length ? `<div class="empty"><strong>${esc(L(D.skill ? "p.units.none.skill" : "p.units.none"))}</strong>${esc(L("p.units.none-note"))}</div>` : S.structView === "graph" ? graphHtml() : unitsTable()}
+      <div class="section-h"><h2>${esc(L("p.units.written"))}</h2><span class="muted">${esc(P("p.count.units", units.length))}</span>${units.length ? `<span class="right"><span class="seg" role="group" aria-label="${esc(L("p.units.view"))}"><button data-act="sview" data-view="table" aria-pressed="${S.structView === "table"}">${esc(L("p.units.table"))}</button><button data-act="sview" data-view="graph" aria-pressed="${S.structView === "graph"}">${esc(L("p.units.graph"))}</button></span></span>` : ""}</div>
+      ${!units.length ? `<div class="empty"><strong>${esc(L("p.units.none"))}</strong>${esc(L("p.units.none-note"))}</div>` : S.structView === "graph" ? graphHtml() : unitsTable()}
       ${D.targetUnits.length ? `<div class="section-h"><h2>${esc(L("p.units.target"))}</h2><span class="muted">${esc(P("p.count.units", D.targetUnits.length))}</span></div><table class="tbl"><thead><tr><th>${esc(L("unit"))}</th><th>${esc(L("jobs"))}</th><th>${esc(L("uses"))}</th><th>${esc(L("status"))}</th></tr></thead><tbody>${D.targetUnits.map((u) => `<tr><td class="unit-name">${esc(u.name)}</td><td class="sub">${u.jobs.map(prose).join("; ")}</td><td class="mono small">${esc(u.uses.join(", ") || "—")}</td><td class="muted small nowrap">${esc(L(u.existing ? "existing" : D.units.some((x) => x.name === u.name && !x.existing) ? "from-change" : "to-write"))}</td></tr>`).join("")}</tbody></table>` : ""}
 `;
   } else if (sub === "mechanisms") {
@@ -2634,7 +2632,7 @@ function detailsPanel(sel) {
     const m = D.mechanisms[i]; if (!m) return "";
     const row = (label, value, strong) => value ? `<dt>${esc(label)}</dt><dd>${strong ? `<b>${prose(value)}</b>` : prose(value)}</dd>` : "";
     return panelWrap(esc(`${L("p.mech")} · ${L("change." + m.change)}`), esc(m.name), `
-      <div class="psec"><dl class="kv">${row(L("purpose"), m.purpose)}${row(L("basis"), m.basis)}${row(L("instead"), m.instead)}${row(L("benefit"), m.benefit)}${row(L("cost"), m.cost)}${row(L("decision"), m.decision, true)}<dt>${esc(L("p.evidence"))}</dt><dd>${esc(evidenceWord(m.evidence))}</dd><dt>${esc(L(D.skill ? "units.skill" : "units"))}</dt><dd class="mono small">${esc(m.units.join(", "))}</dd></dl></div>
+      <div class="psec"><dl class="kv">${row(L("purpose"), m.purpose)}${row(L("basis"), m.basis)}${row(L("instead"), m.instead)}${row(L("benefit"), m.benefit)}${row(L("cost"), m.cost)}${row(L("decision"), m.decision, true)}<dt>${esc(L("p.evidence"))}</dt><dd>${esc(L("evidence." + m.evidence))}</dd><dt>${esc(L("units"))}</dt><dd class="mono small">${esc(m.units.join(", "))}</dd></dl></div>
       ${m.weight?.shared.length ? `<div class="psec"><h3>${esc(L("p.mech.shared"))}</h3><ul class="plain">${m.weight.shared.map((s) => `<li>${chip("b", s.block)} ${esc(L("p.mech.with", s.with.join(", ")))}</li>`).join("")}</ul></div>` : ""}
       ${m.findings.length ? `<div class="psec"><h3>${esc(L("findings"))}</h3>${m.findings.map((f) => miniItem(itemByKey.get("f" + f))).join("")}</div>` : ""}
       <div class="psec"><h3>${esc(L("p.diff"))} · ${esc(P("p.count.blocks", m.blocks.length))}</h3>${excerptList(m.blocks, "mech" + i)}</div>`);

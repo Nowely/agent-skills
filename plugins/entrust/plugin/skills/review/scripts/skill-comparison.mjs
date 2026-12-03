@@ -19,14 +19,16 @@ export function sourceSide(files, side, revision, diff, repo) {
   // A working-tree label can identify a saved diff but cannot authorize reading from the checkout.
   const hasCommit = repo && typeof revision === "string" && /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(revision)
     && git("-t", revision).stdout?.trim() === "commit";
+  // A file's lines on this side as the saved diff holds them, by index from 0: a line no hunk shows is left out, and
+  // one two hunks give differently is null.
   const patchLines = (file) => {
     if (!saved.has(file)) {
-      const index = new Map();
+      const index = [];
       for (const f of files.filter((f) => f.path === file)) for (const row of f.hunks.flat()) {
         const n = row[side];
         if (n === undefined) continue;
         const line = noCR(row.text);
-        index.set(n, index.has(n) && index.get(n) !== line ? null : line);
+        index[n - 1] = index[n - 1] !== undefined && index[n - 1] !== line ? null : line;
       }
       saved.set(file, index);
     }
@@ -44,12 +46,13 @@ export function sourceSide(files, side, revision, diff, repo) {
   return {
     // Both are displayed: patch-only witnesses are tied to the saved bytes even for an uncommitted revision.
     label: { revision: text(revision) ? revision : null, diff },
+    lines: patchLines,
     fault(p, quoteLines) {
       if (missing.has(p.path)) return "the file is absent on this side of the saved diff";
       const inPatch = patchLines(p.path);
       const inCommit = hasCommit ? commitLines(p.path) : null;
       for (let i = 0; i < quoteLines.length; i++) {
-        const n = p.from + i, patch = inPatch.get(n), commit = inCommit?.[n - 1];
+        const n = p.from + i, patch = inPatch[n - 1], commit = inCommit?.[n - 1];
         if (inCommit && commit === undefined) return `line ${n} is absent from the trusted commit ${revision}`;
         if (patch === undefined && commit === undefined) return `line ${n} is outside this side of the saved diff; supply the trusted repository and a full commit hash, or use a saved diff with more context`;
         if ((patch !== undefined && patch !== quoteLines[i]) || (commit !== undefined && commit !== quoteLines[i]))
@@ -191,8 +194,7 @@ export function checkMeanings(review, files, owner, trustedRepo) {
   // Each Markdown page's added lines, apart from a carried block's: structural, or a meaning's to cover.
   const skill = isSkillReview(files), stats = [];
   for (const file of files.filter((f) => markdown(f.path))) {
-    const side = [];
-    for (const row of file.hunks.flat()) if (row.new !== undefined) side[row.new - 1] = noCR(row.text);
+    const side = head.lines(file.path);
     const added = changedLines(file).filter((l) => l.kind === "add" && blocks[owner.get(`${file.path}\n${address(l)}`)]?.carried !== true);
     const cover = added.filter((l) => !structuralLine(side, l.new - 1)).map((l) => l.new);
     if (pages.has(file.path)) {

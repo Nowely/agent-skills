@@ -64,10 +64,11 @@ drives it in Chromium, locally only.
   diff's rows do not hold them. A script file is drawn «By meaning» as a card: what it does by its units' jobs, or,
   with none, «Purpose not recorded» and its header comment; each exit code `review.mjs`'s `exitsOf` read from its
   lines, with the links that leave its step with that `exit`, the findings and questions on those lines and the
-  lines, or the words that nothing explains it; its commands or option spellings and the route steps at it; imports
-  and exports folded in «Code details»; its review items. «Code» switches to the raw rows, and «Show in Diff» to a
-  script's block switches it there. A skill's review says text where a code review says code, by the `.skill`
-  variants of those words. A finding, question or idea sits on
+  lines, or the words that nothing explains it (a script in another language than JavaScript or TypeScript says its
+  exits are not read); its commands or option spellings and the route steps at it; imports and exports folded in
+  «Code details»; its review items. «Code» switches to the raw rows, and «Show in Diff» to a script's block switches
+  it there. A skill's review says text where a code review says code: as `labelsOf` does, the runtime's `L` reads a
+  key's `<key>.skill` variant in a skill's review wherever the catalog has one. A finding, question or idea sits on
   the blocks that name it, else on the block that owns a changed line its place names (`page.mjs` decides it once), and a
   kept block an item sits on is drawn as one that needs the owner: j and k walk the open decisions in file, block and
   item order, including after filtering,
@@ -113,13 +114,13 @@ drives it in Chromium, locally only.
 - **Without JavaScript, and in print.** The page holds the report as a document: the summary with each route's steps
   and who acts at them, every card as text, each file's whole diff with every block's verdict and, under it, its
   meanings with their addresses, and the details with the places that cite the diff's lines and the meanings by page;
-  the diff's code is in the page once. It prints
-  the summary and every decision with the owner's answer, from the browser's Print or the export dialog.
+  the diff's code is in the page once. It prints the summary and every decision with the owner's answer, from the
+  browser's Print or the export dialog.
 - **Links** reach a tab and an item: `#summary/r1`, `#summary/route1/phase2`, `#decisions/f3`, `#decisions/comments`, `#diff/b12`,
   `#diff/line/<file index>:<+new or -old line>`, `#details/<tab>/<row>`. A Markdown link in the prose is resolved
   from its file's folder: to a file of the diff it opens that file at the line of the heading or `id` its fragment
-  names (`page.mjs` gives each Markdown file its `anchors`), else at its first line; to `http(s)` it opens in a new
-  tab; anything else stays text, marked as outside the diff, its target shown. A source whose place is a file beside
+  names (`page.mjs` gives each Markdown file its `anchors`), else at its first line; to `http(s)` it is a link out;
+  anything else stays text, marked as outside the diff, its target shown. A source whose place is a file beside
   the record links to it, on the page and not in the document without JavaScript.
 - **Syntax.** Code is highlighted at render time by a vendored Shiki bundle (`scripts/vendor/shiki.mjs`, pinned
   `@shikijs` 4.6.0, the JavaScript regex engine — no WASM, no network): each token's pair of GitHub theme colours is
