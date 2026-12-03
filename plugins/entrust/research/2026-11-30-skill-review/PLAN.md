@@ -132,3 +132,23 @@ D4, with an outside critic on each choice.
 - [Whole-skill comparison](iter4/whole-skill.md) checks all five `rnd` files on the same pair; only the export
   contract in steps 6–7 changed. `ground` now detects the acceptance case's unsupported flag from the documented call
   and the closed option parser. Other parser forms and script contracts still require a reader.
+
+## Iteration 5 (2026-12-03, branch `claude/skill-review-mapping`, PR #142)
+
+Goal restated by the owner (items 25–29, paraphrased): skill review and a skill's development as a managed process; a
+mapping by meaning like review's block → lines, the lines visible on demand. Approved plan: [plan-7.md](plan-7.md),
+after the assessment [iter5/rr](iter5/rr/return.md), [iter5/vq](iter5/vq/return.md) and the plan critic
+[iter5/pc6](iter5/pc6/return.md).
+
+| When | Phase | State |
+|---|---|---|
+| 12-03 | assessment (request reader, visual check), plan critic, plan 7 approved | done, committed |
+| 12-03 | design v3 (architect), architecture critic (also the determinism rule's critic), plan critic; design v3b | done, in the run directory until the next privacy read |
+| 12-03 | owner: roster and recommendations approved (route's own step number; «Смыслы» on the page) | done |
+| 12-03 | writer R: interface, `blocks[].meanings` with full-line witnesses, `links[].exit`, check rules | running |
+
+Next, in order (design v3b): P (page) beside T (review's texts); suites; the second read of R, P and T's first turn;
+verifier; archive and freeze (the determinism rule committed before the reviewer starts); the whole-skill review of rnd
+at `9d2c878`; the page to the owner; while the owner reads, the key, a blind pass B on `SKILL.md` and `check.mjs`, and
+the judge; the owner's export; rnd's Change plan shown to the owner (with the question on retiring a fact by an
+attributable decision); T's second turn (rnd's `offer` row for a skill review on Change, after step 7); the reflection.
