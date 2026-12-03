@@ -84,6 +84,20 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
   result behind it is a line for minimalism to remove
 - Evidence: [recover/experience-note.md][en], DB3; the [critic of direction][dirc], section 2
 
+## D7. A release starts when the owner asks for it and runs to the end without waiting on CI; CI on main never holds it.
+
+- Date: 2026-12-03
+- Word: [release-review][relrev], «Owner decisions», item 15.
+- Stands at: [RELEASING.md](RELEASING.md), the opening paragraph and «Publish».
+- Rejected: waiting for CI on `main` after the merge, because the merged tree is the verified head when `main` has
+  not moved (`verify --head` catches it when it has) and a red result then leads to a patch anyway; an Apple silicon
+  run as a gate before or after the merge, because the hosted queue often assigns no runner and a macOS failure is
+  fixed in a patch; a separate approval of the release package, because the owner's request is the approval;
+  rerunning the suites at release time, because they run throughout development.
+- Evidence: the 0.55.1 release — the merge commit's tree equalled the verified head's; the macOS job on `main` was
+  cancelled after 15 minutes without a runner and passed on its re-run; since macOS left pull-request CI, three of six
+  pushes to `main` had their macOS job cancelled that way.
+
 [issues]: plugins/entrust/ISSUES.md
 [research]: plugins/entrust/plugin/skills/rnd/references/research.md
 [dm]: plugins/entrust/research/2026-11-28-rnd-dense/messages.md
@@ -107,3 +121,4 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
 [cr]: plugins/entrust/research/2026-11-28-session-retro/recover/compaction-reader.md
 [en]: plugins/entrust/research/2026-11-28-session-retro/recover/experience-note.md
 [dirc]: plugins/entrust/research/2026-11-28-session-retro/direction/critic.md
+[relrev]: plugins/entrust/research/2026-12-03-release-review/README.md
