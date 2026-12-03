@@ -16,8 +16,10 @@ Resolve `<skill-dir>` to this installed directory. The adapter starts a private 
 installed `opencode` CLI for each worker and stops it when that worker finishes. It uses the user's
 existing OpenCode configuration and credentials; there is no server to configure. Every worker gets its
 own session. Continuing a worker reuses that session under a fresh report path.
-On macOS, Entrust prefers the bundled Desktop CLI when it is strictly newer than the CLI on PATH or no
-PATH CLI is present. Set `ENTRUST_OPENCODE=path` to use PATH, or set it to an absolute executable path.
+Entrust prefers OpenCode Desktop's CLI when it is strictly newer than the CLI on PATH or no PATH CLI is
+present: the bundled copy (macOS `OpenCode.app` in `/Applications` or `~/Applications`, the Windows per-user
+install, Linux `/opt/OpenCode`) or the copy Desktop stages in its data directory, whichever has the highest
+stable version. Set `ENTRUST_OPENCODE=path` to use PATH, or set it to an absolute executable path.
 
 ## Route named models
 

@@ -11,18 +11,32 @@ export function splitModel(value) {
   if (i < 1 || i === value.length - 1 || /[\s\x00-\x1f]/.test(value)) throw new Error("MODEL needs provider/model, retaining slashes inside the model ID");
   return { providerID: value.slice(0, i), modelID: value.slice(i + 1) };
 }
+export const DESKTOP_APP_ID = "ai.opencode.desktop";
+// The path module that spells a platform's own paths, so a Windows path can be built and tested on any host.
+export const platformPath = (platform) => (platform === "win32" ? path.win32 : path.posix);
+// Where Electron puts app data on Linux: an absolute XDG_CONFIG_HOME, else ~/.config.
+export function configHome(env, platform, home) {
+  const p = platformPath(platform);
+  return env.XDG_CONFIG_HOME && p.isAbsolute(env.XDG_CONFIG_HOME) ? env.XDG_CONFIG_HOME : p.join(home, ".config");
+}
 // OpenCode Desktop keeps the models a user shows in its picker, and the variant chosen for each, in its own
-// store, and no server route serves them. ENTRUST_OPENCODE_DESKTOP_STATE names another store: the suites set
-// it to a fixture, since the default is the user's real one, and only the macOS location is known.
-export function desktopStateFile(env = process.env) {
-  return env.ENTRUST_OPENCODE_DESKTOP_STATE
-    || path.join(os.homedir(), "Library", "Application Support", "ai.opencode.desktop", "drafts.sqlite");
+// store, `drafts.sqlite` in its user-data directory, and no server route serves them: macOS
+// ~/Library/Application Support/ai.opencode.desktop, Windows %APPDATA%\ai.opencode.desktop, Linux
+// ${XDG_CONFIG_HOME:-~/.config}/ai.opencode.desktop (Electron's app-data convention; the macOS location is the
+// confirmed one, the others are unverified). ENTRUST_OPENCODE_DESKTOP_STATE names another store: the suites set
+// it to a fixture, since the default is the user's real one.
+export function desktopStateFile(env = process.env, platform = process.platform, home = os.homedir()) {
+  if (env.ENTRUST_OPENCODE_DESKTOP_STATE) return env.ENTRUST_OPENCODE_DESKTOP_STATE;
+  const p = platformPath(platform);
+  const appData = platform === "darwin" ? p.join(home, "Library", "Application Support")
+    : platform === "win32" ? env.APPDATA || p.join(home, "AppData", "Roaming") : configHome(env, platform, home);
+  return p.join(appData, DESKTOP_APP_ID, "drafts.sqlite");
 }
 
 // The models Desktop shows, in its order: { models: [{ providerID, modelID, variant }] }, or { absent } with no
 // store, or { error } for one that cannot be read. A variant `default` is the provider's own, so none.
-export async function desktopModels(env = process.env) {
-  const file = desktopStateFile(env);
+export async function desktopModels(env = process.env, { platform = process.platform, home = os.homedir() } = {}) {
+  const file = desktopStateFile(env, platform, home);
   if (!fs.existsSync(file)) return { absent: `no OpenCode Desktop store at ${file}` };
   let DatabaseSync;
   try { ({ DatabaseSync } = await import("node:sqlite")); }

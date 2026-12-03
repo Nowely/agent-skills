@@ -65,8 +65,9 @@ over examples for other versions: [server docs](https://opencode.ai/v2/docs/api)
 ## Model selection and evidence
 
 No server route says which models a user prefers. OpenCode Desktop keeps the ones it shows in its
-picker, and the variant chosen for each, in its own store (on macOS `~/Library/Application
-Support/ai.opencode.desktop/drafts.sqlite`, read only); status lists those the catalogue still offers,
+picker, and the variant chosen for each, in its own store (`drafts.sqlite` in its data directory: macOS
+`~/Library/Application Support/ai.opencode.desktop`, Windows `%APPDATA%\ai.opencode.desktop`, Linux
+`${XDG_CONFIG_HOME:-~/.config}/ai.opencode.desktop`; read only); status lists those the catalogue still offers,
 in Desktop's order, and without that store the whole catalogue, which the configuration can shorten with
 `disabled` models and `provider.use` policies. `status.mjs --catalogue` lists the full enabled catalogue
 even when the Desktop store exists. It retains provider and model IDs separately; a router
