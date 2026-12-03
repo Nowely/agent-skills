@@ -21,9 +21,9 @@ forensics remain in the repository references and release notes.
 - OpenCode Desktop's CLI is found on Windows and Linux as well as macOS: in its install directory or in the copy
   Desktop stages in its data directory, whichever has the highest stable version. Its model store is read on every
   platform, from one data directory with the same fallbacks for both. On macOS two Desktop apps now resolve to the
-  newer one instead of neither. The macOS layout and the
-  staged copy are read from Desktop's source; the Windows install root and Linux `/opt/OpenCode` follow packaging
-  conventions. None of these paths has been observed on a machine.
+  newer one instead of neither. The macOS layout and the staged copy are read from Desktop's source; the Windows
+  install root and Linux `/opt/OpenCode` follow packaging conventions. None of these paths has been observed on a
+  machine.
 - opencode resolves a named model family in code, on the OpenCode catalogue and the model's identity (`family`, else
   its name, else its upstream model ID; never the provider or route ID). The family line named exactly like the
   request is used alone, its sub-lines only when named; without such a line, the lines that start with the name.
