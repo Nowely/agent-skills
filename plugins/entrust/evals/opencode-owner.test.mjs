@@ -117,14 +117,31 @@ test("Desktop candidates on macOS are the two applications dirs' bundles and the
     ["/Applications/OpenCode.app/Contents/Resources/opencode-cli", "/Users/u/Applications/OpenCode.app/Contents/Resources/opencode-cli"]);
 });
 
-test("Desktop candidates on Windows come from LOCALAPPDATA and APPDATA with the .exe name, and are absent without them", () => {
+test("Desktop candidates on Windows come from LOCALAPPDATA and APPDATA with the .exe name, falling back to the home's AppData directories", () => {
   hasFunction("desktopCandidates");
   const env = { LOCALAPPDATA: "C:\\Users\\u\\AppData\\Local", APPDATA: "C:\\Users\\u\\AppData\\Roaming" };
   assert.deepEqual(local.desktopCandidates({ platform: "win32", home: "C:\\Users\\u", env, arch: "x64" }), {
     bundles: [path.win32.join(env.LOCALAPPDATA, "Programs", "ai.opencode.desktop", "resources", "opencode-cli.exe")],
     stagedRoot: path.win32.join(env.APPDATA, "ai.opencode.desktop", "cli"), executable: "opencode-cli.exe" });
-  assert.deepEqual(local.desktopCandidates({ platform: "win32", home: "C:\\Users\\u", env: {}, arch: "x64" }),
-    { bundles: [], stagedRoot: null, executable: "opencode-cli.exe" });
+  assert.deepEqual(local.desktopCandidates({ platform: "win32", home: "D:\\home\\u", env: {}, arch: "x64" }), {
+    bundles: [path.win32.join("D:\\home\\u", "AppData", "Local", "Programs", "ai.opencode.desktop", "resources", "opencode-cli.exe")],
+    stagedRoot: path.win32.join("D:\\home\\u", "AppData", "Roaming", "ai.opencode.desktop", "cli"), executable: "opencode-cli.exe" });
+});
+
+test("the model store and the staged CLIs sit under one userData root on every platform, with the same fallbacks", () => {
+  hasFunction("desktopCandidates");
+  const cases = [
+    ["darwin", "/Users/u", {}], ["linux", "/home/u", {}], ["linux", "/home/u", { XDG_CONFIG_HOME: "/xdg" }],
+    ["win32", "C:\\Users\\u", { APPDATA: "C:\\Roaming" }], ["win32", "C:\\Users\\u", {}], ["win32", "C:\\Users\\u", { LOCALAPPDATA: "C:\\Local" }],
+  ];
+  for (const [platform, home, env] of cases) {
+    const p = platform === "win32" ? path.win32 : path.posix;
+    const store = desktopStateFile(env, platform, home), staged = local.desktopCandidates({ platform, home, env, arch: "x64", optRoot: "/opt" }).stagedRoot;
+    assert.equal(typeof staged, "string", `${platform} ${JSON.stringify(env)} has a staged root`);
+    assert.equal(p.dirname(staged), p.dirname(store), `${platform} ${JSON.stringify(env)}: one userData root`);
+    assert.equal(p.basename(store), "drafts.sqlite"); assert.equal(p.basename(staged), "cli");
+    assert.equal(p.basename(p.dirname(store)), "ai.opencode.desktop");
+  }
 });
 
 test("Desktop candidates on Linux are the /opt bundle and the staged-copy root under XDG_CONFIG_HOME or ~/.config", () => {
