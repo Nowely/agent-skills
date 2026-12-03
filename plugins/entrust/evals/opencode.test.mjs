@@ -264,13 +264,194 @@ test("the catalogue names a model by its catalogue id, lists only enabled models
   assert.equal(routes.length, 3);
   assert.ok(routes.every((route) => route === "/api/model?location[directory]=%2Fwork"));
 });
-test("catalogue lookup deadline bounds a stalled HTTP read", async () => {
-  const s = await fakeOpenCode("slow-catalogue");
+// The catalogue wait: the first read keeps the client's own timeout, and the wait window opens when the first
+// response arrives. These cases use small injected poll and window values and assert read counts, not elapsed time.
+const catalogueReads = (s) => s.calls.filter((c) => c.path === "/api/model").length;
+const pluginReads = (s) => s.calls.filter((c) => c.path === "/api/plugin").length;
+const DEEPSEEK = splitModel("router/deepseek/flash");
+test("a stalled first catalogue read is bounded by the client's request timeout, not by the wait window", async () => {
+  const s = await fakeOpenCode();
+  try {
+    s.catalogueDelayAt = () => 1500;
+    const client = new Client({ config: { url: s.url }, timeoutMs: 200 });
+    await assert.rejects(client.model(DEEPSEEK, cwd, { waitMs: 5000, pollMs: 20 }), /GET \/api\/model: transport outcome unknown \(TimeoutError\)/);
+    assert.equal(catalogueReads(s), 1);
+  } finally { await s.close(); }
+});
+test("the wait window opens at the first catalogue response, so a slow first read does not use it up", async () => {
+  const s = await fakeOpenCode();
+  try {
+    s.catalogueDelayAt = (read) => read === 1 ? 400 : 0;
+    s.catalogueAt = (read, [target, ...others]) => read < 4 ? others : [target, ...others];
+    const client = new Client({ config: { url: s.url } });
+    const found = await client.model(DEEPSEEK, cwd, { waitMs: 250, pollMs: 20 }).catch((e) => e.message);
+    assert.deepEqual(found, { providerID: "router", modelID: "deepseek/flash", variants: ["high"] });
+    assert.equal(catalogueReads(s), 4);
+  } finally { await s.close(); }
+});
+test("a wait window that ends during a stalled read says the model did not appear, not that the transport failed", async () => {
+  const s = await fakeOpenCode();
+  try {
+    s.catalogueDelayAt = (read) => read >= 2 ? 1500 : 0;
+    s.catalogueAt = (_read, [, ...others]) => others;
+    const client = new Client({ config: { url: s.url } });
+    await assert.rejects(client.model(DEEPSEEK, cwd, { waitMs: 300, pollMs: 20 }), (e) => {
+      assert.match(e.message, /model router\/deepseek\/flash did not appear within 0\.3 seconds; no substitute selected/);
+      assert.doesNotMatch(e.message, /transport/);
+      return true;
+    });
+    assert.equal(catalogueReads(s), 2);
+    s.catalogueAt = (_read, [target, ...others]) => [{ ...target, variants: [] }, ...others];
+    s.catalogueDelayAt = (read) => read >= 4 ? 1500 : 0;
+    await assert.rejects(client.model(DEEPSEEK, cwd, { variant: "high", waitMs: 300, pollMs: 20 }),
+      /variant high was not advertised for router\/deepseek\/flash within 0\.3 seconds/);
+  } finally { await s.close(); }
+});
+test("HTTP 503 from the catalogue is retried inside the wait window", async () => {
+  const s = await fakeOpenCode();
+  try {
+    s.catalogueFailAt = (read) => read <= 2 ? 503 : null;
+    const client = new Client({ config: { url: s.url } });
+    const found = await client.model(DEEPSEEK, cwd, { waitMs: 1000, pollMs: 20 }).catch((e) => e.message);
+    assert.deepEqual(found, { providerID: "router", modelID: "deepseek/flash", variants: ["high"] });
+    assert.equal(catalogueReads(s), 3);
+  } finally { await s.close(); }
+});
+test("a catalogue that answers 503 for the whole window fails naming HTTP 503 after more than one read", async () => {
+  const s = await fakeOpenCode();
+  try {
+    s.catalogueFailAt = () => 503;
+    const client = new Client({ config: { url: s.url } });
+    await assert.rejects(client.model(DEEPSEEK, cwd, { waitMs: 150, pollMs: 20 }), /GET \/api\/model: HTTP 503/);
+    assert.ok(catalogueReads(s) > 1, `catalogue reads: ${catalogueReads(s)}`);
+  } finally { await s.close(); }
+});
+test("other HTTP errors and invalid catalogue bodies fail after one read", async () => {
+  const s = await fakeOpenCode();
   try {
     const client = new Client({ config: { url: s.url } });
-    await assert.rejects(client.model(splitModel("router/deepseek/flash"), cwd, { waitMs: 500 }),
-      /GET \/api\/model: transport outcome unknown \(TimeoutError\)/);
-    assert.equal(s.calls.filter((c) => c.path === "/api/model").length, 1);
+    s.catalogueFailAt = () => 500;
+    await assert.rejects(client.model(DEEPSEEK, cwd, { waitMs: 500, pollMs: 20 }), /GET \/api\/model: HTTP 500/);
+    assert.equal(catalogueReads(s), 1);
+    s.catalogueFailAt = null; s.catalogueAt = () => ({});
+    await assert.rejects(client.model(DEEPSEEK, cwd, { waitMs: 500, pollMs: 20 }), /expected a model array/);
+    assert.equal(catalogueReads(s), 2);
+  } finally { await s.close(); }
+});
+test("a Stop between catalogue reads is a cancellation, not a missing model, and no read follows it", async () => {
+  const s = await fakeOpenCode();
+  try {
+    s.catalogueAt = (_read, [, ...others]) => others;
+    const client = new Client({ config: { url: s.url } }), stop = new AbortController();
+    const waiting = client.model(DEEPSEEK, cwd, { waitMs: 5000, pollMs: 50, signal: stop.signal });
+    while (catalogueReads(s) < 2) await new Promise((resolve) => setTimeout(resolve, 5));
+    stop.abort();
+    await assert.rejects(waiting, (e) => { assert.doesNotMatch(e.message, /did not appear/); return true; });
+    const reads = catalogueReads(s);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    assert.equal(catalogueReads(s), reads);
+  } finally { await s.close(); }
+});
+// The listing helper behind status: poll until the list is non-empty and unchanged, or until the cap.
+const LISTING = { pollMs: 20, settleMs: 100, capMs: 2000 };
+const ids = (models) => models.map((m) => m.id);
+test("the settled listing waits through an empty read and a changing list, then returns the unchanged one", async () => {
+  const s = await fakeOpenCode();
+  try {
+    assert.equal(typeof Client.prototype.listModels, "function", "Client.listModels is the one helper status reads through");
+    s.catalogueAt = (read, [first, second, third]) => read === 1 ? [] : read === 2 ? [second] : [first, second, third];
+    const client = new Client({ config: { url: s.url } });
+    const { models, settled } = await client.listModels(cwd, LISTING);
+    assert.deepEqual(ids(models), ["deepseek/flash", "glm/flash", "glm/flash-fast"]);
+    assert.equal(settled, true);
+    assert.ok(catalogueReads(s) >= 6, `a list unchanged since read 3 needs several more reads, got ${catalogueReads(s)}`);
+  } finally { await s.close(); }
+});
+test("the settled listing treats a variant that appears late as a change", async () => {
+  const s = await fakeOpenCode();
+  try {
+    assert.equal(typeof Client.prototype.listModels, "function");
+    s.catalogueAt = (read, [first, ...others]) => [read < 5 ? { ...first, variants: [] } : first, ...others];
+    const { models, settled } = await new Client({ config: { url: s.url } }).listModels(cwd, LISTING);
+    assert.deepEqual(models[0].variants, [{ id: "high" }]);
+    assert.equal(settled, true);
+    assert.ok(catalogueReads(s) >= 8, `reads: ${catalogueReads(s)}`);
+  } finally { await s.close(); }
+});
+test("the settled listing also waits for a non-empty plugin inventory, and drops that wait when the route is a 404", async () => {
+  const s = await fakeOpenCode();
+  try {
+    assert.equal(typeof Client.prototype.listModels, "function");
+    const client = new Client({ config: { url: s.url } });
+    s.pluginAt = (read) => read < 5 ? [] : [{ id: "p" }];
+    const { settled } = await client.listModels(cwd, LISTING);
+    assert.equal(settled, true);
+    assert.ok(pluginReads(s) >= 5 && catalogueReads(s) >= 5, `inventory reads ${pluginReads(s)}, catalogue reads ${catalogueReads(s)}`);
+    assert.ok(s.calls.filter((c) => c.path === "/api/plugin").every((c) => new URLSearchParams(c.query).get("location[directory]") === cwd));
+    const before = [catalogueReads(s), pluginReads(s)];
+    s.pluginStatus = 404;
+    const noRoute = await client.listModels(cwd, LISTING);
+    assert.equal(noRoute.settled, true);
+    assert.equal(pluginReads(s) - before[1], 1, "a 404 inventory is asked once");
+    assert.ok(catalogueReads(s) - before[0] >= 4);
+  } finally { await s.close(); }
+});
+test("a listing whose cap ends while the list still changes or is empty returns the last list as not settled", async () => {
+  const s = await fakeOpenCode();
+  try {
+    assert.equal(typeof Client.prototype.listModels, "function");
+    const client = new Client({ config: { url: s.url } });
+    s.catalogueAt = (read, [first, second]) => read % 2 ? [first] : [second];
+    const changing = await client.listModels(cwd, { pollMs: 20, settleMs: 100, capMs: 200 });
+    assert.equal(changing.settled, false);
+    assert.equal(changing.models.length, 1);
+    s.catalogueAt = () => [];
+    const empty = await client.listModels(cwd, { pollMs: 20, settleMs: 100, capMs: 150 });
+    assert.deepEqual(empty, { models: [], settled: false });
+  } finally { await s.close(); }
+});
+test("the full-catalogue listing polls to the cap even when the list is already stable, and returns the last list", async () => {
+  const s = await fakeOpenCode();
+  try {
+    assert.equal(typeof Client.prototype.listModels, "function");
+    s.catalogueAt = (read, [first, second, third]) => read < 8 ? [first] : [first, second, third];
+    const { models, settled } = await new Client({ config: { url: s.url } }).listModels(cwd, { pollMs: 20, settleMs: 40, capMs: 400, untilCap: true });
+    assert.deepEqual(ids(models), ["deepseek/flash", "glm/flash", "glm/flash-fast"]);
+    assert.equal(settled, true);
+    assert.ok(catalogueReads(s) >= 10, `reads: ${catalogueReads(s)}`);
+  } finally { await s.close(); }
+});
+test("a listing retries 503, starts its window at the first response, and returns the last good list when a read stalls past the cap", async () => {
+  const s = await fakeOpenCode();
+  try {
+    assert.equal(typeof Client.prototype.listModels, "function");
+    const client = new Client({ config: { url: s.url } });
+    s.catalogueFailAt = (read) => read === 1 ? 503 : null;
+    s.catalogueDelayAt = (read) => read >= 4 ? 1500 : 0;
+    const { models, settled } = await client.listModels(cwd, { pollMs: 20, settleMs: 5000, capMs: 250 });
+    assert.equal(models.length, 3);
+    assert.equal(settled, false);
+    assert.equal(catalogueReads(s), 4);
+    s.catalogueFailAt = () => 503; s.catalogueDelayAt = null;
+    await assert.rejects(client.listModels(cwd, { pollMs: 20, settleMs: 100, capMs: 150 }), /GET \/api\/model: HTTP 503/);
+  } finally { await s.close(); }
+});
+test("a listing's first read keeps the client timeout, and a Stop ends the listing at once", async () => {
+  const s = await fakeOpenCode();
+  try {
+    assert.equal(typeof Client.prototype.listModels, "function");
+    s.catalogueDelayAt = () => 1500;
+    await assert.rejects(new Client({ config: { url: s.url }, timeoutMs: 200 }).listModels(cwd, LISTING), /transport outcome unknown \(TimeoutError\)/);
+    s.catalogueDelayAt = null; s.catalogueAt = () => [];
+    const stop = new AbortController();
+    const waiting = new Client({ config: { url: s.url } }).listModels(cwd, { ...LISTING, signal: stop.signal });
+    const before = catalogueReads(s);
+    while (catalogueReads(s) < before + 2) await new Promise((resolve) => setTimeout(resolve, 5));
+    stop.abort();
+    await assert.rejects(waiting);
+    const reads = catalogueReads(s);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    assert.equal(catalogueReads(s), reads);
   } finally { await s.close(); }
 });
 test("HTTP error bodies and query strings do not escape into diagnostics", async () => {
@@ -978,7 +1159,8 @@ test("catalogue lookup in a continuation waits for its retained variant before s
     assert.equal(first.code, 0, first.err);
     assert.equal(s.calls.filter((c) => c.path === "/api/model").length, 1);
     const start = s.calls.length;
-    s.catalogueAt = (read, [target, ...others]) => read === 1 ? [{ ...target, variants: [] }, ...others] : [target, ...others];
+    // The fake counts catalogue reads from its start: the first run read once.
+    s.catalogueAt = (read, [target, ...others]) => read === 2 ? [{ ...target, variants: [] }, ...others] : [target, ...others];
     const r = await driverRun(s, { resume: first.path, beside: first.path });
     assert.equal(r.code, 0, r.err);
     assert.equal(r.report.sessionID, first.report.sessionID);
@@ -993,7 +1175,7 @@ test("catalogue lookup in a continuation waits for its retained variant before s
 test("catalogue lookup distinguishes a deadline from HTTP and invalid responses before any POST", async () => {
   for (const [mode, catalogueAt, message, retry] of [
     ["normal", (_read, [, ...others]) => others, /did not appear within 5 seconds/, true],
-    ["catalogue-http-error", null, /GET \/api\/model: HTTP 503/, false],
+    ["catalogue-http-error", null, /GET \/api\/model: HTTP 500/, false],
     ["normal", () => ({}), /expected a model array/, false],
   ]) {
     const s = await fakeOpenCode(mode);
@@ -2002,7 +2184,20 @@ test("status lists the models Desktop shows that the catalogue offers, in Deskto
     assert.equal(data.adapter, "opencode"); assert.equal(data.status, "ready"); assert.equal(data.configured, true); assert.equal(data.default, "router/glm/flash");
     assert.deepEqual(data.models, { source: "desktop", note: null, list: [
       { providerID: "router", modelID: "glm/flash-fast", variant: null, variants: [] },
-      { providerID: "router", modelID: "deepseek/flash", variant: "high", variants: ["high"] }] });
+      { providerID: "router", modelID: "deepseek/flash", variant: "high", variants: ["high"] }], desktopNotOffered: ["router/retired"] });
+    assert.equal(data.catalogueCompleteness, "unknown"); assert.equal(data.catalogueSettled, true);
+    const text = await statusRun(s, { format: "text", desktop });
+    assert.match(text.out, /^MODEL=router\/deepseek\/flash variant=high variants=high\nDESKTOP_NOT_OFFERED=router\/retired\nCATALOGUE_COMPLETENESS=unknown\nCATALOGUE_SETTLED=yes\n/m);
+  } finally { await s.close(); }
+});
+test("status without a Desktop model missing from the catalogue prints no DESKTOP_NOT_OFFERED line and reports an empty array", async () => {
+  const s = await fakeOpenCode();
+  try {
+    const desktop = await desktopStore(tempDir("entrust-opencode-status-offered-"), { user: [
+      { providerID: "router", modelID: "deepseek/flash", visibility: "show" }], recent: [], variant: {} });
+    assert.deepEqual((await statusRun(s, { desktop })).data.models.desktopNotOffered, []);
+    assert.doesNotMatch((await statusRun(s, { format: "text", desktop })).out, /DESKTOP_NOT_OFFERED/);
+    assert.deepEqual((await statusRun(s)).data.models.desktopNotOffered, []);
   } finally { await s.close(); }
 });
 test("catalogue mode includes enabled models hidden or absent in Desktop without changing the default list", async () => {
@@ -2015,6 +2210,7 @@ test("catalogue mode includes enabled models hidden or absent in Desktop without
     assert.deepEqual(normal.data.models.list.map((m) => m.modelID), ["deepseek/flash"]);
     const full = await statusRun(s, { desktop, catalogue: true });
     assert.equal(full.data.models.source, "catalogue"); assert.equal(full.data.models.note, null);
+    assert.deepEqual(full.data.models.desktopNotOffered, []);
     assert.deepEqual(full.data.models.list.map((m) => m.modelID), ["deepseek/flash", "glm/flash", "glm/flash-fast"]);
     assert.deepEqual(full.data.models.list[0].variants, ["high"]);
     const text = await statusRun(s, { format: "text", desktop, catalogue: true });
@@ -2022,18 +2218,47 @@ test("catalogue mode includes enabled models hidden or absent in Desktop without
     assert.match(text.out, /MODEL=router\/glm\/flash variant=none/);
   } finally { await s.close(); }
 });
+test("default status waits for the catalogue to settle, so a Desktop model missing from the first read is still listed", async () => {
+  const s = await fakeOpenCode();
+  try {
+    s.catalogueAt = (read, [first, second]) => read === 1 ? [] : read === 2 ? [second] : [first, second];
+    const desktop = await desktopStore(tempDir("entrust-opencode-status-settle-"), { user: [
+      { providerID: "router", modelID: "deepseek/flash", visibility: "show" }], recent: [], variant: {} });
+    const { data } = await statusRun(s, { desktop });
+    assert.deepEqual(data.models.list.map((m) => m.modelID), ["deepseek/flash"]);
+    assert.deepEqual(data.models.desktopNotOffered, []);
+    assert.equal(data.catalogueSettled, true);
+    assert.ok(s.calls.filter((c) => c.path === "/api/model").length >= 6, "a list unchanged since the third read is read again until it has held");
+    assert.ok(s.calls.some((c) => c.path === "/api/plugin" && new URLSearchParams(c.query).get("location[directory]")), "the plugin inventory is read for the directory");
+  } finally { await s.close(); }
+});
 test("catalogue lookup status shows snapshot uncertainty and returns only the refreshed entries", async () => {
   const s = await fakeOpenCode();
   try {
     s.catalogueAt = (read, [first, second]) => read === 1 ? [] : read === 2 ? [second] : [first];
     const normal = await statusRun(s, { format: "text" });
-    assert.match(normal.out, /^MODEL=none$/m);
+    assert.match(normal.out, /^MODEL=router\/deepseek\/flash variant=none variants=high$/m);
+    assert.doesNotMatch(normal.out, /^MODEL=none$/m);
     assert.match(normal.out, /^CATALOGUE_COMPLETENESS=unknown$/m);
-    assert.equal(s.calls.filter((c) => c.path === "/api/model").length, 1);
+    assert.match(normal.out, /^CATALOGUE_SETTLED=yes$/m);
+    assert.ok(s.calls.filter((c) => c.path === "/api/model").length >= 6);
+    const before = s.calls.filter((c) => c.path === "/api/model").length;
     const full = await statusRun(s, { catalogue: true });
     assert.equal(full.data.catalogueCompleteness, "unknown");
     assert.deepEqual(full.data.models.list.map((m) => m.modelID), ["deepseek/flash"]);
-    assert.equal(s.calls.filter((c) => c.path === "/api/model").length, 3);
+    assert.ok(s.calls.filter((c) => c.path === "/api/model").length - before >= 10, "the full-catalogue mode polls to its cap");
+  } finally { await s.close(); }
+});
+test("status that finds the catalogue still changing at its cap says so and lists the last read", async () => {
+  const s = await fakeOpenCode();
+  try {
+    s.catalogueAt = (read, [first, second]) => read % 2 ? [first] : [first, second];
+    const { data } = await statusRun(s);
+    assert.equal(data.status, "ready");
+    assert.equal(data.catalogueSettled, false); assert.equal(data.catalogueCompleteness, "unknown");
+    assert.ok(data.models.list.length >= 1);
+    const text = await statusRun(s, { format: "text" });
+    assert.match(text.out, /^CATALOGUE_SETTLED=no$/m);
   } finally { await s.close(); }
 });
 test("status rejects duplicate and incomplete options before starting a server", async () => {

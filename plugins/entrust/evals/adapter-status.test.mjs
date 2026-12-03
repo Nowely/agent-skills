@@ -66,6 +66,9 @@ add("OpenCode's status carries the models Desktop shows that its private server'
     assert.equal(report.cli.source, "path");
     assert.equal(path.basename(report.cli.path), "opencode");
     assert.deepEqual(report.models.list.map((model) => model.modelID), ["glm/flash"]);
+    // Additive fields: a Desktop model the settled catalogue does not offer, and whether the catalogue settled.
+    assert.deepEqual(report.models.desktopNotOffered, ["router/gone"]);
+    assert.equal(report.catalogueSettled, true);
   } finally { await server.close(); }
 });
 
