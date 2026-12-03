@@ -3,6 +3,31 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## Unreleased
+
+- review reads an agent skill by meaning. A block of a skill's Markdown page lists in `meanings` the facts and duties
+  its lines state, each with `witnesses`, the full lines that state it, so a line with two duties gives two meanings;
+  a meaning stands in the block that owns its first line. `check` refuses a quote that differs from the head and, in
+  a page with meanings, an added line no meaning covers, apart from blank lines, headings, fences and a table's header
+  and delimiter rows; it warns a review of a skill of each page with none. `report.mjs witness` fills the quotes from
+  the saved diff, and the printout lists each block's meanings with their totals by page. A skill's page is
+  divided into blocks only where the verdict, the requirements served, the unit or the route step differs.
+- A skill's script is read by its jobs and exits: `check` warns of a script no unit describes, reads the codes inside
+  `process.exit(…)` in JavaScript and TypeScript, and warns of each exit of a script on a route that no link's new
+  `exit`, finding or question answers. Each route of a skill comparison counts its rows by fate, and a skill's
+  printout says text where a code review's says code.
+- The meanings of a whole-skill record are the baseline of the next revision's comparison, so a skill's next review,
+  and one after an rnd Change, reads the whole skill, with `previous` naming the last record. `carry` does not bring
+  meanings yet.
+- The page opens a skill's Markdown on its meanings, the lines one click away, and so does a step's panel; a script's
+  card gives its unit's jobs and each exit with its link's words. A skill comparison counts its losses and lists them
+  first in their own colour; Show in Diff from a script's step lands on its line; excerpts of prose wrap; the prose
+  view keeps the file's line order; a step carries one number, its place in the route; Markdown links open their
+  target; a skill's page says text where a code review's says code.
+- review and rnd name each other in a cycle: rnd offers a review of the whole skill after a Change's step 7, the
+  review starts on the user's yes, and its export goes to the next rnd Change, whose step 6 verifies it against the
+  record. review already read a skill's pages against rnd's writing page, and `ground` reads rnd's option loop.
+
 ## 0.55.1 — 2026-12-03
 
 - OpenCode `status` waits for the model catalogue to settle: once the plugin inventory is not empty, it re-reads
