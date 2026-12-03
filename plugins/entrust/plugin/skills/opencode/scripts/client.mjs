@@ -160,11 +160,28 @@ export class Client {
   }
   // The configuration's own `model`, or null when no document sets one: the server then names a default
   // nobody selected.
-  async defaultModel(cwd) {
-    const docs = await this.call("GET", located("/api/config", cwd));
+  // A cold 2.4.x server answers the default as null until the location's catalogue has loaded (observed on 2.4.4:
+  // about 0.5 to 0.8 s), so a configured default that reads null is read again inside the wait window, which opens
+  // at the first answer; one that stays null is reported as none.
+  async defaultModel(cwd, { signal, waitMs = CATALOGUE.capMs, pollMs = CATALOGUE.pollMs } = {}) {
+    const docs = await this.call("GET", located("/api/config", cwd), undefined, { signal });
     if (!Array.isArray(docs)) throw new ApiError("/api/config: expected a configuration array");
     if (!docs.some((d) => d?.type === "document" && d.info?.model)) return null;
-    const m = await this.call("GET", located("/api/model/default", cwd), undefined, { unwrap: true });
-    return typeof m?.providerID === "string" && typeof m?.id === "string" ? { providerID: m.providerID, modelID: m.id } : null;
+    let deadline = null, readSignal = signal;
+    for (;;) {
+      try {
+        const m = await this.call("GET", located("/api/model/default", cwd), undefined, { unwrap: true, signal: readSignal });
+        if (typeof m?.providerID === "string" && typeof m?.id === "string") return { providerID: m.providerID, modelID: m.id };
+        if (!deadline) {
+          deadline = AbortSignal.timeout(waitMs);
+          readSignal = signal ? AbortSignal.any([signal, deadline]) : deadline;
+        }
+      } catch (e) {
+        if (signal?.aborted || !deadline?.aborted) throw e;
+        return null;
+      }
+      try { await delay(pollMs, undefined, { signal: readSignal }); }
+      catch (e) { if (signal?.aborted) throw e; return null; }
+    }
   }
 }
