@@ -100,8 +100,7 @@ The rest sit in frozen drafts, copies of skills and arms (340), and line-referen
 ## 4. Privacy (flags only, no quotes)
 
 - Named user-home paths (not `/root`, `/user`, `/runner`): 12 files in `e77-codex-cut`, `driver-audit`, `coordinator-rework`
-  (5), `skill-review` (about 14 across `iter1`, `iter2`, `p0`), and `review-structure` reports. Possibly the owner's
-  username in combination with public facts.
+  (5), `skill-review` (about 14 across `iter1`, `iter2`, `p0`), and `review-structure` reports.
 - Two generated review pages (`review-skill/report-trial/.../review.html`) contain email-address strings; probably
   synthetic fixture data, unverified.
 - Owner's words: `messages.md` in 7 runs (plus 8 copies under `session-retro/cold/cases` and `real-use`
@@ -128,8 +127,7 @@ none of the options below is a rejected one.
    relies on none other than a human reader); (c) one rule line in `plugins/entrust/AGENTS.md` "Research runs":
    a run adds its row at close, plus a script that fails the check when a directory has none; (d) do not change.
    Recommend (b) with (c); evidence: counts above.
-2. **Run the privacy reader on the flagged files before the next release.** Cost: risk, publication of a
-   username or the owner's project in 12 files plus verbatim owner words in 7 runs, on a repository whose
+2. **Run the privacy reader on the flagged files before the next release.** Cost: risk, publication of material in 12 files with a home-directory path plus verbatim owner words in 7 runs, on a repository whose
    AGENTS.md says only front-page-safe material is tracked. Options: (a) a privacy pass over the 12 path files, the
    2 html, and `skill-review`'s README-named project; (b) a scripted pre-commit scan for `/Users|/home/<name>` and
    emails, with an allow list; (c) do not change. Recommend (a) then (b). Depends on the owner's word on which
@@ -202,6 +200,94 @@ about a fresh worktree lacking uncommitted files, a different matter. The nudge 
 harness's own configuration, so a repository fix would be a new rule (for example: a coordinator that is not asked
 to commit answers the hook with one line and does not commit; the harness's own rule is to commit only when the
 user asks). That choice is the owner's; no DECISIONS entry rejects it.
+
+## 8. Reuse: can a new session find and reuse what past runs established?
+
+The owner asked whether earlier work can be reused. Checked from the repository and the sessions.
+
+**Finding a prior result by question (repository).**
+- The index is the only by-question lookup: 29 rows, each a question and a result; 17 of 46 runs (37 %) have no row, so
+  a search by question cannot reach them. A run README holds the result for 33 runs; 13 have none. No file lists
+  findings across runs: a finding lives in one README paragraph or in a row of 550 bytes, and a reuser must read the
+  row, then the README (median 4 KB, largest 41 KB), then the run files.
+- Routes from other records to runs work where they exist: entrust DECISIONS links runs as `Word` and `Evidence`
+  (all links resolve; 5 runs carry 36 root-DECISIONS citations); 16 runs are cited from ISSUES and 17 from CHANGELOG.
+  These cover the runs behind a decision, an issue or a release, not the many that settled a question without one:
+  4 runs are cited by nothing, 17 are absent from the index.
+- No skill or AGENTS.md points to `research/README.md` or to any run README. The root AGENTS.md says only where
+  runs live and that DECISIONS is checked before a recurring choice.
+
+**Prior-work instructions.** rnd's `research.md`, "Review prior work", tells an agent to look for existing approaches
+before a design settles, but its examples are tools, established practice and original research, with sources
+recorded; it does not say to search this repository's own `research/` or name the index. It carries the rule that
+"no prior work" is never asserted without evidence. `reflection.md#the-record` and D7 route `sources.md`, `scorecard.md`
+and `rounds.md` into the record, so later runs read them there, but no step says to look. The 2026-09-17 run's catalogue
+and the `prepare-feedback` pages do the nearest thing: they send a plan to earlier runs for comparables
+(`orchestrate/references/plan.md:76`, "comparable runs"), a pointer that ISSUES E96 shows led a plan to a figure
+(the harness's last-call context) that understated spend by about 2.8 times. So the one working pointer to prior runs
+carried a defect forward because the reuser followed the run README without the issue.
+
+**From the sessions (item 12 and the qualitative decisions).** Of 11 sessions, 4 never read a record under `research/`
+(34, 37, 91 and 222 coordinator calls); in the 7 that did, the first read came at call 3, 4, 6, 6, 41, 50 and 85 of 1,648, 476, 356,
+943, 309, 263 and 322 coordinator calls: four read prior runs within the first 2 % of their calls, three at 13 to 26 %. Reading
+is the dominant spend (section 6), mostly in one session. No qualitative finding records a session re-deriving
+something already written down; the metric cannot see that (it logs the read, not whether the result was used), so
+`unknown`, not "none". Of 15 decisions per session at most 7 were user-corrected.
+
+**This run's two cases, verified.**
+1. `plugins/entrust/plugin/skills/prepare-feedback/scripts/prepare-feedback.mjs` exists (command `process`; the usage
+   of each transcript is kept once per message id, a later record replacing an earlier one at `:431` and `:456-461`
+   comments, summed at `:470-484`). It counts tokens and timing of a session or subagent; it does not carry a
+   context-per-call series or per-compaction base, so it covers the token counter the plan was about to write but
+   not the whole metrics script. ISSUES E96 records the related figure problem and names this script as the right source
+   ("a spend should come from the subagent's transcript, as `prepare-feedback.mjs process` sums it"). The need
+   was therefore already recorded, in an entry the plan's author had no reason to open.
+2. The run kept one shared `scripts/metrics.mjs` and three private session copies (`metrics.mjs`, `metrics-copy.mjs`,
+   `metrics-w.mjs`, 32.5-33.3 KB). They differ from each other by 12 to 15 changed lines and from the shared one by 9
+   lines or more; only one holds the compaction dedupe by call (a source comment says the compaction record pair was
+   one event, "6 compactions, not 10"). The other two do not, so the same defect stands in two of the three copies
+   and the shared script; the measurers' separate fixes are not merged. They live in the run's temporary directory,
+   which per D7 is outside the repository; a later agent finds none of them. Across `research/` the repository has 24
+   `.mjs` outside archives, and the same names (`report.mjs`, `text.mjs`, `review.mjs`, `page.mjs`, `labels.mjs`)
+   recur in 4-5 runs: copies of the review skill's scripts frozen per arm, not tools a later run would import.
+
+**Reading.** What a new session can reuse today is what a DECISIONS or ISSUES entry links; what a run learned and
+nobody linked is reachable only by a question matching an index row, and 37 % of runs have none. Reuse of tools from
+runs goes through luck (E96's one sentence) because the repository has no rule that a script a run needed twice is
+promoted into a skill's `scripts/` or a note on where it lives.
+
+### Reuse proposals
+
+R1. A findable record of findings. Cost: sessions re-open runs by name or skip them; the 17 unindexed runs hold
+    three DECISIONS-bearing runs and the longest-lived questions. Options: (a) index completeness, proposal 1, plus a one-line
+    "settled: yes/no, where" per row; (b) a short `findings.md` per plugin, one line per question that a run answered
+    with a link to the paragraph, built from the READMEs (about 46 lines); (c) do not change. Risk: (b) is a second
+    list to keep; it moves nothing and relies on nobody. Recommend (a).
+R2. A "prior work" check that names where to look. Cost: one sentence in rnd's research.md "Review prior work"
+    ("search `plugins/<name>/research/README.md`, DECISIONS and ISSUES before a study; record what the earlier run
+    settled") is the cheapest bridge between the lookup and the habit; today no rule says to. Options: (a) add the
+    sentence and the index path; (b) a lookup script that greps the index and DECISIONS by keyword (a
+    tool to maintain); (c) do not change. Check against DECISIONS D1/D5: they prefer dense text and a narrow carrier
+    over a sentence that asks, so a sentence carries only a modest weight; the lookup route in (b) is a carrier.
+    Recommend (a) now.
+R3. Promote reusable scripts. Cost: the three metrics copies, 12-15 changed lines each, one fixed bug in one; a
+    future measurer repeats this. Options: (a) merge the best copy (dedupe included) into
+    `plugin/skills/prepare-feedback/scripts/` or `orchestrate/scripts/`, with a test, and say in `orchestrate/references/plan.md:76` which
+    script gives spend; (b) leave scripts in the run directory and cite the path in the run README; (c) do not
+    change. (a) enters the installed payload and so ships in a release; (b) costs nothing in install size but needs the
+    run directory to live in the repository, which D7 says it does not. Recommend (b) for this run's copies, (a) if a
+    second run needs the counter.
+R4. E96 corrected where it bites. Cost: a plan built on the figure errs about 2.8 times. Options: fix the page's
+    sentence, or leave the issue. Already ISSUES-recorded; not new.
+
+### Re-ranking with reuse
+
+1. Index completeness and a settled-by-question line per row (proposal 1 with R1): reuse and findability both rest on it.
+2. Privacy pass (unchanged, risk).
+3. A "prior work" sentence in rnd (R2, new): cheapest, uses what exists.
+4. Slim `CHANGELOG.md`, 5. ISSUES hygiene, 6. promote scripts (R3), 7. READMEs for 13 runs,
+8. retire `protocols.md`/`roles.md`, 9. bulk, 10. link check, 11. terse row.
+Ranks 1 and 3 changed order against the earlier list only by placing reuse before CHANGELOG.
 
 ## Evidence
 
