@@ -88,7 +88,7 @@ const RULES = [
   ...adapters().filter((a) => a.modelSlug).map((a) => ["model-slug", new RegExp(a.modelSlug, "i")]),
   ["agent-id", /\bagent-[0-9a-f]{12,}\b|\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/i],
 ];
-const FIVE = /^\s*(?:[-*]\s+)?(?:\*\*)?(status|result|evidence|artifacts|open)(?:\*\*)?:/i;
+export const FIVE = /^\s*(?:[-*]\s+)?(?:\*\*)?(status|result|evidence|artifacts|open)(?:\*\*)?:/i;
 const SUCCESS = /\b(?:passed|passes|passing|green|works|working|fixed|verified|confirmed|succeeded|successfully)\b|(?<!\p{L})(?:прош(?:ёл|ел|ла|ли|ло)|зел[её]н\p{L}*|работает|работают|исправлен\p{L}*|исправил\p{L}*|подтвержд\p{L}*|успешн\p{L}*)/giu;
 const UNVERIFIED = /\b(?:unverified|not verified|not checked|unchecked|untested|unknown|not run)\b|(?<!\p{L})(?:не провер\p{L}*|без проверки|неизвестн\p{L}*|не запуска\p{L}*)/iu;
 const NEGATED = /(?:\b(?:not|never|no longer)|n't|(?<!\p{L})(?:не|ни))\s+(?:\S+\s+){0,2}$/iu;

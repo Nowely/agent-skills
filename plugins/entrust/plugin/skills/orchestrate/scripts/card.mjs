@@ -118,7 +118,7 @@ class Refusal extends Error {}
 const refuse = (why) => { throw new Refusal(why); };
 
 // The card must lie under a run directory; only the file's own location is read, never the environment.
-function underRun(file) {
+export function underRun(file) {
   let dir = path.dirname(path.resolve(file));
   try { dir = fs.realpathSync(dir); } catch { refuse(`the directory of ${file} does not exist`); }
   for (let at = dir; ; at = path.dirname(at)) {
