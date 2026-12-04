@@ -295,6 +295,17 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
   critic is an executor and the line the owner asked to keep (a strong model is not used to run shell scripts) blurs
 - Evidence: [decisions.md][dec24], "Executor names the model"
 
+## D25. The run's brief checker, the draft linter's phase mode and a role-to-tier column on the models pages are not built.
+
+- Date: 2026-12-04
+- Word: [decisions.md][dec25], "Rejected builds"
+- Stands at: no rule. Nothing is shipped for the three
+- Rejected:
+  - `check-brief.mjs`, because there is no brief format to check, it duplicates the external prompt check, and the plan's own cut order names it first. Reopen when briefs follow one format and a run shows a defect the prompt check cannot see;
+  - `lint-draft --phase`, because the mode has no caller and the closed list of displays is already pinned by the page test. Reopen when a caller needs phase-specific linting and the page test cannot hold it;
+  - a role-to-tier column on the models pages, because it restates the map orchestrate owns, in two more places that must agree. Reopen when a page that reads the models pages without orchestrate is shown choosing the wrong tier for lack of the map. The executor wording (D24) does not need it
+- Evidence: [decisions.md][dec25], "Rejected builds"; the run's architecture critic, objections 4, 5 and 11
+
 [agents]: ../../AGENTS.md
 [issues]: ISSUES.md
 [skill]: plugin/skills/rnd/SKILL.md
@@ -327,3 +338,4 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
 [relrev]: research/2026-12-03-release-review/README.md
 [occat]: research/2026-12-03-opencode-catalogue/README.md
 [dec24]: research/2026-12-03-coordinator-efficiency/decisions.md#executor-names-the-model
+[dec25]: research/2026-12-03-coordinator-efficiency/decisions.md#rejected-builds

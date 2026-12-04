@@ -77,7 +77,7 @@ them as written.
 
 - **Decided.** In orchestrate's vocabulary "executor" is the owner's word for a model level, the ordinary cheap worker
   model, not a class of agents. The pages say "the host's cheap tier (Sonnet in Claude Code, Terra in Codex)" beside
-  it; "agent" names the class. No role-to-model column goes on the models pages for now (held for the owner, item 4 below).
+  it; "agent" names the class. No role-to-model column goes on the models pages for now (settled: choice 6 below).
 - **By.** The owner's own use of the word in the second request (the owner introduced the terminology so that a smart
   coordinator model would not be used as an executor of shell scripts); the coordinator applied it after the
   architecture critic read the request (X1, objection 11) against the plan.
@@ -85,7 +85,7 @@ them as written.
   that, a Fable critic is an executor, which blurs the line the owner asked to keep: a strong model is not used to run
   scripts. A role-to-tier column on both models pages restates a map that orchestrate's page already owns, and three
   places would have to agree.
-- **Replaced.** Item T point 1 (the class definition); point 5 (the models-page column) is held, not applied.
+- **Replaced.** Item T point 1 (the class definition); point 5 (the models-page column) is settled as not built (choice 6 below).
 
 ### Decisions recorded with their motivation
 
@@ -253,8 +253,8 @@ and stands until the owner says otherwise.
   record, not as a bench under `evals/`.
 - **O2, tokens only (D5).** No dollars in the report by default.
 - **O3, `card.mjs`** with `init`, `add`, `show`, `check`, not the cheaper skeleton.
-- **O4, hand-back limit of 30 lines**, the existing cap on a `result`. Held later: the architecture critic noted that
-  this phase's own briefs use 10 and that at 30 the hand-back equals a compliant return today.
+- **O4, hand-back limit of 30 lines**, the existing cap on a `result`. Later settled at 10 lines (choice 1): the architecture
+  critic noted that this phase's briefs use 10 and that at 30 the hand-back equals a compliant return today.
 - **O5, the advisor keeps the top tier under orchestrate** (its own page); "strong reader" is renamed "source reader".
   Closes the issue on the two defaults.
 - **O6, the `AGENTS.md` row alone**, no clause in rnd (portable).
@@ -281,14 +281,14 @@ once (a single card writer; no reliance on the inherited run context) and held t
 | Concept | Verdict | Handling |
 |---|---|---|
 | `card.mjs` | keep with three constraints | explicit `--card` path, refused outside a run directory; only the coordinator writes the card; tier words compared as words, no model names; ids of an external route cited from the driver's registry |
-| `return.mjs` | change: native agents only, no card writes, explicit paths, reuse the shipped schema | held for the owner |
-| `check-brief.mjs` | change: format-free checks only | held; C2 suggested dropping it |
-| `lint-draft --phase` | drop: no caller, cause gone | held; not built |
-| run report in `prepare-feedback` | change: command named in the Claude adapter, new counts collected at `corpus`, card audits after `card.mjs` | applied to WM's brief |
+| `return.mjs` | change: native agents only, no card writes, explicit paths, reuse the shipped schema | settled: native-only, 10 lines (choice 1) |
+| `check-brief.mjs` | change: format-free checks only | settled: not built now (choice 2) |
+| `lint-draft --phase` | drop: no caller, cause gone | settled: dropped (choice 3) |
+| run report in `prepare-feedback` | change: command named in the Claude adapter, new counts collected at `corpus`, card audits after `card.mjs` | applied to WM's brief; command named in the Claude adapter (choice 4) |
 | research-index test | keep, with two unowned files assigned | applied (WR owns the CI step and the terse row) |
 | approval lists | change: one owner | applied ("Approvals agreed once") |
 | continue-or-fresh table | keep, pause criterion to the Claude adapter, three figures corrected | applied |
-| tier vocabulary | change: "executor" stays a model word; the models-page column held for the owner | word applied; column held ("Executor names the model") |
+| tier vocabulary | change: "executor" stays a model word; no models-page column | word applied; column not built (choice 6) ("Executor names the model") |
 | description trigger | keep, narrowed to the command typed as a command, recorded as unmeasured | applied |
 | trial stage 2 | change: the judge and the isolation of the ground truth | held; answerers run before the records enter the tree, isolation by instruction only |
 | ownership and order | change | applied (see below) |
@@ -409,21 +409,46 @@ C2's cuts, the defaults) are above under "Phase 3"; the held items are listed la
   timeout in design-to-code; WC's partial run also showed `prepare-feedback`, not established as pre-existing. The
   verifier compares against these and runs the suite alone on a quiet tree.
 
-### Held for the owner (unanswered at the time of writing)
+### The six held choices, settled by the owner
 
-1. `return.mjs`: an agent-side validator for native agents only (the critic's recommendation) or no agent-side
-   script, with the coordinator validating at recording; and the hand-back length N (the card's default is 30 lines,
-   this phase's own briefs use 10). Not built.
-2. `check-brief.mjs`: the narrowed, format-free check, or a labelled brief format. Not built; the plan critic suggests
-   dropping it, because the plan's own cut order names it first and two sentences already carry the double-work point
-   (those are in the pages).
-3. `lint-draft --phase`: the critic's drop (no caller, cause gone) or keep. Not built.
-4. The role-to-tier column on the models pages: held, not built (the critic's objection is that it restates the map orchestrate owns); the owner decides.
-5. Where the run report's command is named: the Claude adapter (the critic's recommendation) or orchestrate's pages.
-   Not written.
-6. Stage 2's judge: the owner, a judge the owner names, or a closed comparison by table; the answerers are not
-   launched until then.
-7. The description trigger: shipped narrowed and unmeasured (the card's default) or held until a selection check.
+The owner accepted the recommendations for six choices that had been held (the choice, the recommendation and its
+reason; the owner's decision is recorded in the card, paraphrased here). Choices 2, 3 and 6 are rejected builds and stand under "Rejected builds" below.
+
+1. **`return.mjs` is a validator and printer for native agents only; the hand-back is 10 lines.**
+   *Recommended by* the architecture critic (Fable X1). *Why:* the external route already has a file-first return
+   validated against the shipped schema, so the new contract is for native agents; the script never writes the card
+   and takes explicit paths, because the inherited run context did not reach agents' shells in 29 of 30 receipts; it
+   reuses the shipped schema and validator so the caps have one owner. The hand-back length is the coordinator's
+   number: this phase's own briefs used 10, and at 30 (the existing cap on a `result`) the hand-back would equal
+   today's return and save nothing. *Replaces:* the plan's `return.mjs` that listed the file in the card through the
+   inherited context and printed the hand-back "verbatim", and the card default of 30 lines (O4).
+4. **The run-report command is named in the Claude adapter,** not on orchestrate's shared pages. *Recommended by* X1.
+   *Why:* the script is Claude-specific, the portable-workflows rule keeps host commands in the adapter, and
+   `prepare-feedback` already starts orchestrate, so naming it on the shared page closes a cycle. *Replaces:* the
+   plan's naming on `answer.md` and the allowed-commands list.
+5. **The stage-2 judge is a closed comparison by script; the owner reads the table.** *Recommended by* the
+   coordinator; X1 left the choice to the owner, and Opus C2's note was conditional (a table does it if the marks are
+   a closed comparison with the recorded outcomes). *Why:* each decision point has a recorded outcome and lettered
+   choices, so scoring is a match against a key and needs no judge model; the isolation of the answerers is by
+   instruction only and the record says so. *Replaces:* the plan's blind Sonnet scorer (O1a default).
+
+Still open: the description trigger ships narrowed and unmeasured (the card's default) until a selection check.
+
+### Rejected builds
+
+Three things the plan proposed are not built; the owner accepted the recommendation for each. They are also recorded in
+entrust's [`DECISIONS.md`](../../DECISIONS.md) as D25, which links this heading.
+
+2. **`check-brief.mjs` is not built now.** *Recommended:* the critics disagreed (X1 wanted a format-free check; Opus
+   C2 pointed to the plan's own cut order, which names it first); the coordinator recommended against building it.
+   *Why:* its sentence was followed in this run, two sentences in the pages already carry the double-work point, and
+   there is no brief format to check. *Replaces:* the plan's item B command.
+3. **`lint-draft --phase` is dropped.** *Recommended by* X1. *Why:* no step of the run calls it, the cause of the card
+   in every message is gone from the page, and its rule keys on section labels that a card in the user's language does
+   not carry; the page keeps the closed list of three moments and its page test. *Replaces:* the plan's phase mode.
+6. **No role-to-tier column on the models pages.** *Recommended by* X1. *Why:* the map is owned by orchestrate's
+   "Capacity and models" and the models pages already defer to it, so a column would be a third copy to keep in
+   agreement. *Replaces:* the plan's item T point 5.
 
 ### Measuring tool (WM)
 
@@ -447,7 +472,7 @@ By WM (within the plan's item R), with the coordinator's later additions; all re
   session end; and the series is not one call short. Each was injected back into the script and made its case fail.
   Why: they were the reasons the first study's figures needed re-checking.
 - **The command is not named on orchestrate's shared pages.** The measuring script is Claude-specific, and the
-  portable-workflows rule keeps host commands in the adapter; the page naming it is held for the owner (item 5 above).
+  portable-workflows rule keeps host commands in the adapter; the page naming it is the adapter (choice 4).
 - **The card audit reads the card through `card.mjs`'s own parser** (`process --card`), not a second parser (design
   standard: one owner of a format). It compares launches with rows (a launch with no row, a row with no launch, a
   differing tier word; a relay row is not compared), and prints counts and addresses, never card text. It was added
