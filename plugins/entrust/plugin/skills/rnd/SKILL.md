@@ -7,7 +7,7 @@ description: >-
   change to a skill's text, explaining how a skill works, running existing evals with no question to decide,
   collecting feedback from sessions, or improving a text written for people.
 metadata:
-  version: "0.56.1"
+  version: "0.57.0"
 license: MIT
 ---
 
@@ -18,7 +18,7 @@ license: MIT
 | Create | a new skill, or a rewrite of a whole one | a rewrite: all; a new skill: all but 6 and 7 |
 | Change | an instruction added, removed, moved or reworded; a script's behaviour changed; an edit the request does not name | all |
 | Repair | an edit the request names that alters no instruction and no script's behaviour: a typo, a link | 1, 3, 4, 6, 9; a line the gate lists makes it a Change: return to step 2 |
-| Research | a question about a skill: whether it works, meets its requirements or beats another, or why it failed; changes no file | 1, 2, the work by [the research method](references/research.md), 8, 9 |
+| Research | a question about a skill: whether it works, meets its requirements or beats another, or why it failed; changes no file of the skill | 1, 2, the work by [the research method](references/research.md), 8, 9 |
 | Retro | a retro of a use of rnd; edits no skill | 1, 2, the work by [a retro](references/reflection.md#a-retro), 9 |
 
 ## Terms
@@ -57,13 +57,15 @@ Each is fresh: it wrote none of the work, gets paths and no summary, and never t
 | fresh reader | Create; a Change that adds a step, a route or a file | default | strongest | [writing.md](references/writing.md#the-fresh-reader) |
 | dispositions reader | the gate reports a disposition answered that no dispositions reader has read | default | ordinary | step 7 |
 | critic of the rule | the work runs a confirmatory comparison | default | strongest | [research.md](references/research.md#record-before-the-measured-runs) |
-| evaluator, then confirmer | the work runs sessions whose outcomes are marked | default | ordinary | [research.md](references/research.md#assess) |
+| evaluator, then confirmer | the work runs sessions whose outcomes are marked | default | strongest | [research.md](references/research.md#assess) |
 | auditor | every route but Repair; the user asks | default | ordinary | [reflection.md](references/reflection.md#the-auditor) |
 | request reader | Create; Change; a retro | default | strongest | [reflection.md](references/reflection.md#the-request-reader) |
-| privacy reader | a file of the run directory, or a passage attributed to the user, is to enter the repository or leave the machine | default | strongest | [reflection.md](references/reflection.md#the-record) |
+| privacy reader | a file of the run directory, or a passage attributed to the user, is to enter the repository or leave the machine | default | ordinary | [reflection.md](references/reflection.md#the-record) |
 | a lens | its row in [reflection.md](references/reflection.md#lenses) holds | offer | strongest | [reflection.md](references/reflection.md#lenses) |
+| skill reviewer | Change: after step 7 | offer | strongest | [review](../review/SKILL.md) of the whole skill at `<dir>`: the skill by meaning and flow, with findings and questions on a page the user answers. Where review can continue the whole record of its last review, as [the next revision](../review/references/report-data.md#the-next-revision) allows, a continuation: one reviewer and its checking agents read what changed since, not yet timed; otherwise several agents, about an hour |
 
-- Act on each mark as its brief says, or put it to the user; your judgement overrides none.
+- Act on each mark as its brief says, or put it to the user as
+  [reflection.md](references/reflection.md#what-a-mark-makes-you-do) allows; your judgement overrides none.
 
 ## With no user
 
@@ -74,7 +76,8 @@ When a parent agent started you and no user can answer:
   and of the user's saved word on it: read both, then do what they show without asking again.
 - A scope without both paths is no word: return your plan with its questions, and stop.
 - With no scope, an instruction that names the edit to make authorizes that edit by steps 3, 4 and 6, and any other
-  instruction authorizes reading and an answer; neither starts an agent or a session.
+  instruction authorizes reading and an answer; neither starts an agent or a session. Each line the gate lists then
+  stays where it stood, and its list goes back in your return, unanswered, for the parent's word.
 
 ## Take the steps
 
@@ -116,10 +119,11 @@ else the user's.
    It lists each line of a Markdown file in `<base>` that stands nowhere in `<dir>` now. Answer each with a
    disposition in `<file>`, in the forms it prints; a `retired` one quotes the user's saved words, or the item of the
    saved list of what goes that names the line's section or page. An attributable decision must name the exact fact
-   retired; preserve the other duties on that line. When a decision comes from an exported answer bundle, verify its
-   integrity against its matching source record first; a synthetic actor's output is not the owner's authorization.
+   retired; preserve the other duties on that line. The script takes a `retired` as the answer to the whole line; the
+   dispositions reader checks its other duties. Take an answer from a review's export only after
+   [checking it against its record](../review/references/report-data.md#the-next-revision).
 7. **Have the dispositions read** when the dispositions reader's row holds. Start it and give it only the paths of
-   `<base>`, `<dir>`, `<file>` and the user's messages (with the verified source record and exported answers when used).
+   `<base>`, `<dir>`, `<file>` and the user's messages.
    Its question: for each fact and condition of a listed line, does it stand where the disposition names, or do the
    attributable words or approved removal-list item as step 6 says cover its removal? It marks each disposition
    `holds` or `does not hold`. Restore each `does not hold`, or put it to the user as a
@@ -136,6 +140,8 @@ else the user's.
    - what changed;
    - what was checked, and how it came out;
    - each agent's marks, or why it did not run;
+   - `scorecard.md`, the count of `answers.md`'s departures the auditor's tables hold, and each return that keeps a
+     mark on a matter the user already decided, by file;
    - objections still open;
    - what was promised or started and is left open, and, where step 2's file exists, each part of the plan and each
      thing promised or started outside it that the file does not mark done;

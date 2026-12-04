@@ -10,7 +10,9 @@ Each choice is shown with its alternative and the one selected.
 
 - **Mode:** one reviewer (default), or a coordinator with four direction helpers, for a diff with several risky
   areas. The coordinator still reads the whole diff, so multi mode does not raise the size one review can hold (one
-  held 1,085 changed lines). Multi costs two to six times the tokens.
+  held 1,085 changed lines). Multi costs two to six times the tokens. For an agent skill, multi adds
+  [the meanings helper](agents.md#meanings-helper) to the four, and it is the default for a skill reviewed whole with
+  no previous record to continue ([skill.md](skill.md#routes-and-map-order)).
 - **Where:** in this session (default), or in a subagent while this session conducts, which keeps the analysis out
   of the working session.
 - **Checking agents:** an independent target, a critic and a verifier (default), or none. The plan says in a clause
@@ -22,7 +24,8 @@ Each choice is shown with its alternative and the one selected.
   [continuation](report-data.md#the-next-revision) that reads only what changed, or, for a small change, a short
   review: the same reading and directions, answered in the response with no record, block map or page; its checking
   agents get the draft response, and its challenges go in the response. The plan offers the short review only for a
-  small change.
+  small change. For a skill whose previous whole record the plan can continue, the continuation is the default, with
+  one reviewer on the change since ([skill.md](skill.md#diff-task-and-blocks)).
 - **Full record:** name one comparison reader, or use staged self-review when no additional agent is approved.
 - **Agents:** each agent the choices above start, with its exact model and the session that starts it, and scouts up
   to a stated number. By default the independent target and the critic run on the reviewer's model, the verifier and

@@ -8,11 +8,12 @@ file and heading, or `no rule`), `Rejected` (each rejected option and why), and 
 rather than restating them; if a decision disagrees with a rule, the rule stands and this entry needs updating. A
 reversal replaces the entry and lists the old decision under `Rejected`. Check privacy before committing.
 
-## D1. The team is agreed once, at the start, when the need appears or before a milestone; cheap read-only quality roles are standing; the owner's word is still needed for a model above the plan's cheapest tier, another route, a new right, a commit or publication, and spend past the ceiling.
+## D1. The team is agreed once, at the start, when the need appears or before a milestone; cheap read-only quality roles are standing; the owner's word is still needed for a model above the plan's cheapest tier, another route, a new right, publication, and spend past the ceiling; commits and pushes to the work's PR branch go on the owner's standing word in AGENTS.md "Commits".
 
-- Date: 2026-12-03
-- Word: [decisions.md][dec], "[Approvals are agreed once][dec-a]"
-- Stands at: [AGENTS.md](AGENTS.md), "Subagent fan-outs"; the lists themselves in orchestrate's [plan.md][planpage]
+- Date: 2026-12-03; the commit clause 2026-12-04
+- Word: [decisions.md][dec], "[Approvals are agreed once][dec-a]"; for commits, [the skill-review messages][srmsg], items 23, 42, 43
+  and 45
+- Stands at: [AGENTS.md](AGENTS.md), "Subagent fan-outs" and "Commits"; the lists themselves in orchestrate's [plan.md][planpage]
 - Rejected:
   - a word asked for each launch, because the owner asked that approval not come for each small launch: the verifier and the final
     reader raise the quality of the answer and run on the cheapest model, so asking for them costs more than they
@@ -24,7 +25,11 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
     needs approval for what it changes;
   - a token or dollar budget as the limit, because the entrust D5 rejects price as an enforced bound;
   - a sentence "quality roles need no approval" alone, because a sentence against a rule loses to the rule (entrust
-    D8); the rule and the plan's rows carry it
+    D8); the rule and the plan's rows carry it;
+  - commits and pushes only on the owner's word (this entry's earlier "a commit or publication", which #143 wrote into
+    AGENTS.md "Commits"), because the owner asked that drafts go to the PR so no results are lost when a task stops
+    (item 23), later said a session's commits and pushes of drafts were correct and that they did not know why the
+    rule had been added (item 42), and chose the PR-branch wording (items 43 and 45)
 - Evidence: [decisions.md][dec], the run's account of the two Sonnet roles that waited; [rnd-dense/rounds.md][dr],
   "Audit at delivery"; [session-retro/reader-a.md][ra], section 2 row 51 and section 4, "Worked"; [entrust's
   ISSUES.md][issues], E183; the [ADR critic][adr]'s root D1
@@ -159,3 +164,4 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
 [dec-a]: plugins/entrust/research/2026-12-03-coordinator-efficiency/decisions.md#approvals-agreed-once
 [dec-p]: plugins/entrust/research/2026-12-03-coordinator-efficiency/decisions.md#publication-permission
 [dec-r]: plugins/entrust/research/2026-12-03-coordinator-efficiency/decisions.md#decisions-recorded-with-their-motivation
+[srmsg]: plugins/entrust/research/2026-11-30-skill-review/messages.md

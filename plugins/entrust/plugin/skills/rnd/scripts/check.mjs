@@ -269,11 +269,12 @@ export function rules(skills, rel = (p) => p) {
 //
 // A line of a Markdown file under `dir` at `base` is carried when its text, with white space, backticks,
 // asterisks and table bars collapsed, link destinations dropped and case folded, still stands somewhere in the
-// Markdown now under `dir`, and inside the folders beside it that hold a SKILL.md when `dir` is a skill: re-wrapping, a move to another file and
-// a changed link destination therefore list nothing. Not held to it: a line of 12 characters or fewer once
-// collapsed (a rule, a short heading), and a line that is only links (a contents list). A line that differs from
-// what stands in its own file by one misspelt word is carried too: one letter added, dropped, changed or swapped
-// with its neighbour, in a word of four letters or more that the files no longer hold anywhere. A real word
+// Markdown now under `dir` or in a page its skills link inside the installed folders; a sibling skill's page that
+// no such link reaches carries nothing. Re-wrapping, a move to another file and a changed link destination
+// therefore list nothing. Not held to it: a line of 12 characters or fewer once collapsed (a rule, a short
+// heading), and a line that is only links (a contents list). A line that differs from what stands in its own
+// file by one misspelt word is carried too: one letter added, dropped, changed or swapped with its neighbour,
+// in a word of four letters or more that the files no longer hold anywhere. A real word
 // changed into its neighbour (`affect`, `effect`) passes that test only when the old word was the last of its
 // kind in the tree; the quality read is what catches it.
 //
@@ -375,13 +376,14 @@ export function preserved(dir, base, dispositions, { installed, makeSkill = skil
   const within = (outer, p) => p === outer || inside(outer, p);
   // A copy from before the edit that lies inside what is checked, and the dispositions file, are not the files now.
   const apart = [isBaseDir && path.resolve(base), dispositions && path.resolve(dispositions)].filter(Boolean);
-  // The files now are the checked skill's, and those inside a folder beside it (or inside it, for a folder of
-  // skills) that holds a SKILL.md; a loose Markdown file carries no line.
+  // The files now are the checked skill's, or, for a folder of skills, those of each folder inside it that holds a
+  // SKILL.md, and the pages they link inside the installed folders; a sibling skill's page that no such link
+  // reaches, and any other Markdown file, carry no line.
   const near = (top) => fs.readdirSync(top, { withFileTypes: true })
     .filter((f) => f.isDirectory() && fs.existsSync(path.join(top, f.name, "SKILL.md"))).map((f) => path.join(top, f.name));
   const excluded = (f) => Boolean(f) && apart.some((a) => within(a, f)
     || (fs.existsSync(a) && fs.existsSync(f) && within(fs.realpathSync(a), fs.realpathSync(f))));
-  const roots = (isSkill ? [root, ...near(path.dirname(root))] : near(root))
+  const roots = (isSkill ? [root] : near(root))
     .filter((dir) => !excluded(dir) && (!installed || contained(path.resolve(installed), dir))
       && contained(dir, path.join(dir, "SKILL.md")));
   const shared = roots.flatMap((dir) => held(makeSkill(dir, { installed }), excluded));
