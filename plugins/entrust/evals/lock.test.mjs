@@ -1145,7 +1145,10 @@ const survivorsAlive = () => {
     if (!Number.isInteger(pid) || pid <= 0) continue;
     // EPERM is a live process this suite may not signal, which is still a survivor; anything else means
     // the pid is gone, and its file goes with it so a reused pid cannot be read as a second survivor.
-    try { process.kill(pid, 0); alive.push(name); }
+    // A zombie is dead: its signal is delivered and only its exit status is unread. Where PID 1 does not reap
+    // orphans (a container's init), the killed survivor stays a zombie, and kill(pid, 0) alone reports it alive.
+    const zombie = () => /^Z/.test(String(spawnSync("ps", ["-o", "stat=", "-p", String(pid)], { encoding: "utf8" }).stdout ?? "").trim());
+    try { process.kill(pid, 0); if (zombie()) throw Object.assign(new Error("zombie"), { code: "ESRCH" }); alive.push(name); }
     catch (e) { if (e?.code === "EPERM") alive.push(name); else fs.rmSync(path.join(survivorPids, name), { force: true }); }
   }
   return alive;

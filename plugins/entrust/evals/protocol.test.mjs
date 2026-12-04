@@ -11,6 +11,7 @@
 //
 // Exit 0 if every case matches its expected exit code.
 
+import { spawnSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -287,7 +288,8 @@ const CASES = [
     assert: (r) => {
       const pid = Number((String(r.answer).match(/survivor (\d+)/) ?? [])[1]);
       if (!pid) return `the fixture did not report its survivor pid: ${JSON.stringify(r.answer)}`;
-      try { process.kill(pid, 0); return `survivor ${pid} is still alive after the driver exited`; }
+      // A zombie is dead; a container's init may not reap the orphan, which stays listed as Z.
+      try { process.kill(pid, 0); if (/^Z/.test(spawnSync("ps", ["-o", "stat=", "-p", String(pid)], { encoding: "utf8" }).stdout?.trim() ?? "")) return true; return `survivor ${pid} is still alive after the driver exited`; }
       catch { return true; }
     } },
   { scenario: "stale-turn",       expect: EXIT.COMMANDS,

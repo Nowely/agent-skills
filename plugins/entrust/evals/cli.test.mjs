@@ -593,7 +593,8 @@ flow("--report-file refuses a path it would overwrite, a symbolic link, a relati
     try {
       for (const [p, why] of [[taken, "already exists"], [dangling, "already exists"],
                               ["report.json", "must be an absolute path"],
-                              [path.join(ro, "r.json"), "cannot write into"]]) {
+                              // Root writes into a mode-500 directory, so there is no directory it cannot write.
+                              ...(process.getuid?.() === 0 ? [] : [[path.join(ro, "r.json"), "cannot write into"]])]) {
         const { code, out, err } = await run({ scenario: "happy", args: ["--report-file", p],
           env: { ENTRUST_STATE_DIR: state, PATH: `${probeShim}:${process.env.PATH}` } });
         if (code !== EXIT.USAGE) problems.push(`${why}: exit ${code}, expected 2 (${err.trim().slice(0, 120)})`);
