@@ -40,7 +40,7 @@ read and the report. `<skill-dir>` is this skill's installed directory.
   is about time, tokens or the coordinator's context, run `process --run <run>` too: `measures/process.json` has a
   row per task and agent, the context of each call and by category, and audits of the launches' models and tiers,
   the coordinator's contract, the returns and the paths two agents wrote. It measures a run once: a session still
-  going is measured by `corpus --session <id>` under a new `--slug`.
+  going is measured by `measure` below, not by `corpus`.
 - To measure the run in progress without a corpus, run `measure --session <id> --out <run dir>` (`--card <card.md>`
   as for `process`): it opens only `<id>.jsonl` and its `subagents/`, writes `process.json` into `<run dir>`, and
   touches no state directory and no other session.

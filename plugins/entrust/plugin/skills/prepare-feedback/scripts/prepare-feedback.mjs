@@ -119,8 +119,7 @@ const usage = () => `prepare-feedback.mjs — the private folder of one /entrust
                   AUDIT_CONTRACT=, AUDIT_RETURNS=, AUDIT_OWNER=, CONTINUATIONS=, then FILE=; share= counts all four token kinds and
                   input_share= the input side only (input, cache read, cache write; output left out), the Codex run's
                   input tokens from its report; a run is measured once, a second
-                  process on it is refused: a session still going is measured with corpus --session under a new
-                  --slug
+                  process on it is refused: a session still going is measured with measure, not corpus
   measure  --session <id> --out <run dir> [--card <card.md>]
                   the counters of one session still going, without a corpus: reads <id>.jsonl, found by its name under
                   the projects directory, and its subagents/, and no other session or file of the state directory;
