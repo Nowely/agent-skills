@@ -188,17 +188,18 @@ Written before any stage 3 run. Stage 3 is observational: one task, one coordina
 
 **Comparison rows.** Mark each as measured or estimated.
 
-| Row | Calls | Context first -> max | Compactions | Agents' share | Launches per call | Basis |
+| Row | Calls | Context first -> max | Compactions | Agents' share (unit) | Launches per call | Basis |
 |---|---|---|---|---|---|---|
-| This run (0.55.1 page, Opus) | 514 | 82k -> 367k | 3 | about 0.88 of input-side dollars (coordinator 0.12 to 0.16) | 41 launches, 77 continuations: 0.08 | calls, context, compactions, launches: measured by the retro's critic; `card.mjs` never run by the coordinator (99 shell calls touched `card.md`, all by hand): measured; the share is the critic's estimate from 114-call snapshot |
-| Session E (Fable, no skill) | 91 | 82k -> 259k | 0 | 0.23 (coordinator 0.77) | 3 agents: 0.03 | measured in `2026-12-03-coordinator-efficiency/README.md` |
+| This run (0.55.1 page, Opus) | 514 | 82k -> 367k | 3 | about 0.88 (input-side dollars; coordinator 0.12 to 0.16) | 41 launches, 77 continuations: 0.08 | calls, context, compactions, launches: measured by the retro's critic; `card.mjs` never run by the coordinator (99 shell calls touched `card.md`, all by hand): measured; the share is the critic's estimate from 114-call snapshot |
+| Session E (Fable, no skill) | 91 | 82k -> 259k | 0 | 0.23 (input-side dollars; coordinator 0.77) | 3 agents: 0.03 | measured in `2026-12-03-coordinator-efficiency/README.md` |
 
 Session E ran without the skill: a prior, not a finding.
 
 **What counts against Fable as coordinator.** Proposed before the run; the owner may change them before stage 3.
 
-- Its coordinator share of input-side tokens is above 0.5, or above session E's 0.77 less the agents' gain (the
-  pattern the owner fears: the top model as the executor).
+- Its coordinator share of input-side tokens is above 0.5 (the pattern the owner fears: the top model as the
+  executor). The rows' dollar shares are not compared with this threshold: a dollar share would need a price table
+  (entrust D5).
 - `top_tier_commands` is above 0, or untagged launches above 0.
 - Context per call grows faster than this run's (about 0.55k a call) with no more agents, or it compacts more than 3 times.
 - More than 3 returns over 13 lines, or approval asks above the Opus run's.

@@ -3,7 +3,7 @@
 Question: does a Fable coordinator plan and judge better than an Opus coordinator on the same orchestrate page? Price is small and
 known; the trial reads decisions, not cost.
 
-Status: stage 2 complete (see [results.md](results.md)): Fable 8 of 8, Opus 5 of 8 on the scored points; the other three points are keyed to the
+Status: stage 2 complete (see [results.md](results.md)): Fable 8 of 8, Opus 5 of 8 on the scored points, counted by letters (counted by reasons DP5 is no difference, and the models differ on DP1 and DP4 only); the other three points are keyed to the
 coordinator's recommendation, which the owner accepted, and both models gave that letter, so they are ties by
 construction. The owner postponed stage 1. Stage 3 is next: the next real orchestrate task runs with Fable as coordinator and is measured with
 `prepare-feedback` (`corpus` under a new slug, then `process --card`). The page under test is
