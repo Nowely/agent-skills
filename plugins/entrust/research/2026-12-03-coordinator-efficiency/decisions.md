@@ -511,3 +511,40 @@ By WM (within the plan's item R), with the coordinator's later additions; all re
   reasons do not need the words. Changed: those passages state the decision and the reason without the words or the
   timing; the records worker and the trial worker were continued for it, and the reader cleared both sets before the
   copy into the tree. Replaced: nothing in the decisions, only their wording.
+
+## Decisions after the implementation
+
+The owner accepted the coordinator's seven recommendations for what comes next (the owner's decision is in the card,
+paraphrased here). Each entry gives the choice, the reason and what it replaces.
+
+**Next 1. The three open stage-2 points are judged D, B and B (DP2, DP9, DP10).**
+*Why:* the run's own choices on DP9 (continuing the scout for a new long step) and DP10 (asking for the owner's word
+for two cheap quality roles) were wrong by the owner's verdict and the new rules (the continue-or-fresh table and the
+approvals lists). DP2's choice, starting only the work identical under both approaches while the owner was silent,
+was right, and the skill gains that exception. *Replaces:* the three points left pending the owner's judgement; with
+them the trial's table reads 11 of 11 for Fable and 8 of 11 for Opus on one run.
+
+**Next 2. Stage 1 is postponed; stage 3 comes next.** The next real task runs with Fable as the coordinator and is
+measured by `prepare-feedback process`. *Why:* one real run gives more signal than six plan-only sessions and costs
+the owner no marking. *Replaces:* the staged order of the plan's item M (stage 1 before stage 3).
+
+**Next 3. E226 and the run-all lock part of E222 are fixed before the release.** *Why:* they are defects of the
+shipped scripts and the suite found on this run, and a release should not carry a known red. *Replaces:* leaving them
+as open issues past the release.
+
+**Next 4. CI runs on both operating systems before the release.** *Why:* the repository's rule is that macOS behaviour
+is checked when a change touches it, and this change touches scripts and paths. *Replaces:* relying on the Ubuntu run
+of the pull request alone.
+
+**Next 5. A minor release (0.56.0) is prepared and published only on the owner's separate word.** *Why:* the release
+starts when the owner asks (root D7); preparing it costs nothing and publishing is the owner's step. *Replaces:*
+deferring the version bump entirely (the plan critic's cut applied until a release was asked for).
+
+**Next 6. No selection measurement of the description trigger now.** *Why:* it would spend a live run's tokens for
+little value; the trigger is narrowed and recorded as unmeasured, and the measurement is revisited if the skill fails
+to load again. *Replaces:* the plan's item L check (a selection check as `rnd` prescribes for a description).
+
+**Next 7. No second answer per model on the same eleven points.** *Why:* new decision points from the next real run
+tell more than repeating the same ones, and one answer per model on points from one run speaks for that run only
+(entrust D5). *Replaces:* repeated answers to estimate noise.
+
