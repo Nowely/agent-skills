@@ -49,6 +49,9 @@ forensics remain in the repository references and release notes.
   review keeps one reviewer. Its fifth helper reads the record's meanings alone, with the requirements and routes and
   no other helper's return, for a fact said twice, meanings that contradict, a meaning nothing needs, one too vague
   to act on, and words per meaning by section.
+- review writes the answers the owner gives in the chat as the page's export, in its file and fields, so a
+  continuation or an rnd Change reads and checks them as it does an export. Every question put to the owner carries
+  variants and a recommendation, and so on the page is a decision card.
 
 ## 0.55.1 — 2026-12-03
 

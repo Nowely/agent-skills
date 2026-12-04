@@ -523,6 +523,11 @@ next revision copies each with a result into its check's `observations` with the
 `revision`; it stays the owner's observation there, never a test result. A note without a result is the owner's
 comment.
 
+Answers the owner gives in the chat are written as this export by the session that holds the chat, in the same file
+and fields: each item they answered carries the answer in effect as the page would write it (a variant, an option, or
+their words as `text`), and the rest stand as the page would leave them. It is read and checked against the record as
+the page's export is.
+
 The export is the owner's word for the next step. It goes, with the record, to whoever makes the change, such as the
 owner's own session, orchestrate's fix round, or an [rnd](../../rnd/SKILL.md) Change, whose step 6 verifies it against
 the record before taking an answer; the review applies none of it. A review of the next revision reads it as
