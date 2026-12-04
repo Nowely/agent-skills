@@ -3,7 +3,7 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
-## Unreleased
+## 0.56.0 — 2026-12-04
 
 - orchestrate: a `card.mjs` script keeps the run card as rows in fixed sections (the request verbatim with dated
   additions, stages with completion criteria, launches with tier, effort, size and last return, materials,
