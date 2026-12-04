@@ -12,6 +12,8 @@
 // A red suite does not stop the run. Run one at a time, stopping saved minutes. Run side by side, the
 // long suites are already running by then, so stopping saves little and hides every later result.
 //
+// A second full run while one is live is refused with exit 75 (a lock file holding the pid; a stale one is taken over).
+//
 // Exit 0 only if every suite exited 0. Optional live suites report when they do not run; the summary does
 // not count them as green. --require-live (or REQUIRE_LIVE_CODEX=1) turns fidelity's skip into a failure.
 // Conformance needs a Codex CLI unless skipped explicitly. CI sets --skip-conformance because it has no CLI;
@@ -23,6 +25,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { measured, parseCount } from "./lib/counts.mjs";
+import { LOCK_EXIT, acquire, lockPath } from "./lib/run-lock.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 // Hand-ordered, longest first, because the order is information: a run lasts at least as long as the
@@ -30,7 +33,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 // 4-core Linux run (protocol 131 s, opencode 105 s, agent-run 103 s, lock 84 s, worktree 66 s,
 // conformance 61 s, cli 43 s, review-page-browser 36 s, claude 15 s, cleanup 14 s, the rest a few seconds). The list is checked against the
 // directory, because a suite file nobody listed here would otherwise never run.
-const SUITES = ["protocol", "opencode", "opencode-owner", "agent-run", "lock", "worktree", "conformance", "cli", "review-page-browser", "claude", "main-proxy", "cleanup", "swarm", "prepare-feedback", "capture-check", "fidelity", "package", "agent-contract", "orchestrate", "attach-pasted", "status", "adapter-status", "advisor", "fragments", "lint-draft", "skill-check", "gate-checks", "review-eval", "review-report", "review-decisions", "review-page", "design-to-code", "orchestrate-live"];
+const SUITES = ["protocol", "opencode", "opencode-owner", "agent-run", "lock", "worktree", "conformance", "cli", "review-page-browser", "claude", "main-proxy", "cleanup", "swarm", "prepare-feedback", "capture-check", "fidelity", "package", "agent-contract", "orchestrate", "attach-pasted", "status", "adapter-status", "advisor", "fragments", "lint-draft", "card", "return", "run-lock", "skill-check", "gate-checks", "review-eval", "review-report", "review-decisions", "review-page", "design-to-code", "orchestrate-live"];
 const onDisk = fs.readdirSync(HERE).filter((f) => f.endsWith(".test.mjs")).map((f) => f.slice(0, -".test.mjs".length));
 const unlisted = onDisk.filter((n) => !SUITES.includes(n)), missing = SUITES.filter((n) => !onDisk.includes(n));
 if (unlisted.length || missing.length) {
@@ -38,6 +41,14 @@ if (unlisted.length || missing.length) {
     ...missing.map((n) => `${n}.test.mjs does not exist`)].join("; ")}`);
   process.exit(2);
 }
+// One full run at a time: two at once share locks and report reds the code does not have.
+const lock = acquire();
+if (!lock.ok) {
+  console.log(`run-all: another full run is live (pid ${lock.pid}, lock ${lockPath()}); wait for it, or remove the lock if that pid is not a run-all`);
+  process.exit(LOCK_EXIT);
+}
+process.on("exit", lock.release);
+for (const sig of ["SIGINT", "SIGTERM"]) process.on(sig, () => process.exit(128 + (sig === "SIGINT" ? 2 : 15)));
 const requireLive = process.argv.includes("--require-live") || process.env.REQUIRE_LIVE_CODEX === "1";
 const skipConformance = process.argv.includes("--skip-conformance");
 const JOBS = os.availableParallelism();

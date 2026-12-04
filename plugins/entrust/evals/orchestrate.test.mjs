@@ -57,6 +57,20 @@ test("both hosts keep orchestration explicit-only",
   () => /^disable-model-invocation: true$/m.test(page)
     && /^policy:\s*\n\s+allow_implicit_invocation: false\s*$/m.test(fs.readFileSync(path.join(dir, "agents/openai.yaml"), "utf8")));
 
+test("only the closed list joins the card with every or each",
+  "a sentence that says every or each message, turn or phase shows the card brings back the card in every message",
+  () => {
+    const hits = [];
+    for (const name of core) {
+      const text = fs.readFileSync(path.join(dir, name), "utf8").replace(/`card\.mjs`|card\.mjs|`card\.md`/g, "");
+      for (const sentence of text.replace(/\s+/g, " ").split(/(?<=[.;:])\s+/))
+        if (/\bcards?\b/i.test(sentence) && /\b(every|each)\b/i.test(sentence)) hits.push(`${name}: ${sentence.slice(0, 80)}`);
+    }
+    const closed = /Show it in full once, for approval; as changed rows only, when the user must approve a change; and when asked\. Every other message is a phase report/;
+    return (closed.test(page.replace(/\s+/g, " ")) && hits.length === 1 && /Every other message/.test(hits[0]))
+      || `the closed list is missing, or another sentence joins card with every/each: ${hits.join(" || ")}`;
+  });
+
 test("operational core has no host tool bindings or external-driver paths",
   "a native plan must not depend on a Claude tool name, skill interpolation or external Codex launch",
   () => {

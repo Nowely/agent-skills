@@ -89,3 +89,5 @@ jobs:
         run: node scripts/skills.test.mjs
       - name: Release helper
         run: node scripts/release.test.mjs
+      - name: Research indexes
+        run: node scripts/research-index.test.mjs

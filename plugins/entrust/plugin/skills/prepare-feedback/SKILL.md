@@ -6,7 +6,7 @@ description: >-
   proposals to improve the skill.
 disable-model-invocation: true
 metadata:
-  version: "0.55.1"
+  version: "0.56.0"
 license: MIT
 ---
 
@@ -37,8 +37,11 @@ read and the report. `<skill-dir>` is this skill's installed directory.
 - Run `timeline --run <run>` once. `corpus/timeline.jsonl` holds each task's events, the owner's messages, the
   skills typed and loaded, the plugin pages read, the drafts, the agents, each at an address: `T3:282` a task and
   a line of its transcript, `T3.s2:198` a subagent, `T3.f1:40` a fork, `run:T3.c1` a Codex run. When the question
-  is about time or tokens, run `process --run <run>` too: `measures/process.json` has a row per task and agent.
-- One strong-tier reader per session, or per task in a long one, gets the question, its slice of the timeline and
+  is about time, tokens or the coordinator's context, run `process --run <run>` too: `measures/process.json` has a
+  row per task and agent, the context of each call and by category, and audits of the launches' models and tiers,
+  the coordinator's contract, the returns and the paths two agents wrote. It measures a run once: a session still
+  going is measured by `corpus --session <id>` under a new `--slug`.
+- One source reader per session, or per task in a long one, gets the question, its slice of the timeline and
   its transcript paths from `corpus/index.json`. It returns findings, each with its addresses, its kind (skill
   text, script, harness, environment) and its evidence level: 1 the line resolves, 2 an independent reader would
   say the same, 3 the behaviour was made to happen.
