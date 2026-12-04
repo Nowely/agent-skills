@@ -907,6 +907,8 @@ const lines = (n, width) => Array.from({ length: n }, (_, k) => String(k).padSta
 const handBack = (id, body) => ({ type: "user", origin: { kind: "peer" }, isMeta: true, message: { role: "user",
   content: `Another Claude session sent a message:\n<agent-message from="${id}">\n[Subagent hand-back] The text below is the final report of a subagent. The report follows:\n${body}\n</agent-message>\n\nThat agent is yours.` } });
 const REPORT_BODY = Array.from({ length: 40 }, (_, k) => `  line ${k}`).join("\n");
+// A hand-back of the size the page allows: the status, the sentence, ten lines of findings and the path, 13 lines.
+const FULL_BODY = Array.from({ length: 13 }, (_, k) => `  line ${k}`).join("\n");
 const LOAD_QUOTE = `Base directory for this skill: ${CACHE("entrust", "0.1.0", "codex")}`;
 
 const CMD = "node evals/x.test.mjs";
@@ -932,6 +934,7 @@ const CTX_MAIN = [
   [at10(15), api(OPUS, 600, [{ tool: "Agent", input: { model: "fable", prompt: "p" } }])],
   [at10(16), result("launched", { returned: { status: "async_launched", isAsync: true, agentId: "x4", resolvedModel: FABLE } })],
   [at10(40), handBack("x2", `${REPORT_BODY}\n  and ${LOAD_QUOTE}`)],
+  [at10(41), handBack("x3", FULL_BODY)],
 ];
 const agentToolOf = (k) => CTX_MAIN.flatMap(([, r]) => r.message?.content ?? []).filter((b) => b.name === "Agent")[k].id;
 transcript(path.join(ctxDir, `${X.main}.jsonl`), X.main, "/work/ctx", CTX_MAIN);
@@ -1028,8 +1031,8 @@ test("R4 a skill's load is a meta record, never a string a tool or a hand-back r
     const cats = taskOf(p, X.main)?.context?.categories ?? {};
     const got = { skill: cats.skill?.items, fileReads: cats.fileReads?.items, fileChars: cats.fileReads?.chars, shell: cats.shell?.items, owner: cats.owner?.items, agentReturns: cats.agentReturns?.items };
     // One skill (the load), one read (which quotes the marker), one shell result, the owner's one message, and the agents'
-    // returns: the foreground result of x1, the three launch results and the hand-back of x2 (which quotes the marker).
-    const want = { skill: 1, fileReads: 1, fileChars: QUOTED_READ.length, shell: 1, owner: 1, agentReturns: 5 };
+    // returns: the foreground result of x1, the three launch results and the hand-backs of x2 (which quotes the marker) and x3.
+    const want = { skill: 1, fileReads: 1, fileChars: QUOTED_READ.length, shell: 1, owner: 1, agentReturns: 6 };
     return JSON.stringify(got) === JSON.stringify(want) || `categories ${JSON.stringify(got)}, expected ${JSON.stringify(want)}`;
   });
 
@@ -1042,13 +1045,14 @@ test("R5 an agent's row holds the model asked for and the model served, its tier
     // Sub-agents are numbered in the order of their first record: x1, x2, x3, x4.
     const got = [1, 2, 3, 4].map((n) => { const a = byId(n); return [a?.requestedModel, a?.servedModel, a?.tier, a?.fork, a?.returnLines, a?.returnChars]; });
     const body = `${REPORT_BODY}\n  and ${LOAD_QUOTE}`;
-    const want = [["sonnet", SONNET, "cheap", false, 3, 5], [null, SONNET, "cheap", false, 41, body.length], ["opus", OPUS, "strong", true, null, null], ["fable", FABLE, "top", false, null, null]];
+    const want = [["sonnet", SONNET, "cheap", false, 3, 5], [null, SONNET, "cheap", false, 41, body.length], ["opus", OPUS, "strong", true, 13, FULL_BODY.length], ["fable", FABLE, "top", false, null, null]];
     const problems = [];
     if (JSON.stringify(got) !== JSON.stringify(want)) problems.push(`agent rows ${JSON.stringify(got)}, expected ${JSON.stringify(want)}`);
     const tiers = p.json.totals.audits.tiers;
     if (JSON.stringify([tiers.launches, tiers.untagged.count, tiers.forks.count, tiers.topTierCommands.count]) !== JSON.stringify([4, 1, 1, 1])) problems.push(`tiers audit ${JSON.stringify(tiers)}`);
     const rets = p.json.totals.audits.returns;
-    if (rets.over.count !== 1 || rets.largest?.lines !== 41) problems.push(`returns audit ${JSON.stringify(rets)}`);
+    // The cap is the hand-back's 13 lines: the 13-line one is within it, the 41-line one is over, and the audit says which cap.
+    if (rets.over.count !== 1 || rets.largest?.lines !== 41 || rets.handbackLines !== 13 || !p.out.includes("over_13_lines=1")) problems.push(`returns audit ${JSON.stringify(rets)}`);
     return problems.length === 0 || problems.join("; ");
   });
 

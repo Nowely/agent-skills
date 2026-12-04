@@ -35,8 +35,12 @@ const SELF = "prepare-feedback";
 const NEAR = 0.6, NEAR_WORDS = 300, NEAR_CANDIDATES = 20;
 const GAP_MS = 600000, CARRY_MS = 5000, TOP = 10, REPEAT_ADDRESSES = 10;
 // The context counts: a size in tokens is its characters over CHARS_PER_TOKEN, an estimate; the context of a call
-// is measured. A shell output over BASH_LINES lines and a return over RETURN_LINES lines are what the audits flag.
-const CHARS_PER_TOKEN = 3.4, BASH_LINES = 20, RETURN_LINES = 30;
+// is measured. A shell output over BASH_LINES lines and a hand-back over HANDBACK_LINES lines are what the audits flag.
+const CHARS_PER_TOKEN = 3.4, BASH_LINES = 20;
+// What reaches the coordinator from an agent is its hand-back: the status, the one-sentence result, at most 10 lines
+// of findings and the file's path (orchestrate's references/roles.md, "The return's file"). The full return is a file
+// and is not measured here.
+const HANDBACK_LINES = 1 + 1 + 10 + 1;
 // A model's tier by its family name, as the Claude adapter's models page ties them (references/models.md).
 const TIER = { fable: "top", opus: "strong", sonnet: "cheap", haiku: "bulk" };
 const tierOf = (m) => (typeof m === "string" ? TIER[Object.keys(TIER).find((k) => m.toLowerCase().includes(k))] ?? null : null);
@@ -169,7 +173,7 @@ record, and startContext, cacheWrite, cacheRead and calls of the call that took 
 call: requestedModel, fork, background), contract (writes outside the run's temporary scope <tmp>/entrust/<project>/
 <run>/, shell outputs over 20 lines, whole-file reads, check runs: each a count and up to ten addresses) and writes.
 process turns these into audits: tiers (untagged launches, forks, a top-tier agent that ran commands), contract,
-returns (over 30 lines), owner (the coordinator's turns that ask the owner for approval: an AskUserQuestion call or
+returns (hand-backs over 13 lines: the status, the sentence, at most 10 lines of findings and the path), owner (the coordinator's turns that ask the owner for approval: an AskUserQuestion call or
 a message that says approve, go-ahead, permission or confirm and asks; and the messages that name or lay out the card
 beyond the three moments the orchestrate page lists: the first, one asking for approval, one answering an owner
 message that mentions the card), duplicates (a path written by more than one agent: addresses only) and continuations (cold:
@@ -1188,7 +1192,7 @@ function processRun(opt, state) {
   const spawns = idx.sessions.flatMap((e) => e.spawns ?? []);
   const withBash = claude.filter((a) => a.tier === "top" && a.commands > 0);
   const sized = claude.filter((a) => typeof a.returnLines === "number");
-  const over = sized.filter((a) => a.returnLines > RETURN_LINES);
+  const over = sized.filter((a) => a.returnLines > HANDBACK_LINES);
   const writers = new Map();
   for (const [writer, ws] of [...idx.sessions.map((e) => [e.id, e.writes ?? []]), ...subs.map((x) => [x.id, x.writes ?? []])])
     for (const w of ws) { const m = writers.get(w.sha256) ?? new Map(); if (!m.has(writer)) m.set(writer, w.at); writers.set(w.sha256, m); }
@@ -1211,7 +1215,7 @@ function processRun(opt, state) {
       topTierCommands: { count: withBash.length, at: withBash.slice(0, TOP).map((a) => a.id) } },
     contract: { outsideWrites: csum("outsideWrites"), longOutputs: { ...csum("longOutputs"), lines: BASH_LINES, max: Math.max(0, ...contracts.map((c) => c.longOutputs.max)) },
       wholeReads: csum("wholeReads"), checkRuns: csum("checkRuns") },
-    returns: { count: sized.length, chars: sum(sized.map((a) => a.returnChars)), overLines: RETURN_LINES, over: { count: over.length, at: over.slice(0, TOP).map((a) => a.id) },
+    returns: { count: sized.length, chars: sum(sized.map((a) => a.returnChars)), handbackLines: HANDBACK_LINES, over: { count: over.length, at: over.slice(0, TOP).map((a) => a.id) },
       largest: sized.reduce((m, a) => (a.returnChars > (m?.chars ?? -1) ? { id: a.id, chars: a.returnChars, lines: a.returnLines } : m), null) },
     duplicates: { paths: shared.length, at: shared.slice(0, TOP) },
     continuations: { count: continued.length, cold: continued.filter((c) => c.cacheRead === 0 && c.startContext > 0).length,
@@ -1275,7 +1279,7 @@ function processRun(opt, state) {
     `MODELS=${Object.entries(totals.tokensByModel).slice(0, 4).map(([m, n]) => `${m}:${n}`).join(" ") || "none"}`,
     `AUDIT_TIERS=launches=${audits.tiers.launches} untagged=${audits.tiers.untagged.count} forks=${audits.tiers.forks.count} top_tier_commands=${withBash.length}`,
     `AUDIT_CONTRACT=outside_writes=${audits.contract.outsideWrites.count} long_outputs=${audits.contract.longOutputs.count} whole_reads=${audits.contract.wholeReads.count} checks=${audits.contract.checkRuns.count} shared_paths=${shared.length}`,
-    `AUDIT_RETURNS=${sized.length} over_${RETURN_LINES}_lines=${over.length} largest=${audits.returns.largest ? `${audits.returns.largest.chars}c/${audits.returns.largest.lines}l at ${audits.returns.largest.id}` : "none"}`,
+    `AUDIT_RETURNS=${sized.length} over_${HANDBACK_LINES}_lines=${over.length} largest=${audits.returns.largest ? `${audits.returns.largest.chars}c/${audits.returns.largest.lines}l at ${audits.returns.largest.id}` : "none"}`,
     `AUDIT_OWNER=approval_asks=${audits.owner.approvalAsks.count} card_outside_moments=${audits.owner.cardOutsideMoments.count}${audits.card
       ? ` card_missing_rows=${audits.card.missingRows.count} card_rows_without_launch=${audits.card.rowsWithoutLaunch.count} card_tier_mismatches=${audits.card.tierMismatches.count}` : ""}`,
     `CONTINUATIONS=${continued.length} cold=${audits.continuations.cold} pause_over_300s=${audits.continuations.pausesOver300s}`,
