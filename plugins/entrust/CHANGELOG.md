@@ -21,6 +21,13 @@ forensics remain in the repository references and release notes.
 - claude: never a `fork` under orchestrate, and the Agent call takes no effort; the cache-pause criterion lives on
   the adapter page. The description loads the adapter when a message types the orchestrate command (selection
   unmeasured, E218).
+- prepare-feedback: `process` reports the coordinator's context per call and by category (token-calls up to the next
+  compaction), and per agent the requested and served model, tier, fork, return size and continuations (pause,
+  cache read and write), with audits of tiers, the coordinator's contract, return size and paths several agents
+  wrote; tokens by model, no dollars. `process --card <card.md>` compares the card's Launches rows with the
+  transcript's launches (launches with no row, rows with no launch, differing tier words), and `process` counts the
+  coordinator's approval turns and its mentions of the card outside the moments the page lists. The page names these
+  and the source reader.
 - Repository rules: subagent fan-outs are approved once (a class with model and ceiling counts; a change needs
   approval for what it changes); `AGENTS.md` gains research-index and open-defect lookup rows, a commit-authority
   clause and the privacy-read order; `DECISIONS.md` records the approval, publication, executor and decision-record
@@ -28,9 +35,9 @@ forensics remain in the repository references and release notes.
 - Research records: `scripts/research-index.test.mjs` fails when a plugin's research folder has a run with no row in
   its index or a row with no run, and runs in CI. entrust's research index lists every run with what it settled and
   marks `protocols.md` and `roles.md` retired; two broken links in the orchestration-practices README are fixed.
-- Open defects: the duplicate `E198` is renumbered (rnd's gate refusal is `E216`); `E217` to `E222` record
+- Open defects: the duplicate `E198` is renumbered (rnd's gate refusal is `E216`); `E217` to `E225` record
   capture-check receipts outside the run's scope, the unmeasured claude trigger, the unprobed Codex half of the
-  no-fork rule, unpinned approval lists and tables, the cache-pause source and the container's red baseline.
+  no-fork rule, unpinned approval lists and tables, the cache-pause source, the container's red baseline and three limits of the transcript audits.
 
 ## 0.55.1 — 2026-12-03
 

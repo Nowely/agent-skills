@@ -455,4 +455,52 @@ as the plan's text, linked from one owner, not restated in three places.
 
 ### Measuring tool (WM)
 
-*Slot: the measuring worker's decisions are added when its return is read.*
+By WM (within the plan's item R), with the coordinator's later additions; all reversible.
+
+- **What `process` measures.** From the transcript alone, per run: the coordinator's context per call (first, peak,
+  final, compactions) and its growth by category (shell, file reads, agent returns, its own output, the owner's
+  messages, skill pages, hooks, summaries); per agent the requested and the served model, tier, return size in
+  characters and lines, continuations (pause, starting context, cache written and read, calls); tokens by model; and
+  four audits: tiers (untagged launches, forks, top-tier agents that ran commands), contract (writes outside the
+  temporary directory, long outputs, whole-file reads, check runs), returns (size), duplicates (a path written by
+  several agents). Why: the plan's items T, F, K and M each name a behaviour that can only be judged by these counts,
+  and the first study needed eight measurers and a script three of them patched separately.
+- **The counts are collected at `corpus`, `process` only sums them.** `process` reads no transcript text by its own
+  rule, so new counts have to be made in the scan, and the index grows (the per-call series is private). The
+  architecture critic named this (objection 7b); the plan had said "process only".
+- **`process.json` stays free of paths, thread ids and text.** A report may cite it, so paths written are held as
+  hashes and the audits give counts and addresses only. The result of a rewrite is still refused. No dollars (O2).
+- **Four defects found by the measurers are regression cases.** A quoted "skill loaded" line in a hand-back is not a
+  load; a compaction counts once however many records mark it; a token-call runs to the next compaction, not to the
+  session end; and the series is not one call short. Each was injected back into the script and made its case fail.
+  Why: they were the reasons the first study's figures needed re-checking.
+- **The command is not named on orchestrate's shared pages.** The measuring script is Claude-specific, and the
+  portable-workflows rule keeps host commands in the adapter; the page naming it is held for the owner (item 5 above).
+- **The card audit reads the card through `card.mjs`'s own parser** (`process --card`), not a second parser (design
+  standard: one owner of a format). It compares launches with rows (a launch with no row, a row with no launch, a
+  differing tier word; a relay row is not compared), and prints counts and addresses, never card text. It was added
+  after the card script landed, in a second pass, because it depends on the card format.
+- **Approval turns and card mentions are counted by text tests in English.** The approval count (the question tool,
+  and messages that ask for approval, a go-ahead, permission or confirmation) and the count of messages naming the card
+  outside the three moments are approximations: an approval asked only in another language is missed unless it goes
+  through the question tool. Recorded as an issue, not corrected; the counts say what they are.
+- **Known limits.** A fork is recognised by three shapes of marker, none seen in a real transcript; a "temporary
+  scope" is any path two levels under an `entrust` directory, so another temporary root counts as outside; shell
+  redirects are not seen as writes; category sizes are estimates (characters over 3.4). On this run's own transcript
+  the tool reported 227 calls (context 82k to 366k, one compaction), 28 launches with none untagged, and 13 of 28
+  returns over 30 lines, the problem item F targets.
+
+### Coordinator decisions on the order of work
+
+- **Seven themes committed ahead of the verifier.** By the coordinator, a deviation from the card's order (verifier
+  after the workers, then the privacy read, then commits). Why: the container is ephemeral and a lost session would
+  lose the work; each theme was already green on its own checks, so it was committed first and the verifier's and the
+  second read's fixes follow as separate commits. The privacy read had already cleared the research files. Replaced:
+  committing once after V3.
+- **A privacy rewording round before the research commit.** By the coordinator on the privacy reader's verdict
+  ("commit after rewording"). The staged files carried owner quotes or near-verbatim paraphrase of the owner's talk
+  (the publication wording, the approvals answer, an account of an earlier session, scheduling and timing details,
+  the wording of the question). Why: the repository's own rule (D8) excludes owner quotes, and the decisions and their
+  reasons do not need the words. Changed: those passages state the decision and the reason without the words or the
+  timing; the records worker and the trial worker were continued for it, and the reader cleared both sets before the
+  copy into the tree. Replaced: nothing in the decisions, only their wording.

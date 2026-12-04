@@ -16,6 +16,35 @@ keeps only rows with five fields, so `planRecord` discards the extended row befo
 **Issue text.** Read both launcher plan formats in the live gate so registered agents in extended rows are included
 in the checks of the card and launches.
 
+## E223. The approval-ask and card-mention counts of `prepare-feedback process` read English text only
+
+**Evidence, level 2 (read from the code).** `plugin/skills/prepare-feedback/scripts/prepare-feedback.mjs` counts a
+coordinator message as an approval ask (`:53`) when it has a question mark and an English approval word or the Russian
+stems `одобр` and `разреш`, and a card mention by `card.md` or three or more card section names. An approval asked in
+other words outside `AskUserQuestion` (for example Russian "можно ли", "подтверд") is not counted, and the three allowed card moments are approximated from the transcript alone.
+
+**Issue text.** `audits.owner` undercounts approval turns in runs not held in English, so the audit that item A and
+item C are judged by can read low. Count by structure where the host gives it, or state the language limit in
+`--help` and the summary line.
+
+## E224. Fork detection in `prepare-feedback` is unverified against a real fork
+
+**Evidence, level 1.** The script marks a fork when a launch has `subagent_type: "fork"`, `fork: true` or meta
+`agentType: "fork"`. The session the test data came from had no fork, so none of the three shapes was seen in a
+transcript; `AUDIT_TIERS forks=` may read 0 on runs that forked.
+
+**Issue text.** The audit behind the no-fork rule (E219) cannot be trusted until a transcript with a real fork shows
+how Claude Code marks it. Capture one and fix the detector and its case R5.
+
+## E225. Bash redirects are not counted as writes in the contract audit
+
+**Evidence, level 2 (read from the code).** `audits.contract` counts the Write and Edit tools and paths outside the
+temporary scope (any path two directories below an `entrust` directory); a write by a shell redirect, `tee` or a
+heredoc is not seen, and a host scratchpad outside that scope counts as outside.
+
+**Issue text.** `outside_writes` and the shared-path count understate what a worker wrote through Bash and overstate
+writes to a scratchpad. Parse the redirect targets of Bash commands, or say the count is of tool writes only.
+
 ## E217. capture-check receipts can land outside the run's scope
 
 **Evidence, level 3 (observed in the 2026-12-03 coordinator-efficiency run).** 29 of 30 receipts of that run's workers
