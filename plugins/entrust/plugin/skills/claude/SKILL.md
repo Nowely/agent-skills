@@ -53,6 +53,9 @@ continuations as well as external agents.
   here: a thread idle more than a few minutes is re-read at the write price, not from cache (measured: warm at 4
   minutes, cold at 9; the records label the write five minutes), so after a pause continue only what the table
   says to continue always.
+- To measure this run's context, tiers and launches, run [prepare-feedback](../prepare-feedback/SKILL.md)'s
+  `corpus --session <id> --slug <new slug>`, then `process --run <run>` (add `--card <card.md>` to audit the launches against the
+  card). Each measurement takes a new slug: `process` refuses to rewrite.
 
 ## Waiting
 

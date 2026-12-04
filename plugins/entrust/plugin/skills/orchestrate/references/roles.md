@@ -3,7 +3,7 @@
 A role defines what an agent does, what it may write and what it returns. The orchestrate page's
 [default team](../SKILL.md#the-default-team) owns when each core role runs,
 [Capacity and models](../SKILL.md#capacity-and-models) the exact models, and
-[the agent's return](../SKILL.md#the-agents-return) the five fields every agent returns. An agent briefed with
+[the agent's return](../SKILL.md#the-agents-return) the five fields every agent returns, in [a file](#the-returns-file) for a native one. An agent briefed with
 its row here reads that row, its section below when it has one, and [Checks](#checks) when it runs any. Read
 agents may return text or write permitted temporary artifacts.
 
@@ -120,6 +120,24 @@ when the user explicitly authorizes that allocation.
 | surveyor | one lens of a field survey: sources fetched, claims as rows with quotes and conditions; no mapping, no ranking | its table in a temporary file | the rows and a coverage table | a survey, one agent per lens |
 | measurer | a script over inputs fixed by path and digest, re-runnable by anyone who has them, a shared script has one owner (defects go back to it); numbers with the method stated, and `unknown` for what the inputs do not hold | its script and tables in a temporary file | the table and the method's caveats | a claim needs a number |
 | final reader | reads the final draft fresh, with the inputs and protocol of [the read](answer.md#the-read) | nothing | `result`: the read's three lists | when [the read](answer.md#the-read) says |
+
+## The return's file
+
+A native agent writes its full return to a file under the run's temporary directory with each label at a line
+start, a list field as `- ` items (`none` for an empty list); a `## result` heading fails every field:
+
+    status:    done
+    result:    one standalone sentence, then the material findings
+    evidence:
+    - the check, with exit status and counts
+    artifacts:
+    - /path/to/the/full output
+    open:
+    - none
+
+It then runs `node "<skill-dir>/scripts/return.mjs" --file <path>`, adding `--handback <file>` with the text it will
+hand back, and fixes each field it reports missing or invalid. The hand-back is `status`, the one-sentence result,
+at most 10 lines of findings and the file's path. The file's `result` cap is the shipped schema's.
 
 ## Checks
 

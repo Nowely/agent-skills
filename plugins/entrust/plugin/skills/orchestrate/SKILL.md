@@ -22,7 +22,7 @@ user conversation and the synthesis; agents do the work.
 - You may write your card, briefs and draft under your temporary directory; read the agents'
   returns and summary artifacts, and its own pages and the card's files by range; and read a cited file:line range of at most 40 lines to settle a conflict
   between returns, a claim you are about to relay or an objection you are about to apply or overrule.
-- Hand a worker's artifacts to the next agent by path, verbatim, never as your paraphrase.
+- Hand a worker's artifacts on by path, verbatim, never paraphrased.
 - Only the user's explicit word for a specific edit lets you make that edit. There is no solo lane: invoking this
   mode is the user's choice of coordinated work.
 
@@ -56,12 +56,12 @@ user conversation and the synthesis; agents do the work.
    [foreman](references/foreman.md) may run them where the host allows nested agents.
 6. Read all returns and compare the launches' tier, effort and any model the card names with the card, as the host
    reports them, else `unknown`; reconcile a deviation before going on. When a worker's diff adds a concept,
-   brief one fresh plan critic, once the last worker has returned, for
+   brief one fresh plan critic for
    [its second read](references/roles.md#its-second-read) of the combined diff before the verifier. A phase report, sent when a stage
    changes state, says what is verified, pending and blocked, in the user's language, never the card, its link or its path.
 7. After the verifier, draft the answer and have it read as [answer.md](references/answer.md) says. Lint the draft
    with `node "<skill-dir>/scripts/lint-draft.mjs" --agents "<Model> <id>, …" --receipts <ledger> <draft>`, the
-   workers' and the verifier's ledgers as receipts (`--help` defines them).
+   workers' and the verifier's ledgers as receipts.
 
 ## The default team
 
@@ -78,7 +78,7 @@ You put the verifier, and with several workers the plan critic, on the card as t
 this skill approves them and the final reader, only the user's word drops or changes the first two, and an
 architecture critic stands in for neither. Any other role joins when the card names why or a standing row covers it.
 
-For an edit to a record in a service (an edit to code or files keeps the default team), the plan card may offer the
+For an edit to a record in a service (code and files keep the default team), the plan card may offer the
 owner a team of one worker, the mechanical-edit route; it applies only when the owner chooses it. An edit is mechanical when (a) the request names the
 record, the field and the exact new value, or an agreed convention fixes the value, so the worker chooses nothing;
 (b) the service can read the record back, and comparing that read-back with the request and the fields to keep is the
@@ -139,14 +139,15 @@ uses a different model only when the user authorized it.
 
 ## The agent's return
 
-Ask every agent for these fields, in text or in structured output the host supports:
+Ask every agent for these fields. A native agent writes them to a file and checks it with
+`return.mjs --file <path>` ([how](references/roles.md#the-returns-file)), then hands back `status`, the one-sentence
+result, at most 10 lines of findings and the path. External routes keep the driver's check and `ANSWER=`.
 
     status:    done | partial | blocked
-    result:    one standalone sentence, then a summary of material findings, at most 30 lines
+    result:    one standalone sentence, then a summary of material findings
     evidence:  what ran, with exit status and counts; unknown where it could not run
     artifacts: paths to the full outputs under the agent's permitted roots
     open:      missing coverage, questions and risks
 
-A large result goes into an artifact whose summary keeps every material finding; the path must be writable for
-that agent. Each malformed return is continued once for these fields, then its result is `unknown`. The fields feed
-your synthesis; never paste them into the answer.
+Each malformed return is continued once for these fields, then its result is `unknown`. The fields feed your
+synthesis; never paste them into the answer.
