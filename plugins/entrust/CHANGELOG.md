@@ -33,7 +33,7 @@ forensics remain in the repository references and release notes.
   the card's Plan and Standing by range, and opens the page of the step the run is at (`show` prints a `NEXT=` line);
   a lost scope path is found from the newest runs by the request's first words before the user is asked. The rules a
   Sonnet coordinator skipped in a pilot are put where it reads them: the card check and the no-card-path rule in the
-  answer, a hand-back over its cap continued once and its content read from the return file by range (closes E228).
+  answer, a hand-back over its cap continued once and its content read from the return file by range (narrows E228).
 - orchestrate: a brief has four parts, with plumbing apart from them: the goal and decisions verbatim with their source,
   the settled contract and precedent, hypotheses marked check-only, verification and the return.
 - claude: an agent's return file goes under the run's temporary directory, as `return.mjs` requires; the `mktemp -d`
@@ -52,6 +52,15 @@ forensics remain in the repository references and release notes.
   models; a directional comparison by reading is distinct from a benchmark; a worker writes its own tests unless the
   plan gives them to another worker, and runs no checkout-wide command on a shared checkout (closes E239).
 - evals: `orchestrate.test.mjs` pins the approval rows, the tier words and the continue-or-fresh table (closes E220).
+- orchestrate: one order at the head of "The run": before acting on a step, open the page its line links. Steps 6 and 7
+  carry their must-do actions (read each return from its file by range; the card check, the measurement or a word that
+  there was none, the lint and the reader before the answer; no card path in the answer), and the answer page's
+  card-path line moved into step 7. A pilot of two Sonnet coordinators never opened the step pages and skipped these
+  rules; in a re-pilot with the order they opened more pages, kept hand-backs shorter, read the return files and
+  named no card path, and still skipped the final reader and the lint (narrows E228).
+- prepare-feedback: fork detection was checked against a real fork, with no change: its tool input carries
+  `subagent_type: "fork"` and its meta `agentType: "fork"`, `isFork: true`; the detector reads the first two and
+  `measure` counted it (closes E224).
 - claude: the cache-pause figures name the run that measured them (closes E221).
 - evals: `run-lock.mjs` publishes a lock by `link` and takes a stale one by rename and compare, so a contender cannot
   unlink a live lock; two interleavings are forced in `run-lock.test.mjs`; the window between the rename and the

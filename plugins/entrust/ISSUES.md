@@ -20,6 +20,28 @@ earlier delegation messages; `--ephemeral` does not disable memories, `--disable
 preflight before a blind or parallel fan-out: free host slots, flags that parse together, and the isolation actually
 holding. Not decided whether the preflight is a page rule or a script. Verify each caveat in a Codex session first.
 
+## E228. A Sonnet coordinator skips the page rules of steps 6 and 7 even with one order to open the step pages
+
+**Evidence, level 3 (two pilots of two runs each, one task, one model: a Claude Code session on Sonnet coordinating
+`/entrust:orchestrate` from the branch's plugin in a scratch repository, the plan approved in the prompt, no one to
+answer, a prefix allow list; measured with `prepare-feedback`; n = 2 per arm, directional).** In the first pilot, on the
+split pages, both coordinators read `SKILL.md`, the claude adapter and `plan.md` only, never `launch.md`,
+`results.md` or `answer.md`, and skipped: the card check; hand-backs over the 13-line allowance (25 and 32 lines in
+one run, 24, 37 and 12 in the other: four of five over); reading a return file by range; the card path in the
+answer (named in both); the measurement and any word on it; the final reader. One command output over the contract's
+20 lines in each run. In the re-pilot, with one order at the head of "The run" and the must-do actions in steps 6 and
+7: both opened `plan.md` and `launch.md` (`roles.md` by range in one), still never `results.md` or `answer.md`;
+hand-backs were 5 and 13 lines in one run, 9 and 6 in the other; the return files were read in both (whole, not by
+range); no answer named the card path; the card check ran in one run only; the measurement ran in neither, but both
+answers say so; the lint and the final reader ran in neither (one answer says it skipped the check, the lint and the
+measure); one command output of 27 or 28 lines in each run and three or four whole reads. Under the pilot's prefix
+allow list a command with a variable (the measurement's `$CLAUDE_CODE_SESSION_ID`) is refused, which confounds the
+measurement count.
+
+**Issue text.** What a next step could try, undecided: a scripted gate at the answer (`lint-draft` or `card.mjs check`
+refusing a draft that lacks the checks and the reader's receipt); the measurement command without a variable; the
+must-do line of step 7 carrying the lint and the reader first. Re-run the pilot to see whether it holds.
+
 ## E233. Stale-lock takeover has a window between the rename and the link-back
 
 **Evidence, level 2 (read from `evals/lib/run-lock.mjs` and its own comment).** A stale lock is now taken over by
@@ -40,15 +62,6 @@ keeps only rows with five fields, so `planRecord` discards the extended row befo
 
 **Issue text.** Read both launcher plan formats in the live gate so registered agents in extended rows are included
 in the checks of the card and launches.
-
-## E224. Fork detection in `prepare-feedback` is unverified against a real fork
-
-**Evidence, level 1.** The script marks a fork when a launch has `subagent_type: "fork"`, `fork: true` or meta
-`agentType: "fork"`. The session the test data came from had no fork, so none of the three shapes was seen in a
-transcript; `AUDIT_TIERS forks=` may read 0 on runs that forked.
-
-**Issue text.** The audit behind the no-fork rule (E219) cannot be trusted until a transcript with a real fork shows
-how Claude Code marks it. Capture one and fix the detector and its case R5.
 
 ## E218. The claude adapter's new trigger was shipped without a selection measurement
 
