@@ -171,12 +171,28 @@ function frontmatterKeys(lines) {
   return [];
 }
 
+// The lines inside a fenced code block, by number from 1: after an opening fence, up to the fence of the same
+// character at least as long that closes it. At a line the diff does not show, the scan starts again outside a block.
+function fencedLines(side) {
+  const inside = new Set();
+  let open = null;
+  for (let i = 0; i < side.length; i++) {
+    const line = side[i];
+    if (typeof line !== "string") { open = null; continue; }
+    const fence = /^\s*(`{3,}|~{3,})/.exec(line)?.[1];
+    if (!open) open = fence ?? null;
+    else if (fence && fence[0] === open[0] && fence.length >= open.length && line.trim() === fence) open = null;
+    else inside.add(i + 1);
+  }
+  return inside;
+}
+
 // The two cuts of the rule of one meaning that a count can see: a table row gives one for each filled cell after the
 // first, and a value in frontmatter gives one. `own` holds the page's meanings with their lines, `added` the numbers
-// of its added lines.
+// of its added lines. A `|` line inside a fenced code block is no row.
 const cellsOf = (row) => row.trim().replace(/^\|/, "").replace(/(?<!\\)\|$/, "").split(/(?<!\\)\|/);
 function cutWarnings(path, side, added, own) {
-  const witnessing = (from, to) => own.filter((m) => m.lines.some((n) => n >= from && n <= to)).length;
+  const witnessing = (from, to) => own.filter((m) => m.lines.some((n) => n >= from && n <= to)).length, fenced = fencedLines(side);
   const place = (from, to) => `${path}:${from}${to > from ? `-${to}` : ""}`;
   const values = frontmatterKeys(side).flatMap(({ key, from, to }) => {
     const count = witnessing(from, to);
@@ -184,7 +200,7 @@ function cutWarnings(path, side, added, own) {
   });
   const rows = added.flatMap((n) => {
     const line = side[n - 1];
-    if (typeof line !== "string" || !/^\s*\|/.test(line) || structuralLine(side, n - 1)) return [];
+    if (typeof line !== "string" || !/^\s*\|/.test(line) || structuralLine(side, n - 1) || fenced.has(n)) return [];
     const cells = cellsOf(line).slice(1).filter((cell) => cell.trim() !== "").length, count = witnessing(n, n);
     return count && count < cells ? [`${place(n, n)}: a table row with ${cells} filled cells after the first is witnessed by ${count} meaning${count === 1 ? "" : "s"}; a row gives one for each that holds a rule`] : [];
   });

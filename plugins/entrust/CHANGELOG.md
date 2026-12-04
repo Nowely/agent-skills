@@ -43,8 +43,10 @@ forensics remain in the repository references and release notes.
   link carry a line, so a line moved into a sibling skill's page is listed as lost. The script's comments say so
   (E204 in part).
 - review's `check` warns of the two cuts of meanings it can count: a table row that fewer meanings witness than it has
-  filled cells after the first, and a frontmatter value that more than one meaning witnesses. On the record of rnd at
-  `9d2c878` it names the description cut in three and the eight agent rows cut in two.
+  filled cells after the first, and a frontmatter value that more than one meaning witnesses; a `|` line inside a
+  fenced code block is no row. On the record of rnd at `9d2c878` it gives 16 warnings: the description witnessed by
+  three meanings, and fifteen table rows witnessed by fewer meanings than their filled cells (the Agents table's
+  eight, the five rows of reflection.md's lens table, two of research.md's).
 - A skill reviewed whole takes `multi` mode by default, the direction helpers briefed after the draft map; a code
   review keeps one reviewer. Its fifth helper reads the record's meanings alone, with the requirements and routes and
   no other helper's return, for a fact said twice, meanings that contradict, a meaning nothing needs, one too vague
