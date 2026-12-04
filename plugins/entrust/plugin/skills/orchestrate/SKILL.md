@@ -67,7 +67,7 @@ user conversation and the synthesis; agents do the work.
 7. After the verifier, draft the answer and have it read as [answer.md](references/answer.md) says. Lint the draft
    with `node "<skill-dir>/scripts/lint-draft.mjs" --agents "<Model> <id>, …" --receipts <ledger> <draft>`, the
    workers' and the verifier's ledgers as receipts (`--help` defines them).
-   Before the answer, where the host's adapter says how to measure a run ([Claude's](../claude/SKILL.md)), run that
+   Before the answer, where the host's adapter says how to measure a run ([Claude's](../claude/SKILL.md): `prepare-feedback`'s `corpus`, then `process`), run that
    measurement with `--card <scope>/card.md` and report its context figures; where it says none, the answer says the
    run was not measured.
 
@@ -144,7 +144,7 @@ come from one broken prompt or prerequisite. After a fix, continue the verifier'
 to check: what it changes, its test and the worker's ledger. Fix and re-verify at most two rounds; then use a stronger reviewer or
 return the blocker to the user, and the same blocker in two rounds needs a revised plan. A stronger reviewer
 uses a different model only when the user authorized it.
-Where the user authorized commits, a change is committed only after the verifier has run on it, and the answer reports the verifier's own run, not a worker's.
+Where the user authorized commits, a change to code, scripts or a skill's pages is committed only after the verifier has run on it, and the answer reports the verifier's own run, not a worker's.
 
 ## The agent's return
 

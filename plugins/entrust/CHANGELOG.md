@@ -58,14 +58,14 @@ forensics remain in the repository references and release notes.
   resume and the readers see what the user said, not a paraphrase.
 - orchestrate: each brief is a file under the temporary directory and the agent's launch prompt is short, naming that
   file, its role row and where to return; long briefs no longer travel in the coordinator's context.
-- orchestrate: where the host's adapter says how to measure a run (Claude's does), the coordinator runs that
-  measurement with `--card` before the answer and gives its context figures; where it says none, the answer says the
+- orchestrate: where the host's adapter says how to measure a run (Claude's does: `prepare-feedback`'s `corpus`,
+  then `process`), the coordinator runs that measurement with `--card` before the answer and gives its context figures; where it says none, the answer says the
   run was not measured.
 - orchestrate: standing approvals cover cheap read-only roles by class, any role on the cheap tier that edits nothing
   (scout, readers, verifier, measurer, privacy reader, replacement), so a new reader of that kind needs no new
   approval.
-- orchestrate: where the user authorized commits, a change is committed only after the verifier has run on it, and
-  the answer reports the verifier's own run, not a worker's.
+- orchestrate: where the user authorized commits, a change to code, scripts or a skill's pages is committed only
+  after the verifier has run on it, and the answer reports the verifier's own run, not a worker's.
 
 ## 0.55.1 — 2026-12-03
 
