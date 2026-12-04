@@ -37,6 +37,9 @@ user conversation and the synthesis; agents do the work.
 
 ## The run
 
+Before acting on a step, open the page its line links; the line holds only the step's first sentence and its must-do
+actions.
+
 Resuming: when a card for this task exists (after a compaction or a re-invocation), do not run step 1: run
 `node "<skill-dir>/scripts/card.mjs" show --card <scope>/card.md` and `check` (it lists stopped launches), re-read the
 contract and the card's Plan and Standing sections by range, and open the page of the step the run is at, as the
@@ -57,8 +60,8 @@ newest runs and `grep -l` of the request's first words over their `request.txt` 
 4. Run the card's critics, then brief the workers. The rest of the step: [launch.md](references/launch.md#critics-and-briefs).
 5. Launch within the approved ownership and the runtime's limits. The rest of the step: [launch.md](references/launch.md#launching).
 6. Read all returns and compare the launches' tier, effort and any model the card names with the card, as the host
-   reports them, else `unknown`; reconcile a deviation (a reported value that differs from the card; `unknown` is not one) before going on. The rest of the step: [results.md](references/results.md#reading-the-returns).
-7. After the verifier, draft the answer and have it read as [answer.md](references/answer.md) says. The rest of the step: [answer.md](references/answer.md#lint-and-measure).
+   reports them, else `unknown`; reconcile a deviation (a reported value that differs from the card; `unknown` is not one) before going on. Read each return from its file by range, not from the hand-back; a hand-back over its cap (status, one sentence, at most 10 lines, the path) is continued once to shorten it. The rest of the step: [results.md](references/results.md#reading-the-returns).
+7. After the verifier, draft the answer and have it read as [answer.md](references/answer.md) says. Before it goes out: run `card.mjs check` and settle the problems it lists; run the measurement the host's adapter names, or say the run was not measured; lint the draft; its reader (the final reader, or the verifier's thread; none on the mechanical-edit route) reads the linted draft; the answer gives no card path or link. The rest of the step: [answer.md](references/answer.md#lint-and-measure).
 
 ## The default team
 
