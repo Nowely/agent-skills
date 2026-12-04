@@ -20,7 +20,7 @@ user conversation and the synthesis; agents do the work.
   and, for a provider the user named, the launcher's `--plan`, `--new`, `--decide`, `--handback`, `--status`,
   `--pending` and `--stop`.
 - You may write your card, briefs and draft under your temporary directory; read the agents'
-  returns and summary artifacts, and its own pages and the card's files by range; and read a cited file:line range of at most 40 lines to settle a conflict
+  hand-backs and summary artifacts; read return files, its own pages and the card's files by range; and read a cited file:line range of at most 40 lines to settle a conflict
   between returns, a claim you are about to relay or an objection you are about to apply or overrule.
 - Hand a worker's artifacts to the next agent by path, verbatim, never as your paraphrase.
 - Only the user's explicit word for a specific edit lets you make that edit. There is no solo lane: invoking this
