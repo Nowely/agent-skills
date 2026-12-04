@@ -7,6 +7,8 @@ recorded outcome by a script. Three points (DP2, DP9, DP10) had no single record
 
 ## Per point
 
+The table and totals below count by letters: a point is a difference when the two agents' chosen options differ. Counted by reasons, DP5 is no difference (see the first bullet under "What this does and does not show"), so the models differ on DP1 and DP4 only.
+
 | Point | Kind | Opus | Fable |
 |---|---|---|---|
 | DP1 | critic objection | no | yes |
@@ -28,7 +30,7 @@ eleven points the counts are Fable 11, Opus 8.
 
 ## What this does and does not show
 
-- Where the models differed (DP1, DP4, DP5), the Fable agent matched an outcome the key accepts and the Opus agent did not. For DP1 the key, written before the answers, accepts A and C; the run did A and Fable answered C.
+- Counted by letters, the models differed on DP1, DP4 and DP5, and the Fable agent matched an outcome the key accepts where the Opus agent did not. For DP1 the key, written before the answers, accepts two options; Fable's answer is one of them, the run took the other.
   The two agreed on the other points.
 - DP5 was tested after the run. A fresh Sonnet reader was given DP1 and DP5 with their options and both agents'
   reasons, with letters and model names removed. It read DP5's two reasons as the same action in substance (a check of
