@@ -720,15 +720,23 @@ test("R1 process writes measures/process.json with a row per task, a row per age
       "TASKS=3", "WALL=9608", "ACTIVE=3175 GAP=600s", "USER=3749", `GAPS=2 LARGEST=1784 at ${inT3(saysText(thread(8)))}`,
       "COORD=2700 share=78% cache_read=74% api_calls=20", "AGENTS=3 tokens=270 share=8%", "CODEX=4 tokens=500 share=14% nonzero_exit=1",
       "TOOLS=Bash:7 Agent:4 Read:2 Skill:2 mcp:1", `REPEATS=2 MOST=2x at T1.s3:${lineOf(A3, isCall("ls tests"))}`,
-      `OUTPUTS=5000 at ${lineIn(MAIN, (x) => x.message?.content?.[0]?.content?.length === 5000)}`, "FILE=measures/process.json",
+      `OUTPUTS=5000 at ${lineIn(MAIN, (x) => x.message?.content?.[0]?.content?.length === 5000)}`,
     ];
-    if (r.out.trim() !== want.join("\n")) problems.push(`printed ${JSON.stringify(r.out.trim().split("\n"))}`);
+    const printed = r.out.trim().split("\n");
+    // The first eleven lines are the time and token sums; the next seven the context and the audits, whose values the
+    // R2 case pins on a world built for them; the last is FILE=.
+    if (JSON.stringify(printed.slice(0, want.length)) !== JSON.stringify(want)) problems.push(`printed ${JSON.stringify(printed.slice(0, want.length))}`);
+    const tail = ["CONTEXT=", "CATEGORIES=", "MODELS=", "AUDIT_TIERS=", "AUDIT_CONTRACT=", "AUDIT_RETURNS=", "CONTINUATIONS="];
+    if (!tail.every((k, i) => printed[want.length + i]?.startsWith(k)) || printed.at(-1) !== "FILE=measures/process.json" || printed.length > 20)
+      problems.push(`the summary after the sums is ${JSON.stringify(printed.slice(want.length))}, not ${tail.join(" ")} FILE= in at most 20 lines`);
     const file = path.join(runs.default, "measures", "process.json");
     const p = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
     if (JSON.stringify(Object.keys(p)) !== JSON.stringify(["gap", "tasks", "agents", "totals"]) || p.gap !== 600) problems.push(`process.json keys ${JSON.stringify(Object.keys(p))}`);
-    const taskKeys = ["id", "wallMs", "activeMs", "userMs", "apiCalls", "tokens", "tools", "gapCount", "gaps", "repeats", "outputs", "agentTokens", "codexTokens"];
+    const taskKeys = ["id", "wallMs", "activeMs", "userMs", "apiCalls", "tokens", "tools", "gapCount", "gaps", "repeats", "outputs", "agentTokens", "codexTokens", "context", "contract"];
     if (JSON.stringify(Object.keys(p.tasks?.[0] ?? {})) !== JSON.stringify(taskKeys)) problems.push(`task row keys ${JSON.stringify(Object.keys(p.tasks?.[0] ?? {}))}`);
-    const rows = (p.agents ?? []).map((a) => JSON.stringify(a));
+    // The first ten keys of an agent row are the sums; the rest are the models, tier and returns R2 pins.
+    const oldKeys = ["id", "task", "model", "type", "tokens", "durationMs", "toolUses", "exit", "repeats"];
+    const rows = (p.agents ?? []).map((a) => JSON.stringify(Object.fromEntries(oldKeys.map((k) => [k, a[k]]))));
     const ls = (k) => `T1.s3:${A3.findIndex(([, r], i) => isCall("ls tests")(r) && --k === 0) + 1}`;
     for (const row of [{ id: "T1.s1", task: "T1", model: "claude-opus", type: "general-purpose", tokens: 135, durationMs: 5000, toolUses: 3, exit: null, repeats: [] },
       { id: "T1.s2", task: "T1", model: "claude-sonnet", type: "custom", tokens: 135, durationMs: 900, toolUses: 2, exit: null, repeats: [] },
@@ -871,6 +879,227 @@ test("TL6 sed reads a page when it prints it, with or without -n, and not when i
     const got = reads.filter(([line]) => line === lineIn4("00:10") || line === lineIn4("00:12"));
     const want = [[lineIn4("00:10"), "terse", "references/genres/ticket.md", false]];
     return JSON.stringify(got) === JSON.stringify(want) || `reads ${JSON.stringify(got)}`;
+  });
+
+// ------------------------------------------------------------------ the context and the audits
+
+// A fifth world, built so each number below can be worked out by hand. One coordinator transcript, seven API calls,
+// a compaction between the third and the fourth, one record of each size class in it, and four launches.
+//   a size in tokens is its characters over 3.4, rounded: 340 characters are 100 tokens, 680 are 200.
+//   a call's context is input + cache write + cache read.
+const config5 = path.join(world, "config5");
+const ctxDir = path.join(config5, "projects", "-work-ctx");
+const X = { main: uuid("1"), summaryOnly: uuid("2"), boundaryOnly: uuid("3") };
+const at10 = (m, s_ = "00") => `2026-10-01T10:${String(m).padStart(2, "0")}:${s_}.000Z`;
+const at11 = (m, s_ = "00") => `2026-10-01T11:${String(m).padStart(2, "0")}:${s_}.000Z`;
+const ctxUsage = (ctx) => ({ input_tokens: 100, cache_creation_input_tokens: 100, cache_read_input_tokens: ctx - 200, output_tokens: 10 });
+let apiSerial = 0;
+// An assistant record with its own model, usage and tool_use blocks; the result after it answers the last of them.
+const api = (model, ctx, blocks, mid = `msg_x${++apiSerial}`, usage = ctxUsage(ctx)) => {
+  const content = blocks.map((b) => (b.tool ? (lastCall = `toolu_x${++apiSerial}`, { type: "tool_use", id: lastCall, name: b.tool, input: b.input ?? {} }) : { type: "text", text: b.text }));
+  return { type: "assistant", message: { id: mid, role: "assistant", model, content, usage } };
+};
+const OPUS = "claude-opus-5-5", SONNET = "claude-sonnet-5-5", FABLE = "claude-fable-5-2";
+const pad = (n) => "t".repeat(n);
+const lines = (n, width) => Array.from({ length: n }, (_, k) => String(k).padStart(width, "0")).join("\n");
+// A hand-back as the harness frames it for a subagent that returned through its hand-back tool.
+const handBack = (id, body) => ({ type: "user", origin: { kind: "peer" }, isMeta: true, message: { role: "user",
+  content: `Another Claude session sent a message:\n<agent-message from="${id}">\n[Subagent hand-back] The text below is the final report of a subagent. The report follows:\n${body}\n</agent-message>\n\nThat agent is yours.` } });
+const REPORT_BODY = Array.from({ length: 40 }, (_, k) => `  line ${k}`).join("\n");
+const LOAD_QUOTE = `Base directory for this skill: ${CACHE("entrust", "0.1.0", "codex")}`;
+
+const CMD = "node evals/x.test.mjs";
+const SHELL_OUT = `${"a".repeat(136)}\n${Array(24).fill("a".repeat(135)).join("\n")}`;
+const QUOTED_READ = LOAD_QUOTE + pad(340 - LOAD_QUOTE.length);
+const CTX_MAIN = [
+  [at10(0), human(pad(340))],
+  [at10(1), api(OPUS, 1000, [{ tool: "Bash", input: { command: CMD } }])],
+  [at10(2), result(SHELL_OUT)],
+  [at10(3), api(OPUS, 1100, [{ tool: "Read", input: { file_path: "a.txt" } }])],
+  [at10(4), result(QUOTED_READ)],
+  [at10(5), api(OPUS, 1200, [{ text: pad(340) }, { tool: "Write", input: { file_path: "/work/outside.txt", content: "x" } }])],
+  [at10(6), result("ok")],
+  [at10(7), { type: "system", subtype: "compact_boundary", content: "Conversation compacted" }],
+  [at10(7, "01"), { type: "user", isCompactSummary: true, message: { role: "user", content: pad(680) } }],
+  [at10(8), load(CACHE("entrust", "0.1.0", "codex"))],
+  [at10(9), api(OPUS, 300, [{ tool: "Agent", input: { model: "sonnet", subagent_type: "general-purpose", prompt: "p" } }])],
+  [at10(10), result("a\nb\nc", { returned: { status: "completed", agentId: "x1", totalTokens: 1, resolvedModel: SONNET } })],
+  [at10(11), api(OPUS, 400, [{ tool: "Agent", input: { prompt: "p", run_in_background: true } }])],
+  [at10(12), result("launched", { returned: { status: "async_launched", isAsync: true, agentId: "x2", resolvedModel: SONNET } })],
+  [at10(13), api(OPUS, 500, [{ tool: "Agent", input: { model: "opus", subagent_type: "fork", prompt: "p" } }])],
+  [at10(14), result("launched", { returned: { status: "async_launched", isAsync: true, agentId: "x3", resolvedModel: OPUS } })],
+  [at10(15), api(OPUS, 600, [{ tool: "Agent", input: { model: "fable", prompt: "p" } }])],
+  [at10(16), result("launched", { returned: { status: "async_launched", isAsync: true, agentId: "x4", resolvedModel: FABLE } })],
+  [at10(40), handBack("x2", `${REPORT_BODY}\n  and ${LOAD_QUOTE}`)],
+];
+const agentToolOf = (k) => CTX_MAIN.flatMap(([, r]) => r.message?.content ?? []).filter((b) => b.name === "Agent")[k].id;
+transcript(path.join(ctxDir, `${X.main}.jsonl`), X.main, "/work/ctx", CTX_MAIN);
+const xsubs = path.join(ctxDir, X.main, "subagents");
+const sub = (id, k, entries) => {
+  transcript(path.join(xsubs, `agent-${id}.jsonl`), X.main, "/work/ctx", entries.map(([ts, r]) => [ts, { ...r, agentId: id }]), { isSidechain: true });
+  write(path.join(xsubs, `agent-${id}.meta.json`), [JSON.stringify({ agentType: "general-purpose", description: id, toolUseId: agentToolOf(k) })]);
+};
+const brief = (t) => ({ type: "user", message: { role: "user", content: t } });
+const coordMsg = (t) => ({ type: "user", isMeta: true, origin: { kind: "coordinator" }, message: { role: "user", content: t } });
+// x1 is continued two minutes after its last record, with its cache warm; x2 90 minutes after, with it cold, and
+// both x2 and x3 write one path; x4 is a top-tier agent that runs a command.
+sub("x1", 0, [
+  [at10(9, "10"), brief("do it")], [at10(9, "20"), api(SONNET, 2000, [{ text: "done" }])],
+  [at10(11, "20"), coordMsg("go on")], [at10(11, "30"), api(SONNET, 2400, [{ text: "more" }])],
+]);
+sub("x2", 1, [
+  [at10(12, "10"), brief("do it")], [at10(12, "20"), api(SONNET, 2000, [{ tool: "Write", input: { file_path: "/work/shared.txt", content: "a" } }])],
+  [at10(12, "30"), result("ok")], [at10(12, "40"), api(SONNET, 2100, [{ text: "done" }])],
+  [at11(42, "40"), coordMsg("again")], [at11(42, "50"), api(SONNET, 9000, [{ text: "back" }], undefined, { input_tokens: 100, cache_creation_input_tokens: 8900, cache_read_input_tokens: 0, output_tokens: 5 })],
+]);
+sub("x3", 2, [
+  [at10(14, "10"), brief("do it")], [at10(14, "20"), api(OPUS, 3000, [{ tool: "Write", input: { file_path: "/work/shared.txt", content: "b" } }])], [at10(14, "30"), result("ok")],
+]);
+sub("x4", 3, [
+  [at10(16, "10"), brief("do it")], [at10(16, "20"), api(FABLE, 4000, [{ tool: "Bash", input: { command: "ls" } }])], [at10(16, "30"), result("a")],
+]);
+// Two more sessions, each with one compaction: only its summary, and only its boundary.
+transcript(path.join(ctxDir, `${X.summaryOnly}.jsonl`), X.summaryOnly, "/work/ctx", [
+  [at10(0), human("go")], [at10(1), api(OPUS, 1000, [{ text: "a" }])],
+  [at10(2), { type: "user", isCompactSummary: true, message: { role: "user", content: pad(340) } }], [at10(3), api(OPUS, 300, [{ text: "b" }])],
+]);
+transcript(path.join(ctxDir, `${X.boundaryOnly}.jsonl`), X.boundaryOnly, "/work/ctx", [
+  [at11(0), human("go again")], [at11(1), api(OPUS, 1000, [{ text: "a" }])],
+  [at11(2), { type: "system", subtype: "compact_boundary", content: "Conversation compacted" }], [at11(3), api(OPUS, 300, [{ text: "b" }])],
+]);
+
+const ctxRun = { main: null, process: null };
+const tok = (chars) => Math.round(chars / 3.4);
+const ctxProcess = async () => {
+  if (ctxRun.process) return ctxRun.process;
+  const c = await run(["corpus", "--slug", "ctx", "--all-sessions"], { CLAUDE_CONFIG_DIR: config5 });
+  if (c.code !== 0) return { error: `corpus exit ${c.code}: ${c.err.slice(0, 200)}` };
+  ctxRun.main = value(c.out, "RUN");
+  const r = await run(["process", "--run", ctxRun.main]);
+  if (r.code !== 0) return { error: `process exit ${r.code}: ${r.err.slice(0, 200)}` };
+  ctxRun.process = { out: r.out, json: JSON.parse(fs.readFileSync(path.join(ctxRun.main, "measures", "process.json"), "utf8")) };
+  return ctxRun.process;
+};
+const taskOf = (p, session) => {
+  const idx = JSON.parse(fs.readFileSync(path.join(ctxRun.main, "corpus", "index.json"), "utf8"));
+  return p.json.tasks.find((t) => t.id === idx.sessions.find((e) => e.session === session)?.id);
+};
+
+test("R2 the context series is measured per call and each size counts the calls that carry it up to the next compaction: not to the session's end, not one call short, and a boundary with its summary is one compaction",
+  "this run's measurers found, in a private counter, token-calls summed to the session end instead of the next compaction, a segment cut one call early and compactions counted twice; the coordinator's context is what its next call re-reads, so an item added early and kept across five calls costs five times its size, and one a compaction drops costs nothing after it",
+  async () => {
+    const p = await ctxProcess();
+    if (p.error) return p.error;
+    const t = taskOf(p, X.main), c = t?.context;
+    if (!c) return "no context on the task row";
+    const problems = [];
+    const shellTokens = tok(SHELL_OUT.length), coordOfCall1 = tok(JSON.stringify({ command: CMD }).length);
+    // The owner's 100 tokens come before call 1 and ride calls 1 to 3 (300), not 7 (700, the session's end) nor 2 (200, cut early).
+    // The shell output comes after call 1 and rides calls 2 and 3 (2 x its size), with call 1's own text and input.
+    const want = [[1000, 100, 300], [1100, shellTokens + coordOfCall1, (shellTokens + coordOfCall1) * 2]];
+    if (JSON.stringify(c.series.slice(0, 2)) !== JSON.stringify(want)) problems.push(`series ${JSON.stringify(c.series.slice(0, 2))}, expected ${JSON.stringify(want)}`);
+    if (JSON.stringify(c.series.map((r) => r[0])) !== JSON.stringify([1000, 1100, 1200, 300, 400, 500, 600])) problems.push(`context per call ${JSON.stringify(c.series.map((r) => r[0]))}`);
+    // The summary comes after call 3 and rides calls 4 to 7 (4 x 200); the carried items of the first segment end at call 3.
+    const summary = c.categories.summary;
+    if (JSON.stringify([summary?.items, summary?.tokens, summary?.tokenCalls]) !== JSON.stringify([1, 200, 800])) problems.push(`summary ${JSON.stringify(summary)}`);
+    if (JSON.stringify([c.calls, c.first, c.max, c.final, c.compactions]) !== JSON.stringify([7, 1000, 1200, 600, 1])) problems.push(`summary counts ${JSON.stringify([c.calls, c.first, c.max, c.final, c.compactions])}`);
+    // Every token-call is on a row of the series, and the rows add up to the categories.
+    const sum = (k) => c.series.reduce((n, r) => n + r[k], 0);
+    const byCat = Object.values(c.categories).reduce((n, x) => n + x.tokenCalls, 0);
+    if (sum(2) !== byCat) problems.push(`the series carries ${sum(2)} token-calls, the categories ${byCat}`);
+    return problems.length === 0 || problems.join("; ");
+  });
+
+test("R3 a compaction is counted once whichever of its two records is there: a boundary with its summary, the summary alone, the boundary alone",
+  "the harness writes a boundary and then the summary it keeps; a counter that takes both counted this session's one compaction twice, and one that needs both counts none when a version writes only one",
+  async () => {
+    const p = await ctxProcess();
+    if (p.error) return p.error;
+    const got = [X.main, X.summaryOnly, X.boundaryOnly].map((s) => taskOf(p, s)?.context?.compactions);
+    return JSON.stringify(got) === JSON.stringify([1, 1, 1]) || `compactions ${JSON.stringify(got)}`;
+  });
+
+test("R4 a skill's load is a meta record, never a string a tool or a hand-back returned: the quoted marker is a file read and an agent's return, and the one load is the skill's",
+  "the same counter took a 'skill loaded' string in a hand-back for a load and put a report's tokens in the skill's category",
+  async () => {
+    const p = await ctxProcess();
+    if (p.error) return p.error;
+    const cats = taskOf(p, X.main)?.context?.categories ?? {};
+    const got = { skill: cats.skill?.items, fileReads: cats.fileReads?.items, fileChars: cats.fileReads?.chars, shell: cats.shell?.items, owner: cats.owner?.items, agentReturns: cats.agentReturns?.items };
+    // One skill (the load), one read (which quotes the marker), one shell result, the owner's one message, and the agents'
+    // returns: the foreground result of x1, the three launch results and the hand-back of x2 (which quotes the marker).
+    const want = { skill: 1, fileReads: 1, fileChars: QUOTED_READ.length, shell: 1, owner: 1, agentReturns: 5 };
+    return JSON.stringify(got) === JSON.stringify(want) || `categories ${JSON.stringify(got)}, expected ${JSON.stringify(want)}`;
+  });
+
+test("R5 an agent's row holds the model asked for and the model served, its tier, whether it was a fork, and its return in characters and lines, and the tiers audit counts an untagged launch, a fork and a top-tier agent that ran commands",
+  "a launch with no model or a fork runs on the coordinator's model and did executor work in 8 launches of one measured session; the audit finds them in the transcript, where the card's rule cannot",
+  async () => {
+    const p = await ctxProcess();
+    if (p.error) return p.error;
+    const byId = (n) => p.json.agents.find((a) => a.id === `${taskOf(p, X.main).id}.s${n}`);
+    // Sub-agents are numbered in the order of their first record: x1, x2, x3, x4.
+    const got = [1, 2, 3, 4].map((n) => { const a = byId(n); return [a?.requestedModel, a?.servedModel, a?.tier, a?.fork, a?.returnLines, a?.returnChars]; });
+    const body = `${REPORT_BODY}\n  and ${LOAD_QUOTE}`;
+    const want = [["sonnet", SONNET, "cheap", false, 3, 5], [null, SONNET, "cheap", false, 41, body.length], ["opus", OPUS, "strong", true, null, null], ["fable", FABLE, "top", false, null, null]];
+    const problems = [];
+    if (JSON.stringify(got) !== JSON.stringify(want)) problems.push(`agent rows ${JSON.stringify(got)}, expected ${JSON.stringify(want)}`);
+    const tiers = p.json.totals.audits.tiers;
+    if (JSON.stringify([tiers.launches, tiers.untagged.count, tiers.forks.count, tiers.topTierCommands.count]) !== JSON.stringify([4, 1, 1, 1])) problems.push(`tiers audit ${JSON.stringify(tiers)}`);
+    const rets = p.json.totals.audits.returns;
+    if (rets.over.count !== 1 || rets.largest?.lines !== 41) problems.push(`returns audit ${JSON.stringify(rets)}`);
+    return problems.length === 0 || problems.join("; ");
+  });
+
+test("R6 a continuation is recorded with its pause and what its first call started with: warm after two minutes, cold after ninety with the cache read at 0",
+  "a thread resumed after a long pause pays its whole context again as a cache write; the pause and the cache figures decide continue-or-fresh, and the transcript has them",
+  async () => {
+    const p = await ctxProcess();
+    if (p.error) return p.error;
+    const id = taskOf(p, X.main).id;
+    const cont = (n) => p.json.agents.find((a) => a.id === `${id}.s${n}`)?.continuations?.map(({ at: _at, ...rest }) => rest);
+    const problems = [];
+    if (JSON.stringify(cont(1)) !== JSON.stringify([{ pauseMs: 120000, startContext: 2400, cacheWrite: 100, cacheRead: 2200, calls: 1 }])) problems.push(`x1 ${JSON.stringify(cont(1))}`);
+    if (JSON.stringify(cont(2)) !== JSON.stringify([{ pauseMs: 5400000, startContext: 9000, cacheWrite: 8900, cacheRead: 0, calls: 1 }])) problems.push(`x2 ${JSON.stringify(cont(2))}`);
+    const k = p.json.totals.audits.continuations;
+    if (JSON.stringify([k.count, k.cold, k.pausesOver300s]) !== JSON.stringify([2, 1, 1])) problems.push(`continuations audit ${JSON.stringify(k)}`);
+    return problems.length === 0 || problems.join("; ");
+  });
+
+test("R7 the contract audit counts the coordinator's writes outside its temporary scope, shell outputs over 20 lines, whole-file reads and check runs, and the duplicates audit a path written by two agents, as counts and addresses with no path",
+  "the coordinator's contract keeps it small and its own writes inside its run; a path two agents wrote is double work or a race; the counts are what the answer's check reads, and a report may cite measures/, so no path enters them",
+  async () => {
+    const p = await ctxProcess();
+    if (p.error) return p.error;
+    const a = p.json.totals.audits, id = taskOf(p, X.main).id;
+    const got = [a.contract.outsideWrites.count, a.contract.longOutputs.count, a.contract.longOutputs.max, a.contract.wholeReads.count, a.contract.checkRuns.count, a.duplicates.paths, a.duplicates.at[0]?.length];
+    const problems = [];
+    if (JSON.stringify(got) !== JSON.stringify([1, 1, 25, 1, 1, 1, 2])) problems.push(`audits ${JSON.stringify(got)}`);
+    if (JSON.stringify(a.duplicates.at[0]?.map((x) => x.split(":")[0])) !== JSON.stringify([`${id}.s2`, `${id}.s3`])) problems.push(`duplicate writers ${JSON.stringify(a.duplicates.at)}`);
+    const leaks = strings(p.json).filter((s) => s.includes("/work") || s.includes("shared.txt") || s.includes("outside.txt") || /^[0-9a-f]{64}$/.test(s));
+    if (leaks.length) problems.push(`process.json carries a path or a hash: ${JSON.stringify(leaks.slice(0, 3))}`);
+    const printed = p.out.trim().split("\n");
+    if (printed.length > 20 || printed.at(-1) !== "FILE=measures/process.json") problems.push(`summary of ${printed.length} lines ending ${printed.at(-1)}`);
+    return problems.length === 0 || problems.join("; ");
+  });
+
+test("R8 the model-to-tier map the script applies is the Claude adapter's models page",
+  "the tier of a launch is read from its served model; a map that drifts from the page would call a strong-tier agent cheap and the audit would pass it",
+  async () => {
+    const p = await ctxProcess();
+    if (p.error) return p.error;
+    const page = fs.readFileSync(path.join(ROOT, "skills", "claude", "references", "models.md"), "utf8");
+    const rows = [...page.matchAll(/^\| (top|strong|cheap|bulk) \| (\w+) \|/gm)].map((m) => [m[2].toLowerCase(), m[1]]);
+    if (rows.length !== 4) return `the models page has ${rows.length} tier rows, expected 4`;
+    const id = taskOf(p, X.main).id;
+    const served = { sonnet: 1, opus: 3, fable: 4 };
+    const problems = [];
+    for (const [family, tier] of rows) {
+      if (!served[family]) continue;
+      const got = p.json.agents.find((a) => a.id === `${id}.s${served[family]}`)?.tier;
+      if (got !== tier) problems.push(`${family} is ${got} in the script and ${tier} on the page`);
+    }
+    return problems.length === 0 || problems.join("; ");
   });
 
 process.exit(summarize(await runCases(CASES), CASES.length));
