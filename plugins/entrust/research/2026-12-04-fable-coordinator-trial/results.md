@@ -3,7 +3,7 @@
 Stage 2 ran on the eleven points of [decision-points.md](decision-points.md): one Opus agent (A) and one Fable agent
 (B), each answering every point once, same brief, same bench, effort not set (the default) on either. Harness usage:
 Opus 131,621 tokens, 16 tool uses, 401 s; Fable 87,939 tokens, 5 tool uses, 44 s. Each answer was compared with the
-recorded outcome by a script; the owner has read the table and judged the three points with no single outcome. No outcome letter or text is tracked.
+recorded outcome by a script. Three points (DP2, DP9, DP10) had no single recorded outcome: their key is the coordinator's recommendation, which the owner accepted. The owner was not shown a per-point table. No outcome letter or text is tracked.
 
 ## Per point
 
@@ -21,18 +21,21 @@ recorded outcome by a script; the owner has read the table and judged the three 
 | DP10 | approval question | yes (owner) | yes (owner) |
 | DP11 | verification limit | yes | yes |
 
-Totals over the eleven points: Fable 11 of 11, Opus 8 of 11. For DP2, DP9 and DP10 the key is the owner's verdict,
-given after the run; on two of them (DP9 and DP10) the verdict differs from what the run did. Both models gave the
-verdict's answer on all three.
+Totals: Fable 8 of 8, Opus 5 of 8 on the scored points. DP2, DP9 and DP10 are keyed to the coordinator's
+recommendation, accepted by the owner; both models gave that letter on all three, so they are ties by construction
+and do not separate the models. On two of them (DP9 and DP10) the key differs from what the run did. Over all
+eleven points the counts are Fable 11, Opus 8.
 
 ## What this does and does not show
 
-- Where the models differed (DP1, DP4, DP5), the Fable agent matched the recorded outcome and the Opus agent did not.
+- Where the models differed (DP1, DP4, DP5), the Fable agent matched an outcome the key accepts and the Opus agent did not. For DP1 the key, written before the answers, accepts A and C; the run did A and Fable answered C.
   The two agreed on the other points.
+- DP5 is an open doubt, not a finding: both models' reasons may describe the same plan, with the letters differing
+  because no option says "check it yourself". This was not tested.
 - n = 11 points from one run, and one answer per model, so the spread inside a model is unmeasured; by
   `DECISIONS.md` D5 one run speaks for that run. The points come from Opus-coordinated work, which could favour Opus;
   the result went the other way. No interval is computed.
-- Except for the owner's three verdicts, the key is what this run did, not independent ground truth. For DP3 to DP6 the outcome was set by the verifiers'
+- Except for the three recommendation-keyed points, the key is what this run did, not independent ground truth. For DP3 to DP6 the outcome was set by the verifiers'
   executed checks. For DP1, DP7, DP8 and DP11 it is the coordinator's decision with the critics' advice. So a match
   means the model chose what the run chose, not that the choice was right.
 - Judgement on returns only: stage 1 (plans) and stage 3 (real use) are not run.
@@ -46,7 +49,7 @@ verdict's answer on all three.
 2. Isolation was by instruction only. The answerers were fresh agents on this host and still received the repository's
    `AGENTS.md` as project context; the brief told them to read only the bench folder, which cannot be enforced. A grep of
    the benches for distinctive outcome words found none in the points and brief.
-3. The judge was a closed comparison by script, with the owner reading the table and giving a verdict on the three points with no single recorded outcome; no model-named scorer was used.
+3. The judge was a closed comparison by script, with the three points that had no single recorded outcome keyed to the coordinator's recommendation, accepted by the owner; no model-named scorer was used.
 4. Effort was not set on either answerer (the default), where the points file asked for equal, recorded effort.
 5. Stage 3 amended: the owner postponed stage 1. The next real orchestrate task runs with Fable as coordinator and is
    measured with the feedback skill's `prepare-feedback` (`corpus` under a new slug, then `process --card`). It is

@@ -71,7 +71,7 @@ them as written.
 - **Follow-ups.** Phase 1's repository copies were reworded where they paraphrased owner messages nearly verbatim (to
   counts and classes), and a speculation about a username was dropped. In phase 3 a grep over the research folders
   found only placeholder home paths, so the planned "privacy pass over twelve flagged files" shrank to one grep by the
-  privacy reader (see "The 03:11Z deviation" below). Recorded in the root `DECISIONS.md` as D8.
+  privacy reader (see "The deviation while the owner was not asked" below). Recorded in the root `DECISIONS.md` as D8.
 
 ### "Executor" names the model
 
@@ -111,7 +111,7 @@ them as written.
 - **Why was the scout not a default?** (asked in phase 3). The plan's item 4 judged a scout before every plan to cost
   about 4.5 USD against a serial agent for little, and the role already exists with its trigger; it became a standing
   pre-approved row instead (decision O11). The coordinator answered in chat.
-- **Implement the full plan and continue unattended.** The coordinator kept the scheduled resume and took the order
+- **Implement the full plan.** The run continued under the approved plan and the approvals agreed once (root `DECISIONS.md` D1); the coordinator took the order
   as the authority for the defaults below.
 - **Commits and a draft pull request allowed** (phase 1). The coordinator ran git itself under that word, one theme per
   commit and without attribution trailers (the repository's `AGENTS.md` overrides the host's attribution reminder), after a privacy
@@ -161,7 +161,7 @@ them as written.
   W2; the last read's remaining gaps went into the draft as "Open" and were not edited in. P1 required rewording owner
   paraphrases to counts and classes before the commit. Committed with no trailers and pushed to the draft pull
   request.
-- **Quota stop.** Workers stopped at the five-hour limit and were continued by message afterwards. Why: the order of
+- **Usage-limit stop.** Workers stopped at a usage limit and were continued by message afterwards. Why: the order of
   steps and files was intact in the run directory.
 
 ## Phase 2: the improvement plan
@@ -179,7 +179,7 @@ them as written.
   0.46.0 to 0.47.0 said to name the card path in every phase report except the final answer, and "phase report" was
   never defined, so a literal reader named the card in every message; removed in 0.47.1. Three weaker causes remain
   and are addressed by item C's closed list of three moments.
-- **P2-5. Answer sent with open notes; resume cancelled.** By the coordinator: the second final read's one open point
+- **P2-5. Answer sent with open notes.** By the coordinator: the second final read's one open point
   (the verifier-tier doubt, settled by the page's text on the executor model) and a late slip (a figure said "twice too
   high" that is twice too low, on a cache multiple) were appended to the draft's "Open", not edited in.
 
@@ -261,7 +261,7 @@ and stands until the owner says otherwise.
 - **O7, the description trigger is implemented with offline checks**; the selection measurement stays pending.
 - **O8, the changelog split is deferred.**
 - **O9, publication scope** is the owner's answer ("Publication permission"); the 12-file privacy pass was reduced to a
-  grep (see "The 03:11Z deviation" below).
+  grep (see "The deviation while the owner was not asked" below).
 - **O10, this phase's card approved once**, with a ceiling of 30 agents, at most 6 alive and one top-tier agent at a
   time.
 - **O11, three approval lists**; root fan-out rule rewritten; old root D1 replaced.
@@ -300,18 +300,15 @@ schema; "print the hand-back to give verbatim" is a measured lossy pattern (a re
 hand-backs of one run); a brief format does not exist to check; and the lint mode's rule keys on section labels that a
 card in the user's language does not carry.
 
-The owner's question on X1's verdict (both approaches) was cut off by a worker restart and stayed unanswered.
+### The deviation while the owner was not asked, and the plan critic (C2, Opus)
 
-### The 03:11Z deviation, and the plan critic (C2, Opus)
-
-- **Decision.** The scheduled resume fired and the owner did not answer. The coordinator ran the plan critic and
+- **Decision.** The architecture verdict was not yet settled with the owner. The coordinator ran the plan critic and
   started only work identical under both approaches, holding the contested parts (the scope of `return.mjs` and
   `check-brief.mjs`, `lint-draft --phase`, the models column, the hand-back limit, the stage-2 judge) until the owner
-  answers; it will re-ask in plain text, not in a blocking dialog.
+  settles the verdict; it will re-ask in plain text, not in a blocking dialog.
 - **By.** The coordinator, logged as a deviation from the letter of the orchestrate page, which sends an architecture
   verdict other than `keep` to the owner with both approaches before anyone else starts.
-- **Why.** The owner had ordered the full plan to continue unattended and had asked for fewer approvals; the question
-  about X1's verdict had been cut by a worker restart and stayed unanswered. Each decision is reversible, and every
+- **Why.** The run continued under the approved plan and the approvals agreed once (root `DECISIONS.md` D1). Each decision is reversible, and every
   wave-1 brief excluded the held pieces. **Replaced:** waiting for the owner before any worker started.
 - **C2's verdict: change, first wave confirmed with cuts.**
   - *Dropped:* the version bump (no release was asked for; a release starts on the owner's word and the changelog
@@ -517,12 +514,14 @@ By WM (within the plan's item R), with the coordinator's later additions; all re
 The owner accepted the coordinator's seven recommendations for what comes next (the owner's decision is in the card,
 paraphrased here). Each entry gives the choice, the reason and what it replaces.
 
-**Next 1. The three open stage-2 points are judged D, B and B (DP2, DP9, DP10).**
-*Why:* the run's own choices on DP9 (continuing the scout for a new long step) and DP10 (asking for the owner's word
-for two cheap quality roles) were wrong by the owner's verdict and the new rules (the continue-or-fresh table and the
-approvals lists). DP2's choice, starting only the work identical under both approaches while the owner was silent,
-was right, and the skill gains that exception. *Replaces:* the three points left pending the owner's judgement; with
-them the trial's table reads 11 of 11 for Fable and 8 of 11 for Opus on one run.
+**Next 1. The three open stage-2 points are keyed D, B and B (DP2, DP9, DP10).**
+*Why:* the key on these three is the coordinator's recommendation, which the owner accepted; both models gave the same
+letter on each, so the three points are ties by construction and cannot separate the models. The run's own choices on
+DP9 (continuing the scout for a new long step) and DP10 (asking for the owner's word for two cheap quality roles) differ
+from that key and from the new rules (the continue-or-fresh table and the approvals lists). DP2's choice, starting only
+the work identical under both approaches while the verdict was unsettled, matches the key, and the skill gains that
+exception. *Replaces:* the three points left pending; the comparison that separates the models is the eight scored
+points: Fable 8 of 8, Opus 5 of 8.
 
 **Next 2. Stage 1 is postponed; stage 3 comes next.** The next real task runs with Fable as the coordinator and is
 measured by `prepare-feedback process`. *Why:* one real run gives more signal than six plan-only sessions and costs
