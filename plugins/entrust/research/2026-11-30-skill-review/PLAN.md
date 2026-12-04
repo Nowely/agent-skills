@@ -154,12 +154,19 @@ after the assessment [iter5/rr](iter5/rr/return.md), [iter5/vq](iter5/vq/return.
 | 12-04 | owner (item 39, paraphrased): the retired facts stand; fix the ritual that put a decided matter back, not the facts; real use of the cycle comes later, in another PR and version; go to the goal without dwelling on minor points; the cheap test first | done; decision 81 |
 | 12-04 | the v3 record, the loop's and the reflection's evidence, every version's review indexed in README.md, metrics | committed after privacy reads (`726a17c`, `90a7008`, next) |
 
-Iteration 6 by [plan 8](plan-8.md), the last of this PR, approved by the owner (item 40); step 0's two tests run. Its outline: two cheap tests first (does the rule
-of one meaning decide the units the readers cut differently; does a reader of the meanings alone find what the 20
-findings lack); then one writer pass by their results (the cut checkable, a direction over the meanings if it pays,
-`multi` as a skill review's default Mode, rnd's ritual of item 39); checks; reflection; entrust's version bump. Left to
-the real-use PR: a timed continuation review on rnd (item 32's cost), a rewrite shown by a run, the rnd gate's gaps
-(findings 0, 1, 4, 8, 11, 17), E219.
+## Iteration 6 (2026-12-04, [plan 8](plan-8.md), the last of this PR; approved, item 40)
+
+| Phase | State |
+|---|---|
+| T1 (Sonnet): does the rule of one meaning decide where two readers cut differently | done: it decides 81 of 111 units (15 of 24 places); the record followed it in 2 of 15, so `check` warns, no new rule text |
+| T2 (Opus): a reader of the 351 meanings alone, blind to the findings | done: 20 findings, 8 sharing no place with the review's 20; the meanings pay, a direction is added |
+| writer (Opus), one pass and one fix round | done: `8b8ba17`…`b63cf0d`, `07f12df`…`a18ec46` |
+| dispositions reader (Sonnet), verifier (Opus), each with a recheck | done: all dispositions hold; all claims hold; one limit to ISSUES |
+| reflection: request reader (Fable), auditor (Sonnet), then critic of direction (Fable); privacy read (Opus) | running |
+| entrust's version bump in its own commit, CHANGELOG release entry | next |
+
+Left to the real-use PR: a timed continuation review on rnd (item 32's cost), a rewrite shown by a run, the rnd gate's
+gaps (findings 0, 1, 4, 8, 11, 17), E219, E220.
 
 How to continue a stopped run: the run directory (outside the repository) holds `iter5/run/run.md` (the log),
 `iter5/review/` (the reviewer's out, its `STATE.md` and the helper returns) and `metrics.md`; a stopped agent is
