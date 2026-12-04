@@ -3,7 +3,7 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
-## Unreleased
+## 0.57.0 — 2026-12-04
 
 - review reads an agent skill by meaning. A block of a skill's Markdown page lists in `meanings` the facts and duties
   its lines state, each with `witnesses`, the full lines that state it, so a line with two duties gives two meanings;
