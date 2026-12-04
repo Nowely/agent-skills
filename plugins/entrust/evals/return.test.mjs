@@ -33,7 +33,7 @@ const fresh = () => {
 };
 const put = (dir, text, name = "r.md") => { const f = path.join(dir, name); fs.writeFileSync(f, text); return f; };
 const run = async (args, opts = {}) => {
-  const r = await spawnNode([RETURN, ...args], { env: { TMPDIR: TMP, ...(opts.env ?? {}) }, killAfterMs: 30_000 }).done;
+  const r = await spawnNode([...(opts.nodeArgs ?? []), RETURN, ...args], { env: { TMPDIR: TMP, ...(opts.env ?? {}) }, killAfterMs: 30_000 }).done;
   const lines = r.out.replace(/\n$/, "").split("\n");
   return { ...r, lines, last: lines[lines.length - 1] };
 };
@@ -120,6 +120,35 @@ test("the script writes nothing",
     await run(["--file", put(d, "nothing\n", "bad.md")]);
     const after = list().split("|").filter((x) => !x.startsWith("bad.md:")).join("|");
     return before.split("|").every((x) => after.includes(x)) && fs.readdirSync(d).length === 3 || `the directory changed: ${fs.readdirSync(d)}`;
+  });
+
+// A preload that records every file the script reads, and can make the schema unreadable.
+const preload = path.join(TMP, "preload.mjs");
+fs.writeFileSync(preload, `import fs from "node:fs";
+const real = fs.readFileSync;
+const log = process.env.READ_LOG;
+fs.readFileSync = function (f, ...a) {
+  if (log && typeof f === "string") fs.appendFileSync(log, f + "\\n");
+  if (process.env.BREAK_SCHEMA && String(f).endsWith("five-fields.schema.json")) throw new Error("schema unreadable");
+  return real.call(this, f, ...a);
+};
+`);
+
+test("loading the script reads no adapter.json, and a crash has an exit code of its own",
+  "E226: the label pattern came through lint-draft.mjs, whose load reads every adapter declaration, and a crash ended with 1, the code for 'problems found'",
+  async () => {
+    const d = fresh();
+    const f = put(d, GOOD);
+    const log = path.join(TMP, `reads-${n++}.log`);
+    const a = await run(["--file", f], { nodeArgs: ["--import", preload], env: { READ_LOG: log } });
+    const reads = fs.existsSync(log) ? fs.readFileSync(log, "utf8").split("\n").filter(Boolean) : [];
+    const b = await run(["--file", f], { nodeArgs: ["--import", preload], env: { BREAK_SCHEMA: "1" } });
+    return all(
+      a.code === 0 || `exit ${a.code}: ${a.out}`,
+      !reads.some((x) => x.endsWith("adapter.json")) || `read ${reads.filter((x) => x.endsWith("adapter.json")).length} adapter.json`,
+      reads.some((x) => x.endsWith("five-fields.schema.json")) || "the preload recorded no read (the check proves nothing)",
+      (b.code === 3 && /^ERROR=crash: /m.test(b.out)) || `crash: ${b.code} ${b.out}`,
+    );
   });
 
 test("--help exits 0, says the script is for native agents, and a bad flag is refused",

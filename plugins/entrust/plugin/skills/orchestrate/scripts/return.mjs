@@ -6,7 +6,7 @@
 //
 // Why a script: a return file is the authority and the hand-back a short pointer to it, so a file that
 // misses a field or breaks a cap should be found by its writer before it hands back, not by the coordinator
-// after. The labels come from lint-draft.mjs and the caps from schemas/five-fields.schema.json, checked by
+// after. The labels come from five-label.mjs and the caps from schemas/five-fields.schema.json, checked by
 // json-schema.mjs: this script owns neither. It writes nothing, never reads ENTRUST_TEMP_CONTEXT (a shell
 // keeps no environment between calls) and takes the file by --file, refusing a path that is not under a run
 // directory. It prints no hand-back to copy: the hand-back is the agent's own text.
@@ -15,7 +15,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { underRun } from "./card.mjs";
-import { FIVE } from "./lint-draft.mjs";
+import { FIVE } from "./five-label.mjs";
 import { validateValue } from "./json-schema.mjs";
 import { TEMP_CONTEXT } from "./temp-dir.mjs";
 
@@ -32,14 +32,15 @@ answer against the same schema; the launcher prints ANSWER=): this script is not
 
 FILE holds the five labelled blocks, each label at the start of a line: status:, result:, evidence:,
 artifacts:, open:. status is done, partial or blocked; result is text; the others are lists, one "- " item
-each (none, or no item, is an empty list). The labels are lint-draft.mjs's and the caps are
+each (none, or no item, is an empty list). The labels are five-label.mjs's and the caps are
 schemas/five-fields.schema.json's, checked by json-schema.mjs.
 
 Prints one line per field:
   FIELD=<name>: ok | missing | invalid (<why>)
 then, always:
   PROBLEMS=<n>               the last line
-Exit 0 with no problem, 1 with any, 2 when nothing was checked (ERROR=<reason>).
+Exit 0 with no problem, 1 with any, 2 when nothing was checked (ERROR=<reason>), 3 when the script itself
+crashed (ERROR=crash: <reason>): the file was not judged.
 `;
 
 class Refusal extends Error {}
@@ -137,8 +138,8 @@ if (isMain) {
     if (o.error) refuse(o.error);
     process.stdout.write(`${main(o).join("\n")}\n`);
   } catch (e) {
-    if (!(e instanceof Refusal)) throw e;
-    process.stdout.write(`ERROR=${e.message}\n`);
-    process.exitCode = 2;
+    const refused = e instanceof Refusal;
+    process.stdout.write(`ERROR=${refused ? "" : "crash: "}${String(e?.message ?? e).split("\n")[0]}\n`);
+    process.exitCode = refused ? 2 : 3;
   }
 }
