@@ -45,6 +45,10 @@ forensics remain in the repository references and release notes.
 - review's `check` warns of the two cuts of meanings it can count: a table row that fewer meanings witness than it has
   filled cells after the first, and a frontmatter value that more than one meaning witnesses. On the record of rnd at
   `9d2c878` it names the description cut in three and the eight agent rows cut in two.
+- A skill reviewed whole takes `multi` mode by default, the direction helpers briefed after the draft map; a code
+  review keeps one reviewer. Its fifth helper reads the record's meanings alone, with the requirements and routes and
+  no other helper's return, for a fact said twice, meanings that contradict, a meaning nothing needs, one too vague
+  to act on, and words per meaning by section.
 
 ## 0.55.1 — 2026-12-03
 

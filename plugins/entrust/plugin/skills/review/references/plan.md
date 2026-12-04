@@ -8,9 +8,10 @@ recheck of the diff, and what happens when an agent fails.
 
 Each choice is shown with its alternative and the one selected.
 
-- **Mode:** one reviewer (default), or a coordinator with four direction helpers, for a diff with several risky
-  areas. The coordinator still reads the whole diff, so multi mode does not raise the size one review can hold (one
-  held 1,085 changed lines). Multi costs two to six times the tokens.
+- **Mode:** one reviewer (default; for an agent skill reviewed whole, [multi](skill.md#routes-and-map-order)), or a
+  coordinator with four direction helpers, for a diff with several risky areas. The coordinator still reads the whole
+  diff, so multi mode does not raise the size one review can hold (one held 1,085 changed lines). Multi costs two to
+  six times the tokens.
 - **Where:** in this session (default), or in a subagent while this session conducts, which keeps the analysis out
   of the working session.
 - **Checking agents:** an independent target, a critic and a verifier (default), or none. The plan says in a clause

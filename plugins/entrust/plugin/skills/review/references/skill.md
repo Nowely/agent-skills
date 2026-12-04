@@ -47,8 +47,9 @@ low-level call routes:
 
 ## Routes and map order
 
-- **Map before direction helpers:** in `multi` mode, build the draft map of blocks and skill routes first, then brief
-  the four direction helpers against that map rather than against an empty scaffold.
+- **Map before direction helpers:** a skill reviewed whole takes `multi` mode by default. Build the draft map of
+  blocks, their meanings and skill routes first, then brief the four direction helpers and
+  [the meanings helper](agents.md#meanings-helper) against that map rather than against an empty scaffold.
 - **One route per skill route row** (or per main workflow if the skill has no route table). Tag each step's `actor`:
   `user` (approval wait, question or report to the user), `session` (default for prose), an agent's exact name from
   the skill text, or `script` (a command entry invoked by a step). Use links with meaningful `via` conditions

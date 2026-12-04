@@ -78,3 +78,17 @@ what must be understood or changed together and what that costs; it weighs each 
 fix in place, split, merge, remove), and for a removal what the mechanism guarantees against what is lost.
 A supported keep is a valid answer. A helper returns candidates, corrections, questions and
 leads with their places, the checks it ran, and the scope it examined and did not reach.
+
+## Meanings helper
+
+In a multi review of an agent skill, a fifth direction helper reads the text by its meanings, once the draft map gives
+every page its meanings. It gets, extracted from the record by script, each block's `path`, `unit`, `kind`, `does`,
+`serves` and `meanings`, the `requirements` and the `routes`, and the skill at the reviewed head for the witnessed
+lines and their neighbours; nothing else of the record or `<out>`, and no other helper's return. Brief:
+
+> Through these meanings, find in the skill's text: the same fact in two places, or restated where a link would do;
+> two meanings that contradict, or that an agent could not obey together; a meaning no requirement or route needs; a
+> meaning too vague for an agent to act on, or resting on a term the skill never defines. Return at most 20, ranked by
+> what each would cost an agent that follows the skill, each with the meanings' texts, their places and the one-line
+> change it asks for; then the words of the witnessed lines per meaning by file and section, naming the outliers
+> either way; then what the meanings alone could not judge.
