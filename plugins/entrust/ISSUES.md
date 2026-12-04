@@ -95,29 +95,17 @@ minutes". The figures come from one run's continuations and the page links no re
 **Issue text.** A reader cannot check the minutes or tell how general they are. Link the run that measured them, or
 measure again over several runs and say how many.
 
-## E226. `return.mjs` reads every `adapter.json` at load, and a malformed one ends it with its "problems found" exit code
-
-**Evidence, level 3 (`strace -f` of one run, 12 `adapter.json` reads at import).**
-`orchestrate/scripts/return.mjs:18` imports `FIVE` from `lint-draft.mjs`, and loading `lint-draft.mjs` reads the
-adapters (`lint-draft.mjs:88`). An unreadable or malformed `adapter.json` makes the import throw, so `return.mjs`
-exits 1 before it parses the return file, and 1 is also the code for "the file has problems".
-
-**Issue text.** A coordinator reads exit 1 as a bad return when the validator never ran. Move the label pattern into a
-module with no load-time reads and import it from both scripts, or give the crash its own exit code.
-
-## E222. In the container the offline entrust suite has three baseline reds, and two full runs at once report more
+## E222. In the container the offline entrust suite has three baseline reds and a design-to-code timeout
 
 **Evidence, level 3 (verifier's run, 2026-12-04).** `node evals/run-all.mjs --skip-conformance` at `57be7c5` in this
 container has `lock` 5 of 71, `protocol` 1 of 179 and `cli` 1 of 126 red, with the same failing cases on the
 changed tree ("left 1 descendant(s) behind", "survivor still alive", a `--report-file` path refusal; process-tree
 behaviour under root, see E114). `design-to-code` took 1238 s and passed 190 of 190 once, and timed out at 900 s
-in an earlier run. `prepare-feedback` is green, 38 of 38, when nothing else runs; it was red only in two full runs
-started at the same time, which share a lock.
+in an earlier run.
 
-**Issue text.** A verifier cannot tell a regression from the baseline without naming the three reds each time, and
-concurrent full runs add reds that are not the change's. Make the suites that depend on process survival skip or
-pass under root in a container, have `run-all.mjs` refuse or queue a second run while one holds the lock, and give
-`design-to-code` a timeout above its measured 1238 s.
+**Issue text.** A verifier cannot tell a regression from the baseline without naming the three reds each time. Make
+the suites that depend on process survival skip or pass under root in a container, and give `design-to-code` a
+timeout above its measured 1238 s.
 
 ## E215. Older ambiguities in opencode's and orchestrate's model naming that the release review left
 

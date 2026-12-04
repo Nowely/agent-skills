@@ -15,7 +15,14 @@ forensics remain in the repository references and release notes.
   are the only ones (the result cap is the schema's alone). It takes the file by `--file`, refuses a path outside a run directory, reads no
   environment and writes nothing; external routes keep the driver's schema check. The agent hands back status, one
   sentence, at most ten lines of findings and the file's path (the hand-back, a page rule), and `roles.md` shows the form. The `return` suite is in the
-  offline run.
+  offline run. `return.mjs` does not load the adapter declarations (the label pattern is in `five-label.mjs`), and a
+  crash exits 3, apart from 1 for a bad file (closes E226).
+- evals: `run-all.mjs` refuses a second full run while one is live (a pid lock file, exit 75; a stale lock is taken
+  over), pinned by the `run-lock` suite; this narrows E222 to the container's baseline reds and the
+  `design-to-code` timeout.
+- orchestrate: when the user cannot answer an architecture verdict other than keep and has authorised the run to
+  continue, work identical under both approaches may start; the contested parts wait, the deviation is logged on the
+  card and the question is asked again.
 - orchestrate: approvals are agreed once (required roles, standing rows within a ceiling, the user's word always
   reserved), on `plan.md`; the team table has a final reader row; invoking the skill approves the required roles.
 - orchestrate: "executor" names the cheap-tier model; a top-tier coordinator still launches executors on the cheap
@@ -43,9 +50,9 @@ forensics remain in the repository references and release notes.
 - Research records: `scripts/research-index.test.mjs` fails when a plugin's research folder has a run with no row in
   its index or a row with no run, and runs in CI. entrust's research index lists every run with what it settled and
   marks `protocols.md` and `roles.md` retired; two broken links in the orchestration-practices README are fixed.
-- Open defects: the duplicate `E198` is renumbered (rnd's gate refusal is `E216`); `E217` to `E226` record
+- Open defects: the duplicate `E198` is renumbered (rnd's gate refusal is `E216`); `E217` to `E225` record
   capture-check receipts outside the run's scope, the unmeasured claude trigger, the unprobed Codex half of the
-  no-fork rule, unpinned approval lists and tables, the cache-pause source, the container's red baseline and three limits of the transcript audits and `return.mjs` reading every adapter file at load.
+  no-fork rule, unpinned approval lists and tables, the cache-pause source, the container's red baseline and three limits of the transcript audits.
 
 ## 0.55.1 — 2026-12-03
 
