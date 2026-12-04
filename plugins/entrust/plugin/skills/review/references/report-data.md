@@ -459,7 +459,9 @@ the verifier's work.
 ## Decision cards
 
 A question is a card: `decision` (a choice), `fact` (a fact to settle) or `evidence` (evidence to
-obtain). The required `kind` comes from what the question asks, never from its number. The required `text` and
+obtain). The required `kind` comes from what the question asks, never from its number. A question put to the owner
+asks a choice, with variants and a recommendation, so it is a `decision`; a `fact` or `evidence` card asks its
+`resolver`, a reader, a model or a run. The required `text` and
 `at` give the question and place; the card can also include:
 
 - `resolver`: the role that answers, when naming one helps; questions group by kind first. Where you have a
@@ -523,10 +525,11 @@ next revision copies each with a result into its check's `observations` with the
 `revision`; it stays the owner's observation there, never a test result. A note without a result is the owner's
 comment.
 
-Answers the owner gives in the chat are written as this export by the session that holds the chat, in the same file
-and fields: each item they answered carries the answer in effect as the page would write it (a variant, an option, or
-their words as `text`), and the rest stand as the page would leave them. It is read and checked against the record as
-the page's export is.
+Answers the owner gives in the chat are written as this export by the session that holds the chat, to the file the
+page downloads, `decisions-<key>.json` beside the record (`key` as `keyOf` in `scripts/review.mjs` computes it from the
+record), which a review of the next revision copies to `previous/export.json`. Each item they answered carries the
+answer in effect as the page would write it (a variant, an option, or their words as `text`), and the rest stand as
+the page would leave them. It is read and checked against the record as the page's export is.
 
 The export is the owner's word for the next step. It goes, with the record, to whoever makes the change, such as the
 owner's own session, orchestrate's fix round, or an [rnd](../../rnd/SKILL.md) Change, whose step 6 verifies it against

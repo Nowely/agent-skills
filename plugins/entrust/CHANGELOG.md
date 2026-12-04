@@ -51,9 +51,10 @@ forensics remain in the repository references and release notes.
   review keeps one reviewer. Its fifth helper reads the record's meanings alone, with the requirements and routes and
   no other helper's return, for a fact said twice, meanings that contradict, a meaning nothing needs, one too vague
   to act on, and words per meaning by section.
-- review writes the answers the owner gives in the chat as the page's export, in its file and fields, so a
-  continuation or an rnd Change reads and checks them as it does an export. Every question put to the owner carries
-  variants and a recommendation, and so on the page is a decision card.
+- review writes the answers the owner gives in the chat as the page's export, to the file the page downloads, so a
+  continuation or an rnd Change reads and checks them as it does an export. Every question the record puts to the
+  owner carries variants and a recommendation, and so is a decision card; a fact or evidence card asks another
+  resolver.
 - rnd puts a reflection's mark on a matter the user already decided by an attributable decision to the user again
   only with a fact they did not have when deciding; otherwise it stays in its agent's return, which the report names.
   A reader's finding removes a line only as Facts allows, so writing.md agrees with the gate.
