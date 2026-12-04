@@ -174,7 +174,7 @@ and one unparsed dispositions line, expecting `FAIL` and exit 1.
 
 ## E204. Six places of rnd's gate script and step 6 say something the code does not do
 
-**Evidence, level 3 for two, level 1 for four.** The project's rule is that a page says what the code does. At
+**Evidence, level 3 for four, level 1 for two.** The project's rule is that a page says what the code does. At
 `08ee1d4`: (1) `rnd/scripts/check.mjs:277-278` ends "the quality read is what catches it", and no rnd agent reads for
 that (`grep quality` over the skill gives only `:278` and `rnd/references/research.md:145`); a changed word that is the
 last of its kind in the tree passes with nothing listed, exit 0 (research/2026-11-30-skill-review/iter1/review/logs/reviewer-runs.txt:40-43, `xhigh` to `high`);
@@ -184,8 +184,9 @@ named line and the four after it (`:402`): a quote one line above is refused wit
 page; (4) `:23-25` names three exports, and the file exports thirteen, twelve of which the Claude adapter imports
 (`claude/scripts/check-skill.mjs:6`); (5) `rnd/SKILL.md:116`, "stands nowhere in `<dir>` now", though a page that
 `<dir>` links also carries a line; (6) `:22-23`, "Each rule's title names what it rests on", and the titles of rules
-8, 11 and 12 name no source. Items 3 and 5 were reproduced by the design helper
-(`research/2026-11-30-skill-review/iter1/review/helpers/return-design.md`, G13a and G13d).
+8, 11 and 12 name no source. Items 1 and 2 were run by the reviewer, and items 3 and 5 reproduced by the design
+helper (`research/2026-11-30-skill-review/iter1/review/helpers/return-design.md`, G13a and G13h); items 4 and 6 are
+read.
 
 **Issue text.** The header, comments and step 6 of rnd's format and gate script say six things that the code does
 not do. Bring each to the code: `:278` ("nobody in rnd catches it"), `:406` ("on the named line or the four after it"),
