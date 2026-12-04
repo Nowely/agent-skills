@@ -103,9 +103,13 @@ changed tree ("left 1 descendant(s) behind", "survivor still alive", a `--report
 behaviour under root, see E114). `design-to-code` took 1238 s and passed 190 of 190 once, and timed out at 900 s
 in an earlier run.
 
+The `protocol` suite's 0.5-second `stalled-turn` case also failed on macOS in CI (run 47297847089, attempt 1: "the
+driver never sent turn/interrupt"); attempt 2 passed, and it passed on Ubuntu and in the first run on both. It is a
+timing flake, not only a container red.
+
 **Issue text.** A verifier cannot tell a regression from the baseline without naming the three reds each time. Make
-the suites that depend on process survival skip or pass under root in a container, and give `design-to-code` a
-timeout above its measured 1238 s.
+the suites that depend on process survival skip or pass under root in a container, give `design-to-code` a
+timeout above its measured 1238 s, and give the `stalled-turn` case a wait that holds on a loaded macOS runner.
 
 ## E215. Older ambiguities in opencode's and orchestrate's model naming that the release review left
 
