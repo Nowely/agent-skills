@@ -7,7 +7,7 @@ description: >-
   change to a skill's text, explaining how a skill works, running existing evals with no question to decide,
   collecting feedback from sessions, or improving a text written for people.
 metadata:
-  version: "0.55.1"
+  version: "0.56.0"
 license: MIT
 ---
 
@@ -50,7 +50,7 @@ Each is fresh: it wrote none of the work, gets paths and no summary, and never t
 - The weightier the decision, the stronger the model: a fixed question against files takes the host's ordinary
   model, its cheap tier; a read of a whole text or design, or of what will be published, takes its strongest, its top
   tier ([Claude](../claude/references/models.md), [Codex](../codex/references/models.md)). A model the user names
-  replaces either.
+  replaces either. When orchestrate is loaded too, this table rules its own rows and orchestrate's defaults the other roles.
 
 | Agent | Runs when | Start | Model | Brief |
 |---|---|---|---|---|

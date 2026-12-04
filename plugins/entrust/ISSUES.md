@@ -7,6 +7,56 @@ description. Remove an entry when its fix lands and enters `CHANGELOG.md`.
 Path shorthand used in older entries: `orchestrate/…` or `codex/…` means `plugins/entrust/plugin/skills/…`; `evals/`
 and `research/` sit under `plugins/entrust/`.
 
+## E229. Two settle-timing cases of the opencode suite fail under parallel load and pass alone
+
+**Evidence, level 3 for the failures, level 2 for the cause.** Observed: in the CI job "entrust (ubuntu)" on a
+pull-request run of an ISSUES-only commit, "a stable list whose inventory was ready early stays settled at the cap,
+and the inventory is not read again once ready" failed (`false !== true`); and in two full offline runs in this
+container, "the settle interval starts when the inventory became ready, not when the list last changed" failed. The
+second passed 176 of 176 when the suite ran alone. The branch changed neither `opencode`'s scripts nor
+`evals/opencode.test.mjs`. Read, from `evals/opencode.test.mjs`: both cases measure real time against a fake server.
+The first sets a 1500 ms inventory delay from read 2 and expects `settled` to be true at `capMs: 600` with
+`settleMs: 50` and `pollMs: 20`, so one slow poll or a late first inventory read leaves the list unsettled at the cap.
+The second expects at least 8 catalogue reads with the inventory ready at read 5, which holds only if the polls
+keep their 20 ms pace under the `LISTING` margins; a loaded runner delays polls and shifts the counts.
+
+**Issue text.** Widen the margins of the two cases or drive the clock (a fake timer or a read-count cap) so the
+outcome does not depend on the host's scheduling. Not decided.
+
+## E228. A Sonnet coordinator on 0.56.0 skipped five page rules in a pilot
+
+**Evidence, level 3 (two runs of one task, one model: a Claude Code session on Sonnet coordinating
+`/entrust:orchestrate` from the branch's plugin in a scratch repository, the plan approved in the prompt, no one to
+answer, a prefix allow list; run twice, measured with `prepare-feedback corpus` and `process`).** Skipped, run 2 / run 1:
+- no `card.mjs check` before the answer: both (no `check` call in either transcript);
+- hand-backs over the 10-line limit: all four (19 and 13 lines in run 1, 21 and 20 in run 2);
+- one command output over the contract's 20 lines in each run (29 and 68 lines), and three whole-file reads in run 2;
+- returns read only from the hand-back text, never by range from the return file: both;
+- the final answer names the card's path: both;
+- the run report: run 2's answer neither gives one nor says the run was not measured; run 1's says it was not measured.
+
+Followed in both: briefs as files with short launch prompts, no tracked-file edit and no check by the coordinator,
+no approval ask (`approval_asks=0`), Sonnet only (`top_tier_commands=0`), no commit without a check.
+
+**Issue text.** Input for the 0.56.1 decomposition of `orchestrate`: put each of these rules where a coordinator
+reads it at the step that needs it (the check before the answer, the hand-back limit and the range read at the
+launch and the return, the answer's contents at the answer), and re-run the pilot to see whether they hold.
+
+## E227. The check command's form is not matched by prefix allow rules
+
+**Evidence, level 3 (two pilot runs, see E228).** `orchestrate/references/roles.md`, "Checks" (and each brief built
+from it) runs a check as `ENTRUST_TEMP_CONTEXT=<json> node …/capture-check.mjs …`. A host rule such as
+`Bash(node:*)` never matches a command that starts with a variable assignment, so on a host that asks before
+unlisted commands and has no one to answer, the worker and the verifier could not run a check. In both runs they
+stopped and the coordinator did not commit; the code was written and `node --test` passed 3 of 3 in both trees.
+Open and untried: `export ENTRUST_TEMP_CONTEXT=… && node …` (run 2's list allowed `export` and `node:*`; run 1's did
+not allow `export`) and a plain `node --test` (allowed by `node:*`). The other refusals were limits of the pilot's
+list, each with an open form the agents used: a `cd` outside the added directory (the full path), a variable in the
+command (full paths), a heredoc (the Write or Edit tool), a chain (separate calls).
+
+**Issue text.** Give the check a form a prefix rule can match: the context passed by a flag or a file, or `export`
+first as its own command; or have the adapter name the rule a host needs. Not decided.
+
 ## E198. The live gate drops extended launcher plan rows
 
 **Evidence, level 2.** `orchestrate/scripts/agent-run.mjs:543-551` accepts five- and six-field agent rows, and
@@ -15,6 +65,101 @@ keeps only rows with five fields, so `planRecord` discards the extended row befo
 
 **Issue text.** Read both launcher plan formats in the live gate so registered agents in extended rows are included
 in the checks of the card and launches.
+
+## E223. The approval-ask and card-mention counts of `prepare-feedback process` are text matches: English words and two Russian stems, so other phrasings are missed
+
+**Evidence, level 2 (read from the code).** `plugin/skills/prepare-feedback/scripts/prepare-feedback.mjs` counts a
+coordinator message as an approval ask (`:53`) when it has a question mark and an English approval word or the Russian
+stems `одобр` and `разреш`, and a card mention by `card.md` or three or more card section names. An approval asked in
+other words outside `AskUserQuestion` (for example Russian "можно ли", "подтверд") is not counted, and the three allowed card moments are approximated from the transcript alone.
+
+**Issue text.** `audits.owner` undercounts approval turns in runs not held in English, so the audit that item A and
+item C are judged by can read low. Count by structure where the host gives it, or state the language limit in
+`--help` and the summary line.
+
+## E224. Fork detection in `prepare-feedback` is unverified against a real fork
+
+**Evidence, level 1.** The script marks a fork when a launch has `subagent_type: "fork"`, `fork: true` or meta
+`agentType: "fork"`. The session the test data came from had no fork, so none of the three shapes was seen in a
+transcript; `AUDIT_TIERS forks=` may read 0 on runs that forked.
+
+**Issue text.** The audit behind the no-fork rule (E219) cannot be trusted until a transcript with a real fork shows
+how Claude Code marks it. Capture one and fix the detector and its case R5.
+
+## E225. Bash redirects are not counted as writes in the contract audit
+
+**Evidence, level 2 (read from the code).** `audits.contract` counts the Write and Edit tools and paths outside the
+temporary scope (any path two directories below an `entrust` directory); a write by a shell redirect, `tee` or a
+heredoc is not seen, and a host scratchpad outside that scope counts as outside.
+
+**Issue text.** `outside_writes` and the shared-path count understate what a worker wrote through Bash and overstate
+writes to a scratchpad. Parse the redirect targets of Bash commands, or say the count is of tool writes only.
+
+## E217. capture-check receipts can land outside the run's scope
+
+**Evidence, level 3 (observed in the 2026-12-03 coordinator-efficiency run).** 29 of 30 receipts of that run's workers
+landed outside the run's scope folder; the 9 receipts of the worker that set `ENTRUST_TEMP_CONTEXT` inline on each
+command landed inside it. `orchestrate/scripts/capture-check.mjs:44-46` shares a run only through an inherited
+`ENTRUST_TEMP_CONTEXT`; a worker whose shell does not carry it opens a fresh run and its log and ledger are
+elsewhere.
+
+**Issue text.** A worker following its brief gets its checks logged outside the run, so the verifier and the
+coordinator do not find them. Make the script take the scope from a flag or from the ledger path when the variable is
+unset, or refuse to start a fresh run inside an orchestrated one.
+
+## E218. The claude adapter's new trigger was shipped without a selection measurement
+
+**Evidence, level 1.** `claude/SKILL.md:3-8` now loads the adapter when a message types `/entrust:orchestrate` as a
+command, anywhere in it. No eval measures whether a host loads the page on that message, and not on a quote or a path.
+
+**Issue text.** The description change widens when the adapter loads; whether it fires on the typed command and stays
+quiet on quotes and paths is unmeasured. Run a selection measurement on a set of messages with the command typed,
+quoted, in a path and absent; revert or narrow the sentence if it misfires.
+
+## E219. The Codex half of the no-fork rule is unprobed, and the default model of a native Codex subagent is unknown
+
+**Evidence, level 1.** `claude/SKILL.md:36-37` says that under orchestrate a Claude agent is never a `fork`, because
+a fork runs on the session's model. `codex/references/models.md:22-24` offers `fork_turns: "none"` for a native Codex
+worker but states no rule for a fork's model, and no probe has shown which model a native Codex subagent, forked or
+not, runs on when none is named.
+
+**Issue text.** The pages cannot say whether a native Codex worker started without a model tag runs on the session's
+model, so the coordinator cannot show the model at the launch check. Probe a native Codex subagent with and without a
+fork, record the model it reports, and write the rule once on the codex page.
+
+## E220. No eval pins the approval lists, the tier vocabulary or the continue-or-fresh table
+
+**Evidence, level 1.** The approval classes in `orchestrate/references/plan.md:92` ("Approvals agreed once"), the five
+tier words (`card.mjs` constant `TIERS`, and the model rows of `orchestrate/SKILL.md`) and the table at
+`orchestrate/references/results.md:14` are text with no case in `evals/orchestrate.test.mjs`; its one new case pins the
+card's closed display list only.
+
+**Issue text.** A later edit can drop a class, rename a tier in one place or reorder the table without a failing
+suite. Add cases that read the three places and compare the lists, or record why a page check suffices.
+
+## E221. The cache-pause criterion cites a single run's continuations and no run link
+
+**Evidence, level 2.** `claude/SKILL.md:53-54` states "warm at 4 minutes, cold at 9; the records label the write five
+minutes". The figures come from one run's continuations and the page links no research run for them.
+
+**Issue text.** A reader cannot check the minutes or tell how general they are. Link the run that measured them, or
+measure again over several runs and say how many.
+
+## E222. In the container the offline entrust suite has three baseline reds and a design-to-code timeout
+
+**Evidence, level 3 (verifier's run, 2026-12-04).** `node evals/run-all.mjs --skip-conformance` at `57be7c5` in this
+container has `lock` 5 of 71, `protocol` 1 of 179 and `cli` 1 of 126 red, with the same failing cases on the
+changed tree ("left 1 descendant(s) behind", "survivor still alive", a `--report-file` path refusal; process-tree
+behaviour under root, see E114). `design-to-code` took 1238 s and passed 190 of 190 once, and timed out at 900 s
+in an earlier run.
+
+The `protocol` suite's 0.5-second `stalled-turn` case also failed on macOS in CI (run 47297847089, attempt 1: "the
+driver never sent turn/interrupt"); attempt 2 passed, and it passed on Ubuntu and in the first run on both. It is a
+timing flake, not only a container red.
+
+**Issue text.** A verifier cannot tell a regression from the baseline without naming the three reds each time. Make
+the suites that depend on process survival skip or pass under root in a container, give `design-to-code` a
+timeout above its measured 1238 s, and give the `stalled-turn` case a wait that holds on a loaded macOS runner.
 
 ## E215. Older ambiguities in opencode's and orchestrate's model naming that the release review left
 
@@ -199,7 +344,7 @@ read at `check.mjs:12`, or let `:143` take an optional title after the path.
 **Evidence, level 3.** Mutants of a copy of `check.mjs` in a `mktemp` directory, each run against the 24 cases, all pass
 (research/2026-11-30-skill-review/iter1/review/logs/reviewer-mutants.txt:2-5 and :9; the tests helper ran 32 mutants, 29 of which passed:
 `research/2026-11-30-skill-review/iter1/review/helpers/return-tests.md`, sections 1c to 1e): exit 1 on a problem with nothing lost (E205); the quote
-window narrowed to two lines (`:402`); a line of links only no longer skipped (`:417`); the refusals `:398-399` (E198)
+window narrowed to two lines (`:402`); a line of links only no longer skipped (`:417`); the refusals `:398-399` (E216)
 and `:407` deleted. The refusals "is not a file" (`:404`, reachable only for `retired`) and "the quote is too short to
 find" (`:405`) have no case. The one case with an unparsed dispositions line (`evals/skill-check.test.mjs:165`) sits on
 a skill that has lost a line.
@@ -225,7 +370,7 @@ through the Claude adapter, not the shared `rules`.
 characters; `--bogus`; `--installed` on a missing directory and on one that does not contain the skill; a directory
 without a `SKILL.md`, with its exit code; and the others listed above, or record why a boundary needs none.
 
-## E198. A refusal in rnd's gate decides nothing: the copy-from-before check at `:398-399`
+## E216. A refusal in rnd's gate decides nothing: the copy-from-before check at `:398-399`
 
 **Evidence, level 3.** The files of the copy from before the edit are excluded from the files now (`rnd/scripts/check.mjs:377`,
 `:382-388`), so a `moved` answer whose place is in the copy is always refused on the next check (`:400`, "the place is
@@ -458,18 +603,6 @@ the file names a missing state directory; `:249` and `:254` reject only a relati
 **Issue text.** The cleanup help says a missing state directory exits 2, while `--list` without one reports an empty
 machine and exits 0. Decide which is meant: drop the clause from the help, or make a missing state directory a
 usage exit.
-
-## E168. Under orchestrate the advisor is told two opposite default models
-
-**Evidence, level 1.** `orchestrate/references/roles.md:89` at `256c326` says the orchestrate page's model and effort
-defaults apply to the rows of its table, whose row `:97` is the advisor, and `orchestrate/SKILL.md:86-87` gives every
-ordinary role the host's executor model (Terra in Codex, Sonnet in Claude Code). `advisor/SKILL.md:12` still says that,
-unless the user names a model, the advisor is the host's top-tier model. Found by a trial review of PR 115 run with the
-review skill of PR 109; read again at `256c326`.
-
-**Issue text.** A coordinator that starts an advisor under orchestrate reads two defaults for its model: the executor
-model from orchestrate's capacity rule and the top-tier model from the advisor page. Say in one place whether the
-advisor is an ordinary role under orchestrate, and make the other page follow it.
 
 ## E165. The card bench blocks two clean builds on a type finding
 

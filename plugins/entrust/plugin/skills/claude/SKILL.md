@@ -3,8 +3,10 @@ name: claude
 description: >-
   Run external Claude agents, native Claude delegation and entrust plans selecting Claude. A request to make
   Claude/Opus/Sonnet/Fable the main coordinator (“Прокси на Opus”) is answered with the explicit proxy command.
+  Also when a message types `/entrust:orchestrate` as a command, anywhere in it, though never as a quote or a path:
+  read the orchestrate page by path.
 metadata:
-  version: "0.55.1"
+  version: "0.56.0"
 license: MIT
 ---
 
@@ -31,7 +33,9 @@ Apply [skills per invocation](../orchestrate/references/plan.md#skills-per-invoc
 continuations as well as external agents.
 
 - Tag every Agent call with the approved `model`; under orchestrate use its [model and effort defaults](../orchestrate/SKILL.md#capacity-and-models).
-  Untagged, a subagent inherits the session's model. Give it a description of the form "<Model> <id>: <task in a
+  Untagged, a subagent inherits the session's model, and a `fork` always runs on it: under orchestrate never a
+  `fork`, except a typed helper that pins its own small model. The call takes no effort: show the session's effort
+  as the upper bound and report `unknown` at the launch check. Give it a description of the form "<Model> <id>: <task in a
   few words>", the id the card gave it.
 - A subagent spawns subagents only where the session gives it the Agent tool, and a cloud session's subagent
   had none ([measured](references/incidents.md#a-subagent-without-the-agent-tool)): tell a subagent that must
@@ -44,7 +48,14 @@ continuations as well as external agents.
   `SAFE_MODE: yes` does not ([external.md](references/external.md)).
 - Claude agents launched together share the session's `$TMPDIR`. A file an agent must leave goes in a
   directory of its own that it makes with `mktemp -d`, with the path in its return.
-- Continue an agent with SendMessage.
+- Continue an agent with SendMessage, loading it first when the session lists it as deferred. Whether to continue
+  is [the table's](../orchestrate/references/results.md#continue-or-start-fresh) call; the pause criterion is
+  here: a thread idle more than a few minutes is re-read at the write price, not from cache (measured: warm at 4
+  minutes, cold at 9; the records label the write five minutes), so after a pause continue only what the table
+  says to continue always.
+- To measure this run's context, tiers and launches, run [prepare-feedback](../prepare-feedback/SKILL.md)'s
+  `corpus --session <id> --slug <new slug>`, then `process --run <run>`, the absolute `RUN=` path `corpus` prints (add `--card <card.md>` to audit the launches against the
+  card). Each measurement takes a new slug: `process` refuses to rewrite.
 
 ## Waiting
 

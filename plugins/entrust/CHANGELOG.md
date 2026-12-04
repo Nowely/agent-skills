@@ -3,6 +3,70 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## 0.56.0 — 2026-12-04
+
+- orchestrate: a `card.mjs` script keeps the run card as rows in fixed sections (the request verbatim with dated
+  additions, stages with completion criteria, launches with tier, effort, size and last return, materials,
+  decisions with reasons). `show` prints at most twenty lines for a resume after a compaction; `check` refuses an
+  open stage, an incomplete launch row or a missing material before the answer, and replaces the prose check in
+  `answer.md`. The card suite is in the offline run.
+- orchestrate: a native agent writes its return to a labelled file (status, result, evidence, artifacts, open; list
+  fields as "- " items) and checks it with `return.mjs`: one verdict per field against the shipped schema, whose caps
+  are the only ones (the result cap is the schema's alone). It takes the file by `--file`, refuses a path outside a run directory, reads no
+  environment and writes nothing; external routes keep the driver's schema check. The agent hands back status, one
+  sentence, at most ten lines of findings and the file's path (the hand-back, a page rule), and `roles.md` shows the form. The `return` suite is in the
+  offline run. `return.mjs` does not load the adapter declarations (the label pattern is in `five-label.mjs`), and a
+  crash exits 3, apart from 1 for a bad file (closes E226).
+- evals: `run-all.mjs` refuses a second full run while one is live (a pid lock file, exit 75; a stale lock is taken
+  over), pinned by the `run-lock` suite; this narrows E222 to the container's baseline reds and the
+  `design-to-code` timeout.
+- orchestrate: when the user cannot answer an architecture verdict other than keep and has authorised the run to
+  continue, work identical under both approaches may start; the contested parts wait, the deviation is logged on the
+  card and the question is asked again.
+- orchestrate: approvals are agreed once (required roles, standing rows within a ceiling, the user's word always
+  reserved), on `plan.md`; the team table has a final reader row; invoking the skill approves the required roles.
+- orchestrate: "executor" names the cheap-tier model; a top-tier coordinator still launches executors on the cheap
+  tier, and the top tier is kept for judgement roles. The advisor defaults to the top tier under orchestrate too
+  (closes E168). The "strong reader" role is now "source reader".
+- orchestrate: `results.md` has a continue-or-start-fresh table, and "continue once" means once per failure; a
+  native agent's pause figure counts input units. A shared tool has one owner, and the scout gathers earlier
+  research runs and shipped measurement scripts.
+- claude: never a `fork` under orchestrate, and the Agent call takes no effort; the cache-pause criterion lives on
+  the adapter page. The description loads the adapter when a message types the orchestrate command (selection
+  unmeasured, E218). The adapter names the run-report command: `prepare-feedback corpus`, then `process --run` with the
+  absolute `RUN=` path `corpus` prints, each time under a new slug.
+- prepare-feedback: `process` reports the coordinator's context per call and by category (token-calls up to the next
+  compaction), and per agent the requested and served model, tier, fork, return size and continuations (pause,
+  cache read and write), with audits of tiers, the coordinator's contract, return size against the hand-back the page allows (status, one sentence, at most ten lines of findings and the
+  path: 13 lines, not the former 30-line cap) and paths several agents wrote; tokens by model, no dollars. `process --card <card.md>` compares the card's Launches rows with the
+  transcript's launches (launches with no row, rows with no launch, differing tier words), and `process` counts the
+  coordinator's approval turns and its mentions of the card outside the moments the page lists. The page names these
+  and the source reader.
+- Repository rules: subagent fan-outs are approved once (a class with model and ceiling counts; a change needs
+  approval for what it changes); `AGENTS.md` gains research-index and open-defect lookup rows, a commit-authority
+  clause and the privacy-read order; `DECISIONS.md` records the approval, publication, executor and decision-record
+  decisions, and D25 records three builds not made: a brief checker, a phase mode of the draft linter and a
+  role-to-tier column on the models pages, each with what would reopen it.
+- Research records: `scripts/research-index.test.mjs` fails when a plugin's research folder has a run with no row in
+  its index or a row with no run, and runs in CI. entrust's research index lists every run with what it settled and
+  marks `protocols.md` and `roles.md` retired; two broken links in the orchestration-practices README are fixed.
+- Open defects: the duplicate `E198` is renumbered (rnd's gate refusal is `E216`); `E217` to `E225` record
+  capture-check receipts outside the run's scope, the unmeasured claude trigger, the unprobed Codex half of the
+  no-fork rule, unpinned approval lists and tables, the cache-pause source, the container's red baseline and three limits of the transcript audits.
+- orchestrate: the coordinator writes the user's request verbatim to `<scope>/request.txt` before `card.mjs init`,
+  with each message sent before approval, and adds each later message verbatim with `card.mjs add request`, so a
+  resume and the readers see what the user said, not a paraphrase.
+- orchestrate: each brief is a file under the temporary directory and the agent's launch prompt is short, naming that
+  file, its role row and where to return; long briefs no longer travel in the coordinator's context.
+- orchestrate: where the host's adapter says how to measure a run (Claude's does: `prepare-feedback`'s `corpus`,
+  then `process`), the coordinator runs that measurement with `--card` before the answer and gives its context figures; where it says none, the answer says the
+  run was not measured.
+- orchestrate: standing approvals cover cheap read-only roles by class, any role on the cheap tier that edits nothing
+  (scout, readers, verifier, measurer, privacy reader, replacement), so a new reader of that kind needs no new
+  approval.
+- orchestrate: where the user authorized commits, a change to code, scripts or a skill's pages is committed only
+  after the verifier has run on it, and the answer reports the verifier's own run, not a worker's.
+
 ## 0.55.1 — 2026-12-03
 
 - OpenCode `status` waits for the model catalogue to settle: once the plugin inventory is not empty, it re-reads
