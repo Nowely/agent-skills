@@ -37,7 +37,7 @@ user conversation and the synthesis; agents do the work.
 
 ## The run
 
-Before acting on a step, open the page its line links; the line holds only the step's first sentence and its must-do
+Before acting on a step, open the page its line links; the line holds the step in brief, with its must-do
 actions.
 
 Resuming: when a card for this task exists (after a compaction or a re-invocation), do not run step 1: run

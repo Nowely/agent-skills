@@ -25,15 +25,17 @@ forensics remain in the repository references and release notes.
   corpus is reported as unavailable with a rebuild notice (closes E236); a check is what a command runs, not text that
   mentions one (closes E238).
 - orchestrate: the page is split by the moment each text is needed, word for word: `SKILL.md` keeps the contract, each
-  step's first sentence with a link, the default team, other providers and capacity; `launch.md` takes steps 4-5,
+  step in brief with a link, the default team, other providers and capacity; `launch.md` takes steps 4-5,
   `results.md` and `answer.md` the rest of steps 6 and 7, `plan-cases.md` the plan's occasional cases and
-  `mechanical-edit.md` the owner-selected route. Bytes read at each moment, before and after: entry 13.4k to 7.9k, plan
-  26.4k to 15.6k, launch 26.4k to 20.0k, returns 29.4k to 24.8k, answer 31.9k to 27.8k.
-- orchestrate: a coordinator that resumes after a compaction runs `card.mjs show` and `check`, re-reads the contract and
-  the card's Plan and Standing by range, and opens the page of the step the run is at (`show` prints a `NEXT=` line);
-  a lost scope path is found from the newest runs by the request's first words before the user is asked. The rules a
-  Sonnet coordinator skipped in a pilot are put where it reads them: the card check and the no-card-path rule in the
-  answer, a hand-back over its cap continued once and its content read from the return file by range (narrows E228).
+  `mechanical-edit.md` the owner-selected route. Bytes read at each moment, before the split, after it, and with the
+  later rule edits: entry 13.4k, 7.9k, 9.8k; plan 26.4k, 15.6k, 17.5k; launch 26.4k, 20.0k, 22.3k; returns 29.4k,
+  24.8k, 27.9k; answer 31.9k, 27.8k, 31.5k.
+- orchestrate: a coordinator that resumes after a compaction runs `card.mjs show` and `check`, re-reads the contract
+  and the card's Plan and Standing by range, and opens the page of the step the run is at (`show` prints a fixed
+  `NEXT=` line that names each step's page: 2-3 `plan.md`, 4-5 `launch.md`, 6 `results.md`, 7 `answer.md`); a lost
+  scope path is found from the newest runs by the request's first words before the user is asked. The rules a Sonnet
+  coordinator skipped in a pilot are put where it reads them: the card check and the no-card-path rule in the answer,
+  a hand-back over its cap continued once and its content read from the return file by range (narrows E228).
 - orchestrate: a brief has four parts, with plumbing apart from them: the goal and decisions verbatim with their source,
   the settled contract and precedent, hypotheses marked check-only, verification and the return.
 - claude: an agent's return file goes under the run's temporary directory, as `return.mjs` requires; the `mktemp -d`
