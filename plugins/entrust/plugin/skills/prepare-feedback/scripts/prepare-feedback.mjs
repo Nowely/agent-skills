@@ -7,6 +7,7 @@
 //   node prepare-feedback.mjs timeline --run <run>
 //   node prepare-feedback.mjs process  --run <run> [--card <card.md>]
 //   node prepare-feedback.mjs quotes   --run <run> --episodes <jsonl>
+//   node prepare-feedback.mjs measure  --session <id> --out <run dir> [--card <card.md>]
 //
 // A run is <state>/prepare-feedback/<date>-<slug>/ with corpus/index.json, corpus/turns.jsonl,
 // corpus/timeline.jsonl, measures/ and ledger/. The transcripts stay where Claude Code keeps them: the index maps
@@ -44,10 +45,15 @@ const HANDBACK_LINES = 1 + 1 + 10 + 1;
 // A model's tier by its family name, as the Claude adapter's models page ties them (references/models.md).
 const TIER = { fable: "top", opus: "strong", sonnet: "cheap", haiku: "bulk" };
 const tierOf = (m) => (typeof m === "string" ? TIER[Object.keys(TIER).find((k) => m.toLowerCase().includes(k))] ?? null : null);
-// A run's temporary scope is <root>/entrust/<project>/<run>/: a path two directories below an entrust directory.
-const TEMP_SCOPE = /\/entrust\/[^/]+\/[^/]+\//;
+// The corpus format: 2 holds spawns (with the card id and transcript of each), delivered returns, per-write run
+// checks and the input-side tokens of a Codex run. An index without it (format 1) has those fields absent, and
+// process reads them as unavailable, never as zero.
+const FORMAT = 2;
 const WRITERS = new Set(["Write", "Edit", "NotebookEdit"]);
-const CHECK_RUN = /capture-check|\.test\.mjs\b|\bnpm\s+(?:run\s+)?test\b|\bpytest\b|\bvitest\b|\bjest\b/;
+// A check is what a command runs: the executable of a segment (after variable assignments), not a word in its
+// text. capture-check runs a check; node runs a *.test.mjs file; npm test; pytest, vitest, jest.
+const CHECK_TOOLS = new Set(["pytest", "vitest", "jest"]);
+const ASSIGN = /^[A-Za-z_][A-Za-z0-9_]*=/;
 const READ_TOOLS = new Set(["Read", "Grep", "Glob"]);
 const AGENT_TOOLS = new Set(["Agent", "Task", "SendMessage", "TaskOutput"]);
 // What the coordinator said to the owner, for the card and approval counts. A message names the card when it links
@@ -64,6 +70,7 @@ const OPTIONS = {
   corpus: { one: ["slug", "plugin", "since", "until"], many: ["version", "project", "session"], flags: ["all-sessions"] },
   quotes: { one: ["run", "episodes"] },
   process: { one: ["run", "card"] },
+  measure: { one: ["session", "out", "card"] },
   timeline: { one: ["run"] },
 };
 const COMMANDS = Object.keys(OPTIONS);
@@ -109,9 +116,17 @@ const usage = () => `prepare-feedback.mjs — the private folder of one /entrust
                   also holds the coordinator's context and contract counts and each agent row its models, tier
                   and return size (below); prints TASKS=, WALL=, ACTIVE= GAP=600s, USER=, GAPS= LARGEST=, COORD=,
                   AGENTS=, CODEX=, TOOLS=, REPEATS=, OUTPUTS=, CONTEXT=, CATEGORIES=, MODELS=, AUDIT_TIERS=,
-                  AUDIT_CONTRACT=, AUDIT_RETURNS=, AUDIT_OWNER=, CONTINUATIONS=, then FILE=; a run is measured once, a second
+                  AUDIT_CONTRACT=, AUDIT_RETURNS=, AUDIT_OWNER=, CONTINUATIONS=, then FILE=; share= counts all four token kinds and
+                  input_share= the input side only (input, cache read, cache write; output left out), the Codex run's
+                  input tokens from its report; a run is measured once, a second
                   process on it is refused: a session still going is measured with corpus --session under a new
                   --slug
+  measure  --session <id> --out <run dir> [--card <card.md>]
+                  the counters of one session still going, without a corpus: reads <id>.jsonl, found by its name under
+                  the projects directory, and its subagents/, and no other session or file of the state directory;
+                  writes process.json into --out (an existing directory, refused if it holds one) and prints what
+                  process prints, then FILE=process.json; --card is as for process, and its directory is taken as the
+                  run directory outside writes are compared with
   timeline --run <run>
                   write corpus/timeline.jsonl, one event a line in time order per task, each with t (ISO time), at
                   (T3:282, T3.f1:40, T3.s2:198), kind and source "transcript": owner (text, queued: whether it was
@@ -174,7 +189,7 @@ call: requestedModel, fork, background), contract (writes outside the run's temp
 <run>/, shell outputs over 20 lines, whole-file reads, check runs: each a count and up to ten addresses) and writes.
 process turns these into audits: tiers (untagged launches, forks, a top-tier agent that ran commands), contract,
 returns (hand-backs over 13 lines: the status, the sentence, at most 10 lines of findings and the path), owner (the coordinator's turns that ask the owner for approval: an AskUserQuestion call or
-a message that says approve, go-ahead, permission or confirm and asks; and the messages that name or lay out the card
+a message that says approve, go-ahead, permission or confirm, or the Russian stems одобр and разреш, and asks: text matches, so other wordings are missed, and the output labels the counts _text_match; and the messages that name or lay out the card
 beyond the three moments the orchestrate page lists: the first, one asking for approval, one answering an owner
 message that mentions the card), duplicates (a path written by more than one agent: addresses only) and continuations (cold:
 cache read 0).
@@ -396,12 +411,61 @@ function readsFile(command) {
   if (/\.output\b/.test(command)) return false;
   for (const seg of command.split(/\n|&&|\|\||;/)) {
     const words = seg.trim().split(/\s+/).filter(Boolean);
-    while (words.length && /^[A-Za-z_][A-Za-z0-9_]*=/.test(words[0])) words.shift();
+    while (words.length && ASSIGN.test(words[0])) words.shift();
     if (!words.length) continue;
     const w = path.basename(words[0].replace(/^["']|["']$/g, ""));
     if (!PRELUDE.has(w)) return READERS.has(w);
   }
   return false;
+}
+
+// What a command segment runs: its words after variable assignments, the executable's basename and, for node, the
+// script it was given.
+function execOf(words) {
+  const w = [...words];
+  while (w.length && ASSIGN.test(w[0])) w.shift();
+  if (!w.length) return null;
+  const exe = path.basename(w[0]), args = w.slice(1);
+  const script = exe === "node" ? path.basename(args.find((a) => !a.startsWith("-")) ?? "") : null;
+  return { exe, args, script };
+}
+function isCheckSegment(words) {
+  const x = execOf(words);
+  if (!x) return false;
+  if (x.script !== null) return x.script === "capture-check.mjs" || /\.test\.mjs$/.test(x.script);
+  if (x.exe === "npm") return x.args[0] === "test" || (x.args[0] === "run" && x.args[1] === "test");
+  return CHECK_TOOLS.has(x.exe);
+}
+const isCheck = (command) => segments(command).some(isCheckSegment);
+// The coordinator's own return check (return.mjs), which a judge runs as its brief says.
+const isReturnCall = (command) => segments(command).some((w) => execOf(w)?.script === "return.mjs");
+
+// The files a Bash command writes by a redirect (>, >>, N>, &>) or tee, resolved against the session's directory,
+// against the session's directory; a target with a variable in it is kept as written, so it is never inside a run.
+function redirectTargets(command, cwd) {
+  const out = [];
+  const add = (t) => {
+    if (!t || t.startsWith("&") || t.startsWith("/dev/")) return;
+    out.push(t.includes("$") ? t : path.resolve(cwd ?? "/", t));
+  };
+  for (const words of segments(command)) {
+    words.forEach((w, i) => {
+      const m = /^(?:\d+|&)?(>>?\|?)(.*)$/.exec(w);
+      if (m) add(m[2] || words[i + 1]);
+    });
+    const x = execOf(words);
+    if (x?.exe === "tee") for (const t of x.args) if (!t.startsWith("-")) add(t);
+  }
+  return out;
+}
+// The directories of the cards a command names with --card: the run directories the coordinator used.
+function cardDirs(command) {
+  const out = [];
+  for (const words of segments(command)) words.forEach((w, i) => {
+    const v = w === "--card" ? words[i + 1] : w.startsWith("--card=") ? w.slice(7) : null;
+    if (v && path.isAbsolute(v)) out.push(path.dirname(v));
+  });
+  return out;
 }
 
 function launchesIn(text) {
@@ -459,11 +523,11 @@ function textCat(r, c, body, sub) {
 // A task notification's call (tool-use-id), task (task-id) and time, and a background agent's totals. Read from a
 // user record, a queued enqueue or the attachment that carries it: the same notice seen twice ends the same call
 // at the earliest time and sets the same totals.
-function notification(found, text, ms, sub) {
+function notification(found, text, ms, sub, line) {
   if (!text.trimStart().startsWith("<task-notification>")) return;
   const tag = (name) => new RegExp(`<${name}>([^<]*)</${name}>`).exec(text)?.[1];
   const result = /<result>([\s\S]*?)<\/result>/.exec(text)?.[1];
-  if (!sub && tag("task-id") && result !== undefined) found.agents.push({ agentId: tag("task-id"), returnChars: result.length, returnLines: lineCount(result) });
+  if (!sub && tag("task-id") && result !== undefined) found.agents.push({ agentId: tag("task-id"), returnChars: result.length, returnLines: lineCount(result), delivered: { kind: "note", line, key: sha256(result) } });
   found.notes.push({ tool: tag("tool-use-id") ?? null, task: tag("task-id") ?? null, ms });
   if (!sub && tag("task-id") && /^\d+$/.test(tag("subagent_tokens") ?? ""))
     found.agents.push({ agentId: tag("task-id"), tokens: Number(tag("subagent_tokens")), durationMs: Number(tag("duration_ms")) || undefined, toolUses: Number(tag("tool_uses")) || undefined });
@@ -474,7 +538,7 @@ function notification(found, text, ms, sub) {
 // end is the notification that reports it done), every tool use and every result's size.
 function scan(file, sub) {
   const found = { first: null, turns: [], usage: [], agents: [], launches: [], stamps: [], uses: [], outputs: [], calls: [], results: [], notes: [],
-    apiCalls: new Map(), items: [], compacts: [], writes: [], spawns: [], coordMsgs: [], lastText: null, handback: null };
+    apiCalls: new Map(), items: [], compacts: [], writes: [], spawns: [], coordMsgs: [], lastText: null, handback: null, runDirs: [] };
   const tools = new Map(), seenNotice = new Set();
   let pendingCompact = false;
   // A size that enters the context, by what it is; a task notice seen twice (queued, then delivered) is one.
@@ -497,7 +561,7 @@ function scan(file, sub) {
     const queued = r.type === "queue-operation" && r.operation === "enqueue" ? r.content
       : r.type === "attachment" && r.attachment?.type === "queued_command" ? r.attachment.prompt : null;
     if (typeof queued === "string") {
-      notification(found, queued, ms, sub);
+      notification(found, queued, ms, sub, line);
       if (r.type === "attachment") item(line, noticeOf(queued) ? "agentReturns" : "system", queued.length, noticeOf(queued));
       continue;
     }
@@ -526,11 +590,18 @@ function scan(file, sub) {
         tools.set(b.id, { name: b.name, command: typeof b.input?.command === "string" ? b.input.command : "" });
         found.uses.push({ id: b.id, name: b.name, command: tools.get(b.id).command, line, whole: b.name === "Read" && b.input?.offset == null && b.input?.limit == null });
         found.calls.push({ id: b.id, ms });
+        // The card id is the second word of the description, "<Model> <id>: <task>", the form the adapter prescribes.
         if (b.name === "Agent" || b.name === "Task") found.spawns.push({ id: b.id, line, model: typeof b.input?.model === "string" ? b.input.model : null,
+          type: typeof b.input?.subagent_type === "string" ? b.input.subagent_type : null,
+          cardId: /^\S+\s+([^\s:]+):/.exec(typeof b.input?.description === "string" ? b.input.description : "")?.[1] ?? null,
           fork: b.input?.fork === true || b.input?.subagent_type === "fork", background: b.input?.run_in_background === true });
         if (WRITERS.has(b.name)) {
           const p = b.input?.file_path ?? b.input?.notebook_path;
-          if (typeof p === "string") found.writes.push({ id: b.id, line, tool: b.name, sha256: sha256(p), outside: !TEMP_SCOPE.test(p) });
+          if (typeof p === "string") found.writes.push({ id: b.id, line, tool: b.name, sha256: sha256(p), path: p });
+        }
+        if (b.name === "Bash" && typeof b.input?.command === "string") {
+          redirectTargets(b.input.command, r.cwd).forEach((p, k) => found.writes.push({ id: `${b.id}#${k}`, line, tool: "Bash", sha256: sha256(p), path: p }));
+          for (const d of cardDirs(b.input.command)) if (!found.runDirs.includes(d)) found.runDirs.push(d);
         }
         if (b.name === "SubagentHandback" && typeof b.input?.message === "string") found.handback = b.input.message;
       }
@@ -547,7 +618,7 @@ function scan(file, sub) {
     if (sub && r.origin?.kind === "coordinator") found.coordMsgs.push({ line, ms });
     // A hand-back through SubagentHandback reaches the coordinator as a peer message, the report after its frame.
     const hand = !sub && r.origin?.kind === "peer" ? HANDBACK.exec(textOf(c)) : null;
-    if (hand) found.agents.push({ agentId: hand[1], handChars: hand[2].length, handLines: lineCount(hand[2]) });
+    if (hand) found.agents.push({ agentId: hand[1], handChars: hand[2].length, handLines: lineCount(hand[2]), delivered: { kind: "hand", line, key: `${ts}` } });
     const u = r.toolUseResult;
     if (Array.isArray(c)) for (const b of c) {
       if (!b || b.type !== "tool_result") continue;
@@ -567,9 +638,10 @@ function scan(file, sub) {
       const block = Array.isArray(c) ? c.find((b) => b && b.type === "tool_result") : null;
       const done = u.status !== "async_launched" && u.isAsync !== true && block;
       found.agents.push({ agentId: u.agentId, tool: block?.tool_use_id, tokens: u.totalTokens, durationMs: u.totalDurationMs, toolUses: u.totalToolUseCount, model: u.resolvedModel,
-        returnChars: done ? resultText(block).length : undefined, returnLines: done ? lineCount(resultText(block)) : undefined });
+        returnChars: done ? resultText(block).length : undefined, returnLines: done ? lineCount(resultText(block)) : undefined,
+        delivered: done ? { kind: "result", line, key: `${ts}` } : undefined });
     }
-    notification(found, textOf(c), ms, sub);
+    notification(found, textOf(c), ms, sub, line);
     if (!hasResult(c) && !r.isCompactSummary) {
       const body = textOf(c);
       if (body.trim()) item(line, textCat(r, c, body, sub), body.length, noticeOf(body));
@@ -635,8 +707,10 @@ function metrics(parts) {
     else gaps.push({ ms: d, after: line[i - 1].kind, before: line[i].kind, at: line[i - 1].at });
   }
   const tools = {}, commands = new Map();
+  let returnCalls = 0;
   for (const u of uses.values()) {
     tools[u.name] = (tools[u.name] ?? 0) + 1;
+    if (u.name === "Bash" && isReturnCall(u.command)) returnCalls++;
     if (u.name !== "Bash" || !u.command.trim()) continue;
     const h = sha256(u.command);
     const x = commands.get(h) ?? { sha256: h, chars: u.command.length, count: 0, at: [] };
@@ -647,7 +721,7 @@ function metrics(parts) {
   return {
     apiCalls: calls.size, usage: calls.size ? usage : null, wallMs: line.length ? line.at(-1).ms - line[0].ms : 0, activeMs, userMs,
     gapCount: gaps.length, gaps: gaps.sort((a, b) => b.ms - a.ms).slice(0, TOP),
-    tools: Object.fromEntries(Object.entries(tools).sort((a, b) => b[1] - a[1] || cmpStr(a[0], b[0]))),
+    tools: Object.fromEntries(Object.entries(tools).sort((a, b) => b[1] - a[1] || cmpStr(a[0], b[0]))), returnCalls,
     repeats: [...commands.values()].filter((x) => x.count > 1).sort((a, b) => b.count - a.count || cmpStr(a.at[0], b.at[0])),
     outputs: [...outs.values()].sort((a, b) => b.bytes - a.bytes || cmpStr(a.at, b.at)).slice(0, TOP),
   };
@@ -685,8 +759,8 @@ function contextOf(found) {
 }
 
 // What the coordinator did that its contract keeps small, over a task's transcript and forks (a copy counted once):
-// writes outside the run's temporary scope, shell outputs over BASH_LINES lines, whole-file reads and check runs.
-function contractOf(parts) {
+// writes outside the run directories used, shell outputs over BASH_LINES lines, whole-file reads and check runs.
+function contractOf(parts, extraRunDirs = []) {
   const uses = new Map(), outs = new Map(), writes = new Map();
   for (const { t, found } of parts) {
     for (const u of found.uses) if (!uses.has(u.id)) uses.set(u.id, { ...u, at: `${t}:${u.line}` });
@@ -694,12 +768,15 @@ function contractOf(parts) {
     for (const w of found.writes) if (!writes.has(w.id)) writes.set(w.id, { ...w, at: `${t}:${w.line}` });
   }
   const list = (xs) => ({ count: xs.length, at: xs.slice(0, TOP).map((x) => x.at) });
+  const runDirs = [...new Set([...parts.flatMap(({ found }) => found.runDirs), ...extraRunDirs])];
+  const inRun = (p) => runDirs.some((d) => inside(p, d));
   const long = [...outs.values()].filter((o) => (o.tool === "Bash" || o.tool === "BashOutput") && o.lines > BASH_LINES);
   return {
-    outsideWrites: list([...writes.values()].filter((w) => w.outside)),
+    // Against the run directories the coordinator named with --card; with none named, unavailable, not zero.
+    outsideWrites: runDirs.length ? list([...writes.values()].filter((w) => !inRun(w.path))) : { count: null, at: [], unavailable: true },
     longOutputs: { ...list(long), max: long.reduce((n, o) => Math.max(n, o.lines), 0) },
     wholeReads: list([...uses.values()].filter((u) => u.whole)),
-    checkRuns: list([...uses.values()].filter((u) => u.name === "Bash" && CHECK_RUN.test(u.command))),
+    checkRuns: list([...uses.values()].filter((u) => u.name === "Bash" && isCheck(u.command))),
   };
 }
 
@@ -796,7 +873,7 @@ function resolveRuns(launches, rollouts, task) {
       // The effort the turn ran at: the driver's reasoningEffort, since the requested effort is null when the
       // thread inherited its config (driver.mjs, where the report is written).
       model: str(rep.model), effort: str(rep.reasoningEffort) ?? str(rep.effort),
-      tokens: num(rep.tokenUsage?.total?.totalTokens), cached: num(rep.tokenUsage?.total?.cachedInputTokens),
+      tokens: num(rep.tokenUsage?.total?.totalTokens), inputTokens: num(rep.tokenUsage?.total?.inputTokens), cached: num(rep.tokenUsage?.total?.cachedInputTokens),
       wallMs: num(rep.timing?.wallMs), commandMs: num(rep.timing?.commandMs), modelMs: num(rep.timing?.modelMs),
       exitCode: num(rep.exitCode), turnStatus: str(rep.turnStatus),
       commandsSucceeded: num(rep.commandsSucceeded), commandsFailed: num(rep.commandsFailed), commandsDeclined: num(rep.commandsDeclined),
@@ -805,7 +882,7 @@ function resolveRuns(launches, rollouts, task) {
 }
 
 // One task: its main transcript, its forks and every subagent under them, as an index entry and turns.
-function gather(files, id, rollouts) {
+function gather(files, id, rollouts, extraRunDirs = []) {
   const [main, ...forks] = files;
   const entry = {
     id, session: main.session, path: main.file, cwd: main.cwd,
@@ -816,7 +893,7 @@ function gather(files, id, rollouts) {
     tokens: { input: 0, cacheWrite: 0, cacheRead: 0, output: 0 },
     loads: [], refusals: [], subagents: [], codex: [],
   };
-  const turns = [], seen = new Set(), agents = new Map(), launches = [], coordinator = [], spawns = new Map();
+  const turns = [], seen = new Set(), agents = new Map(), launches = [], coordinator = [], spawns = new Map(), returns = new Map();
   const once = (key) => {
     const k = sha256(key);
     return seen.has(k) ? false : (seen.add(k), true);
@@ -837,10 +914,15 @@ function gather(files, id, rollouts) {
     coordinator.push({ t, found });
     for (const x of found.spawns) if (!spawns.has(x.id)) spawns.set(x.id, { ...x, at: `${t}:${x.line}` });
     for (const x of found.turns) turn(t, x);
-    for (const a of found.agents) {
+    for (const { delivered, ...a } of found.agents) {
       const known = agents.get(a.agentId) ?? {};
       for (const [k, v] of Object.entries(a)) if (v !== undefined && v !== null) known[k] = v;
       agents.set(a.agentId, known);
+      // Each delivered hand-back once, at its own event; a fork's copy of it, or a notice seen twice, is the same one.
+      if (!delivered || !once(`return\u0000${a.agentId}\u0000${delivered.kind}\u0000${delivered.key}`)) continue;
+      const chars = a.handChars ?? a.returnChars, lines = a.handLines ?? a.returnLines;
+      if (!returns.has(a.agentId)) returns.set(a.agentId, []);
+      returns.get(a.agentId).push({ at: `${t}:${delivered.line}`, chars, lines });
     }
     for (const l of found.launches) launches.push({ ...l, at: `${t}:${l.line}` });
   });
@@ -848,8 +930,7 @@ function gather(files, id, rollouts) {
   Object.assign(entry, counts);
   if (usage) entry.tokens = usage;
   entry.context = contextOf(coordinator[0].found);
-  entry.contract = contractOf(coordinator);
-  entry.spawns = [...spawns.values()].map(({ at, model, fork, background }) => ({ at, requestedModel: model, fork, background }));
+  entry.contract = contractOf(coordinator, extraRunDirs);
   entry.writes = writesOf(coordinator);
   entry.owner = ownerOf(coordinator[0].found, id);
   coordinator.length = 0;
@@ -874,18 +955,24 @@ function gather(files, id, rollouts) {
     const calls = [...x.found.apiCalls.values()].sort((a, b) => a.first - b.first);
     const served = calls.filter((c) => c.model).at(-1)?.model ?? ret?.model ?? null;
     const own = x.found.handback ?? x.found.lastText;
+    if (spawn) spawn.transcript = t;
+    const delivered = returns.get(x.agentId) ?? [];
     entry.subagents.push({
       id: t, path: x.file, agentId: x.agentId, type: meta.agentType ?? null, description: meta.description ?? null,
       tokens: ret?.tokens ?? null, durationMs: ret?.durationMs ?? null, toolUses: ret?.toolUses ?? null, model: ret?.model ?? null,
       launchedAt: spawn?.at ?? null, requestedModel: spawn?.model ?? null, servedModel: served, tier: tierOf(served ?? spawn?.model),
       fork: !!spawn?.fork || meta.agentType === "fork",
-      returnChars: ret?.handChars ?? ret?.returnChars ?? (own ? own.length : null), returnLines: ret?.handLines ?? ret?.returnLines ?? (own ? lineCount(own) : null),
+      returns: delivered,
+      returnChars: delivered.at(-1)?.chars ?? ret?.handChars ?? ret?.returnChars ?? (own ? own.length : null),
+      returnLines: delivered.at(-1)?.lines ?? ret?.handLines ?? ret?.returnLines ?? (own ? lineCount(own) : null),
       startContext: calls[0]?.ctx ?? null, continuations: continuationsOf(x.found, t), writes: writesOf([{ t, found: x.found }]),
       ...metrics([{ t, found: x.found }]),
     });
     for (const y of x.found.turns) turn(t, y);
     for (const l of x.found.launches) launches.push({ ...l, at: `${t}:${l.line}` });
   });
+  entry.spawns = [...spawns.values()].map(({ at, model, type, cardId, fork, background, transcript }) =>
+    ({ at, requestedModel: model, type, cardId, fork, background, transcript: transcript ?? null }));
   entry.codex = resolveRuns(launches, rollouts, id);
   return { entry, turns };
 }
@@ -983,6 +1070,7 @@ function corpus(opt, state) {
   const chars = turns.reduce((n, t) => n + t.text.length, 0);
 
   const index = {
+    format: FORMAT,
     created: new Date().toISOString(),
     transcripts: home,
     scope: { plugin: opt.plugin ?? null, versions: opt.version, since: opt.since ?? null, until: opt.until ?? null,
@@ -1138,6 +1226,17 @@ function processRun(opt, state) {
   if (!idx || !Array.isArray(idx.sessions)) fail(EXIT.USAGE, `corpus/index.json does not parse: ${indexFile}`);
   const dst = path.join(dir, "measures", "process.json");
   if (fs.existsSync(dst)) fail(EXIT.REFUSED, `already there, not rewritten: ${dst}`);
+  const { out, lines } = processIndex(idx, opt);
+  makeDir(path.dirname(dst));
+  place(dst, `${JSON.stringify(out, null, 2)}\n`);
+  say([...lines, "FILE=measures/process.json"]);
+}
+
+// The counters of an index (a corpus's, or the one task measure builds in memory): the json written and the summary
+// lines. A field the index lacks (an older corpus) is unavailable, never zero.
+function processIndex(idx, opt) {
+  const format = Number.isInteger(idx.format) ? idx.format : 1, old = format < FORMAT;
+  const lacks = (k) => idx.sessions.some((e) => e[k] === undefined);
   const sum = (xs) => xs.reduce((n, x) => n + (typeof x === "number" ? x : 0), 0);
   // Names from the user's environment stay in index.json: an MCP tool is written as mcp, an agent type that is
   // neither Claude Code's nor a reported plugin's as custom.
@@ -1160,12 +1259,13 @@ function processRun(opt, state) {
   }));
   const agents = idx.sessions.flatMap((e) => [
     ...(e.subagents ?? []).map((s) => ({ id: s.id, task: e.id, model: s.model ?? null, type: type(s.type),
-      tokens: s.usage ? sum(Object.values(s.usage)) : null, durationMs: s.durationMs ?? s.wallMs ?? null, toolUses: s.toolUses ?? null, exit: null,
+      tokens: s.usage ? sum(Object.values(s.usage)) : null, inputTokens: s.usage ? sum([s.usage.input, s.usage.cacheRead, s.usage.cacheWrite]) : null, durationMs: s.durationMs ?? s.wallMs ?? null, toolUses: s.toolUses ?? null, exit: null,
       repeats: (s.repeats ?? []).map(({ sha256: _hash, ...r }) => r),
       launchedAt: s.launchedAt ?? null, requestedModel: s.requestedModel ?? null, servedModel: s.servedModel ?? s.model ?? null, tier: s.tier ?? null,
-      fork: s.fork ?? false, commands: s.tools?.Bash ?? 0, returnChars: s.returnChars ?? null, returnLines: s.returnLines ?? null,
+      fork: s.fork ?? false, commands: s.tools?.Bash ?? 0, returnCalls: s.returnCalls ?? 0, returnChars: s.returnChars ?? null, returnLines: s.returnLines ?? null,
+      returns: s.returns ?? null,
       startContext: s.startContext ?? null, continuations: s.continuations ?? [] })),
-    ...(e.codex ?? []).map((c) => ({ id: `run:${c.id}`, task: e.id, model: c.model ?? null, type: "codex", tokens: c.tokens ?? null,
+    ...(e.codex ?? []).map((c) => ({ id: `run:${c.id}`, task: e.id, model: c.model ?? null, type: "codex", tokens: c.tokens ?? null, inputTokens: c.inputTokens ?? null,
       durationMs: c.wallMs ?? null, toolUses: c.commandsSucceeded ?? null, exit: c.exitCode ?? null, repeats: null })),
   ]);
   const subs = idx.sessions.flatMap((e) => (e.subagents ?? []).map((s) => ({ ...s, task: e.id })));
@@ -1173,6 +1273,11 @@ function processRun(opt, state) {
   const coord = sum(tasks.map((t) => sum(Object.values(t.tokens)))), cacheRead = sum(tasks.map((t) => t.tokens.cacheRead));
   const agentTokens = sum(claude.map((a) => a.tokens)), codexTokens = sum(codex.map((a) => a.tokens));
   const all = coord + agentTokens + codexTokens;
+  // The input-side share counts input, cache read and cache write tokens, never output: the coordinator's, each
+  // Claude agent's from its own transcript, a Codex run's input tokens from its report.
+  const coordIn = sum(tasks.map((t) => t.tokens.input + t.tokens.cacheRead + t.tokens.cacheWrite));
+  const agentIn = sum(claude.map((a) => a.inputTokens)), codexIn = sum(codex.map((a) => a.inputTokens));
+  const allIn = coordIn + agentIn + codexIn;
   const pct = (n, d) => (d ? Math.round((100 * n) / d) : 0);
   const gaps = tasks.flatMap((t) => t.gaps).sort((a, b) => b.ms - a.ms);
   const tools = {};
@@ -1189,9 +1294,13 @@ function processRun(opt, state) {
   for (const a of claude) tally(a.servedModel, a.tokens);
   for (const a of codex) tally(a.model, a.tokens);
   const where = (xs) => xs.slice(0, TOP).map((x) => x.at);
-  const spawns = idx.sessions.flatMap((e) => e.spawns ?? []);
-  const withBash = claude.filter((a) => a.tier === "top" && a.commands > 0);
-  const sized = claude.filter((a) => typeof a.returnLines === "number");
+  const spawns = idx.sessions.flatMap((e) => (e.spawns ?? []).map((x) => ({ ...x, task: e.id })));
+  // An untagged launch inherits the coordinator's model; the pinned relay is launched with no model on purpose.
+  const untagged = spawns.filter((x) => x.requestedModel == null && x.type !== "entrust:relay");
+  const withBash = claude.filter((a) => a.tier === "top" && a.commands - a.returnCalls > 0);
+  // Each delivered hand-back is one return, at its event; an agent with none recorded counts its last text once.
+  const sized = claude.flatMap((a) => (a.returns?.length ? a.returns.map((r) => ({ id: a.id, at: r.at, returnChars: r.chars, returnLines: r.lines }))
+    : typeof a.returnLines === "number" ? [{ id: a.id, at: null, returnChars: a.returnChars, returnLines: a.returnLines }] : []));
   const over = sized.filter((a) => a.returnLines > HANDBACK_LINES);
   const writers = new Map();
   for (const [writer, ws] of [...idx.sessions.map((e) => [e.id, e.writes ?? []]), ...subs.map((x) => [x.id, x.writes ?? []])])
@@ -1199,6 +1308,10 @@ function processRun(opt, state) {
   const shared = [...writers.values()].filter((m) => m.size > 1).map((m) => [...m.values()].sort(cmpStr)).sort((a, b) => cmpStr(a[0], b[0]));
   const contracts = tasks.map((t) => t.contract).filter(Boolean);
   const csum = (k) => ({ count: sum(contracts.map((c) => c[k].count)), at: contracts.flatMap((c) => c[k].at).slice(0, TOP) });
+  // Outside writes are known only for tasks whose run directory the transcript names (a --card); the rest are unavailable.
+  const known = contracts.filter((c) => !c.outsideWrites.unavailable);
+  const csumOutside = { count: known.length ? sum(known.map((c) => c.outsideWrites.count)) : null,
+    at: known.flatMap((c) => c.outsideWrites.at).slice(0, TOP), unavailable: !known.length };
   const continued = claude.flatMap((a) => a.continuations.map((c) => ({ ...c, agent: a.id })));
   const ctx = tasks.map((t) => t.context).filter(Boolean);
   const categories = {};
@@ -1210,81 +1323,118 @@ function processRun(opt, state) {
   const categoryRows = Object.entries(categories).map(([k, v]) => ({ category: k, ...v, shareAdded: pct(v.tokens, addedTotal), shareTokenCalls: pct(v.tokenCalls, callsTotal) }))
     .sort((a, b) => b.tokenCalls - a.tokenCalls || cmpStr(a.category, b.category));
   const audits = {
-    tiers: { launches: spawns.length, untagged: { count: spawns.filter((x) => x.requestedModel == null).length, at: where(spawns.filter((x) => x.requestedModel == null)) },
-      forks: { count: spawns.filter((x) => x.fork).length, at: where(spawns.filter((x) => x.fork)) },
+    tiers: { ...(lacks("spawns") ? { unavailable: true, launches: null, untagged: null, forks: null }
+      : { launches: spawns.length, untagged: { count: untagged.length, at: where(untagged) },
+        forks: { count: spawns.filter((x) => x.fork).length, at: where(spawns.filter((x) => x.fork)) } }),
       topTierCommands: { count: withBash.length, at: withBash.slice(0, TOP).map((a) => a.id) } },
-    contract: { outsideWrites: csum("outsideWrites"), longOutputs: { ...csum("longOutputs"), lines: BASH_LINES, max: Math.max(0, ...contracts.map((c) => c.longOutputs.max)) },
-      wholeReads: csum("wholeReads"), checkRuns: csum("checkRuns") },
-    returns: { count: sized.length, chars: sum(sized.map((a) => a.returnChars)), handbackLines: HANDBACK_LINES, over: { count: over.length, at: over.slice(0, TOP).map((a) => a.id) },
-      largest: sized.reduce((m, a) => (a.returnChars > (m?.chars ?? -1) ? { id: a.id, chars: a.returnChars, lines: a.returnLines } : m), null) },
+    contract: lacks("contract") ? { unavailable: true }
+      : { outsideWrites: csumOutside, longOutputs: { ...csum("longOutputs"), lines: BASH_LINES, max: Math.max(0, ...contracts.map((c) => c.longOutputs.max)) },
+        wholeReads: csum("wholeReads"), checkRuns: csum("checkRuns") },
+    returns: { count: sized.length, chars: sum(sized.map((a) => a.returnChars)), handbackLines: HANDBACK_LINES, over: { count: over.length, at: over.slice(0, TOP).map((a) => a.at ?? a.id) },
+      largest: sized.reduce((m, a) => (a.returnChars > (m?.chars ?? -1) ? { id: a.id, at: a.at, chars: a.returnChars, lines: a.returnLines } : m), null) },
     duplicates: { paths: shared.length, at: shared.slice(0, TOP) },
     continuations: { count: continued.length, cold: continued.filter((c) => c.cacheRead === 0 && c.startContext > 0).length,
       pausesOver300s: continued.filter((c) => c.pauseMs > 300000).length, at: continued.slice(0, TOP).map((c) => c.at) },
   };
-  // The card's Launches rows against the launches in the transcript. A row belongs to the agent whose description
-  // carries its id as a word; the audit prints counts and addresses (an agent's, a row's place in the card), never
-  // a row's text.
+  // The card's Launches rows against the launch events (the Agent calls) of the transcript, one to one: a launch
+  // carries the id its description names, "<Model> <id>: <task>", and takes the first row of that id not taken. A
+  // launch with no saved transcript has no served model to compare, and a row no Agent call matches in a run that
+  // also launched external agents may be one of those: both are reported unavailable. Counts and addresses only.
   if (opt.card) {
     if (!isFile(opt.card)) fail(EXIT.USAGE, `--card is not a file: ${opt.card}`);
     const rows = parseCard(fs.readFileSync(opt.card, "utf8")).launches;
-    const word = (id) => new RegExp(`(^|[^A-Za-z0-9_])${id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^A-Za-z0-9_]|$)`);
-    const owner = new Map(), rowsOf = new Map();
-    rows.forEach((r, k) => {
-      const hit = r.id ? subs.filter((x) => word(r.id).test(x.description ?? "")) : [];
-      rowsOf.set(k, hit);
-      for (const x of hit) if (!owner.has(x.id)) owner.set(x.id, k);
-    });
-    const missing = subs.filter((x) => !owner.has(x.id));
-    const noLaunch = rows.map((r, k) => [r, k]).filter(([, k]) => !rowsOf.get(k).length);
-    const mismatch = [...owner].filter(([id, k]) => {
-      const a = claude.find((y) => y.id === id);
-      return a?.tier && rows[k].tier && rows[k].tier !== "relay" && rows[k].tier !== a.tier;
-    });
-    audits.card = { rows: rows.length, launches: subs.length,
-      missingRows: { count: missing.length, at: missing.slice(0, TOP).map((x) => x.id) },
-      rowsWithoutLaunch: { count: noLaunch.length, at: noLaunch.slice(0, TOP).map(([, k]) => `row${k + 1}`) },
-      tierMismatches: { count: mismatch.length, at: mismatch.slice(0, TOP).map(([id, k]) => `${id}~row${k + 1}`) } };
+    const taken = new Map();
+    const missing = [], noTranscript = [], mismatch = [];
+    for (const x of spawns) {
+      const k = x.cardId ? rows.findIndex((r, j) => r.id === x.cardId && !taken.has(j)) : -1;
+      if (k < 0) { missing.push(x); continue; }
+      taken.set(k, x);
+      const a = x.transcript ? claude.find((y) => y.id === x.transcript) : null;
+      if (!a) noTranscript.push(x);
+      else if (a.tier && rows[k].tier && rows[k].tier !== "relay" && rows[k].tier !== a.tier) mismatch.push([a.id, k]);
+    }
+    const external = idx.sessions.some((e) => (e.codex ?? []).length);
+    const unmatched = rows.map((r, k) => k).filter((k) => !taken.has(k));
+    audits.card = lacks("spawns") ? { unavailable: true, rows: rows.length }
+      : { rows: rows.length, launches: spawns.length,
+        missingRows: { count: missing.length, at: missing.slice(0, TOP).map((x) => x.at) },
+        rowsWithoutLaunch: { count: external ? 0 : unmatched.length, at: external ? [] : unmatched.slice(0, TOP).map((k) => `row${k + 1}`) },
+        notJoined: { launchesWithoutTranscript: { count: noTranscript.length, at: noTranscript.slice(0, TOP).map((x) => x.at) },
+          rowsPossiblyExternal: { count: external ? unmatched.length : 0, at: external ? unmatched.slice(0, TOP).map((k) => `row${k + 1}`) : [] } },
+        tierMismatches: { count: mismatch.length, at: mismatch.slice(0, TOP).map(([id, k]) => `${id}~row${k + 1}`) } };
   }
   const asks = tasks.map((t) => t.owner).filter(Boolean);
-  audits.owner = { approvalAsks: { count: sum(asks.map((o) => o.approvalAsks.count)), at: asks.flatMap((o) => o.approvalAsks.at).slice(0, TOP) },
-    cardOutsideMoments: { count: sum(asks.map((o) => o.cardOutside.count)), at: asks.flatMap((o) => o.cardOutside.at).slice(0, TOP) } };
+  // Text matches, not structure: an AskUserQuestion call is counted by its call, every other count by words.
+  audits.owner = lacks("owner") ? { unavailable: true }
+    : { approvalAsks: { count: sum(asks.map((o) => o.approvalAsks.count)), at: asks.flatMap((o) => o.approvalAsks.at).slice(0, TOP) },
+      cardOutsideMoments: { count: sum(asks.map((o) => o.cardOutside.count)), at: asks.flatMap((o) => o.cardOutside.at).slice(0, TOP) } };
   const totals = {
     tasks: tasks.length, wallMs: sum(tasks.map((t) => t.wallMs)), activeMs: sum(tasks.map((t) => t.activeMs)), userMs: sum(tasks.map((t) => t.userMs)),
     gaps: sum(tasks.map((t) => t.gapCount)), largestGap: gaps[0] ?? null, apiCalls: sum(tasks.map((t) => t.apiCalls)),
+    corpusFormat: { found: format, current: FORMAT, rebuild: old },
     coordinatorTokens: coord, coordinatorShare: pct(coord, all), cacheReadShare: pct(cacheRead, coord),
-    agents: claude.length, agentTokens, agentShare: pct(agentTokens, all),
-    codex: codex.length, codexTokens, codexShare: pct(codexTokens, all), nonzeroExit: nonzero,
+    coordinatorInputTokens: coordIn, coordinatorInputShare: pct(coordIn, allIn),
+    agents: claude.length, agentTokens, agentShare: pct(agentTokens, all), agentInputTokens: agentIn, agentInputShare: pct(agentIn, allIn),
+    codex: codex.length, codexTokens, codexShare: pct(codexTokens, all), codexInputTokens: codexIn, codexInputShare: pct(codexIn, allIn), nonzeroExit: nonzero,
     tools: Object.fromEntries(toolsRanked), repeats: repeats.length,
     mostRepeated: repeats[0] ? { count: repeats[0].count, at: repeats[0].at[0] } : null, largestOutput: outputsRanked[0] ?? null,
     context: ctx.length ? { calls: sum(ctx.map((c) => c.calls)), first: ctx[0].first, max: Math.max(...ctx.map((c) => c.max)), final: ctx.at(-1).final, compactions: sum(ctx.map((c) => c.compactions)) } : null,
-    categories: categoryRows, tokensByModel: Object.fromEntries(Object.entries(byModel).sort((a, b) => b[1] - a[1] || cmpStr(a[0], b[0]))), audits,
+    categories: categoryRows, tokensByModel: Object.fromEntries(Object.entries(byModel).sort((a, b) => b[1] - a[1] || cmpStr(a[0], b[0]))),
+    coordinatorModelsUnavailable: tasks.filter((t) => !t.context).length, audits,
   };
-  makeDir(path.dirname(dst));
-  place(dst, `${JSON.stringify({ gap: GAP_MS / 1000, tasks, agents, totals }, null, 2)}\n`);
+  const out = { gap: GAP_MS / 1000, tasks, agents, totals };
   const s = (ms) => Math.round(ms / 1000);
-  say([
-    `TASKS=${tasks.length}`,
+  const lines = [
+    `TASKS=${tasks.length} corpus_format=${format}${old ? ` REBUILD=yes: corpus format ${format} lacks fields of format ${FORMAT}; run corpus again under a new --slug before comparing runs` : ""}`,
     `WALL=${s(totals.wallMs)}`,
     `ACTIVE=${s(totals.activeMs)} GAP=${GAP_MS / 1000}s`,
     `USER=${s(totals.userMs)}`,
     `GAPS=${totals.gaps} LARGEST=${gaps[0] ? s(gaps[0].ms) : 0} at ${gaps[0]?.at ?? "none"}`,
-    `COORD=${coord} share=${totals.coordinatorShare}% cache_read=${totals.cacheReadShare}% api_calls=${totals.apiCalls}`,
-    `AGENTS=${claude.length} tokens=${agentTokens} share=${totals.agentShare}%`,
-    `CODEX=${codex.length} tokens=${codexTokens} share=${totals.codexShare}% nonzero_exit=${nonzero}`,
+    `COORD=${coord} share=${totals.coordinatorShare}% input_share=${totals.coordinatorInputShare}% cache_read=${totals.cacheReadShare}% api_calls=${totals.apiCalls}`,
+    `AGENTS=${claude.length} tokens=${agentTokens} share=${totals.agentShare}% input_share=${totals.agentInputShare}%`,
+    `CODEX=${codex.length} tokens=${codexTokens} share=${totals.codexShare}% input_share=${totals.codexInputShare}% nonzero_exit=${nonzero}`,
     `TOOLS=${toolsRanked.slice(0, 5).map(([k, v]) => `${k}:${v}`).join(" ") || "none"}`,
     `REPEATS=${repeats.length} MOST=${repeats[0]?.count ?? 0}x at ${repeats[0]?.at[0] ?? "none"}`,
     `OUTPUTS=${outputsRanked[0]?.bytes ?? 0} at ${outputsRanked[0]?.at ?? "none"}`,
     `CONTEXT=${totals.context ? `calls=${totals.context.calls} first=${totals.context.first} max=${totals.context.max} final=${totals.context.final} compactions=${totals.context.compactions}` : "none"}`,
     `CATEGORIES=${categoryRows.slice(0, 5).map((c) => `${c.category}:${c.shareTokenCalls}%`).join(" ") || "none"} of token-calls`,
-    `MODELS=${Object.entries(totals.tokensByModel).slice(0, 4).map(([m, n]) => `${m}:${n}`).join(" ") || "none"}`,
-    `AUDIT_TIERS=launches=${audits.tiers.launches} untagged=${audits.tiers.untagged.count} forks=${audits.tiers.forks.count} top_tier_commands=${withBash.length}`,
-    `AUDIT_CONTRACT=outside_writes=${audits.contract.outsideWrites.count} long_outputs=${audits.contract.longOutputs.count} whole_reads=${audits.contract.wholeReads.count} checks=${audits.contract.checkRuns.count} shared_paths=${shared.length}`,
-    `AUDIT_RETURNS=${sized.length} over_${HANDBACK_LINES}_lines=${over.length} largest=${audits.returns.largest ? `${audits.returns.largest.chars}c/${audits.returns.largest.lines}l at ${audits.returns.largest.id}` : "none"}`,
-    `AUDIT_OWNER=approval_asks=${audits.owner.approvalAsks.count} card_outside_moments=${audits.owner.cardOutsideMoments.count}${audits.card
-      ? ` card_missing_rows=${audits.card.missingRows.count} card_rows_without_launch=${audits.card.rowsWithoutLaunch.count} card_tier_mismatches=${audits.card.tierMismatches.count}` : ""}`,
+    `MODELS=${Object.entries(totals.tokensByModel).slice(0, 4).map(([m, n]) => `${m}:${n}`).join(" ") || "none"}${totals.coordinatorModelsUnavailable ? ` coordinator_unavailable=${totals.coordinatorModelsUnavailable}` : ""}`,
+    audits.tiers.unavailable ? `AUDIT_TIERS=unavailable top_tier_commands=${withBash.length}`
+      : `AUDIT_TIERS=launches=${audits.tiers.launches} untagged=${audits.tiers.untagged.count} forks=${audits.tiers.forks.count} top_tier_commands=${withBash.length}`,
+    audits.contract.unavailable ? "AUDIT_CONTRACT=unavailable"
+      : `AUDIT_CONTRACT=outside_writes=${audits.contract.outsideWrites.count ?? "unavailable"} long_outputs=${audits.contract.longOutputs.count} whole_reads=${audits.contract.wholeReads.count} checks=${audits.contract.checkRuns.count} shared_paths=${shared.length}`,
+    `AUDIT_RETURNS=${sized.length} over_${HANDBACK_LINES}_lines=${over.length} largest=${audits.returns.largest ? `${audits.returns.largest.chars}c/${audits.returns.largest.lines}l at ${audits.returns.largest.at ?? audits.returns.largest.id}` : "none"}`,
+    `AUDIT_OWNER=${audits.owner.unavailable ? "unavailable" : `approval_asks_text_match=${audits.owner.approvalAsks.count} card_outside_moments_text_match=${audits.owner.cardOutsideMoments.count}`}${audits.card
+      ? (audits.card.unavailable ? " card=unavailable"
+        : ` card_missing_rows=${audits.card.missingRows.count} card_rows_without_launch=${audits.card.rowsWithoutLaunch.count} card_tier_mismatches=${audits.card.tierMismatches.count}`
+        + ` card_unavailable=${audits.card.notJoined.launchesWithoutTranscript.count + audits.card.notJoined.rowsPossiblyExternal.count}`) : ""}`,
     `CONTINUATIONS=${continued.length} cold=${audits.continuations.cold} pause_over_300s=${audits.continuations.pausesOver300s}`,
-    "FILE=measures/process.json",
-  ]);
+  ];
+  return { out, lines };
+}
+
+// The counters of one session, for the run that is still going: the transcript <session>.jsonl, found by its name under
+// the Claude projects directory without opening any other, and the agents under its subagents/. It makes no corpus and
+// touches no state directory; it writes process.json into --out, an existing directory the caller owns, and prints
+// what process prints. A fork is not followed, and Codex rollouts are not walked.
+function measure(opt) {
+  if (!opt.session || !/^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/.test(opt.session)) fail(EXIT.USAGE, "--session <id> is required: the session's id, as its transcript is named");
+  if (!opt.out || !path.isAbsolute(opt.out)) fail(EXIT.USAGE, "--out <run dir> is required and absolute");
+  let st;
+  try { st = fs.statSync(opt.out); } catch { fail(EXIT.USAGE, `--out does not exist: ${opt.out}`); }
+  if (!st.isDirectory()) fail(EXIT.USAGE, `--out is not a directory: ${opt.out}`);
+  const home = path.join(process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), ".claude"), "projects");
+  let projects = [];
+  try { projects = fs.readdirSync(home, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort(); } catch { fail(EXIT.USAGE, `no transcripts directory: ${home}`); }
+  const file = projects.map((d) => path.join(home, d, `${opt.session}.jsonl`)).find(isFile);
+  if (!file) fail(EXIT.USAGE, `no transcript named ${opt.session}.jsonl under ${home}`);
+  const dst = path.join(opt.out, "process.json");
+  if (fs.existsSync(dst)) fail(EXIT.REFUSED, `already there, not rewritten: ${dst}`);
+  const card = opt.card ? path.resolve(opt.card) : null;
+  const g = gather([survey(file)], "T1", () => new Map(), card ? [path.dirname(card)] : []);
+  const { out, lines } = processIndex({ format: FORMAT, sessions: [g.entry] }, { card });
+  place(dst, `${JSON.stringify(out, null, 2)}\n`);
+  say([...lines, "FILE=process.json"]);
 }
 
 // A file inside a plugin, from the path a tool was given: a cache install (…/plugins/cache/<marketplace>/<plugin>/
@@ -1502,5 +1652,5 @@ const cmd = argv[0] !== undefined && !argv[0].startsWith("--") ? argv[0] : undef
 if (cmd !== undefined && !COMMANDS.includes(cmd)) fail(EXIT.USAGE, `unknown command: ${cmd}; one of ${COMMANDS.join(", ")}`);
 if (argv.includes("--help") || !cmd) { process.stdout.write(usage()); process.exit(argv.includes("--help") ? EXIT.OK : EXIT.USAGE); }
 const opt = parse(cmd, argv.slice(1));
-const state = stateDir();
-({ corpus, quotes, process: processRun, timeline })[cmd](opt, state);
+if (cmd === "measure") measure(opt);
+else ({ corpus, quotes, process: processRun, timeline })[cmd](opt, stateDir());

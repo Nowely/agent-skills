@@ -22,7 +22,7 @@ const { cases: CASES, test } = registry();
 
 const PAGE = "skills/prepare-feedback/SKILL.md";
 const SCRIPT = path.join(ROOT, "skills", "prepare-feedback", "scripts", "prepare-feedback.mjs");
-const COMMANDS = ["corpus", "quotes", "process", "timeline"];
+const COMMANDS = ["corpus", "quotes", "process", "timeline", "measure"];
 let text = "";
 try { text = fs.readFileSync(path.join(ROOT, PAGE), "utf8"); } catch {}
 const front = /^---\n([\s\S]*?)\n---\n/.exec(text)?.[1] ?? "";
@@ -57,7 +57,7 @@ test("the page calls the script in one indented line",
   () => /^ {7}node "<skill-dir>\/scripts\/prepare-feedback\.mjs" <command>/m.test(text)
     || "no line reads `       node \"<skill-dir>/scripts/prepare-feedback.mjs\" <command> …`");
 
-test("the page names each of the script's four commands",
+test("the page names each of the script's commands",
   "a command the page never names is one the coordinator never runs, and the step it serves is done by hand",
   () => {
     const missing = COMMANDS.filter((c) => !new RegExp("`" + c + "[` ]").test(text));
@@ -718,8 +718,8 @@ test("R1 process writes measures/process.json with a row per task, a row per age
     if (r.code !== 0) return `exit ${r.code}: ${r.err.slice(0, 200)}`;
     const problems = [];
     const want = [
-      "TASKS=3", "WALL=9608", "ACTIVE=3175 GAP=600s", "USER=3749", `GAPS=2 LARGEST=1784 at ${inT3(saysText(thread(8)))}`,
-      "COORD=2700 share=78% cache_read=74% api_calls=20", "AGENTS=3 tokens=270 share=8%", "CODEX=4 tokens=500 share=14% nonzero_exit=1",
+      "TASKS=3 corpus_format=2", "WALL=9608", "ACTIVE=3175 GAP=600s", "USER=3749", `GAPS=2 LARGEST=1784 at ${inT3(saysText(thread(8)))}`,
+      "COORD=2700 share=78% input_share=78% cache_read=74% api_calls=20", "AGENTS=3 tokens=270 share=8% input_share=8%", "CODEX=4 tokens=500 share=14% input_share=14% nonzero_exit=1",
       "TOOLS=Bash:7 Agent:4 Read:2 Skill:2 mcp:1", `REPEATS=2 MOST=2x at T1.s3:${lineOf(A3, isCall("ls tests"))}`,
       `OUTPUTS=5000 at ${lineIn(MAIN, (x) => x.message?.content?.[0]?.content?.length === 5000)}`,
     ];
@@ -1071,7 +1071,7 @@ test("R6 a continuation is recorded with its pause and what its first call start
     return problems.length === 0 || problems.join("; ");
   });
 
-test("R7 the contract audit counts the coordinator's writes outside its temporary scope, shell outputs over 20 lines, whole-file reads and check runs, and the duplicates audit a path written by two agents, as counts and addresses with no path",
+test("R7 the contract audit counts the coordinator's writes outside its run directory, shell outputs over 20 lines, whole-file reads and check runs, and the duplicates audit a path written by two agents, as counts and addresses with no path",
   "the coordinator's contract keeps it small and its own writes inside its run; a path two agents wrote is double work or a race; the counts are what the answer's check reads, and a report may cite measures/, so no path enters them",
   async () => {
     const p = await ctxProcess();
@@ -1079,7 +1079,9 @@ test("R7 the contract audit counts the coordinator's writes outside its temporar
     const a = p.json.totals.audits, id = taskOf(p, X.main).id;
     const got = [a.contract.outsideWrites.count, a.contract.longOutputs.count, a.contract.longOutputs.max, a.contract.wholeReads.count, a.contract.checkRuns.count, a.duplicates.paths, a.duplicates.at[0]?.length];
     const problems = [];
-    if (JSON.stringify(got) !== JSON.stringify([1, 1, 25, 1, 1, 1, 2])) problems.push(`audits ${JSON.stringify(got)}`);
+    // No card was named in this transcript, so the run directory is unknown and the outside writes are unavailable, not 0.
+    if (JSON.stringify(got) !== JSON.stringify([null, 1, 25, 1, 1, 1, 2])) problems.push(`audits ${JSON.stringify(got)}`);
+    if (!a.contract.outsideWrites.unavailable || !p.out.includes("outside_writes=unavailable")) problems.push("outside writes are not reported unavailable without a run directory");
     if (JSON.stringify(a.duplicates.at[0]?.map((x) => x.split(":")[0])) !== JSON.stringify([`${id}.s2`, `${id}.s3`])) problems.push(`duplicate writers ${JSON.stringify(a.duplicates.at)}`);
     const leaks = strings(p.json).filter((s) => s.includes("/work") || s.includes("shared.txt") || s.includes("outside.txt") || /^[0-9a-f]{64}$/.test(s));
     if (leaks.length) problems.push(`process.json carries a path or a hash: ${JSON.stringify(leaks.slice(0, 3))}`);
@@ -1176,6 +1178,302 @@ test("R9 the owner audit counts the coordinator's approval turns and its mention
     if (plain.code !== 0 || bareJson.totals.audits.card !== undefined) problems.push("without --card the card audit is still there or process failed");
     const missing = await run(["process", "--run", value(c.out, "RUN"), "--card", path.join(world, "nope.md")]);
     if (missing.code !== 2 && missing.code !== 10) problems.push(`a missing card file exit ${missing.code}`);
+    return problems.length === 0 || problems.join("; ");
+  });
+
+
+// ------------------------------------------------------------------ the 0.56.1 audits and counters
+
+const pad2 = (m) => String(m).padStart(2, "0");
+const atH = (h) => (m, s_ = "00") => `2026-10-03T${pad2(h)}:${pad2(m)}:${s_}.000Z`;
+// A world is one config directory holding one session's transcript (and subagents); corpus then process on it.
+const processWorld = async (config, slug, extra = []) => {
+  const c = await run(["corpus", "--slug", slug, "--all-sessions"], { CLAUDE_CONFIG_DIR: config });
+  if (c.code !== 0) return { error: `corpus exit ${c.code}: ${c.err.slice(0, 200)}` };
+  const dir = value(c.out, "RUN");
+  const r = await run(["process", "--run", dir, ...extra]);
+  if (r.code !== 0) return { error: `process exit ${r.code}: ${r.err.slice(0, 200)}` };
+  return { dir, out: r.out, json: JSON.parse(fs.readFileSync(path.join(dir, "measures", "process.json"), "utf8")) };
+};
+
+// E225 and E238: the run directory the coordinator named with --card, a Write to the plugin's own source, redirects
+// and tee, and commands that mention a check without running one.
+const RUN7 = "/tmp/entrust/proj/run-aaaaaaaaaaaa";
+const config7 = path.join(world, "config7"), Q7 = uuid("7"), at13 = atH(13);
+const Q7MAIN = [[at13(0), human("go")]];
+const step7 = (blocks, res = "ok") => { Q7MAIN.push([at13(Q7MAIN.length), api(OPUS, 1000, blocks)], [at13(Q7MAIN.length + 1), result(res)]); return Q7MAIN.length - 1; };
+const BASH7 = {
+  card: `node /p/card.mjs show --card ${RUN7}/card.md`,
+  inWrite: null, // a Write inside the run
+  redirectIn: `echo a > ${RUN7}/a.txt`,
+  redirectOut: "echo b >> /home/u/notes.txt",
+  tee: "ls 2>&1 | tee /project/out.log",
+  devNull: "ls > /dev/null",
+  cat: "cat evals/x.test.mjs",
+  cardAdd: `node /p/card.mjs add --card ${RUN7}/card.md decision --text "ran node x.test.mjs" --reason r`,
+  cdTest: "cd /p && node evals/y.test.mjs",
+  capture: `node /p/capture-check.mjs --label q --ledger ${RUN7}/ledgers/W1.jsonl -- 'ls'`,
+  npm: "FOO=1 npm test",
+  grep: "grep -n capture-check README.md",
+};
+const L7 = {};
+L7.card = step7([{ tool: "Bash", input: { command: BASH7.card } }]);
+step7([{ tool: "Write", input: { file_path: `${RUN7}/briefs/W1.md`, content: "x" } }]);
+L7.plugin = step7([{ tool: "Write", input: { file_path: "/project/agent-skills/plugins/entrust/plugin/skills/test.md", content: "x" } }]);
+step7([{ tool: "Bash", input: { command: BASH7.redirectIn } }]);
+L7.redirectOut = step7([{ tool: "Bash", input: { command: BASH7.redirectOut } }]);
+L7.tee = step7([{ tool: "Bash", input: { command: BASH7.tee } }]);
+for (const k of ["devNull", "cat", "cardAdd", "cdTest", "capture", "npm", "grep"]) L7[k] = step7([{ tool: "Bash", input: { command: BASH7[k] } }]);
+transcript(path.join(config7, "projects", "-work-q", `${Q7}.jsonl`), Q7, "/work/q", Q7MAIN);
+
+test("E225 the outside writes are compared with the run directory the coordinator used: a Write to the plugin's source, a redirect and a tee are outside, a write or redirect inside the run is not, and a run that names none is unavailable",
+  "a path pattern called /project/agent-skills/plugins/entrust/plugin/skills/test.md a run-directory write, and a shell redirect was not seen at all, so the contract audit read 0 for a worker that wrote the plugin through the shell",
+  async () => {
+    const p = await processWorld(config7, "contract7");
+    if (p.error) return p.error;
+    const o = p.json.totals.audits.contract.outsideWrites, id = p.json.tasks[0].id;
+    const want = [L7.plugin, L7.redirectOut, L7.tee].map((l) => `${id}:${l}`);
+    const problems = [];
+    // A step is an API call record then its result; the address is the call's line.
+    if (o.count !== 3) problems.push(`outside writes ${JSON.stringify(o)}`);
+    if (JSON.stringify([...(o.at ?? [])].sort()) !== JSON.stringify([...want].sort())) problems.push(`addresses ${JSON.stringify(o.at)}, expected ${JSON.stringify(want)}`);
+    if (!p.out.includes("outside_writes=3")) problems.push(`summary ${p.out.split("\n").find((l) => l.startsWith("AUDIT_CONTRACT"))}`);
+    return problems.length === 0 || problems.join("; ");
+  });
+
+test("E238 a check is a command that runs one: capture-check, a *.test.mjs run by node (after cd or an env prefix), npm test; a cat of a test file, a card.mjs add whose text names one and a grep for capture-check are not",
+  "the audit counted every Bash call whose text mentioned a test file, so a coordinator's card writes read as project checks",
+  async () => {
+    const p = await processWorld(config7, "checks7");
+    if (p.error) return p.error;
+    const c = p.json.totals.audits.contract.checkRuns, id = p.json.tasks[0].id;
+    const want = [L7.cdTest, L7.capture, L7.npm].map((l) => `${id}:${l}`);
+    const problems = [];
+    if (c.count !== 3 || JSON.stringify([...c.at].sort()) !== JSON.stringify([...want].sort())) problems.push(`checks ${JSON.stringify(c)}, expected ${JSON.stringify(want)}`);
+    return problems.length === 0 || problems.join("; ");
+  });
+
+// E234: one agent hands back 25 lines, is continued, and hands back 3.
+const config8 = path.join(world, "config8"), Q8 = uuid("8"), at14 = atH(14);
+const Q8MAIN = [
+  [at14(0), human("go")],
+  [at14(1), call("Agent", { model: "sonnet", description: "Sonnet R1: x" })],
+];
+const q8call = lastCall;
+Q8MAIN.push([at14(2), result("launched", { returned: { status: "async_launched", isAsync: true, agentId: "r1", resolvedModel: SONNET } })],
+  [at14(3), handBack("r1", lines(25, 2))], [at14(4), handBack("r1", lines(3, 2))]);
+transcript(path.join(config8, "projects", "-work-r", `${Q8}.jsonl`), Q8, "/work/r", Q8MAIN);
+transcript(path.join(config8, "projects", "-work-r", Q8, "subagents", "agent-r1.jsonl"), Q8, "/work/r", [[at14(2, "10"), { ...brief("go"), agentId: "r1" }]], { isSidechain: true });
+write(path.join(config8, "projects", "-work-r", Q8, "subagents", "agent-r1.meta.json"), [JSON.stringify({ agentType: "general-purpose", description: "Sonnet R1: x", toolUseId: q8call })]);
+
+test("E234 each delivered hand-back is counted once at its own event: 25 lines then 3 after a continuation are two returns, one over the allowance, at the address of the long one",
+  "the merge kept the latest hand-back of an agent, so a 25-line return followed by a 3-line one read as one return of 3 lines and none over 13",
+  async () => {
+    const p = await processWorld(config8, "returns8");
+    if (p.error) return p.error;
+    const r = p.json.totals.audits.returns, id = p.json.tasks[0].id;
+    const problems = [];
+    if (r.count !== 2 || r.over.count !== 1 || r.largest?.lines !== 25) problems.push(`returns ${JSON.stringify(r)}`);
+    if (r.over.at?.[0] !== `${id}:${lineOf(Q8MAIN, (r) => r.origin?.kind === "peer")}`) problems.push(`over at ${JSON.stringify(r.over.at)}`);
+    if (!p.out.includes("AUDIT_RETURNS=2 over_13_lines=1")) problems.push(`summary ${p.out.split("\n").find((l) => l.startsWith("AUDIT_RETURNS"))}`);
+    return problems.length === 0 || problems.join("; ");
+  });
+
+// E235: the review's case. Description "Fable X: inspect the old Y output" names rows X and Y; a second call has no saved
+// transcript; a third has no row.
+const config9 = path.join(world, "config9"), Q9 = uuid("9"), at15 = atH(15);
+const Q9MAIN = [[at15(0), human("go")], [at15(1), call("Agent", { model: "fable", description: "Fable X: inspect the old Y output" })]];
+const q9a = lastCall;
+Q9MAIN.push([at15(2), result("done", { returned: { status: "completed", agentId: "c1", totalTokens: 1, resolvedModel: FABLE } })],
+  [at15(3), call("Agent", { model: "sonnet", description: "Sonnet Y: other work" })]);
+const q9b = Q9MAIN.length;
+Q9MAIN.push([at15(4), result("done", { returned: { status: "completed", agentId: "c2", totalTokens: 1, resolvedModel: SONNET } })],
+  [at15(5), call("Agent", { model: "sonnet", description: "Sonnet Z: not on the card" })],
+  [at15(6), result("done", { returned: { status: "completed", agentId: "c3", totalTokens: 1, resolvedModel: SONNET } })]);
+transcript(path.join(config9, "projects", "-work-c", `${Q9}.jsonl`), Q9, "/work/c", Q9MAIN);
+for (const [id, tool] of [["c1", q9a]]) {
+  transcript(path.join(config9, "projects", "-work-c", Q9, "subagents", `agent-${id}.jsonl`), Q9, "/work/c", [[at15(2, "10"), { ...brief("go"), agentId: id }], [at15(2, "20"), { ...api(FABLE, 100, [{ text: "ok" }]), agentId: id }]], { isSidechain: true });
+  write(path.join(config9, "projects", "-work-c", Q9, "subagents", `agent-${id}.meta.json`), [JSON.stringify({ agentType: "general-purpose", description: "Fable X: inspect the old Y output", toolUseId: tool })]);
+}
+const card9 = (() => {
+  const dir = path.join(world, "run9");
+  fs.mkdirSync(dir, { recursive: true });
+  const c = emptyCard();
+  c.launches.push({ id: "X", role: "worker", tier: "top", effort: "medium", brief: "b.md", state: "ended" },
+    { id: "Y", role: "worker", tier: "cheap", effort: "medium", brief: "b.md", state: "ended" },
+    { id: "W", role: "worker", tier: "cheap", effort: "medium", brief: "b.md", state: "ended" });
+  const f = path.join(dir, "card.md");
+  fs.writeFileSync(f, render(c));
+  return f;
+})();
+
+test("E235 a card row joins one launch by the id its description names, not by a word anywhere in it: X and Y are two launches, a launch with no transcript is unavailable, a launch with no row is missing, and a row nothing launched is without a launch",
+  "a description 'Fable X: inspect the old Y output' matched rows X and Y to one agent, and a second call with no transcript dropped out, so two calls, one transcript and two rows reported no discrepancy",
+  async () => {
+    const p = await processWorld(config9, "card9", ["--card", card9]);
+    if (p.error) return p.error;
+    const k = p.json.totals.audits.card, id = p.json.tasks[0].id;
+    const problems = [];
+    const got = [k?.rows, k?.launches, k?.missingRows.count, k?.missingRows.at[0], k?.rowsWithoutLaunch.count, k?.rowsWithoutLaunch.at[0],
+      k?.notJoined.launchesWithoutTranscript.count, k?.notJoined.launchesWithoutTranscript.at[0], k?.tierMismatches.count];
+    const want = [3, 3, 1, `${id}:${lineOf(Q9MAIN, saysText("Sonnet Z"))}`, 1, "row3", 1, `${id}:${q9b}`, 0];
+    if (JSON.stringify(got) !== JSON.stringify(want)) problems.push(`card audit ${JSON.stringify(got)}, expected ${JSON.stringify(want)}`);
+    if (!p.out.includes("card_missing_rows=1 card_rows_without_launch=1 card_tier_mismatches=0 card_unavailable=1")) problems.push(`summary ${p.out.split("\n").find((l) => l.startsWith("AUDIT_OWNER"))}`);
+    return problems.length === 0 || problems.join("; ");
+  });
+
+test("E236 a corpus made before the format version is read as unavailable, not zero, and the output says to rebuild it",
+  "a corpus of an earlier revision lacks spawns, contract, owner and context; process read them as zero launches, zero writes and no coordinator tokens by model, and the runs were compared as if equal",
+  async () => {
+    const c = await run(["corpus", "--slug", "old9", "--all-sessions"], { CLAUDE_CONFIG_DIR: config9 });
+    if (c.code !== 0) return `corpus exit ${c.code}`;
+    const dir = value(c.out, "RUN"), file = path.join(dir, "corpus", "index.json");
+    const idx = JSON.parse(fs.readFileSync(file, "utf8"));
+    if (idx.format !== 2) return `a new corpus has format ${idx.format}`;
+    delete idx.format;
+    for (const e of idx.sessions) { delete e.spawns; delete e.contract; delete e.owner; delete e.context; }
+    fs.writeFileSync(file, JSON.stringify(idx));
+    const r = await run(["process", "--run", dir, "--card", card9]);
+    if (r.code !== 0) return `process exit ${r.code}: ${r.err.slice(0, 200)}`;
+    const t = JSON.parse(fs.readFileSync(path.join(dir, "measures", "process.json"), "utf8")).totals;
+    const a = t.audits, problems = [];
+    if (!(a.tiers.unavailable && a.tiers.launches === null && a.contract.unavailable && a.owner.unavailable && a.card.unavailable)) problems.push(`audits ${JSON.stringify(a).slice(0, 300)}`);
+    if (!t.corpusFormat.rebuild || t.corpusFormat.found !== 1 || t.coordinatorModelsUnavailable !== 1) problems.push(`format ${JSON.stringify(t.corpusFormat)} models ${t.coordinatorModelsUnavailable}`);
+    if (!/^TASKS=1 corpus_format=1 REBUILD=yes/m.test(r.out) || !r.out.includes("AUDIT_TIERS=unavailable") || !r.out.includes("AUDIT_CONTRACT=unavailable")) problems.push(`output ${r.out.slice(0, 300)}`);
+    return problems.length === 0 || problems.join("; ");
+  });
+
+// E237 and E223: the input-side share, a judge's return check, the pinned relay, and the text-match labels. The
+// coordinator's one call carries 100 input tokens and 9000 of output; the agent's carries 1000 of input and no output,
+// so the share of all tokens is 90% and the share of the input side 9%.
+const config10 = path.join(world, "config10"), Q10 = uuid("a"), at16 = atH(16);
+const Q10MAIN = [[at16(0), human("go")]];
+const q10 = (blocks, usage, mid) => { Q10MAIN.push([at16(Q10MAIN.length), api(OPUS, 0, blocks, mid, usage)]); return lastCall; };
+const q10a = q10([{ tool: "Agent", input: { model: "fable", description: "Fable J: judge" } }], { input_tokens: 100, cache_creation_input_tokens: 0, cache_read_input_tokens: 0, output_tokens: 9000 });
+Q10MAIN.push([at16(Q10MAIN.length), result("done", { returned: { status: "completed", agentId: "j1", totalTokens: 1, resolvedModel: FABLE } })]);
+const q10b = q10([{ tool: "Agent", input: { subagent_type: "entrust:relay", description: "Haiku R: relay" } }], { input_tokens: 0, cache_creation_input_tokens: 0, cache_read_input_tokens: 0, output_tokens: 0 });
+Q10MAIN.push([at16(Q10MAIN.length), result("done", { returned: { status: "completed", agentId: "j2", totalTokens: 1, resolvedModel: "claude-haiku-5-5" } })]);
+q10([{ tool: "Agent", input: { description: "Worker W: no model" } }], { input_tokens: 0, cache_creation_input_tokens: 0, cache_read_input_tokens: 0, output_tokens: 0 });
+Q10MAIN.push([at16(Q10MAIN.length), result("done", { returned: { status: "completed", agentId: "j3", totalTokens: 1, resolvedModel: OPUS } })]);
+transcript(path.join(config10, "projects", "-work-j", `${Q10}.jsonl`), Q10, "/work/j", Q10MAIN);
+const jsub = (id, tool, entries) => {
+  transcript(path.join(config10, "projects", "-work-j", Q10, "subagents", `agent-${id}.jsonl`), Q10, "/work/j", entries.map(([ts, r]) => [ts, { ...r, agentId: id }]), { isSidechain: true });
+  write(path.join(config10, "projects", "-work-j", Q10, "subagents", `agent-${id}.meta.json`), [JSON.stringify({ agentType: "general-purpose", description: id, toolUseId: tool })]);
+};
+jsub("j1", q10a, [[at16(1, "10"), brief("go")], [at16(1, "20"), api(FABLE, 0, [{ tool: "Bash", input: { command: "node /p/return.mjs --file /tmp/r.md" } }], undefined, { input_tokens: 1000, cache_creation_input_tokens: 0, cache_read_input_tokens: 0, output_tokens: 0 })],
+  [at16(1, "30"), result("ok")]]);
+jsub("j2", q10b, [[at16(2, "10"), brief("go")], [at16(2, "20"), api("claude-haiku-5-5", 0, [{ text: "ok" }])]]);
+
+test("E237 process prints an input-side share beside the share of all tokens, a judge's return.mjs call is not a top-tier command, and the pinned relay is not an untagged launch",
+  "a coordinator at 77% of all tokens was 25% of the input side, on the other side of the stage 3 threshold; the judge's one required return check and the relay, launched with no model by design, read as breaches",
+  async () => {
+    const p = await processWorld(config10, "counters10");
+    if (p.error) return p.error;
+    const t = p.json.totals, tiers = t.audits.tiers;
+    const problems = [];
+    if (t.coordinatorShare !== 90 || t.coordinatorInputShare !== 9) problems.push(`shares ${t.coordinatorShare} all, ${t.coordinatorInputShare} input`);
+    if (!p.out.includes("COORD=9100 share=90% input_share=9%")) problems.push(`summary ${p.out.split("\n").find((l) => l.startsWith("COORD"))}`);
+    if (tiers.topTierCommands.count !== 0) problems.push(`top-tier commands ${JSON.stringify(tiers.topTierCommands)}`);
+    if (tiers.untagged.count !== 1 || tiers.launches !== 3) problems.push(`untagged ${JSON.stringify(tiers.untagged)} of ${tiers.launches}`);
+    return problems.length === 0 || problems.join("; ");
+  });
+
+test("E223 the approval-ask and card-mention counts are labelled as text matches in the summary, and --help states the limit",
+  "the counts are of English words and two Russian stems; a reader of the line must not take them for a count of asks",
+  async () => {
+    const p = await ctxProcess();
+    if (p.error) return p.error;
+    const line = p.out.split("\n").find((l) => l.startsWith("AUDIT_OWNER")) ?? "";
+    const problems = [];
+    if (!/approval_asks_text_match=\d+ card_outside_moments_text_match=\d+/.test(line)) problems.push(`summary ${line}`);
+    if (!/text matches/.test((await run(["--help"])).out)) problems.push("--help does not say so");
+    return problems.length === 0 || problems.join("; ");
+  });
+
+// measure: two sessions in two projects; the state directory is empty and never written, the other session never opened.
+const config11 = path.join(world, "config11"), MA = uuid("b"), MB = uuid("c"), at17 = atH(17);
+const state11 = path.join(world, "state11"), out11 = path.join(world, "out11"), run11 = path.join(world, "run11");
+fs.mkdirSync(state11); fs.mkdirSync(out11); fs.mkdirSync(path.join(run11, "x"), { recursive: true });
+const MAMAIN = [[at17(0), human("measure me")]];
+const m11 = (blocks, res) => { MAMAIN.push([at17(MAMAIN.length), api(OPUS, 1000, blocks)]); if (res) MAMAIN.push([at17(MAMAIN.length), result(res)]); return lastCall; };
+const ma1 = m11([{ tool: "Agent", input: { model: "sonnet", description: "Sonnet WA: part" } }], "done");
+MAMAIN.push([at17(MAMAIN.length), handBack("m1", lines(20, 2))]);
+m11([{ tool: "Write", input: { file_path: path.join(path.dirname(cardFile), "inside.md"), content: "x" } }], "ok");
+m11([{ tool: "Write", input: { file_path: "/work/elsewhere.md", content: "x" } }], "ok");
+transcript(path.join(config11, "projects", "-work-a", `${MA}.jsonl`), MA, "/work/a", MAMAIN);
+transcript(path.join(config11, "projects", "-work-a", MA, "subagents", "agent-m1.jsonl"), MA, "/work/a", [[at17(1, "10"), { ...brief("go"), agentId: "m1" }], [at17(1, "20"), { ...api(SONNET, 500, [{ text: "ok" }]), agentId: "m1" }]], { isSidechain: true });
+write(path.join(config11, "projects", "-work-a", MA, "subagents", "agent-m1.meta.json"), [JSON.stringify({ agentType: "general-purpose", description: "Sonnet WA: part", toolUseId: ma1 })]);
+transcript(path.join(config11, "projects", "-work-b-secret", `${MB}.jsonl`), MB, "/work/b-secret", [[at17(0), human("the other session secretword")], [at17(1), api(OPUS, 5000, [{ text: "secretword" }])]]);
+
+test("measure reads one session by its id and its subagents, writes process.json into --out only, and with the other session's project directory and the state directory closed to it still prints what process prints; --card is accepted",
+  "routine measurement at step 7 surveyed every session, wrote the selected transcript's text to the state directory and named the others; the run's own counters need none of that",
+  async () => {
+    const perm = ["--experimental-permission", "--permission"].find((f) => process.allowedNodeEnvironmentFlags.has(f));
+    const P = path.join(config11, "projects");
+    // Node's permission model, when this node has it: only skills/, the projects directory, A's project and --out and the card's directory are readable, only --out writable.
+    const flags = perm ? [perm, `--allow-fs-read=${path.join(ROOT, "skills")}/*`, `--allow-fs-read=${P}`, `--allow-fs-read=${path.join(P, "-work-a")}`, `--allow-fs-read=${path.join(P, "-work-a")}/*`,
+      `--allow-fs-read=${out11}`, `--allow-fs-read=${out11}/*`, `--allow-fs-write=${out11}`, `--allow-fs-write=${out11}/*`,
+      `--allow-fs-read=${path.dirname(cardFile)}`, `--allow-fs-read=${path.dirname(cardFile)}/*`] : [];
+    const r = await spawnNode([...flags, SCRIPT, "measure", "--session", MA, "--out", out11, "--card", cardFile],
+      { env: { ENTRUST_STATE_DIR: state11, CLAUDE_CONFIG_DIR: config11, CODEX_HOME: codexHome }, cwd: world, killAfterMs: 30000 }).done;
+    if (r.code !== 0) return `measure exit ${r.code}: ${r.err.slice(0, 300)}`;
+    const problems = [];
+    const file = path.join(out11, "process.json");
+    const j = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : null;
+    if (!j) return "no process.json in --out";
+    if (fs.readdirSync(state11).length) problems.push(`the state directory holds ${fs.readdirSync(state11).join(",")}`);
+    if (JSON.stringify(fs.readdirSync(out11)) !== JSON.stringify(["process.json"])) problems.push(`--out holds ${fs.readdirSync(out11).join(",")}`);
+    if (j.totals.tasks !== 1 || j.agents.length !== 1 || j.totals.apiCalls !== 3) problems.push(`one session expected: tasks ${j.totals.tasks}, agents ${j.agents.length}, api calls ${j.totals.apiCalls}`);
+    if (strings(j).some((x) => /secret|work-b|elsewhere|\/work/.test(x) || x.includes(MB))) problems.push("process.json names the other session or a path");
+    const k = j.totals.audits.card;
+    if (!k || k.rows !== 2 || k.launches !== 1 || k.rowsWithoutLaunch.count !== 1) problems.push(`card audit ${JSON.stringify(k)}`);
+    if (j.totals.audits.contract.outsideWrites.count !== 1) problems.push(`outside writes ${JSON.stringify(j.totals.audits.contract.outsideWrites)}`);
+    if (j.totals.audits.returns.over.count !== 1) problems.push(`returns ${JSON.stringify(j.totals.audits.returns)}`);
+    const printed = r.out.trim().split("\n");
+    if (!printed[0].startsWith("TASKS=1") || printed.at(-1) !== "FILE=process.json" || !r.out.includes("input_share=")) problems.push(`printed ${printed.slice(0, 2).join(" | ")} ... ${printed.at(-1)}`);
+    if (r.out.includes(MB) || r.out.includes("secret")) problems.push("the output names the other session");
+    // A second measure into the same --out is refused, a missing session and an id that is a path are usage errors.
+    const again = await run(["measure", "--session", MA, "--out", out11], { CLAUDE_CONFIG_DIR: config11 });
+    if (again.code !== 10) problems.push(`a second measure exit ${again.code}`);
+    const none = await run(["measure", "--session", uuid("d"), "--out", out11], { CLAUDE_CONFIG_DIR: config11 });
+    const dots = await run(["measure", "--session", "../x", "--out", out11], { CLAUDE_CONFIG_DIR: config11 });
+    if (none.code !== 2 || dots.code !== 2) problems.push(`usage exits ${none.code}, ${dots.code}`);
+    return problems.length === 0 || problems.join("; ");
+  });
+
+
+// E235, the external branch: a card row for an external agent has no Agent call to join, and the session ran a Codex
+// run. One row (E1) is launched by Agent, one (E2) is the external run's; the second is unavailable, not a missing launch.
+const config12 = path.join(world, "config12"), Q12 = uuid("e"), at18 = atH(18);
+const Q12MAIN = [[at18(0), human("go")], [at18(1), call("Agent", { model: "sonnet", description: "Sonnet E1: native" })]];
+const q12a = lastCall;
+Q12MAIN.push([at18(2), result("done", { returned: { status: "completed", agentId: "e1", totalTokens: 1, resolvedModel: SONNET } })],
+  [at18(3), call("Bash", { command: "node /p/agent-run.mjs --run E2" })], [at18(4), result(`REPORT=${reportR1}\n`)]);
+transcript(path.join(config12, "projects", "-work-e", `${Q12}.jsonl`), Q12, "/work/e", Q12MAIN);
+transcript(path.join(config12, "projects", "-work-e", Q12, "subagents", "agent-e1.jsonl"), Q12, "/work/e", [[at18(2, "10"), { ...brief("go"), agentId: "e1" }], [at18(2, "20"), { ...api(SONNET, 100, [{ text: "ok" }]), agentId: "e1" }]], { isSidechain: true });
+write(path.join(config12, "projects", "-work-e", Q12, "subagents", "agent-e1.meta.json"), [JSON.stringify({ agentType: "general-purpose", description: "Sonnet E1: native", toolUseId: q12a })]);
+const card12 = (() => {
+  const dir = path.join(world, "run12");
+  fs.mkdirSync(dir, { recursive: true });
+  const c = emptyCard();
+  c.launches.push({ id: "E1", role: "worker", tier: "cheap", effort: "medium", brief: "b.md", state: "ended" },
+    { id: "E2", role: "worker", tier: "strong", effort: "medium", brief: "b.md", state: "ended" });
+  const f = path.join(dir, "card.md");
+  fs.writeFileSync(f, render(c));
+  return f;
+})();
+
+test("E235 a card row that no Agent call joins, in a session that also ran an external agent, is reported unavailable, not as a row without a launch",
+  "an external launch is a command, not an Agent call, so no description carries its id; counting its row as a missing launch would call a delivered external run a card error",
+  async () => {
+    const p = await processWorld(config12, "external12", ["--card", card12]);
+    if (p.error) return p.error;
+    const k = p.json.totals.audits.card;
+    const got = [p.json.agents.filter((a) => a.type === "codex").length, k?.rows, k?.launches, k?.missingRows.count, k?.rowsWithoutLaunch.count,
+      k?.notJoined.rowsPossiblyExternal.count, k?.notJoined.rowsPossiblyExternal.at[0], k?.notJoined.launchesWithoutTranscript.count, k?.tierMismatches.count];
+    const problems = [];
+    if (JSON.stringify(got) !== JSON.stringify([1, 2, 1, 0, 0, 1, "row2", 0, 0])) problems.push(`card audit ${JSON.stringify(got)}`);
+    if (!p.out.includes("card_missing_rows=0 card_rows_without_launch=0 card_tier_mismatches=0 card_unavailable=1")) problems.push(`summary ${p.out.split("\n").find((l) => l.startsWith("AUDIT_OWNER"))}`);
     return problems.length === 0 || problems.join("; ");
   });
 
