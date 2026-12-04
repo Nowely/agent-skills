@@ -417,6 +417,33 @@ test("status shows the configured model as DEFAULT even while the server's own d
 });
 // The listing helper behind status: poll until the list is non-empty and unchanged, or until the cap.
 const LISTING = { pollMs: 20, settleMs: 100, capMs: 2000 };
+// The listing helper reads performance.now() and AbortSignal.timeout(capMs); client.mjs takes no injected clock. These two cases
+// run it in a child process whose clock is the number of catalogue reads (TICK ms per read) and whose cap is the read number
+// CAP_READS, so neither the settle interval nor the cap depends on how fast the host schedules the polls. The child's own
+// globals are changed, not this process's, because the suite's lanes run other listings at the same time.
+const TICK = 20, FAKE_CAP_MS = 777_777;
+const CLIENT_URL = new URL("../plugin/skills/opencode/scripts/client.mjs", import.meta.url).href;
+const CHILD = `
+const { Client } = await import(${JSON.stringify(CLIENT_URL)});
+const o = JSON.parse(process.env.OPTS);
+let reads = 0; const ctl = new AbortController();
+const realFetch = globalThis.fetch;
+globalThis.fetch = (u, i) => {
+  if (/\\/api\\/model(\\?|$)/.test(String(u))) { reads++; if (reads === o.capReads) ctl.abort(); }
+  return realFetch(u, i);
+};
+performance.now = () => o.tick * reads;
+const realTimeout = AbortSignal.timeout;
+AbortSignal.timeout = (ms) => ms === o.capMs ? ctl.signal : realTimeout.call(AbortSignal, ms);
+const { models, settled } = await new Client({ config: { url: o.url } }).listModels(o.cwd, o.listing);
+console.log(JSON.stringify({ settled, models: models.length, reads }));
+`;
+async function listOnFakeClock(s, listing, capReads) {
+  const env = { OPTS: JSON.stringify({ url: s.url, cwd, tick: TICK, capMs: FAKE_CAP_MS, capReads, listing: { pollMs: 20, ...listing, capMs: FAKE_CAP_MS } }) };
+  const r = await spawnNode(["--input-type=module", "-e", CHILD], { env, killAfterMs: 30_000 }).done;
+  assert.equal(r.code, 0, r.out);
+  return JSON.parse(r.out.trim().split("\n").pop());
+}
 const ids = (models) => models.map((m) => m.id);
 test("the settled listing waits through an empty read and a changing list, then returns the unchanged one", async () => {
   const s = await fakeOpenCode();
@@ -500,9 +527,11 @@ test("the settle interval starts when the inventory became ready, not when the l
   try {
     assert.equal(typeof Client.prototype.listModels, "function");
     s.pluginAt = (read) => read < 5 ? [] : [{ id: "p" }];
-    const { settled } = await new Client({ config: { url: s.url } }).listModels(cwd, LISTING);
-    assert.equal(settled, true);
-    assert.ok(catalogueReads(s) >= 8, `a list unchanged since read 1 still waits settleMs after the inventory is ready at read 5: ${catalogueReads(s)} reads`);
+    // Clock = reads x TICK: the list is unchanged since read 1 (t=20), the inventory is ready at read 5 (t=100), so the
+    // list is settled at the first read 100 ms later: read 10. Counted from the last change it would settle at read 6.
+    const out = await listOnFakeClock(s, { settleMs: 100 }, 200);
+    assert.equal(out.settled, true);
+    assert.equal(out.reads, 10, `a list unchanged since read 1 still waits settleMs after the inventory is ready at read 5: ${out.reads} reads`);
   } finally { await s.close(); }
 });
 test("a listing compares the order it returns: release dates that flip the first model late leave it unsettled until the new first has held", async () => {
@@ -549,12 +578,13 @@ test("a stable list whose inventory was ready early stays settled at the cap, an
   const s = await fakeOpenCode();
   try {
     assert.equal(typeof Client.prototype.listModels, "function");
-    s.pluginDelayAt = (read) => read >= 2 ? 1500 : 0;
-    const out = await new Client({ config: { url: s.url } }).listModels(cwd, { pollMs: 20, settleMs: 50, capMs: 600, untilCap: true });
+    // Clock = reads x TICK, cap = read 12: settleMs 50 is reached at read 4 (t=80, readyAt and the last change at t=20) and the
+    // list stays settled to the cap. An inventory read again after it was ready would show in pluginReads below.
+    const out = await listOnFakeClock(s, { settleMs: 50, untilCap: true }, 12);
     assert.equal(out.settled, true);
-    assert.equal(out.models.length, 3);
+    assert.equal(out.models, 3);
     assert.equal(pluginReads(s), 1, "the inventory's readiness is monotonic: it is read until ready, then not again");
-    assert.ok(catalogueReads(s) >= 4, `reads: ${catalogueReads(s)}`);
+    assert.equal(out.reads, 12, "the cap is read 12, so the listing ran to it");
   } finally { await s.close(); }
 });
 test("a listing retries 503, starts its window at the first response, and returns the last good list when a read stalls past the cap", async () => {
