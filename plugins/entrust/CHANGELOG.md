@@ -65,7 +65,9 @@ forensics remain in the repository references and release notes.
   resolver.
 - rnd puts a reflection's mark on a matter the user already decided by an attributable decision to the user again
   only with a fact they did not have when deciding; otherwise it stays in its agent's return, which the report names.
-  A reader's finding removes a line only as Facts allows, so writing.md agrees with the gate.
+  A reader's finding removes a line only as Facts allows, so writing.md agrees with the gate. Step 9's report names
+  the scorecard file, the count of `answers.md`'s departures and the returns that keep marks on decided matters, and
+  the auditor's marks go into the report except as that rule says.
 
 ## 0.55.1 — 2026-12-03
 

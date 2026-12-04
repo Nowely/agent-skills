@@ -140,6 +140,8 @@ else the user's.
    - what changed;
    - what was checked, and how it came out;
    - each agent's marks, or why it did not run;
+   - `scorecard.md`, the count of `answers.md`'s departures the auditor's tables hold, and each return that keeps a
+     mark on a matter the user already decided, by file;
    - objections still open;
    - what was promised or started and is left open, and, where step 2's file exists, each part of the plan and each
      thing promised or started outside it that the file does not mark done;

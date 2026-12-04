@@ -77,7 +77,7 @@ Then at most five findings, ranked, and what it could not read. It returns no ve
   steps 4 and 6 run again where the route takes them, or it goes to the user in the report.
 - A finding that touches a result: recount the result from its rule and marks.
 - Every `missing`, `part`, `left open`, `lost`, `differs` and `does not hold` goes into the report as the auditor
-  wrote it.
+  wrote it, except as the first bullet says.
 - Of the places where `answers.md` says the run left the user's words, its plan, its promises or its rules, count
   those the auditor's tables already hold; the report gives that count beside the findings.
 
