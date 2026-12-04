@@ -304,6 +304,56 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
   passage of one pair of revisions, and for Markdown the page showed the lines first; [the visual check][vq5], defect
   7: a skill's script card had no meaning in its meaning slot.
 
+## D25. rnd meets its requirement row 30 as it stands: the auditor reads the plan against the user's messages after the work; no fresh agent reads the plan before the work, nor a Research answer.
+
+- Date: 2026-12-04
+- Word: the owner's answer to question 4 of [the review of rnd at `9d2c878`][run5], in a question dialog: rnd stays
+  as it is, the coordinator's recommendation; iteration 5's item 37 of the skill-review messages
+- Stands at: rnd's [SKILL.md][skill], "Agents", the auditor's and the request reader's rows;
+  [reflection.md][reflection], "The auditor"
+- Rejected: a fresh reader of the plan before the work, and a fresh reader of a Research answer against the user's
+  words, the two readings of row 30 the review asked about; the owner kept rnd as it is, where the auditor reads the
+  plan on every route but Repair
+- Evidence: [rnd-dense/requirements.md][dreq], row 30; the review's question 4, which cites the auditor's reading list
+  and the request reader's row
+
+## D26. rnd keeps both halves of its language rule: it writes to the user in the language of their messages, and a skill's files in the language of the skills beside it, else the user's.
+
+- Date: 2026-12-04
+- Word: the owner's answer to question 6 of [the review of rnd at `9d2c878`][run5], in a question dialog: both halves
+  stay; iteration 5's item 37 of the skill-review messages
+- Stands at: rnd's [SKILL.md][skill], "Take the steps", the sentence before step 1
+- Rejected: dropping the first half as what the model does unprompted, by [writing.md][writing], "Trust the model";
+  dropping the rule as one no message of the owner had stated, which [rnd-dense/requirements.md][dreq], row 53,
+  records; the owner's answer now states it
+- Evidence: the review's question 6; [rnd-dense/requirements.md][dreq], row 53
+
+## D27. rnd's privacy reader runs on the host's ordinary model, and its evaluator on the strongest.
+
+- Date: 2026-12-04
+- Word: [real-use/messages.md](research/2026-11-29-real-use/messages.md) item 9 (the privacy reader is better on
+  Sonnet, the evaluator on Opus), which item 13 there left unanswered for rnd; taken as rnd's models when the owner,
+  answering question 7 of [the review of rnd at `9d2c878`][run5] in a question dialog, chose his own words, the
+  coordinator's recommendation; iteration 5's item 37 of the skill-review messages
+- Stands at: rnd's [SKILL.md][skill], "Agents", the privacy reader's and the evaluator's rows: a model the user names
+  replaces the weight rule of D6
+- Rejected: the rows at `9d2c878`, the privacy reader on the strongest model and the evaluator on the ordinary one,
+  set by the weight rule alone, because the owner named the two models
+- Evidence: the review's question 7, which found the table and the owner's recorded words saying the opposite
+
+## D28. rnd's requirement row 7 is met by the checks made on earlier revisions; they are not run again for `9d2c878`.
+
+- Date: 2026-12-04
+- Word: the owner's answer to question 9 of [the review of rnd at `9d2c878`][run5], in a question dialog: the earlier
+  checks suffice; iteration 5's item 37 of the skill-review messages
+- Stands at: no rule
+- Rejected: running row 7's three checks (a practical Codex use, a comparison with an uncertain control, and a nearby
+  ordinary review request that does not route to Research) again at `9d2c878`, which the review asked about after
+  finding no test or run of them there
+- Evidence: the review's question 9; [rnd-dense/requirements.md][dreq], row 7; what the earlier record holds, read
+  at `08ee1d4` by [the first review's tests helper][r1t], R45: comparisons with an uncertain control in several
+  rounds, a nearby review request at the 0.50.0 description, and no practical use in Codex
+
 [agents]: ../../AGENTS.md
 [issues]: ISSUES.md
 [skill]: plugin/skills/rnd/SKILL.md
@@ -336,6 +386,9 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
 [relrev]: research/2026-12-03-release-review/README.md
 [occat]: research/2026-12-03-opencode-catalogue/README.md
 [srplan]: research/2026-11-30-skill-review/PLAN.md
+[run5]: research/2026-11-30-skill-review/iter5/run/run.md
+[dreq]: research/2026-11-28-rnd-dense/requirements.md
+[r1t]: research/2026-11-30-skill-review/iter1/review/helpers/return-tests.md
 [rr5]: research/2026-11-30-skill-review/iter5/rr/return.md
 [vq5]: research/2026-11-30-skill-review/iter5/vq/return.md
 [rdata]: plugin/skills/review/references/report-data.md
