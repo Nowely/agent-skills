@@ -89,7 +89,6 @@ D4, with an outside critic on each choice.
 ## Open for the owner
 
 - The nine questions of the v0 review, on its page ([iter1/review/response.md](iter1/review/response.md)).
-- Plan 8, iteration 6 (below): waits for the owner's word.
 
 ## The owner's review comment on PR #128 (2026-11-30 11:36; historical intake)
 
@@ -155,7 +154,7 @@ after the assessment [iter5/rr](iter5/rr/return.md), [iter5/vq](iter5/vq/return.
 | 12-04 | owner (item 39, paraphrased): the retired facts stand; fix the ritual that put a decided matter back, not the facts; real use of the cycle comes later, in another PR and version; go to the goal without dwelling on minor points; the cheap test first | done; decision 81 |
 | 12-04 | the v3 record, the loop's and the reflection's evidence, every version's review indexed in README.md, metrics | committed after privacy reads (`726a17c`, `90a7008`, next) |
 
-Next: plan 8, iteration 6, the last of this PR, waits for the owner. Its outline: two cheap tests first (does the rule
+Iteration 6 by [plan 8](plan-8.md), the last of this PR, approved by the owner (item 40); step 0's two tests run. Its outline: two cheap tests first (does the rule
 of one meaning decide the units the readers cut differently; does a reader of the meanings alone find what the 20
 findings lack); then one writer pass by their results (the cut checkable, a direction over the meanings if it pays,
 `multi` as a skill review's default Mode, rnd's ritual of item 39); checks; reflection; entrust's version bump. Left to
