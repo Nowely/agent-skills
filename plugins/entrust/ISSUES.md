@@ -27,7 +27,7 @@ meanings, requirements and routes of iteration 5's review record of rnd at `9d2c
 returned 20 findings on rnd's text, each with its meanings, their places and a one-line change
 (`research/2026-11-30-skill-review/iter6/t2/return.md`). A verifier then read each against rnd at `e7576fc` and the
 owner's decisions (`research/2026-11-30-skill-review/iter6/t2v/return.md`). Left out here: 1 and 2, fixed since
-(b627fcc, by the owner's answer to the review's Q5; 612a802); 6, 11 and 12, decided (D25; D2 and D9; Q3's
+(b627fcc, by the owner's answer to the review's Q5; 612a802); 6, 11 and 12, decided (D27; D2 and D9; Q3's
 `return-list`, item 36); 8, 9 and 13, refuted (Claude's adapter settles step 4's check, research.md allows a
 restriction, and with no record both readings act alike); 16, fixed in the change that gave these states (step 9 now
 names the scorecard, the count of `answers.md`'s departures and the returns that keep marks on matters decided).

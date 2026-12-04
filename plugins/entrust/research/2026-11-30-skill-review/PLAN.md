@@ -151,7 +151,7 @@ after the assessment [iter5/rr](iter5/rr/return.md), [iter5/vq](iter5/vq/return.
 | 12-03 | protocol and the determinism rule frozen before the reviewer starts | done (`8071d0b`, [iter5/run/](iter5/run/)) |
 | 12-03/04 | review v3 run on rnd at `9d2c878` (multi: reviewer Fable; helpers behavior, necessity, design Opus, tests Sonnet; critic Fable; verifier Sonnet) | done: 82 blocks, 351 meanings, 6 routes, 20 findings, 11 questions; about 58 min without the pause on a usage limit; 2.25M tokens (a lower bound); the page sent to the owner; the record stays in the run directory until the reflection's privacy read |
 | 12-04 | determinism measurement by [determinism-rule-b.md](iter5/run/determinism-rule-b.md): key, blind pass B, judge | done, **row 2**: the same meanings cut differently ([result.md](iter5/determinism/result.md)); committed |
-| 12-04 | the owner's answers to the review's 11 questions (the reviewer's recommendation for six; five by question dialogs with variants, not the page's export); no second blind reader | done; D25–D28 |
+| 12-04 | the owner's answers to the review's 11 questions (the reviewer's recommendation for six; five by question dialogs with variants, not the page's export); no second blind reader | done; D27–D30 |
 | 12-04 | the loop's rnd Change (plan approved with question 1: retire by an attributable decision): the `skill reviewer` offer row and the answers' edits; the gate counts only `<dir>` and its linked pages; dispositions reader 16 of 16 `holds`; verifier | done (`2e966bc`, `b627fcc`, `c8a23fe`, `f24fa56`, `229169c`) |
 | 12-04 | reflection: request reader, `answers.md`, auditor, critic of direction, scorecard ([iter5/reflect/](iter5/reflect/)) | done |
 | 12-04 | owner (item 39, paraphrased): the retired facts stand; fix the ritual that put a decided matter back, not the facts; real use of the cycle comes later, in another PR and version; go to the goal without dwelling on minor points; the cheap test first | done; decision 81 |
@@ -169,7 +169,7 @@ after the assessment [iter5/rr](iter5/rr/return.md), [iter5/vq](iter5/vq/return.
 | entrust's version bump in its own commit, CHANGELOG release entry | next |
 
 Left to the real-use PR: a timed continuation review on rnd (item 32's cost), a rewrite shown by a run, the rnd gate's
-gaps (findings 0, 1, 4, 8, 11, 17), E219, E220.
+gaps (findings 0, 1, 4, 8, 11, 17), E231, E232.
 
 How to continue a stopped run: the run directory (outside the repository) holds `iter5/run/run.md` (the log),
 `iter5/review/` (the reviewer's out, its `STATE.md` and the helper returns) and `metrics.md`; a stopped agent is

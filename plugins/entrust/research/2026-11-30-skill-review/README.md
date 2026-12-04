@@ -5,6 +5,9 @@ A development run of `entrust:review`, led by [`entrust:rnd`](../../plugin/skill
 `review` on rnd (v0 to v3: iterations 1, 2, 3 and 5), iteration 4 a focused follow-up, and iteration 6, the last of
 this PR, a change of `review` with no run. The run's state and what is left are in [PLAN.md](PLAN.md).
 
+After merging #143, this run's entrust decisions D24–D29 are D26–D31 and its issues E218–E221 are E230–E233; its E217,
+the same entry as main's E216, takes E216. Frozen records (messages.md, returns, iteration folders) keep the old numbers.
+
 ## Every version's review
 
 One review run per version of `review` (the owner's item 14 in [messages.md](messages.md)). The run's current state
