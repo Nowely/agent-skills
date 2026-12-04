@@ -31,6 +31,14 @@ forensics remain in the repository references and release notes.
 - review and rnd name each other in a cycle: rnd offers a review of the skill after a Change's step 7, the
   review starts on the user's yes, and its export goes to the next rnd Change, whose step 6 verifies it against the
   record.
+- rnd takes the owner's answers to the review of its `9d2c878` revision. Research changes no file of the skill it
+  studies, and that skill's record keeps the run. The privacy reader runs on the ordinary model and the evaluator on
+  the strongest, as the owner named them. A retro reports the request reader's `unknown` rows with `part` and
+  `not met`, as step 8 answers all three (E197 in part). Step 6 says the gate takes a `retired` answer for the whole
+  line and the dispositions reader checks the line's other duties, and checks an answer from a review's export by one
+  link to review's rule, in place of its sentences on an exported answer bundle and a synthetic actor; step 7 no
+  longer hands its reader the record and the export. A child with no user and no scope keeps each line the gate lists
+  and returns the list, unanswered, for its parent's word.
 - rnd's gate no longer counts a line as kept because a sibling skill holds it: only `<dir>` and the pages its skills
   link carry a line, so a line moved into a sibling skill's page is listed as lost. The script's comments say so
   (E204 in part).
