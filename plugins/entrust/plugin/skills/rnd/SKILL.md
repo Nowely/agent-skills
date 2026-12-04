@@ -62,7 +62,7 @@ Each is fresh: it wrote none of the work, gets paths and no summary, and never t
 | request reader | Create; Change; a retro | default | strongest | [reflection.md](references/reflection.md#the-request-reader) |
 | privacy reader | a file of the run directory, or a passage attributed to the user, is to enter the repository or leave the machine | default | ordinary | [reflection.md](references/reflection.md#the-record) |
 | a lens | its row in [reflection.md](references/reflection.md#lenses) holds | offer | strongest | [reflection.md](references/reflection.md#lenses) |
-| skill reviewer | Change: after step 7 | offer | strongest | [review](../review/SKILL.md) of the whole skill at `<dir>`: the skill by meaning and flow, with findings and questions on a page the user answers. Where its last review left a whole record, [the next revision](../review/references/report-data.md#the-next-revision) of it, a continuation: one reviewer and its checking agents read what changed since, not yet timed; otherwise several agents, about an hour |
+| skill reviewer | Change: after step 7 | offer | strongest | [review](../review/SKILL.md) of the whole skill at `<dir>`: the skill by meaning and flow, with findings and questions on a page the user answers. Where review can continue the whole record of its last review, as [the next revision](../review/references/report-data.md#the-next-revision) allows, a continuation: one reviewer and its checking agents read what changed since, not yet timed; otherwise several agents, about an hour |
 
 - Act on each mark as its brief says, or put it to the user as
   [reflection.md](references/reflection.md#what-a-mark-makes-you-do) allows; your judgement overrides none.

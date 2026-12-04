@@ -54,8 +54,8 @@ forensics remain in the repository references and release notes.
   meaning nothing needs, one too vague to act on, and words per meaning by section. A skill whose previous whole
   record the plan can continue, such as after an rnd Change, takes the continuation by default, read by one reviewer,
   the meanings helper, when chosen, only on meanings new or written again; an rnd Change made from the export's
-  answers does not by itself withhold it. rnd's offer of the skill reviewer says so, and orchestrate's cross-reviewer
-  and direction helper rows follow review's defaults (D31).
+  answers does not by itself withhold it. rnd's offer of the skill reviewer and the README's review row say so, and
+  orchestrate's cross-reviewer and direction helper rows follow review's defaults (D31).
 - review writes the answers the owner gives in the chat as the page's export, to the file the page downloads, so a
   continuation or an rnd Change reads and checks them as it does an export. `report.mjs export <review.json>
   <answers.json>` writes it from a file of answers by item key, the digests and key taken from the record and its
