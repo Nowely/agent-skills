@@ -95,17 +95,19 @@ minutes". The figures come from one run's continuations and the page links no re
 **Issue text.** A reader cannot check the minutes or tell how general they are. Link the run that measured them, or
 measure again over several runs and say how many.
 
-## E222. The full offline entrust suite is red in the container on a clean tree for suites that touch process trees
+## E222. In the container the offline entrust suite has three baseline reds, and two full runs at once report more
 
-**Evidence, level 2.** `node evals/run-all.mjs --skip-conformance` in the 2026-12-03 run ended 27 of 34 suites green
-with `protocol`, `lock`, `cli` and `prepare-feedback` failing; the baseline before the run's changes already had
-`lock` (5 cases), `protocol` (1) and `cli` (1) red, and `design-to-code` hit its 900 s timeout. The `lock` and
-`agent-run` messages ("left 1 descendant(s) behind", "survivor still alive") point at process-tree behaviour under
-root and concurrent runs (see E114). Whether `prepare-feedback` fails without the run's changes was not established.
+**Evidence, level 3 (verifier's run, 2026-12-04).** `node evals/run-all.mjs --skip-conformance` at `57be7c5` in this
+container has `lock` 5 of 71, `protocol` 1 of 179 and `cli` 1 of 126 red, with the same failing cases on the
+changed tree ("left 1 descendant(s) behind", "survivor still alive", a `--report-file` path refusal; process-tree
+behaviour under root, see E114). `design-to-code` took 1238 s and passed 190 of 190 once, and timed out at 900 s
+in an earlier run. `prepare-feedback` is green, 38 of 38, when nothing else runs; it was red only in two full runs
+started at the same time, which share a lock.
 
-**Issue text.** The run's verifier cannot tell a regression from the baseline without naming the reds each time.
-Establish the baseline list on a quiet tree, and make the suites that depend on process survival skip or pass under
-root in a container, or record the reds where `run-all.mjs` prints them.
+**Issue text.** A verifier cannot tell a regression from the baseline without naming the three reds each time, and
+concurrent full runs add reds that are not the change's. Make the suites that depend on process survival skip or
+pass under root in a container, have `run-all.mjs` refuse or queue a second run while one holds the lock, and give
+`design-to-code` a timeout above its measured 1238 s.
 
 ## E215. Older ambiguities in opencode's and orchestrate's model naming that the release review left
 

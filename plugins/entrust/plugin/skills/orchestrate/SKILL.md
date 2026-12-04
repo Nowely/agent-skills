@@ -33,13 +33,13 @@ user conversation and the synthesis; agents do the work.
    brief, and its `scope` is your temporary directory. In Claude Code, load the
    [claude adapter](../claude/SKILL.md) (`entrust:claude`) first.
 2. Compose the [default team](#the-default-team) and show the card [plan.md](references/plan.md#the-card) defines,
-   naming `<scope>/card.md` in it as a link labelled `card.md`. Show it in full once, for approval; as
+   linking `<scope>/card.md` as `card.md`. Show it in full once, for approval; as
    changed rows only, when the user must approve a change; and when asked. Every other message is a phase report
    (step 6), never the card.
    Wait for approval unless the user already authorised that scope and allocation. A model, route, scope or right
    outside the card and its [standing rows](references/plan.md#approvals-agreed-once) needs a new decision;
    commits and publication need their own authority.
-3. At approval run `node "<skill-dir>/scripts/card.mjs" init --card <scope>/card.md` (see `--help`),
+3. At approval run `node "<skill-dir>/scripts/card.mjs" init --card <scope>/card.md --request <scope>/request.txt`,
    then `add` the stages with their completion criteria, and launches, materials, stage changes and decisions
    with reasons as they happen. After a compaction or re-invocation, re-read this contract, run `card.mjs show` and
    continue the approved work without planning again; if the path is lost, ask the user.
@@ -54,7 +54,7 @@ user conversation and the synthesis; agents do the work.
    when an agent needs a decision and [results.md](references/results.md) when work fails, a worktree needs
    landing or writers collide. Continue or start fresh by [this table](references/results.md#continue-or-start-fresh). With several workers, a
    [foreman](references/foreman.md) may run them where the host allows nested agents.
-6. Read all returns and compare the launches' model and effort with the card, the effective ones as the host
+6. Read all returns and compare the launches' tier, effort and any model the card names with the card, as the host
    reports them, else `unknown`; reconcile a deviation before going on. When a worker's diff adds a concept,
    brief one fresh plan critic, once the last worker has returned, for
    [its second read](references/roles.md#its-second-read) of the combined diff before the verifier. A phase report, sent when a stage
