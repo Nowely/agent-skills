@@ -422,6 +422,9 @@ test("run-all skips only conformance when explicitly requested",
     fs.copyFileSync(path.join(EVALS, "run-all.mjs"), path.join(d, "run-all.mjs"));
     fs.writeFileSync(path.join(d, "lib", "counts.mjs"),
       `export * from ${JSON.stringify(pathToFileURL(path.join(EVALS, "lib", "counts.mjs")).href)};\n`);
+    // The real lock module too, and a lock of its own: the outer run-all holds the default one.
+    fs.writeFileSync(path.join(d, "lib", "run-lock.mjs"),
+      `export * from ${JSON.stringify(pathToFileURL(path.join(EVALS, "lib", "run-lock.mjs")).href)};\n`);
     const files = fs.readdirSync(EVALS).filter((n) => n.endsWith(".test.mjs"));
     for (const f of files) {
       const script = f === "conformance.test.mjs"
@@ -429,7 +432,7 @@ test("run-all skips only conformance when explicitly requested",
         : `if (process.argv.includes("--skip-conformance")) process.exit(9); console.log("all 1 passed");\n`;
       fs.writeFileSync(path.join(d, f), script);
     }
-    const { code, out } = await spawnNode([path.join(d, "run-all.mjs"), "--skip-conformance"], { killAfterMs: 60000 }).done;
+    const { code, out } = await spawnNode([path.join(d, "run-all.mjs"), "--skip-conformance"], { env: { RUN_ALL_LOCK: path.join(d, "lock") }, killAfterMs: 60000 }).done;
     return code === 0 && out.includes(`run-all: ${files.length - 1}/${files.length} suites green, 1 not run`)
       && /conformance not run/.test(out) || `exit ${code}: ${out.trim().split("\n").at(-1)}`;
   });
@@ -444,11 +447,14 @@ test("run-all fails on a suite a signal killed",
     // would be a second parseCount that could disagree with the one being tested.
     fs.writeFileSync(path.join(d, "lib", "counts.mjs"),
       `export * from ${JSON.stringify(pathToFileURL(path.join(EVALS, "lib", "counts.mjs")).href)};\n`);
+    // The real lock module too, and a lock of its own: the outer run-all holds the default one.
+    fs.writeFileSync(path.join(d, "lib", "run-lock.mjs"),
+      `export * from ${JSON.stringify(pathToFileURL(path.join(EVALS, "lib", "run-lock.mjs")).href)};\n`);
     // run-all refuses to start unless its hand-ordered list matches the directory, so the stub tree
     // carries every suite name — each one killing itself, whichever the runner reaches first.
     for (const f of fs.readdirSync(EVALS).filter((n) => n.endsWith(".test.mjs")))
       fs.writeFileSync(path.join(d, f), `process.kill(process.pid, "SIGKILL");\n`);
-    const { code, out } = await spawnNode([path.join(d, "run-all.mjs")], { killAfterMs: 60000 }).done;
+    const { code, out } = await spawnNode([path.join(d, "run-all.mjs")], { env: { RUN_ALL_LOCK: path.join(d, "lock") }, killAfterMs: 60000 }).done;
     if (code === 0) return `run-all exited 0 on a suite that was killed: ${out.trim().split("\n").at(-1)}`;
     return /run-all: \S+ FAILED \(killed by SIG/.test(out) || `the summary does not name the signal: ${out.trim().split("\n").at(-1)}`;
   });

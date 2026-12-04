@@ -88,7 +88,7 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
 - Date: 2026-11-28
 - Word: [rnd-dense/messages.md][dm] items 16 and 18
 - Stands at: rnd's [SKILL.md][skill], "Terms", and [reflection.md][reflection], "The record";
-  [AGENTS.md][agents], "Research & privacy", and `plugins/entrust/AGENTS.md`, "Research runs (rnd)"
+  [AGENTS.md][agents], "Research & privacy", and `plugins/entrust/AGENTS.md`, "Research runs"
 - Rejected: the run directory where the repository's rules put the run, the coordinator's leaning, because its
   messages and base copy would be written into a committed folder before any privacy read; every Create and Change a
   research run, because the research index would become a log of edits that the commit and the changelog own; a later
@@ -115,7 +115,7 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
 - Date: 2026-11-29
 - Word: [session-retro/messages.md][tm] item 7
 - Stands at: rnd's [reflection.md][reflection], "Lenses" and "The record"; [AGENTS.md][agents], "Research & privacy",
-  and `plugins/entrust/AGENTS.md`, "Research runs (rnd)"
+  and `plugins/entrust/AGENTS.md`, "Research runs"
 - Rejected: the clause in `AGENTS.md` that sent such a round to the critic of direction, because a session following
   rnd in another repository never reads it; a second start of the critic "when the fresh reader runs twice", because
   the test did not need it and it dropped the offer's condition; a `default` start of the critic, because no words of
@@ -286,7 +286,27 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
 - Evidence: [field-workflows](research/2026-12-01-field-workflows/README.md), the title edits it measured; the owner's
   review of PR 140, point 5.
 
-## D24. review reads a skill by its meanings, each with the lines that state it, and opens its pages on the meanings with the lines on demand; a script by its jobs and exits.
+## D24. "Executor" names the ordinary worker model, not a class of agents.
+
+- Date: 2026-12-03
+- Word: [decisions.md][dec24], "Executor names the model"
+- Stands at: no rule. The wording of orchestrate's pages follows it
+- Rejected: defining "executor" as every agent that is not the coordinator or a relay, because under it a top-tier
+  critic is an executor and the line the owner asked to keep (a strong model is not used to run shell scripts) blurs
+- Evidence: [decisions.md][dec24], "Executor names the model"
+
+## D25. The run's brief checker, the draft linter's phase mode and a role-to-tier column on the models pages are not built.
+
+- Date: 2026-12-04
+- Word: [decisions.md][dec25], "Rejected builds"
+- Stands at: no rule. Nothing is shipped for the three
+- Rejected:
+  - `check-brief.mjs`, because there is no brief format to check, it duplicates the external prompt check, and the plan's own cut order names it first. Reopen when briefs follow one format and a run shows a defect the prompt check cannot see;
+  - `lint-draft --phase`, because the mode has no caller and the closed list of displays is already pinned by the page test. Reopen when a caller needs phase-specific linting and the page test cannot hold it;
+  - a role-to-tier column on the models pages, because it restates the map orchestrate owns, in two more places that must agree. Reopen when a page that reads the models pages without orchestrate is shown choosing the wrong tier for lack of the map. The executor wording (D24) does not need it
+- Evidence: [decisions.md][dec25], "Rejected builds"; the run's architecture critic, objections 4, 5 and 11
+
+## D26. review reads a skill by its meanings, each with the lines that state it, and opens its pages on the meanings with the lines on demand; a script by its jobs and exits.
 
 - Date: 2026-12-03
 - Word: the owner's answer to Q4 of [the skill-review plan][srplan] (does "scripts by meaning" set the review's depth
@@ -304,7 +324,7 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
   passage of one pair of revisions, and for Markdown the page showed the lines first; [the visual check][vq5], defect
   7: a skill's script card had no meaning in its meaning slot.
 
-## D25. rnd meets its requirement row 30 as it stands: the auditor reads the plan against the user's messages after the work; no fresh agent reads the plan before the work, nor a Research answer.
+## D27. rnd meets its requirement row 30 as it stands: the auditor reads the plan against the user's messages after the work; no fresh agent reads the plan before the work, nor a Research answer.
 
 - Date: 2026-12-04
 - Word: the owner's answer to question 4 of [the review of rnd at `9d2c878`][run5], in a question dialog: rnd stays
@@ -317,7 +337,7 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
 - Evidence: [rnd-dense/requirements.md][dreq], row 30; the review's question 4, which cites the auditor's reading list
   and the request reader's row
 
-## D26. rnd keeps both halves of its language rule: it writes to the user in the language of their messages, and a skill's files in the language of the skills beside it, else the user's.
+## D28. rnd keeps both halves of its language rule: it writes to the user in the language of their messages, and a skill's files in the language of the skills beside it, else the user's.
 
 - Date: 2026-12-04
 - Word: the owner's answer to question 6 of [the review of rnd at `9d2c878`][run5], in a question dialog: both halves
@@ -328,7 +348,7 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
   records; the owner's answer now states it
 - Evidence: the review's question 6; [rnd-dense/requirements.md][dreq], row 53
 
-## D27. rnd's privacy reader runs on the host's ordinary model, and its evaluator on the strongest.
+## D29. rnd's privacy reader runs on the host's ordinary model, and its evaluator on the strongest.
 
 - Date: 2026-12-04
 - Word: [real-use/messages.md](research/2026-11-29-real-use/messages.md) item 9 (the privacy reader is better on
@@ -348,7 +368,7 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
   safeguards and rerun on Opus; the first dialog omitted it, and the owner kept `ordinary` after seeing it
   ([the skill-review messages][srmsg], item 39)
 
-## D28. rnd's requirement row 7 is met by the checks made on earlier revisions; they are not run again for `9d2c878`.
+## D30. rnd's requirement row 7 is met by the checks made on earlier revisions; they are not run again for `9d2c878`.
 
 - Date: 2026-12-04
 - Word: the owner's answer to question 9 of [the review of rnd at `9d2c878`][run5], in a question dialog: the earlier
@@ -363,7 +383,7 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
   at `08ee1d4` by [the first review's tests helper][r1t], R45: comparisons with an uncertain control in several
   rounds, a nearby review request at the 0.50.0 description, and no practical use in Codex
 
-## D29. review's default Mode for an agent skill reviewed whole with no previous record to continue is `multi`: the map first, then the four direction helpers and the meanings helper; a code review, and a skill's review that continues a whole record, keep one reviewer.
+## D31. review's default Mode for an agent skill reviewed whole with no previous record to continue is `multi`: the map first, then the four direction helpers and the meanings helper; a code review, and a skill's review that continues a whole record, keep one reviewer.
 
 - Date: 2026-12-04
 - Word: [the skill-review messages][srmsg], item 8: once the map is built, as in an ordinary review, several agents
@@ -427,3 +447,5 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
 [ragents]: plugin/skills/review/references/agents.md
 [roles]: plugin/skills/orchestrate/references/roles.md
 [sr8]: research/2026-11-30-skill-review/plan-8.md
+[dec24]: research/2026-12-03-coordinator-efficiency/decisions.md#executor-names-the-model
+[dec25]: research/2026-12-03-coordinator-efficiency/decisions.md#rejected-builds

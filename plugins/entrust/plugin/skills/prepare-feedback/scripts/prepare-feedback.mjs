@@ -5,7 +5,7 @@
 //                                      [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--project <cwd>]…
 //                                      [--session <session-id>]… [--all-sessions]
 //   node prepare-feedback.mjs timeline --run <run>
-//   node prepare-feedback.mjs process  --run <run>
+//   node prepare-feedback.mjs process  --run <run> [--card <card.md>]
 //   node prepare-feedback.mjs quotes   --run <run> --episodes <jsonl>
 //
 // A run is <state>/prepare-feedback/<date>-<slug>/ with corpus/index.json, corpus/turns.jsonl,
@@ -27,12 +27,35 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { stateDirectory } from "../../orchestrate/scripts/temp-dir.mjs";
+import { parse as parseCard } from "../../orchestrate/scripts/card.mjs";
 
 const EXIT = { OK: 0, FAILED: 1, USAGE: 2, REFUSED: 10 };
 const PLUGINS = ["entrust", "terse"];
 const SELF = "prepare-feedback";
 const NEAR = 0.6, NEAR_WORDS = 300, NEAR_CANDIDATES = 20;
 const GAP_MS = 600000, CARRY_MS = 5000, TOP = 10, REPEAT_ADDRESSES = 10;
+// The context counts: a size in tokens is its characters over CHARS_PER_TOKEN, an estimate; the context of a call
+// is measured. A shell output over BASH_LINES lines and a hand-back over HANDBACK_LINES lines are what the audits flag.
+const CHARS_PER_TOKEN = 3.4, BASH_LINES = 20;
+// What reaches the coordinator from an agent is its hand-back: the status, the one-sentence result, at most 10 lines
+// of findings and the file's path (orchestrate's references/roles.md, "The return's file"). The full return is a file
+// and is not measured here.
+const HANDBACK_LINES = 1 + 1 + 10 + 1;
+// A model's tier by its family name, as the Claude adapter's models page ties them (references/models.md).
+const TIER = { fable: "top", opus: "strong", sonnet: "cheap", haiku: "bulk" };
+const tierOf = (m) => (typeof m === "string" ? TIER[Object.keys(TIER).find((k) => m.toLowerCase().includes(k))] ?? null : null);
+// A run's temporary scope is <root>/entrust/<project>/<run>/: a path two directories below an entrust directory.
+const TEMP_SCOPE = /\/entrust\/[^/]+\/[^/]+\//;
+const WRITERS = new Set(["Write", "Edit", "NotebookEdit"]);
+const CHECK_RUN = /capture-check|\.test\.mjs\b|\bnpm\s+(?:run\s+)?test\b|\bpytest\b|\bvitest\b|\bjest\b/;
+const READ_TOOLS = new Set(["Read", "Grep", "Glob"]);
+const AGENT_TOOLS = new Set(["Agent", "Task", "SendMessage", "TaskOutput"]);
+// What the coordinator said to the owner, for the card and approval counts. A message names the card when it links
+// card.md or lays out the card's sections; it asks for approval when it says so and asks, or is an AskUserQuestion call.
+const CARD_SECTIONS = /^\W*(?:Request|Standing words|Plan|Stages|Launches|Materials|Decisions)\b/gim;
+const namesCard = (t) => /card\.md/i.test(t) || (t.match(CARD_SECTIONS) ?? []).length >= 3;
+const asksApproval = (t) => /\?/.test(t) && /\b(approv\w*|go-?ahead|permission|confirm)\b|одобр|разреш/i.test(t);
+const lineCount = (t) => (t.trim() ? t.replace(/\n+$/, "").split("\n").length : 0);
 // Claude Code's own agent types; any other, but the reported plugins' own, is written to process.json as custom.
 const BUILT_IN_AGENTS = new Set(["general-purpose", "claude", "claude-code-guide", "Explore", "Plan", "statusline-setup"]);
 const NAME = /^[a-z0-9][a-z0-9-]{0,63}$/;
@@ -40,7 +63,7 @@ const SEMVER = /^\d+\.\d+\.\d+$/;
 const OPTIONS = {
   corpus: { one: ["slug", "plugin", "since", "until"], many: ["version", "project", "session"], flags: ["all-sessions"] },
   quotes: { one: ["run", "episodes"] },
-  process: { one: ["run"] },
+  process: { one: ["run", "card"] },
   timeline: { one: ["run"] },
 };
 const COMMANDS = Object.keys(OPTIONS);
@@ -63,6 +86,7 @@ const CACHED = /\/plugins\/cache\/nowely\/([^/]+)\/([^/]+)\/skills\/([^/]+)\/?$/
 const CHECKOUT = /\/plugins\/([^/]+)\/plugin\/skills\/([^/]+)\/?$/;
 const NOT_HUMAN = /^\s*(?:<task-notification>|<local-command-(?:stdout|stderr|caveat)>|\[Request interrupted)/;
 const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+const HANDBACK = /<agent-message from="([^"]+)">[\s\S]*?The report follows:\n([\s\S]*?)\n<\/agent-message>/;
 const REPORT_LINE = /^REPORT=(\/\S+\.json)[ \t\r]*$/gm;
 const THREAD = new RegExp(`\\bthreadId["']?\\s*[:=]\\s*["']?(${UUID})`, "g");
 const RECEIPT = /\breceiptPath["']?\s*[:=]\s*["']?([^"'\s,]+\.jsonl)/g;
@@ -78,12 +102,16 @@ const usage = () => `prepare-feedback.mjs — the private folder of one /entrust
                   lines {"quote": ..., "id": ...}, other fields passed through; exact (the same words, whitespace
                   aside), near (at least 60 percent of the quote's words in order, with the closest text) or missing,
                   each with its turn as t:line; writes ledger/quotes-<name>.json
-  process  --run <run>
+  process  --run <run> [--card <card.md>]
                   sum the process counts corpus recorded into measures/process.json: a row per task, a row per
                   agent (T3.s2, or run:T3.c1 for a Codex run) and the totals, counts and addresses only;
-                  every token count is summed over API calls, a subagent's from its own transcript; prints TASKS=,
-                  WALL=, ACTIVE= GAP=600s, USER=, GAPS= LARGEST=, COORD=, AGENTS=, CODEX=, TOOLS=, REPEATS=,
-                  OUTPUTS=, then FILE=
+                  every token count is summed over API calls, a subagent's from its own transcript; each task row
+                  also holds the coordinator's context and contract counts and each agent row its models, tier
+                  and return size (below); prints TASKS=, WALL=, ACTIVE= GAP=600s, USER=, GAPS= LARGEST=, COORD=,
+                  AGENTS=, CODEX=, TOOLS=, REPEATS=, OUTPUTS=, CONTEXT=, CATEGORIES=, MODELS=, AUDIT_TIERS=,
+                  AUDIT_CONTRACT=, AUDIT_RETURNS=, AUDIT_OWNER=, CONTINUATIONS=, then FILE=; a run is measured once, a second
+                  process on it is refused: a session still going is measured with corpus --session under a new
+                  --slug
   timeline --run <run>
                   write corpus/timeline.jsonl, one event a line in time order per task, each with t (ISO time), at
                   (T3:282, T3.f1:40, T3.s2:198), kind and source "transcript": owner (text, queued: whether it was
@@ -127,6 +155,29 @@ the address of the one before); tools {name: uses}, repeats[] (Bash commands run
 count, up to ten addresses; never the command), outputs[] (the ten largest tool results: tool, bytes, address).
 Each Codex run (codex[], T3.c1) adds its report's model, effort (reasoningEffort, else effort), tokens, cached,
 wallMs, commandMs, modelMs, exitCode, turnStatus and commandsSucceeded, commandsFailed, commandsDeclined.
+--card <card.md> (a card made by orchestrate's card.mjs, read with its parser) adds audits.card and its counts to
+AUDIT_OWNER=: the Launches rows against the transcript's launches, a row belonging to the agent whose description holds
+its id as a word: launches with no row (missingRows), rows with no launch (rowsWithoutLaunch, as row<n>) and rows whose
+tier word differs from the agent's tier (tierMismatches; a relay row is not compared); counts and addresses only.
+Context counts, per task (its main transcript; a fork's copy of it is not read again): context {calls, first, max,
+final, compactions, series [[context, tokens added before the call, token-calls of those], …], categories, tokensByModel}:
+a call's context is measured (input, cache read and cache write tokens); a compaction is one boundary record, or a
+summary the harness wrote without one; categories (shell output, fileReads, agentReturns, coordinator, owner, skill,
+hook, summary, system, other) are sized in tokens estimated at 3.4 characters, and a token-call is those tokens times
+the calls after them up to the next compaction, since a compaction replaces what came before it. A subagent adds
+launchedAt, requestedModel (the Agent call's model, null when untagged), servedModel, tier (top, strong, cheap or
+bulk by the model's family, as the Claude adapter's models page ties them), fork, returnChars and returnLines (the
+hand-back the coordinator received, else the agent's own last text), startContext, writes (the hash of each path
+written, never the path) and continuations (each message sent to it after its brief: pauseMs since its last
+record, and startContext, cacheWrite, cacheRead and calls of the call that took it up). A task adds spawns (each Agent
+call: requestedModel, fork, background), contract (writes outside the run's temporary scope <tmp>/entrust/<project>/
+<run>/, shell outputs over 20 lines, whole-file reads, check runs: each a count and up to ten addresses) and writes.
+process turns these into audits: tiers (untagged launches, forks, a top-tier agent that ran commands), contract,
+returns (hand-backs over 13 lines: the status, the sentence, at most 10 lines of findings and the path), owner (the coordinator's turns that ask the owner for approval: an AskUserQuestion call or
+a message that says approve, go-ahead, permission or confirm and asks; and the messages that name or lay out the card
+beyond the three moments the orchestrate page lists: the first, one asking for approval, one answering an owner
+message that mentions the card), duplicates (a path written by more than one agent: addresses only) and continuations (cold:
+cache read 0).
 process.json holds counts, addresses, basenames, Claude Code's own tool and agent-type names, the
 reported plugins' agent types, model names and two folded names: mcp for every MCP tool, custom for every other
 agent type; the full names stay in index.json.
@@ -390,12 +441,29 @@ function kindOf(r, tools, sub) {
   return humanText(r) !== null ? { kind: "user", person: true } : { kind: "system" };
 }
 
+// What a tool's result is, for the context categories: the tool's own result, whatever the text says.
+const resultCat = (name) => (name === "Bash" || name === "BashOutput" ? "shell" : READ_TOOLS.has(name) ? "fileReads" : AGENT_TOOLS.has(name) ? "agentReturns"
+  : name === "Skill" ? "skill" : "other");
+// A task notification is one notice whether it was queued, delivered as a record, or both.
+const noticeOf = (text) => (text.trimStart().startsWith("<task-notification>")
+  ? `notice\u0000${/<task-id>([^<]*)</.exec(text)?.[1] ?? ""}\u0000${/<status>([^<]*)</.exec(text)?.[1] ?? ""}` : null);
+// What a user record's text is: a skill's load is a meta record whose first block opens with LOAD, never a string
+// a tool returned; a peer's return and a notification are agents' words; a person's message is the owner's.
+function textCat(r, c, body, sub) {
+  if (r.isMeta && Array.isArray(c) && c.some((b) => b && b.type === "text" && typeof b.text === "string" && b.text.startsWith(LOAD))) return "skill";
+  if (r.origin?.kind === "peer" || r.origin?.kind === "task-notification" || noticeOf(body)) return "agentReturns";
+  if (r.isMeta) return "system";
+  return (sub ? briefText(r) : humanText(r)) !== null ? "owner" : "system";
+}
+
 // A task notification's call (tool-use-id), task (task-id) and time, and a background agent's totals. Read from a
 // user record, a queued enqueue or the attachment that carries it: the same notice seen twice ends the same call
 // at the earliest time and sets the same totals.
 function notification(found, text, ms, sub) {
   if (!text.trimStart().startsWith("<task-notification>")) return;
   const tag = (name) => new RegExp(`<${name}>([^<]*)</${name}>`).exec(text)?.[1];
+  const result = /<result>([\s\S]*?)<\/result>/.exec(text)?.[1];
+  if (!sub && tag("task-id") && result !== undefined) found.agents.push({ agentId: tag("task-id"), returnChars: result.length, returnLines: lineCount(result) });
   found.notes.push({ tool: tag("tool-use-id") ?? null, task: tag("task-id") ?? null, ms });
   if (!sub && tag("task-id") && /^\d+$/.test(tag("subagent_tokens") ?? ""))
     found.agents.push({ agentId: tag("task-id"), tokens: Number(tag("subagent_tokens")), durationMs: Number(tag("duration_ms")) || undefined, toolUses: Number(tag("tool_uses")) || undefined });
@@ -405,40 +473,89 @@ function notification(found, text, ms, sub) {
 // process counts every timestamp with its record's kind, every tool call's start and end (a background one's
 // end is the notification that reports it done), every tool use and every result's size.
 function scan(file, sub) {
-  const found = { first: null, turns: [], usage: [], agents: [], launches: [], stamps: [], uses: [], outputs: [], calls: [], results: [], notes: [] };
-  const tools = new Map();
+  const found = { first: null, turns: [], usage: [], agents: [], launches: [], stamps: [], uses: [], outputs: [], calls: [], results: [], notes: [],
+    apiCalls: new Map(), items: [], compacts: [], writes: [], spawns: [], coordMsgs: [], lastText: null, handback: null };
+  const tools = new Map(), seenNotice = new Set();
+  let pendingCompact = false;
+  // A size that enters the context, by what it is; a task notice seen twice (queued, then delivered) is one.
+  const item = (line, cat, chars, key) => {
+    if (key) { if (seenNotice.has(key)) return; seenNotice.add(key); }
+    found.items.push({ line, cat, chars });
+  };
   for (const [line, r] of records(file)) {
     const ts = typeof r.timestamp === "string" ? r.timestamp : "";
     if (ts && (!found.first || ts < found.first)) found.first = ts;
     const ms = ts ? Date.parse(ts) : NaN;
     const c = r.message?.content;
     if (ts) found.stamps.push({ ms, line, ...kindOf(r, tools, sub) });
+    // The harness writes a boundary and then the summary it keeps: one compaction, whichever of the two is seen.
+    if (r.type === "system" && r.subtype === "compact_boundary") { found.compacts.push({ line }); pendingCompact = true; continue; }
     // A notification that arrives while the assistant is busy is queued: an enqueue, then an attachment that
     // carries it in, and only sometimes a user record. Each is read; metrics keeps the earliest time per call.
     const owner = sub ? null : queuedOwnerText(r);
-    if (owner !== null) { found.turns.push({ line, ts, role: "user", text: owner }); continue; }
+    if (owner !== null) { found.turns.push({ line, ts, role: "user", text: owner }); item(line, "owner", owner.length); continue; }
     const queued = r.type === "queue-operation" && r.operation === "enqueue" ? r.content
       : r.type === "attachment" && r.attachment?.type === "queued_command" ? r.attachment.prompt : null;
-    if (typeof queued === "string") { notification(found, queued, ms, sub); continue; }
+    if (typeof queued === "string") {
+      notification(found, queued, ms, sub);
+      if (r.type === "attachment") item(line, noticeOf(queued) ? "agentReturns" : "system", queued.length, noticeOf(queued));
+      continue;
+    }
+    if (r.type === "attachment") {
+      const a = r.attachment;
+      if (a?.type !== "prompt_snapshot") item(line, /^hook_/.test(a?.type ?? "") ? "hook" : "system", JSON.stringify(a ?? {}).length);
+      continue;
+    }
     if (r.type === "assistant") {
-      if (Array.isArray(c)) for (const b of c) if (b && b.type === "tool_use") {
+      const mid = r.message?.id;
+      let api = null;
+      if (typeof mid === "string" && r.message.model !== "<synthetic>") {
+        api = found.apiCalls.get(mid);
+        if (!api) found.apiCalls.set(mid, api = { first: line, ms, model: null, ctx: 0, cacheWrite: 0, cacheRead: 0, output: 0, input: 0, chars: 0, blocks: new Set() });
+        const u = r.message.usage;
+        if (u) {
+          api.input = u.input_tokens ?? 0; api.cacheWrite = u.cache_creation_input_tokens ?? 0; api.cacheRead = u.cache_read_input_tokens ?? 0; api.output = u.output_tokens ?? 0;
+          api.ctx = api.input + api.cacheWrite + api.cacheRead;
+        }
+        if (typeof r.message.model === "string") api.model = r.message.model;
+      }
+      if (Array.isArray(c)) for (const b of c) {
+        if (b && b.type === "text" && typeof b.text === "string" && api) api.chars += b.text.length;
+        if (!b || b.type !== "tool_use") continue;
+        if (api && !api.blocks.has(b.id)) { api.blocks.add(b.id); api.chars += JSON.stringify(b.input ?? {}).length; }
         tools.set(b.id, { name: b.name, command: typeof b.input?.command === "string" ? b.input.command : "" });
-        found.uses.push({ id: b.id, name: b.name, command: tools.get(b.id).command, line });
+        found.uses.push({ id: b.id, name: b.name, command: tools.get(b.id).command, line, whole: b.name === "Read" && b.input?.offset == null && b.input?.limit == null });
         found.calls.push({ id: b.id, ms });
+        if (b.name === "Agent" || b.name === "Task") found.spawns.push({ id: b.id, line, model: typeof b.input?.model === "string" ? b.input.model : null,
+          fork: b.input?.fork === true || b.input?.subagent_type === "fork", background: b.input?.run_in_background === true });
+        if (WRITERS.has(b.name)) {
+          const p = b.input?.file_path ?? b.input?.notebook_path;
+          if (typeof p === "string") found.writes.push({ id: b.id, line, tool: b.name, sha256: sha256(p), outside: !TEMP_SCOPE.test(p) });
+        }
+        if (b.name === "SubagentHandback" && typeof b.input?.message === "string") found.handback = b.input.message;
       }
       const text = textOf(c);
-      if (text.trim()) found.turns.push({ line, ts, role: "assistant", text });
+      if (text.trim()) { found.turns.push({ line, ts, role: "assistant", text }); found.lastText = text; }
       if (r.message?.usage && typeof r.message.id === "string") found.usage.push([r.message.id, r.message.usage]);
       continue;
     }
     if (r.type !== "user") continue;
+    if (r.isCompactSummary) {
+      if (pendingCompact) pendingCompact = false; else found.compacts.push({ line });
+      item(line, "summary", textOf(c).length);
+    }
+    if (sub && r.origin?.kind === "coordinator") found.coordMsgs.push({ line, ms });
+    // A hand-back through SubagentHandback reaches the coordinator as a peer message, the report after its frame.
+    const hand = !sub && r.origin?.kind === "peer" ? HANDBACK.exec(textOf(c)) : null;
+    if (hand) found.agents.push({ agentId: hand[1], handChars: hand[2].length, handLines: lineCount(hand[2]) });
     const u = r.toolUseResult;
     if (Array.isArray(c)) for (const b of c) {
       if (!b || b.type !== "tool_result") continue;
       const text = resultText(b);
+      item(line, resultCat(tools.get(b.tool_use_id)?.name), text.length);
       if (b.is_error && text.trim()) found.turns.push({ line, ts, role: "tool_error", text });
       const tool = tools.get(b.tool_use_id);
-      found.outputs.push({ id: b.tool_use_id, tool: tool?.name ?? "unknown", bytes: Buffer.byteLength(text), line });
+      found.outputs.push({ id: b.tool_use_id, tool: tool?.name ?? "unknown", bytes: Buffer.byteLength(text), lines: lineCount(text), line });
       const background = !!u && typeof u === "object" && (u.isAsync === true || u.status === "async_launched" || typeof u.backgroundTaskId === "string");
       found.results.push({ id: b.tool_use_id, ms, background, task: background ? (u.agentId ?? u.backgroundTaskId ?? null) : null });
       if (tool && LAUNCHERS.has(tool.name) && /REPORT=|threadId|receiptPath/.test(text)) {
@@ -446,9 +563,17 @@ function scan(file, sub) {
         for (const l of launchesIn(text)) if (l.report || !read) found.launches.push({ line, ...l });
       }
     }
-    if (u && typeof u === "object" && typeof u.agentId === "string")
-      found.agents.push({ agentId: u.agentId, tokens: u.totalTokens, durationMs: u.totalDurationMs, toolUses: u.totalToolUseCount, model: u.resolvedModel });
+    if (u && typeof u === "object" && typeof u.agentId === "string") {
+      const block = Array.isArray(c) ? c.find((b) => b && b.type === "tool_result") : null;
+      const done = u.status !== "async_launched" && u.isAsync !== true && block;
+      found.agents.push({ agentId: u.agentId, tool: block?.tool_use_id, tokens: u.totalTokens, durationMs: u.totalDurationMs, toolUses: u.totalToolUseCount, model: u.resolvedModel,
+        returnChars: done ? resultText(block).length : undefined, returnLines: done ? lineCount(resultText(block)) : undefined });
+    }
     notification(found, textOf(c), ms, sub);
+    if (!hasResult(c) && !r.isCompactSummary) {
+      const body = textOf(c);
+      if (body.trim()) item(line, textCat(r, c, body, sub), body.length, noticeOf(body));
+    }
     const text = sub ? briefText(r) : humanText(r);
     if (text !== null) found.turns.push({ line, ts, role: "user", text });
   }
@@ -528,6 +653,98 @@ function metrics(parts) {
   };
 }
 
+// The coordinator's context, from one transcript (a task's main file: a fork's copy of it is not read again).
+// Each call's context is measured (input, cache read and cache write tokens). What entered the context is sized
+// by category, in tokens estimated from characters, and counted in token-calls: its tokens times the calls that
+// carried it, which are the calls after it up to the next compaction, since a compaction replaces what came
+// before it. A compaction is a boundary record, or a summary the harness wrote without one, counted once.
+function contextOf(found) {
+  const calls = [...found.apiCalls.values()].sort((a, b) => a.first - b.first);
+  if (!calls.length) return null;
+  const bounds = found.compacts.map((x) => x.line).sort((a, b) => a - b);
+  const segOf = (line) => bounds.filter((b) => b < line).length;
+  const seg = calls.map((c) => segOf(c.first));
+  const segEnd = new Map();
+  seg.forEach((g, j) => segEnd.set(g, j + 1));
+  const rows = calls.map((c) => [c.ctx, 0, 0]);
+  const categories = {};
+  const add = (cat, chars, after, g) => {
+    const tokens = Math.round(chars / CHARS_PER_TOKEN), carried = Math.max(0, (segEnd.get(g) ?? 0) - after);
+    const x = categories[cat] ??= { items: 0, chars: 0, tokens: 0, tokenCalls: 0, largest: 0 };
+    x.items++; x.chars += chars; x.tokens += tokens; x.tokenCalls += tokens * carried; x.largest = Math.max(x.largest, tokens);
+    if (after < rows.length) { rows[after][1] += tokens; rows[after][2] += tokens * carried; }
+  };
+  for (const it of found.items) add(it.cat, it.chars, calls.filter((c) => c.first < it.line).length, segOf(it.line));
+  calls.forEach((c, k) => add("coordinator", c.chars, k + 1, seg[k]));
+  const tokensByModel = {};
+  for (const c of calls) if (c.model) tokensByModel[c.model] = (tokensByModel[c.model] ?? 0) + c.input + c.cacheWrite + c.cacheRead + c.output;
+  return {
+    calls: calls.length, first: calls[0].ctx, max: Math.max(...calls.map((c) => c.ctx)), final: calls.at(-1).ctx, compactions: found.compacts.length,
+    charsPerToken: CHARS_PER_TOKEN, series: rows, categories: Object.fromEntries(Object.entries(categories).sort((a, b) => b[1].tokenCalls - a[1].tokenCalls || cmpStr(a[0], b[0]))), tokensByModel,
+  };
+}
+
+// What the coordinator did that its contract keeps small, over a task's transcript and forks (a copy counted once):
+// writes outside the run's temporary scope, shell outputs over BASH_LINES lines, whole-file reads and check runs.
+function contractOf(parts) {
+  const uses = new Map(), outs = new Map(), writes = new Map();
+  for (const { t, found } of parts) {
+    for (const u of found.uses) if (!uses.has(u.id)) uses.set(u.id, { ...u, at: `${t}:${u.line}` });
+    for (const o of found.outputs) if (!outs.has(o.id)) outs.set(o.id, { ...o, at: `${t}:${o.line}` });
+    for (const w of found.writes) if (!writes.has(w.id)) writes.set(w.id, { ...w, at: `${t}:${w.line}` });
+  }
+  const list = (xs) => ({ count: xs.length, at: xs.slice(0, TOP).map((x) => x.at) });
+  const long = [...outs.values()].filter((o) => (o.tool === "Bash" || o.tool === "BashOutput") && o.lines > BASH_LINES);
+  return {
+    outsideWrites: list([...writes.values()].filter((w) => w.outside)),
+    longOutputs: { ...list(long), max: long.reduce((n, o) => Math.max(n, o.lines), 0) },
+    wholeReads: list([...uses.values()].filter((u) => u.whole)),
+    checkRuns: list([...uses.values()].filter((u) => u.name === "Bash" && CHECK_RUN.test(u.command))),
+  };
+}
+
+// The coordinator's turns to the owner (a task's main transcript): those that ask for an approval, and those that name
+// or paste the card outside the three moments the page lists: shown in full once for approval, as changed rows when
+// the owner must approve a change, and when asked. The first message that names the card, one that asks for approval
+// and one that answers an owner's message naming the card are those moments; any other is counted.
+function ownerOf(found, id) {
+  const asked = found.uses.filter((u) => u.name === "AskUserQuestion").map((u) => ({ line: u.line }));
+  const turns = found.turns.filter((x) => x.role === "user" || x.role === "assistant").sort((a, b) => a.line - b.line);
+  const approvals = [...asked], extra = [];
+  let shown = false, asking = false;
+  turns.forEach((x, k) => {
+    if (x.role !== "assistant") { asking = /\bcard\b|карт/i.test(x.text); return; }
+    const ask = asksApproval(x.text);
+    if (ask) approvals.push({ line: x.line });
+    if (namesCard(x.text) && !(shown === false || ask || (asking && turns[k - 1]?.role === "user"))) extra.push({ line: x.line });
+    if (namesCard(x.text)) shown = true;
+    asking = false;
+  });
+  const list = (xs) => ({ count: xs.length, at: xs.slice(0, TOP).map((x) => `${id}:${x.line}`) });
+  return { approvalAsks: list(approvals.sort((a, b) => a.line - b.line)), cardOutside: list(extra) };
+}
+
+// The paths a transcript wrote, as the hash of each (never the path), for the one written by several agents.
+function writesOf(parts) {
+  const seenWrite = new Set(), out = [];
+  for (const { t, found } of parts) for (const w of found.writes) if (!seenWrite.has(w.id)) { seenWrite.add(w.id); out.push({ sha256: w.sha256, at: `${t}:${w.line}`, tool: w.tool }); }
+  return out;
+}
+
+// Each message sent to a subagent after its brief: the pause since its last record, and what the call that took
+// it up started with (its context, what it wrote to the cache, what it read from it), then the calls up to the next.
+function continuationsOf(found, t) {
+  const calls = [...found.apiCalls.values()].sort((a, b) => a.first - b.first);
+  const msgs = [...found.coordMsgs].sort((a, b) => a.line - b.line);
+  return msgs.map((m, k) => {
+    const before = found.stamps.filter((x) => x.line < m.line && Number.isFinite(x.ms)).at(-1);
+    const next = msgs[k + 1]?.line ?? Infinity;
+    const mine = calls.filter((c) => c.first > m.line && c.first < next);
+    return { at: `${t}:${m.line}`, pauseMs: before && Number.isFinite(m.ms) ? m.ms - before.ms : null,
+      startContext: mine[0]?.ctx ?? null, cacheWrite: mine[0]?.cacheWrite ?? null, cacheRead: mine[0]?.cacheRead ?? null, calls: mine.length };
+  });
+}
+
 // threadId -> rollout files under the Codex sessions directory, walked once and only when a launch needs it.
 function rolloutIndex(dir) {
   let index = null;
@@ -599,7 +816,7 @@ function gather(files, id, rollouts) {
     tokens: { input: 0, cacheWrite: 0, cacheRead: 0, output: 0 },
     loads: [], refusals: [], subagents: [], codex: [],
   };
-  const turns = [], seen = new Set(), agents = new Map(), launches = [], coordinator = [];
+  const turns = [], seen = new Set(), agents = new Map(), launches = [], coordinator = [], spawns = new Map();
   const once = (key) => {
     const k = sha256(key);
     return seen.has(k) ? false : (seen.add(k), true);
@@ -618,6 +835,7 @@ function gather(files, id, rollouts) {
       entry.refusals.push({ at: `${t}:${x.line}`, skill: x.skill, plugin: x.plugin });
     const found = scan(s.file, false);
     coordinator.push({ t, found });
+    for (const x of found.spawns) if (!spawns.has(x.id)) spawns.set(x.id, { ...x, at: `${t}:${x.line}` });
     for (const x of found.turns) turn(t, x);
     for (const a of found.agents) {
       const known = agents.get(a.agentId) ?? {};
@@ -629,6 +847,11 @@ function gather(files, id, rollouts) {
   const { usage, ...counts } = metrics(coordinator);
   Object.assign(entry, counts);
   if (usage) entry.tokens = usage;
+  entry.context = contextOf(coordinator[0].found);
+  entry.contract = contractOf(coordinator);
+  entry.spawns = [...spawns.values()].map(({ at, model, fork, background }) => ({ at, requestedModel: model, fork, background }));
+  entry.writes = writesOf(coordinator);
+  entry.owner = ownerOf(coordinator[0].found, id);
   coordinator.length = 0;
   const subs = [], agentIds = new Set();
   for (const s of files) {
@@ -647,9 +870,17 @@ function gather(files, id, rollouts) {
     const t = `${id}.s${k + 1}`;
     const meta = readJson(x.file.replace(/\.jsonl$/, ".meta.json")) ?? {};
     const ret = agents.get(x.agentId);
+    const spawn = spawns.get(meta.toolUseId) ?? spawns.get(ret?.tool) ?? null;
+    const calls = [...x.found.apiCalls.values()].sort((a, b) => a.first - b.first);
+    const served = calls.filter((c) => c.model).at(-1)?.model ?? ret?.model ?? null;
+    const own = x.found.handback ?? x.found.lastText;
     entry.subagents.push({
       id: t, path: x.file, agentId: x.agentId, type: meta.agentType ?? null, description: meta.description ?? null,
       tokens: ret?.tokens ?? null, durationMs: ret?.durationMs ?? null, toolUses: ret?.toolUses ?? null, model: ret?.model ?? null,
+      launchedAt: spawn?.at ?? null, requestedModel: spawn?.model ?? null, servedModel: served, tier: tierOf(served ?? spawn?.model),
+      fork: !!spawn?.fork || meta.agentType === "fork",
+      returnChars: ret?.handChars ?? ret?.returnChars ?? (own ? own.length : null), returnLines: ret?.handLines ?? ret?.returnLines ?? (own ? lineCount(own) : null),
+      startContext: calls[0]?.ctx ?? null, continuations: continuationsOf(x.found, t), writes: writesOf([{ t, found: x.found }]),
       ...metrics([{ t, found: x.found }]),
     });
     for (const y of x.found.turns) turn(t, y);
@@ -925,14 +1156,19 @@ function processRun(opt, state) {
     gaps: (e.gaps ?? []).map((g) => ({ ms: g.ms, after: kind(g.after), before: kind(g.before), at: g.at })),
     repeats: (e.repeats ?? []).map(({ sha256: _hash, ...r }) => r), outputs: (e.outputs ?? []).map((o) => ({ tool: tool(o.tool), bytes: o.bytes, at: o.at })),
     agentTokens: sum((e.subagents ?? []).map((s) => (s.usage ? sum(Object.values(s.usage)) : 0))), codexTokens: sum((e.codex ?? []).map((c) => c.tokens)),
+    context: e.context ?? null, contract: e.contract ?? null, owner: e.owner ?? null,
   }));
   const agents = idx.sessions.flatMap((e) => [
     ...(e.subagents ?? []).map((s) => ({ id: s.id, task: e.id, model: s.model ?? null, type: type(s.type),
       tokens: s.usage ? sum(Object.values(s.usage)) : null, durationMs: s.durationMs ?? s.wallMs ?? null, toolUses: s.toolUses ?? null, exit: null,
-      repeats: (s.repeats ?? []).map(({ sha256: _hash, ...r }) => r) })),
+      repeats: (s.repeats ?? []).map(({ sha256: _hash, ...r }) => r),
+      launchedAt: s.launchedAt ?? null, requestedModel: s.requestedModel ?? null, servedModel: s.servedModel ?? s.model ?? null, tier: s.tier ?? null,
+      fork: s.fork ?? false, commands: s.tools?.Bash ?? 0, returnChars: s.returnChars ?? null, returnLines: s.returnLines ?? null,
+      startContext: s.startContext ?? null, continuations: s.continuations ?? [] })),
     ...(e.codex ?? []).map((c) => ({ id: `run:${c.id}`, task: e.id, model: c.model ?? null, type: "codex", tokens: c.tokens ?? null,
       durationMs: c.wallMs ?? null, toolUses: c.commandsSucceeded ?? null, exit: c.exitCode ?? null, repeats: null })),
   ]);
+  const subs = idx.sessions.flatMap((e) => (e.subagents ?? []).map((s) => ({ ...s, task: e.id })));
   const claude = agents.filter((a) => a.type !== "codex"), codex = agents.filter((a) => a.type === "codex");
   const coord = sum(tasks.map((t) => sum(Object.values(t.tokens)))), cacheRead = sum(tasks.map((t) => t.tokens.cacheRead));
   const agentTokens = sum(claude.map((a) => a.tokens)), codexTokens = sum(codex.map((a) => a.tokens));
@@ -945,6 +1181,73 @@ function processRun(opt, state) {
   const repeats = [...tasks, ...agents].flatMap((x) => x.repeats ?? []).sort((a, b) => b.count - a.count || cmpStr(a.at[0], b.at[0]));
   const outputsRanked = tasks.flatMap((t) => t.outputs).sort((a, b) => b.bytes - a.bytes || cmpStr(a.at, b.at));
   const nonzero = codex.filter((a) => typeof a.exit === "number" && a.exit !== 0).length;
+  // Tokens by model only, no dollars: the coordinator's calls by the model that served them, each agent's by its served
+  // model, a Codex run's by the model its report names.
+  const byModel = {};
+  const tally = (m, n) => { if (n) byModel[m ?? "unknown"] = (byModel[m ?? "unknown"] ?? 0) + n; };
+  for (const t of tasks) for (const [m, n] of Object.entries(t.context?.tokensByModel ?? {})) tally(m, n);
+  for (const a of claude) tally(a.servedModel, a.tokens);
+  for (const a of codex) tally(a.model, a.tokens);
+  const where = (xs) => xs.slice(0, TOP).map((x) => x.at);
+  const spawns = idx.sessions.flatMap((e) => e.spawns ?? []);
+  const withBash = claude.filter((a) => a.tier === "top" && a.commands > 0);
+  const sized = claude.filter((a) => typeof a.returnLines === "number");
+  const over = sized.filter((a) => a.returnLines > HANDBACK_LINES);
+  const writers = new Map();
+  for (const [writer, ws] of [...idx.sessions.map((e) => [e.id, e.writes ?? []]), ...subs.map((x) => [x.id, x.writes ?? []])])
+    for (const w of ws) { const m = writers.get(w.sha256) ?? new Map(); if (!m.has(writer)) m.set(writer, w.at); writers.set(w.sha256, m); }
+  const shared = [...writers.values()].filter((m) => m.size > 1).map((m) => [...m.values()].sort(cmpStr)).sort((a, b) => cmpStr(a[0], b[0]));
+  const contracts = tasks.map((t) => t.contract).filter(Boolean);
+  const csum = (k) => ({ count: sum(contracts.map((c) => c[k].count)), at: contracts.flatMap((c) => c[k].at).slice(0, TOP) });
+  const continued = claude.flatMap((a) => a.continuations.map((c) => ({ ...c, agent: a.id })));
+  const ctx = tasks.map((t) => t.context).filter(Boolean);
+  const categories = {};
+  for (const c of ctx) for (const [k, v] of Object.entries(c.categories)) {
+    const x = categories[k] ??= { items: 0, tokens: 0, tokenCalls: 0, largest: 0 };
+    x.items += v.items; x.tokens += v.tokens; x.tokenCalls += v.tokenCalls; x.largest = Math.max(x.largest, v.largest);
+  }
+  const callsTotal = sum(Object.values(categories).map((x) => x.tokenCalls)), addedTotal = sum(Object.values(categories).map((x) => x.tokens));
+  const categoryRows = Object.entries(categories).map(([k, v]) => ({ category: k, ...v, shareAdded: pct(v.tokens, addedTotal), shareTokenCalls: pct(v.tokenCalls, callsTotal) }))
+    .sort((a, b) => b.tokenCalls - a.tokenCalls || cmpStr(a.category, b.category));
+  const audits = {
+    tiers: { launches: spawns.length, untagged: { count: spawns.filter((x) => x.requestedModel == null).length, at: where(spawns.filter((x) => x.requestedModel == null)) },
+      forks: { count: spawns.filter((x) => x.fork).length, at: where(spawns.filter((x) => x.fork)) },
+      topTierCommands: { count: withBash.length, at: withBash.slice(0, TOP).map((a) => a.id) } },
+    contract: { outsideWrites: csum("outsideWrites"), longOutputs: { ...csum("longOutputs"), lines: BASH_LINES, max: Math.max(0, ...contracts.map((c) => c.longOutputs.max)) },
+      wholeReads: csum("wholeReads"), checkRuns: csum("checkRuns") },
+    returns: { count: sized.length, chars: sum(sized.map((a) => a.returnChars)), handbackLines: HANDBACK_LINES, over: { count: over.length, at: over.slice(0, TOP).map((a) => a.id) },
+      largest: sized.reduce((m, a) => (a.returnChars > (m?.chars ?? -1) ? { id: a.id, chars: a.returnChars, lines: a.returnLines } : m), null) },
+    duplicates: { paths: shared.length, at: shared.slice(0, TOP) },
+    continuations: { count: continued.length, cold: continued.filter((c) => c.cacheRead === 0 && c.startContext > 0).length,
+      pausesOver300s: continued.filter((c) => c.pauseMs > 300000).length, at: continued.slice(0, TOP).map((c) => c.at) },
+  };
+  // The card's Launches rows against the launches in the transcript. A row belongs to the agent whose description
+  // carries its id as a word; the audit prints counts and addresses (an agent's, a row's place in the card), never
+  // a row's text.
+  if (opt.card) {
+    if (!isFile(opt.card)) fail(EXIT.USAGE, `--card is not a file: ${opt.card}`);
+    const rows = parseCard(fs.readFileSync(opt.card, "utf8")).launches;
+    const word = (id) => new RegExp(`(^|[^A-Za-z0-9_])${id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^A-Za-z0-9_]|$)`);
+    const owner = new Map(), rowsOf = new Map();
+    rows.forEach((r, k) => {
+      const hit = r.id ? subs.filter((x) => word(r.id).test(x.description ?? "")) : [];
+      rowsOf.set(k, hit);
+      for (const x of hit) if (!owner.has(x.id)) owner.set(x.id, k);
+    });
+    const missing = subs.filter((x) => !owner.has(x.id));
+    const noLaunch = rows.map((r, k) => [r, k]).filter(([, k]) => !rowsOf.get(k).length);
+    const mismatch = [...owner].filter(([id, k]) => {
+      const a = claude.find((y) => y.id === id);
+      return a?.tier && rows[k].tier && rows[k].tier !== "relay" && rows[k].tier !== a.tier;
+    });
+    audits.card = { rows: rows.length, launches: subs.length,
+      missingRows: { count: missing.length, at: missing.slice(0, TOP).map((x) => x.id) },
+      rowsWithoutLaunch: { count: noLaunch.length, at: noLaunch.slice(0, TOP).map(([, k]) => `row${k + 1}`) },
+      tierMismatches: { count: mismatch.length, at: mismatch.slice(0, TOP).map(([id, k]) => `${id}~row${k + 1}`) } };
+  }
+  const asks = tasks.map((t) => t.owner).filter(Boolean);
+  audits.owner = { approvalAsks: { count: sum(asks.map((o) => o.approvalAsks.count)), at: asks.flatMap((o) => o.approvalAsks.at).slice(0, TOP) },
+    cardOutsideMoments: { count: sum(asks.map((o) => o.cardOutside.count)), at: asks.flatMap((o) => o.cardOutside.at).slice(0, TOP) } };
   const totals = {
     tasks: tasks.length, wallMs: sum(tasks.map((t) => t.wallMs)), activeMs: sum(tasks.map((t) => t.activeMs)), userMs: sum(tasks.map((t) => t.userMs)),
     gaps: sum(tasks.map((t) => t.gapCount)), largestGap: gaps[0] ?? null, apiCalls: sum(tasks.map((t) => t.apiCalls)),
@@ -953,6 +1256,8 @@ function processRun(opt, state) {
     codex: codex.length, codexTokens, codexShare: pct(codexTokens, all), nonzeroExit: nonzero,
     tools: Object.fromEntries(toolsRanked), repeats: repeats.length,
     mostRepeated: repeats[0] ? { count: repeats[0].count, at: repeats[0].at[0] } : null, largestOutput: outputsRanked[0] ?? null,
+    context: ctx.length ? { calls: sum(ctx.map((c) => c.calls)), first: ctx[0].first, max: Math.max(...ctx.map((c) => c.max)), final: ctx.at(-1).final, compactions: sum(ctx.map((c) => c.compactions)) } : null,
+    categories: categoryRows, tokensByModel: Object.fromEntries(Object.entries(byModel).sort((a, b) => b[1] - a[1] || cmpStr(a[0], b[0]))), audits,
   };
   makeDir(path.dirname(dst));
   place(dst, `${JSON.stringify({ gap: GAP_MS / 1000, tasks, agents, totals }, null, 2)}\n`);
@@ -969,6 +1274,15 @@ function processRun(opt, state) {
     `TOOLS=${toolsRanked.slice(0, 5).map(([k, v]) => `${k}:${v}`).join(" ") || "none"}`,
     `REPEATS=${repeats.length} MOST=${repeats[0]?.count ?? 0}x at ${repeats[0]?.at[0] ?? "none"}`,
     `OUTPUTS=${outputsRanked[0]?.bytes ?? 0} at ${outputsRanked[0]?.at ?? "none"}`,
+    `CONTEXT=${totals.context ? `calls=${totals.context.calls} first=${totals.context.first} max=${totals.context.max} final=${totals.context.final} compactions=${totals.context.compactions}` : "none"}`,
+    `CATEGORIES=${categoryRows.slice(0, 5).map((c) => `${c.category}:${c.shareTokenCalls}%`).join(" ") || "none"} of token-calls`,
+    `MODELS=${Object.entries(totals.tokensByModel).slice(0, 4).map(([m, n]) => `${m}:${n}`).join(" ") || "none"}`,
+    `AUDIT_TIERS=launches=${audits.tiers.launches} untagged=${audits.tiers.untagged.count} forks=${audits.tiers.forks.count} top_tier_commands=${withBash.length}`,
+    `AUDIT_CONTRACT=outside_writes=${audits.contract.outsideWrites.count} long_outputs=${audits.contract.longOutputs.count} whole_reads=${audits.contract.wholeReads.count} checks=${audits.contract.checkRuns.count} shared_paths=${shared.length}`,
+    `AUDIT_RETURNS=${sized.length} over_${HANDBACK_LINES}_lines=${over.length} largest=${audits.returns.largest ? `${audits.returns.largest.chars}c/${audits.returns.largest.lines}l at ${audits.returns.largest.id}` : "none"}`,
+    `AUDIT_OWNER=approval_asks=${audits.owner.approvalAsks.count} card_outside_moments=${audits.owner.cardOutsideMoments.count}${audits.card
+      ? ` card_missing_rows=${audits.card.missingRows.count} card_rows_without_launch=${audits.card.rowsWithoutLaunch.count} card_tier_mismatches=${audits.card.tierMismatches.count}` : ""}`,
+    `CONTINUATIONS=${continued.length} cold=${audits.continuations.cold} pause_over_300s=${audits.continuations.pausesOver300s}`,
     "FILE=measures/process.json",
   ]);
 }

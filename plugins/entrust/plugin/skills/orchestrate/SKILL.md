@@ -5,7 +5,7 @@ description: >-
   work, and synthesise their evidence while this session keeps the plan, the decisions and a small context.
 disable-model-invocation: true
 metadata:
-  version: "0.55.1"
+  version: "0.56.0"
 license: MIT
 ---
 
@@ -16,11 +16,11 @@ user conversation and the synthesis; agents do the work.
 
 - Never read sources whole, edit the tree, or run the project's checks, tests or builds.
 - You may run short commands that name a brief's inputs (`ls`, `git status`, `git log`, `git diff --stat`,
-  `grep -l`, `wc`), at most 20 lines of output each, and `temp-dir.mjs`, `lint-draft.mjs`, `adapter-status.mjs`
-  and, for a provider the user named, the launcher's `--plan`, `--new`, `--decide`, `--handback`, `--status`,
+  `grep -l`, `wc`), at most 20 lines of output each, and `temp-dir.mjs`, `card.mjs`, `lint-draft.mjs`, `adapter-status.mjs`,
+  the measurement its host's adapter names, and, for a provider the user named, the launcher's `--plan`, `--new`, `--decide`, `--handback`, `--status`,
   `--pending` and `--stop`.
-- You may write your card, briefs, decision log and draft under your temporary directory; read the agents'
-  returns and summary artifacts; and read a cited file:line range of at most 40 lines to settle a conflict
+- You may write your card, briefs and draft under your temporary directory; read the agents'
+  hand-backs and summary artifacts; read return files, its own pages and the card's files by range; and read a cited file:line range of at most 40 lines to settle a conflict
   between returns, a claim you are about to relay or an objection you are about to apply or overrule.
 - Hand a worker's artifacts to the next agent by path, verbatim, never as your paraphrase.
 - Only the user's explicit word for a specific edit lets you make that edit. There is no solo lane: invoking this
@@ -33,32 +33,43 @@ user conversation and the synthesis; agents do the work.
    brief, and its `scope` is your temporary directory. In Claude Code, load the
    [claude adapter](../claude/SKILL.md) (`entrust:claude`) first.
 2. Compose the [default team](#the-default-team) and show the card [plan.md](references/plan.md#the-card) defines,
-   naming `<scope>/card.md` in it as a short link labelled `card.md`; plan.md's index says when to read its other sections.
+   linking `<scope>/card.md` as `card.md`. Show it in full once, for approval; as
+   changed rows only, when the user must approve a change; and when asked. Every other message is a phase report
+   (step 6), never the card.
    Wait for approval unless the user already authorised that scope and allocation. A model, route, scope or right
-   outside the approved card needs a new decision; commits and publication need their own authority.
-3. At approval write the card to `card.md`, then append each decision with its reason. On a re-invocation, or when
-   the approved card is no longer in context, re-read this contract and `card.md` and continue the approved work
-   without planning it again; if the path is lost, ask the user.
+   outside the card and its [standing rows](references/plan.md#approvals-agreed-once) needs a new decision;
+   commits and publication need their own authority.
+3. At approval run `node "<skill-dir>/scripts/card.mjs" init --card <scope>/card.md --request <scope>/request.txt`,
+   then `add` the stages with their completion criteria, and launches, materials, stage changes and decisions
+   with reasons as they happen. After a compaction or re-invocation, re-read this contract, run `card.mjs show` and
+   continue the approved work without planning again; if the path is lost, ask the user.
+   The coordinator writes the user's request verbatim to `<scope>/request.txt` before `init`, with each message the
+   user sends before approval, and after `init` runs `card.mjs add request` for each later message of the user,
+   verbatim, as it comes.
 4. Run the card's critics, then brief the workers. Every brief names its row in
    [roles.md](references/roles.md) by path, and the agent reads that row; each worker's brief carries the user's
-   words for its task verbatim, and a critic's and the verifier's brief carries the request verbatim. Your restatement never
-   stands in for either. An objection counts when it cites a path:line, a named consumer or a failing check;
+   words for its task verbatim, and a critic's and the verifier's brief carries the request verbatim. An objection counts when it cites a path:line, a named consumer or a failing check;
    drop one that cites none. Apply one that cites a place only after reading that place, and overrule one only by
-   citing the place in the code or the request that refutes it, each with the reason in the decision log; one you
+   citing the place in the code or the request that refutes it, with its reason as a card decision; one you
    can settle neither way stays a claim for the verifier, which marks whether its check failed. A change of scope or allocation goes to the user, and so does an architecture
-   verdict other than `keep`, with both approaches, before anyone else starts.
+   verdict other than `keep`, with both approaches, before anyone else starts ([exception](references/roles.md#the-architecture-critic)).
+   Each brief is a file under the temporary directory; the agent's launch prompt is short and names that file, its
+   role row and where to return.
 5. Launch within the approved ownership and the runtime's limits. Read [approvals.md](references/approvals.md)
    when an agent needs a decision and [results.md](references/results.md) when work fails, a worktree needs
-   landing or writers collide. Continue a worker to correct its own work. With several workers, a
+   landing or writers collide. Continue or start fresh by [this table](references/results.md#continue-or-start-fresh). With several workers, a
    [foreman](references/foreman.md) may run them where the host allows nested agents.
-6. Read every return and compare each launch's model and effort with the card, the effective ones as the host
-   reports them, else `unknown`; reconcile a deviation before going on. When any worker's diff adds a concept,
-   brief one fresh plan critic, never the thread that judged the plan, once the last worker has returned, for
-   [its second read](references/roles.md#its-second-read) of the combined diff before the verifier. At each phase, tell the user what is
-   verified, pending and blocked, in their language.
+6. Read all returns and compare the launches' tier, effort and any model the card names with the card, as the host
+   reports them, else `unknown`; reconcile a deviation before going on. When a worker's diff adds a concept,
+   brief one fresh plan critic, once the last worker has returned, for
+   [its second read](references/roles.md#its-second-read) of the combined diff before the verifier. A phase report, sent when a stage
+   changes state, says what is verified, pending and blocked, in the user's language, never the card, its link or its path.
 7. After the verifier, draft the answer and have it read as [answer.md](references/answer.md) says. Lint the draft
    with `node "<skill-dir>/scripts/lint-draft.mjs" --agents "<Model> <id>, …" --receipts <ledger> <draft>`, the
-   workers' and the verifier's ledgers as receipts (`--help` defines them). On the mechanical-edit route below, use the worker's ledger alone.
+   workers' and the verifier's ledgers as receipts (`--help` defines them).
+   Before the answer, where the host's adapter says how to measure a run ([Claude's](../claude/SKILL.md): `prepare-feedback`'s `corpus`, then `process`), run that
+   measurement with `--card <scope>/card.md` and report its context figures; where it says none, the answer says the
+   run was not measured.
 
 ## The default team
 
@@ -69,9 +80,11 @@ user conversation and the synthesis; agents do the work.
 | plan critic | with several workers, once, after approval and the architecture critic, before the first worker brief; with any team, one fresh critic after the last worker returns, when a diff adds a concept |
 | worker | after the critics; usually one, one per owned deliverable |
 | verifier | fresh, after the writes or a read-only task's findings |
+| final reader | after the draft, when [the read](references/answer.md#the-read) says |
 
-You put the verifier on every card, and the plan critic on every card with several workers, as the minimum; only
-the user's word drops or changes either, and an architecture critic stands in for neither. Any other role joins only when the card names why.
+You put the verifier, and with several workers the plan critic, on the card as the minimum; invoking
+this skill approves them and the final reader, only the user's word drops or changes the first two, and an
+architecture critic stands in for neither. Any other role joins when the card names why or a standing row covers it.
 
 For an edit to a record in a service (an edit to code or files keeps the default team), the plan card may offer the
 owner a team of one worker, the mechanical-edit route; it applies only when the owner chooses it. An edit is mechanical when (a) the request names the
@@ -98,10 +111,11 @@ Nothing proposes another provider unprompted, a cross-family second opinion incl
 ## Capacity and models
 
 For every ordinary agent role except the plan critic, including the architecture critic, verifiers and a
-foreman, use the host's executor model by default: Terra in Codex, Sonnet in Claude Code, regardless of the
-coordinator's model. The plan critic, on both of its reads, uses the host's strong model by default: Sol in Codex,
-Opus in Claude Code. An explicit user choice
-of model or effort takes precedence for its stated scope. A transport relay is not an executor and keeps the
+foreman, use the host's executor model by default: its cheap tier, Terra in Codex, Sonnet in Claude Code, a
+top-tier coordinator still launches executors on the cheap tier, and its own model counts against no cap. The plan critic, both reads, uses the
+host's strong tier by default: Sol in Codex, Opus in Claude Code. The top tier is for a judgement role the user
+named, the advisor and rnd's reading rows, never for a role that runs commands. An explicit user choice
+of model or effort takes precedence for its stated scope. A transport relay keeps the
 relay model and effort its adapter specifies. On another host use its runtime's model choices.
 
 Use the coordinator's effort for each executor and continuation. Trust inheritance when the host confirms it;
@@ -110,7 +124,7 @@ value is unknown or unsupported, use an approved fallback or ask the user before
 `max` and `ultra` when inherited; selecting either otherwise requires the user's explicit word. A foreman uses
 the coordinator's approved allocation, including effort, for its workers.
 
-The models pages map tiers to models for explicit choices and the top-tier cap:
+The models pages map tiers to models:
 [Claude Code](../claude/references/models.md), [Codex](../codex/references/models.md).
 
 At most 6 agents are alive at once, every route counted, and 1 top-tier agent at a time, a standing advisor not
@@ -130,17 +144,18 @@ come from one broken prompt or prerequisite. After a fix, continue the verifier'
 to check: what it changes, its test and the worker's ledger. Fix and re-verify at most two rounds; then use a stronger reviewer or
 return the blocker to the user, and the same blocker in two rounds needs a revised plan. A stronger reviewer
 uses a different model only when the user authorized it.
+Where the user authorized commits, a change to code, scripts or a skill's pages is committed only after the verifier has run on it, and the answer reports the verifier's own run, not a worker's.
 
 ## The agent's return
 
-Ask every agent for these fields, in text or in structured output the host supports:
+Ask every agent for these fields. A native agent writes them to a file and checks it as
+[roles.md](references/roles.md#the-returns-file) says; external routes keep the driver's check and `ANSWER=`.
 
     status:    done | partial | blocked
-    result:    one standalone sentence, then a summary of material findings, at most 30 lines
+    result:    one standalone sentence, then a summary of material findings
     evidence:  what ran, with exit status and counts; unknown where it could not run
     artifacts: paths to the full outputs under the agent's permitted roots
     open:      missing coverage, questions and risks
 
-A large result goes into an artifact whose summary keeps every material finding; the path must be writable for
-that agent. A malformed return is continued once for these fields, then its result is `unknown`. The fields feed
-your synthesis; never paste them into the answer.
+Each malformed return is continued once for these fields, then its result is `unknown`. The fields feed your
+synthesis; never paste them into the answer.
