@@ -110,3 +110,4 @@ Host-reported per agent turn (raw): tokens, duration, tool uses as the task noti
 | PR8 | privacy reader: the v3 record, loop and reflection inputs | Opus | 343349 | 742.2 s | 99 | 5 (reflection) | raw |
 | W6 | record writer: messages 15–39, D25–D28 links, README review index | Opus | 235916 | 434.5 s | 58 | 5 (reflection) | raw |
 | PR9 | privacy reader: the rest of iteration 5 (pushed diff, working tree, design, returns, ledgers, reflection) | Opus | 308045 | 578.8 s | 72 | 5 (reflection) | raw |
+| W7 | record writer: the rest of iteration 5 copied with the privacy marks applied | Sonnet | 103590 | 94.3 s | 11 | 5 (reflection) | raw |

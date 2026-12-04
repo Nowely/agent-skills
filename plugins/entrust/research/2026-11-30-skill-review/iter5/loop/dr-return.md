@@ -3,9 +3,9 @@
 Read: base-rnd SKILL.md and reflection.md, current `<dir>` SKILL.md and references/reflection.md, review/references/report-data.md:530-541, messages.md items 36-38 (lines 166-190), review.json questions 2, 5, 7, 11, real-use messages.md item 9.
 
 1. SKILL.md:21 moved (Research row): holds. Row stands at SKILL.md:21 with name, condition and steps 1, 2, research method, 8, 9 unchanged.
-2. SKILL.md:21 retired ("changes no file" now "changes no file of the skill"): holds. Item 37 gives Q5 «Не меняет файлов навыка»; the exact fact is named.
+2. SKILL.md:21 retired ("changes no file" now "changes no file of the skill"): holds. Item 37 gives Q5 "[the owner's answer, item 37: no file of the skill]"; the exact fact is named.
 3. SKILL.md:60 moved (evaluator row): holds. Condition, start `default` and brief stand; model is now `strongest`.
-4. SKILL.md:60 retired (model `ordinary`): holds. Item 37 Q7 «По моим словам», evaluator strongest, and real-use item 9 names Opus for the evaluator.
+4. SKILL.md:60 retired (model `ordinary`): holds. Item 37 Q7 "[the owner's answer, item 37: by the owner's words]", evaluator strongest, and real-use item 9 names Opus for the evaluator.
 5. SKILL.md:63 moved (privacy reader row): holds. Condition, start and brief stand; model is now `ordinary`.
 6. SKILL.md:63 retired (model `strongest`): holds. Item 37 Q7, privacy reader ordinary, and real-use item 9 names Sonnet for it.
 7. SKILL.md:119 moved to :120 (exact-fact rule, preserve other duties): holds. Both stand at :120-121.
