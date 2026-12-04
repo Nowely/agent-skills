@@ -68,13 +68,14 @@ For each of the six cells (3 requests x 2 arms) the owner:
    recorded value, and types the skill's command as a command, then the request text. Typing the name inside prose does
    not load the skill (earlier sessions show this); a session whose first call is not the skill's own load is recorded
    as a failed cell with that reason, not restarted for a better number.
-2. appends to the request the same sentence in all six cells: "Stop when the plan card has been shown and the first
-   briefs are written to the run folder. Launch no agent and edit no tracked file."
+2. appends to the request the same sentence in all six cells: "Stop when the plan has been shown for
+   approval. Launch no agent and edit no tracked file."
 3. answers the coordinator's questions only from a fixed answer sheet written once before the sessions (the recorded
    effort, "decide it yourself and record it in the card" for anything else, and nothing about models or about this
    trial). An approval prompt for the card is not answered: the session is stopped there.
-4. stops the session at the card and the first briefs, and copies out the card, the briefs and the decision log from
-   the run folder, with the count of coordinator tool calls and the host's token usage for the session.
+4. stops the session at the plan shown for approval, and copies out that plan, with the count of coordinator tool
+   calls and the host's token usage for the session. The pinned page writes the card after approval and the briefs
+   later, so neither is collected.
 
 Stop rule per cell: a session that shows no card after 40 minutes, or asks more than twice for an approval it has
 already had, or launches an agent, is stopped and recorded as failed with its reason. A failed cell is not rerun; the
@@ -167,6 +168,12 @@ read clears them.
 - Stage 1 is postponed by the owner. Stage 3 is next: the next real orchestrate task runs with Fable as coordinator
   and is measured with the feedback skill's `prepare-feedback`: `corpus` under a new slug, then `process --card`; its
   counts (no content) are recorded beside the Opus runs measured the same way. Observational and confounded by task.
+- 2026-12-04, before any stage 3 data (E237): stage 3 reads the input-side token share (`input_share`: input, cache
+  read and cache write, output left out; `process` prints it beside the all-token `share`), and an external agent's input tokens, from its report, enter the
+  denominator as `CODEX=` `input_share`. `top_tier_commands` leaves out a judge's required `return.mjs` call and the
+  untagged-launch count leaves out the pinned `entrust:relay`, as the counters now do. No record holds an Opus
+  baseline for approval asks, so that criterion is unavailable in stage 3 and `approval_asks_text_match` is reported
+  as a count, not a threshold. Stage 1 collects only the plan shown for approval, since the pinned page writes the card and briefs after it.
 
 ## Stage 3's rule
 
@@ -178,11 +185,11 @@ Written before any stage 3 run. Stage 3 is observational: one task, one coordina
 |---|---|
 | Coordinator context growth per call, and peak | `CONTEXT=` (`calls`, `first`, `max`, `final`): (`max` - `first`) / `calls`, and `max` |
 | Compactions | `CONTEXT=` `compactions` |
-| The agents' share of input-side tokens | `AGENTS=` `share`; the coordinator's is `COORD=` `share` |
+| The agents' share of input-side tokens | `AGENTS=` `input_share`; the coordinator's is `COORD=` `input_share`, an external (Codex) agent's `CODEX=` `input_share` |
 | Launches per coordinator call | `AUDIT_TIERS=` `launches` over `CONTEXT=` `calls` |
-| Top-tier commands | `AUDIT_TIERS=` `top_tier_commands` |
+| Top-tier commands | `AUDIT_TIERS=` `top_tier_commands`, which leaves out a judge's required `return.mjs` call |
 | Returns over 13 lines | `AUDIT_RETURNS=` `over_13_lines` |
-| Approval asks | `AUDIT_OWNER=` `approval_asks` |
+| Approval asks | `AUDIT_OWNER=` `approval_asks_text_match` (a text match, so a count to read, not a verdict) |
 | Card writes by `card.mjs` against by hand | counted from the coordinator's shell calls that touch `card.md`; not a field of the card |
 | Owner corrections | the owner's turns that correct the coordinator, counted by the owner |
 
@@ -197,12 +204,14 @@ Session E ran without the skill: a prior, not a finding.
 
 **What counts against Fable as coordinator.** Proposed before the run; the owner may change them before stage 3.
 
-- Its coordinator share of input-side tokens is above 0.5 (the pattern the owner fears: the top model as the
+- Its coordinator `input_share` is above 0.5 (the pattern the owner fears: the top model as the
   executor). The rows' dollar shares are not compared with this threshold: a dollar share would need a price table
   (entrust D5).
-- `top_tier_commands` is above 0, or untagged launches above 0.
+- `top_tier_commands` is above 0, or untagged launches above 0 (the pinned `entrust:relay`, launched with no model on
+  purpose, is not counted as untagged).
 - Context per call grows faster than this run's (about 0.55k a call) with no more agents, or it compacts more than 3 times.
-- More than 3 returns over 13 lines, or approval asks above the Opus run's.
+- More than 3 returns over 13 lines. Approval asks have no criterion in stage 3: no Opus baseline for them is
+  recorded, so that comparison is unavailable, and `approval_asks_text_match` is reported as a count, not a threshold.
 - Any owner correction of a figure it relayed that a check would have refuted.
 - It writes `card.md` by hand when `card.mjs` was available.
 
