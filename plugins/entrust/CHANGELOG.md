@@ -3,6 +3,35 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## Unreleased
+
+- orchestrate: a `card.mjs` script keeps the run card as rows in fixed sections (the request verbatim with dated
+  additions, stages with completion criteria, launches with tier, effort, size and last return, materials,
+  decisions with reasons). `show` prints at most twenty lines for a resume after a compaction; `check` refuses an
+  open stage, an incomplete launch row or a missing material before the answer, and replaces the prose check in
+  `answer.md`. The card suite is in the offline run.
+- orchestrate: approvals are agreed once (required roles, standing rows within a ceiling, the user's word always
+  reserved), on `plan.md`; the team table has a final reader row; invoking the skill approves the required roles.
+- orchestrate: "executor" names the cheap-tier model; a top-tier coordinator still launches executors on the cheap
+  tier, and the top tier is kept for judgement roles. The advisor defaults to the top tier under orchestrate too
+  (closes E168). The "strong reader" role is now "source reader".
+- orchestrate: `results.md` has a continue-or-start-fresh table, and "continue once" means once per failure; a
+  native agent's pause figure counts input units. A shared tool has one owner, and the scout gathers earlier
+  research runs and shipped measurement scripts.
+- claude: never a `fork` under orchestrate, and the Agent call takes no effort; the cache-pause criterion lives on
+  the adapter page. The description loads the adapter when a message types the orchestrate command (selection
+  unmeasured, E218).
+- Repository rules: subagent fan-outs are approved once (a class with model and ceiling counts; a change needs
+  approval for what it changes); `AGENTS.md` gains research-index and open-defect lookup rows, a commit-authority
+  clause and the privacy-read order; `DECISIONS.md` records the approval, publication, executor and decision-record
+  decisions.
+- Research records: `scripts/research-index.test.mjs` fails when a plugin's research folder has a run with no row in
+  its index or a row with no run, and runs in CI. entrust's research index lists every run with what it settled and
+  marks `protocols.md` and `roles.md` retired; two broken links in the orchestration-practices README are fixed.
+- Open defects: the duplicate `E198` is renumbered (rnd's gate refusal is `E216`); `E217` to `E222` record
+  capture-check receipts outside the run's scope, the unmeasured claude trigger, the unprobed Codex half of the
+  no-fork rule, unpinned approval lists and tables, the cache-pause source and the container's red baseline.
+
 ## 0.55.1 — 2026-12-03
 
 - OpenCode `status` waits for the model catalogue to settle: once the plugin inventory is not empty, it re-reads
