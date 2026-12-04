@@ -1,9 +1,11 @@
 # Developing the `review` skill so it can review a skill (2026-11-30)
 
 A development run of `entrust:review`, led by [`entrust:rnd`](../../plugin/skills/rnd/SKILL.md) and
-`entrust:orchestrate`. This page is the index of the run: six iterations, four of them one review run of a version of
-`review` on rnd (v0 to v3: iterations 1, 2, 3 and 5), iteration 4 a focused follow-up, and iteration 6, the last of
-this PR, a change of `review` with no run. The run's state and what is left are in [PLAN.md](PLAN.md).
+`entrust:orchestrate`. This page is the index of the run: seven iterations, four of them one whole review run of a
+version of `review` on rnd (v0 to v3: iterations 1, 2, 3 and 5), iteration 4 a focused follow-up, iteration 6 a change of
+`review` with no run, and iteration 7, the last of this PR, a change of how a continuation carries a skill's blocks and
+one timed continuation of review on rnd (28 min 15 s, against about 58 for the whole v3 review). The run's state and
+what is left are in [PLAN.md](PLAN.md); PR #142 is a draft, kept so by the owner's word.
 
 After merging #143, this run's entrust decisions D24–D29 are D26–D31 and its issues E218–E221 are E230–E233; its E217,
 the same entry as main's E216, takes E216. Frozen records (messages.md, returns, iteration folders) keep the old numbers.
@@ -21,10 +23,11 @@ per agent turn in [metrics.md](metrics.md); setup, gap lists, measures and refle
 | v1 | `89aa996`, extracted with `git archive` ([iter2/u1-plan-v1.md](iter2/u1-plan-v1.md)) | the same diff as v0 | [iter2/review/](iter2/review/) | [review.html](iter2/review/review.html) | 60 min (08:01 to 09:01), metrics.md "v1 run total" and the PLAN.md state table; the coordinator's v1 run log is not in this folder, and it gives the reviewer's launch as 07:59, two minutes before the start it counts from | 2,734,271 over 9 turns, metrics.md "v1 run total"; complete |
 | v2 | not recorded in the archive; its own later checks used the renderer at `6d734e63` ([iter3/README.md](iter3/README.md)) | the same diff as v0, byte-identical | [iter3/](iter3/README.md) | [review-corrected.html](iter3/review-corrected.html), rendered from the corrected record; the measured page is not in the archive | unavailable | unavailable: "Full time and token records … were not available" ([iter3/README.md](iter3/README.md)) |
 | v3 | `10eab2f` on `claude/skill-review-mapping`, the verified commit ([iter5/run/run.md](iter5/run/run.md), "The review skill") | rnd at `9d2c878` as an all-added change, [iter5/review/review.diff](iter5/review/review.diff) (sha256 `571baa96…`) | [iter5/review/](iter5/review/) | [review.html](iter5/review/review.html); the owner's chat answers written as its export, [decisions-0df2d5ad9b.json](iter5/review/decisions-0df2d5ad9b.json), by `report.mjs export` from [chat-answers.json](iter5/review/chat-answers.json) | about 58 min without the pause on a usage limit, from the run log's times in [iter5/run/run.md](iter5/run/run.md), the pause's bound approximate | 2,252,026 over 9 turns, a lower bound: the critic's and verifier's turns stopped by the limit reported no figures; the run log's total, equal to the sum of metrics.md's nine "5 (run)" rows (metrics.md has no derived v3 row) |
-| v4, the version this PR ends on | `claude/skill-review-mapping` after iteration 6, from `8b8ba17` ([PLAN.md](PLAN.md), "Iteration 6") | none: no review run, by the owner's item 39 (real use comes in another PR and version); checked instead by the suites, rnd's gate with a dispositions reader, and a verifier | none | none | no run | no run |
+| v4, as iteration 6 ended | `claude/skill-review-mapping` after iteration 6, from `8b8ba17` ([PLAN.md](PLAN.md), "Iteration 6") | none: no review run, by the owner's item 39 (real use comes in another PR and version); checked instead by the suites, rnd's gate with a dispositions reader, and a verifier | none | none | no run | no run |
+| v4, the continuation, the version this PR ends on | `7a7c9d9` on `claude/skill-review-mapping`, with the carry rule of `1ff22e1` ([PLAN.md](PLAN.md), "Iteration 7") | rnd at `7a7c9d9` as an all-added change, continuing the v3 record of rnd at `9d2c878` and the owner's export of its answers; the frozen diff has 1058 lines in 5 files | `iter7/review/` once copied by the record writer (in the run directory until then) | `iter7/review/review.html` once copied | 28 min 15 s, from the reviewer's start to its final `render`, no pause | 976,132 over 4 agent turns (the reviewer's two, the critic's, the verifier's), no direction helpers; v3's figure is at least 2,252,026, so at most 43% of it |
 
 v0, v1 and v2 reviewed the same frozen diff; v3 reviewed a later rnd with a different record (meanings in blocks), so
-its figures compare with theirs only roughly. [iter4/](iter4/README.md) is a focused follow-up on one passage, not a
+its figures compare with theirs only roughly. The continuation is a different kind of run (one reviewer, 37 of 88 blocks carried unread), so its wall time and tokens compare with v3's as the cost of an update, not as a second measure of the same review. [iter4/](iter4/README.md) is a focused follow-up on one passage, not a
 version's review.
 
 ## What the run asks
@@ -132,7 +135,7 @@ From [decisions.md](decisions.md) items 18 and 19:
 | [plan-1.md](plan-1.md), [plan-2.md](plan-2.md), [plan-3.md](plan-3.md), [plan-4.md](plan-4.md) | The coordinator's plans shown to the owner; plan 4 is the card shown for approval. |
 | [card.md](card.md) | The approved card, with the changes after the two critics. |
 | [goal-1.md](goal-1.md), [goal-2.md](goal-2.md), [goal-3.md](goal-3.md) | The goal and acceptance criteria, whole, per iteration, and as amended after the architecture critic. |
-| [decisions.md](decisions.md) | The decision log, items 1 to 19. |
+| [decisions.md](decisions.md) | The decision log, items 1 to 19, committed with iteration 1; later decisions are in [PLAN.md](PLAN.md) by iteration, and the owner's words in [messages.md](messages.md), items 1 to 48 and the messages left out of the list. |
 | [metrics.md](metrics.md) | Tokens, duration and tool uses per agent turn, raw and derived. |
 | [scorecard.md](scorecard.md) | Each reflection part and its outcome, iteration 1. |
 | [../../ISSUES.md](../../ISSUES.md) | Ledger entries from the review; the historical draft is not in this archive. |

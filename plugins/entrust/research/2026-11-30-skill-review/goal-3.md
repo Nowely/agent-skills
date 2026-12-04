@@ -57,3 +57,39 @@
 K1.6 names a request reader; card.md "Change after P0" dropped it for iteration 1 (its rnd row does not hold on
 Research). K1.6 is read without it; the request reader runs on the last iteration for K9. The audit's finding 1 (no
 answer yet to meaning-preserving rewrites and determinism) stands for iterations 2–3.
+
+## Amendment after P2, before any v1 writer (2026-11-30)
+
+This amendment was made during the run, in the coordinator's working copy of this file, and committed here at the
+run's end with the rest of the record; until then the committed copy still listed K2.2 and K2.3 as written above. It is
+copied as the run wrote it. The amendment after Au1 above is the committed text; the working copy's last sentence
+quotes two of the owner's phrases, which this public copy keeps as the English paraphrase.
+
+Iteration 2's criteria are the design's changes, `iter2/design-v1.md` C1–C3 with their tests, and its measure:
+
+| # | Criterion | Check |
+|---|---|---|
+| K2.1 | review's SKILL.md links `references/skill.md`; the description and the "Analyse" sentence changed as `design-v1.md` says; rnd's `check.mjs` on review with `--installed plugins/entrust/plugin`, `node scripts/skills.test.mjs`, review-report whole, review-page, review-page-browser (run, not skipped), review-eval and review-decisions exit 0; the gate against `iter2/base/review/` exits 0 with dispositions read | V2: commands and exit codes |
+| K2.2 | C1: `actor` on a route step with its Flags sentence in report-data.md; `laneOf`, `edgesOf`, `routeMatrix`; the page draws Lanes and the route-by-step matrix; a record with no `actor` renders as before except the reworded words | tests; V2 renders the themed record |
+| K2.3 | C2: a recorded session confirms a page step through `confirmedBy`; no flow label says test where a run is meant | tests; V2 greps both catalogs |
+| K2.4 | C3: `ground.json` lists `citations` of the diff's lines from outside it and those past a file's end; `check` warns until each is answered | tests |
+| K2.5 | one review run of v1 by `v0/run.md` with its amendments; M1–M5 computed for v1 the same way as for v0; metrics | V2 and the counter |
+| K2.6 | reflection: request reader with a row for each of T1–T12, `answers.md`, auditor, critic of direction, scorecard; record privacy-read and committed; PR updated | auditor; PR |
+
+Dropped on judgement, citing `design-v1.md` "What v1 leaves out": the Markdown divider (former K2.2) and the
+text-and-script mismatch in `ground` (former K2.3). The version bump moves to the PR's last iteration
+(`RELEASING.md` step 1).
+
+## Acceptance for iterations 5 to 7
+
+This file's tables stop at iteration 3; the later iterations' criteria were written in their plans. Where each lives,
+and how each ended:
+
+| Iteration | Criteria live in | How it ended |
+|---|---|---|
+| 5 (review v3, meanings, the loop on rnd) | [plan-7.md](plan-7.md), parts 0 to 4, with the plan critic's "Checks, part by part" in [iter5/pc6/return.md](iter5/pc6/return.md) | Done except the page's Lanes and 390 px views (VQ 5, VQ 10), deferred in the plan itself; one v3 run on rnd (82 blocks, 351 meanings, 6 routes, 20 findings, 11 questions), the owner's answers and rnd's Change; determinism measured once, below its threshold ([PLAN.md](PLAN.md), "Iteration 5") |
+| 6 (a change of review, no run) | [plan-8.md](plan-8.md), steps 0 to 3 (it has no criteria table; "Step 2: checks" names the suites and gates) | Done: T1 and T2, the writer's changes, the gate with its dispositions reader, reflection and its fix rounds, 0.57.0 prepared; the real-use items left by the owner's word ([PLAN.md](PLAN.md), "Iteration 6") |
+| 7 (the carry rule and a timed continuation on rnd) | [plan-9.md](plan-9.md), steps 1 to 4, and its amendment after step 1 (threshold: 90% of the blocks the rule can carry) | The rule: 37 of the 38 blocks it can carry, carried (commit `1ff22e1`). The timed continuation: 28 min 15 s against about 58, 976,132 tokens against at least 2,252,026; all six retired facts have a fate; neither refutation holds ([PLAN.md](PLAN.md), "Iteration 7"; [README.md](README.md)) |
+
+The final request reader's K9 row (a mark for each of T1 to T12) was not asked in those words; the final stage's rows
+follow the owner's messages instead.

@@ -204,3 +204,40 @@ Pick: plan 9 as written, the recommendation: up to 11 agents, one Fable at a tim
 ## 48. Owner, 2026-12-04, answering the question dialog on plan 9's threshold
 
 The probe after the rule carried 37 of 80 blocks; plan 9's threshold of 60 of 80 had counted the 11 blocks v3 did not keep, and script blocks keep the code rule, so no rule could reach it. Asked (coordinator, its recommendation first and marked): correct the threshold and go on, carry scripts by lines too, or stop at the rule. Pick: correct the threshold and go on, the recommendation.
+
+## Owner messages left out of the numbered list
+
+The list above was built from the dialog list, not the whole transcript, so the final auditor found messages of the owner
+that none of its items holds. Each is paraphrased here, in date order, and the numbered items are left as they were.
+
+### 2026-11-30, status
+
+The owner asked what the status was and whether there were results. The reply is not read by this record.
+
+### 2026-11-30, commit the results
+
+The owner asked the coordinator to commit the results, as the work might soon be cut short. The coordinator committed to PR #128.
+
+### 2026-11-30, finish later, and a PR comment
+
+The owner said the rest would be finished later, as far as it went, and noted that the PR had a comment on it, asking whether there was anything to answer. The coordinator posted a reply to the comment; the six code fixes (F1, F16, F19 to F22) were made later by another session ([PLAN.md](PLAN.md)).
+
+### 2026-11-30, a status reply for a successor
+
+The owner asked for a reply in the PR on the current status, on the comment, on what was parked and on the next steps, so that another session could continue the coordinator's work. The coordinator wrote it; [PLAN.md](PLAN.md), "How to take over", carries the same.
+
+### 2026-11-30, two screenshots
+
+The owner sent two screenshots during the day's work. What they show is not recorded here; they are not kept in this folder.
+
+### 2026-11-30, correction to item 19
+
+The owner corrected a word of item 19: the question was about the skill's current version in the branch (item 19 says the original word read as a typing slip). The reply to the question is not in this record.
+
+### 2026-12-04, is anything left
+
+After iteration 6 the owner asked whether anything remained, and whether the coordinator could say that the goal was met. The coordinator answered that this PR's goal was met and the whole goal was not; the question is not among items 1 to 48 and the final request reader did not have it.
+
+### 2026-12-04, try again
+
+After the session had been interrupted, the owner asked the coordinator to try again. The commit of the rule edit followed (item 45's wording).
