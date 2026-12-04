@@ -167,3 +167,46 @@ read clears them.
 - Stage 1 is postponed by the owner. Stage 3 is next: the next real orchestrate task runs with Fable as coordinator
   and is measured with the feedback skill's `prepare-feedback`: `corpus` under a new slug, then `process --card`; its
   counts (no content) are recorded beside the Opus runs measured the same way. Observational and confounded by task.
+
+## Stage 3's rule
+
+Written before any stage 3 run. Stage 3 is observational: one task, one coordinator, no pair.
+
+**Quantities.** Each from the `process --card` output of the run's own `corpus` and `process`, except the last two.
+
+| Quantity | Where it comes from |
+|---|---|
+| Coordinator context growth per call, and peak | `CONTEXT=` (`calls`, `first`, `max`, `final`): (`max` - `first`) / `calls`, and `max` |
+| Compactions | `CONTEXT=` `compactions` |
+| The agents' share of input-side tokens | `AGENTS=` `share`; the coordinator's is `COORD=` `share` |
+| Launches per coordinator call | `AUDIT_TIERS=` `launches` over `CONTEXT=` `calls` |
+| Top-tier commands | `AUDIT_TIERS=` `top_tier_commands` |
+| Returns over 13 lines | `AUDIT_RETURNS=` `over_13_lines` |
+| Approval asks | `AUDIT_OWNER=` `approval_asks` |
+| Card writes by `card.mjs` against by hand | counted from the coordinator's shell calls that touch `card.md`; not a field of the card |
+| Owner corrections | the owner's turns that correct the coordinator, counted by the owner |
+
+**Comparison rows.** Mark each as measured or estimated.
+
+| Row | Calls | Context first -> max | Compactions | Agents' share | Launches per call | Basis |
+|---|---|---|---|---|---|---|
+| This run (0.55.1 page, Opus) | 514 | 82k -> 367k | 3 | about 0.88 of input-side dollars (coordinator 0.12 to 0.16) | 41 launches, 77 continuations: 0.08 | calls, context, compactions, launches: measured by the retro's critic; `card.mjs` never run by the coordinator (99 shell calls touched `card.md`, all by hand): measured; the share is the critic's estimate from 114-call snapshot |
+| Session E (Fable, no skill) | 91 | 82k -> 259k | 0 | 0.23 (coordinator 0.77) | 3 agents: 0.03 | measured in `2026-12-03-coordinator-efficiency/README.md` |
+
+Session E ran without the skill: a prior, not a finding.
+
+**What counts against Fable as coordinator.** Proposed before the run; the owner may change them before stage 3.
+
+- Its coordinator share of input-side tokens is above 0.5, or above session E's 0.77 less the agents' gain (the
+  pattern the owner fears: the top model as the executor).
+- `top_tier_commands` is above 0, or untagged launches above 0.
+- Context per call grows faster than this run's (about 0.55k a call) with no more agents, or it compacts more than 3 times.
+- More than 3 returns over 13 lines, or approval asks above the Opus run's.
+- Any owner correction of a figure it relayed that a check would have refuted.
+- It writes `card.md` by hand when `card.mjs` was available.
+
+None of these is a verdict alone; the owner reads them with the task.
+
+**Confound.** Stage 3 changes the page (0.56.0, against 0.55.1 here) and the model together, so its record names both.
+A later run on Opus with the same 0.56.0 page separates them; until then a difference is not attributed to either.
+The task also differs from the Opus runs.

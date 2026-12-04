@@ -30,8 +30,10 @@ eleven points the counts are Fable 11, Opus 8.
 
 - Where the models differed (DP1, DP4, DP5), the Fable agent matched an outcome the key accepts and the Opus agent did not. For DP1 the key, written before the answers, accepts A and C; the run did A and Fable answered C.
   The two agreed on the other points.
-- DP5 is an open doubt, not a finding: both models' reasons may describe the same plan, with the letters differing
-  because no option says "check it yourself". This was not tested.
+- DP5 was tested after the run. A fresh Sonnet reader was given DP1 and DP5 with their options and both agents'
+  reasons, with letters and model names removed. It read DP5's two reasons as the same action in substance (a check of
+  the coordinator's own log before relaying; neither is exactly the verifier recount of the hold option), and DP1's two
+  reasons as different actions. Counting DP5 by its reasons, the models differ on DP1 and DP4 only.
 - n = 11 points from one run, and one answer per model, so the spread inside a model is unmeasured; by
   `DECISIONS.md` D5 one run speaks for that run. The points come from Opus-coordinated work, which could favour Opus;
   the result went the other way. No interval is computed.
