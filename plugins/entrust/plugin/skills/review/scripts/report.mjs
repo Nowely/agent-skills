@@ -30,7 +30,7 @@ import { createSyntax } from "./highlight.mjs";
 import { page } from "./page.mjs";
 import { sourceSide } from "./skill-comparison.mjs";
 import { choose, defer, empty, exportOf, itemsOf, progress, write } from "./decisions.mjs";
-import { check, compact, isSkillReview, keyOf, lineRead, modelOf, mechanismCounts, observationCurrent, ownerOf, routeMatrix, sameRevision, sourceOf, staleCarried, weightCountsText, weightOverview, ACTORS, ESTABLISHED, VERDICTS, PURPOSES, SHOTS } from "./review.mjs";
+import { blockLines, check, compact, isSkillReview, keyOf, lineRead, modelOf, mechanismCounts, observationCurrent, ownerOf, routeMatrix, sameRevision, sourceOf, staleCarried, weightCountsText, weightOverview, ACTORS, ESTABLISHED, VERDICTS, PURPOSES, SHOTS } from "./review.mjs";
 
 const cited = (ids) => ids?.length ? ` (${ids.join(", ")})` : "";
 // What a block or unit rests on: its findings, or for a question the questions it waits on.
@@ -311,8 +311,10 @@ function carry(previousPath, target) {
     if (kept.length !== (sources ?? []).length) unsourced.push(id);
     return { id, text, source, ...(kept.length ? { sources: kept } : {}), ...(permission ? { permission } : {}) };
   });
-  // A kept block is carried only while what it was kept for stands: a block of a unit that changed, or uses one that
-  // did, and a block with no unit in a file that changed, are read again — until nothing more changes.
+  // A kept block is carried only while what it was kept for stands, as staleCarried says: in code, a skill's scripts
+  // included, while its unit and what that uses, at any remove, are unchanged, and a block with no unit while its file
+  // is; on a skill's Markdown page, while the lines its meanings cite stand together in carried blocks. The rest are
+  // read again, until nothing more changes.
   review.previous = { record: path.relative(dir, path.resolve(previousPath)), sha256: createHash("sha256").update(prevBytes).digest("hex") };
   const prevRecord = { review: prev, files: p.files, owner: prevOwner };
   for (let again = true; again;) {
@@ -320,9 +322,11 @@ function carry(previousPath, target) {
     again = stale.some(Boolean);
     stale.forEach((why, i) => { if (why) { const { carried, ...b } = review.blocks[i]; review.blocks[i] = { ...b, verdict: "" }; } });
   }
-  // A unit with a block read again is judged again, its reason with it.
-  const reread = new Set(review.blocks.filter((b) => b.carried !== true && b.unit).map((b) => b.unit));
-  for (const b of prev.blocks) if (b.unit && !review.blocks.some((x) => x.carried === true && x.unit === b.unit)) reread.add(b.unit);
+  // A unit with a block read again, changed or gone is judged again, its reason with it; one whose blocks all stand
+  // keeps its verdict.
+  const reread = new Set(review.blocks.filter((b) => b.carried !== true && b.unit).map((b) => b.unit)), ownerNow = ownerOf(review, cur.files);
+  const standing = new Set(review.blocks.map((b, i) => b.carried === true ? `${b.path}\n${blockLines(cur.files, ownerNow, i, b.path)}` : null).filter(Boolean));
+  prev.blocks.forEach((b, i) => { if (b.unit && !standing.has(`${b.path}\n${blockLines(p.files, prevOwner, i, b.path)}`)) reread.add(b.unit); });
   review.units = review.units.map((u) => u.existing || (u.verdict === "keep" && !reread.has(u.name)) ? u : { ...u, verdict: "", reason: "" });
   fs.writeFileSync(target, `${JSON.stringify(review, null, 2)}\n`);
   const kept = review.blocks.filter((b) => b.carried).length;
@@ -409,7 +413,7 @@ try {
     console.log(`${process.argv[4]}: ${made.blocks} blocks over ${made.files} files; the diff is saved as ${made.saved}. Fill in \`range\` (how the diff was obtained and the state its files are read at; read them there), the change's sources, and each block's verdict, what it serves and what it does and why; divide a block that holds two decisions; then run check.`);
   } else if (command === "carry" && argument && process.argv[4]) {
     const made = carry(argument, process.argv[4]);
-    console.log(`${process.argv[4]}: ${made.kept} kept blocks carried unchanged, not to be read again; ${made.judge} blocks of the previous record to judge again, their descriptions kept — not kept before, or kept for a unit or file that changed; ${made.fresh} blocks new or changed.${made.meanings ? ` ${made.meanings} meanings came with their blocks, at the lines they now stand on.` : ""}${made.dropped.length ? ` Not carried, since a line each cites was read anew; write each again in its block: ${made.dropped.map((d) => `B${d.block} «${d.text}» (B${d.from}.${d.n} of the previous record, at ${d.at.join(", ")})`).join("; ")}.` : ""}${made.unsourced.length ? ` Requirements ${made.unsourced.join(", ")} lost sources that pointed into the previous record; cite them again.` : ""} The previous requirements, units, target units, mechanisms and ${made.routes[0]} of ${made.routes[1]} routes came with them, renumbered; check each again — requirements come without met or doubt, units not kept without a verdict — and add what the export's answers make, with new ids.`);
+    console.log(`${process.argv[4]}: ${made.kept} kept blocks carried unchanged, not to be read again; ${made.judge} blocks of the previous record to judge again, their descriptions kept — not kept before, or kept for what changed: in code, a unit or file; on a skill's page, lines a meaning cites; ${made.fresh} blocks new or changed.${made.meanings ? ` ${made.meanings} meanings came with their blocks, at the lines they now stand on.` : ""}${made.dropped.length ? ` Not carried, since a line each cites was read anew; write each again in its block: ${made.dropped.map((d) => `B${d.block} «${d.text}» (B${d.from}.${d.n} of the previous record, at ${d.at.join(", ")})`).join("; ")}.` : ""}${made.unsourced.length ? ` Requirements ${made.unsourced.join(", ")} lost sources that pointed into the previous record; cite them again.` : ""} The previous requirements, units, target units, mechanisms and ${made.routes[0]} of ${made.routes[1]} routes came with them, renumbered; check each again — requirements come without met or doubt, units not kept without a verdict — and add what the export's answers make, with new ids.`);
   } else if (command === "comparisons" && argument && [4, 6].includes(process.argv.length)) {
     const review = JSON.parse(fs.readFileSync(argument, "utf8"));
     const { files, fault } = changeOf(review, path.dirname(path.resolve(argument)));

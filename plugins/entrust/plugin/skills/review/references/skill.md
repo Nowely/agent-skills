@@ -13,11 +13,13 @@ This page gives only what differs from a review of code. Read the skill's Markdo
 - **Change or rewrite of a skill:** use the ordinary base..head diff (and `previous` for a continuation). For a skill
   reviewed whole, after an [rnd](../../rnd/SKILL.md) Change too, the base stays that review's, the empty tree, and a
   [continuation](report-data.md#the-next-revision), where the plan offers one, reads only what changed: `carry` brings
-  each unchanged block with its meanings. Only a record of the whole skill, or a continuation of one, is a base for
-  the review after it; a record of the changed lines alone is not. After an rnd Change, rnd's `<base>` against `<dir>`
-  shows what changed since, and the task includes the user's messages and plan that run saved. Where the plan offers a
-  continuation, it is the default Result, read by one reviewer, the default Mode, on the change since; `multi` is the
-  default only for a skill reviewed whole with no previous record to continue.
+  each unchanged block with its meanings; a kept block of a page stays carried while the lines its meanings cite stand,
+  not read again for what its unit uses, and a script's block, as code, while its unit stands. Only a record of the
+  whole skill, or a continuation of one, is a base for the review after it; a record of the changed lines alone is not.
+  After an rnd Change, rnd's `<base>` against `<dir>` shows what changed since, and the task includes the user's
+  messages and plan that run saved. Where the plan offers a continuation, it is the default Result, read by one
+  reviewer, the default Mode, on the change since; `multi` is the default only for a skill reviewed whole with no
+  previous record to continue.
 - **Task:** the owner's words on what the skill is for, with recorded decisions and project rules that name it, each
   quoted as [the data contract](report-data.md#making-it) says. The skill's own text, its description included, is the
   change, not the task. If the request gives no owner words on what the skill is for, ask in the plan; without them

@@ -577,10 +577,14 @@ On a digest mismatch stop before mapping any response, even when the same key oc
   decision, and one that pointed at a previous finding, question or idea by `ref` keeps it as `settled` text naming
   that item by its words. `previous` names the record they
   came from, and `check` proves each carried block against it; the printout and the page list the carried blocks. A
-  block is kept for the code around it too, so `carry` and `check` carry it only while that stands: a block of a unit
-  that changed — a block of it read again, changed or gone — or that uses one that did, at any remove through `uses`,
-  is read again, its unit judged again with its reason; so is a block with no unit in a file that holds a block read
-  again. Give a unit to code another file depends on, or it is carried by its own file alone. A carried requirement's
+  block is carried only while what it was kept for stands, in `carry` and `check` alike. In code, a
+  [skill's](skill.md) scripts included, that is the code around it: a block of a unit that changed — a block of it
+  read again, changed or gone — or that uses one that did, at any remove through `uses`, is read again; so is a block
+  with no unit in a file that holds a block read again. Give a unit to code another file depends on, or it is carried
+  by its own file alone. On a skill's Markdown page it is the lines: a block is read again only when a line that one
+  of its previous meanings cites is in no carried block now, or those lines no longer stand together; what its unit
+  uses does not count. Either way a unit with a block read again, changed or gone is judged again with its reason,
+  and one whose blocks all stand keeps its verdict. A carried requirement's
   source that pointed into the previous record by `ref` would name another entry here: `carry` leaves it out and says
   so, and a requirement left with no source is cited again. While
   the base and the requirements stand the independent target is not started again; the comparison pass, the critic

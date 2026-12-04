@@ -2463,7 +2463,7 @@ test("a continuation carries each block's meanings to the lines they now stand o
   "a continuation's record held meanings only for the lines read again, so the review after it had no whole baseline; a meaning moved by guess would cite lines that no longer say it, and one dropped in silence would be lost",
   () => {
     const { record, diff, facts } = meaningsFixture(), dir = fs.mkdtempSync(path.join(run, "continue-")), prevDir = path.join(dir, "previous"), target = path.join(dir, "review.json");
-    // The previous whole-skill review, its third block given a unit, so it is carried in a page that holds a block read again.
+    // The previous whole-skill review, its third block given a unit; in a skill it is carried by its lines either way.
     const previous = structuredClone(record);
     previous.units.push({ name: "batch", jobs: ["handles a batch of files"], verdict: "keep", reason: "One rule of the page." });
     previous.blocks[2].unit = "batch";
@@ -2522,7 +2522,7 @@ test("a continuation carries each block's meanings to the lines they now stand o
     return lost.status === 1 && lost.stderr.includes(`${facts.page}: no meaning covers added 17`) || `a carried block's line left without a meaning: ${lost.stderr}`;
   });
 
-test("a meaning whose witness spans two carried blocks is left out and listed when a line comes between them, never stretched over that line",
+test("a meaning whose witness spans two carried blocks is left out and listed when a line comes between them, never stretched over that line, and its block is read again",
   "two blocks can each be carried line for line while the passage a meaning cites across them is cut by a new line; one address over both would quote a line the meaning never cited",
   () => {
     const { record, diff, facts } = meaningsFixture(), dir = fs.mkdtempSync(path.join(run, "apart-")), prevDir = path.join(dir, "previous"), target = path.join(dir, "review.json");
@@ -2548,10 +2548,80 @@ test("a meaning whose witness spans two carried blocks is left out and listed wh
     if (carried.status !== 0) return carried.stderr;
     const after = JSON.parse(fs.readFileSync(target, "utf8")), ats = (b) => JSON.stringify((b?.meanings ?? []).map((m) => m.witnesses.map((w) => w.at)));
     const [one, two] = after.blocks.filter((b) => b.unit === "batch");
-    if (!one?.carried || !two?.carried || ats(one) !== JSON.stringify([[`${facts.page}:16`], [`${facts.page}:17`]]) || ats(two) !== JSON.stringify([[`${facts.page}:20-22`]]))
+    if (one?.carried || one?.verdict !== "" || !two?.carried || ats(one) !== JSON.stringify([[`${facts.page}:16`], [`${facts.page}:17`]]) || ats(two) !== JSON.stringify([[`${facts.page}:20-22`]]))
       return `the halves: ${JSON.stringify([one, two])}`;
     const listed = `B4 «See the limits, then run the check.» (B3.3 of the previous record, at ${facts.page}:17-21)`;
     return carried.stdout.includes(listed) && carried.stdout.includes("9 meanings came with their blocks") || carried.stdout;
+  });
+
+// A previous skill record and the next head's diff, from the meanings fixture: `edit` changes the record, `lines` the
+// next head of each file.
+const skillNext = (edit, lines) => {
+  const { record, diff, facts } = meaningsFixture(), previous = structuredClone(record);
+  edit(previous, facts, diff);
+  const next = [facts.page, facts.limits, facts.script].map((file) => addedSection(file, (lines[file] ?? ((x) => x))(pageLinesOf(diff, file)))).join("\n") + "\n";
+  return { previous, diff, next, facts };
+};
+// check's refusals of carried blocks in a carried record, its words taken from the previous record so check reads on.
+const staleErrors = (c, words, record = c.record) => {
+  const filled = { ...record, ...Object.fromEntries(["title", "range", "verdict", "now", "target", "recommendation", "change", "coverage"].map((k) => [k, words[k]])) };
+  return check(filled, parseDiff(fs.readFileSync(path.join(c.dir, record.diff.file), "utf8")), c.dir).errors.filter((e) => e.includes("is marked carried"));
+};
+
+test("in a skill's record a page that uses a changed page is carried by its own lines, its unit keeps its verdict and check accepts it; a script whose unit uses the changed unit is read again, as code, and so is the page in a code record of the same change",
+  "a continuation of rnd carried 2 of 80 blocks: its pages use each other, so one changed line sent every page that used it to be read again",
+  () => {
+    const s = skillNext((r) => {
+      r.units.push({ name: "limits", jobs: ["states the limits of an upload"], verdict: "keep", reason: "One list." },
+        { name: "batch", jobs: ["handles a batch of files"], uses: ["limits"], verdict: "keep", reason: "One rule of the page." });
+      r.blocks[2].unit = "batch"; r.blocks[3].unit = "limits"; r.units[0].uses = ["limits"];
+    }, { "skills/demo/references/limits.md": (l) => l.map((x) => x === "- At most 2 files per upload." ? "- At most 3 files per upload." : x) });
+    const c = continuation("skill-uses", s.previous, s.diff, s.next);
+    const batch = c.record.blocks.find((b) => b.unit === "batch"), units = Object.fromEntries(c.record.units.map((u) => [u.name, u.verdict]));
+    if (!batch?.carried || batch.verdict !== "keep" || units.batch !== "keep" || units.limits !== "") return JSON.stringify({ batch, units, out: c.out });
+    // the script is code: its unit uses the changed one, so it is read again and its unit judged again
+    const k = c.record.blocks.findIndex((b) => b.unit === "check"), script = c.record.blocks[k];
+    if (script?.carried || script?.verdict !== "" || units.check !== "") return `the script: ${JSON.stringify({ script, units })}`;
+    // the route steps on the changed page, so it does not come
+    if (!/0 of 1 routes came with them/.test(c.out)) return c.out;
+    const stale = staleErrors(c, s.previous);
+    if (stale.length) return `check refuses what carry carried: ${stale.join("; ")}`;
+    const forged = structuredClone(c.record);
+    Object.assign(forged.blocks[k], { verdict: "keep", carried: true });
+    if (!staleErrors(c, s.previous, forged).some((e) => e.startsWith(`block ${k + 1} is marked carried, and its unit check changed since the previous review, or uses a unit that did`)))
+      return `the script marked carried passed: ${staleErrors(c, s.previous, forged).join("; ")}`;
+    // the same change in code, with no SKILL.md: the block is read again for what its unit uses
+    const rename = (text) => text.replaceAll(s.facts.page, "skills/demo/GUIDE.md"), previous = JSON.parse(rename(JSON.stringify(s.previous)));
+    previous.diff.sha256 = sha(rename(s.diff));
+    const code = continuation("code-uses", previous, rename(s.diff), rename(s.next)), read = code.record.blocks.find((b) => b.unit === "batch");
+    if (read?.carried || read?.verdict !== "" || Object.fromEntries(code.record.units.map((u) => [u.name, u.verdict])).batch !== "") return `code: ${JSON.stringify(read)} ${code.out}`;
+    read.verdict = "keep"; read.carried = true;
+    const refused = staleErrors(code, previous);
+    return refused.some((e) => e.includes("its unit batch changed since the previous review, or uses a unit that did")) || `code: ${refused.join("; ")}`;
+  });
+
+test("in a skill's record a block whose meaning cites a line that changed is read again and check refuses it marked carried; a route whose every step's block came over comes with them",
+  "carried by its own lines alone, a block would keep a meaning that runs on into a passage that now says something else",
+  () => {
+    let first;
+    const s = skillNext((r, facts, diff) => {
+      // the page's last block divided at the blank line before the command, a meaning of the first half running on to the command's end
+      const page = pageLinesOf(diff, facts.page), batch = r.blocks[2];
+      first = { ...batch, added: "15-17", meanings: [batch.meanings[0], batch.meanings[1], { text: "See the limits, then run the check.", witnesses: [{ at: `${facts.page}:17-21`, quote: page.slice(16, 21).join("\n") }] }] };
+      r.blocks = [r.blocks[0], r.blocks[1], first, { ...batch, added: "18-21", does: "The check's command.", meanings: [batch.meanings[2]] }, r.blocks[3], r.blocks[4]];
+      r.routes[0].steps.forEach((step) => { step.block = { 4: 5, 5: 6 }[step.block] ?? step.block; });
+    }, { "skills/demo/SKILL.md": (l) => l.map((x) => x === "node scripts/check.mjs upload.txt" ? "node scripts/check.mjs --strict upload.txt" : x) });
+    const c = continuation("skill-cites", s.previous, s.diff, s.next);
+    const i = c.record.blocks.findIndex((b) => b.added === "15-17"), one = c.record.blocks[i];
+    if (!one || one.carried || one.verdict !== "" || one.does !== first.does || one.meanings?.length !== 2) return JSON.stringify({ one, out: c.out });
+    // the route's steps are on blocks that came over, so it comes, each step on its block's new number
+    const does = (record, n) => record.blocks[n - 1]?.does;
+    if (!/1 of 1 routes came with them/.test(c.out) || c.record.routes[0].steps.some((step, k) => does(c.record, step.block) !== does(s.previous, s.previous.routes[0].steps[k].block)))
+      return `the route: ${JSON.stringify(c.record.routes)} ${c.out}`;
+    const forged = structuredClone(c.record);
+    Object.assign(forged.blocks[i], { verdict: "keep", carried: true });
+    const refused = staleErrors(c, s.previous, forged);
+    return refused.some((e) => e.startsWith(`block ${i + 1} is marked carried, and a line its meaning 3 cites, in ${s.facts.page}:17-21 of the previous review, is in no carried block now`)) || refused.join("; ") || "nothing refused";
   });
 
 test("witness fills each meaning's quote from the saved diff, keeps a quote that is there, and refuses an address the diff's new side does not hold, writing nothing",

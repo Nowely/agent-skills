@@ -23,6 +23,11 @@ forensics remain in the repository references and release notes.
   block's lines moved to, and lists a meaning that cites a line read anew instead of moving it. `check` asks a meaning
   of a carried block's lines as of any other, and warns of a previous block's meaning that its lines' block here does
   not say again, until it is written again or given a row in the skill comparison.
+- A continuation of a skill carries a kept block of a Markdown page by its lines: `carry` and `check` read it again
+  only when a line one of its previous meanings cites is in no carried block now, or those lines no longer stand
+  together, not because its unit uses a unit that changed. Code, a skill's scripts included, keeps the unit rule. A
+  unit with a block read again, changed or gone is judged again; one whose blocks all stand keeps its verdict.
+  Carried from the v3 record onto rnd at this branch's head, 37 of 80 blocks are carried instead of 2.
 - The page opens a skill's Markdown on its meanings, the lines one click away, and so does a step's panel; a script's
   card gives its unit's jobs and each exit with its link's words. A skill comparison counts its losses and lists them
   first in their own colour; Show in Diff from a script's step lands on its line; excerpts of prose wrap; the prose

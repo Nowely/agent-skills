@@ -287,11 +287,15 @@ export const blockLines = (files, owner, index, path) => {
   const file = files.find((f) => f.path === path);
   return file ? changedLines(file).filter((l) => owner.get(`${file.path}\n${address(l)}`) === index).map(lineRead).join("\n") : "";
 };
-// Which carried blocks cannot stand as carried. The previous record kept a block for the code around it too: one whose
-// unit changed — a block of it read again, changed or gone — or uses, at any remove, a unit that changed is read again,
-// and so is one with no unit in a file that holds a block read again. Each stale block gets the reason, the rest null.
+// Which carried blocks cannot stand as carried. Code was kept for the code around it too: a block whose unit changed —
+// a block of it read again, changed or gone — or uses, at any remove, a unit that changed is read again, and so is one
+// with no unit in a file that holds a block read again; a skill's script is code. A skill's Markdown page stands by
+// its lines: its block is read again when a meaning of the previous block it carries cites a line that no carried
+// block holds now, or lines that no longer stand together; what its unit uses does not count. Each stale block gets
+// the reason, the rest null.
 export function staleCarried(review, files, owner, prev) {
   const sig = (f, o, i, p) => `${p}\n${blockLines(f, o, i, p)}`;
+  const byLines = isSkillReview(files) ? staleByLines(review, files, owner, prev, sig) : null, page = (b) => /\.mdx?$/i.test(b.path);
   const carried = new Set(review.blocks.map((b, i) => b.carried === true ? sig(files, owner, i, b.path) : null).filter(Boolean));
   const changed = new Set();
   prev.review.blocks.forEach((b, i) => { if (b.unit && !(b.verdict === "keep" && carried.has(sig(prev.files, prev.owner, i, b.path)))) changed.add(b.unit); });
@@ -299,9 +303,33 @@ export function staleCarried(review, files, owner, prev) {
   const affected = new Set(changed), uses = (review.units ?? []).map((u) => [u.name, Array.isArray(u.uses) ? u.uses : []]);
   for (let grew = true; grew;) { grew = false; for (const [name, list] of uses) if (!affected.has(name) && list.some((x) => affected.has(x))) { affected.add(name); grew = true; } }
   const touched = new Set(review.blocks.filter((b) => b.carried !== true).map((b) => b.path));
-  return review.blocks.map((b) => b.carried !== true ? null
+  return review.blocks.map((b, i) => b.carried !== true ? null
+    : byLines && page(b) ? byLines[i]
     : b.unit ? (affected.has(b.unit) ? `its unit ${b.unit} changed since the previous review, or uses a unit that did` : null)
     : touched.has(b.path) ? `it has no unit, and its file holds a block read again` : null);
+}
+function staleByLines(review, files, owner, prev, sig) {
+  // Each previous line a carried block holds now, by its file and new-side number, to the line it stands on: the k-th
+  // line of a carried block is the k-th line of the kept block whose lines it reads as.
+  const kept = new Map(prev.review.blocks.map((b, j) => b.verdict === "keep" ? [sig(prev.files, prev.owner, j, b.path), j] : null).filter(Boolean));
+  const linesOf = (f, o, i, p) => { const file = f.find((x) => x.path === p); return file ? changedLines(file).filter((l) => o.get(`${p}\n${address(l)}`) === i) : []; };
+  const moved = new Map(), from = review.blocks.map((b, i) => b.carried === true ? kept.get(sig(files, owner, i, b.path)) : undefined);
+  from.forEach((j, i) => {
+    if (j === undefined) return;
+    const at = review.blocks[i].path, now = linesOf(files, owner, i, at);
+    linesOf(prev.files, prev.owner, j, at).forEach((l, k) => { if (l.kind === "add") moved.set(`${at}\n${l.new}`, now[k].new); });
+  });
+  return review.blocks.map((b, i) => {
+    const j = from[i];
+    if (j === undefined) return null;
+    for (const [n, meaning] of (Array.isArray(prev.review.blocks[j].meanings) ? prev.review.blocks[j].meanings : []).entries())
+      for (const w of Array.isArray(meaning?.witnesses) ? meaning.witnesses : []) {
+        const p = placeOf(w?.at ?? ""), lines = p ? Array.from({ length: p.to - p.from + 1 }, (_, k) => moved.get(`${p.path}\n${p.from + k}`)) : [];
+        if (!lines.length || !lines.every((line, k) => line !== undefined && line === lines[0] + k))
+          return `a line its meaning ${n + 1} cites, in ${w?.at} of the previous review, is in no carried block now, or those lines no longer stand together`;
+      }
+    return null;
+  });
 }
 
 // The previous record a continuation carries blocks from, read with its saved diff, both by their digests.
