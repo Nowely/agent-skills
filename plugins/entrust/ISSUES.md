@@ -29,7 +29,8 @@ outcome does not depend on the host's scheduling. Not decided.
 `/entrust:orchestrate` from the branch's plugin in a scratch repository, the plan approved in the prompt, no one to
 answer, a prefix allow list; run twice, measured with `prepare-feedback corpus` and `process`).** Skipped, run 2 / run 1:
 - no `card.mjs check` before the answer: both (no `check` call in either transcript);
-- hand-backs of 21 and 19 lines against the 10-line limit: both (`AUDIT_RETURNS`, largest at `T1.s1`);
+- hand-backs over the 10-line limit: all four (19 and 13 lines in run 1, 21 and 20 in run 2);
+- one command output over the contract's 20 lines in each run (29 and 68 lines), and three whole-file reads in run 2;
 - returns read only from the hand-back text, never by range from the return file: both;
 - the final answer names the card's path: both;
 - the run report: run 2's answer neither gives one nor says the run was not measured; run 1's says it was not measured.
