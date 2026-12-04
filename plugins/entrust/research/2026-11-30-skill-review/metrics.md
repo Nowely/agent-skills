@@ -130,3 +130,5 @@ Host-reported per agent turn (raw): tokens, duration, tool uses as the task noti
 | PR10 | privacy reader, iteration 6 pass 1 | Opus | 208853 | 338.2 s | 36 | 6 (reflection) | raw |
 | W8 t4 | writer: merge of main, renumbering, fix round 3 | Opus | 127350 | 419.5 s | 61 | 6 (reflection) | raw |
 | PR10 t2 | privacy reader, iteration 6 pass 2 | Opus | 283972 | 110.7 s | 18 | 6 (reflection) | raw |
+| W7 t2 | record writer: iteration 6 evidence copied with the privacy marks applied | Sonnet | 129696 | 46.5 s | 7 | 6 (reflection) | raw |
+| iteration 6 total | T1, T2, W8 ×4, DR7 ×3, V7 ×3, RR7, AU7, CD7, T2V, DRY, PR10 ×2, W7 | — | 3709395 (work 1354518; reflection, its fixes and the close 2354877) | 8471.4 s (141.2 agent-min) | — | 6 | derived |

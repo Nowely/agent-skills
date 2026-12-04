@@ -165,8 +165,14 @@ after the assessment [iter5/rr](iter5/rr/return.md), [iter5/vq](iter5/vq/return.
 | T2 (Opus): a reader of the 351 meanings alone, blind to the findings | done: 20 findings, 8 sharing no place with the review's 20; the meanings pay, a direction is added |
 | writer (Opus), one pass and one fix round | done: `8b8ba17`…`b63cf0d`, `07f12df`…`a18ec46` |
 | dispositions reader (Sonnet), verifier (Opus), each with a recheck | done: all dispositions hold; all claims hold; one limit to ISSUES |
-| reflection: request reader (Fable), auditor (Sonnet), then critic of direction (Fable); privacy read (Opus) | running |
-| entrust's version bump in its own commit, CHANGELOG release entry | next |
+| reflection: request reader (Fable), auditor (Sonnet), then critic of direction (Fable) ([iter6/reflect/](iter6/reflect/)) | done; fix round 2 on their marks (`4a96de8`…`4ba582e`) |
+| owner (item 41): fix the dearer update the critic found, with a plan-only dry run; verify the meanings reader's 20 | done: the dry run planned a one-reviewer continuation from the v3 export; 12 of 20 confirmed (5 whole), 2 would make an agent act wrongly |
+| merge of main (#143, entrust 0.56.0), this branch's D and E entries renumbered after main's; fix round 3 | done (`6451ef5`…`13dafe3`) |
+| entrust 0.57.0 in its own commit; release verify 6 of 6 | done (`162e621`) |
+| privacy reads (two passes) and the iteration's evidence in [iter6/](iter6/) | done (`36165d1`) |
+
+The iteration's agents: 12, 20 turns, 3.71M tokens (work 1.35M; reflection, its fixes and the close 2.35M); every
+turn in [metrics.md](metrics.md). PR #142 is ready for the owner's review; publication waits for the owner's word.
 
 Left to the real-use PR: a timed continuation review on rnd (item 32's cost), a rewrite shown by a run, the rnd gate's
 gaps (findings 0, 1, 4, 8, 11, 17), E231, E232.
