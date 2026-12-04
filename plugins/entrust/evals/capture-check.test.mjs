@@ -272,5 +272,24 @@ test("a marked evaluation TMPDIR narrows the inherited run without adding anothe
       || `marked child added a new namespace: ${r.out}`;
   });
 
+test("without the variable, a ledger under a run directory puts the log and receipt under that run; the variable still wins; a ledger under no run starts a fresh one",
+  "E227/E217: a worker's shell carries no variable, and its checks must still land in the run its ledger lies under",
+  async () => {
+    const proj = path.join(TMP, "ledger-proj"); fs.mkdirSync(proj, { recursive: true });
+    const a = JSON.parse(contextFor(TMP, proj));
+    const b = JSON.parse(contextFor(TMP, path.join(TMP, "first", "project")));
+    const ledgerA = path.join(a.scope, "ledgers", "W.jsonl");
+    const noVar = await run(["--label", "q1", "--ledger", ledgerA, "--", "echo one"], { cwd: proj, env: { ENTRUST_TEMP_CONTEXT: "" } });
+    const wins = await run(["--label", "q2", "--ledger", ledgerA, "--", "echo two"], { cwd: proj, env: { ENTRUST_TEMP_CONTEXT: JSON.stringify(b) } });
+    const bare = path.join(TMP, "no-run-ledger", "L.jsonl");
+    const none = await run(["--label", "q3", "--ledger", bare, "--", "echo three"], { cwd: proj, env: { ENTRUST_TEMP_CONTEXT: "" } });
+    const rec = fs.readFileSync(ledgerA, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)).find((r) => r.label === "q1");
+    const logRun = (r) => path.dirname(path.dirname(path.dirname(r.field("LOG"))));
+    return (noVar.code === 0 && logRun(noVar) === a.scope && rec?.log === noVar.field("LOG")
+      && wins.code === 0 && logRun(wins) === b.scope
+      && none.code === 0 && ![a.scope, b.scope].includes(logRun(none)) && fs.existsSync(bare))
+      || `ledger run not used: ${noVar.out} | ${wins.out} | ${none.out}`;
+  });
+
 const failed = await runCases(CASES);
 process.exit(summarize(failed, CASES.length));

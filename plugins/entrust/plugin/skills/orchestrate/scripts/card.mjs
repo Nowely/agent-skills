@@ -17,7 +17,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { TEMP_CONTEXT } from "./temp-dir.mjs";
+import { findRunDir, TEMP_CONTEXT } from "./temp-dir.mjs";
 
 const SHOW_LINES = 20;
 export const TIERS = ["top", "strong", "cheap", "bulk", "relay"];
@@ -58,9 +58,9 @@ add KIND appends or updates one row. A row of the same key (stage name, launch i
   decision --text T --reason R          one line, with the reason
   A row is one line: a value holds no newline and no " | ".
 
-show     at most ${SHOW_LINES} lines: stages with their state, agents alive with each thread's size and
+show     at most ${SHOW_LINES} lines: STANDING=<n> rows, stages with their state, agents alive with each thread's size and
          minutes idle, open items, where the materials are. The resume read after a compaction.
-check    before the answer: the request is present; each stage is done, or dropped with a reason; each
+check    before the answer: the request and the plan are present; each stage is done, or dropped with a reason; each
          launch row has an id, role, tier word, effort and brief; each listed material exists.
            CHECK=<rule>: <detail>   one per problem
            PROBLEMS=<n>             the last line
@@ -121,10 +121,7 @@ const refuse = (why) => { throw new Refusal(why); };
 export function underRun(file) {
   let dir = path.dirname(path.resolve(file));
   try { dir = fs.realpathSync(dir); } catch { refuse(`the directory of ${file} does not exist`); }
-  for (let at = dir; ; at = path.dirname(at)) {
-    if (fs.existsSync(path.join(at, TEMP_CONTEXT))) return true;
-    if (path.dirname(at) === at) return false;
-  }
+  return findRunDir(dir) !== null;
 }
 
 function load(file) {
@@ -248,6 +245,7 @@ function show(card, cardFile, now) {
   });
   const out = [
     `STAGES=${card.stages.length - open.length}/${card.stages.length} done or dropped; request=${card.request.length} plan=${card.plan.length} decisions=${card.decisions.length}`,
+    `STANDING=${card.standing.length}`,
     ...stageLines,
     `AGENTS=${live.length} alive of ${card.launches.length}`,
     ...agentLines,
@@ -262,6 +260,7 @@ function check(card, cardFile) {
   const problems = [];
   const bad = (rule, detail) => problems.push(`CHECK=${rule}: ${detail}`);
   if (!card.request.some((b) => b.text.trim())) bad("request", "the Request section holds no words");
+  if (!card.plan.some((b) => b.text.trim())) bad("plan", "the Plan section holds no words");
   if (card.stages.length === 0) bad("stage", "no stage is listed");
   for (const s of card.stages) {
     if (!STAGE_STATES.includes(s.state)) bad("stage", `${s.name}: state ${s.state ?? "missing"}`);

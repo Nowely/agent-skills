@@ -161,8 +161,26 @@ test("show is at most twenty lines for a card of 12 stages, 9 agents and 30 mate
       r.lines.length <= 20 || `${r.lines.length} lines`,
       /^STAGES=4\/12/.test(r.lines[0]) || `first line ${r.lines[0]}`,
       r.lines.some((l) => /A0 worker cheap low size=0 idle 30m/.test(l)) || "an agent line with size and idle minutes is missing",
+      r.lines.includes("STANDING=0") || "no STANDING= line",
       r.lines.some((l) => /more/.test(l)) || "no overflow line",
       (s.code === 0 && s.lines.length <= 20 && /^STAGES=0\/0/.test(s.lines[0])) || `an empty card: ${s.out}`,
+    );
+  });
+
+test("check reports a card with no plan, and show counts the standing rows",
+  "E231: after a compaction the saved plan and permissions are what the coordinator rereads; their absence must surface",
+  async () => {
+    const w = await start();
+    if (!w) return "init failed";
+    const before = await run(["check", "--card", w.card]);
+    await add(w, "standing", "--text", "May commit.");
+    const shown = await run(["show", "--card", w.card]);
+    await add(w, "plan", "--text", "Scope and ceiling.");
+    const after = await run(["check", "--card", w.card]);
+    return all(
+      (before.code === 1 && before.lines.some((l) => /^CHECK=plan: /.test(l))) || `no plan: ${before.out}`,
+      (shown.lines.includes("STANDING=1") && shown.lines.length <= 20) || `show: ${shown.out}`,
+      !after.lines.some((l) => /^CHECK=plan: /.test(l)) || `plan present: ${after.out}`,
     );
   });
 
@@ -173,6 +191,7 @@ test("check passes a closed card and fails, naming the row, on each of the ways 
     if (!w) return "init failed";
     fs.writeFileSync(path.join(w.dir, "b.md"), "brief\n");
     for (const a of [
+      ["plan", "--text", "The approved plan."],
       ["stage", "--name", "S1", "--criterion", "suite green", "--state", "done"],
       ["stage", "--name", "S2", "--criterion", "not needed", "--state", "dropped", "--reason", "the owner dropped it"],
       ["launch", "--id", "W1", "--role", "worker", "--tier", "strong", "--effort", "medium", "--brief", "b.md", "--state", "ended"],

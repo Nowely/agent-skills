@@ -22,7 +22,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createTempDir } from "./temp-dir.mjs";
+import { createTempDir, findRunDir, TEMP_CONTEXT } from "./temp-dir.mjs";
 
 // The page's bound is twenty lines read back in all: five of them are this script's own (LABEL, LOG,
 // LINES, BYTES, EXIT), so the tail is fifteen at most.
@@ -43,8 +43,11 @@ The words after -- are joined with spaces into one command line and run by
 in the order written, into a new file under <temp>/entrust/<project>/<run>/checks/check-<random>/:
 check-<label>.<random>.log, mode 0600; the directory is 0700. <temp> is
 Node's os.tmpdir(). An inherited ENTRUST_TEMP_CONTEXT shares the project/run;
-inside an agent the log is under its own TMPDIR/checks instead. A standalone
-check creates a fresh run. None of it is printed but the tail,
+inside an agent the log is under its own TMPDIR/checks instead. Without the
+variable, the run is the one found by walking up from --ledger to the
+${TEMP_CONTEXT} that a run directory holds, and the log goes under it, so a
+command needs no variable: node capture-check.mjs --ledger <scope>/ledgers/<id>.jsonl
+-- '<command>'. A ledger under no run, and no variable, creates a fresh run. None of it is printed but the tail,
 so a pipe into head or tail is never needed; under pipefail a producer that
 head cuts off exits 141 (SIGPIPE), and that is the status reported.
 
@@ -210,7 +213,18 @@ function run(o) {
     }
   }
   let dir;
-  try { dir = createTempDir("checks", "check-"); }
+  // An inherited ENTRUST_TEMP_CONTEXT wins; else the run the ledger lies under; else a fresh run.
+  let found = null;
+  if (!process.env.ENTRUST_TEMP_CONTEXT && o.ledger) {
+    let real = o.ledger;
+    try { real = path.join(fs.realpathSync(path.dirname(o.ledger)), path.basename(o.ledger)); } catch {}
+    const at = findRunDir(path.dirname(real));
+    try { found = at && JSON.parse(fs.readFileSync(path.join(at, TEMP_CONTEXT), "utf8")); } catch {}
+  }
+  try {
+    if (found?.root) process.env.ENTRUST_TEMP_CONTEXT = JSON.stringify(found);
+    dir = createTempDir("checks", "check-", found?.root);
+  }
   catch (e) { refuse(`cannot create the check directory: ${e.message}`); }
   let log, fd;
   for (let tries = 0; ; tries++) {

@@ -79,7 +79,11 @@ test("a status outside the three words and a result over the schema's cap are re
     const over = await run(["--file", put(d, GOOD.replace("The change is in.", "x".repeat(cap + 1)))]);
     const exact = await run(["--file", put(d, GOOD.replace("The change is in.", "x".repeat(cap)), "b.md")]);
     const status = await run(["--file", put(d, GOOD.replace("status: done", "status: finished"), "c.md")]);
+    const tmpl = await run(["--file", put(d, GOOD.replace("status: done", "status: done | partial | blocked"), "d.md")]);
+    const ticks = await run(["--file", put(d, GOOD.replace("status: done", "status: `Done`"), "e.md")]);
     return all(
+      (tmpl.code === 1 && /^FIELD=status: invalid/m.test(tmpl.out)) || `template status: ${tmpl.code} ${tmpl.out}`,
+      ticks.code === 0 || `a backticked status: ${ticks.out}`,
       (over.code === 1 && /^FIELD=result: invalid \(longer than \d+ characters\)$/m.test(over.out)) || `over cap: ${over.code} ${over.out}`,
       exact.code === 0 || `a result at the cap: ${exact.out}`,
       (status.code === 1 && /^FIELD=status: invalid/m.test(status.out)) || `status: ${status.code} ${status.out}`,
