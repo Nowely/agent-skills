@@ -70,8 +70,10 @@ checkable and why. No new findings.
 
 ## Direction helpers
 
-One per direction of a multi review: behavior, necessity, design or tests. The coordinator may share its working
-record, its conclusions or other helpers' returns when useful, saying what is unfinished. A helper checks the premises
+One per direction of a multi review: behavior, necessity, design or tests, and for an agent skill
+[its meanings](#meanings-helper). The coordinator may share its working record, its conclusions or other helpers'
+returns when useful, saying what is unfinished, except with the meanings helper, which gets only what its section
+names. A helper checks the premises
 of its conclusions against the source, says which evidence it borrowed and who ran each check, and extends or corrects
 shared work without rebuilding the whole record. The design helper asks where rules, state and effects are owned,
 what must be understood or changed together and what that costs; it weighs each unit verdict of the record (keep,
