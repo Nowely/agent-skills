@@ -60,5 +60,39 @@ test("a stale lock is taken over, and release removes only the holder's own lock
     );
   });
 
+test("a stale takeover that races a faster one does not unlink the live lock it wrote",
+  "E233: two contenders read the same dead pid and both returned ok",
+  async () => {
+    const f = lockFile();
+    fs.writeFileSync(f, `${await deadPid()}\n`);
+    let b = null;
+    // Contender A has read the dead pid; before it acts, contender B takes the lock over completely.
+    const a = acquire(f, process.pid + 1, { afterStaleRead: () => { b = acquire(f, process.pid); } });
+    const held = fs.readFileSync(f, "utf8").trim();
+    return all(
+      (b?.ok && !a.ok) || `exactly one must win: B ${b?.ok}, A ${a.ok}`,
+      a.pid === process.pid || `A was refused for pid ${a.pid}`,
+      held === String(process.pid) || `lock holds ${held}`,
+      fs.readdirSync(path.dirname(f)).every((n) => !n.startsWith(`${path.basename(f)}.`)) || "a takeover file was left behind",
+    );
+  });
+
+test("a contender that finds the stale lock moved aside and the lock taken by another does not also take it",
+  "E233: the takeover is one rename, so exactly one contender wins",
+  async () => {
+    const f = lockFile();
+    fs.writeFileSync(f, `${await deadPid()}\n`);
+    let b = null;
+    // A has moved the stale lock aside; before it publishes its own, B finds no lock and takes it.
+    const a = acquire(f, process.pid + 1, { afterMove: () => { b = acquire(f, process.pid); } });
+    const held = fs.readFileSync(f, "utf8").trim();
+    const left = fs.readdirSync(path.dirname(f)).filter((n) => n.startsWith(`${path.basename(f)}.`));
+    return all(
+      (b?.ok && !a.ok) || `exactly one must win: B ${b?.ok}, A ${a.ok}`,
+      held === String(process.pid) || `lock holds ${held}`,
+      left.length === 0 || `files left behind: ${left}`,
+    );
+  });
+
 const failed = await runCases(CASES);
 process.exit(summarize(failed, CASES.length));

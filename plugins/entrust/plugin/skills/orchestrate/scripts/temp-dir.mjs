@@ -97,6 +97,14 @@ export function stateDirectory(root = os.tmpdir()) {
   return directoryChain(temporaryRoot(root), [STATE_DIR_NAME]);
 }
 
+// The nearest directory at or above `from` that holds the run record, or null; the directory need not exist yet.
+export function findRunDir(from) {
+  for (let at = path.resolve(from); ; at = path.dirname(at)) {
+    if (fs.existsSync(path.join(at, TEMP_CONTEXT))) return at;
+    if (path.dirname(at) === at) return null;
+  }
+}
+
 export function createTempContext({ root = os.tmpdir(), cwd = process.cwd(), runPath = null, inherit = true } = {}) {
   root = temporaryRoot(root);
   const prior = inherit ? inheritedContext(root) : null;

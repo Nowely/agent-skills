@@ -87,7 +87,7 @@ function checkReturn(text, schema) {
   for (const f of FIELDS) {
     if (!(f in blocks)) continue;
     const b = blocks[f];
-    if (f === "status") value.status = b.split(/\s/)[0].replace(/[`*]/g, "").toLowerCase();
+    if (f === "status") value.status = b.replace(/[`*]/g, "").trim().replace(/\s+/g, " ").toLowerCase();
     else if (f === "result") value.result = clean(b);
     else value[f] = toItems(b);
   }
