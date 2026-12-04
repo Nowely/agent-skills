@@ -31,12 +31,12 @@ Include the information below; its labels are not required section names:
 
 - Work: deliverables, ownership, interfaces and completion criteria.
 - Team: the coordinator's role and each agent's role, one model display name and policy coverage in one place;
-  always the verifier and the plan critic before several workers. Name the architecture critic and its trigger when
+  always the verifier and the plan critic before several workers; its [standing rows](#approvals-agreed-once). Name the architecture critic and its trigger when
   it runs; name the conditional second read when it can be required within the planned work, with its condition.
   Name a role the user explicitly dropped as dropped at the user's word. Do not restate the coordinator's model or
   call it unknown. Show each agent's and continuation's concrete effort under the orchestration policy, not
   `inherited`. If the inherited value is unknown, propose a concrete effort for approval without presenting it as
-  confirmed. A provider ID only when it disambiguates, a route only when it differs from the host's native one.
+  confirmed. Where the host cannot apply effort, show the session's as the upper bound; report `unknown` at the launch check. A provider ID only when it disambiguates, a route only when it differs from the host's native one.
 - Bounds: state what may be read, what may be changed or written and where, and applicable worktree, network,
   shell and tool restrictions. Give read and write permissions separate items when both apply; put the card link
   with temporary writes. For an action outside the requested permissions, say that approval must come before execution.
@@ -44,6 +44,11 @@ Include the information below; its labels are not required section names:
   is near its limit: the adapter status's source and freshness, the OpenCode catalogue's source and settle state (Desktop's list is display only), the quota windows and the exact launch validation.
 
 Show worker concurrency only when it affects parallel work; count nested workers by the host's rules.
+
+`card.mjs` writes the card file in fixed sections: Request (verbatim, later additions dated), Standing words, Plan
+(approved, amendments dated), Stages (name, state, completion criterion; a dropped stage has a reason), Launches
+(id, role, tier, effort, brief, return, state, size), Materials, Decisions (with reasons). The Work point's completion
+criteria become the Stages rows at `init`.
 
 A plan to check a CSV export might use these fragments.
 
@@ -84,6 +89,14 @@ active runtime; do not serialize them into a status-script input or infer them f
 fact stays `unknown`. An adapter owns its provider's model lookup, launch parameters and runtime metadata;
 native delegation needs no external adapter merely because a model has the same vendor.
 
+## Approvals agreed once
+
+- Invoking the skill approves the verifier, the plan critic (strong tier, both reads) and the final reader.
+- The card approves its standing rows, which carry over to a new request: cheap read-only roles (scout, privacy
+  reader, replacement), continuations in scope, a ceiling in agents; phase reports name each launch.
+- Always the user's word: a stronger model not on the card, another provider, rights or network, commits and
+  publication, past the ceiling, the three-times-pilot pause, dropping a required role, a new milestone.
+
 ## Larger teams and profiles
 
 Beyond the default team, a comparison or a design takes 2 to 4 agents, and complex work 5 or more, launched in
@@ -116,8 +129,7 @@ pilot carries them one batch after another ([measured](../../claude/references/i
 Estimate batches from comparable runs, including a rerun margin. When an agent's tokens per unit exceed three
 times the pilot's median per unit, pause that batch and review its remaining scope with the user: an agent
 given twelve units may spend up to 36 times a one-unit pilot. Count tokens, not a priced cost: the total an
-external agent's report records (`tokenUsage` for Codex, `usage` for OpenCode and Claude), or the host's figure
-for a native one. An approval given before the pause, a pre-approved team included, does not lift it unless it
+external agent's report records (`tokenUsage` for Codex, `usage` for OpenCode and Claude). For a native agent, count input units (pages, files). An approval given before the pause, a pre-approved team included, does not lift it unless it
 names this limit.
 
 ## Environment and worktrees
@@ -131,8 +143,8 @@ snapshot or access to that work, without implying authority to commit it.
 ## A bulk row
 
 Define independent units and a fixed return shape. A verdict describes the subject, not a broken
-input path. Keep a shared prerequisite's execution with one owner and supply its evidence to every
-dependent brief. Announce the unit count and how it was derived. Use a bulk launcher only when its
+input path. Keep a shared prerequisite's execution and a shared tool with one owner; return a tool's defect to
+it, never patch a copy. Supply the evidence to every dependent brief. The pilot covers each class of input. Announce the unit count and how it was derived. Use a bulk launcher only when its
 scale improves throughput or cost under the model-fit rule, and within actual host limits. A unanimous
 tally is read as the orchestrate page's [Verification](../SKILL.md#verification) says.
 

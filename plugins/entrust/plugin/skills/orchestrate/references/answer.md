@@ -5,7 +5,7 @@
 The answer names every agent that ran, or names it as dropped, with any dropped task or check, and a success
 claim names the evidence behind it or says it is unverified. A verdict the verifier marked as judgement alone,
 with no executed check, goes into the answer as such, and says so when its judge shares the workers' model family.
-Before the answer goes out, check the run against `card.md`: every launch, every write and every dropped agent.
+Before the answer goes out, run `card.mjs check` and settle the problems it lists; name a dropped agent in the answer.
 Your own reads stand beside the agents' tokens, and `unknown` where nothing counted them.
 
 ## A recommendation

@@ -101,7 +101,7 @@ Read the shared call page's [Read the result](../../orchestrate/references/exter
 | --- | --- |
 | `FILE=missing`, or `PATH=taken` | Read `RECEIPT=` first, as the shared page says. Only once whatever an accepted command touched is checked, treat the rest as unknown and relaunch once, same rights, under the agent's next report path where work remains. With `DRIVER_EXIT=unknown` nothing ended it: `kill -0 <pid>` with the pid on the driver's pid line in the stderr file, `entrust: pid=<n> identity=… reportPath=…`, says whether it is still running |
 | a stderr file naming no driver | report it; no relaunch fixes an install |
-| `exitCode: 3`, a cut | if the work is unfinished, continue that thread once with `RESUME:`, under the agent's next report path |
+| `exitCode: 3`, a cut | if the work is unfinished, continue that thread with `RESUME:`, once per cut, under the agent's next report path |
 | `exitCode: 10` | a held lock or a busy thread: read `error` and the stderr file, wait for the holder, then run again; not a retry. A holder that waits on your own decision has an `ASK=` in your poll: answer it before you wait on the holder. Before a second writer enters a directory where a command was approved, check for its survivors yourself: `pgrep -fl '<the approved command>'` and wait for it — the lock does not prove they are gone |
 | exit 2 or 4 | Exit 2 WITH a `turnStatus` is a turn the server rejected: read `turnError`. A `DRIVER_EXIT=2` beside `PATH=taken` says the path was already taken: nothing of this run reached the file, and the report there is an earlier run's |
 | exit 4 with a `turnStatus` | the server died mid-turn or the report was not delivered: the report is complete, read it as a gate verdict |
