@@ -5,7 +5,7 @@
 //                                      [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--project <cwd>]…
 //                                      [--session <session-id>]… [--all-sessions]
 //   node prepare-feedback.mjs timeline --run <run>
-//   node prepare-feedback.mjs process  --run <run>
+//   node prepare-feedback.mjs process  --run <run> [--card <card.md>]
 //   node prepare-feedback.mjs quotes   --run <run> --episodes <jsonl>
 //
 // A run is <state>/prepare-feedback/<date>-<slug>/ with corpus/index.json, corpus/turns.jsonl,
@@ -27,6 +27,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { stateDirectory } from "../../orchestrate/scripts/temp-dir.mjs";
+import { parse as parseCard } from "../../orchestrate/scripts/card.mjs";
 
 const EXIT = { OK: 0, FAILED: 1, USAGE: 2, REFUSED: 10 };
 const PLUGINS = ["entrust", "terse"];
@@ -45,6 +46,11 @@ const WRITERS = new Set(["Write", "Edit", "NotebookEdit"]);
 const CHECK_RUN = /capture-check|\.test\.mjs\b|\bnpm\s+(?:run\s+)?test\b|\bpytest\b|\bvitest\b|\bjest\b/;
 const READ_TOOLS = new Set(["Read", "Grep", "Glob"]);
 const AGENT_TOOLS = new Set(["Agent", "Task", "SendMessage", "TaskOutput"]);
+// What the coordinator said to the owner, for the card and approval counts. A message names the card when it links
+// card.md or lays out the card's sections; it asks for approval when it says so and asks, or is an AskUserQuestion call.
+const CARD_SECTIONS = /^\W*(?:Request|Standing words|Plan|Stages|Launches|Materials|Decisions)\b/gim;
+const namesCard = (t) => /card\.md/i.test(t) || (t.match(CARD_SECTIONS) ?? []).length >= 3;
+const asksApproval = (t) => /\?/.test(t) && /\b(approv\w*|go-?ahead|permission|confirm)\b|одобр|разреш/i.test(t);
 const lineCount = (t) => (t.trim() ? t.replace(/\n+$/, "").split("\n").length : 0);
 // Claude Code's own agent types; any other, but the reported plugins' own, is written to process.json as custom.
 const BUILT_IN_AGENTS = new Set(["general-purpose", "claude", "claude-code-guide", "Explore", "Plan", "statusline-setup"]);
@@ -53,7 +59,7 @@ const SEMVER = /^\d+\.\d+\.\d+$/;
 const OPTIONS = {
   corpus: { one: ["slug", "plugin", "since", "until"], many: ["version", "project", "session"], flags: ["all-sessions"] },
   quotes: { one: ["run", "episodes"] },
-  process: { one: ["run"] },
+  process: { one: ["run", "card"] },
   timeline: { one: ["run"] },
 };
 const COMMANDS = Object.keys(OPTIONS);
@@ -92,14 +98,14 @@ const usage = () => `prepare-feedback.mjs — the private folder of one /entrust
                   lines {"quote": ..., "id": ...}, other fields passed through; exact (the same words, whitespace
                   aside), near (at least 60 percent of the quote's words in order, with the closest text) or missing,
                   each with its turn as t:line; writes ledger/quotes-<name>.json
-  process  --run <run>
+  process  --run <run> [--card <card.md>]
                   sum the process counts corpus recorded into measures/process.json: a row per task, a row per
                   agent (T3.s2, or run:T3.c1 for a Codex run) and the totals, counts and addresses only;
                   every token count is summed over API calls, a subagent's from its own transcript; each task row
                   also holds the coordinator's context and contract counts and each agent row its models, tier
                   and return size (below); prints TASKS=, WALL=, ACTIVE= GAP=600s, USER=, GAPS= LARGEST=, COORD=,
                   AGENTS=, CODEX=, TOOLS=, REPEATS=, OUTPUTS=, CONTEXT=, CATEGORIES=, MODELS=, AUDIT_TIERS=,
-                  AUDIT_CONTRACT=, AUDIT_RETURNS=, CONTINUATIONS=, then FILE=; a run is measured once, a second
+                  AUDIT_CONTRACT=, AUDIT_RETURNS=, AUDIT_OWNER=, CONTINUATIONS=, then FILE=; a run is measured once, a second
                   process on it is refused: a session still going is measured with corpus --session under a new
                   --slug
   timeline --run <run>
@@ -145,6 +151,10 @@ the address of the one before); tools {name: uses}, repeats[] (Bash commands run
 count, up to ten addresses; never the command), outputs[] (the ten largest tool results: tool, bytes, address).
 Each Codex run (codex[], T3.c1) adds its report's model, effort (reasoningEffort, else effort), tokens, cached,
 wallMs, commandMs, modelMs, exitCode, turnStatus and commandsSucceeded, commandsFailed, commandsDeclined.
+--card <card.md> (a card made by orchestrate's card.mjs, read with its parser) adds audits.card and its counts to
+AUDIT_OWNER=: the Launches rows against the transcript's launches, a row belonging to the agent whose description holds
+its id as a word: launches with no row (missingRows), rows with no launch (rowsWithoutLaunch, as row<n>) and rows whose
+tier word differs from the agent's tier (tierMismatches; a relay row is not compared); counts and addresses only.
 Context counts, per task (its main transcript; a fork's copy of it is not read again): context {calls, first, max,
 final, compactions, series [[context, tokens added before the call, token-calls of those], …], categories, tokensByModel}:
 a call's context is measured (input, cache read and cache write tokens); a compaction is one boundary record, or a
@@ -159,7 +169,10 @@ record, and startContext, cacheWrite, cacheRead and calls of the call that took 
 call: requestedModel, fork, background), contract (writes outside the run's temporary scope <tmp>/entrust/<project>/
 <run>/, shell outputs over 20 lines, whole-file reads, check runs: each a count and up to ten addresses) and writes.
 process turns these into audits: tiers (untagged launches, forks, a top-tier agent that ran commands), contract,
-returns (over 30 lines), duplicates (a path written by more than one agent: addresses only) and continuations (cold:
+returns (over 30 lines), owner (the coordinator's turns that ask the owner for approval: an AskUserQuestion call or
+a message that says approve, go-ahead, permission or confirm and asks; and the messages that name or lay out the card
+beyond the three moments the orchestrate page lists: the first, one asking for approval, one answering an owner
+message that mentions the card), duplicates (a path written by more than one agent: addresses only) and continuations (cold:
 cache read 0).
 process.json holds counts, addresses, basenames, Claude Code's own tool and agent-type names, the
 reported plugins' agent types, model names and two folded names: mcp for every MCP tool, custom for every other
@@ -686,6 +699,27 @@ function contractOf(parts) {
   };
 }
 
+// The coordinator's turns to the owner (a task's main transcript): those that ask for an approval, and those that name
+// or paste the card outside the three moments the page lists: shown in full once for approval, as changed rows when
+// the owner must approve a change, and when asked. The first message that names the card, one that asks for approval
+// and one that answers an owner's message naming the card are those moments; any other is counted.
+function ownerOf(found, id) {
+  const asked = found.uses.filter((u) => u.name === "AskUserQuestion").map((u) => ({ line: u.line }));
+  const turns = found.turns.filter((x) => x.role === "user" || x.role === "assistant").sort((a, b) => a.line - b.line);
+  const approvals = [...asked], extra = [];
+  let shown = false, asking = false;
+  turns.forEach((x, k) => {
+    if (x.role !== "assistant") { asking = /\bcard\b|карт/i.test(x.text); return; }
+    const ask = asksApproval(x.text);
+    if (ask) approvals.push({ line: x.line });
+    if (namesCard(x.text) && !(shown === false || ask || (asking && turns[k - 1]?.role === "user"))) extra.push({ line: x.line });
+    if (namesCard(x.text)) shown = true;
+    asking = false;
+  });
+  const list = (xs) => ({ count: xs.length, at: xs.slice(0, TOP).map((x) => `${id}:${x.line}`) });
+  return { approvalAsks: list(approvals.sort((a, b) => a.line - b.line)), cardOutside: list(extra) };
+}
+
 // The paths a transcript wrote, as the hash of each (never the path), for the one written by several agents.
 function writesOf(parts) {
   const seenWrite = new Set(), out = [];
@@ -813,6 +847,7 @@ function gather(files, id, rollouts) {
   entry.contract = contractOf(coordinator);
   entry.spawns = [...spawns.values()].map(({ at, model, fork, background }) => ({ at, requestedModel: model, fork, background }));
   entry.writes = writesOf(coordinator);
+  entry.owner = ownerOf(coordinator[0].found, id);
   coordinator.length = 0;
   const subs = [], agentIds = new Set();
   for (const s of files) {
@@ -1117,7 +1152,7 @@ function processRun(opt, state) {
     gaps: (e.gaps ?? []).map((g) => ({ ms: g.ms, after: kind(g.after), before: kind(g.before), at: g.at })),
     repeats: (e.repeats ?? []).map(({ sha256: _hash, ...r }) => r), outputs: (e.outputs ?? []).map((o) => ({ tool: tool(o.tool), bytes: o.bytes, at: o.at })),
     agentTokens: sum((e.subagents ?? []).map((s) => (s.usage ? sum(Object.values(s.usage)) : 0))), codexTokens: sum((e.codex ?? []).map((c) => c.tokens)),
-    context: e.context ?? null, contract: e.contract ?? null,
+    context: e.context ?? null, contract: e.contract ?? null, owner: e.owner ?? null,
   }));
   const agents = idx.sessions.flatMap((e) => [
     ...(e.subagents ?? []).map((s) => ({ id: s.id, task: e.id, model: s.model ?? null, type: type(s.type),
@@ -1182,6 +1217,33 @@ function processRun(opt, state) {
     continuations: { count: continued.length, cold: continued.filter((c) => c.cacheRead === 0 && c.startContext > 0).length,
       pausesOver300s: continued.filter((c) => c.pauseMs > 300000).length, at: continued.slice(0, TOP).map((c) => c.at) },
   };
+  // The card's Launches rows against the launches in the transcript. A row belongs to the agent whose description
+  // carries its id as a word; the audit prints counts and addresses (an agent's, a row's place in the card), never
+  // a row's text.
+  if (opt.card) {
+    if (!isFile(opt.card)) fail(EXIT.USAGE, `--card is not a file: ${opt.card}`);
+    const rows = parseCard(fs.readFileSync(opt.card, "utf8")).launches;
+    const word = (id) => new RegExp(`(^|[^A-Za-z0-9_])${id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^A-Za-z0-9_]|$)`);
+    const owner = new Map(), rowsOf = new Map();
+    rows.forEach((r, k) => {
+      const hit = r.id ? subs.filter((x) => word(r.id).test(x.description ?? "")) : [];
+      rowsOf.set(k, hit);
+      for (const x of hit) if (!owner.has(x.id)) owner.set(x.id, k);
+    });
+    const missing = subs.filter((x) => !owner.has(x.id));
+    const noLaunch = rows.map((r, k) => [r, k]).filter(([, k]) => !rowsOf.get(k).length);
+    const mismatch = [...owner].filter(([id, k]) => {
+      const a = claude.find((y) => y.id === id);
+      return a?.tier && rows[k].tier && rows[k].tier !== "relay" && rows[k].tier !== a.tier;
+    });
+    audits.card = { rows: rows.length, launches: subs.length,
+      missingRows: { count: missing.length, at: missing.slice(0, TOP).map((x) => x.id) },
+      rowsWithoutLaunch: { count: noLaunch.length, at: noLaunch.slice(0, TOP).map(([, k]) => `row${k + 1}`) },
+      tierMismatches: { count: mismatch.length, at: mismatch.slice(0, TOP).map(([id, k]) => `${id}~row${k + 1}`) } };
+  }
+  const asks = tasks.map((t) => t.owner).filter(Boolean);
+  audits.owner = { approvalAsks: { count: sum(asks.map((o) => o.approvalAsks.count)), at: asks.flatMap((o) => o.approvalAsks.at).slice(0, TOP) },
+    cardOutsideMoments: { count: sum(asks.map((o) => o.cardOutside.count)), at: asks.flatMap((o) => o.cardOutside.at).slice(0, TOP) } };
   const totals = {
     tasks: tasks.length, wallMs: sum(tasks.map((t) => t.wallMs)), activeMs: sum(tasks.map((t) => t.activeMs)), userMs: sum(tasks.map((t) => t.userMs)),
     gaps: sum(tasks.map((t) => t.gapCount)), largestGap: gaps[0] ?? null, apiCalls: sum(tasks.map((t) => t.apiCalls)),
@@ -1214,6 +1276,8 @@ function processRun(opt, state) {
     `AUDIT_TIERS=launches=${audits.tiers.launches} untagged=${audits.tiers.untagged.count} forks=${audits.tiers.forks.count} top_tier_commands=${withBash.length}`,
     `AUDIT_CONTRACT=outside_writes=${audits.contract.outsideWrites.count} long_outputs=${audits.contract.longOutputs.count} whole_reads=${audits.contract.wholeReads.count} checks=${audits.contract.checkRuns.count} shared_paths=${shared.length}`,
     `AUDIT_RETURNS=${sized.length} over_${RETURN_LINES}_lines=${over.length} largest=${audits.returns.largest ? `${audits.returns.largest.chars}c/${audits.returns.largest.lines}l at ${audits.returns.largest.id}` : "none"}`,
+    `AUDIT_OWNER=approval_asks=${audits.owner.approvalAsks.count} card_outside_moments=${audits.owner.cardOutsideMoments.count}${audits.card
+      ? ` card_missing_rows=${audits.card.missingRows.count} card_rows_without_launch=${audits.card.rowsWithoutLaunch.count} card_tier_mismatches=${audits.card.tierMismatches.count}` : ""}`,
     `CONTINUATIONS=${continued.length} cold=${audits.continuations.cold} pause_over_300s=${audits.continuations.pausesOver300s}`,
     "FILE=measures/process.json",
   ]);

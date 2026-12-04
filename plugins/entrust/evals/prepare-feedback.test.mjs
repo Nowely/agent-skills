@@ -15,6 +15,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { emptyCard, render } from "../plugin/skills/orchestrate/scripts/card.mjs";
 import { ROOT, registry, runCases, skip, spawnNode, summarize, tempDir } from "./lib/harness.mjs";
 
 const { cases: CASES, test } = registry();
@@ -723,16 +724,16 @@ test("R1 process writes measures/process.json with a row per task, a row per age
       `OUTPUTS=5000 at ${lineIn(MAIN, (x) => x.message?.content?.[0]?.content?.length === 5000)}`,
     ];
     const printed = r.out.trim().split("\n");
-    // The first eleven lines are the time and token sums; the next seven the context and the audits, whose values the
+    // The first eleven lines are the time and token sums; the next eight the context and the audits, whose values the
     // R2 case pins on a world built for them; the last is FILE=.
     if (JSON.stringify(printed.slice(0, want.length)) !== JSON.stringify(want)) problems.push(`printed ${JSON.stringify(printed.slice(0, want.length))}`);
-    const tail = ["CONTEXT=", "CATEGORIES=", "MODELS=", "AUDIT_TIERS=", "AUDIT_CONTRACT=", "AUDIT_RETURNS=", "CONTINUATIONS="];
+    const tail = ["CONTEXT=", "CATEGORIES=", "MODELS=", "AUDIT_TIERS=", "AUDIT_CONTRACT=", "AUDIT_RETURNS=", "AUDIT_OWNER=", "CONTINUATIONS="];
     if (!tail.every((k, i) => printed[want.length + i]?.startsWith(k)) || printed.at(-1) !== "FILE=measures/process.json" || printed.length > 20)
       problems.push(`the summary after the sums is ${JSON.stringify(printed.slice(want.length))}, not ${tail.join(" ")} FILE= in at most 20 lines`);
     const file = path.join(runs.default, "measures", "process.json");
     const p = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
     if (JSON.stringify(Object.keys(p)) !== JSON.stringify(["gap", "tasks", "agents", "totals"]) || p.gap !== 600) problems.push(`process.json keys ${JSON.stringify(Object.keys(p))}`);
-    const taskKeys = ["id", "wallMs", "activeMs", "userMs", "apiCalls", "tokens", "tools", "gapCount", "gaps", "repeats", "outputs", "agentTokens", "codexTokens", "context", "contract"];
+    const taskKeys = ["id", "wallMs", "activeMs", "userMs", "apiCalls", "tokens", "tools", "gapCount", "gaps", "repeats", "outputs", "agentTokens", "codexTokens", "context", "contract", "owner"];
     if (JSON.stringify(Object.keys(p.tasks?.[0] ?? {})) !== JSON.stringify(taskKeys)) problems.push(`task row keys ${JSON.stringify(Object.keys(p.tasks?.[0] ?? {}))}`);
     // The first ten keys of an agent row are the sums; the rest are the models, tier and returns R2 pins.
     const oldKeys = ["id", "task", "model", "type", "tokens", "durationMs", "toolUses", "exit", "repeats"];
@@ -1099,6 +1100,78 @@ test("R8 the model-to-tier map the script applies is the Claude adapter's models
       const got = p.json.agents.find((a) => a.id === `${id}.s${served[family]}`)?.tier;
       if (got !== tier) problems.push(`${family} is ${got} in the script and ${tier} on the page`);
     }
+    return problems.length === 0 || problems.join("; ");
+  });
+
+
+// A sixth world for the owner and card audits: one session with a card, two launches, an approval asked twice and
+// the card named five times, three of them outside the three moments the orchestrate page lists.
+const config6 = path.join(world, "config6");
+const O = { main: uuid("4") };
+const at12 = (m, s_ = "00") => `2026-10-02T12:${String(m).padStart(2, "0")}:${s_}.000Z`;
+const ODIR = path.join(config6, "projects", "-work-owner");
+const OMAIN = [
+  [at12(0), human("plan it")],
+  [at12(1), said("Here is the plan; the card is in card.md. Do you approve?")],
+  [at12(2), human("yes, go")],
+  [at12(3), call("Agent", { model: "sonnet", description: "Sonnet WA: rules" })],
+];
+const oa = lastCall;
+OMAIN.push(
+  [at12(4), result("done", { returned: { status: "completed", agentId: "o1", totalTokens: 1, resolvedModel: SONNET } })],
+  [at12(5), call("Agent", { model: "sonnet", description: "Sonnet Q9: extra" })],
+);
+const ob = lastCall;
+OMAIN.push(
+  [at12(6), result("done", { returned: { status: "completed", agentId: "o2", totalTokens: 1, resolvedModel: SONNET } })],
+  [at12(7), said("Working: card.md now has the first launch.")],
+  [at12(8), human("show me the card")],
+  [at12(9), said("The card, in card.md: two launches.")],
+  [at12(10), said("Phase 1 is done; card.md has it.")],
+  [at12(11), call("AskUserQuestion", { question: "May I go on?" })],
+  [at12(12), result("yes")],
+  [at12(13), said("Request\nPlan\nStages\nLaunches\nall rows pasted.")],
+);
+transcript(path.join(ODIR, `${O.main}.jsonl`), O.main, "/work/owner", OMAIN);
+const osubs = path.join(ODIR, O.main, "subagents");
+for (const [id, tool, desc] of [["o1", oa, "Sonnet WA: rules"], ["o2", ob, "Sonnet Q9: extra"]]) {
+  transcript(path.join(osubs, `agent-${id}.jsonl`), O.main, "/work/owner", [[at12(4), { ...brief("go"), agentId: id }]], { isSidechain: true });
+  write(path.join(osubs, `agent-${id}.meta.json`), [JSON.stringify({ agentType: "general-purpose", description: desc, toolUseId: tool })]);
+}
+const cardFile = (() => {
+  const dir = path.join(world, "ownerrun");
+  fs.mkdirSync(dir, { recursive: true });
+  const c = emptyCard();
+  c.launches.push({ id: "WA", role: "worker", tier: "strong", effort: "medium", brief: "b.md", state: "ended" },
+    { id: "WB", role: "worker", tier: "cheap", effort: "medium", brief: "b.md", state: "ended" });
+  const f = path.join(dir, "card.md");
+  fs.writeFileSync(f, render(c));
+  return f;
+})();
+
+test("R9 the owner audit counts the coordinator's approval turns and its mentions of the card outside the three moments, and --card compares the card's Launches rows with the launches: a launch with no row, a row with no launch, a tier word that differs; the output holds no card text",
+  "the card was shown in every message, and the owner was asked for approvals the standing rows should have covered; both are in the transcript, as are the launches the card was meant to list, so the comparison needs no model's memory",
+  async () => {
+    const c = await run(["corpus", "--slug", "owner", "--all-sessions"], { CLAUDE_CONFIG_DIR: config6 });
+    if (c.code !== 0) return `corpus exit ${c.code}: ${c.err.slice(0, 200)}`;
+    const dir = value(c.out, "RUN");
+    const r = await run(["process", "--run", dir, "--card", cardFile]);
+    if (r.code !== 0) return `process exit ${r.code}: ${r.err.slice(0, 200)}`;
+    const p = JSON.parse(fs.readFileSync(path.join(dir, "measures", "process.json"), "utf8"));
+    const a = p.totals.audits, k = a.card;
+    const problems = [];
+    const owner = [a.owner.approvalAsks.count, a.owner.cardOutsideMoments.count];
+    if (JSON.stringify(owner) !== JSON.stringify([2, 3])) problems.push(`owner audit ${JSON.stringify(a.owner)}`);
+    const got = [k?.rows, k?.launches, k?.missingRows.count, k?.rowsWithoutLaunch.count, k?.rowsWithoutLaunch.at[0], k?.tierMismatches.count];
+    if (JSON.stringify(got) !== JSON.stringify([2, 2, 1, 1, "row2", 1])) problems.push(`card audit ${JSON.stringify(k)}`);
+    if (!r.out.includes("card_missing_rows=1 card_rows_without_launch=1 card_tier_mismatches=1")) problems.push(`summary ${r.out.split("\n").find((l) => l.startsWith("AUDIT_OWNER"))}`);
+    if (strings(p).some((x) => x.includes("WA") || x.includes("worker") || x.includes("b.md"))) problems.push("process.json carries card text");
+    const bare = await run(["corpus", "--slug", "owner-bare", "--all-sessions"], { CLAUDE_CONFIG_DIR: config6 });
+    const plain = await run(["process", "--run", value(bare.out, "RUN")]);
+    const bareJson = JSON.parse(fs.readFileSync(path.join(value(bare.out, "RUN"), "measures", "process.json"), "utf8"));
+    if (plain.code !== 0 || bareJson.totals.audits.card !== undefined) problems.push("without --card the card audit is still there or process failed");
+    const missing = await run(["process", "--run", value(c.out, "RUN"), "--card", path.join(world, "nope.md")]);
+    if (missing.code !== 2 && missing.code !== 10) problems.push(`a missing card file exit ${missing.code}`);
     return problems.length === 0 || problems.join("; ");
   });
 
