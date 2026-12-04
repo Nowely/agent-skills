@@ -7,6 +7,24 @@ description. Remove an entry when its fix lands and enters `CHANGELOG.md`.
 Path shorthand used in older entries: `orchestrate/…` or `codex/…` means `plugins/entrust/plugin/skills/…`; `evals/`
 and `research/` sit under `plugins/entrust/`.
 
+## E242. `orchestrate/references/external.md` (33.7k) stays on the orchestrate page, not with the adapters
+
+**Evidence, level 2 (read).** The approved phase B plan moved `external.md` to the adapters. It stays in
+`orchestrate/references/`, with no reason given at the time. Three adapter pages (`codex`, `claude`, `opencode`) link
+it, so a move touches all three and the evals that pin its sections.
+
+**Issue text.** Move it as its own change: choose which adapter owns it, update the three adapters' links and the
+pins, and check the bytes a coordinator reads at the step that needs it. Deferred by the owner's choice; not decided.
+
+## E241. The phase B plan gave each role its own file; `orchestrate/references/roles.md` stays one file
+
+**Evidence, level 2 (read).** `roles.md` holds every role. The agents read it, not the coordinator, so a per-role split
+lowers no coordinator load. It also needs the gate's checks (`lib/gate-checks.mjs` matches briefs by the
+`roles.md#the-<role>` anchors of four roles) and the eval edits first.
+
+**Issue text.** Split it only if a measured reader cost justifies it, after the gate's anchor checks and the evals
+accept per-role files. Deferred by the owner's choice; not decided.
+
 ## E240. Codex isolation caveats and a preflight before a blind or parallel fan-out are not on the page
 
 **Evidence, level 3 as reported by a user in one Codex session (about twenty turns on 0.55.0 to 0.56.0), not reproduced
@@ -38,9 +56,10 @@ measure); one command output of 27 or 28 lines in each run and three or four who
 allow list a command with a variable (the measurement's `$CLAUDE_CODE_SESSION_ID`) is refused, which confounds the
 measurement count.
 
-**Issue text.** What a next step could try, undecided: a scripted gate at the answer (`lint-draft` or `card.mjs check`
-refusing a draft that lacks the checks and the reader's receipt); the measurement command without a variable; the
-must-do line of step 7 carrying the lint and the reader first. Re-run the pilot to see whether it holds.
+**Issue text.** By the owner's choice the next step is a scripted gate at the answer (`lint-draft` or `card.mjs check`
+refusing a draft that lacks the checks and the reader's receipt). The plan's fallback, an order on each step line, is
+not applied: in the re-pilot the skipped actions were skipped with step 7's must-do line read, so placement is not the
+lever. The measurement command no longer carries a variable. Re-run the pilot to see whether the gate holds.
 
 ## E233. Stale-lock takeover has a window between the rename and the link-back
 
