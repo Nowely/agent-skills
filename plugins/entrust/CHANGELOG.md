@@ -31,6 +31,9 @@ forensics remain in the repository references and release notes.
 - review and rnd name each other in a cycle: rnd offers a review of the skill after a Change's step 7, the
   review starts on the user's yes, and its export goes to the next rnd Change, whose step 6 verifies it against the
   record.
+- rnd's gate no longer counts a line as kept because a sibling skill holds it: only `<dir>` and the pages its skills
+  link carry a line, so a line moved into a sibling skill's page is listed as lost. The script's comments say so
+  (E204 in part).
 
 ## 0.55.1 — 2026-12-03
 
