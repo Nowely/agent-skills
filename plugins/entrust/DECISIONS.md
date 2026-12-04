@@ -88,7 +88,7 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
 - Date: 2026-11-28
 - Word: [rnd-dense/messages.md][dm] items 16 and 18
 - Stands at: rnd's [SKILL.md][skill], "Terms", and [reflection.md][reflection], "The record";
-  [AGENTS.md][agents], "Research & privacy", and `plugins/entrust/AGENTS.md`, "Research runs (rnd)"
+  [AGENTS.md][agents], "Research & privacy", and `plugins/entrust/AGENTS.md`, "Research runs"
 - Rejected: the run directory where the repository's rules put the run, the coordinator's leaning, because its
   messages and base copy would be written into a committed folder before any privacy read; every Create and Change a
   research run, because the research index would become a log of edits that the commit and the changelog own; a later
@@ -115,7 +115,7 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
 - Date: 2026-11-29
 - Word: [session-retro/messages.md][tm] item 7
 - Stands at: rnd's [reflection.md][reflection], "Lenses" and "The record"; [AGENTS.md][agents], "Research & privacy",
-  and `plugins/entrust/AGENTS.md`, "Research runs (rnd)"
+  and `plugins/entrust/AGENTS.md`, "Research runs"
 - Rejected: the clause in `AGENTS.md` that sent such a round to the critic of direction, because a session following
   rnd in another repository never reads it; a second start of the critic "when the fresh reader runs twice", because
   the test did not need it and it dropped the offer's condition; a `default` start of the critic, because no words of

@@ -8,16 +8,26 @@ file and heading, or `no rule`), `Rejected` (each rejected option and why), and 
 rather than restating them; if a decision disagrees with a rule, the rule stands and this entry needs updating. A
 reversal replaces the entry and lists the old decision under `Rejected`. Check privacy before committing.
 
-## D1. A plan the owner approved that names its agents with their models is the owner's word for them, as is a reply to that plan that leaves the decision to the session, and a plan is approved only as the owner last saw it.
+## D1. The team is agreed once, at the start, when the need appears or before a milestone; cheap read-only quality roles are standing; the owner's word is still needed for a model above the plan's cheapest tier, another route, a new right, a commit or publication, and spend past the ceiling.
 
-- Date: 2026-11-28
-- Word: [rnd-dense/messages.md][dm] items 8 and 14; [session-retro/messages.md](plugins/entrust/research/2026-11-28-session-retro/messages.md) item 7 for the delegating reply
-- Stands at: [AGENTS.md](AGENTS.md), "Subagent fan-outs"
-- Rejected: a word asked for each launch, because under it, by one session reader's count (not recounted), whether an
-  approved plan counts was asked four times before an answer, and 13 of 25 launches were named only after they started; a general go-ahead, or a plan changed
-  after the owner saw it, taken as the word for agents it does not name, because launches went beyond the owner's word
-- Evidence: [rnd-dense/rounds.md][dr], "Audit at delivery"; [session-retro/reader-a.md][ra], section 2 row 51 and
-  section 4, "Worked"; [entrust's ISSUES.md][issues], E183; the [ADR critic][adr]'s root D1
+- Date: 2026-12-03
+- Word: [decisions.md][dec], "[Approvals are agreed once][dec-a]"
+- Stands at: [AGENTS.md](AGENTS.md), "Subagent fan-outs"; the lists themselves in orchestrate's [plan.md][planpage]
+- Rejected:
+  - a word asked for each launch, because the owner asked that approval not come for each small launch: the verifier and the final
+    reader raise the quality of the answer and run on the cheapest model, so asking for them costs more than they
+    do, and by one session reader's count (not recounted) a per-launch ask was repeated four times before an answer;
+  - a general go-ahead that names nothing, taken as the word for agents it does not name, because launches went
+    beyond the owner's word (the old D1). It does not return: the standing rows are bounded by role, model and a
+    ceiling, and the owner sees them with the plan, where the rejected go-ahead named nothing;
+  - an approval that "an edit to the plan voids", because adding one cheap reader re-opened everything; an edit now
+    needs approval for what it changes;
+  - a token or dollar budget as the limit, because the entrust D5 rejects price as an enforced bound;
+  - a sentence "quality roles need no approval" alone, because a sentence against a rule loses to the rule (entrust
+    D8); the rule and the plan's rows carry it
+- Evidence: [decisions.md][dec], the run's account of the two Sonnet roles that waited; [rnd-dense/rounds.md][dr],
+  "Audit at delivery"; [session-retro/reader-a.md][ra], section 2 row 51 and section 4, "Worked"; [entrust's
+  ISSUES.md][issues], E183; the [ADR critic][adr]'s root D1
 
 ## D2. An item for the owner's decision reaches them as a recommendation that rests on an analysis of it and an outside critic.
 
@@ -99,6 +109,37 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
   cancelled after 15 minutes without a runner and passed on its re-run; since macOS left pull-request CI, three of six
   pushes to `main` had their macOS job cancelled that way.
 
+## D8. Aggregate and per-session usage figures and the stop hook's description may be public; session ids, titles and owner quotes may not.
+
+- Date: 2026-12-03
+- Word: [decisions.md][dec], "[Publication permission][dec-p]"
+- Stands at: [AGENTS.md](AGENTS.md), "Research & privacy"
+- Rejected: asking the owner again at every privacy read, because the answer was already given and a later reader
+  without it holds back figures the owner allowed; keeping the permission in the run's temporary card, because the
+  card is lost with the run directory (entrust D7); allowing session ids, titles or quotes with the figures, because
+  the owner's words excluded them
+- Evidence: [decisions.md][dec], "[Publication permission][dec-p]"
+
+## D9. "Executor" names the ordinary worker model, not a class of agents.
+
+- Date: 2026-12-03
+- Word: [decisions.md][dec], "[Executor names the model][dec-e]"
+- Stands at: no rule. The wording of orchestrate's pages follows it
+- Rejected: defining "executor" as every agent that is not the coordinator or a relay, because under it a top-tier
+  critic is an executor and the line the owner asked to keep (a strong model is not used to run shell scripts)
+  blurs; a role-to-tier column on the models pages, because it restates the map that orchestrate owns
+- Evidence: [decisions.md][dec], "[Executor names the model][dec-e]"
+
+## D10. A run's decisions are recorded with their motivation in the run's research folder.
+
+- Date: 2026-12-03
+- Word: [decisions.md][dec], "[Decisions are recorded with their motivation][dec-r]"
+- Stands at: no rule. The coordinator's practice for a run that makes owner decisions
+- Rejected: decisions left in the run's temporary card, because the card is lost with the run directory (entrust
+  D7) and a later session cannot see why; a copy of every run decision in `DECISIONS.md`, because that file holds
+  only decisions a future session might re-propose
+- Evidence: [decisions.md][dec], "[Decisions are recorded with their motivation][dec-r]"
+
 [issues]: plugins/entrust/ISSUES.md
 [research]: plugins/entrust/plugin/skills/rnd/references/research.md
 [dm]: plugins/entrust/research/2026-11-28-rnd-dense/messages.md
@@ -123,3 +164,9 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
 [en]: plugins/entrust/research/2026-11-28-session-retro/recover/experience-note.md
 [dirc]: plugins/entrust/research/2026-11-28-session-retro/direction/critic.md
 [relrev]: plugins/entrust/research/2026-12-03-release-review/README.md
+[planpage]: plugins/entrust/plugin/skills/orchestrate/references/plan.md
+[dec]: plugins/entrust/research/2026-12-03-coordinator-efficiency/decisions.md
+[dec-a]: plugins/entrust/research/2026-12-03-coordinator-efficiency/decisions.md#approvals-agreed-once
+[dec-p]: plugins/entrust/research/2026-12-03-coordinator-efficiency/decisions.md#publication-permission
+[dec-e]: plugins/entrust/research/2026-12-03-coordinator-efficiency/decisions.md#executor-names-the-model
+[dec-r]: plugins/entrust/research/2026-12-03-coordinator-efficiency/decisions.md#decisions-recorded-with-their-motivation
