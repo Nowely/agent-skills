@@ -52,6 +52,9 @@ forensics remain in the repository references and release notes.
 - review writes the answers the owner gives in the chat as the page's export, in its file and fields, so a
   continuation or an rnd Change reads and checks them as it does an export. Every question put to the owner carries
   variants and a recommendation, and so on the page is a decision card.
+- rnd puts a reflection's mark on a matter the user already decided by an attributable decision to the user again
+  only with a fact they did not have when deciding; otherwise it stays in its agent's return, which the report names.
+  A reader's finding removes a line only as Facts allows, so writing.md agrees with the gate.
 
 ## 0.55.1 — 2026-12-03
 

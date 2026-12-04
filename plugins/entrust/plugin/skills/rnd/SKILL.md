@@ -64,7 +64,8 @@ Each is fresh: it wrote none of the work, gets paths and no summary, and never t
 | a lens | its row in [reflection.md](references/reflection.md#lenses) holds | offer | strongest | [reflection.md](references/reflection.md#lenses) |
 | skill reviewer | Change: after step 7 | offer | strongest | [review](../review/SKILL.md) of the whole skill at `<dir>`, [the next revision](../review/references/report-data.md#the-next-revision) of its last review where that left a record: the skill by meaning and flow, with findings and questions on a page the user answers; several agents, about an hour |
 
-- Act on each mark as its brief says, or put it to the user; your judgement overrides none.
+- Act on each mark as its brief says, or put it to the user as
+  [reflection.md](references/reflection.md#what-a-mark-makes-you-do) allows; your judgement overrides none.
 
 ## With no user
 

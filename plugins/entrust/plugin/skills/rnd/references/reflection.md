@@ -69,6 +69,10 @@ Then at most five findings, ranked, and what it could not read. It returns no ve
 
 ## What a mark makes you do
 
+- Wherever this page or [the steps](../SKILL.md#take-the-steps) send a mark to the user or into the report, a mark on
+  a matter the user already decided by an attributable decision stays in its agent's return instead, and the report
+  names that file. Only one that brings a fact the user did not have when deciding goes to them, with what that fact
+  could change.
 - Open each finding at its place. One that stands is fixed by [what earns a line](writing.md#what-earns-a-line), and
   steps 4 and 6 run again where the route takes them, or it goes to the user in the report.
 - A finding that touches a result: recount the result from its rule and marks.
