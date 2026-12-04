@@ -111,3 +111,22 @@ Host-reported per agent turn (raw): tokens, duration, tool uses as the task noti
 | W6 | record writer: messages 15–39, D25–D28 links, README review index | Opus | 235916 | 434.5 s | 58 | 5 (reflection) | raw |
 | PR9 | privacy reader: the rest of iteration 5 (pushed diff, working tree, design, returns, ledgers, reflection) | Opus | 308045 | 578.8 s | 72 | 5 (reflection) | raw |
 | W7 | record writer: the rest of iteration 5 copied with the privacy marks applied | Sonnet | 103590 | 94.3 s | 11 | 5 (reflection) | raw |
+| T1 | tester: does the rule of one meaning decide the leniently-only cuts | Sonnet | 114458 | 220.9 s | 12 | 6 | raw |
+| T2 | reader of the 351 meanings alone, blind to the findings | Opus | 205223 | 621.7 s | 29 | 6 | raw |
+| W8 | writer, iteration 6: check warnings, meanings helper, multi default, rnd ritual, chat answers as export, E220 | Opus | 318509 | 2383.2 s | 113 | 6 | raw |
+| DR7 | dispositions reader, iteration 6 (review and rnd) | Sonnet | 86902 | 69.1 s | 8 | 6 | raw |
+| V7 | verifier, iteration 6 writer pass | Opus | 200069 | 520.4 s | 54 | 6 | raw |
+| W8 t2 | writer, iteration 6 fix round 1 | Opus | 96834 | 661.7 s | 26 | 6 | raw |
+| DR7 t2 | dispositions reader recheck, iteration 6 | Sonnet | 94465 | 18.8 s | 3 | 6 | raw |
+| V7 t2 | verifier recheck, iteration 6 fix round 1 | Opus | 238058 | 201.7 s | 19 | 6 | raw |
+| RR7 | request reader, iteration 6 reflection | Fable | 144838 | 221.1 s | 20 | 6 (reflection) | raw |
+| AU7 | auditor, iteration 6 reflection | Sonnet | 191130 | 361.8 s | 55 | 6 (reflection) | raw |
+| CD7 | critic of direction, iteration 6 | Fable | 218691 | 289.5 s | 24 | 6 (reflection) | raw |
+| T2V | verifier of the meanings reader's 20 findings at e7576fc | Opus | 195272 | 517.8 s | 30 | 6 (reflection) | raw |
+| W8 t3 | writer, iteration 6 fix round 2 (nine items) | Opus | 331414 | 1021.5 s | 103 | 6 (reflection) | raw |
+| DR7 t3 | dispositions reader recheck 2, iteration 6 (review, rnd, orchestrate) | Sonnet | 107063 | 35.8 s | 5 | 6 (reflection) | raw |
+| DRY | plan-only dry run of review: rnd's next revision | Sonnet | 90723 | 57.8 s | 15 | 6 (reflection) | raw |
+| V7 t3 | verifier recheck 2, iteration 6 fix round 2 | Opus | 325875 | 353.7 s | 42 | 6 (reflection) | raw |
+| PR10 | privacy reader, iteration 6 pass 1 | Opus | 208853 | 338.2 s | 36 | 6 (reflection) | raw |
+| W8 t4 | writer: merge of main, renumbering, fix round 3 | Opus | 127350 | 419.5 s | 61 | 6 (reflection) | raw |
+| PR10 t2 | privacy reader, iteration 6 pass 2 | Opus | 283972 | 110.7 s | 18 | 6 (reflection) | raw |
