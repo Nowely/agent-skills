@@ -45,7 +45,7 @@ D4, with an outside critic on each choice.
 | 11-30 11:45 | the measure, v1 against v0: steps with `actor` 0 → 54; page steps confirmed by a run 0 → 4; places citing rnd listed by `ground` 0 → 1,699; blocks typed by hand 123 → 247 | done | [iter2/m25/measure.md](iter2/m25/measure.md) |
 | 11-30 11:50 | iteration 2 drafts committed after a scan for the owner's words; the privacy reader stopped to save quota, so the gate files and the plan critics' returns stay in the run directory | done | `iter2/` |
 
-## Current state and next work (2026-12-01)
+## State after iterations 2–4 (2026-12-01, historical)
 
 - Iteration 2's six code fixes from the owner's review (F1, F16, F19, F20, F21 and F22) are applied;
   the follow-up Chromium run covered F21. [Errata](errata.md) records corrections without rewriting frozen evidence.
@@ -79,8 +79,10 @@ D4, with an outside critic on each choice.
 
 ## How to take over
 
-1. Read this page, [README.md](README.md), [decisions.md](decisions.md), [card.md](card.md), [goal-3.md](goal-3.md)
-   and [v0/run.md](v0/run.md).
+1. Read the [iteration 6](#iteration-6-2026-12-04-plan-8-the-last-of-this-pr-approved-item-40) section of this page
+   first (the current state and what is left), then [iteration 5](#iteration-5-2026-12-03-branch-claudeskill-review-mapping-pr-142),
+   [README.md](README.md) (every version's review), [plan-8.md](plan-8.md) and [goal-3.md](goal-3.md); the
+   sections between are history.
 2. The coordinator's run directory is `/tmp/entrust/agent-skills/run-f9457f71c265/` (private: the owner's words
    verbatim, briefs, agents' returns not yet committed). If it is gone, everything committed here is enough to go on;
    what was only there is named in the state table as "run directory".
@@ -88,7 +90,8 @@ D4, with an outside critic on each choice.
 
 ## Open for the owner
 
-- The nine questions of the v0 review, on its page ([iter1/review/response.md](iter1/review/response.md)).
+- None pending. The v0 review's nine questions were overtaken by later versions; the v3 review's eleven were answered
+  (items 36–37). What is left is listed at the end of the iteration 6 section, for the real-use PR.
 
 ## The owner's review comment on PR #128 (2026-11-30 11:36; historical intake)
 
