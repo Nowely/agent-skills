@@ -8,7 +8,8 @@ one timed continuation of review on rnd (28 min 15 s, against about 58 for the w
 what is left are in [PLAN.md](PLAN.md); PR #142 is a draft, kept so by the owner's word.
 
 After merging #143, this run's entrust decisions D24–D29 are D26–D31 and its issues E218–E221 are E230–E233; its E217,
-the same entry as main's E216, takes E216. Frozen records (messages.md, returns, iteration folders) keep the old numbers.
+the same entry as main's E216, takes E216. After merging #144, which took E230–E242 for its own, E230–E233 are
+E243–E246. Frozen records (messages.md, returns, iteration folders) keep the old numbers.
 
 ## Every version's review
 

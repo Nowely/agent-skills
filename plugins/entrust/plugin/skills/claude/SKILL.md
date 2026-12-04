@@ -29,7 +29,7 @@ its CLI, or a specific provider keeps that route; do not silently switch provide
 
 ## Agent calls
 
-Apply [skills per invocation](../orchestrate/references/plan.md#skills-per-invocation) to native Claude briefs and
+Apply [skills per invocation](../orchestrate/references/launch.md#skills-per-invocation) to native Claude briefs and
 continuations as well as external agents.
 
 - Tag every Agent call with the approved `model`; under orchestrate use its [model and effort defaults](../orchestrate/SKILL.md#capacity-and-models).
@@ -47,15 +47,15 @@ continuations as well as external agents.
   whatever its brief says, so a blind or independent Claude role still sees them; an external run with
   `SAFE_MODE: yes` does not ([external.md](references/external.md)).
 - Claude agents launched together share the session's `$TMPDIR`. A file an agent must leave goes in a
-  directory of its own that it makes with `mktemp -d`, with the path in its return.
+  directory of its own that it makes with `mktemp -d`, with the path in its return; its return file goes under the run's temporary directory.
 - Continue an agent with SendMessage, loading it first when the session lists it as deferred. Whether to continue
   is [the table's](../orchestrate/references/results.md#continue-or-start-fresh) call; the pause criterion is
-  here: a thread idle more than a few minutes is re-read at the write price, not from cache (measured: warm at 4
+  here: a thread idle more than a few minutes is re-read at the write price, not from cache (measured in one run, the repository's research `research/2026-12-03-coordinator-efficiency/`: warm at 4
   minutes, cold at 9; the records label the write five minutes), so after a pause continue only what the table
   says to continue always.
 - To measure this run's context, tiers and launches, run [prepare-feedback](../prepare-feedback/SKILL.md)'s
-  `corpus --session <id> --slug <new slug>`, then `process --run <run>`, the absolute `RUN=` path `corpus` prints (add `--card <card.md>` to audit the launches against the
-  card). Each measurement takes a new slug: `process` refuses to rewrite.
+  `measure --out <scope> --card <scope>/card.md` (it reads the session `CLAUDE_CODE_SESSION_ID` names, the id Claude
+  Code sets; where it is unset the run is not measured; it writes `<scope>/process.json` and refuses to rewrite).
 
 ## Waiting
 

@@ -401,7 +401,7 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
   choices, as taken"), 2,252,026 tokens over 9 turns and about 58 minutes (:159, "v3 run log"); T2
   (`research/2026-11-30-skill-review/iter6/t2/return.md`): one reader of the v3 record's 351 meanings alone, blind to
   the review's findings, returned 20 findings on rnd's text, of which a verifier at `e7576fc` confirmed 12, whole or in
-  part ([ISSUES.md][issues], E232)
+  part ([ISSUES.md][issues], E245)
 
 [agents]: ../../AGENTS.md
 [issues]: ISSUES.md

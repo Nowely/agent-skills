@@ -231,8 +231,8 @@ One list, each with where it lives.
    (`review.html`, `review.json`, `response.md`).
 2. The rnd gate's gaps: the v3 review's findings 0, 1, 4, 8, 11 and 17, in [iter5/review/](iter5/review/); still open at
    `7a7c9d9` by the continuation.
-3. [E231, E232 and E233](../../ISSUES.md) (E233, the fence warning limit; E232, the findings of the blind reader of rnd's
-   meanings that wait; E231, the witness quote that leaves an apostrophe or backtick open).
+3. [E244, E245 and E246](../../ISSUES.md) (E246, the fence warning limit; E245, the findings of the blind reader of rnd's
+   meanings that wait; E244, the witness quote that leaves an apostrophe or backtick open).
 4. A rewrite shown by a run: no meaning-preserving rewrite has gone through a review run yet.
 5. Determinism measured again, by two readers' fates of one edit, not by two readers' cuts (final critic's hypothesis 5;
    iteration 6's critic's hypothesis 5, [iter6/reflect/critic-direction-return.md](iter6/reflect/critic-direction-return.md)).
