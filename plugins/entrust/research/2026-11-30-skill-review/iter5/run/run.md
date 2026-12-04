@@ -134,3 +134,14 @@ changes what a count means.
 - The key is committed as written. Its `SHA256SUMS` names the rule by its run-directory path (`../../design/`); in
   this folder the rule is `iter5/run/determinism-rule-b.md`, with the same digest (`a937b139…`). The seven other
   digests check here. `exposure.md` lost only the agent ids the privacy reader marked private.
+
+## Determinism measurement, done (2026-12-04)
+
+Pass B (Opus, blind) listed 157 meanings of `SKILL.md`, 11 jobs and 5 exits of `check.mjs`; round 1 of `fill` and
+`coverage` found no bad address and no uncovered line, so nothing was returned to it. `items`: 483 (430 candidates,
+43 repeats, 10 known pairs). The judge (Opus, one pass) marked all 483. `count`: **row 2**, the same meanings cut
+differently ([result.md](../determinism/result.md)): lenient A→B 0.992, B→A 1.000; strict A→B 0.689 (within 0.03 of
+0.70, read as below), B→A 0.522; |A| 119, |B| 157; repeats disagreeing 0 of 43; known pairs missed 0 of 10. Exits:
+5 of 5 in both. By the rule, iteration 6 first tightens what one meaning is in `report-data.md`, from the `part`
+pairs, and fates are matched by witness lines with containment, never one to one. A second blind reader is the
+owner's word. `work/items-map.private.json` is private only from the judge.
