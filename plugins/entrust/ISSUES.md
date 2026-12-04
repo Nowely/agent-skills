@@ -7,6 +7,41 @@ description. Remove an entry when its fix lands and enters `CHANGELOG.md`.
 Path shorthand used in older entries: `orchestrate/…` or `codex/…` means `plugins/entrust/plugin/skills/…`; `evals/`
 and `research/` sit under `plugins/entrust/`.
 
+## E219. review's `check` refuses a witness of several lines that `report.mjs witness` wrote, when a line leaves an apostrophe or a backtick open
+
+**Evidence, level 3.** `report.mjs witness` fills a meaning's witness with its full lines joined by newlines
+(`review/scripts/report.mjs:345`). `check` reads every `{at, quote}` of the record at its place
+(`review/scripts/review.mjs:906`, through `checkQuotes`): `standsAt` joins the cited lines with nothing between them
+(`review/scripts/ground.mjs:135`) and compares both through `strip` (`:24-36`), which drops white space except inside
+what it takes for a string, opened by `'`, `"` or a backtick. A prose apostrophe ("the user's"), or a code span that
+runs past the line's end, opens such a string, so the quote keeps its newline and the joined file lines have none,
+and the witness is refused as not at its place. `checkQuotes` on a small page: of four witnesses of two or three
+lines, the three whose first or middle line holds an apostrophe or an unclosed backtick are mismatches, and the one
+whose backticks close on their line stands. The review v3 run on rnd at `9d2c878`
+(`research/2026-11-30-skill-review/iter5/run/run.md`) met it in its first turn, on witnesses whose first line held an
+apostrophe or a backtick, while review v3 was frozen for the run; its record cites each witnessed line as a witness
+of its own.
+
+**Issue text.** A multi-line witness that `report.mjs witness` wrote from the saved diff must pass `check`. Compare a
+quote of several lines line by line, or join the file's lines with the newline the quote keeps, and add a case with an
+apostrophe and one with a code span across a line break.
+
+## E218. A typo fixed in a word of three letters or fewer is a lost line to rnd's gate, so a Repair of it becomes a Change
+
+**Evidence, level 3.** `respelt` carries a line that differs by one misspelt word only when that word has four
+letters or more (`rnd/scripts/check.mjs:351`). On two copies of a small skill, "Fix teh typo here in this long line of
+text." changed to "the" is listed `LOST`, exit 1, and the same line with "recieve" changed to "receive" is carried.
+The review v3 run on rnd at `9d2c878` (`research/2026-11-30-skill-review/iter5/run/run.md`) found it by a probe,
+finding `typo-3`. A typo is a Repair (`rnd/SKILL.md:20`), whose row says a line the gate lists makes it a Change, so
+the fix goes back to step 2 with a plan and agents. The review's critic found both fixes the reviewer first proposed
+worse than this cost: a `moved` answer to the corrected place is read by no one on Repair, which has no step 7, and the
+script does not compare values ("ten" changed to "two" passes with such an answer); a threshold under four letters
+more often takes one real word for a misspelling of another.
+
+**Issue text.** No change to the code or the text: this entry records the threshold's cost, a typo in a word of
+three letters or fewer fixed as a Change. A fix must neither let a changed value through on a route no reader reads
+nor lower the four-letter threshold.
+
 ## E198. The live gate drops extended launcher plan rows
 
 **Evidence, level 2.** `orchestrate/scripts/agent-run.mjs:543-551` accepts five- and six-field agent rows, and
@@ -137,9 +172,9 @@ has already lost a line, so `FAIL` and exit 1 are right there for another reason
 `ok` with exit 1. Use one `failed = lost.length || problems.length` for both, and add a case with an unchanged skill
 and one unparsed dispositions line, expecting `FAIL` and exit 1.
 
-## E204. Seven places of rnd's gate script and step 6 say something the code does not do
+## E204. Six places of rnd's gate script and step 6 say something the code does not do
 
-**Evidence, level 3 for two, level 1 for five.** The project's rule is that a page says what the code does. At
+**Evidence, level 3 for two, level 1 for four.** The project's rule is that a page says what the code does. At
 `08ee1d4`: (1) `rnd/scripts/check.mjs:277-278` ends "the quality read is what catches it", and no rnd agent reads for
 that (`grep quality` over the skill gives only `:278` and `rnd/references/research.md:145`); a changed word that is the
 last of its kind in the tree passes with nothing listed, exit 0 (research/2026-11-30-skill-review/iter1/review/logs/reviewer-runs.txt:40-43, `xhigh` to `high`);
@@ -147,16 +182,15 @@ last of its kind in the tree passes with nothing listed, exit 0 (research/2026-1
 named line and the four after it (`:402`): a quote one line above is refused with that message
 (research/2026-11-30-skill-review/iter1/review/logs/reviewer-runs.txt:27-31); (3) `:7-8`, "its file is not read further", where rule 12 does read the links of such a
 page; (4) `:23-25` names three exports, and the file exports thirteen, twelve of which the Claude adapter imports
-(`claude/scripts/check-skill.mjs:6`); (5) `:270-272` and `:378-379`, "a loose Markdown file carries no line", though a
-linked shared page inside the installation does; (6) `rnd/SKILL.md:116`, "stands nowhere in `<dir>` now", though a
-neighbouring skill and a linked page also carry a line; (7) `:22-23`, "Each rule's title names what it rests on", and
-the titles of rules 8, 11 and 12 name no source. Items 3 and 5 were reproduced by the design helper
+(`claude/scripts/check-skill.mjs:6`); (5) `rnd/SKILL.md:116`, "stands nowhere in `<dir>` now", though a page that
+`<dir>` links also carries a line; (6) `:22-23`, "Each rule's title names what it rests on", and the titles of rules
+8, 11 and 12 name no source. Items 3 and 5 were reproduced by the design helper
 (`research/2026-11-30-skill-review/iter1/review/helpers/return-design.md`, G13a and G13d).
 
-**Issue text.** The header, comments and step 6 of rnd's format and gate script say seven things that the code does
+**Issue text.** The header, comments and step 6 of rnd's format and gate script say six things that the code does
 not do. Bring each to the code: `:278` ("nobody in rnd catches it"), `:406` ("on the named line or the four after it"),
-`:7-8`, `:23-25`, `:270-272`, `:378-379`, `rnd/SKILL.md:116`, and give the titles of rules 8, 11 and 12 their basis or
-change `:22-23`. No behaviour changes.
+`:7-8`, `:23-25`, `rnd/SKILL.md:116`, and give the titles of rules 8, 11 and 12 their basis or change `:22-23`. No
+behaviour changes.
 
 ## E203. `--installed` has no sentence naming who sets it, why the default cannot decide and what breaks
 
@@ -199,7 +233,7 @@ read at `check.mjs:12`, or let `:143` take an optional title after the path.
 **Evidence, level 3.** Mutants of a copy of `check.mjs` in a `mktemp` directory, each run against the 24 cases, all pass
 (research/2026-11-30-skill-review/iter1/review/logs/reviewer-mutants.txt:2-5 and :9; the tests helper ran 32 mutants, 29 of which passed:
 `research/2026-11-30-skill-review/iter1/review/helpers/return-tests.md`, sections 1c to 1e): exit 1 on a problem with nothing lost (E205); the quote
-window narrowed to two lines (`:402`); a line of links only no longer skipped (`:417`); the refusals `:398-399` (E198)
+window narrowed to two lines (`:402`); a line of links only no longer skipped (`:417`); the refusals `:398-399` (E217)
 and `:407` deleted. The refusals "is not a file" (`:404`, reachable only for `retired`) and "the quote is too short to
 find" (`:405`) have no case. The one case with an unparsed dispositions line (`evals/skill-check.test.mjs:165`) sits on
 a skill that has lost a line.
@@ -225,7 +259,7 @@ through the Claude adapter, not the shared `rules`.
 characters; `--bogus`; `--installed` on a missing directory and on one that does not contain the skill; a directory
 without a `SKILL.md`, with its exit code; and the others listed above, or record why a boundary needs none.
 
-## E198. A refusal in rnd's gate decides nothing: the copy-from-before check at `:398-399`
+## E217. A refusal in rnd's gate decides nothing: the copy-from-before check at `:398-399`
 
 **Evidence, level 3.** The files of the copy from before the edit are excluded from the files now (`rnd/scripts/check.mjs:377`,
 `:382-388`), so a `moved` answer whose place is in the copy is always refused on the next check (`:400`, "the place is
@@ -236,17 +270,15 @@ there, and the second disjunct follows from the first. A mutant without the refu
 **Issue text.** `check.mjs:398-399` refuses what `:400` refuses, with another message. Remove them and `isBaseDir`, or
 keep them for the clearer message and pin it with a case.
 
-## E197. A change that answers rnd's request reader at delivery is read by no one, and the retro and delivery treat its `unknown` rows differently
+## E197. A change that answers rnd's request reader at delivery is read by no one
 
 **Evidence, level 2: one fresh reader.** At step 8 a row of the request reader's is answered with a change and the
 route's checks rerun (`rnd/SKILL.md:126-127`), but nothing says whether the reader reads again, and step 9 reports
-each agent's marks (`:135`), which then describe the delivery before the change. Step 8 answers `part`, `not met` and
-`unknown` rows (`:126`), while a retro reports only `part` and `not met` (`rnd/references/reflection.md`, "A
-retro", step 4). The second request reader at the delivery of this change found both
-(`research/2026-11-29-real-use/delivery/request-reader-2.md`, findings 2 and 4).
+each agent's marks (`:135`), which then describe the delivery before the change. The second request reader at the
+delivery of this change found it (`research/2026-11-29-real-use/delivery/request-reader-2.md`, finding 2).
 
 **Issue text.** When rnd's request reader at delivery leads to a change, say whether it reads the result again or
-the report says its marks predate the change; and give its `unknown` rows one treatment in a retro and at delivery.
+the report says its marks predate the change.
 
 ## E196. rnd's plan names a lens whose condition can come to hold, and the critic of direction's second start is offered after a round
 
