@@ -32,7 +32,7 @@ D4, with an outside critic on each choice.
 | 11-30 00:10 | architecture critic A1, plan critic P0 | done | [a1/](a1/), [p0/](p0/) |
 | 11-30 00:26–01:25 | iteration 1: review v0 run on rnd | done | [iter1/review/](iter1/review/) |
 | 11-30 01:25–01:50 | gaps, mock-ups, verifier, auditor, critic of direction | done | [iter1/](iter1/), [scorecard.md](scorecard.md) |
-| 11-30 ~02:00–06:13 | quota exhausted; resumed after the reset | — | decisions.md item 21 (next commit) |
+| 11-30 | quota exhausted; resumed after the reset | — | decisions.md item 21 (next commit) |
 | 11-30 06:20 | iteration 1 record and ISSUES committed, privacy-read; draft PR | done | PR [#128](https://github.com/Nowely/agent-skills/pull/128) |
 | 11-30 06:15 | iteration 2 design (v1) by the architect | done, archived | [iter2/design-v1.md](iter2/design-v1.md) |
 | 11-30 06:15–06:35 | plan critic P2 on iteration 2: change, five objections applied | done | `iter2/p2/`, `iter2/writers-amend.md` (run directory) |
@@ -41,7 +41,7 @@ D4, with an outside critic on each choice.
 | 11-30 07:40–07:55 | fresh reader F1, gate (exit 0, 22 moved, 1 retired on the owner's word), dispositions reader R2, plan critic's second read P2b and one round of answers | done | commits a119616, 89aa996 |
 | 11-30 07:55 | verifier V2: K2.1–K2.4 reported as holding | historical report; subsequent reflection leaves K2.3 open | [iter2/v2/](iter2/v2/), [independent reflection](iter2/independent-reflection.md) |
 | 11-30 08:01–09:01 | one review run of review v1 on rnd: 60 min, 2,734,271 tokens (v0: 59 min, 2,813,848); 264 blocks, 59 requirements, 25 findings, 10 questions, 13 ideas | done | [iter2/review/](iter2/review/) (`response.md`, `review.html`) |
-| 11-30 09:00–11:40 | quota exhausted; resumed | — | |
+| 11-30 | quota exhausted; resumed | — | |
 | 11-30 11:45 | the measure, v1 against v0: steps with `actor` 0 → 54; page steps confirmed by a run 0 → 4; places citing rnd listed by `ground` 0 → 1,699; blocks typed by hand 123 → 247 | done | [iter2/m25/measure.md](iter2/m25/measure.md) |
 | 11-30 11:50 | iteration 2 drafts committed after a scan for the owner's words; the privacy reader stopped to save quota, so the gate files and the plan critics' returns stay in the run directory | done | `iter2/` |
 
@@ -89,8 +89,7 @@ D4, with an outside critic on each choice.
 ## Open for the owner
 
 - The nine questions of the v0 review, on its page ([iter1/review/response.md](iter1/review/response.md)).
-- The owner's decision on the change from a whole-line retirement to an attributable decision about the exact fact.
-  The independent dispositions read checked the retained duties; a synthetic export is not the owner's word.
+- Plan 8, iteration 6 (below): waits for the owner's word.
 
 ## The owner's review comment on PR #128 (2026-11-30 11:36; historical intake)
 
@@ -152,15 +151,16 @@ after the assessment [iter5/rr](iter5/rr/return.md), [iter5/vq](iter5/vq/return.
 | 12-04 | determinism measurement by [determinism-rule-b.md](iter5/run/determinism-rule-b.md): key, blind pass B, judge | done, **row 2**: the same meanings cut differently ([result.md](iter5/determinism/result.md)); committed |
 | 12-04 | the owner's answers to the review's 11 questions (the reviewer's recommendation for six; five by question dialogs with variants, not the page's export); no second blind reader | done; D25–D28 |
 | 12-04 | the loop's rnd Change (plan approved with question 1: retire by an attributable decision): the `skill reviewer` offer row and the answers' edits; the gate counts only `<dir>` and its linked pages; dispositions reader 16 of 16 `holds`; verifier | done (`2e966bc`, `b627fcc`, `c8a23fe`, `f24fa56`, `229169c`) |
-| 12-04 | reflection: request reader back; critic of direction and the privacy read of the v3 record running; then `answers.md`, auditor, scorecard | in progress |
+| 12-04 | reflection: request reader, `answers.md`, auditor, critic of direction, scorecard ([iter5/reflect/](iter5/reflect/)) | done |
+| 12-04 | owner (item 39, paraphrased): the retired facts stand; fix the ritual that put a decided matter back, not the facts; real use of the cycle comes later, in another PR and version; go to the goal without dwelling on minor points; the cheap test first | done; decision 81 |
+| 12-04 | the v3 record, the loop's and the reflection's evidence, every version's review indexed in README.md, metrics | committed after privacy reads (`726a17c`, `90a7008`, next) |
 
-Next, in order: commit the v3 run's record after its privacy read (record, page, helper returns, the run log, the
-whole metrics file) and index every version's review in README.md; `answers.md`, the auditor, the scorecard; the
-critic of direction's hypotheses to the owner; then iteration 6 with the owner. Known for iteration 6: the managed
-cycle has not yet turned once (no review of rnd after its Change); by the determinism result's row 2, the rule of one
-meaning in `report-data.md` comes first; the gate's gaps the owner's "keep" asks to fix (findings 0, 1, 4, 8, 11, 17)
-and the other findings; E219; Mode's default for a skill review (the owner's item asking several agents after the
-map).
+Next: plan 8, iteration 6, the last of this PR, waits for the owner. Its outline: two cheap tests first (does the rule
+of one meaning decide the units the readers cut differently; does a reader of the meanings alone find what the 20
+findings lack); then one writer pass by their results (the cut checkable, a direction over the meanings if it pays,
+`multi` as a skill review's default Mode, rnd's ritual of item 39); checks; reflection; entrust's version bump. Left to
+the real-use PR: a timed continuation review on rnd (item 32's cost), a rewrite shown by a run, the rnd gate's gaps
+(findings 0, 1, 4, 8, 11, 17), E219.
 
 How to continue a stopped run: the run directory (outside the repository) holds `iter5/run/run.md` (the log),
 `iter5/review/` (the reviewer's out, its `STATE.md` and the helper returns) and `metrics.md`; a stopped agent is
