@@ -48,3 +48,11 @@ Sonnet, continued). PR #142's title and body updated, still a draft.
 
 At most 11 agents: W8 Opus; reviewer, critic and request reader Fable, one at a time; the rest Sonnet. Ceiling 3.0M
 tokens. One approval covers it; a fix round past one, or an agent not named here, needs the owner's word.
+
+## Amendment after step 1 (owner, item 48)
+
+Step 2's threshold is corrected after its result, with the owner's word. "Fewer than 60 of 80" counted every block
+whose lines stand, 69, among them 11 that v3 did not keep, which a continuation judges again by design; and step 1
+keeps a skill's scripts on the unit rule, so the 20 kept blocks of `check.mjs`, whose units hold fix blocks, are read
+again. The rule can carry at most 38 blocks on this probe. Corrected: refuted if fewer than 90% of the blocks the
+rule can carry are carried. Result: 37 of 38 (before the rule, 2 of 80); W8 t6 and t7, commit 1ff22e1.

@@ -200,3 +200,7 @@ Questions shown by the coordinator, with variants, its recommendation first and 
 ## 47. Owner, 2026-12-04, answering the question dialog on plan 9
 
 Pick: plan 9 as written, the recommendation: up to 11 agents, one Fable at a time, a ceiling of 3.0M tokens; a second fix round or an agent not named needs the owner's word.
+
+## 48. Owner, 2026-12-04, answering the question dialog on plan 9's threshold
+
+The probe after the rule carried 37 of 80 blocks; plan 9's threshold of 60 of 80 had counted the 11 blocks v3 did not keep, and script blocks keep the code rule, so no rule could reach it. Asked (coordinator, its recommendation first and marked): correct the threshold and go on, carry scripts by lines too, or stop at the rule. Pick: correct the threshold and go on, the recommendation.
