@@ -50,12 +50,12 @@ continuations as well as external agents.
   directory of its own that it makes with `mktemp -d`, with the path in its return.
 - Continue an agent with SendMessage, loading it first when the session lists it as deferred. Whether to continue
   is [the table's](../orchestrate/references/results.md#continue-or-start-fresh) call; the pause criterion is
-  here: a thread idle more than a few minutes is re-read at the write price, not from cache (measured: warm at 4
+  here: a thread idle more than a few minutes is re-read at the write price, not from cache (measured in one run, the repository's research `research/2026-12-03-coordinator-efficiency/`: warm at 4
   minutes, cold at 9; the records label the write five minutes), so after a pause continue only what the table
   says to continue always.
 - To measure this run's context, tiers and launches, run [prepare-feedback](../prepare-feedback/SKILL.md)'s
-  `corpus --session <id> --slug <new slug>`, then `process --run <run>`, the absolute `RUN=` path `corpus` prints (add `--card <card.md>` to audit the launches against the
-  card). Each measurement takes a new slug: `process` refuses to rewrite.
+  `measure --session "$CLAUDE_CODE_SESSION_ID" --out <scope> --card <scope>/card.md` (it writes `<scope>/process.json` and
+  refuses to rewrite).
 
 ## Waiting
 

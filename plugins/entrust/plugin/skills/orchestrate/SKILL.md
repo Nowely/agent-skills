@@ -29,8 +29,8 @@ user conversation and the synthesis; agents do the work.
 ## The run
 
 1. Start one temporary context with `node "<skill-dir>/scripts/temp-dir.mjs" run`, `<skill-dir>` this skill's
-   installed directory. Its JSON goes as `ENTRUST_TEMP_CONTEXT` into every native worker's and the verifier's
-   brief, and its `scope` is your temporary directory. In Claude Code, load the
+   installed directory. Its `scope` is your temporary directory; a brief gives the check command with its ledger under
+   `<scope>/ledgers/`, which carries the run. In Claude Code, load the
    [claude adapter](../claude/SKILL.md) (`entrust:claude`) first.
 2. Compose the [default team](#the-default-team) and show the card [plan.md](references/plan.md#the-card) defines,
    linking `<scope>/card.md` as `card.md`. Show it in full once, for approval; as
@@ -39,9 +39,10 @@ user conversation and the synthesis; agents do the work.
    Wait for approval unless the user already authorised that scope and allocation. A model, route, scope or right
    outside the card and its [standing rows](references/plan.md#approvals-agreed-once) needs a new decision;
    commits and publication need their own authority.
-3. At approval run `node "<skill-dir>/scripts/card.mjs" init --card <scope>/card.md --request <scope>/request.txt`,
+3. At approval run `node "<skill-dir>/scripts/card.mjs" init --card <scope>/card.md --request <scope>/request.txt --plan <scope>/plan.md`
+   (the plan shown for approval, saved as shown), `add standing` per permission the user gives at approval,
    then `add` the stages with their completion criteria, and launches, materials, stage changes and decisions
-   with reasons as they happen. After a compaction or re-invocation, re-read this contract, run `card.mjs show` and
+   with reasons as they happen. After a compaction or re-invocation, re-read this contract, run `card.mjs show`, re-read the card's Plan and Standing sections by range, and
    continue the approved work without planning again; if the path is lost, ask the user.
    The coordinator writes the user's request verbatim to `<scope>/request.txt` before `init`, with each message the
    user sends before approval, and after `init` runs `card.mjs add request` for each later message of the user,
@@ -67,7 +68,7 @@ user conversation and the synthesis; agents do the work.
 7. After the verifier, draft the answer and have it read as [answer.md](references/answer.md) says. Lint the draft
    with `node "<skill-dir>/scripts/lint-draft.mjs" --agents "<Model> <id>, …" --receipts <ledger> <draft>`, the
    workers' and the verifier's ledgers as receipts (`--help` defines them).
-   Before the answer, where the host's adapter says how to measure a run ([Claude's](../claude/SKILL.md): `prepare-feedback`'s `corpus`, then `process`), run that
+   Before the answer, where the host's adapter says how to measure a run ([Claude's](../claude/SKILL.md): `prepare-feedback`'s `measure`), run that
    measurement with `--card <scope>/card.md` and report its context figures; where it says none, the answer says the
    run was not measured.
 

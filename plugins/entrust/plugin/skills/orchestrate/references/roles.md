@@ -145,7 +145,7 @@ at most 10 lines of findings and the file's path. The file's `result` cap is the
 
 An agent that runs a check runs it when its result can change the next decision, through the runner its brief
 names by its resolved path: `node "<skill-dir>/scripts/capture-check.mjs" --label <question> --ledger <file> -- '<command>'`,
-with `ENTRUST_TEMP_CONTEXT` set to the JSON its brief gives. The full log and the ledger go under the run's
+with its ledger under the run's `<scope>/ledgers/`, which carries the run. The full log and the ledger go under the run's
 temporary directory, and the real exit status is reported even when a pipeline fails. Put the ledger under an
 approved temporary root, and set `TMPDIR` to that root when the default temporary directory is outside the approved
 scope. Cite each check's exit status and counts in `evidence`, and return the ledger's path in `artifacts`: the
