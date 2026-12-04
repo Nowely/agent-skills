@@ -163,4 +163,7 @@ read clears them.
 
 ## Amendments
 
-(none)
+- Stage 2 ran; its amendments are in [results.md](results.md).
+- Stage 1 is postponed by the owner. Stage 3 is next: the next real orchestrate task runs with Fable as coordinator
+  and is measured with the feedback skill's `prepare-feedback`: `corpus` under a new slug, then `process --card`; its
+  counts (no content) are recorded beside the Opus runs measured the same way. Observational and confounded by task.

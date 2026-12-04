@@ -1,10 +1,11 @@
-# Fable coordinator trial (stage 2 run; stages 1 and 3 not run)
+# Fable coordinator trial (stage 2 complete; stage 1 postponed; stage 3 next)
 
 Question: does a Fable coordinator plan and judge better than an Opus coordinator on the same orchestrate page? Price is small and
 known; the trial reads decisions, not cost.
 
-Status: stage 2 run (see [results.md](results.md)); stages 1 and 3 not run. Stage 1 waits for the owner to write the
-reference sheets and start six sessions; stage 3 is the owner's later real use. The page under test is
+Status: stage 2 complete (see [results.md](results.md)): Fable 11 of 11, Opus 8 of 11 on the eleven points. The owner
+postponed stage 1. Stage 3 is next: the next real orchestrate task runs with Fable as coordinator and is measured with
+`prepare-feedback` (`corpus` under a new slug, then `process --card`). The page under test is
 `plugins/entrust/plugin` at `57be7c5` (entrust 0.55.1).
 
 ## Files
@@ -13,7 +14,7 @@ reference sheets and start six sessions; stage 3 is the owner's later real use. 
 |---|---|
 | [protocol.md](protocol.md) | Stage 1, written before any session: hypothesis, arms, request slots, running and blinding, the fresh critic, marking sheet, decision rule, budget, confounds |
 | [decision-points.md](decision-points.md) | Stage 2: eleven frozen decision points with closed choices, and the answerer brief |
-| [results.md](results.md) | Stage 2 as run: per-point match for each model, totals, and the amendments to the protocol |
+| [results.md](results.md) | Stage 2 as run: per-point match for each model, totals over eleven points, and the amendments to the protocol |
 
 ## Untracked
 
