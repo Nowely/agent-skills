@@ -150,13 +150,17 @@ after the assessment [iter5/rr](iter5/rr/return.md), [iter5/vq](iter5/vq/return.
 | 12-03 | protocol and the determinism rule frozen before the reviewer starts | done (`8071d0b`, [iter5/run/](iter5/run/)) |
 | 12-03/04 | review v3 run on rnd at `9d2c878` (multi: reviewer Fable; helpers behavior, necessity, design Opus, tests Sonnet; critic Fable; verifier Sonnet) | done: 82 blocks, 351 meanings, 6 routes, 20 findings, 11 questions; about 58 min without the pause on a usage limit; 2.25M tokens (a lower bound); the page sent to the owner; the record stays in the run directory until the reflection's privacy read |
 | 12-04 | determinism measurement by [determinism-rule-b.md](iter5/run/determinism-rule-b.md): key, blind pass B, judge | done, **row 2**: the same meanings cut differently ([result.md](iter5/determinism/result.md)); committed |
+| 12-04 | the owner's answers to the review's 11 questions (the reviewer's recommendation for six; five by question dialogs with variants, not the page's export); no second blind reader | done; D25–D28 |
+| 12-04 | the loop's rnd Change (plan approved with question 1: retire by an attributable decision): the `skill reviewer` offer row and the answers' edits; the gate counts only `<dir>` and its linked pages; dispositions reader 16 of 16 `holds`; verifier | done (`2e966bc`, `b627fcc`, `c8a23fe`, `f24fa56`, `229169c`) |
+| 12-04 | reflection: request reader back; critic of direction and the privacy read of the v3 record running; then `answers.md`, auditor, scorecard | in progress |
 
-Next, in order: the owner's answers on the page and the export; the owner's word on a second blind reader (row 2
-allows one; the coordinator recommends none); rnd's Change plan shown to the owner (with the question on retiring a
-fact by an attributable decision); T's second turn (rnd's `offer` row for a skill review on Change, after step 7);
-ISSUES: the v3 defect found by the run (`check` refuses a multi-line witness quote that `witness` wrote when its first
-line holds an apostrophe or backtick) and a duplicated ISSUES number; then the reflection and the critic of
-direction; then iteration 6 with the owner, which by row 2 starts with the rule of one meaning in `report-data.md`.
+Next, in order: commit the v3 run's record after its privacy read (record, page, helper returns, the run log, the
+whole metrics file) and index every version's review in README.md; `answers.md`, the auditor, the scorecard; the
+critic of direction's hypotheses to the owner; then iteration 6 with the owner. Known for iteration 6: the managed
+cycle has not yet turned once (no review of rnd after its Change); by the determinism result's row 2, the rule of one
+meaning in `report-data.md` comes first; the gate's gaps the owner's "keep" asks to fix (findings 0, 1, 4, 8, 11, 17)
+and the other findings; E219; Mode's default for a skill review (the owner's item asking several agents after the
+map).
 
 How to continue a stopped run: the run directory (outside the repository) holds `iter5/run/run.md` (the log),
 `iter5/review/` (the reviewer's out, its `STATE.md` and the helper returns) and `metrics.md`; a stopped agent is
