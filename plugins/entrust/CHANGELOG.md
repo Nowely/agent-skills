@@ -46,11 +46,16 @@ forensics remain in the repository references and release notes.
   filled cells after the first, and a frontmatter value that more than one meaning witnesses; a `|` line inside a
   fenced code block is no row. On the record of rnd at `9d2c878` it gives 16 warnings: the description witnessed by
   three meanings, and fifteen table rows witnessed by fewer meanings than their filled cells (the Agents table's
-  eight, the five rows of reflection.md's lens table, two of research.md's).
-- A skill reviewed whole takes `multi` mode by default, the direction helpers briefed after the draft map; a code
-  review keeps one reviewer. Its fifth helper reads the record's meanings alone, with the requirements and routes and
-  no other helper's return, for a fact said twice, meanings that contradict, a meaning nothing needs, one too vague
-  to act on, and words per meaning by section.
+  eight, the five rows of reflection.md's lens table, two of research.md's). Neither warns on a carried block's lines,
+  whose cut the previous record made.
+- A skill reviewed whole with no previous record to continue takes `multi` mode by default, the direction helpers
+  briefed after the draft map; a code review keeps one reviewer. Its fifth helper reads the record's meanings alone,
+  with the requirements and routes and no other helper's return, for a fact said twice, meanings that contradict, a
+  meaning nothing needs, one too vague to act on, and words per meaning by section. A skill whose previous whole
+  record the plan can continue, such as after an rnd Change, takes the continuation by default, read by one reviewer,
+  the meanings helper, when chosen, only on meanings new or written again; an rnd Change made from the export's
+  answers does not by itself withhold it. rnd's offer of the skill reviewer says so, and orchestrate's cross-reviewer
+  and direction helper rows follow review's defaults (D29).
 - review writes the answers the owner gives in the chat as the page's export, to the file the page downloads, so a
   continuation or an rnd Change reads and checks them as it does an export. Every question the record puts to the
   owner carries variants and a recommendation, and so is a decision card; a fact or evidence card asks another

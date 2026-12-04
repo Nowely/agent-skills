@@ -189,18 +189,21 @@ function fencedLines(side) {
 
 // The two cuts of the rule of one meaning that a count can see: a table row gives one for each filled cell after the
 // first, and a value in frontmatter gives one. `own` holds the page's meanings with their lines, `added` the numbers
-// of its added lines. A `|` line inside a fenced code block is no row.
+// of its added lines, `carried` whether a carried block owns a line: a carried block keeps the cut the previous record
+// made, not read again, so neither cut is asked of its lines. A `|` line inside a fenced code block is no row.
 const cellsOf = (row) => row.trim().replace(/^\|/, "").replace(/(?<!\\)\|$/, "").split(/(?<!\\)\|/);
-function cutWarnings(path, side, added, own) {
+function cutWarnings(path, side, added, own, carried = () => false) {
   const witnessing = (from, to) => own.filter((m) => m.lines.some((n) => n >= from && n <= to)).length, fenced = fencedLines(side);
   const place = (from, to) => `${path}:${from}${to > from ? `-${to}` : ""}`;
   const values = frontmatterKeys(side).flatMap(({ key, from, to }) => {
+    const lines = Array.from({ length: to - from + 1 }, (_, k) => from + k).filter((n) => String(side[n - 1]).trim() !== "");
+    if (lines.every(carried)) return [];
     const count = witnessing(from, to);
     return count > 1 ? [`${place(from, to)}: ${count} meanings witness the frontmatter value of ${key}; a value in frontmatter gives one`] : [];
   });
   const rows = added.flatMap((n) => {
     const line = side[n - 1];
-    if (typeof line !== "string" || !/^\s*\|/.test(line) || structuralLine(side, n - 1) || fenced.has(n)) return [];
+    if (typeof line !== "string" || !/^\s*\|/.test(line) || structuralLine(side, n - 1) || fenced.has(n) || carried(n)) return [];
     const cells = cellsOf(line).slice(1).filter((cell) => cell.trim() !== "").length, count = witnessing(n, n);
     return count && count < cells ? [`${place(n, n)}: a table row with ${cells} filled cells after the first is witnessed by ${count} meaning${count === 1 ? "" : "s"}; a row gives one for each that holds a rule`] : [];
   });
@@ -211,8 +214,8 @@ function cutWarnings(path, side, added, own) {
 // with the full lines that state it, quoted at the head. A meaning stands in the block that owns its first witnessed
 // line and may run on past it; in a page any block of which has meanings, every added line but a structural one is
 // witnessed, a carried block's included. The check proves the addresses, the quotes and the cover, never that a text is
-// true of its lines; of the cut it warns only of a table row and a frontmatter value. `owner` is check's map of changed
-// lines.
+// true of its lines; of the cut it warns only of a table row and a frontmatter value, never on a carried block's lines.
+// `owner` is check's map of changed lines.
 export function checkMeanings(review, files, owner, trustedRepo) {
   const errors = [], warnings = [], blocks = Array.isArray(review.blocks) ? review.blocks : [];
   const head = sourceSide(files, "new", review.passport?.head, review.diff?.sha256, trustedRepo);
@@ -259,7 +262,8 @@ export function checkMeanings(review, files, owner, trustedRepo) {
       if (loose.length) errors.push(`${file.path}: no meaning covers added ${compact(loose)}`);
       const own = blocks.flatMap((b, i) => b?.path === file.path ? byBlock[i + 1] ?? [] : []);
       stats.push({ path: file.path, count: own.length, cover: cover.length, structural: added.length - cover.length });
-      warnings.push(...cutWarnings(file.path, side, added.map((l) => l.new), own));
+      const carried = (n) => blocks[owner.get(`${file.path}\n+${n}`)]?.carried === true;
+      warnings.push(...cutWarnings(file.path, side, added.map((l) => l.new), own, carried));
     } else if (skill && cover.length && !blocks.some((b) => b?.path === file.path && b.meanings !== undefined))
       warnings.push(`${file.path}: ${cover.length} added lines of a skill's page have no meanings`);
   }

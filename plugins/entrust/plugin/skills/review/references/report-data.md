@@ -375,8 +375,9 @@ that is not Markdown or on a block with no added line; and, in a page with meani
 no meanings: give them, or name the page in coverage as not read by meaning. It cannot see that a text is true of its
 lines, that a passage was cut into the right number of meanings, or that nothing the lines state is missing; of the
 cut it warns only of a table row that fewer meanings witness than it has filled cells after the first, and of a
-frontmatter value that more than one meaning witnesses. The critic and the verifier read the meanings in the
-printout, under each block as `B12.2 text (path:12)` with their totals by page, and the lines with `report.mjs lines`.
+frontmatter value that more than one meaning witnesses, never on a carried block's lines, whose cut the previous record
+made. The critic and the verifier read the meanings in the printout, under each block as `B12.2 text (path:12)` with
+their totals by page, and the lines with `report.mjs lines`.
 
 A script is read by its unit's `jobs` and its exits. For a review of a skill, `check` warns of a file of production
 code no block of which names a unit. In JavaScript and TypeScript it reads where a script ends, every integer inside
@@ -581,6 +582,12 @@ On a digest mismatch stop before mapping any response, even when the same key oc
   browser kept for the previous report on the items that read exactly the same in full — a conditional question under
   a parent that reads the same in full and the same variants — never by number; a record of
   a new revision takes the owner's answers through the export, as below.
+  An [rnd](../../rnd/SKILL.md) Change made from the export's answers does not by itself withhold the continuation:
+  each answer in effect becomes a requirement of this review, as below says, read against the change since. An answer
+  withholds it when it changes a requirement that a block left unchanged serves, since that block's verdict rested on
+  it. For a skill, a continuation the plan offers is the default, read by one reviewer; direction helpers, when the
+  plan names them, take the change since, and the [meanings helper](agents.md#meanings-helper) only the meanings new
+  or written again.
 
   A repeated sequence of changed lines in either diff needs a fresh review of that block.
 - **Replies.** Each comment of the export is answered in `replies`: `comment` quoting it, `place` as the export named

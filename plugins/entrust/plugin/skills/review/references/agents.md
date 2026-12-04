@@ -86,7 +86,9 @@ leads with their places, the checks it ran, and the scope it examined and did no
 In a multi review of an agent skill, a fifth direction helper reads the text by its meanings, once the draft map gives
 every page its meanings. It gets, extracted from the record by script, each block's `path`, `unit`, `kind`, `does`,
 `serves` and `meanings`, the `requirements` and the `routes`, and the skill at the reviewed head for the witnessed
-lines and their neighbours; nothing else of the record or `<out>`, and no other helper's return. Brief:
+lines and their neighbours; nothing else of the record or `<out>`, and no other helper's return. In a
+[continuation](report-data.md#the-next-revision) it gets only the blocks read again and their meanings, new or written
+again, never a carried block's. Brief:
 
 > Through these meanings, find in the skill's text: the same fact in two places, or restated where a link would do;
 > two meanings that contradict, or that an agent could not obey together; a meaning no requirement or route needs; a

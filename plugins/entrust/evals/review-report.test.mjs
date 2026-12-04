@@ -2370,7 +2370,7 @@ test("a skill's record with no meanings checks with one warning a page, a large 
       || `without meanings: ${loud.stderr}`;
   });
 
-test("check warns of the two cuts the rule of one meaning decides by form: a table row fewer meanings witness than it has filled cells after the first, and a frontmatter value more than one meaning witnesses; a row cut by cell, one meaning a value and a `|` line inside a fenced code block stay quiet",
+test("check warns of the two cuts the rule of one meaning decides by form: a table row fewer meanings witness than it has filled cells after the first, and a frontmatter value more than one meaning witnesses; a row cut by cell, one meaning a value, a `|` line inside a fenced code block and a carried block's lines stay quiet",
   "two readers cut 111 units apart where the rule decides 81 of them, and the record followed it in 2 of 15 places: eight agent rows of four filled cells cut in two each and a description cut in three checked clean",
   () => {
     const page = "skills/x/SKILL.md", lines = ["---", "name: x", "description: >-", "  Uploads a file the user names.", "  Note: not for deleting one.", "  Asks before each upload.",
@@ -2393,12 +2393,21 @@ test("check warns of the two cuts the rule of one meaning decides by form: a tab
       meaning("The auditor runs on every route.", at(13)), meaning("The auditor is offered.", at(13)), example]);
     if (byRule.status !== 0 || warningsOf(byRule.stderr).length) return `cut by the rule: ${byRule.status} ${byRule.stderr}`;
     // as iteration 5's record cut them: the description in three (B1.2-B1.4), a row by two of its cells or whole (B5.9)
-    const whole = checked([name, meaning("The skill uploads a file the user names.", at(3, 4)), meaning("The skill does not delete a file.", at(5)), meaning("The skill asks before each upload.", at(6)), version,
-      meaning("The reader runs on a Change.", at(12)), meaning("The reader starts by default on the strongest model.", at(12)), meaning("The auditor runs on every route and is offered.", at(13)), example]);
+    const cut = [name, meaning("The skill uploads a file the user names.", at(3, 4)), meaning("The skill does not delete a file.", at(5)), meaning("The skill asks before each upload.", at(6)), version,
+      meaning("The reader runs on a Change.", at(12)), meaning("The reader starts by default on the strongest model.", at(12)), meaning("The auditor runs on every route and is offered.", at(13)), example];
+    const whole = checked(cut);
     const want = [`${page}:3-6: 3 meanings witness the frontmatter value of description; a value in frontmatter gives one`,
       `${page}:12: a table row with 3 filled cells after the first is witnessed by 2 meanings; a row gives one for each that holds a rule`,
       `${page}:13: a table row with 2 filled cells after the first is witnessed by 1 meaning; a row gives one for each that holds a rule`];
-    return whole.status === 0 && warningsOf(whole.stderr).join("\n") === want.join("\n") || `cut as the record did: ${whole.status} ${whole.stderr}`;
+    if (whole.status !== 0 || warningsOf(whole.stderr).join("\n") !== want.join("\n")) return `cut as the record did: ${whole.status} ${whole.stderr}`;
+    // a continuation's carried block keeps the cut the previous record made and is not read again: neither cut asks an
+    // answer of its lines, while a block read again on the same page is still warned of
+    const files = parseDiff(text), split = { ...twoUnits(text, [{ path: page, added: "1-12", does: "The skill and its reader.", serves: [1], verdict: "keep", meanings: cut.slice(0, 7) },
+      { path: page, added: "13-16", does: "The auditor and an example.", serves: [1], verdict: "keep", meanings: cut.slice(7) }]), units: [] };
+    const owner = check(split, files, dir).owner;
+    split.blocks[0].carried = true;
+    const carried = checkMeanings(split, files, owner).warnings;
+    return carried.join("\n") === want[2] || `a carried block: ${carried.join("; ")}`;
   });
 
 test("a row of the next revision's comparison that copies a previous record's meaning as its before checks with no new code, and one changed character fails",

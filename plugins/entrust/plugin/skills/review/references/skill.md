@@ -15,7 +15,9 @@ This page gives only what differs from a review of code. Read the skill's Markdo
   [continuation](report-data.md#the-next-revision), where the plan offers one, reads only what changed: `carry` brings
   each unchanged block with its meanings. Only a record of the whole skill, or a continuation of one, is a base for
   the review after it; a record of the changed lines alone is not. After an rnd Change, rnd's `<base>` against `<dir>`
-  shows what changed since, and the task includes the user's messages and plan that run saved.
+  shows what changed since, and the task includes the user's messages and plan that run saved. Where the plan offers a
+  continuation, it is the default Result, read by one reviewer, the default Mode, on the change since; `multi` is the
+  default only for a skill reviewed whole with no previous record to continue.
 - **Task:** the owner's words on what the skill is for, with recorded decisions and project rules that name it, each
   quoted as [the data contract](report-data.md#making-it) says. The skill's own text, its description included, is the
   change, not the task. If the request gives no owner words on what the skill is for, ask in the plan; without them
@@ -47,9 +49,9 @@ low-level call routes:
 
 ## Routes and map order
 
-- **Map before direction helpers:** in `multi` mode (the default for a skill reviewed whole), build the draft map of
-  blocks, their meanings and skill routes first, then brief the four direction helpers and
-  [the meanings helper](agents.md#meanings-helper) against that map rather than against an empty scaffold.
+- **Map before direction helpers:** in `multi` mode (the default for a skill reviewed whole with no previous record to
+  continue), build the draft map of blocks, their meanings and skill routes first, then brief the four direction
+  helpers and [the meanings helper](agents.md#meanings-helper) against that map rather than against an empty scaffold.
 - **One route per skill route row** (or per main workflow if the skill has no route table). Tag each step's `actor`:
   `user` (approval wait, question or report to the user), `session` (default for prose), an agent's exact name from
   the skill text, or `script` (a command entry invoked by a step). Use links with meaningful `via` conditions

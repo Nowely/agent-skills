@@ -363,6 +363,25 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
   at `08ee1d4` by [the first review's tests helper][r1t], R45: comparisons with an uncertain control in several
   rounds, a nearby review request at the 0.50.0 description, and no practical use in Codex
 
+## D29. review's default Mode for an agent skill reviewed whole with no previous record to continue is `multi`: the map first, then the four direction helpers and the meanings helper; a code review, and a skill's review that continues a whole record, keep one reviewer.
+
+- Date: 2026-12-04
+- Word: [the skill-review messages][srmsg], item 8: once the map is built, as in an ordinary review, several agents
+  should work on different directions, for accuracy and quality; [plan 8][sr8], step 1 item 3, approved with the
+  whole plan at item 40; item 41, the owner's yes to fixing the dearer update that iteration 6's critic of direction
+  found, for the continuation's one reviewer
+- Stands at: review's [SKILL.md][rsk], "Plan"; [plan.md][rplan], "Choices"; [skill.md][rskill], "Diff, task and
+  blocks" and "Routes and map order"; [agents.md][ragents], "Direction helpers" and "Meanings helper"; orchestrate's
+  [roles.md][roles], the cross-reviewer's and the review direction helper's rows
+- Rejected: one reviewer as the default for a skill reviewed whole, review's default before iteration 6, because the
+  owner asked for several agents by direction once the map is built (item 8); `multi` with five helpers as the
+  default for the review that continues a whole record after an rnd Change, as iteration 6 first wrote it, because it
+  made the update dearer than the whole review it continues, against the cheap update of item 32 (item 41)
+- Evidence: the v3 run ([run.md][run5], "Plan"): `multi` with four direction helpers after the map, 2,252,026 tokens
+  over 9 turns and about 58 minutes; T2 (`research/2026-11-30-skill-review/iter6/t2/return.md`): one reader of the v3
+  record's 351 meanings alone, blind to the review's findings, returned 20 findings on rnd's text, of which a
+  verifier at `e7576fc` confirmed 12, whole or in part ([ISSUES.md][issues], E220)
+
 [agents]: ../../AGENTS.md
 [issues]: ISSUES.md
 [skill]: plugin/skills/rnd/SKILL.md
@@ -403,3 +422,8 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
 [vq5]: research/2026-11-30-skill-review/iter5/vq/return.md
 [rdata]: plugin/skills/review/references/report-data.md
 [rskill]: plugin/skills/review/references/skill.md
+[rsk]: plugin/skills/review/SKILL.md
+[rplan]: plugin/skills/review/references/plan.md
+[ragents]: plugin/skills/review/references/agents.md
+[roles]: plugin/skills/orchestrate/references/roles.md
+[sr8]: research/2026-11-30-skill-review/plan-8.md
