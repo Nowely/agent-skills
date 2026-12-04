@@ -58,6 +58,8 @@ forensics remain in the repository references and release notes.
   card-path line moved into step 7. A pilot of two Sonnet coordinators never opened the step pages and skipped these
   rules; in a re-pilot with the order they opened more pages, kept hand-backs shorter, read the return files and
   named no card path, and still skipped the final reader and the lint (narrows E228).
+- prepare-feedback: `measure` takes the session from `CLAUDE_CODE_SESSION_ID` when `--session` is not given, an
+  explicit flag winning, so the Claude adapter's command carries no variable and a prefix allow list matches it.
 - prepare-feedback: fork detection was checked against a real fork, with no change: its tool input carries
   `subagent_type: "fork"` and its meta `agentType: "fork"`, `isFork: true`; the detector reads the first two and
   `measure` counted it (closes E224).

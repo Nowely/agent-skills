@@ -7,7 +7,7 @@
 //   node prepare-feedback.mjs timeline --run <run>
 //   node prepare-feedback.mjs process  --run <run> [--card <card.md>]
 //   node prepare-feedback.mjs quotes   --run <run> --episodes <jsonl>
-//   node prepare-feedback.mjs measure  --session <id> --out <run dir> [--card <card.md>]
+//   node prepare-feedback.mjs measure  [--session <id>] --out <run dir> [--card <card.md>]
 //
 // A run is <state>/prepare-feedback/<date>-<slug>/ with corpus/index.json, corpus/turns.jsonl,
 // corpus/timeline.jsonl, measures/ and ledger/. The transcripts stay where Claude Code keeps them: the index maps
@@ -120,9 +120,9 @@ const usage = () => `prepare-feedback.mjs — the private folder of one /entrust
                   input_share= the input side only (input, cache read, cache write; output left out), the Codex run's
                   input tokens from its report; a run is measured once, a second
                   process on it is refused: a session still going is measured with measure, not corpus
-  measure  --session <id> --out <run dir> [--card <card.md>]
-                  the counters of one session still going, without a corpus: reads <id>.jsonl, found by its name under
-                  the projects directory, and its subagents/, and no other session or file of the state directory;
+  measure  [--session <id>] --out <run dir> [--card <card.md>]
+                  the counters of one session still going (default: $CLAUDE_CODE_SESSION_ID), without a corpus: reads
+                  <id>.jsonl, found by its name under the projects directory, and its subagents/, and no other session or file of the state directory;
                   writes process.json into --out (an existing directory, refused if it holds one) and prints what
                   process prints, then FILE=process.json; --card is as for process, and its directory is taken as the
                   run directory outside writes are compared with
@@ -1417,7 +1417,9 @@ function processIndex(idx, opt) {
 // touches no state directory; it writes process.json into --out, an existing directory the caller owns, and prints
 // what process prints. A fork is not followed, and Codex rollouts are not walked.
 function measure(opt) {
-  if (!opt.session || !/^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/.test(opt.session)) fail(EXIT.USAGE, "--session <id> is required: the session's id, as its transcript is named");
+  const session = opt.session || process.env.CLAUDE_CODE_SESSION_ID;
+  if (!session) fail(EXIT.USAGE, "--session <id> or CLAUDE_CODE_SESSION_ID is required: the session's id, as its transcript is named");
+  if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/.test(session)) fail(EXIT.USAGE, "the session id is not a transcript name");
   if (!opt.out || !path.isAbsolute(opt.out)) fail(EXIT.USAGE, "--out <run dir> is required and absolute");
   let st;
   try { st = fs.statSync(opt.out); } catch { fail(EXIT.USAGE, `--out does not exist: ${opt.out}`); }
@@ -1425,8 +1427,8 @@ function measure(opt) {
   const home = path.join(process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), ".claude"), "projects");
   let projects = [];
   try { projects = fs.readdirSync(home, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort(); } catch { fail(EXIT.USAGE, `no transcripts directory: ${home}`); }
-  const file = projects.map((d) => path.join(home, d, `${opt.session}.jsonl`)).find(isFile);
-  if (!file) fail(EXIT.USAGE, `no transcript named ${opt.session}.jsonl under ${home}`);
+  const file = projects.map((d) => path.join(home, d, `${session}.jsonl`)).find(isFile);
+  if (!file) fail(EXIT.USAGE, `no transcript named ${session}.jsonl under ${home}`);
   const dst = path.join(opt.out, "process.json");
   if (fs.existsSync(dst)) fail(EXIT.REFUSED, `already there, not rewritten: ${dst}`);
   const card = opt.card ? path.resolve(opt.card) : null;

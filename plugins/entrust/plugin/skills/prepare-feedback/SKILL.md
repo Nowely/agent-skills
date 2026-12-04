@@ -41,9 +41,9 @@ read and the report. `<skill-dir>` is this skill's installed directory.
   row per task and agent, the context of each call and by category, and audits of the launches' models and tiers,
   the coordinator's contract, the returns and the paths two agents wrote. It measures a run once: a session still
   going is measured by `measure` below, not by `corpus`.
-- To measure the run in progress without a corpus, run `measure --session <id> --out <run dir>` (`--card <card.md>`
-  as for `process`): it opens only `<id>.jsonl` and its `subagents/`, writes `process.json` into `<run dir>`, and
-  touches no state directory and no other session.
+- To measure the run in progress without a corpus, run `measure [--session <id>] --out <run dir>` (`--card <card.md>`
+  as for `process`; without `--session`, the session `CLAUDE_CODE_SESSION_ID` names): it opens only `<id>.jsonl` and
+  its `subagents/`, writes `process.json` into `<run dir>`, and touches no state directory and no other session.
 - One source reader per session, or per task in a long one, gets the question, its slice of the timeline and
   its transcript paths from `corpus/index.json`. It returns findings, each with its addresses, its kind (skill
   text, script, harness, environment) and its evidence level: 1 the line resolves, 2 an independent reader would

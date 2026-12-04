@@ -1441,6 +1441,22 @@ test("measure reads one session by its id and its subagents, writes process.json
     return problems.length === 0 || problems.join("; ");
   });
 
+test("measure takes the session from CLAUDE_CODE_SESSION_ID when --session is absent, lets the flag win, and with neither is a usage error",
+  "a prefix allow list refused the adapter's command for the variable in it, so the run went unmeasured",
+  async () => {
+    const problems = [];
+    const dir = (n) => { const d = path.join(world, `out11${n}`); fs.mkdirSync(d); return d; };
+    const [a, b, c] = [dir("a"), dir("b"), dir("c")];
+    const env = { CLAUDE_CONFIG_DIR: config11 };
+    const viaVar = await run(["measure", "--out", a], { ...env, CLAUDE_CODE_SESSION_ID: MA });
+    if (viaVar.code !== 0 || !fs.existsSync(path.join(a, "process.json"))) problems.push(`the variable alone: exit ${viaVar.code} ${viaVar.err.slice(0, 200)}`);
+    const flagWins = await run(["measure", "--session", MA, "--out", b], { ...env, CLAUDE_CODE_SESSION_ID: uuid("d") });
+    if (flagWins.code !== 0 || !fs.existsSync(path.join(b, "process.json"))) problems.push(`the flag over another session's variable: exit ${flagWins.code} ${flagWins.err.slice(0, 200)}`);
+    const neither = await run(["measure", "--out", c], { ...env, CLAUDE_CODE_SESSION_ID: "" });
+    if (neither.code !== 2 || !/--session/.test(neither.err) || !/CLAUDE_CODE_SESSION_ID/.test(neither.err)) problems.push(`neither: exit ${neither.code} ${neither.err.slice(0, 200)}`);
+    return problems.length === 0 || problems.join("; ");
+  });
+
 
 // E235, the external branch: a card row for an external agent has no Agent call to join, and the session ran a Codex
 // run. One row (E1) is launched by Agent, one (E2) is the external run's; the second is unavailable, not a missing launch.
