@@ -57,7 +57,10 @@ forensics remain in the repository references and release notes.
   answers does not by itself withhold it. rnd's offer of the skill reviewer says so, and orchestrate's cross-reviewer
   and direction helper rows follow review's defaults (D29).
 - review writes the answers the owner gives in the chat as the page's export, to the file the page downloads, so a
-  continuation or an rnd Change reads and checks them as it does an export. Every question the record puts to the
+  continuation or an rnd Change reads and checks them as it does an export. `report.mjs export <review.json>
+  <answers.json>` writes it from a file of answers by item key, the digests and key taken from the record and its
+  saved diff, the same bytes on a rerun, and nothing for a key, variant or form the record does not hold or over a
+  file with other answers. Every question the record puts to the
   owner carries variants and a recommendation, and so is a decision card; a fact or evidence card asks another
   resolver.
 - rnd puts a reflection's mark on a matter the user already decided by an attributable decision to the user again

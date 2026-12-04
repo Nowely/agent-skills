@@ -2410,6 +2410,34 @@ test("check warns of the two cuts the rule of one meaning decides by form: a tab
     return carried.join("\n") === want[2] || `a carried block: ${carried.join("; ")}`;
   });
 
+test("export writes the owner's chat answers as the page's export, decisions-<key>.json beside the record with the record's digests and the same bytes on a rerun, and writes nothing for an item, a variant or a form the record does not hold, or over other answers",
+  "the owner answered a review's questions in the chat, and a continuation reads only an export: written by hand, its digests and key are the likeliest first stop",
+  () => {
+    const dir = fs.mkdtempSync(path.join(run, "export-")), record = structuredClone(REVIEW);
+    record.questions.push({ kind: "decision", text: "Which rate does a total use?", variants: [{ id: "fixed", text: "A fixed rate." }, { id: "daily", text: "The day's rate." }] });
+    const bytes = JSON.stringify(record), recordPath = path.join(dir, "review.json"), answers = path.join(dir, "answers.json");
+    fs.writeFileSync(recordPath, bytes);
+    fs.copyFileSync(patch, path.join(dir, "source.diff"));
+    const exported = (given) => { fs.writeFileSync(answers, JSON.stringify(given)); return report("export", recordPath, answers); };
+    const given = { q1: { text: "By the task's figures." }, q2: { variant: "daily" }, f1: { option: "fix" }, f2: { deferred: "After the release." }, i1: { option: "skip" } };
+    const done = exported(given), key = createHash("sha256").update(bytes).digest("hex").slice(0, 10), target = path.join(dir, `decisions-${key}.json`);
+    if (done.status !== 0 || !fs.existsSync(target)) return `${done.status} ${done.stderr}`;
+    const written = fs.readFileSync(target, "utf8"), out = JSON.parse(written);
+    if (out.schema_version !== 9 || out.record_sha256 !== createHash("sha256").update(bytes).digest("hex") || out.diff_sha256 !== record.diff.sha256 || out.key !== key
+      || out.title !== record.title || out.range !== record.range || out.revision !== null) return `the digests: ${JSON.stringify({ ...out, items: undefined })}`;
+    const answered = JSON.stringify(out.items.map(({ item, status, variant, option, text, reason }) => ({ item, status, variant, option, text, reason })));
+    const want = JSON.stringify([{ item: "q1", status: "answered", text: "By the task's figures." }, { item: "q2", status: "decided", variant: { id: "daily", text: "The day's rate." } },
+      { item: "f1", status: "decided", option: "fix" }, { item: "f2", status: "deferred", reason: "After the release." }, { item: "i1", status: "decided", option: "skip" }]);
+    if (answered !== want || JSON.stringify(out.progress) !== JSON.stringify({ total: 5, done: 4, open: 0, deferred: 1 })) return `the items: ${answered} ${JSON.stringify(out.progress)}`;
+    const again = exported(given);
+    if (again.status !== 0 || fs.readFileSync(target, "utf8") !== written) return `a rerun: ${again.status} ${again.stderr}`;
+    const refused = exported({ q9: { variant: "fixed" }, q2: { variant: "weekly" }, q1: { variant: "fixed" }, f1: { option: "fix", text: "Now." } });
+    const faults = ["- q9: the record holds no such item", "- q2 has no option weekly", "- q1 is a fact, which takes no variant", "- f1: an answer is one of"];
+    if (refused.status !== 1 || faults.some((f) => !refused.stderr.includes(f)) || fs.readFileSync(target, "utf8") !== written) return `refused: ${refused.status} ${refused.stderr}`;
+    const other = exported({ ...given, q2: { variant: "fixed" } });
+    return other.status === 1 && other.stderr.includes("is there with other answers") && fs.readFileSync(target, "utf8") === written || `over other answers: ${other.status} ${other.stderr}`;
+  });
+
 test("a row of the next revision's comparison that copies a previous record's meaning as its before checks with no new code, and one changed character fails",
   "the meanings of a whole-skill record are the next run's baseline only if a copied meaning is verified against the record it came from",
   () => {

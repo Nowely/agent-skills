@@ -527,10 +527,17 @@ next revision copies each with a result into its check's `observations` with the
 comment.
 
 Answers the owner gives in the chat are written as this export by the session that holds the chat, to the file the
-page downloads, `decisions-<key>.json` beside the record (`key` as `keyOf` in `scripts/review.mjs` computes it from the
-record), which a review of the next revision copies to `previous/export.json`. Each item they answered carries the
-answer in effect as the page would write it (a variant, an option, or their words as `text`), and the rest stand as
-the page would leave them. It is read and checked against the record as the page's export is.
+page downloads, `decisions-<key>.json` beside the record, which a review of the next revision copies to
+`previous/export.json`. Each item they answered carries the answer in effect as the page would write it (a variant, an
+option, or their words as `text`), and the rest stand as the page would leave them. Write the answers to a file that
+maps each item's key (`q3`, `f2`, `i1`) to `{"variant": id}`, `{"variants": [ids]}`, `{"option": "fix"}`,
+`{"text": words}` or `{"deferred": reason}`, keep it beside the record, and run:
+
+    node "<skill-dir>/scripts/report.mjs" export <out>/review.json <answers.json>
+
+It takes the digests and the key from the record's bytes and its saved diff, writes the same bytes again on a rerun,
+and writes nothing for a key, variant, option or form the record does not hold, nor over a file there with other
+answers, such as the page's export. It is read and checked against the record as the page's export is.
 
 The export is the owner's word for the next step. It goes, with the record, to whoever makes the change, such as the
 owner's own session, orchestrate's fix round, or an [rnd](../../rnd/SKILL.md) Change, whose step 6 verifies it against

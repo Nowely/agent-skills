@@ -9,6 +9,8 @@
 //   node report.mjs ground <review.json> <repo>   read every quote at its place in the repository, list the entry points
 //                                          the changed code makes and the places outside the diff that cite its lines,
 //                                          and save them beside the record for check and render
+//   node report.mjs export <review.json> <answers.json>   write the owner's chat answers as the page's export,
+//                                          decisions-<key>.json beside the record
 //   node report.mjs check <review.json> [<repo>]    validate without writing HTML
 //   node report.mjs render <review.json> [<repo>]   check the review; write <review>.html beside it and print the report
 //
@@ -27,7 +29,8 @@ import { labelsOf, languageOf } from "./labels.mjs";
 import { createSyntax } from "./highlight.mjs";
 import { page } from "./page.mjs";
 import { sourceSide } from "./skill-comparison.mjs";
-import { check, compact, isSkillReview, lineRead, modelOf, mechanismCounts, observationCurrent, ownerOf, routeMatrix, sameRevision, sourceOf, staleCarried, weightCountsText, weightOverview, ACTORS, ESTABLISHED, VERDICTS, PURPOSES, SHOTS } from "./review.mjs";
+import { choose, defer, empty, exportOf, itemsOf, progress, write } from "./decisions.mjs";
+import { check, compact, isSkillReview, keyOf, lineRead, modelOf, mechanismCounts, observationCurrent, ownerOf, routeMatrix, sameRevision, sourceOf, staleCarried, weightCountsText, weightOverview, ACTORS, ESTABLISHED, VERDICTS, PURPOSES, SHOTS } from "./review.mjs";
 
 const cited = (ids) => ids?.length ? ` (${ids.join(", ")})` : "";
 // What a block or unit rests on: its findings, or for a question the questions it waits on.
@@ -360,6 +363,45 @@ function changeOf(review, directory) {
   return { files: parseDiff(bytes.toString("utf8")) };
 }
 
+// The answers the owner gave in the chat, written as the page would export them: `answers` maps an item's key (q3, f2,
+// i1) to {variant}, {variants}, {option}, {text} or {deferred: reason}. The digests and the key come from the record's
+// bytes and its saved diff; a key, variant or option the record does not hold, or an answer to an item its parent
+// retires, writes nothing. The file is the one the page downloads; one already there with other content stays.
+function exportAnswers(recordPath, answersPath) {
+  const bytes = fs.readFileSync(recordPath), review = JSON.parse(bytes.toString("utf8")), directory = path.dirname(path.resolve(recordPath));
+  const { fault } = changeOf(review, directory);
+  if (fault) throw new Error(fault);
+  const given = JSON.parse(fs.readFileSync(answersPath, "utf8"));
+  const items = itemsOf({ questions: (review.questions ?? []).map((q, i) => ({ ...q, id: i + 1 })), findings: review.findings ?? [], ideas: review.ideas ?? [] });
+  // which kinds of item each form answers; text and a deferral answer any
+  const FORMS = { variant: ["decision"], variants: ["decision"], option: ["finding", "idea"], text: null, deferred: null };
+  let state = empty();
+  const faults = [];
+  for (const [key, answer] of Object.entries(given ?? {})) {
+    const item = items.find((i) => i.key === key), [form, ...more] = Object.keys(answer ?? {});
+    if (!item) { faults.push(`${key}: the record holds no such item`); continue; }
+    if (!(form in FORMS) || more.length) { faults.push(`${key}: an answer is one of ${Object.keys(FORMS).map((f) => `{${f}}`).join(", ")}`); continue; }
+    if (FORMS[form] && !FORMS[form].includes(item.kind)) { faults.push(`${key} is a ${item.kind}, which takes no ${form}`); continue; }
+    if (form === "variants" && !item.multiple) { faults.push(`${key} takes one variant, not several`); continue; }
+    if (!String(answer[form] ?? "").trim()) { faults.push(`${key}: the ${form} is empty`); continue; }
+    try {
+      const was = state;
+      if (form === "variant" || form === "option") state = choose(items, state, key, answer[form]);
+      else if (form === "variants") for (const id of [].concat(answer.variants)) state = choose(items, state, key, id);
+      else state = (form === "text" ? write : defer)(items, state, key, answer[form]);
+      if (state === was) faults.push(`${key}: not answered, since its parent's answer retires it`);
+    } catch (error) { faults.push(error.message); }
+  }
+  if (faults.length) throw new Error(`No export written; fix these ${faults.length} in ${answersPath}:\n${faults.map((f) => `- ${f}`).join("\n")}`);
+  const key = keyOf(review), target = path.join(directory, `decisions-${key}.json`);
+  const payload = exportOf(items, state, { recordSha: createHash("sha256").update(bytes).digest("hex"), diffSha: review.diff.sha256, key,
+    title: review.title, range: review.range, revision: review.passport?.head ?? null });
+  const text = JSON.stringify(payload, null, 2);
+  if (fs.existsSync(target) && fs.readFileSync(target, "utf8") !== text) throw new Error(`${target} is there with other answers, such as the page's export: move it away to write this one`);
+  fs.writeFileSync(target, text);
+  return { target: path.join(path.dirname(recordPath), path.basename(target)), progress: progress(items, state) };
+}
+
 const [command, argument] = process.argv.slice(2);
 try {
   if (command === "scaffold" && argument && process.argv[4]) {
@@ -374,6 +416,9 @@ try {
     if (fault) throw new Error(fault);
     const inventory = comparisons(review, files, process.argv[4], process.argv[5]);
     console.log(JSON.stringify(inventory, null, 2));
+  } else if (command === "export" && argument && process.argv[4]) {
+    const { target, progress: p } = exportAnswers(argument, process.argv[4]);
+    console.log(`${target}: the owner's answers as the page's export, ${p.done} of ${p.total} items answered, ${p.open} open, ${p.deferred} deferred. A review of the next revision copies it to previous/export.json.`);
   } else if (command === "witness" && argument) {
     const made = witness(argument);
     console.log(`${argument}: ${made.filled} quotes written from the saved diff; ${made.kept} quotes that were there left as they were. Run check.`);
@@ -432,7 +477,7 @@ try {
     fs.writeFileSync(target, page(review, files, model, { syntax, directory, cliContracts }));
     console.log(`${markdown(review, model, labelsOf(review, isSkillReview(files)))}\n\n${labelsOf(review)("page")}: ${target}`);
   } else {
-    console.error("usage: report.mjs scaffold <diff> <review.json> | report.mjs carry <previous/review.json> <review.json> | report.mjs lines <diff | review.json> | report.mjs witness <review.json> | report.mjs ground <review.json> <repo> | report.mjs comparisons <review.json> [<base-root> <head-root>] | report.mjs check <review.json> [<repo>] | report.mjs render <review.json> [<repo>]");
+    console.error("usage: report.mjs scaffold <diff> <review.json> | report.mjs carry <previous/review.json> <review.json> | report.mjs lines <diff | review.json> | report.mjs witness <review.json> | report.mjs export <review.json> <answers.json> | report.mjs ground <review.json> <repo> | report.mjs comparisons <review.json> [<base-root> <head-root>] | report.mjs check <review.json> [<repo>] | report.mjs render <review.json> [<repo>]");
     process.exit(2);
   }
 } catch (error) {
