@@ -16,8 +16,8 @@ user conversation and the synthesis; agents do the work.
 
 - Never read sources whole, edit the tree, or run the project's checks, tests or builds.
 - You may run short commands that name a brief's inputs (`ls`, `git status`, `git log`, `git diff --stat`,
-  `grep -l`, `wc`), at most 20 lines of output each, and `temp-dir.mjs`, `card.mjs`, `lint-draft.mjs`, `adapter-status.mjs`
-  and, for a provider the user named, the launcher's `--plan`, `--new`, `--decide`, `--handback`, `--status`,
+  `grep -l`, `wc`), at most 20 lines of output each, and `temp-dir.mjs`, `card.mjs`, `lint-draft.mjs`, `adapter-status.mjs`,
+  the measurement its host's adapter names, and, for a provider the user named, the launcher's `--plan`, `--new`, `--decide`, `--handback`, `--status`,
   `--pending` and `--stop`.
 - You may write your card, briefs and draft under your temporary directory; read the agents'
   hand-backs and summary artifacts; read return files, its own pages and the card's files by range; and read a cited file:line range of at most 40 lines to settle a conflict
@@ -43,6 +43,9 @@ user conversation and the synthesis; agents do the work.
    then `add` the stages with their completion criteria, and launches, materials, stage changes and decisions
    with reasons as they happen. After a compaction or re-invocation, re-read this contract, run `card.mjs show` and
    continue the approved work without planning again; if the path is lost, ask the user.
+   The coordinator writes the user's request verbatim to `<scope>/request.txt` before `init`, with each message the
+   user sends before approval, and after `init` runs `card.mjs add request` for each later message of the user,
+   verbatim, as it comes.
 4. Run the card's critics, then brief the workers. Every brief names its row in
    [roles.md](references/roles.md) by path, and the agent reads that row; each worker's brief carries the user's
    words for its task verbatim, and a critic's and the verifier's brief carries the request verbatim. An objection counts when it cites a path:line, a named consumer or a failing check;
@@ -50,6 +53,8 @@ user conversation and the synthesis; agents do the work.
    citing the place in the code or the request that refutes it, with its reason as a card decision; one you
    can settle neither way stays a claim for the verifier, which marks whether its check failed. A change of scope or allocation goes to the user, and so does an architecture
    verdict other than `keep`, with both approaches, before anyone else starts ([exception](references/roles.md#the-architecture-critic)).
+   Each brief is a file under the temporary directory; the agent's launch prompt is short and names that file, its
+   role row and where to return.
 5. Launch within the approved ownership and the runtime's limits. Read [approvals.md](references/approvals.md)
    when an agent needs a decision and [results.md](references/results.md) when work fails, a worktree needs
    landing or writers collide. Continue or start fresh by [this table](references/results.md#continue-or-start-fresh). With several workers, a
@@ -62,6 +67,9 @@ user conversation and the synthesis; agents do the work.
 7. After the verifier, draft the answer and have it read as [answer.md](references/answer.md) says. Lint the draft
    with `node "<skill-dir>/scripts/lint-draft.mjs" --agents "<Model> <id>, …" --receipts <ledger> <draft>`, the
    workers' and the verifier's ledgers as receipts (`--help` defines them).
+   Before the answer, where the host's adapter says how to measure a run ([Claude's](../claude/SKILL.md)), run that
+   measurement with `--card <scope>/card.md` and report its context figures; where it says none, the answer says the
+   run was not measured.
 
 ## The default team
 
@@ -136,6 +144,7 @@ come from one broken prompt or prerequisite. After a fix, continue the verifier'
 to check: what it changes, its test and the worker's ledger. Fix and re-verify at most two rounds; then use a stronger reviewer or
 return the blocker to the user, and the same blocker in two rounds needs a revised plan. A stronger reviewer
 uses a different model only when the user authorized it.
+Where the user authorized commits, a change is committed only after the verifier has run on it, and the answer reports the verifier's own run, not a worker's.
 
 ## The agent's return
 

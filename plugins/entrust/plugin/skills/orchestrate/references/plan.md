@@ -92,7 +92,7 @@ native delegation needs no external adapter merely because a model has the same 
 ## Approvals agreed once
 
 - Invoking the skill approves the verifier, the plan critic (strong tier, both reads) and the final reader.
-- The card approves its standing rows, which carry over to a new request: cheap read-only roles (scout, privacy
+- The card approves its standing rows, which carry over to a new request: cheap read-only roles, any role on the cheap tier that edits nothing (scout, readers, verifier, measurer, privacy
   reader, replacement), continuations in scope, a ceiling in agents; phase reports name each launch.
 - Always the user's word: a stronger model not on the card, another provider, rights or network, commits and
   publication, past the ceiling, the three-times-pilot pause, dropping a required role, a new milestone.
