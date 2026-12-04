@@ -7,6 +7,117 @@ description. Remove an entry when its fix lands and enters `CHANGELOG.md`.
 Path shorthand used in older entries: `orchestrate/…` or `codex/…` means `plugins/entrust/plugin/skills/…`; `evals/`
 and `research/` sit under `plugins/entrust/`.
 
+## E238. The contract audit's `checkRuns` counts commands whose text mentions a test file
+
+**Evidence, level 2 (read), level 1 for the pilot events.** `prepare-feedback.mjs:50` defines `CHECK_RUN` as
+`capture-check`, `.test.mjs`, `npm test`, `pytest`, `vitest` or `jest` anywhere in a Bash command, and `:702` counts
+every Bash call that matches. A command that only reads `text.test.mjs`, or a `card.mjs add` whose text names a check,
+matches. In the two pilot runs of E228 the coordinator's `checkRuns` were 2 and 3; the events I opened were
+`card.mjs` calls, a request write and reads, not a project check. The alignment of those events with the audit's
+addresses was not verified (they seemed to sit one row off).
+
+**Issue text.** Match a check by the command's first word or by what it runs, not by a substring of its text, or
+call the figure "commands that mention a check". Verify the event alignment of `at` addresses on a fixture. Not
+decided.
+
+## E237. The trial protocol's stage 3 threshold, counter exclusions and stage 1 artifacts do not fit the tool or the workflow
+
+**Evidence, level 2 (read), level 3 for the first two (reported by an external review of PR 143, reproduced with
+synthetic data there, not here).** Three gaps in `research/2026-12-04-fable-coordinator-trial/protocol.md`:
+- Stage 3's threshold is a coordinator share of input-side tokens above 0.5, but `COORD=` and `AGENTS=` `share` come
+  from `prepare-feedback.mjs:1171`, which sums all four token kinds (input, cache write, cache read and output) of the
+  coordinator and of the agents; the review's synthetic transcript gave 77% by the tool and 25% input-only, on opposite
+  sides of the threshold. How a Codex agent's tokens enter the denominator is not stated.
+- `top_tier_commands` (`:1190`, every top-tier agent with a Bash call) counts the judge's one required `return.mjs`
+  call (`orchestrate/references/roles.md`, the return check); the review's control without Bash gave 0. The untagged
+  launch count (`:1204`, a launch with no requested model) counts the pinned `entrust:relay`, which the Claude adapter
+  tells the coordinator to launch without `model`.
+- Stage 1 (lines 63-81) stops a session at the plan's approval prompt and then collects the card, the briefs and the
+  decision log from disk, while the pinned `57be7c5` page writes the card after approval and the briefs later. Stage 3
+  names no Opus baseline for approval asks.
+
+**Issue text.** Before stage 3, either compute the input-only share or restate the metric and threshold in the unit
+the tool gives, and say where agents' external tokens go; exclude the required `return.mjs` call and the pinned relay
+from the two counters, in the workflow and in the counter, or name them in the protocol. Before reopening stage 1,
+collect only the plan shown for approval or allow the files the workflow writes. Give the Opus baseline for approval
+asks or mark it unavailable. Not decided.
+
+## E236. An older corpus is read as zeros, not as unavailable
+
+**Evidence, level 2 (read), level 3 (reported by an external review of PR 143, not reproduced here).** `process` fills a missing field with a default: `prepare-feedback.mjs`
+`:1152-1176` takes `e.tokens?.input ?? 0`, `e.spawns ?? []`, `e.context ?? null` and the like, and `:1184-1218`
+counts launches from `e.spawns`. A corpus made by an earlier revision lacks those fields, so a base-revision `corpus`
+followed by this revision's `process` reported zero launches where one revision for both reported two, and the
+coordinator's tokens were absent from the per-model breakdown.
+
+**Issue text.** Mark an absent field as unavailable, not zero, and say in the output when a corpus must be rebuilt
+before runs are compared. Not decided: a corpus version number or a field check.
+
+## E235. Card reconciliation matches launches by text and drops launches without a transcript
+
+**Evidence, level 2 (read), level 3 (reported by an external review of PR 143, not reproduced here).** `prepare-feedback.mjs:1224-1246` joins a Launches row to an agent when
+the row's id occurs as a word anywhere in the agent's description, and a row may match several agents (the loop
+over `subs` takes every hit; `owner` keeps the first). It also reconciles only against `subs`, the agents that have a
+saved transcript. In the review's fixture a description `Fable X: inspect the old Y output` matched rows X and Y to one
+agent, and a second `Agent` call with no saved transcript fell out: two calls, one transcript, two rows, zero
+discrepancies. `card.mjs check` validates the card's entries, not this join.
+
+**Issue text.** Reconcile one to one: read the id from its prescribed place in the description, join it to the launch
+event (`spawns`) rather than to the transcripts, and report a launch with no transcript, or an external one, as
+unavailable. Not decided.
+
+## E234. A continuation erases an earlier hand-back in the return audit
+
+**Evidence, level 2 (read), level 3 (reported by an external review of PR 143, not reproduced here).** `prepare-feedback.mjs:836-882` merges an agent's returns into one
+record by overwriting each key (`known[k] = v` for the latest), and the audit at `:1193-1220` counts one return
+per agent. An agent that returned 25 lines and then 3 after a continuation reported one return, a largest of three
+lines and none over the 13-line allowance.
+
+**Issue text.** Count each delivered hand-back once with its event address, so a continuation cannot hide an earlier
+over-long one. Not decided.
+
+## E233. Stale-lock takeover can unlink a live lock
+
+**Evidence, level 2 (read), level 3 (reported by an external review of PR 143, not reproduced here).** `evals/lib/run-lock.mjs:13-29`: a contender that finds the lock file
+held by a dead pid reads it, then `unlinkSync`s it and retries. Two contenders can read the same dead pid; one
+unlinks and writes its own lock, and the other then unlinks that live lock from its stale read. The review forced
+the interleaving against the module and both acquisitions returned `ok: true`. `evals/run-lock.test.mjs` checks
+sequential takeover and refusal against a prewritten live lock only.
+
+**Issue text.** Publish ownership atomically (write a unique file and `link` or `rename` it into place), serialise
+the stale replacement, re-read the holder before unlinking, and add the interleaving to the test. Not decided.
+
+## E232. `return.mjs` accepts the unfilled status template
+
+**Evidence, level 2 (read and run), level 3 (reported by an external review of PR 143, not reproduced here).** `orchestrate/scripts/return.mjs:90` reduces the status block
+to its first word (`b.split(/\s/)[0]`) before validating it against the enum, so the unfilled line
+`status: done | partial | blocked` becomes `done` and passes: `FIELD=status: ok`, `PROBLEMS=0`, exit 0.
+
+**Issue text.** Validate the whole normalised value, not its first word, and add the template line to
+`evals/return.test.mjs`.
+
+## E231. The card does not hold the approved plan and standing permissions for a resume
+
+**Evidence, level 2 (read), level 3 (reported by an external review of PR 143, not reproduced here).** `orchestrate/SKILL.md:35-48` documents `card.mjs init` with `--request`
+only, and `orchestrate/scripts/card.mjs:239-280` prints in `show` only the plan's line count (`plan=<n>`), and
+`check` does not require a plan. Following the documented sequence the review got `plan=0` from `show` and
+`PROBLEMS=0` from `check`; with `--plan` the plan was stored and `show` still printed only its count. After a
+compaction the coordinator then has no saved scope, team ceiling or standing permissions to reread.
+
+**Issue text.** Save the approved plan and the standing permissions in the card at approval, say in the page to reread
+them on resume, and let `show` or `check` surface that they are missing. Not decided.
+
+## E230. Routine measurement in step 7 reads and writes beyond the current run
+
+**Evidence, level 2 (read), level 3 (reported by an external review of PR 143, not reproduced here).** `orchestrate/SKILL.md:67-72` makes `prepare-feedback`'s `corpus` then
+`process` part of ordinary Claude orchestration. `prepare-feedback.mjs:920-999` surveys every transcript under the
+Claude projects directory before it filters by `--session`, writes the selected transcript text to the state directory
+and lists other feedback sessions in the index (`selfRuns`, `:991`). In the review's two-session fixture, selecting A
+wrote A's `turns.jsonl` and referenced B in `selfRuns`.
+
+**Issue text.** Give routine measurement a current-session path that reads only that session and writes the counters
+it needs inside the approved run directory, not the corpus. Not decided.
+
 ## E229. Two settle-timing cases of the opencode suite fail under parallel load and pass alone
 
 **Evidence, level 3 for the failures, level 2 for the cause.** Observed: in the CI job "entrust (ubuntu)" on a
@@ -29,7 +140,9 @@ outcome does not depend on the host's scheduling. Not decided.
 `/entrust:orchestrate` from the branch's plugin in a scratch repository, the plan approved in the prompt, no one to
 answer, a prefix allow list; run twice, measured with `prepare-feedback corpus` and `process`).** Skipped, run 2 / run 1:
 - no `card.mjs check` before the answer: both (no `check` call in either transcript);
-- hand-backs over the 10-line limit: all four (19 and 13 lines in run 1, 21 and 20 in run 2);
+- hand-backs over the 13-line allowance (status, one sentence, at most 10 lines of findings, the path; the figure the
+  `process` audit uses): three of four (19 lines in run 1; 21 and 20 in run 2); run 1's other, 13 lines, is within it by
+  count, its content not inspected;
 - one command output over the contract's 20 lines in each run (29 and 68 lines), and three whole-file reads in run 2;
 - returns read only from the hand-back text, never by range from the return file: both;
 - the final answer names the card's path: both;
@@ -94,6 +207,11 @@ heredoc is not seen, and a host scratchpad outside that scope counts as outside.
 
 **Issue text.** `outside_writes` and the shared-path count understate what a worker wrote through Bash and overstate
 writes to a scratchpad. Parse the redirect targets of Bash commands, or say the count is of tool writes only.
+
+The `Write` tool case (reported by an external review of PR 143, not reproduced here): `prepare-feedback.mjs:48` defines `TEMP_SCOPE` as `/\/entrust\/[^/]+\/[^/]+\//` and
+`:533` marks a write outside when it does not match, so a path under the plugin source such as
+`/project/agent-skills/plugins/entrust/plugin/skills/test.md` matches (an `entrust` segment, two more directories) and
+`outside_writes` is 0. Compare against the actual run directory, not a pattern.
 
 ## E217. capture-check receipts can land outside the run's scope
 
