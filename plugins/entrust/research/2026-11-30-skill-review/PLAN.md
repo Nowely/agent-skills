@@ -145,10 +145,20 @@ after the assessment [iter5/rr](iter5/rr/return.md), [iter5/vq](iter5/vq/return.
 | 12-03 | assessment (request reader, visual check), plan critic, plan 7 approved | done, committed |
 | 12-03 | design v3 (architect), architecture critic (also the determinism rule's critic), plan critic; design v3b | done, in the run directory until the next privacy read |
 | 12-03 | owner: roster and recommendations approved (route's own step number; «Смыслы» on the page) | done |
-| 12-03 | writer R: interface, `blocks[].meanings` with full-line witnesses, `links[].exit`, check rules | running |
+| 12-03 | writers R (record, check), P (page), T (texts); suites; second read; verifier: review v3 verified at `10eab2f` | done, committed (`1e5d550`…`10eab2f`) |
+| 12-03 | owner (item 32, paraphrased): keep the continuation and carry meanings to moved lines, so an update costs less than a whole review | done (`394531e`, `c2a010f`) |
+| 12-03 | protocol and the determinism rule frozen before the reviewer starts | done (`8071d0b`, [iter5/run/](iter5/run/)) |
+| 12-03 | review v3 run on rnd at `9d2c878` (multi: reviewer Fable; helpers behavior, necessity, design Opus, tests Sonnet) | helpers back; draft saved (82 blocks, 351 meanings, 6 routes, 17 findings, 9 questions); critic (Fable) and verifier (Sonnet) stopped on a usage limit and were continued after it |
 
-Next, in order (design v3b): P (page) beside T (review's texts); suites; the second read of R, P and T's first turn;
-verifier; archive and freeze (the determinism rule committed before the reviewer starts); the whole-skill review of rnd
-at `9d2c878`; the page to the owner; while the owner reads, the key, a blind pass B on `SKILL.md` and `check.mjs`, and
-the judge; the owner's export; rnd's Change plan shown to the owner (with the question on retiring a fact by an
-attributable decision); T's second turn (rnd's `offer` row for a skill review on Change, after step 7); the reflection.
+Next, in order: the critic's and verifier's returns to the reviewer (its turn 3: challenges, check, render,
+`response.md`); the run's metrics closed in `run.md` (the pause left out of wall time); the page to the owner;
+while the owner reads, the key (Sonnet; then a privacy read and a commit), a blind pass B on `SKILL.md` and
+`check.mjs` (Opus), and the judge (Opus), by [determinism-rule-b.md](iter5/run/determinism-rule-b.md); the owner's
+export; rnd's Change plan shown to the owner (with the question on retiring a fact by an attributable decision); T's
+second turn (rnd's `offer` row for a skill review on Change, after step 7); ISSUES: the v3 defect found by the run
+(`check` refuses a multi-line witness quote that `witness` wrote when its first line holds an apostrophe or backtick)
+and a duplicated ISSUES number; then the reflection and the critic of direction, then iteration 6 with the owner.
+
+How to continue a stopped run: the run directory (outside the repository) holds `iter5/run/run.md` (the log),
+`iter5/review/` (the reviewer's out, its `STATE.md` and the helper returns) and `metrics.md`; a stopped agent is
+continued, not restarted.
