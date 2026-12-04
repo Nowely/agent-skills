@@ -74,6 +74,9 @@ affected; reversibility and long-term cost; fit with the repository's design pri
 [the design standard](../../review/references/design-standard.md). Its objections are grounded as the plan
 critic's are. It differs from the architect, who authors a design; the advisor, who answers the question it is
 asked; the judge, who picks among candidates; and the review's design direction, which reads code already written.
+When the user cannot answer a verdict other than `keep` and has authorised the run to continue without them, work
+identical under both approaches may start and the contested parts wait; log the deviation on the card and ask again
+in the next message to the user.
 
 ### The verifier
 
