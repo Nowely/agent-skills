@@ -46,10 +46,10 @@ user conversation and the synthesis; agents do the work.
 4. Run the card's critics, then brief the workers. Every brief names its row in
    [roles.md](references/roles.md) by path, and the agent reads that row; each worker's brief carries the user's
    words for its task verbatim, and a critic's and the verifier's brief carries the request verbatim. An objection counts when it cites a path:line, a named consumer or a failing check;
-   drop one that cites none. Apply one only after reading the place it cites, and overrule one only by
-   citing what in the code or request refutes it, with its reason as a card decision; one you
-   can settle neither way stays a claim the verifier marks by whether its check failed. A change of scope or allocation, and an architecture verdict other than `keep`
-   with both approaches, go to the user before anyone starts ([exception](references/roles.md#the-architecture-critic)).
+   drop one that cites none. Apply one that cites a place only after reading that place, and overrule one only by
+   citing the place in the code or the request that refutes it, with its reason as a card decision; one you
+   can settle neither way stays a claim for the verifier, which marks whether its check failed. A change of scope or allocation goes to the user, and so does an architecture
+   verdict other than `keep`, with both approaches, before anyone else starts ([exception](references/roles.md#the-architecture-critic)).
 5. Launch within the approved ownership and the runtime's limits. Read [approvals.md](references/approvals.md)
    when an agent needs a decision and [results.md](references/results.md) when work fails, a worktree needs
    landing or writers collide. Continue or start fresh by [this table](references/results.md#continue-or-start-fresh). With several workers, a
