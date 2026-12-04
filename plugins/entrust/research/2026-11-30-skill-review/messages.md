@@ -192,3 +192,11 @@ The owner asked to run the critic of direction and the reflection, on the whole 
 ## 45. Owner, 2026-12-04, answering the question dialog on the AGENTS.md wording
 
 An agent's edit of AGENTS.md "Commits" was refused by the permission check, so the coordinator asked the owner which wording to write, with variants, its recommendation first and marked: commits and pushes to the work's PR branch, drafts included, on the owner's standing word, with a merge, a tag, a release, a push to the default branch or a force-push needing the owner's word; only removing the sentence; leaving it. Pick: the PR-branch wording, the recommendation.
+
+## 46. Owner, 2026-12-04, answering two question dialogs after the final critic of direction and auditor
+
+Questions shown by the coordinator, with variants, its recommendation first and marked: where to fix the carry staleness the final critic of direction found (a continuation of rnd carried 2 of 80 blocks), in the next PR (the recommendation), the rule here and the run later, or all in this PR; and whether to update PR #142's title and body and take it out of draft. Picks: all in this PR, the rule and the timed continuation on rnd; update the title and body and keep it a draft.
+
+## 47. Owner, 2026-12-04, answering the question dialog on plan 9
+
+Pick: plan 9 as written, the recommendation: up to 11 agents, one Fable at a time, a ceiling of 3.0M tokens; a second fix round or an agent not named needs the owner's word.
