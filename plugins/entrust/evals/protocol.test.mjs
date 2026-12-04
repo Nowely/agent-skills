@@ -128,7 +128,8 @@ const CASES = [
           && inp[2].type === "text")
         || `input items wrong (expected image, image, text): ${JSON.stringify(inp.map((x) => x.type))}`;
     } },
-  { scenario: "stalled-turn",     expect: EXIT.TIMEOUT, args: ["--timeout", "0.5"], env: { FAKE_RPC_LOG: interruptLog },
+  // The wall clock counts from the process start and the driver takes no injected clock: 0.5 s ran out on a loaded macOS runner before the turn started, so no turn/interrupt was due. 3 s leaves that startup its room.
+  { scenario: "stalled-turn",     expect: EXIT.TIMEOUT, args: ["--timeout", "3"], env: { FAKE_RPC_LOG: interruptLog },
     why: "a timed-out turn is asked to END, not just killed: turn/interrupt marks the turn in the rollout and leaves the thread idle, so --resume on a cancelled agent is not a gamble",
     assert: () => {
       let log = "";
