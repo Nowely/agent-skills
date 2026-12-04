@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Checks an agent's return file against the five fields and prints a verdict. For native agents.
 //
-//   node return.mjs --file FILE [--handback FILE]
+//   node return.mjs --file FILE
 //   node return.mjs --help
 //
 // Why a script: a return file is the authority and the hand-back a short pointer to it, so a file that
@@ -19,14 +19,12 @@ import { FIVE } from "./lint-draft.mjs";
 import { validateValue } from "./json-schema.mjs";
 import { TEMP_CONTEXT } from "./temp-dir.mjs";
 
-export const MAX_FINDINGS = 10;
 const FIELDS = ["status", "result", "evidence", "artifacts", "open"];
-const LISTS = new Set(["evidence", "artifacts", "open"]);
 const SCHEMA = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "schemas", "five-fields.schema.json");
 
 const USAGE = `return — check an agent's return file against the five fields. For native agents only.
 
-  node return.mjs --file FILE [--handback FILE]
+  node return.mjs --file FILE
 
 FILE is required and must lie under a run directory (one holding ${TEMP_CONTEXT}); the environment is
 never consulted and nothing is written. External routes keep their own contract (the driver checks the
@@ -39,14 +37,9 @@ schemas/five-fields.schema.json's, checked by json-schema.mjs.
 
 Prints one line per field:
   FIELD=<name>: ok | missing | invalid (<why>)
-then, with --handback, one line for it:
-  HANDBACK=ok | invalid (<why>)
 then, always:
   PROBLEMS=<n>               the last line
 Exit 0 with no problem, 1 with any, 2 when nothing was checked (ERROR=<reason>).
-
---handback FILE  the hand-back text the agent will give: it must name FILE and hold at most ${MAX_FINDINGS} lines of
-                 findings besides its status, its one-sentence result and FILE's path. Counts lines; copies none.
 `;
 
 class Refusal extends Error {}
@@ -56,7 +49,7 @@ const refuse = (why) => { throw new Refusal(why); };
 const underRunFile = (file) => { try { return underRun(file); } catch (e) { return refuse(e.message); } };
 
 // The five blocks of a return file: { blocks: {label: text}, problems: [...] }.
-export function parseReturn(text) {
+function parseReturn(text) {
   const blocks = {}, problems = [];
   let label = null;
   for (const line of text.split("\n")) {
@@ -86,7 +79,7 @@ function toItems(block) {
   return items.filter((i) => !none(i));
 }
 
-export function checkReturn(text, schema) {
+function checkReturn(text, schema) {
   const { blocks, problems } = parseReturn(text);
   const value = {};
   for (const f of FIELDS) {
@@ -105,19 +98,12 @@ export function checkReturn(text, schema) {
   return FIELDS.map((f) => (f in blocks ? (bad.has(f) ? [f, "invalid", bad.get(f)] : [f, "ok"]) : [f, "missing"]));
 }
 
-export function checkHandback(text, file) {
-  if (!text.includes(path.resolve(file)) && !text.includes(file)) return "does not name the return file's path";
-  const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
-  const findings = lines.filter((l) => !/^(?:[-*]\s+)?(?:\*\*)?(?:status|result)(?:\*\*)?:/i.test(l) && !l.includes(file) && !l.includes(path.resolve(file)));
-  return findings.length > MAX_FINDINGS ? `${findings.length} lines of findings, at most ${MAX_FINDINGS}` : null;
-}
-
 function parseArgs(argv) {
-  const o = { file: null, handback: null, help: false, error: null };
+  const o = { file: null, help: false, error: null };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--help" || a === "-h") { o.help = true; continue; }
-    if (a === "--file" || a === "--handback") {
+    if (a === "--file") {
       const v = argv[++i];
       if (v === undefined) { o.error = `${a} needs a value`; break; }
       o[a.slice(2)] = v;
@@ -134,12 +120,7 @@ function main(o) {
   const schema = JSON.parse(fs.readFileSync(SCHEMA, "utf8"));
   const rows = checkReturn(text, schema);
   const out = rows.map(([f, s, why]) => `FIELD=${f}: ${s}${why ? ` (${why})` : ""}`);
-  let n = rows.filter(([, s]) => s !== "ok").length;
-  if (o.handback) {
-    const why = checkHandback(read(o.handback, "the hand-back"), o.file);
-    out.push(`HANDBACK=${why ? `invalid (${why})` : "ok"}`);
-    if (why) n++;
-  }
+  const n = rows.filter(([, s]) => s !== "ok").length;
   process.exitCode = n ? 1 : 0;
   return [...out, `PROBLEMS=${n}`];
 }

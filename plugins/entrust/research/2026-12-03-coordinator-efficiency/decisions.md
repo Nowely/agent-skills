@@ -414,7 +414,7 @@ C2's cuts, the defaults) are above under "Phase 3"; the held items are listed la
 The owner accepted the recommendations for six choices that had been held (the choice, the recommendation and its
 reason; the owner's decision is recorded in the card, paraphrased here). Choices 2, 3 and 6 are rejected builds and stand under "Rejected builds" below.
 
-1. **`return.mjs` is a validator and printer for native agents only; the hand-back is 10 lines.**
+**Choice 1.** **`return.mjs` is a validator and printer for native agents only; the hand-back is 10 lines.**
    *Recommended by* the architecture critic (Fable X1). *Why:* the external route already has a file-first return
    validated against the shipped schema, so the new contract is for native agents; the script never writes the card
    and takes explicit paths, because the inherited run context did not reach agents' shells in 29 of 30 receipts; it
@@ -426,11 +426,17 @@ reason; the owner's decision is recorded in the card, paraphrased here). Choices
      shipped schema's, which `return.mjs` enforces. *Why:* the architecture critic's objection 2 (the caps should have
      one owner; a second hand-written cap would be a third definition of the five fields). Made by the text worker and
      accepted by the coordinator in the commit that describes the return file. *Replaces:* the 30-line cap on `result`.
-4. **The run-report command is named in the Claude adapter,** not on orchestrate's shared pages. *Recommended by* X1.
+   - *Sub-decision: `--handback` is removed from `return.mjs`.* The decision asked for no check of the hand-back; the
+     flag checked a draft, not the message actually delivered; and it reused the name of another script's flag.
+     *Recommended by* the second read (C4). *Replaces:* the flag.
+   - *Sub-decision: the return audit of `prepare-feedback process` is aligned with the 10-line hand-back.* Why: the
+     audit counted returns over 30 lines, the old cap, so it would not have shown a hand-back that broke the new
+     limit. *Replaces:* the 30-line threshold in the audit.
+**Choice 4.** **The run-report command is named in the Claude adapter,** not on orchestrate's shared pages. *Recommended by* X1.
    *Why:* the script is Claude-specific, the portable-workflows rule keeps host commands in the adapter, and
    `prepare-feedback` already starts orchestrate, so naming it on the shared page closes a cycle. *Replaces:* the
    plan's naming on `answer.md` and the allowed-commands list.
-5. **The stage-2 judge is a closed comparison by script; the owner reads the table.** *Recommended by* the
+**Choice 5.** **The stage-2 judge is a closed comparison by script; the owner reads the table.** *Recommended by* the
    coordinator; X1 left the choice to the owner, and Opus C2's note was conditional (a table does it if the marks are
    a closed comparison with the recorded outcomes). *Why:* each decision point has a recorded outcome and lettered
    choices, so scoring is a match against a key and needs no judge model; the isolation of the answerers is by
@@ -443,14 +449,14 @@ Still open: the description trigger ships narrowed and unmeasured (the card's de
 Three things the plan proposed are not built; the owner accepted the recommendation for each. They are also recorded in
 entrust's [`DECISIONS.md`](../../DECISIONS.md) as D25, which links this heading.
 
-2. **`check-brief.mjs` is not built now.** *Recommended:* the critics disagreed (X1 wanted a format-free check; Opus
+**Choice 2.** **`check-brief.mjs` is not built now.** *Recommended:* the critics disagreed (X1 wanted a format-free check; Opus
    C2 pointed to the plan's own cut order, which names it first); the coordinator recommended against building it.
    *Why:* its sentence was followed in this run, two sentences in the pages already carry the double-work point, and
    there is no brief format to check. *Replaces:* the plan's item B command.
-3. **`lint-draft --phase` is dropped.** *Recommended by* X1. *Why:* no step of the run calls it, the cause of the card
+**Choice 3.** **`lint-draft --phase` is dropped.** *Recommended by* X1. *Why:* no step of the run calls it, the cause of the card
    in every message is gone from the page, and its rule keys on section labels that a card in the user's language does
    not carry; the page keeps the closed list of three moments and its page test. *Replaces:* the plan's phase mode.
-6. **No role-to-tier column on the models pages.** *Recommended by* X1. *Why:* the map is owned by orchestrate's
+**Choice 6.** **No role-to-tier column on the models pages.** *Recommended by* X1. *Why:* the map is owned by orchestrate's
    "Capacity and models" and the models pages already defer to it, so a column would be a third copy to keep in
    agreement. *Replaces:* the plan's item T point 5.
 

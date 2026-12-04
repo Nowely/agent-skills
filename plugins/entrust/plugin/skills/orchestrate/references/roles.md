@@ -5,7 +5,7 @@ A role defines what an agent does, what it may write and what it returns. The or
 [Capacity and models](../SKILL.md#capacity-and-models) the exact models, and
 [the agent's return](../SKILL.md#the-agents-return) the five fields every agent returns, in [a file](#the-returns-file) for a native one. An agent briefed with
 its row here reads that row, its section below when it has one, and [Checks](#checks) when it runs any. Read
-agents may return text or write permitted temporary artifacts.
+agents write no tree file, but a native agent's return is its file ([the return's file](#the-returns-file)) and the short hand-back; a role that may write nothing still writes this one file under the run's scope.
 
 A proxy relays one `--run` of an external worker and hands back what it printed; it decides no request
 and reads no result ([external.md](external.md#3-run-it)), so the coordinator owns both. In the [main proxy mode](main-proxy.md),
@@ -135,8 +135,7 @@ start, a list field as `- ` items (`none` for an empty list); a `## result` head
     open:
     - none
 
-It then runs `node "<skill-dir>/scripts/return.mjs" --file <path>`, adding `--handback <file>` with the text it will
-hand back, and fixes each field it reports missing or invalid. The hand-back is `status`, the one-sentence result,
+It then runs `node "<skill-dir>/scripts/return.mjs" --file <path>` and fixes each field it reports missing or invalid. The hand-back is `status`, the one-sentence result,
 at most 10 lines of findings and the file's path. The file's `result` cap is the shipped schema's.
 
 ## Checks

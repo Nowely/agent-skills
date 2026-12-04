@@ -106,32 +106,12 @@ test("the script writes nothing",
   async () => {
     const d = fresh();
     const f = put(d, GOOD);
-    const h = put(d, `status: done\nresult: ok.\n${f}\n`, "h.txt");
     const list = () => fs.readdirSync(d).sort().map((x) => `${x}:${fs.statSync(path.join(d, x)).mtimeMs}:${fs.readFileSync(path.join(d, x), "utf8").length}`).join("|");
     const before = list();
     await run(["--file", f]);
-    await run(["--file", f, "--handback", h]);
     await run(["--file", put(d, "nothing\n", "bad.md")]);
     const after = list().split("|").filter((x) => !x.startsWith("bad.md:")).join("|");
-    return before.split("|").every((x) => after.includes(x)) && fs.readdirSync(d).length === 4 || `the directory changed: ${fs.readdirSync(d)}`;
-  });
-
-test("a hand-back must name the file and keep to ten lines of findings",
-  "the owner chose ten lines of findings besides status, result and the file's path",
-  async () => {
-    const d = fresh();
-    const f = put(d, GOOD);
-    const ok = put(d, `status: done\nresult: Done.\n${Array.from({ length: 10 }, (_, i) => `- finding ${i}`).join("\n")}\nreturn: ${f}\n`, "ok.txt");
-    const long = put(d, `status: done\nresult: Done.\n${Array.from({ length: 11 }, (_, i) => `- finding ${i}`).join("\n")}\nreturn: ${f}\n`, "long.txt");
-    const bare = put(d, "status: done\nresult: Done.\n- a finding\n", "bare.txt");
-    const a = await run(["--file", f, "--handback", ok]);
-    const b = await run(["--file", f, "--handback", long]);
-    const c = await run(["--file", f, "--handback", bare]);
-    return all(
-      (a.code === 0 && a.lines.includes("HANDBACK=ok")) || `ten lines: ${a.code} ${a.out}`,
-      (b.code === 1 && /^HANDBACK=invalid \(11 lines/m.test(b.out)) || `eleven lines: ${b.code} ${b.out}`,
-      (c.code === 1 && /^HANDBACK=invalid \(does not name/m.test(c.out)) || `no path: ${c.code} ${c.out}`,
-    );
+    return before.split("|").every((x) => after.includes(x)) && fs.readdirSync(d).length === 3 || `the directory changed: ${fs.readdirSync(d)}`;
   });
 
 test("--help exits 0, says the script is for native agents, and a bad flag is refused",
