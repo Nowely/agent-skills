@@ -7,132 +7,29 @@ description. Remove an entry when its fix lands and enters `CHANGELOG.md`.
 Path shorthand used in older entries: `orchestrate/…` or `codex/…` means `plugins/entrust/plugin/skills/…`; `evals/`
 and `research/` sit under `plugins/entrust/`.
 
-## E238. The contract audit's `checkRuns` counts commands whose text mentions a test file
+## E239. The worker row does not forbid checkout-wide commands on a checkout other writers share
 
-**Evidence, level 2 (read), level 1 for the pilot events.** `prepare-feedback.mjs:50` defines `CHECK_RUN` as
-`capture-check`, `.test.mjs`, `npm test`, `pytest`, `vitest` or `jest` anywhere in a Bash command, and `:702` counts
-every Bash call that matches. A command that only reads `text.test.mjs`, or a `card.mjs add` whose text names a check,
-matches. In the two pilot runs of E228 the coordinator's `checkRuns` were 2 and 3; the events I opened were
-`card.mjs` calls, a request write and reads, not a project check. The alignment of those events with the audit's
-addresses was not verified (they seemed to sit one row off).
+**Evidence, level 3 (observed in the 0.56.1 run), level 2 for the page.** A worker ran `git stash` and `git stash pop`
+on the shared tree to compare a suite without its changes; another worker edited `prepare-feedback.mjs` in that
+window, the pop aborted, and that file's edits were restored from the stash's commit. `orchestrate/references/roles.md`
+"The worker" says nothing of such commands; the rule stands only in `orchestrate/references/results.md:37-38`
+("Writers collided"), which a worker reads after a collision, not before it.
 
-**Issue text.** Match a check by the command's first word or by what it runs, not by a substring of its text, or
-call the figure "commands that mention a check". Verify the event alignment of `at` addresses on a fixture. Not
-decided.
+**Issue text.** Put the rule where a worker reads it before it acts: the worker row, or the brief's standing lines
+(no `git stash`, `checkout`, `reset`, `restore` or `clean` on a checkout others write), without growing the row past
+the page's size limits. Not decided.
 
-## E237. The trial protocol's stage 3 threshold, counter exclusions and stage 1 artifacts do not fit the tool or the workflow
+## E233. Stale-lock takeover has a window between the rename and the link-back
 
-**Evidence, level 2 (read), level 3 for the first two (reported by an external review of PR 143, reproduced with
-synthetic data there, not here).** Three gaps in `research/2026-12-04-fable-coordinator-trial/protocol.md`:
-- Stage 3's threshold is a coordinator share of input-side tokens above 0.5, but `COORD=` and `AGENTS=` `share` come
-  from `prepare-feedback.mjs:1171`, which sums all four token kinds (input, cache write, cache read and output) of the
-  coordinator and of the agents; the review's synthetic transcript gave 77% by the tool and 25% input-only, on opposite
-  sides of the threshold. How a Codex agent's tokens enter the denominator is not stated.
-- `top_tier_commands` (`:1190`, every top-tier agent with a Bash call) counts the judge's one required `return.mjs`
-  call (`orchestrate/references/roles.md`, the return check); the review's control without Bash gave 0. The untagged
-  launch count (`:1204`, a launch with no requested model) counts the pinned `entrust:relay`, which the Claude adapter
-  tells the coordinator to launch without `model`.
-- Stage 1 (lines 63-81) stops a session at the plan's approval prompt and then collects the card, the briefs and the
-  decision log from disk, while the pinned `57be7c5` page writes the card after approval and the briefs later. Stage 3
-  names no Opus baseline for approval asks.
+**Evidence, level 2 (read from `evals/lib/run-lock.mjs` and its own comment).** A stale lock is now taken over by
+renaming it to a unique name and comparing it by dev:ino and body; the two interleavings of the review (a contender
+that read the dead pid before another took the lock) are forced in `evals/run-lock.test.mjs` and pass. The window the
+module's comment names remains: between the rename and the link-back of a lock that turned out not to be the stale
+one, a third contender can find the lock absent and take it, and the link-back then fails. No test forces it. The same
+window is in the driver's `takeReclaimMarker`.
 
-**Issue text.** Before stage 3, either compute the input-only share or restate the metric and threshold in the unit
-the tool gives, and say where agents' external tokens go; exclude the required `return.mjs` call and the pinned relay
-from the two counters, in the workflow and in the counter, or name them in the protocol. Before reopening stage 1,
-collect only the plan shown for approval or allow the files the workflow writes. Give the Opus baseline for approval
-asks or mark it unavailable. Not decided.
-
-## E236. An older corpus is read as zeros, not as unavailable
-
-**Evidence, level 2 (read), level 3 (reported by an external review of PR 143, not reproduced here).** `process` fills a missing field with a default: `prepare-feedback.mjs`
-`:1152-1176` takes `e.tokens?.input ?? 0`, `e.spawns ?? []`, `e.context ?? null` and the like, and `:1184-1218`
-counts launches from `e.spawns`. A corpus made by an earlier revision lacks those fields, so a base-revision `corpus`
-followed by this revision's `process` reported zero launches where one revision for both reported two, and the
-coordinator's tokens were absent from the per-model breakdown.
-
-**Issue text.** Mark an absent field as unavailable, not zero, and say in the output when a corpus must be rebuilt
-before runs are compared. Not decided: a corpus version number or a field check.
-
-## E235. Card reconciliation matches launches by text and drops launches without a transcript
-
-**Evidence, level 2 (read), level 3 (reported by an external review of PR 143, not reproduced here).** `prepare-feedback.mjs:1224-1246` joins a Launches row to an agent when
-the row's id occurs as a word anywhere in the agent's description, and a row may match several agents (the loop
-over `subs` takes every hit; `owner` keeps the first). It also reconciles only against `subs`, the agents that have a
-saved transcript. In the review's fixture a description `Fable X: inspect the old Y output` matched rows X and Y to one
-agent, and a second `Agent` call with no saved transcript fell out: two calls, one transcript, two rows, zero
-discrepancies. `card.mjs check` validates the card's entries, not this join.
-
-**Issue text.** Reconcile one to one: read the id from its prescribed place in the description, join it to the launch
-event (`spawns`) rather than to the transcripts, and report a launch with no transcript, or an external one, as
-unavailable. Not decided.
-
-## E234. A continuation erases an earlier hand-back in the return audit
-
-**Evidence, level 2 (read), level 3 (reported by an external review of PR 143, not reproduced here).** `prepare-feedback.mjs:836-882` merges an agent's returns into one
-record by overwriting each key (`known[k] = v` for the latest), and the audit at `:1193-1220` counts one return
-per agent. An agent that returned 25 lines and then 3 after a continuation reported one return, a largest of three
-lines and none over the 13-line allowance.
-
-**Issue text.** Count each delivered hand-back once with its event address, so a continuation cannot hide an earlier
-over-long one. Not decided.
-
-## E233. Stale-lock takeover can unlink a live lock
-
-**Evidence, level 2 (read), level 3 (reported by an external review of PR 143, not reproduced here).** `evals/lib/run-lock.mjs:13-29`: a contender that finds the lock file
-held by a dead pid reads it, then `unlinkSync`s it and retries. Two contenders can read the same dead pid; one
-unlinks and writes its own lock, and the other then unlinks that live lock from its stale read. The review forced
-the interleaving against the module and both acquisitions returned `ok: true`. `evals/run-lock.test.mjs` checks
-sequential takeover and refusal against a prewritten live lock only.
-
-**Issue text.** Publish ownership atomically (write a unique file and `link` or `rename` it into place), serialise
-the stale replacement, re-read the holder before unlinking, and add the interleaving to the test. Not decided.
-
-## E232. `return.mjs` accepts the unfilled status template
-
-**Evidence, level 2 (read and run), level 3 (reported by an external review of PR 143, not reproduced here).** `orchestrate/scripts/return.mjs:90` reduces the status block
-to its first word (`b.split(/\s/)[0]`) before validating it against the enum, so the unfilled line
-`status: done | partial | blocked` becomes `done` and passes: `FIELD=status: ok`, `PROBLEMS=0`, exit 0.
-
-**Issue text.** Validate the whole normalised value, not its first word, and add the template line to
-`evals/return.test.mjs`.
-
-## E231. The card does not hold the approved plan and standing permissions for a resume
-
-**Evidence, level 2 (read), level 3 (reported by an external review of PR 143, not reproduced here).** `orchestrate/SKILL.md:35-48` documents `card.mjs init` with `--request`
-only, and `orchestrate/scripts/card.mjs:239-280` prints in `show` only the plan's line count (`plan=<n>`), and
-`check` does not require a plan. Following the documented sequence the review got `plan=0` from `show` and
-`PROBLEMS=0` from `check`; with `--plan` the plan was stored and `show` still printed only its count. After a
-compaction the coordinator then has no saved scope, team ceiling or standing permissions to reread.
-
-**Issue text.** Save the approved plan and the standing permissions in the card at approval, say in the page to reread
-them on resume, and let `show` or `check` surface that they are missing. Not decided.
-
-## E230. Routine measurement in step 7 reads and writes beyond the current run
-
-**Evidence, level 2 (read), level 3 (reported by an external review of PR 143, not reproduced here).** `orchestrate/SKILL.md:67-72` makes `prepare-feedback`'s `corpus` then
-`process` part of ordinary Claude orchestration. `prepare-feedback.mjs:920-999` surveys every transcript under the
-Claude projects directory before it filters by `--session`, writes the selected transcript text to the state directory
-and lists other feedback sessions in the index (`selfRuns`, `:991`). In the review's two-session fixture, selecting A
-wrote A's `turns.jsonl` and referenced B in `selfRuns`.
-
-**Issue text.** Give routine measurement a current-session path that reads only that session and writes the counters
-it needs inside the approved run directory, not the corpus. Not decided.
-
-## E229. Two settle-timing cases of the opencode suite fail under parallel load and pass alone
-
-**Evidence, level 3 for the failures, level 2 for the cause.** Observed: in the CI job "entrust (ubuntu)" on a
-pull-request run of an ISSUES-only commit, "a stable list whose inventory was ready early stays settled at the cap,
-and the inventory is not read again once ready" failed (`false !== true`); and in two full offline runs in this
-container, "the settle interval starts when the inventory became ready, not when the list last changed" failed. The
-second passed 176 of 176 when the suite ran alone. The branch changed neither `opencode`'s scripts nor
-`evals/opencode.test.mjs`. Read, from `evals/opencode.test.mjs`: both cases measure real time against a fake server.
-The first sets a 1500 ms inventory delay from read 2 and expects `settled` to be true at `capMs: 600` with
-`settleMs: 50` and `pollMs: 20`, so one slow poll or a late first inventory read leaves the list unsettled at the cap.
-The second expects at least 8 catalogue reads with the inventory ready at read 5, which holds only if the polls
-keep their 20 ms pace under the `LISTING` margins; a loaded runner delays polls and shifts the counts.
-
-**Issue text.** Widen the margins of the two cases or drive the clock (a fake timer or a read-count cap) so the
-outcome does not depend on the host's scheduling. Not decided.
+**Issue text.** Close the window (a takeover guard or an exclusive publish of the replacement) or say in the module
+that it is accepted, and add the third-contender interleaving to the test. Not decided.
 
 ## E228. A Sonnet coordinator on 0.56.0 skipped five page rules in a pilot
 
@@ -155,21 +52,6 @@ no approval ask (`approval_asks=0`), Sonnet only (`top_tier_commands=0`), no com
 reads it at the step that needs it (the check before the answer, the hand-back limit and the range read at the
 launch and the return, the answer's contents at the answer), and re-run the pilot to see whether they hold.
 
-## E227. The check command's form is not matched by prefix allow rules
-
-**Evidence, level 3 (two pilot runs, see E228).** `orchestrate/references/roles.md`, "Checks" (and each brief built
-from it) runs a check as `ENTRUST_TEMP_CONTEXT=<json> node …/capture-check.mjs …`. A host rule such as
-`Bash(node:*)` never matches a command that starts with a variable assignment, so on a host that asks before
-unlisted commands and has no one to answer, the worker and the verifier could not run a check. In both runs they
-stopped and the coordinator did not commit; the code was written and `node --test` passed 3 of 3 in both trees.
-Open and untried: `export ENTRUST_TEMP_CONTEXT=… && node …` (run 2's list allowed `export` and `node:*`; run 1's did
-not allow `export`) and a plain `node --test` (allowed by `node:*`). The other refusals were limits of the pilot's
-list, each with an open form the agents used: a `cd` outside the added directory (the full path), a variable in the
-command (full paths), a heredoc (the Write or Edit tool), a chain (separate calls).
-
-**Issue text.** Give the check a form a prefix rule can match: the context passed by a flag or a file, or `export`
-first as its own command; or have the adapter name the rule a host needs. Not decided.
-
 ## E198. The live gate drops extended launcher plan rows
 
 **Evidence, level 2.** `orchestrate/scripts/agent-run.mjs:543-551` accepts five- and six-field agent rows, and
@@ -179,17 +61,6 @@ keeps only rows with five fields, so `planRecord` discards the extended row befo
 **Issue text.** Read both launcher plan formats in the live gate so registered agents in extended rows are included
 in the checks of the card and launches.
 
-## E223. The approval-ask and card-mention counts of `prepare-feedback process` are text matches: English words and two Russian stems, so other phrasings are missed
-
-**Evidence, level 2 (read from the code).** `plugin/skills/prepare-feedback/scripts/prepare-feedback.mjs` counts a
-coordinator message as an approval ask (`:53`) when it has a question mark and an English approval word or the Russian
-stems `одобр` and `разреш`, and a card mention by `card.md` or three or more card section names. An approval asked in
-other words outside `AskUserQuestion` (for example Russian "можно ли", "подтверд") is not counted, and the three allowed card moments are approximated from the transcript alone.
-
-**Issue text.** `audits.owner` undercounts approval turns in runs not held in English, so the audit that item A and
-item C are judged by can read low. Count by structure where the host gives it, or state the language limit in
-`--help` and the summary line.
-
 ## E224. Fork detection in `prepare-feedback` is unverified against a real fork
 
 **Evidence, level 1.** The script marks a fork when a launch has `subagent_type: "fork"`, `fork: true` or meta
@@ -198,32 +69,6 @@ transcript; `AUDIT_TIERS forks=` may read 0 on runs that forked.
 
 **Issue text.** The audit behind the no-fork rule (E219) cannot be trusted until a transcript with a real fork shows
 how Claude Code marks it. Capture one and fix the detector and its case R5.
-
-## E225. Bash redirects are not counted as writes in the contract audit
-
-**Evidence, level 2 (read from the code).** `audits.contract` counts the Write and Edit tools and paths outside the
-temporary scope (any path two directories below an `entrust` directory); a write by a shell redirect, `tee` or a
-heredoc is not seen, and a host scratchpad outside that scope counts as outside.
-
-**Issue text.** `outside_writes` and the shared-path count understate what a worker wrote through Bash and overstate
-writes to a scratchpad. Parse the redirect targets of Bash commands, or say the count is of tool writes only.
-
-The `Write` tool case (reported by an external review of PR 143, not reproduced here): `prepare-feedback.mjs:48` defines `TEMP_SCOPE` as `/\/entrust\/[^/]+\/[^/]+\//` and
-`:533` marks a write outside when it does not match, so a path under the plugin source such as
-`/project/agent-skills/plugins/entrust/plugin/skills/test.md` matches (an `entrust` segment, two more directories) and
-`outside_writes` is 0. Compare against the actual run directory, not a pattern.
-
-## E217. capture-check receipts can land outside the run's scope
-
-**Evidence, level 3 (observed in the 2026-12-03 coordinator-efficiency run).** 29 of 30 receipts of that run's workers
-landed outside the run's scope folder; the 9 receipts of the worker that set `ENTRUST_TEMP_CONTEXT` inline on each
-command landed inside it. `orchestrate/scripts/capture-check.mjs:44-46` shares a run only through an inherited
-`ENTRUST_TEMP_CONTEXT`; a worker whose shell does not carry it opens a fresh run and its log and ledger are
-elsewhere.
-
-**Issue text.** A worker following its brief gets its checks logged outside the run, so the verifier and the
-coordinator do not find them. Make the script take the scope from a flag or from the ledger path when the variable is
-unset, or refuse to start a fresh run inside an orchestrated one.
 
 ## E218. The claude adapter's new trigger was shipped without a selection measurement
 
@@ -255,29 +100,17 @@ card's closed display list only.
 **Issue text.** A later edit can drop a class, rename a tier in one place or reorder the table without a failing
 suite. Add cases that read the three places and compare the lists, or record why a page check suffices.
 
-## E221. The cache-pause criterion cites a single run's continuations and no run link
+## E222. The `design-to-code` suite exceeds its timeout in the container, and the `protocol` stalled-turn case flakes on macOS
 
-**Evidence, level 2.** `claude/SKILL.md:53-54` states "warm at 4 minutes, cold at 9; the records label the write five
-minutes". The figures come from one run's continuations and the page links no research run for them.
+**Evidence, level 3 (verifier's runs, 2026-12-04).** `design-to-code` took 1238 s and 1292 s and passed 190 of 190, and
+timed out at 900 s in an earlier run. The `protocol` suite's 0.5-second `stalled-turn` case failed on macOS in CI
+(attempt 1: "the driver never sent turn/interrupt"); attempt 2 passed, and it passed on Ubuntu and in the first run on
+both. It is a timing flake, not a container red. The three earlier container reds (`lock` 5 of 71, `protocol` 1 of
+179, `cli` 1 of 126) are fixed: a killed process left as a zombie is counted as dead, and the `cli` case that writes
+into a read-only directory is skipped under root.
 
-**Issue text.** A reader cannot check the minutes or tell how general they are. Link the run that measured them, or
-measure again over several runs and say how many.
-
-## E222. In the container the offline entrust suite has three baseline reds and a design-to-code timeout
-
-**Evidence, level 3 (verifier's run, 2026-12-04).** `node evals/run-all.mjs --skip-conformance` at `57be7c5` in this
-container has `lock` 5 of 71, `protocol` 1 of 179 and `cli` 1 of 126 red, with the same failing cases on the
-changed tree ("left 1 descendant(s) behind", "survivor still alive", a `--report-file` path refusal; process-tree
-behaviour under root, see E114). `design-to-code` took 1238 s and passed 190 of 190 once, and timed out at 900 s
-in an earlier run.
-
-The `protocol` suite's 0.5-second `stalled-turn` case also failed on macOS in CI (run 47297847089, attempt 1: "the
-driver never sent turn/interrupt"); attempt 2 passed, and it passed on Ubuntu and in the first run on both. It is a
-timing flake, not only a container red.
-
-**Issue text.** A verifier cannot tell a regression from the baseline without naming the three reds each time. Make
-the suites that depend on process survival skip or pass under root in a container, give `design-to-code` a
-timeout above its measured 1238 s, and give the `stalled-turn` case a wait that holds on a loaded macOS runner.
+**Issue text.** Give `design-to-code` a timeout above its measured 1292 s, and give the `stalled-turn` case a wait that
+holds on a loaded macOS runner.
 
 ## E215. Older ambiguities in opencode's and orchestrate's model naming that the release review left
 
