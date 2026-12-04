@@ -3,6 +3,79 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## 0.56.1 — 2026-12-04
+
+- orchestrate: the run card keeps the approved plan and the standing permissions (`init --plan`, `add standing`);
+  `show` prints `STANDING=<n>`, `check` refuses a card with no plan, and the page says to
+  re-read both sections by range on a resume (closes E231). `return.mjs` validates the whole status value, so the
+  unfilled `done | partial | blocked` template is refused (closes E232).
+- orchestrate: `capture-check.mjs` takes its run first from the ledger's path (a ledger under `<scope>/ledgers/`), then
+  from the inherited `ENTRUST_TEMP_CONTEXT`, then starts a fresh one; the ledger's run is used only when it lies under
+  the effective temporary root. A check command therefore starts with `node` and a prefix allow rule can match it
+  (closes E217, E227).
+- prepare-feedback: `measure --session <id> --out <run dir>` reads one session and writes only `process.json` into
+  the run directory, and step 7 and the Claude adapter use it in place of `corpus` then `process`, and the page and the `process` help send a session in progress to `measure`
+  (closes E230).
+  `process` reports `input_share` beside `share` for the coordinator, the agents and Codex runs; `top_tier_commands`
+  leaves out a judge's required `return.mjs` call and the untagged-launch count leaves out the pinned
+  `entrust:relay` (closes E237); the approval and card-mention counts are named as text matches (closes E223); a write
+  is outside when it is not in the run directory, and redirects and `tee` are counted (closes E225); each delivered
+  hand-back is counted at its own event (closes E234); the card is joined to launches one to one by the id in the
+  description, and a launch with no transcript or an external run is reported as unavailable (closes E235); an older
+  corpus is reported as unavailable with a rebuild notice (closes E236); a check is what a command runs, not text that
+  mentions one (closes E238).
+- orchestrate: the page is split by the moment each text is needed, word for word: `SKILL.md` keeps the contract, each
+  step in brief with a link, the default team, other providers and capacity; `launch.md` takes steps 4-5,
+  `results.md` and `answer.md` the rest of steps 6 and 7, `plan-cases.md` the plan's occasional cases and
+  `mechanical-edit.md` the owner-selected route. Bytes read at each moment, before the split, after it, and with the
+  later rule edits: entry 13.4k, 7.9k, 9.8k; plan 26.4k, 15.6k, 17.5k; launch 26.4k, 20.0k, 22.3k; returns 29.4k,
+  24.8k, 27.9k; answer 31.9k, 27.8k, 31.5k.
+- orchestrate: a coordinator that resumes after a compaction runs `card.mjs show` and `check`, re-reads the contract
+  and the card's Plan and Standing by range, and opens the page of the step the run is at (`show` prints a fixed
+  `NEXT=` line that names each step's page: 2-3 `plan.md`, 4-5 `launch.md`, 6 `results.md`, 7 `answer.md`); a lost
+  scope path is found from the newest runs by the request's first words before the user is asked. The rules a Sonnet
+  coordinator skipped in a pilot are put where it reads them: the card check and the no-card-path rule in the answer,
+  a hand-back over its cap continued once and its content read from the return file by range (narrows E228).
+- orchestrate: a brief has four parts, with plumbing apart from them: the goal and decisions verbatim with their source,
+  the settled contract and precedent, hypotheses marked check-only, verification and the return.
+- claude: an agent's return file goes under the run's temporary directory, as `return.mjs` requires; the `mktemp -d`
+  directory is for its other files.
+- orchestrate: a new source file that adds no concept does not start the architecture critic: the worker's brief
+  justifies it against its closest sibling, else the plan critic's second read covers it, and that read derives the new files, public options and branches and the default (unflagged) call from the cumulative
+  diff against the user's goal, and the verifier runs that default call first; an `open` item that contradicts the
+  user's goal is resolved before a commit or a push; the final reader checks that the draft dropped or softened no
+  caveat that changes the decision.
+- orchestrate: a hand-off file is versioned by attempt and not overwritten; a launch row may be `stopped` (`card.mjs
+  check` lists it until a later row of its id settles it), and a stage is not `done` while an arm stopped without a
+  valid hand-back; a returned agent is `idle` if it may be continued and `ended` if not.
+- orchestrate: the answer carries the standing lines the user's or the host's rules require (such as `Next:`) before the
+  read, measures before the final read (the reader's own launch falls outside the figures), and a follow-up on
+  delivered work closes the card without the full ceremony; a team size the user asks for is honoured like requested
+  models; a directional comparison by reading is distinct from a benchmark; a worker writes its own tests unless the
+  plan gives them to another worker, and runs no checkout-wide command on a shared checkout (closes E239).
+- evals: `orchestrate.test.mjs` pins the approval rows, the tier words and the continue-or-fresh table (closes E220).
+- orchestrate: one order at the head of "The run": before acting on a step, open the page its line links. Steps 6 and 7
+  carry their must-do actions (read each return from its file by range; the card check, the measurement or a word that
+  there was none, the lint and the reader before the answer; no card path in the answer), and the answer page's
+  card-path line moved into step 7. A pilot of two Sonnet coordinators never opened the step pages and skipped these
+  rules; in a re-pilot with the order they opened more pages, kept hand-backs shorter, read the return files and
+  named no card path, and still skipped the final reader and the lint (narrows E228).
+- prepare-feedback: `measure` takes the session from `CLAUDE_CODE_SESSION_ID` when `--session` is not given, an
+  explicit flag winning, so the Claude adapter's command carries no variable and a prefix allow list matches it.
+- prepare-feedback: fork detection was checked against a real fork, with no change: its tool input carries
+  `subagent_type: "fork"` and its meta `agentType: "fork"`, `isFork: true`; the detector reads the first two and
+  `measure` counted it (closes E224).
+- claude: the cache-pause figures name the run that measured them (closes E221).
+- evals: `run-lock.mjs` publishes a lock by `link` and takes a stale one by rename and compare, so a contender cannot
+  unlink a live lock; two interleavings are forced in `run-lock.test.mjs`; the window between the rename and the
+  link-back stays open (narrows E233). The two opencode settle cases run on a read-count clock (closes E229). The
+  `lock` and `protocol` suites count a zombie as dead and the `cli` suite skips a root-only case, and the `stalled-turn`
+  case waits 3 s instead of 0.5 s on a loaded runner. The `design-to-code` "timeout" was not the repository's: the
+  900 s was a verifier's own command limit, and the only bound is CI's 25 minutes, where the entrust jobs take 4 to 7
+  (closes E222).
+- Research records: the Fable coordinator trial's protocol is amended before any stage 3 data (input-side share, the
+  counters' exclusions, no approval-ask baseline, stage 1 collects only the plan shown for approval).
+
 ## 0.56.0 — 2026-12-04
 
 - orchestrate: a `card.mjs` script keeps the run card as rows in fixed sections (the request verbatim with dated

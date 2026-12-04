@@ -6,7 +6,7 @@ description: >-
   state and free messaging between agents are experiment arms, never the default.
 disable-model-invocation: true
 metadata:
-  version: "0.56.0"
+  version: "0.56.1"
 license: MIT
 ---
 
@@ -25,7 +25,7 @@ A unit is one claim, one address, a verbatim quote, and a verdict from a closed 
 
 Under an orchestrate plan, every swarm brief carries its approved `MODEL:` and `EFFORT:`; the reducer follows
 its own approved allocation. Pilot
-against a verifiable reference under [model fit](../orchestrate/references/plan.md#model-fit-and-estimates),
+against a verifiable reference under [model fit](../orchestrate/references/plan-cases.md#model-fit-and-estimates),
 and keep the approved allocation for the pilot and batch. If the swarm's model restrictions cannot accommodate
 it, use an approved alternative or return the choice to the user.
 

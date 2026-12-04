@@ -17,12 +17,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { TEMP_CONTEXT } from "./temp-dir.mjs";
+import { findRunDir, TEMP_CONTEXT } from "./temp-dir.mjs";
 
 const SHOW_LINES = 20;
 export const TIERS = ["top", "strong", "cheap", "bulk", "relay"];
 const STAGE_STATES = ["todo", "doing", "blocked", "done", "dropped"];
-const LAUNCH_STATES = ["running", "idle", "ended"];
+const LAUNCH_STATES = ["running", "idle", "ended", "stopped"];
 const LAUNCH_NEEDS = ["id", "role", "tier", "effort", "brief"];
 const SECTIONS = ["Request", "Standing words", "Plan", "Stages", "Launches", "Materials", "Decisions"];
 const BLOCKS = { Request: "request", Plan: "plan" };
@@ -53,14 +53,15 @@ add KIND appends or updates one row. A row of the same key (stage name, launch i
            [--state S] [--size N]
            T: ${TIERS.join(", ")}; S: ${LAUNCH_STATES.join(", ")}; N: the size the host last reported.
            An external route's id is the one \`agent-run.mjs --plan\` registered; it is not re-checked
-           here. The state idle or ended stamps the time of the return.
+           here. The state idle, ended or stopped stamps the time of the return; stopped is an arm
+           stopped without a valid hand-back, and check lists it until a later row of the id settles it.
   material --path P [--note T]          a file the run keeps (a relative path is read from the card's directory)
   decision --text T --reason R          one line, with the reason
   A row is one line: a value holds no newline and no " | ".
 
-show     at most ${SHOW_LINES} lines: stages with their state, agents alive with each thread's size and
+show     at most ${SHOW_LINES} lines: STANDING=<n> rows, stages with their state, agents running and idle (AGENTS=<n> running, <m> idle of <total>) with each thread's size and
          minutes idle, open items, where the materials are. The resume read after a compaction.
-check    before the answer: the request is present; each stage is done, or dropped with a reason; each
+check    before the answer: the request and the plan are present; each stage is done, or dropped with a reason; each
          launch row has an id, role, tier word, effort and brief; each listed material exists.
            CHECK=<rule>: <detail>   one per problem
            PROBLEMS=<n>             the last line
@@ -121,10 +122,7 @@ const refuse = (why) => { throw new Refusal(why); };
 export function underRun(file) {
   let dir = path.dirname(path.resolve(file));
   try { dir = fs.realpathSync(dir); } catch { refuse(`the directory of ${file} does not exist`); }
-  for (let at = dir; ; at = path.dirname(at)) {
-    if (fs.existsSync(path.join(at, TEMP_CONTEXT))) return true;
-    if (path.dirname(at) === at) return false;
-  }
+  return findRunDir(dir) !== null;
 }
 
 function load(file) {
@@ -248,8 +246,10 @@ function show(card, cardFile, now) {
   });
   const out = [
     `STAGES=${card.stages.length - open.length}/${card.stages.length} done or dropped; request=${card.request.length} plan=${card.plan.length} decisions=${card.decisions.length}`,
+    `STANDING=${card.standing.length}`,
+    "NEXT=re-read the contract, the card's Plan and Standing, then the page of the open step: 2-3 plan.md, 4-5 launch.md, 6 results.md, 7 answer.md",
     ...stageLines,
-    `AGENTS=${live.length} alive of ${card.launches.length}`,
+    `AGENTS=${live.filter((l) => l.state === "running").length} running, ${live.filter((l) => l.state === "idle").length} idle of ${card.launches.length}`,
     ...agentLines,
     `OPEN=${open.length} stages, ${live.filter((l) => l.state === "running").length} agents working, ${missing.length} materials missing`,
     `MATERIALS=${card.materials.length} in ${dirs.length} director${dirs.length === 1 ? "y" : "ies"}`,
@@ -262,6 +262,7 @@ function check(card, cardFile) {
   const problems = [];
   const bad = (rule, detail) => problems.push(`CHECK=${rule}: ${detail}`);
   if (!card.request.some((b) => b.text.trim())) bad("request", "the Request section holds no words");
+  if (!card.plan.some((b) => b.text.trim())) bad("plan", "the Plan section holds no words");
   if (card.stages.length === 0) bad("stage", "no stage is listed");
   for (const s of card.stages) {
     if (!STAGE_STATES.includes(s.state)) bad("stage", `${s.name}: state ${s.state ?? "missing"}`);
@@ -272,6 +273,7 @@ function check(card, cardFile) {
   card.launches.forEach((l, i) => {
     const lacks = LAUNCH_NEEDS.filter((k) => !l[k]);
     if (lacks.length) bad("launch", `${l.id || `row ${i + 1}`}: no ${lacks.join(", ")}`);
+    if (l.state === "stopped") bad("launch", `${l.id || `row ${i + 1}`}: stopped without a valid hand-back`);
     if (l.tier && !TIERS.includes(l.tier)) bad("launch", `${l.id || `row ${i + 1}`}: tier ${l.tier} is not one of ${TIERS.join(", ")}`);
   });
   for (const m of card.materials) {

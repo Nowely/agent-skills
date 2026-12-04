@@ -11,6 +11,7 @@
 //
 // Exit 0 if every case matches its expected exit code.
 
+import { spawnSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -127,7 +128,8 @@ const CASES = [
           && inp[2].type === "text")
         || `input items wrong (expected image, image, text): ${JSON.stringify(inp.map((x) => x.type))}`;
     } },
-  { scenario: "stalled-turn",     expect: EXIT.TIMEOUT, args: ["--timeout", "0.5"], env: { FAKE_RPC_LOG: interruptLog },
+  // The wall clock counts from the process start and the driver takes no injected clock: 0.5 s ran out on a loaded macOS runner before the turn started, so no turn/interrupt was due. 3 s leaves that startup its room.
+  { scenario: "stalled-turn",     expect: EXIT.TIMEOUT, args: ["--timeout", "3"], env: { FAKE_RPC_LOG: interruptLog },
     why: "a timed-out turn is asked to END, not just killed: turn/interrupt marks the turn in the rollout and leaves the thread idle, so --resume on a cancelled agent is not a gamble",
     assert: () => {
       let log = "";
@@ -287,7 +289,8 @@ const CASES = [
     assert: (r) => {
       const pid = Number((String(r.answer).match(/survivor (\d+)/) ?? [])[1]);
       if (!pid) return `the fixture did not report its survivor pid: ${JSON.stringify(r.answer)}`;
-      try { process.kill(pid, 0); return `survivor ${pid} is still alive after the driver exited`; }
+      // A zombie is dead; a container's init may not reap the orphan, which stays listed as Z.
+      try { process.kill(pid, 0); if (/^Z/.test(spawnSync("ps", ["-o", "stat=", "-p", String(pid)], { encoding: "utf8" }).stdout?.trim() ?? "")) return true; return `survivor ${pid} is still alive after the driver exited`; }
       catch { return true; }
     } },
   { scenario: "stale-turn",       expect: EXIT.COMMANDS,

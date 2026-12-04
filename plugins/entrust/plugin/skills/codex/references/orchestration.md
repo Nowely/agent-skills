@@ -56,7 +56,7 @@ an `EFFORT:` line for that allocation, never the external CLI's config default; 
 no `effort`: either is spent on the wrapper alone and never reaches Codex. Its card description is
 "Codex <short name> <id>: <task in a few words>". Use current or user-supplied price estimates with their
 source; do not hard-code volatile ratios. For bulk batches, keep the unit and pilot rules in
-[plan.md](../../orchestrate/references/plan.md#a-bulk-row). The adapter's pool and launch protocol remain
+[plan-cases.md](../../orchestrate/references/plan-cases.md#a-bulk-row). The adapter's pool and launch protocol remain
 authoritative for an actual swarm.
 
 ## Bounds
