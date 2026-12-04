@@ -11,17 +11,58 @@ and `research/` sit under `plugins/entrust/`.
 
 **Evidence, level 2: one fresh reader.** In iteration 6 of the skill-review research, one reader given only the
 meanings, requirements and routes of iteration 5's review record of rnd at `9d2c878`, blind to the review's findings,
-returned 20 findings on rnd's text, each with its meanings, their places at `9d2c878` and a one-line change
+returned 20 findings on rnd's text, each with its meanings, their places and a one-line change
 (`research/2026-11-30-skill-review/iter6/t2/return.md`). Iteration 5's Change answered finding 1 and the exported
 answer bundle and synthetic actor of finding 3; finding 2 (writing.md let a reader's finding remove a line that Facts
-and step 6 keep for the user's words) is fixed in the change that adds this entry. The rest were not checked against
-the current text: the undefined terms and three names for the user's saved word of steps 6 and 7 (3); a retro's
-inputs with no fixed name or place (4); how `unknown` counts in a verdict, in neither the plan's nor the rule's list
-(5); the request reader's row without Research (6); the privacy reader's two conditions (7); step 4's host check (8);
-stopping a research session that may not be restricted (9); the lens exclusion said twice, differently (10); rounds
-that no step makes (11); a named Change with no user and no auditor (12); reads across runs that keep no record (13);
-prior work on a Change (14); a retro in the same session (15); the report's contents in six places (16); facts in two
-or three places (17, 18); colliding and undefined terms (19); meanings no requirement or route needs (20).
+and step 6 keep for the user's words) is fixed in the change that adds this entry. The rest, by file and section under
+`rnd/` with lines at `9d2c878`, were not checked against the current text:
+
+3. Steps 6 and 7 call the user's word "saved words", "attributable decision" and "attributable words", and the list
+   of what goes two ways, and define none of them: `SKILL.md` steps 6-7 (`:117-124`) and step 2 (`:96`).
+4. A retro cannot find that session's inputs: the step-2 messages file has no name, the run directory is temporary
+   and the transcript's place is the host's: `SKILL.md` Terms (`:32`) and step 2 (`:86-87`); `references/reflection.md`
+   "The request reader" (`:13-15`), "The auditor" (`:42-47`) and "A retro" (`:132-133`).
+5. "The plan says how `unknown` counts", but neither the plan's list nor the rule's has that item:
+   `references/research.md` "Assess" (`:131-132`) and "Record before the measured runs" (`:86-87`); `SKILL.md` step 2
+   (`:91-99`).
+6. The request reader's brief covers Research and its row does not: `SKILL.md` Agents, the request reader's row
+   (`:62`); `references/reflection.md` "The request reader" (`:16-17`).
+7. The privacy condition stands twice, research.md adds explicit authorization, and "leave the machine" has no limit:
+   `SKILL.md` step 2 (`:88-90`) and the privacy reader's row (`:63`); `references/research.md` "Privacy" (`:156-157`).
+8. Step 4's host check reads two ways: whether `check.mjs` still runs beside an adapter's check, and which command
+   takes `--installed`: `SKILL.md` step 4 (`:107-109`).
+9. A research session stops before an irreversible action, but nothing may restrict it: `references/research.md`
+   "Set up the runs" (`:97-99`) and "Run" (`:112-113`).
+10. The lens offer stands twice, and the repeat adds the scorecard exclusion: `SKILL.md` Agents (`:48-49`) and step 2
+    (`:92`); `references/reflection.md` "Lenses" (`:82-83`).
+11. Rounds are defined, but no step makes a second one, and the critic of direction's second start reads two ways:
+    `references/reflection.md` "Lenses" (`:86-87`, the critic's row `:97`); `SKILL.md` step 2 (`:97-98`).
+12. With no user, a named Change runs without the auditor and fresh reader its rows require: `SKILL.md` "With no user"
+    (`:76-77`) and Agents (`:57`, `:61`).
+13. The lens exclusion and prior art's condition read files that may stay in a temporary folder:
+    `references/reflection.md` "Lenses" (`:82-83`) and "The record" (`:148-151`); `SKILL.md` Terms (`:32`).
+14. A Change that brings an unfamiliar procedure never reaches the review of prior work: `references/research.md`
+    "Review prior work" (`:33-34`); `SKILL.md` step 2 (`:93-95`).
+15. A retro "on this session" reruns step 8's agents on the same material: `SKILL.md` step 9 (`:143`);
+    `references/reflection.md` "A retro" (`:130-133`).
+16. The report's contents stand in six places; step 9 repeats one item and misses the scorecard file and the count of
+    `answers.md`'s departures: `SKILL.md` step 9 (`:138-141`); `references/reflection.md` "What a mark makes you do"
+    (`:75-78`) and "The scorecard" (`:124`); `references/writing.md` "What earns a line" (`:9-10`) and "The fresh
+    reader" (`:49`).
+17. One fact in two or three places: the readers never seeing each other's return (`references/reflection.md`
+    `:17-18`, `:50`, `:136-137`); handling findings (`SKILL.md` step 8 `:128-130`; `references/reflection.md` "What a
+    mark makes you do" `:72-73`); agents' briefs (`SKILL.md` Agents `:46`, `:66`; `references/writing.md` "A concern
+    beside the work" `:34`, `:36`).
+18. research.md says one concern a dozen times and three facts twice: `references/research.md` `:18`, `:53`, `:148`
+    (a sample does not generalize); `:42`, `:49`, `:58`, `:64-69`, `:82-83`, `:102`, `:138`, `:151` (claim nothing
+    without evidence); `:59` and `:114`, `:73-74` and `:121-122`, `:28-29` and `:149-150`.
+19. Colliding and undefined terms: `default` (`SKILL.md` Agents `:48`; `references/writing.md` `:35-36`), "pass"
+    (`references/reflection.md` "Lenses" `:86-87`; `references/research.md` "Assess" `:127-128`), "budget"
+    (`references/research.md` `:8-9`, `:86`; `SKILL.md` step 2 `:99`), "observation of a Change"
+    (`references/reflection.md` `:114-115`, `:142`).
+20. Meanings no requirement or route needs: `references/research.md` intro (`:4-6`, `:9-13`) and "Report" (`:151`);
+    `references/reflection.md` intro (`:6-8`) and "Lenses" (`:99-100`); `references/writing.md` "A concern beside the
+    work" (`:38-39`).
 
 **Issue text.** Open each of findings 3 to 20 at its place in the current text; change each that still holds by rnd's
 writing page, and say why for each that does not.
