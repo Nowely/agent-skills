@@ -1,5 +1,35 @@
 # Results
 
+## Reading the returns
+
+When a worker's diff adds a concept,
+brief one fresh plan critic, once the last worker has returned, for
+[its second read](roles.md#its-second-read) of the combined diff before the verifier. A phase report, sent when a stage
+changes state, says what is verified, pending and blocked, in the user's language, never the card, its link or its path.
+
+## The agent's return
+
+Ask every agent for these fields. A native agent writes them to a file and checks it as
+[roles.md](roles.md#the-returns-file) says; external routes keep the driver's check and `ANSWER=`.
+
+    status:    done | partial | blocked
+    result:    one standalone sentence, then a summary of material findings
+    evidence:  what ran, with exit status and counts; unknown where it could not run
+    artifacts: paths to the full outputs under the agent's permitted roots
+    open:      missing coverage, questions and risks
+
+Each malformed return is continued once for these fields, then its result is `unknown`. The fields feed your
+synthesis; never paste them into the answer.
+
+## After the verifier
+
+Open one complete return before trusting a unanimous tally of verifiers: agreement may
+come from one broken prompt or prerequisite. After a fix, continue the verifier's thread with each fix as a claim
+to check: what it changes, its test and the worker's ledger. Fix and re-verify at most two rounds; then use a stronger reviewer or
+return the blocker to the user, and the same blocker in two rounds needs a revised plan. A stronger reviewer
+uses a different model only when the user authorized it.
+Where the user authorized commits, a change to code, scripts or a skill's pages is committed only after the verifier has run on it, and the answer reports the verifier's own run, not a worker's.
+
 ## Completion and failure
 
 Use the native host's completion signal and read the agent's return. An integration's adapter
@@ -18,10 +48,10 @@ with the host's means ([Claude](../../claude/SKILL.md#agent-calls)); a fresh age
 
 | The next piece of work | Thread |
 | --- | --- |
-| judges what the thread wrote, advised or judged (the plan critic's [second read](roles.md#its-second-read), verification); needs a reader without the earlier conversation; carries an approval given mid-run; must run without skills the thread read ([plan.md](plan.md#skills-per-invocation)) | fresh, always |
+| judges what the thread wrote, advised or judged (the plan critic's [second read](roles.md#its-second-read), verification); needs a reader without the earlier conversation; carries an approval given mid-run; must run without skills the thread read ([launch.md](launch.md#skills-per-invocation)) | fresh, always |
 | corrects the thread's own work, once per failure; answers a question on its own addition ([roles.md](roles.md#its-second-read)); re-checks fixes to what it verified, two rounds; supplies missing return fields; finishes its own cut-off task; the standing advisor's next question; reads the final draft when [answer.md](answer.md#the-read) says | continue, whatever the thread's size or pause |
 | the next step of its own brief, or a new task on the same files | continue when the work needs most of what the thread read, is short and the thread is small or the host's adapter says it is still cheap to continue; otherwise fresh, with the earlier return's artifacts by path |
-| more units of a batch | fresh, side by side ([plan.md](plan.md#model-fit-and-estimates)) |
+| more units of a batch | fresh, side by side ([plan-cases.md](plan-cases.md#model-fit-and-estimates)) |
 | a thread that has compacted, is near its limit, or whose plan changed under it | fresh, with the earlier return's artifacts by path |
 
 ## A worktree agent's harvest

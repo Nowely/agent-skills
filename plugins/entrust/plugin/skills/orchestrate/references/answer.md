@@ -1,5 +1,14 @@
 # The answer
 
+## Lint and measure
+
+Lint the draft
+with `node "<skill-dir>/scripts/lint-draft.mjs" --agents "<Model> <id>, …" --receipts <ledger> <draft>`, the
+workers' and the verifier's ledgers as receipts (`--help` defines them).
+Before the answer, where the host's adapter says how to measure a run ([Claude's](../../claude/SKILL.md): `prepare-feedback`'s `measure`), run that
+measurement with `--card <scope>/card.md` and report its context figures; where it says none, the answer says the
+run was not measured.
+
 ## Before it goes out
 
 The answer names every agent that ran, or names it as dropped, with any dropped task or check, and a success
@@ -14,7 +23,7 @@ Recommend only what an analysis stands behind. For each item the user must decid
 
 ## The read
 
-On the [mechanical-edit route](../SKILL.md#the-default-team), lint the draft with the worker's ledger alone, then report the worker's read-back or its failure and finish here: no final reader reads it.
+On the [mechanical-edit route](mechanical-edit.md), lint the draft with the worker's ledger alone, then report the worker's read-back or its failure and finish here: no final reader reads it.
 
 One reader reads the linted draft before it goes out, never per return; a publication (a README, a changelog, a
 synthesis) is read the same way. The card decides who reads: when it ran the architecture critic or no verifier,

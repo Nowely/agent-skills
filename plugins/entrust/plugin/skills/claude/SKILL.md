@@ -29,7 +29,7 @@ its CLI, or a specific provider keeps that route; do not silently switch provide
 
 ## Agent calls
 
-Apply [skills per invocation](../orchestrate/references/plan.md#skills-per-invocation) to native Claude briefs and
+Apply [skills per invocation](../orchestrate/references/launch.md#skills-per-invocation) to native Claude briefs and
 continuations as well as external agents.
 
 - Tag every Agent call with the approved `model`; under orchestrate use its [model and effort defaults](../orchestrate/SKILL.md#capacity-and-models).
