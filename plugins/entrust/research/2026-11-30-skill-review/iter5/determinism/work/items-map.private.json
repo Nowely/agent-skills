@@ -1,0 +1,4332 @@
+{
+  "seed": 20261204,
+  "map": [
+    {
+      "n": 1,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B1.1",
+      "b": "b1",
+      "candidate": 1,
+      "swapped": true
+    },
+    {
+      "n": 2,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B1.2",
+      "b": "b2",
+      "candidate": 2,
+      "swapped": false
+    },
+    {
+      "n": 3,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B1.3",
+      "b": "b2",
+      "candidate": 3,
+      "swapped": true
+    },
+    {
+      "n": 4,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B1.4",
+      "b": "b2",
+      "candidate": 4,
+      "swapped": true
+    },
+    {
+      "n": 5,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B1.5",
+      "b": "b3",
+      "candidate": 5,
+      "swapped": true
+    },
+    {
+      "n": 6,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B1.6",
+      "b": "b4",
+      "candidate": 6,
+      "swapped": false
+    },
+    {
+      "n": 7,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B2.1",
+      "b": "b5",
+      "candidate": 7,
+      "swapped": false
+    },
+    {
+      "n": 8,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B2.1",
+      "b": "b6",
+      "candidate": 8,
+      "swapped": true
+    },
+    {
+      "n": 9,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B2.1",
+      "b": "b7",
+      "candidate": 9,
+      "swapped": false
+    },
+    {
+      "n": 10,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B2.2",
+      "b": "b5",
+      "candidate": 10,
+      "swapped": true
+    },
+    {
+      "n": 11,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B2.2",
+      "b": "b6",
+      "candidate": 11,
+      "swapped": true
+    },
+    {
+      "n": 12,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B2.2",
+      "b": "b7",
+      "candidate": 12,
+      "swapped": true
+    },
+    {
+      "n": 13,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B2.3",
+      "b": "b8",
+      "candidate": 13,
+      "swapped": true
+    },
+    {
+      "n": 14,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B2.3",
+      "b": "b9",
+      "candidate": 14,
+      "swapped": true
+    },
+    {
+      "n": 15,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B2.4",
+      "b": "b8",
+      "candidate": 15,
+      "swapped": false
+    },
+    {
+      "n": 16,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B2.4",
+      "b": "b9",
+      "candidate": 16,
+      "swapped": true
+    },
+    {
+      "n": 17,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B2.5",
+      "b": "b10",
+      "candidate": 17,
+      "swapped": true
+    },
+    {
+      "n": 18,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B2.5",
+      "b": "b11",
+      "candidate": 18,
+      "swapped": true
+    },
+    {
+      "n": 19,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B2.5",
+      "b": "b12",
+      "candidate": 19,
+      "swapped": false
+    },
+    {
+      "n": 20,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B2.6",
+      "b": "b10",
+      "candidate": 20,
+      "swapped": false
+    },
+    {
+      "n": 21,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B2.6",
+      "b": "b11",
+      "candidate": 21,
+      "swapped": false
+    },
+    {
+      "n": 22,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B2.6",
+      "b": "b12",
+      "candidate": 22,
+      "swapped": false
+    },
+    {
+      "n": 23,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B2.7",
+      "b": "b10",
+      "candidate": 23,
+      "swapped": false
+    },
+    {
+      "n": 24,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B2.7",
+      "b": "b11",
+      "candidate": 24,
+      "swapped": false
+    },
+    {
+      "n": 25,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B2.7",
+      "b": "b12",
+      "candidate": 25,
+      "swapped": true
+    },
+    {
+      "n": 26,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B2.8",
+      "b": "b13",
+      "candidate": 26,
+      "swapped": true
+    },
+    {
+      "n": 27,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B2.8",
+      "b": "b14",
+      "candidate": 27,
+      "swapped": false
+    },
+    {
+      "n": 28,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B2.8",
+      "b": "b15",
+      "candidate": 28,
+      "swapped": true
+    },
+    {
+      "n": 29,
+      "source": "known",
+      "id": "k5",
+      "mark": "part",
+      "swapped": true
+    },
+    {
+      "n": 30,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B2.9",
+      "b": "b13",
+      "candidate": 29,
+      "swapped": true
+    },
+    {
+      "n": 31,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B2.9",
+      "b": "b14",
+      "candidate": 30,
+      "swapped": true
+    },
+    {
+      "n": 32,
+      "source": "repeat",
+      "kind": "meaning",
+      "a": "B7.1",
+      "b": "b88",
+      "candidate": 170,
+      "swapped": true
+    },
+    {
+      "n": 33,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B2.9",
+      "b": "b15",
+      "candidate": 31,
+      "swapped": false
+    },
+    {
+      "n": 34,
+      "source": "repeat",
+      "kind": "meaning",
+      "a": "B9.1",
+      "b": "b94",
+      "candidate": 180,
+      "swapped": true
+    },
+    {
+      "n": 35,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B2.10",
+      "b": "b13",
+      "candidate": 32,
+      "swapped": false
+    },
+    {
+      "n": 36,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B2.10",
+      "b": "b14",
+      "candidate": 33,
+      "swapped": true
+    },
+    {
+      "n": 37,
+      "source": "repeat",
+      "kind": "job",
+      "a": "U11.1",
+      "b": "j3",
+      "candidate": 400,
+      "swapped": false
+    },
+    {
+      "n": 38,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B2.10",
+      "b": "b15",
+      "candidate": 34,
+      "swapped": false
+    },
+    {
+      "n": 39,
+      "source": "known",
+      "id": "k10",
+      "mark": "different",
+      "swapped": false
+    },
+    {
+      "n": 40,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B2.11",
+      "b": "b16",
+      "candidate": 35,
+      "swapped": false
+    },
+    {
+      "n": 41,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B2.11",
+      "b": "b17",
+      "candidate": 36,
+      "swapped": false
+    },
+    {
+      "n": 42,
+      "source": "repeat",
+      "kind": "job",
+      "a": "U10.4",
+      "b": "j4",
+      "candidate": 390,
+      "swapped": true
+    },
+    {
+      "n": 43,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B2.11",
+      "b": "b18",
+      "candidate": 37,
+      "swapped": true
+    },
+    {
+      "n": 44,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B2.12",
+      "b": "b16",
+      "candidate": 38,
+      "swapped": false
+    },
+    {
+      "n": 45,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B2.12",
+      "b": "b17",
+      "candidate": 39,
+      "swapped": false
+    },
+    {
+      "n": 46,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B2.12",
+      "b": "b18",
+      "candidate": 40,
+      "swapped": true
+    },
+    {
+      "n": 47,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B3.1",
+      "b": "b19",
+      "candidate": 41,
+      "swapped": false
+    },
+    {
+      "n": 48,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B3.2",
+      "b": "b20",
+      "candidate": 42,
+      "swapped": true
+    },
+    {
+      "n": 49,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B3.3",
+      "b": "b21",
+      "candidate": 43,
+      "swapped": true
+    },
+    {
+      "n": 50,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B3.4",
+      "b": "b22",
+      "candidate": 44,
+      "swapped": false
+    },
+    {
+      "n": 51,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B3.4",
+      "b": "b23",
+      "candidate": 45,
+      "swapped": false
+    },
+    {
+      "n": 52,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B3.5",
+      "b": "b22",
+      "candidate": 46,
+      "swapped": true
+    },
+    {
+      "n": 53,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B3.5",
+      "b": "b23",
+      "candidate": 47,
+      "swapped": false
+    },
+    {
+      "n": 54,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B3.6",
+      "b": "b24",
+      "candidate": 48,
+      "swapped": true
+    },
+    {
+      "n": 55,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B3.7",
+      "b": "b25",
+      "candidate": 49,
+      "swapped": false
+    },
+    {
+      "n": 56,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B3.8",
+      "b": "b26",
+      "candidate": 50,
+      "swapped": false
+    },
+    {
+      "n": 57,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B4.1",
+      "b": "b27",
+      "candidate": 51,
+      "swapped": true
+    },
+    {
+      "n": 58,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B4.2",
+      "b": "b28",
+      "candidate": 52,
+      "swapped": false
+    },
+    {
+      "n": 59,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B4.3",
+      "b": "b29",
+      "candidate": 53,
+      "swapped": false
+    },
+    {
+      "n": 60,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B4.3",
+      "b": "b30",
+      "candidate": 54,
+      "swapped": true
+    },
+    {
+      "n": 61,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B4.4",
+      "b": "b31",
+      "candidate": 55,
+      "swapped": true
+    },
+    {
+      "n": 62,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B4.4",
+      "b": "b32",
+      "candidate": 56,
+      "swapped": false
+    },
+    {
+      "n": 63,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.1",
+      "b": "b33",
+      "candidate": 57,
+      "swapped": false
+    },
+    {
+      "n": 64,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.1",
+      "b": "b34",
+      "candidate": 58,
+      "swapped": true
+    },
+    {
+      "n": 65,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.1",
+      "b": "b35",
+      "candidate": 59,
+      "swapped": true
+    },
+    {
+      "n": 66,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.2",
+      "b": "b33",
+      "candidate": 60,
+      "swapped": false
+    },
+    {
+      "n": 67,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.2",
+      "b": "b34",
+      "candidate": 61,
+      "swapped": true
+    },
+    {
+      "n": 68,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.2",
+      "b": "b35",
+      "candidate": 62,
+      "swapped": false
+    },
+    {
+      "n": 69,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.3",
+      "b": "b36",
+      "candidate": 63,
+      "swapped": false
+    },
+    {
+      "n": 70,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.3",
+      "b": "b37",
+      "candidate": 64,
+      "swapped": false
+    },
+    {
+      "n": 71,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.3",
+      "b": "b38",
+      "candidate": 65,
+      "swapped": true
+    },
+    {
+      "n": 72,
+      "source": "repeat",
+      "kind": "meaning",
+      "a": "B10.1",
+      "b": "b112",
+      "candidate": 210,
+      "swapped": true
+    },
+    {
+      "n": 73,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.4",
+      "b": "b36",
+      "candidate": 66,
+      "swapped": false
+    },
+    {
+      "n": 74,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.4",
+      "b": "b37",
+      "candidate": 67,
+      "swapped": true
+    },
+    {
+      "n": 75,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.4",
+      "b": "b38",
+      "candidate": 68,
+      "swapped": false
+    },
+    {
+      "n": 76,
+      "source": "known",
+      "id": "k6",
+      "mark": "part",
+      "swapped": true
+    },
+    {
+      "n": 77,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.4",
+      "b": "b39",
+      "candidate": 69,
+      "swapped": false
+    },
+    {
+      "n": 78,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.5",
+      "b": "b40",
+      "candidate": 70,
+      "swapped": false
+    },
+    {
+      "n": 79,
+      "source": "known",
+      "id": "k7",
+      "mark": "part",
+      "swapped": true
+    },
+    {
+      "n": 80,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.5",
+      "b": "b41",
+      "candidate": 71,
+      "swapped": true
+    },
+    {
+      "n": 81,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.5",
+      "b": "b42",
+      "candidate": 72,
+      "swapped": true
+    },
+    {
+      "n": 82,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.6",
+      "b": "b41",
+      "candidate": 73,
+      "swapped": false
+    },
+    {
+      "n": 83,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.6",
+      "b": "b42",
+      "candidate": 74,
+      "swapped": true
+    },
+    {
+      "n": 84,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.6",
+      "b": "b43",
+      "candidate": 75,
+      "swapped": false
+    },
+    {
+      "n": 85,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.6",
+      "b": "b44",
+      "candidate": 76,
+      "swapped": true
+    },
+    {
+      "n": 86,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.7",
+      "b": "b42",
+      "candidate": 77,
+      "swapped": false
+    },
+    {
+      "n": 87,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.7",
+      "b": "b43",
+      "candidate": 78,
+      "swapped": true
+    },
+    {
+      "n": 88,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.7",
+      "b": "b44",
+      "candidate": 79,
+      "swapped": true
+    },
+    {
+      "n": 89,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.8",
+      "b": "b45",
+      "candidate": 80,
+      "swapped": false
+    },
+    {
+      "n": 90,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.8",
+      "b": "b46",
+      "candidate": 81,
+      "swapped": false
+    },
+    {
+      "n": 91,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.8",
+      "b": "b47",
+      "candidate": 82,
+      "swapped": true
+    },
+    {
+      "n": 92,
+      "source": "known",
+      "id": "k8",
+      "mark": "different",
+      "swapped": false
+    },
+    {
+      "n": 93,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.8",
+      "b": "b48",
+      "candidate": 83,
+      "swapped": false
+    },
+    {
+      "n": 94,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.9",
+      "b": "b45",
+      "candidate": 84,
+      "swapped": true
+    },
+    {
+      "n": 95,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.9",
+      "b": "b46",
+      "candidate": 85,
+      "swapped": true
+    },
+    {
+      "n": 96,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.9",
+      "b": "b47",
+      "candidate": 86,
+      "swapped": true
+    },
+    {
+      "n": 97,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.9",
+      "b": "b48",
+      "candidate": 87,
+      "swapped": false
+    },
+    {
+      "n": 98,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.10",
+      "b": "b49",
+      "candidate": 88,
+      "swapped": false
+    },
+    {
+      "n": 99,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.10",
+      "b": "b50",
+      "candidate": 89,
+      "swapped": true
+    },
+    {
+      "n": 100,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.10",
+      "b": "b51",
+      "candidate": 90,
+      "swapped": true
+    },
+    {
+      "n": 101,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.10",
+      "b": "b52",
+      "candidate": 91,
+      "swapped": false
+    },
+    {
+      "n": 102,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.11",
+      "b": "b49",
+      "candidate": 92,
+      "swapped": false
+    },
+    {
+      "n": 103,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.11",
+      "b": "b50",
+      "candidate": 93,
+      "swapped": false
+    },
+    {
+      "n": 104,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.11",
+      "b": "b51",
+      "candidate": 94,
+      "swapped": false
+    },
+    {
+      "n": 105,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.11",
+      "b": "b52",
+      "candidate": 95,
+      "swapped": false
+    },
+    {
+      "n": 106,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.12",
+      "b": "b53",
+      "candidate": 96,
+      "swapped": false
+    },
+    {
+      "n": 107,
+      "source": "repeat",
+      "kind": "meaning",
+      "a": "B9.4",
+      "b": "b95",
+      "candidate": 190,
+      "swapped": true
+    },
+    {
+      "n": 108,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.12",
+      "b": "b54",
+      "candidate": 97,
+      "swapped": false
+    },
+    {
+      "n": 109,
+      "source": "repeat",
+      "kind": "meaning",
+      "a": "B3.8",
+      "b": "b26",
+      "candidate": 50,
+      "swapped": true
+    },
+    {
+      "n": 110,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.12",
+      "b": "b55",
+      "candidate": 98,
+      "swapped": true
+    },
+    {
+      "n": 111,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.12",
+      "b": "b56",
+      "candidate": 99,
+      "swapped": false
+    },
+    {
+      "n": 112,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.13",
+      "b": "b53",
+      "candidate": 100,
+      "swapped": false
+    },
+    {
+      "n": 113,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.13",
+      "b": "b54",
+      "candidate": 101,
+      "swapped": false
+    },
+    {
+      "n": 114,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.13",
+      "b": "b55",
+      "candidate": 102,
+      "swapped": true
+    },
+    {
+      "n": 115,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.13",
+      "b": "b56",
+      "candidate": 103,
+      "swapped": false
+    },
+    {
+      "n": 116,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.14",
+      "b": "b57",
+      "candidate": 104,
+      "swapped": false
+    },
+    {
+      "n": 117,
+      "source": "known",
+      "id": "k9",
+      "mark": "different",
+      "swapped": true
+    },
+    {
+      "n": 118,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.14",
+      "b": "b58",
+      "candidate": 105,
+      "swapped": true
+    },
+    {
+      "n": 119,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.14",
+      "b": "b59",
+      "candidate": 106,
+      "swapped": false
+    },
+    {
+      "n": 120,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.14",
+      "b": "b60",
+      "candidate": 107,
+      "swapped": true
+    },
+    {
+      "n": 121,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.15",
+      "b": "b57",
+      "candidate": 108,
+      "swapped": false
+    },
+    {
+      "n": 122,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.15",
+      "b": "b58",
+      "candidate": 109,
+      "swapped": false
+    },
+    {
+      "n": 123,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.15",
+      "b": "b59",
+      "candidate": 110,
+      "swapped": true
+    },
+    {
+      "n": 124,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.15",
+      "b": "b60",
+      "candidate": 111,
+      "swapped": true
+    },
+    {
+      "n": 125,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.16",
+      "b": "b61",
+      "candidate": 112,
+      "swapped": false
+    },
+    {
+      "n": 126,
+      "source": "repeat",
+      "kind": "meaning",
+      "a": "B20.3",
+      "b": "b150",
+      "candidate": 300,
+      "swapped": false
+    },
+    {
+      "n": 127,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.16",
+      "b": "b62",
+      "candidate": 113,
+      "swapped": false
+    },
+    {
+      "n": 128,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.16",
+      "b": "b63",
+      "candidate": 114,
+      "swapped": true
+    },
+    {
+      "n": 129,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.16",
+      "b": "b64",
+      "candidate": 115,
+      "swapped": false
+    },
+    {
+      "n": 130,
+      "source": "repeat",
+      "kind": "meaning",
+      "a": "B5.18",
+      "b": "b65",
+      "candidate": 120,
+      "swapped": true
+    },
+    {
+      "n": 131,
+      "source": "repeat",
+      "kind": "meaning",
+      "a": "B5.13",
+      "b": "b53",
+      "candidate": 100,
+      "swapped": true
+    },
+    {
+      "n": 132,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.17",
+      "b": "b61",
+      "candidate": 116,
+      "swapped": true
+    },
+    {
+      "n": 133,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.17",
+      "b": "b62",
+      "candidate": 117,
+      "swapped": false
+    },
+    {
+      "n": 134,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.17",
+      "b": "b63",
+      "candidate": 118,
+      "swapped": false
+    },
+    {
+      "n": 135,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.17",
+      "b": "b64",
+      "candidate": 119,
+      "swapped": true
+    },
+    {
+      "n": 136,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.18",
+      "b": "b65",
+      "candidate": 120,
+      "swapped": false
+    },
+    {
+      "n": 137,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.18",
+      "b": "b66",
+      "candidate": 121,
+      "swapped": true
+    },
+    {
+      "n": 138,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.18",
+      "b": "b67",
+      "candidate": 122,
+      "swapped": true
+    },
+    {
+      "n": 139,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.18",
+      "b": "b68",
+      "candidate": 123,
+      "swapped": true
+    },
+    {
+      "n": 140,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.19",
+      "b": "b65",
+      "candidate": 124,
+      "swapped": false
+    },
+    {
+      "n": 141,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.19",
+      "b": "b66",
+      "candidate": 125,
+      "swapped": false
+    },
+    {
+      "n": 142,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.19",
+      "b": "b67",
+      "candidate": 126,
+      "swapped": false
+    },
+    {
+      "n": 143,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.19",
+      "b": "b68",
+      "candidate": 127,
+      "swapped": true
+    },
+    {
+      "n": 144,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.20",
+      "b": "b69",
+      "candidate": 128,
+      "swapped": false
+    },
+    {
+      "n": 145,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.20",
+      "b": "b70",
+      "candidate": 129,
+      "swapped": true
+    },
+    {
+      "n": 146,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.20",
+      "b": "b71",
+      "candidate": 130,
+      "swapped": false
+    },
+    {
+      "n": 147,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.20",
+      "b": "b72",
+      "candidate": 131,
+      "swapped": false
+    },
+    {
+      "n": 148,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.21",
+      "b": "b69",
+      "candidate": 132,
+      "swapped": true
+    },
+    {
+      "n": 149,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.21",
+      "b": "b70",
+      "candidate": 133,
+      "swapped": true
+    },
+    {
+      "n": 150,
+      "source": "repeat",
+      "kind": "meaning",
+      "a": "B2.2",
+      "b": "b5",
+      "candidate": 10,
+      "swapped": false
+    },
+    {
+      "n": 151,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.21",
+      "b": "b71",
+      "candidate": 134,
+      "swapped": false
+    },
+    {
+      "n": 152,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.21",
+      "b": "b72",
+      "candidate": 135,
+      "swapped": false
+    },
+    {
+      "n": 153,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.22",
+      "b": "b73",
+      "candidate": 136,
+      "swapped": false
+    },
+    {
+      "n": 154,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.22",
+      "b": "b74",
+      "candidate": 137,
+      "swapped": true
+    },
+    {
+      "n": 155,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.22",
+      "b": "b75",
+      "candidate": 138,
+      "swapped": false
+    },
+    {
+      "n": 156,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.22",
+      "b": "b76",
+      "candidate": 139,
+      "swapped": false
+    },
+    {
+      "n": 157,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.23",
+      "b": "b73",
+      "candidate": 140,
+      "swapped": false
+    },
+    {
+      "n": 158,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.23",
+      "b": "b74",
+      "candidate": 141,
+      "swapped": true
+    },
+    {
+      "n": 159,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.23",
+      "b": "b75",
+      "candidate": 142,
+      "swapped": false
+    },
+    {
+      "n": 160,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.23",
+      "b": "b76",
+      "candidate": 143,
+      "swapped": false
+    },
+    {
+      "n": 161,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.24",
+      "b": "b77",
+      "candidate": 144,
+      "swapped": true
+    },
+    {
+      "n": 162,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B5.24",
+      "b": "b78",
+      "candidate": 145,
+      "swapped": false
+    },
+    {
+      "n": 163,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B6.1",
+      "b": "b79",
+      "candidate": 146,
+      "swapped": true
+    },
+    {
+      "n": 164,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B6.1",
+      "b": "b80",
+      "candidate": 147,
+      "swapped": false
+    },
+    {
+      "n": 165,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B6.1",
+      "b": "b81",
+      "candidate": 148,
+      "swapped": false
+    },
+    {
+      "n": 166,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B6.1",
+      "b": "b82",
+      "candidate": 149,
+      "swapped": true
+    },
+    {
+      "n": 167,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B6.1",
+      "b": "b83",
+      "candidate": 150,
+      "swapped": false
+    },
+    {
+      "n": 168,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B6.1",
+      "b": "b84",
+      "candidate": 151,
+      "swapped": false
+    },
+    {
+      "n": 169,
+      "source": "repeat",
+      "kind": "meaning",
+      "a": "B19.3",
+      "b": "b141",
+      "candidate": 280,
+      "swapped": false
+    },
+    {
+      "n": 170,
+      "source": "repeat",
+      "kind": "job",
+      "a": "U10.2",
+      "b": "j6",
+      "candidate": 370,
+      "swapped": false
+    },
+    {
+      "n": 171,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B6.1",
+      "b": "b85",
+      "candidate": 152,
+      "swapped": true
+    },
+    {
+      "n": 172,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B6.1",
+      "b": "b86",
+      "candidate": 153,
+      "swapped": true
+    },
+    {
+      "n": 173,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B6.1",
+      "b": "b87",
+      "candidate": 154,
+      "swapped": false
+    },
+    {
+      "n": 174,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B6.2",
+      "b": "b79",
+      "candidate": 155,
+      "swapped": true
+    },
+    {
+      "n": 175,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B6.3",
+      "b": "b80",
+      "candidate": 156,
+      "swapped": true
+    },
+    {
+      "n": 176,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B6.3",
+      "b": "b81",
+      "candidate": 157,
+      "swapped": true
+    },
+    {
+      "n": 177,
+      "source": "repeat",
+      "kind": "job",
+      "a": "U9.2",
+      "b": "j10",
+      "candidate": 330,
+      "swapped": false
+    },
+    {
+      "n": 178,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B6.4",
+      "b": "b80",
+      "candidate": 158,
+      "swapped": false
+    },
+    {
+      "n": 179,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B6.4",
+      "b": "b81",
+      "candidate": 159,
+      "swapped": false
+    },
+    {
+      "n": 180,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B6.4",
+      "b": "b82",
+      "candidate": 160,
+      "swapped": true
+    },
+    {
+      "n": 181,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B6.5",
+      "b": "b83",
+      "candidate": 161,
+      "swapped": false
+    },
+    {
+      "n": 182,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B6.5",
+      "b": "b84",
+      "candidate": 162,
+      "swapped": false
+    },
+    {
+      "n": 183,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B6.6",
+      "b": "b85",
+      "candidate": 163,
+      "swapped": true
+    },
+    {
+      "n": 184,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B6.6",
+      "b": "b86",
+      "candidate": 164,
+      "swapped": true
+    },
+    {
+      "n": 185,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B6.7",
+      "b": "b85",
+      "candidate": 165,
+      "swapped": true
+    },
+    {
+      "n": 186,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B6.7",
+      "b": "b86",
+      "candidate": 166,
+      "swapped": true
+    },
+    {
+      "n": 187,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B6.7",
+      "b": "b87",
+      "candidate": 167,
+      "swapped": true
+    },
+    {
+      "n": 188,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B6.8",
+      "b": "b86",
+      "candidate": 168,
+      "swapped": true
+    },
+    {
+      "n": 189,
+      "source": "repeat",
+      "kind": "meaning",
+      "a": "B18.1",
+      "b": "b138",
+      "candidate": 270,
+      "swapped": false
+    },
+    {
+      "n": 190,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B6.8",
+      "b": "b87",
+      "candidate": 169,
+      "swapped": false
+    },
+    {
+      "n": 191,
+      "source": "repeat",
+      "kind": "meaning",
+      "a": "B2.9",
+      "b": "b14",
+      "candidate": 30,
+      "swapped": false
+    },
+    {
+      "n": 192,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B7.1",
+      "b": "b88",
+      "candidate": 170,
+      "swapped": false
+    },
+    {
+      "n": 193,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B7.1",
+      "b": "b89",
+      "candidate": 171,
+      "swapped": true
+    },
+    {
+      "n": 194,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B7.2",
+      "b": "b88",
+      "candidate": 172,
+      "swapped": true
+    },
+    {
+      "n": 195,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B7.2",
+      "b": "b89",
+      "candidate": 173,
+      "swapped": true
+    },
+    {
+      "n": 196,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B8.1",
+      "b": "b90",
+      "candidate": 174,
+      "swapped": false
+    },
+    {
+      "n": 197,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B8.1",
+      "b": "b91",
+      "candidate": 175,
+      "swapped": false
+    },
+    {
+      "n": 198,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B8.2",
+      "b": "b90",
+      "candidate": 176,
+      "swapped": false
+    },
+    {
+      "n": 199,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B8.2",
+      "b": "b91",
+      "candidate": 177,
+      "swapped": false
+    },
+    {
+      "n": 200,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B9.1",
+      "b": "b92",
+      "candidate": 178,
+      "swapped": true
+    },
+    {
+      "n": 201,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B9.1",
+      "b": "b93",
+      "candidate": 179,
+      "swapped": true
+    },
+    {
+      "n": 202,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B9.1",
+      "b": "b94",
+      "candidate": 180,
+      "swapped": false
+    },
+    {
+      "n": 203,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B9.2",
+      "b": "b92",
+      "candidate": 181,
+      "swapped": true
+    },
+    {
+      "n": 204,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B9.2",
+      "b": "b93",
+      "candidate": 182,
+      "swapped": false
+    },
+    {
+      "n": 205,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B9.2",
+      "b": "b94",
+      "candidate": 183,
+      "swapped": true
+    },
+    {
+      "n": 206,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B9.3",
+      "b": "b92",
+      "candidate": 184,
+      "swapped": false
+    },
+    {
+      "n": 207,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B9.3",
+      "b": "b93",
+      "candidate": 185,
+      "swapped": false
+    },
+    {
+      "n": 208,
+      "source": "repeat",
+      "kind": "meaning",
+      "a": "B5.2",
+      "b": "b33",
+      "candidate": 60,
+      "swapped": true
+    },
+    {
+      "n": 209,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B9.3",
+      "b": "b94",
+      "candidate": 186,
+      "swapped": true
+    },
+    {
+      "n": 210,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B9.3",
+      "b": "b95",
+      "candidate": 187,
+      "swapped": false
+    },
+    {
+      "n": 211,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B9.3",
+      "b": "b96",
+      "candidate": 188,
+      "swapped": false
+    },
+    {
+      "n": 212,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B9.4",
+      "b": "b94",
+      "candidate": 189,
+      "swapped": true
+    },
+    {
+      "n": 213,
+      "source": "repeat",
+      "kind": "job",
+      "a": "U11.2",
+      "b": "j2",
+      "candidate": 410,
+      "swapped": false
+    },
+    {
+      "n": 214,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B9.4",
+      "b": "b95",
+      "candidate": 190,
+      "swapped": false
+    },
+    {
+      "n": 215,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B9.4",
+      "b": "b96",
+      "candidate": 191,
+      "swapped": true
+    },
+    {
+      "n": 216,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B9.4",
+      "b": "b97",
+      "candidate": 192,
+      "swapped": true
+    },
+    {
+      "n": 217,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B9.4",
+      "b": "b98",
+      "candidate": 193,
+      "swapped": true
+    },
+    {
+      "n": 218,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B9.4",
+      "b": "b99",
+      "candidate": 194,
+      "swapped": true
+    },
+    {
+      "n": 219,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B9.5",
+      "b": "b97",
+      "candidate": 195,
+      "swapped": false
+    },
+    {
+      "n": 220,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B9.5",
+      "b": "b98",
+      "candidate": 196,
+      "swapped": false
+    },
+    {
+      "n": 221,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B9.5",
+      "b": "b99",
+      "candidate": 197,
+      "swapped": true
+    },
+    {
+      "n": 222,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B9.6",
+      "b": "b100",
+      "candidate": 198,
+      "swapped": false
+    },
+    {
+      "n": 223,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B9.7",
+      "b": "b101",
+      "candidate": 199,
+      "swapped": true
+    },
+    {
+      "n": 224,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B9.8",
+      "b": "b102",
+      "candidate": 200,
+      "swapped": true
+    },
+    {
+      "n": 225,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B9.8",
+      "b": "b103",
+      "candidate": 201,
+      "swapped": true
+    },
+    {
+      "n": 226,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B9.9",
+      "b": "b104",
+      "candidate": 202,
+      "swapped": true
+    },
+    {
+      "n": 227,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B9.9",
+      "b": "b105",
+      "candidate": 203,
+      "swapped": true
+    },
+    {
+      "n": 228,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B9.10",
+      "b": "b106",
+      "candidate": 204,
+      "swapped": false
+    },
+    {
+      "n": 229,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B9.10",
+      "b": "b107",
+      "candidate": 205,
+      "swapped": true
+    },
+    {
+      "n": 230,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B9.11",
+      "b": "b108",
+      "candidate": 206,
+      "swapped": false
+    },
+    {
+      "n": 231,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B9.11",
+      "b": "b109",
+      "candidate": 207,
+      "swapped": true
+    },
+    {
+      "n": 232,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B10.1",
+      "b": "b110",
+      "candidate": 208,
+      "swapped": false
+    },
+    {
+      "n": 233,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B10.1",
+      "b": "b111",
+      "candidate": 209,
+      "swapped": false
+    },
+    {
+      "n": 234,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B10.1",
+      "b": "b112",
+      "candidate": 210,
+      "swapped": false
+    },
+    {
+      "n": 235,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B10.2",
+      "b": "b110",
+      "candidate": 211,
+      "swapped": true
+    },
+    {
+      "n": 236,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B10.2",
+      "b": "b111",
+      "candidate": 212,
+      "swapped": true
+    },
+    {
+      "n": 237,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B10.2",
+      "b": "b112",
+      "candidate": 213,
+      "swapped": true
+    },
+    {
+      "n": 238,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B10.3",
+      "b": "b110",
+      "candidate": 214,
+      "swapped": false
+    },
+    {
+      "n": 239,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B10.3",
+      "b": "b111",
+      "candidate": 215,
+      "swapped": false
+    },
+    {
+      "n": 240,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B10.3",
+      "b": "b112",
+      "candidate": 216,
+      "swapped": false
+    },
+    {
+      "n": 241,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B11.1",
+      "b": "b113",
+      "candidate": 217,
+      "swapped": true
+    },
+    {
+      "n": 242,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B11.1",
+      "b": "b114",
+      "candidate": 218,
+      "swapped": true
+    },
+    {
+      "n": 243,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B11.1",
+      "b": "b115",
+      "candidate": 219,
+      "swapped": false
+    },
+    {
+      "n": 244,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B11.2",
+      "b": "b114",
+      "candidate": 220,
+      "swapped": false
+    },
+    {
+      "n": 245,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B11.2",
+      "b": "b115",
+      "candidate": 221,
+      "swapped": false
+    },
+    {
+      "n": 246,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B11.2",
+      "b": "b116",
+      "candidate": 222,
+      "swapped": false
+    },
+    {
+      "n": 247,
+      "source": "repeat",
+      "kind": "meaning",
+      "a": "B5.8",
+      "b": "b45",
+      "candidate": 80,
+      "swapped": true
+    },
+    {
+      "n": 248,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B11.3",
+      "b": "b115",
+      "candidate": 223,
+      "swapped": true
+    },
+    {
+      "n": 249,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B11.3",
+      "b": "b116",
+      "candidate": 224,
+      "swapped": true
+    },
+    {
+      "n": 250,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B12.1",
+      "b": "b117",
+      "candidate": 225,
+      "swapped": true
+    },
+    {
+      "n": 251,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B12.1",
+      "b": "b118",
+      "candidate": 226,
+      "swapped": false
+    },
+    {
+      "n": 252,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B12.1",
+      "b": "b119",
+      "candidate": 227,
+      "swapped": true
+    },
+    {
+      "n": 253,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B12.2",
+      "b": "b118",
+      "candidate": 228,
+      "swapped": true
+    },
+    {
+      "n": 254,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B12.2",
+      "b": "b119",
+      "candidate": 229,
+      "swapped": true
+    },
+    {
+      "n": 255,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B12.3",
+      "b": "b120",
+      "candidate": 230,
+      "swapped": true
+    },
+    {
+      "n": 256,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B12.3",
+      "b": "b121",
+      "candidate": 231,
+      "swapped": true
+    },
+    {
+      "n": 257,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B13.1",
+      "b": "b122",
+      "candidate": 232,
+      "swapped": true
+    },
+    {
+      "n": 258,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B14.1",
+      "b": "b123",
+      "candidate": 233,
+      "swapped": false
+    },
+    {
+      "n": 259,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B14.1",
+      "b": "b124",
+      "candidate": 234,
+      "swapped": false
+    },
+    {
+      "n": 260,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B14.2",
+      "b": "b125",
+      "candidate": 235,
+      "swapped": false
+    },
+    {
+      "n": 261,
+      "source": "repeat",
+      "kind": "meaning",
+      "a": "B11.2",
+      "b": "b114",
+      "candidate": 220,
+      "swapped": true
+    },
+    {
+      "n": 262,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B14.2",
+      "b": "b126",
+      "candidate": 236,
+      "swapped": false
+    },
+    {
+      "n": 263,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B14.3",
+      "b": "b125",
+      "candidate": 237,
+      "swapped": true
+    },
+    {
+      "n": 264,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B14.3",
+      "b": "b126",
+      "candidate": 238,
+      "swapped": true
+    },
+    {
+      "n": 265,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B14.3",
+      "b": "b127",
+      "candidate": 239,
+      "swapped": false
+    },
+    {
+      "n": 266,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B14.4",
+      "b": "b126",
+      "candidate": 240,
+      "swapped": true
+    },
+    {
+      "n": 267,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B14.4",
+      "b": "b127",
+      "candidate": 241,
+      "swapped": true
+    },
+    {
+      "n": 268,
+      "source": "known",
+      "id": "k1",
+      "mark": "same",
+      "swapped": true
+    },
+    {
+      "n": 269,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B14.4",
+      "b": "b128",
+      "candidate": 242,
+      "swapped": false
+    },
+    {
+      "n": 270,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B15.1",
+      "b": "b127",
+      "candidate": 243,
+      "swapped": false
+    },
+    {
+      "n": 271,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B15.1",
+      "b": "b128",
+      "candidate": 244,
+      "swapped": false
+    },
+    {
+      "n": 272,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B15.1",
+      "b": "b129",
+      "candidate": 245,
+      "swapped": false
+    },
+    {
+      "n": 273,
+      "source": "repeat",
+      "kind": "job",
+      "a": "U11.3",
+      "b": "j1",
+      "candidate": 420,
+      "swapped": true
+    },
+    {
+      "n": 274,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B15.1",
+      "b": "b130",
+      "candidate": 246,
+      "swapped": false
+    },
+    {
+      "n": 275,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B15.2",
+      "b": "b128",
+      "candidate": 247,
+      "swapped": true
+    },
+    {
+      "n": 276,
+      "source": "repeat",
+      "kind": "job",
+      "a": "U9.1",
+      "b": "j11",
+      "candidate": 320,
+      "swapped": true
+    },
+    {
+      "n": 277,
+      "source": "repeat",
+      "kind": "meaning",
+      "a": "B19.5",
+      "b": "b145",
+      "candidate": 290,
+      "swapped": false
+    },
+    {
+      "n": 278,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B15.2",
+      "b": "b129",
+      "candidate": 248,
+      "swapped": false
+    },
+    {
+      "n": 279,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B15.2",
+      "b": "b130",
+      "candidate": 249,
+      "swapped": true
+    },
+    {
+      "n": 280,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B15.3",
+      "b": "b128",
+      "candidate": 250,
+      "swapped": true
+    },
+    {
+      "n": 281,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B15.3",
+      "b": "b129",
+      "candidate": 251,
+      "swapped": true
+    },
+    {
+      "n": 282,
+      "source": "repeat",
+      "kind": "meaning",
+      "a": "B6.4",
+      "b": "b82",
+      "candidate": 160,
+      "swapped": false
+    },
+    {
+      "n": 283,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B15.3",
+      "b": "b130",
+      "candidate": 252,
+      "swapped": true
+    },
+    {
+      "n": 284,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B15.3",
+      "b": "b131",
+      "candidate": 253,
+      "swapped": true
+    },
+    {
+      "n": 285,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B15.4",
+      "b": "b130",
+      "candidate": 254,
+      "swapped": false
+    },
+    {
+      "n": 286,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B15.4",
+      "b": "b131",
+      "candidate": 255,
+      "swapped": false
+    },
+    {
+      "n": 287,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B16.1",
+      "b": "b132",
+      "candidate": 256,
+      "swapped": true
+    },
+    {
+      "n": 288,
+      "source": "repeat",
+      "kind": "job",
+      "a": "U9.3",
+      "b": "j9",
+      "candidate": 340,
+      "swapped": true
+    },
+    {
+      "n": 289,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B16.1",
+      "b": "b133",
+      "candidate": 257,
+      "swapped": true
+    },
+    {
+      "n": 290,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B16.2",
+      "b": "b132",
+      "candidate": 258,
+      "swapped": true
+    },
+    {
+      "n": 291,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B16.2",
+      "b": "b133",
+      "candidate": 259,
+      "swapped": true
+    },
+    {
+      "n": 292,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B16.2",
+      "b": "b134",
+      "candidate": 260,
+      "swapped": false
+    },
+    {
+      "n": 293,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B16.3",
+      "b": "b133",
+      "candidate": 261,
+      "swapped": false
+    },
+    {
+      "n": 294,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B16.3",
+      "b": "b134",
+      "candidate": 262,
+      "swapped": true
+    },
+    {
+      "n": 295,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B17.1",
+      "b": "b135",
+      "candidate": 263,
+      "swapped": true
+    },
+    {
+      "n": 296,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B17.1",
+      "b": "b136",
+      "candidate": 264,
+      "swapped": false
+    },
+    {
+      "n": 297,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B17.2",
+      "b": "b135",
+      "candidate": 265,
+      "swapped": false
+    },
+    {
+      "n": 298,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B17.2",
+      "b": "b136",
+      "candidate": 266,
+      "swapped": false
+    },
+    {
+      "n": 299,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B17.2",
+      "b": "b137",
+      "candidate": 267,
+      "swapped": false
+    },
+    {
+      "n": 300,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B18.1",
+      "b": "b136",
+      "candidate": 268,
+      "swapped": true
+    },
+    {
+      "n": 301,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B18.1",
+      "b": "b137",
+      "candidate": 269,
+      "swapped": false
+    },
+    {
+      "n": 302,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B18.1",
+      "b": "b138",
+      "candidate": 270,
+      "swapped": true
+    },
+    {
+      "n": 303,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B18.1",
+      "b": "b139",
+      "candidate": 271,
+      "swapped": true
+    },
+    {
+      "n": 304,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B18.2",
+      "b": "b137",
+      "candidate": 272,
+      "swapped": false
+    },
+    {
+      "n": 305,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B18.2",
+      "b": "b138",
+      "candidate": 273,
+      "swapped": true
+    },
+    {
+      "n": 306,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B18.2",
+      "b": "b139",
+      "candidate": 274,
+      "swapped": true
+    },
+    {
+      "n": 307,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B19.1",
+      "b": "b140",
+      "candidate": 275,
+      "swapped": true
+    },
+    {
+      "n": 308,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B19.1",
+      "b": "b141",
+      "candidate": 276,
+      "swapped": false
+    },
+    {
+      "n": 309,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B19.2",
+      "b": "b140",
+      "candidate": 277,
+      "swapped": true
+    },
+    {
+      "n": 310,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B19.2",
+      "b": "b141",
+      "candidate": 278,
+      "swapped": false
+    },
+    {
+      "n": 311,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B19.3",
+      "b": "b140",
+      "candidate": 279,
+      "swapped": false
+    },
+    {
+      "n": 312,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B19.3",
+      "b": "b141",
+      "candidate": 280,
+      "swapped": true
+    },
+    {
+      "n": 313,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B19.3",
+      "b": "b142",
+      "candidate": 281,
+      "swapped": true
+    },
+    {
+      "n": 314,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B19.3",
+      "b": "b143",
+      "candidate": 282,
+      "swapped": false
+    },
+    {
+      "n": 315,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B19.3",
+      "b": "b144",
+      "candidate": 283,
+      "swapped": true
+    },
+    {
+      "n": 316,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B19.4",
+      "b": "b142",
+      "candidate": 284,
+      "swapped": true
+    },
+    {
+      "n": 317,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B19.4",
+      "b": "b143",
+      "candidate": 285,
+      "swapped": true
+    },
+    {
+      "n": 318,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B19.4",
+      "b": "b144",
+      "candidate": 286,
+      "swapped": false
+    },
+    {
+      "n": 319,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B19.5",
+      "b": "b142",
+      "candidate": 287,
+      "swapped": true
+    },
+    {
+      "n": 320,
+      "source": "repeat",
+      "kind": "meaning",
+      "a": "B6.1",
+      "b": "b83",
+      "candidate": 150,
+      "swapped": true
+    },
+    {
+      "n": 321,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B19.5",
+      "b": "b143",
+      "candidate": 288,
+      "swapped": true
+    },
+    {
+      "n": 322,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B19.5",
+      "b": "b144",
+      "candidate": 289,
+      "swapped": true
+    },
+    {
+      "n": 323,
+      "source": "repeat",
+      "kind": "meaning",
+      "a": "B5.5",
+      "b": "b40",
+      "candidate": 70,
+      "swapped": true
+    },
+    {
+      "n": 324,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B19.5",
+      "b": "b145",
+      "candidate": 290,
+      "swapped": true
+    },
+    {
+      "n": 325,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B19.5",
+      "b": "b146",
+      "candidate": 291,
+      "swapped": true
+    },
+    {
+      "n": 326,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B19.6",
+      "b": "b144",
+      "candidate": 292,
+      "swapped": true
+    },
+    {
+      "n": 327,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B19.6",
+      "b": "b145",
+      "candidate": 293,
+      "swapped": true
+    },
+    {
+      "n": 328,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B19.6",
+      "b": "b146",
+      "candidate": 294,
+      "swapped": true
+    },
+    {
+      "n": 329,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B19.6",
+      "b": "b147",
+      "candidate": 295,
+      "swapped": true
+    },
+    {
+      "n": 330,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B19.7",
+      "b": "b146",
+      "candidate": 296,
+      "swapped": false
+    },
+    {
+      "n": 331,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B19.7",
+      "b": "b147",
+      "candidate": 297,
+      "swapped": false
+    },
+    {
+      "n": 332,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B20.1",
+      "b": "b148",
+      "candidate": 298,
+      "swapped": false
+    },
+    {
+      "n": 333,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B20.2",
+      "b": "b149",
+      "candidate": 299,
+      "swapped": false
+    },
+    {
+      "n": 334,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B20.3",
+      "b": "b150",
+      "candidate": 300,
+      "swapped": true
+    },
+    {
+      "n": 335,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B20.4",
+      "b": "b151",
+      "candidate": 301,
+      "swapped": false
+    },
+    {
+      "n": 336,
+      "source": "repeat",
+      "kind": "meaning",
+      "a": "B5.23",
+      "b": "b73",
+      "candidate": 140,
+      "swapped": true
+    },
+    {
+      "n": 337,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B20.5",
+      "b": "b152",
+      "candidate": 302,
+      "swapped": false
+    },
+    {
+      "n": 338,
+      "source": "repeat",
+      "kind": "meaning",
+      "a": "B5.20",
+      "b": "b71",
+      "candidate": 130,
+      "swapped": true
+    },
+    {
+      "n": 339,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B20.6",
+      "b": "b153",
+      "candidate": 303,
+      "swapped": true
+    },
+    {
+      "n": 340,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B20.7",
+      "b": "b154",
+      "candidate": 304,
+      "swapped": false
+    },
+    {
+      "n": 341,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B20.7",
+      "b": "b155",
+      "candidate": 305,
+      "swapped": false
+    },
+    {
+      "n": 342,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B20.8",
+      "b": "b154",
+      "candidate": 306,
+      "swapped": false
+    },
+    {
+      "n": 343,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B20.8",
+      "b": "b155",
+      "candidate": 307,
+      "swapped": true
+    },
+    {
+      "n": 344,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B20.9",
+      "b": "b156",
+      "candidate": 308,
+      "swapped": true
+    },
+    {
+      "n": 345,
+      "source": "candidate",
+      "kind": "meaning",
+      "a": "B20.10",
+      "b": "b157",
+      "candidate": 309,
+      "swapped": true
+    },
+    {
+      "n": 346,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.1",
+      "b": "j1",
+      "candidate": 310,
+      "swapped": false
+    },
+    {
+      "n": 347,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.1",
+      "b": "j2",
+      "candidate": 311,
+      "swapped": true
+    },
+    {
+      "n": 348,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.1",
+      "b": "j3",
+      "candidate": 312,
+      "swapped": true
+    },
+    {
+      "n": 349,
+      "source": "repeat",
+      "kind": "meaning",
+      "a": "B5.10",
+      "b": "b51",
+      "candidate": 90,
+      "swapped": false
+    },
+    {
+      "n": 350,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.1",
+      "b": "j4",
+      "candidate": 313,
+      "swapped": true
+    },
+    {
+      "n": 351,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.1",
+      "b": "j5",
+      "candidate": 314,
+      "swapped": false
+    },
+    {
+      "n": 352,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.1",
+      "b": "j6",
+      "candidate": 315,
+      "swapped": false
+    },
+    {
+      "n": 353,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.1",
+      "b": "j7",
+      "candidate": 316,
+      "swapped": true
+    },
+    {
+      "n": 354,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.1",
+      "b": "j8",
+      "candidate": 317,
+      "swapped": true
+    },
+    {
+      "n": 355,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.1",
+      "b": "j9",
+      "candidate": 318,
+      "swapped": true
+    },
+    {
+      "n": 356,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.1",
+      "b": "j10",
+      "candidate": 319,
+      "swapped": true
+    },
+    {
+      "n": 357,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.1",
+      "b": "j11",
+      "candidate": 320,
+      "swapped": false
+    },
+    {
+      "n": 358,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.2",
+      "b": "j1",
+      "candidate": 321,
+      "swapped": false
+    },
+    {
+      "n": 359,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.2",
+      "b": "j2",
+      "candidate": 322,
+      "swapped": true
+    },
+    {
+      "n": 360,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.2",
+      "b": "j3",
+      "candidate": 323,
+      "swapped": false
+    },
+    {
+      "n": 361,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.2",
+      "b": "j4",
+      "candidate": 324,
+      "swapped": false
+    },
+    {
+      "n": 362,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.2",
+      "b": "j5",
+      "candidate": 325,
+      "swapped": false
+    },
+    {
+      "n": 363,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.2",
+      "b": "j6",
+      "candidate": 326,
+      "swapped": false
+    },
+    {
+      "n": 364,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.2",
+      "b": "j7",
+      "candidate": 327,
+      "swapped": true
+    },
+    {
+      "n": 365,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.2",
+      "b": "j8",
+      "candidate": 328,
+      "swapped": false
+    },
+    {
+      "n": 366,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.2",
+      "b": "j9",
+      "candidate": 329,
+      "swapped": true
+    },
+    {
+      "n": 367,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.2",
+      "b": "j10",
+      "candidate": 330,
+      "swapped": true
+    },
+    {
+      "n": 368,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.2",
+      "b": "j11",
+      "candidate": 331,
+      "swapped": true
+    },
+    {
+      "n": 369,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.3",
+      "b": "j1",
+      "candidate": 332,
+      "swapped": false
+    },
+    {
+      "n": 370,
+      "source": "known",
+      "id": "k2",
+      "mark": "same",
+      "swapped": false
+    },
+    {
+      "n": 371,
+      "source": "repeat",
+      "kind": "meaning",
+      "a": "B15.3",
+      "b": "b128",
+      "candidate": 250,
+      "swapped": false
+    },
+    {
+      "n": 372,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.3",
+      "b": "j2",
+      "candidate": 333,
+      "swapped": false
+    },
+    {
+      "n": 373,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.3",
+      "b": "j3",
+      "candidate": 334,
+      "swapped": true
+    },
+    {
+      "n": 374,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.3",
+      "b": "j4",
+      "candidate": 335,
+      "swapped": false
+    },
+    {
+      "n": 375,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.3",
+      "b": "j5",
+      "candidate": 336,
+      "swapped": true
+    },
+    {
+      "n": 376,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.3",
+      "b": "j6",
+      "candidate": 337,
+      "swapped": true
+    },
+    {
+      "n": 377,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.3",
+      "b": "j7",
+      "candidate": 338,
+      "swapped": false
+    },
+    {
+      "n": 378,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.3",
+      "b": "j8",
+      "candidate": 339,
+      "swapped": true
+    },
+    {
+      "n": 379,
+      "source": "repeat",
+      "kind": "job",
+      "a": "U11.3",
+      "b": "j11",
+      "candidate": 430,
+      "swapped": true
+    },
+    {
+      "n": 380,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.3",
+      "b": "j9",
+      "candidate": 340,
+      "swapped": false
+    },
+    {
+      "n": 381,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.3",
+      "b": "j10",
+      "candidate": 341,
+      "swapped": true
+    },
+    {
+      "n": 382,
+      "source": "repeat",
+      "kind": "meaning",
+      "a": "B2.12",
+      "b": "b18",
+      "candidate": 40,
+      "swapped": false
+    },
+    {
+      "n": 383,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.3",
+      "b": "j11",
+      "candidate": 342,
+      "swapped": false
+    },
+    {
+      "n": 384,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.4",
+      "b": "j1",
+      "candidate": 343,
+      "swapped": false
+    },
+    {
+      "n": 385,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.4",
+      "b": "j2",
+      "candidate": 344,
+      "swapped": false
+    },
+    {
+      "n": 386,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.4",
+      "b": "j3",
+      "candidate": 345,
+      "swapped": false
+    },
+    {
+      "n": 387,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.4",
+      "b": "j4",
+      "candidate": 346,
+      "swapped": false
+    },
+    {
+      "n": 388,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.4",
+      "b": "j5",
+      "candidate": 347,
+      "swapped": true
+    },
+    {
+      "n": 389,
+      "source": "repeat",
+      "kind": "job",
+      "a": "U9.1",
+      "b": "j1",
+      "candidate": 310,
+      "swapped": true
+    },
+    {
+      "n": 390,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.4",
+      "b": "j6",
+      "candidate": 348,
+      "swapped": true
+    },
+    {
+      "n": 391,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.4",
+      "b": "j7",
+      "candidate": 349,
+      "swapped": true
+    },
+    {
+      "n": 392,
+      "source": "known",
+      "id": "k4",
+      "mark": "same",
+      "swapped": false
+    },
+    {
+      "n": 393,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.4",
+      "b": "j8",
+      "candidate": 350,
+      "swapped": false
+    },
+    {
+      "n": 394,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.4",
+      "b": "j9",
+      "candidate": 351,
+      "swapped": false
+    },
+    {
+      "n": 395,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.4",
+      "b": "j10",
+      "candidate": 352,
+      "swapped": false
+    },
+    {
+      "n": 396,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U9.4",
+      "b": "j11",
+      "candidate": 353,
+      "swapped": true
+    },
+    {
+      "n": 397,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.1",
+      "b": "j1",
+      "candidate": 354,
+      "swapped": true
+    },
+    {
+      "n": 398,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.1",
+      "b": "j2",
+      "candidate": 355,
+      "swapped": false
+    },
+    {
+      "n": 399,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.1",
+      "b": "j3",
+      "candidate": 356,
+      "swapped": true
+    },
+    {
+      "n": 400,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.1",
+      "b": "j4",
+      "candidate": 357,
+      "swapped": false
+    },
+    {
+      "n": 401,
+      "source": "repeat",
+      "kind": "meaning",
+      "a": "B14.4",
+      "b": "b126",
+      "candidate": 240,
+      "swapped": false
+    },
+    {
+      "n": 402,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.1",
+      "b": "j5",
+      "candidate": 358,
+      "swapped": true
+    },
+    {
+      "n": 403,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.1",
+      "b": "j6",
+      "candidate": 359,
+      "swapped": true
+    },
+    {
+      "n": 404,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.1",
+      "b": "j7",
+      "candidate": 360,
+      "swapped": true
+    },
+    {
+      "n": 405,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.1",
+      "b": "j8",
+      "candidate": 361,
+      "swapped": false
+    },
+    {
+      "n": 406,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.1",
+      "b": "j9",
+      "candidate": 362,
+      "swapped": false
+    },
+    {
+      "n": 407,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.1",
+      "b": "j10",
+      "candidate": 363,
+      "swapped": true
+    },
+    {
+      "n": 408,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.1",
+      "b": "j11",
+      "candidate": 364,
+      "swapped": false
+    },
+    {
+      "n": 409,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.2",
+      "b": "j1",
+      "candidate": 365,
+      "swapped": false
+    },
+    {
+      "n": 410,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.2",
+      "b": "j2",
+      "candidate": 366,
+      "swapped": false
+    },
+    {
+      "n": 411,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.2",
+      "b": "j3",
+      "candidate": 367,
+      "swapped": true
+    },
+    {
+      "n": 412,
+      "source": "repeat",
+      "kind": "meaning",
+      "a": "B5.15",
+      "b": "b59",
+      "candidate": 110,
+      "swapped": false
+    },
+    {
+      "n": 413,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.2",
+      "b": "j4",
+      "candidate": 368,
+      "swapped": false
+    },
+    {
+      "n": 414,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.2",
+      "b": "j5",
+      "candidate": 369,
+      "swapped": true
+    },
+    {
+      "n": 415,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.2",
+      "b": "j6",
+      "candidate": 370,
+      "swapped": true
+    },
+    {
+      "n": 416,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.2",
+      "b": "j7",
+      "candidate": 371,
+      "swapped": true
+    },
+    {
+      "n": 417,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.2",
+      "b": "j8",
+      "candidate": 372,
+      "swapped": false
+    },
+    {
+      "n": 418,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.2",
+      "b": "j9",
+      "candidate": 373,
+      "swapped": true
+    },
+    {
+      "n": 419,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.2",
+      "b": "j10",
+      "candidate": 374,
+      "swapped": true
+    },
+    {
+      "n": 420,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.2",
+      "b": "j11",
+      "candidate": 375,
+      "swapped": false
+    },
+    {
+      "n": 421,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.3",
+      "b": "j1",
+      "candidate": 376,
+      "swapped": true
+    },
+    {
+      "n": 422,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.3",
+      "b": "j2",
+      "candidate": 377,
+      "swapped": false
+    },
+    {
+      "n": 423,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.3",
+      "b": "j3",
+      "candidate": 378,
+      "swapped": false
+    },
+    {
+      "n": 424,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.3",
+      "b": "j4",
+      "candidate": 379,
+      "swapped": true
+    },
+    {
+      "n": 425,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.3",
+      "b": "j5",
+      "candidate": 380,
+      "swapped": true
+    },
+    {
+      "n": 426,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.3",
+      "b": "j6",
+      "candidate": 381,
+      "swapped": true
+    },
+    {
+      "n": 427,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.3",
+      "b": "j7",
+      "candidate": 382,
+      "swapped": false
+    },
+    {
+      "n": 428,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.3",
+      "b": "j8",
+      "candidate": 383,
+      "swapped": true
+    },
+    {
+      "n": 429,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.3",
+      "b": "j9",
+      "candidate": 384,
+      "swapped": false
+    },
+    {
+      "n": 430,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.3",
+      "b": "j10",
+      "candidate": 385,
+      "swapped": true
+    },
+    {
+      "n": 431,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.3",
+      "b": "j11",
+      "candidate": 386,
+      "swapped": false
+    },
+    {
+      "n": 432,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.4",
+      "b": "j1",
+      "candidate": 387,
+      "swapped": false
+    },
+    {
+      "n": 433,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.4",
+      "b": "j2",
+      "candidate": 388,
+      "swapped": true
+    },
+    {
+      "n": 434,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.4",
+      "b": "j3",
+      "candidate": 389,
+      "swapped": true
+    },
+    {
+      "n": 435,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.4",
+      "b": "j4",
+      "candidate": 390,
+      "swapped": false
+    },
+    {
+      "n": 436,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.4",
+      "b": "j5",
+      "candidate": 391,
+      "swapped": false
+    },
+    {
+      "n": 437,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.4",
+      "b": "j6",
+      "candidate": 392,
+      "swapped": false
+    },
+    {
+      "n": 438,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.4",
+      "b": "j7",
+      "candidate": 393,
+      "swapped": false
+    },
+    {
+      "n": 439,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.4",
+      "b": "j8",
+      "candidate": 394,
+      "swapped": true
+    },
+    {
+      "n": 440,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.4",
+      "b": "j9",
+      "candidate": 395,
+      "swapped": true
+    },
+    {
+      "n": 441,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.4",
+      "b": "j10",
+      "candidate": 396,
+      "swapped": true
+    },
+    {
+      "n": 442,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U10.4",
+      "b": "j11",
+      "candidate": 397,
+      "swapped": false
+    },
+    {
+      "n": 443,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U11.1",
+      "b": "j1",
+      "candidate": 398,
+      "swapped": false
+    },
+    {
+      "n": 444,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U11.1",
+      "b": "j2",
+      "candidate": 399,
+      "swapped": false
+    },
+    {
+      "n": 445,
+      "source": "repeat",
+      "kind": "meaning",
+      "a": "B9.8",
+      "b": "b102",
+      "candidate": 200,
+      "swapped": false
+    },
+    {
+      "n": 446,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U11.1",
+      "b": "j3",
+      "candidate": 400,
+      "swapped": true
+    },
+    {
+      "n": 447,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U11.1",
+      "b": "j4",
+      "candidate": 401,
+      "swapped": true
+    },
+    {
+      "n": 448,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U11.1",
+      "b": "j5",
+      "candidate": 402,
+      "swapped": false
+    },
+    {
+      "n": 449,
+      "source": "repeat",
+      "kind": "meaning",
+      "a": "B16.2",
+      "b": "b134",
+      "candidate": 260,
+      "swapped": true
+    },
+    {
+      "n": 450,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U11.1",
+      "b": "j6",
+      "candidate": 403,
+      "swapped": false
+    },
+    {
+      "n": 451,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U11.1",
+      "b": "j7",
+      "candidate": 404,
+      "swapped": false
+    },
+    {
+      "n": 452,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U11.1",
+      "b": "j8",
+      "candidate": 405,
+      "swapped": false
+    },
+    {
+      "n": 453,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U11.1",
+      "b": "j9",
+      "candidate": 406,
+      "swapped": true
+    },
+    {
+      "n": 454,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U11.1",
+      "b": "j10",
+      "candidate": 407,
+      "swapped": true
+    },
+    {
+      "n": 455,
+      "source": "repeat",
+      "kind": "job",
+      "a": "U10.1",
+      "b": "j7",
+      "candidate": 360,
+      "swapped": false
+    },
+    {
+      "n": 456,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U11.1",
+      "b": "j11",
+      "candidate": 408,
+      "swapped": false
+    },
+    {
+      "n": 457,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U11.2",
+      "b": "j1",
+      "candidate": 409,
+      "swapped": false
+    },
+    {
+      "n": 458,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U11.2",
+      "b": "j2",
+      "candidate": 410,
+      "swapped": true
+    },
+    {
+      "n": 459,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U11.2",
+      "b": "j3",
+      "candidate": 411,
+      "swapped": true
+    },
+    {
+      "n": 460,
+      "source": "repeat",
+      "kind": "job",
+      "a": "U9.4",
+      "b": "j8",
+      "candidate": 350,
+      "swapped": true
+    },
+    {
+      "n": 461,
+      "source": "known",
+      "id": "k3",
+      "mark": "same",
+      "swapped": true
+    },
+    {
+      "n": 462,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U11.2",
+      "b": "j4",
+      "candidate": 412,
+      "swapped": false
+    },
+    {
+      "n": 463,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U11.2",
+      "b": "j5",
+      "candidate": 413,
+      "swapped": false
+    },
+    {
+      "n": 464,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U11.2",
+      "b": "j6",
+      "candidate": 414,
+      "swapped": false
+    },
+    {
+      "n": 465,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U11.2",
+      "b": "j7",
+      "candidate": 415,
+      "swapped": false
+    },
+    {
+      "n": 466,
+      "source": "repeat",
+      "kind": "meaning",
+      "a": "B12.3",
+      "b": "b120",
+      "candidate": 230,
+      "swapped": false
+    },
+    {
+      "n": 467,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U11.2",
+      "b": "j8",
+      "candidate": 416,
+      "swapped": false
+    },
+    {
+      "n": 468,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U11.2",
+      "b": "j9",
+      "candidate": 417,
+      "swapped": true
+    },
+    {
+      "n": 469,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U11.2",
+      "b": "j10",
+      "candidate": 418,
+      "swapped": false
+    },
+    {
+      "n": 470,
+      "source": "repeat",
+      "kind": "meaning",
+      "a": "B2.6",
+      "b": "b10",
+      "candidate": 20,
+      "swapped": true
+    },
+    {
+      "n": 471,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U11.2",
+      "b": "j11",
+      "candidate": 419,
+      "swapped": false
+    },
+    {
+      "n": 472,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U11.3",
+      "b": "j1",
+      "candidate": 420,
+      "swapped": false
+    },
+    {
+      "n": 473,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U11.3",
+      "b": "j2",
+      "candidate": 421,
+      "swapped": false
+    },
+    {
+      "n": 474,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U11.3",
+      "b": "j3",
+      "candidate": 422,
+      "swapped": true
+    },
+    {
+      "n": 475,
+      "source": "repeat",
+      "kind": "job",
+      "a": "U10.3",
+      "b": "j5",
+      "candidate": 380,
+      "swapped": false
+    },
+    {
+      "n": 476,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U11.3",
+      "b": "j4",
+      "candidate": 423,
+      "swapped": false
+    },
+    {
+      "n": 477,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U11.3",
+      "b": "j5",
+      "candidate": 424,
+      "swapped": false
+    },
+    {
+      "n": 478,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U11.3",
+      "b": "j6",
+      "candidate": 425,
+      "swapped": true
+    },
+    {
+      "n": 479,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U11.3",
+      "b": "j7",
+      "candidate": 426,
+      "swapped": true
+    },
+    {
+      "n": 480,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U11.3",
+      "b": "j8",
+      "candidate": 427,
+      "swapped": true
+    },
+    {
+      "n": 481,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U11.3",
+      "b": "j9",
+      "candidate": 428,
+      "swapped": false
+    },
+    {
+      "n": 482,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U11.3",
+      "b": "j10",
+      "candidate": 429,
+      "swapped": true
+    },
+    {
+      "n": 483,
+      "source": "candidate",
+      "kind": "job",
+      "a": "U11.3",
+      "b": "j11",
+      "candidate": 430,
+      "swapped": false
+    }
+  ]
+}

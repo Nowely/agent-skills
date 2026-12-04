@@ -7,7 +7,7 @@ import { spawnSync } from "node:child_process";
 import { address, blank, changedLines, numberOf, parseDiff } from "./diff.mjs";
 import { comparisonFaults } from "./comparisons.mjs";
 import { checkQuotes, entriesOf, followedCitations, followedCliMismatches, onRoute, placeOf, readGround, unseenSteps, GROUND } from "./ground.mjs";
-import { checkSkillComparison } from "./skill-comparison.mjs";
+import { checkMeanings, checkSkillComparison } from "./skill-comparison.mjs";
 
 export const MECHANISM_CHANGES = ["added", "reused", "changed", "removed"];
 export const mechanismCounts = (review) => MECHANISM_CHANGES.map((change) =>
@@ -115,10 +115,48 @@ export function purposeOfPath(p) {
 // route's lanes are drawn, every named agent in one.
 export const ACTORS = ["user", "session", "script"];
 export const LANES = ["user", "session", "agent", "script"];
+// The file a step stands in: its block's, or the place it names outside the diff.
+const fileOfStep = (step, review) => step?.block !== undefined ? review.blocks?.[step.block - 1]?.path : placeOf(step?.at ?? "")?.path ?? step?.at;
 export function laneOf(step, review) {
   if (step?.actor !== undefined) return ACTORS.includes(step.actor) ? step.actor : "agent";
-  const file = step?.block !== undefined ? review.blocks?.[step.block - 1]?.path : placeOf(step?.at ?? "")?.path ?? step?.at;
+  const file = fileOfStep(step, review);
   return typeof file === "string" && (/\.(?:md|mdx|rst|txt)$/i.test(file) || purposeOfPath(file) === "docs") ? "session" : "script";
+}
+// A review of a skill is one whose diff holds a SKILL.md: its pages are read by meaning, and its scripts by their jobs
+// and exits.
+export const isSkillReview = (files) => files.some((f) => /(?:^|\/)SKILL\.md$/i.test(f.path));
+// Where a script ends and with which codes, read from its added lines: every integer literal inside `process.exit(…)`
+// on its line and after `process.exitCode =`; a call with none gives no code. JavaScript and TypeScript only: a script in
+// another language gives nothing.
+export function exitsOf(file) {
+  if (!/\.(?:[cm]?[jt]s|[jt]sx)$/i.test(file.path)) return [];
+  const call = (text, start) => { let depth = 1, k = start; for (; k < text.length && depth; k++) depth += text[k] === "(" ? 1 : text[k] === ")" ? -1 : 0; return text.slice(start, depth ? k : k - 1); };
+  return changedLines(file).filter((l) => l.kind === "add").flatMap((l) => {
+    const parts = [...[...l.text.matchAll(/\bprocess\.exit\s*\(/g)].map((m) => call(l.text, m.index + m[0].length)),
+      ...[...l.text.matchAll(/\bprocess\.exitCode\s*=(?!=)([^;]*)/g)].map((m) => m[1])];
+    return parts.length ? [{ line: l.new, codes: [...new Set(parts.flatMap((p) => [...p.matchAll(/(?<![\w$.])\d+(?![\w.])/g)].map((m) => +m[0])))], text: l.text }] : [];
+  });
+}
+// For each file of the diff, the codes its script ends with, ascending, and what explains each: the lines it arises on,
+// the links with that `exit` that leave a step at the file, and the findings ("f<id>") and questions ("q<n>") placed on
+// one of those lines. A code a link names and no line shows, such as an implicit 0, is listed with no line. Route and
+// link are zero-based.
+function exitsByFile(review, files) {
+  const routes = Array.isArray(review.routes) ? review.routes : [], out = {};
+  const placed = [...(review.findings ?? []).map((f) => [`f${f.id}`, f.at]), ...(review.questions ?? []).map((q, i) => [`q${i + 1}`, q.at])]
+    .map(([key, at]) => [key, placeOf(at ?? "")]).filter(([, p]) => p);
+  for (const file of files) {
+    const found = exitsOf(file);
+    const links = routes.flatMap((r, route) => (Array.isArray(r?.links) ? r.links : []).flatMap((l, link) =>
+      Number.isInteger(l?.exit) && fileOfStep(r.steps?.[l.from - 1], review) === file.path ? [{ route, link, code: l.exit }] : []));
+    const codes = [...new Set([...found.flatMap((e) => e.codes), ...links.map((l) => l.code)])].sort((a, b) => a - b);
+    if (codes.length) out[file.path] = codes.map((code) => {
+      const lines = found.filter((e) => e.codes.includes(code)).map((e) => e.line);
+      return { code, lines, links: links.filter((l) => l.code === code).map(({ route, link }) => ({ route, link })),
+        items: placed.filter(([, p]) => p.path === file.path && lines.some((n) => n >= p.from && n <= p.to)).map(([key]) => key) };
+    });
+  }
+  return out;
 }
 // A route is drawn in lanes when a step of it names who acts; a route of states has no actors.
 export const hasLanes = (route) => route?.kind !== "states" && Array.isArray(route?.steps) && route.steps.some((s) => s?.actor !== undefined);
@@ -249,11 +287,15 @@ export const blockLines = (files, owner, index, path) => {
   const file = files.find((f) => f.path === path);
   return file ? changedLines(file).filter((l) => owner.get(`${file.path}\n${address(l)}`) === index).map(lineRead).join("\n") : "";
 };
-// Which carried blocks cannot stand as carried. The previous record kept a block for the code around it too: one whose
-// unit changed — a block of it read again, changed or gone — or uses, at any remove, a unit that changed is read again,
-// and so is one with no unit in a file that holds a block read again. Each stale block gets the reason, the rest null.
+// Which carried blocks cannot stand as carried. Code was kept for the code around it too: a block whose unit changed —
+// a block of it read again, changed or gone — or uses, at any remove, a unit that changed is read again, and so is one
+// with no unit in a file that holds a block read again; a skill's script is code. A skill's Markdown page stands by
+// its lines: its block is read again when a meaning of the previous block it carries cites a line that no carried
+// block holds now, or lines that no longer stand together; what its unit uses does not count. Each stale block gets
+// the reason, the rest null.
 export function staleCarried(review, files, owner, prev) {
   const sig = (f, o, i, p) => `${p}\n${blockLines(f, o, i, p)}`;
+  const byLines = isSkillReview(files) ? staleByLines(review, files, owner, prev, sig) : null, page = (b) => /\.mdx?$/i.test(b.path);
   const carried = new Set(review.blocks.map((b, i) => b.carried === true ? sig(files, owner, i, b.path) : null).filter(Boolean));
   const changed = new Set();
   prev.review.blocks.forEach((b, i) => { if (b.unit && !(b.verdict === "keep" && carried.has(sig(prev.files, prev.owner, i, b.path)))) changed.add(b.unit); });
@@ -261,9 +303,33 @@ export function staleCarried(review, files, owner, prev) {
   const affected = new Set(changed), uses = (review.units ?? []).map((u) => [u.name, Array.isArray(u.uses) ? u.uses : []]);
   for (let grew = true; grew;) { grew = false; for (const [name, list] of uses) if (!affected.has(name) && list.some((x) => affected.has(x))) { affected.add(name); grew = true; } }
   const touched = new Set(review.blocks.filter((b) => b.carried !== true).map((b) => b.path));
-  return review.blocks.map((b) => b.carried !== true ? null
+  return review.blocks.map((b, i) => b.carried !== true ? null
+    : byLines && page(b) ? byLines[i]
     : b.unit ? (affected.has(b.unit) ? `its unit ${b.unit} changed since the previous review, or uses a unit that did` : null)
     : touched.has(b.path) ? `it has no unit, and its file holds a block read again` : null);
+}
+function staleByLines(review, files, owner, prev, sig) {
+  // Each previous line a carried block holds now, by its file and new-side number, to the line it stands on: the k-th
+  // line of a carried block is the k-th line of the kept block whose lines it reads as.
+  const kept = new Map(prev.review.blocks.map((b, j) => b.verdict === "keep" ? [sig(prev.files, prev.owner, j, b.path), j] : null).filter(Boolean));
+  const linesOf = (f, o, i, p) => { const file = f.find((x) => x.path === p); return file ? changedLines(file).filter((l) => o.get(`${p}\n${address(l)}`) === i) : []; };
+  const moved = new Map(), from = review.blocks.map((b, i) => b.carried === true ? kept.get(sig(files, owner, i, b.path)) : undefined);
+  from.forEach((j, i) => {
+    if (j === undefined) return;
+    const at = review.blocks[i].path, now = linesOf(files, owner, i, at);
+    linesOf(prev.files, prev.owner, j, at).forEach((l, k) => { if (l.kind === "add") moved.set(`${at}\n${l.new}`, now[k].new); });
+  });
+  return review.blocks.map((b, i) => {
+    const j = from[i];
+    if (j === undefined) return null;
+    for (const [n, meaning] of (Array.isArray(prev.review.blocks[j].meanings) ? prev.review.blocks[j].meanings : []).entries())
+      for (const w of Array.isArray(meaning?.witnesses) ? meaning.witnesses : []) {
+        const p = placeOf(w?.at ?? ""), lines = p ? Array.from({ length: p.to - p.from + 1 }, (_, k) => moved.get(`${p.path}\n${p.from + k}`)) : [];
+        if (!lines.length || !lines.every((line, k) => line !== undefined && line === lines[0] + k))
+          return `a line its meaning ${n + 1} cites, in ${w?.at} of the previous review, is in no carried block now, or those lines no longer stand together`;
+      }
+    return null;
+  });
 }
 
 // The previous record a continuation carries blocks from, read with its saved diff, both by their digests.
@@ -755,6 +821,9 @@ export function check(review, files, directory, trustedRepo) {
       if (l?.from === l?.to && !states) errors.push(`${lw} leads a step to itself: only a state may stay where it is`);
       if (!text(l?.via)) errors.push(`${lw} has no "via": ${states ? "the trigger that makes the move" : "how the step gets what the one before produced, with its place"}`);
       if (l?.question !== undefined) refs(lw, [l.question], questions, "question");
+      // the code the script ends with when the route takes this link, which only a script's step has
+      if (l?.exit !== undefined && (!Number.isInteger(l.exit) || l.exit < 0 || l.exit > 255)) errors.push(`${lw}: exit is the code the script ends with, an integer from 0 to 255`);
+      else if (l?.exit !== undefined && steps[l.from - 1] && laneOf(steps[l.from - 1], record) !== "script") errors.push(`${lw} has an exit, and step ${l.from} is not a script's: exit is for a link that leaves a script's step`);
       confirmations(lw, l?.confirmedBy, record, warnings);
     });
     if (links) steps.forEach((_, k) => { if (!links.some((l) => l?.from === k + 1 || l?.to === k + 1)) errors.push(`${who} step ${k + 1} is on no link`); });
@@ -763,6 +832,21 @@ export function check(review, files, directory, trustedRepo) {
   routes.forEach((route, index) => checkRoute(route, `route ${index + 1}`, routeContext));
   const skill = checkSkillComparison(review, files, prev, trustedRepo);
   errors.push(...skill.errors);
+  const meanings = checkMeanings(review, files, owner, trustedRepo);
+  errors.push(...meanings.errors);
+  warnings.push(...meanings.warnings);
+  // A block whose lines read as a previous block's holds that block's meanings again, as carry brings them; one carry
+  // left out, since a line it cites was read anew, is said again in the block or given a row in the skill comparison.
+  if (prev && !prev.fault) {
+    const before = new Map(prev.review.blocks.map((b, i) => [`${b.path}\n${blockLines(prev.files, prev.owner, i, b.path)}`, i]));
+    const rows = new Set((Array.isArray(review.skillComparison?.routes) ? review.skillComparison.routes : []).flatMap((r) => Array.isArray(r?.obligations) ? r.obligations.map((o) => o?.text) : []));
+    review.blocks.forEach((b, i) => {
+      const j = before.get(`${b.path}\n${blockLines(files, owner, i, b.path)}`), said = new Set((Array.isArray(b.meanings) ? b.meanings : []).map((m) => m?.text));
+      (j === undefined || !Array.isArray(prev.review.blocks[j].meanings) ? [] : prev.review.blocks[j].meanings).forEach((m, n) => {
+        if (!said.has(m?.text) && !rows.has(m?.text)) warnings.push(`block ${i + 1} holds the lines of the previous record's block ${j + 1}, and not its meaning ${n + 1}, «${m?.text}»: carry leaves out a meaning one of whose lines was read anew; write it again in this block, or give it a row in the skill comparison`);
+      });
+    });
+  }
   const usedPrevious = (skill.comparison?.routes ?? []).filter((r) => r.previousRoute !== null);
   if (usedPrevious.length) {
     const previous = prev.review;
@@ -814,6 +898,16 @@ export function check(review, files, directory, trustedRepo) {
     if (n > 8 && !routed.has(r.id)) warnings.push(`requirement ${r.id} is served by ${n} blocks and no route follows it: follow it through a route, so each block's part in it shows`);
   }
 
+  // A skill's script is read by its jobs and exits: a unit says what it does, and a link or an item explains each exit.
+  // An exit of a script no route steps into is left to the lists of what the script found on no route.
+  if (isSkillReview(files)) {
+    const exits = exitsByFile(review, files), stepped = new Set(routes.flatMap((r) => Array.isArray(r?.steps) ? r.steps.map((s) => fileOfStep(s, review)) : []));
+    for (const file of files.filter((f) => purposeOfPath(f.path) === "production")) {
+      if (!review.blocks.some((b) => b.path === file.path && b.unit !== undefined)) warnings.push(`${file.path}: no unit says what this script does`);
+      if (stepped.has(file.path)) for (const e of exits[file.path] ?? []) if (!e.links.length && !e.items.length)
+        for (const line of e.lines) warnings.push(`${file.path}:${line} exits ${e.code}, and no link from its step names that exit`);
+    }
+  }
   for (const file of files) {
     const loose = changedLines(file).filter((l) => !blank(l) && !owner.has(`${file.path}\n${address(l)}`));
     const of = (kind) => compact(loose.filter((l) => l.kind === kind).map(numberOf));
@@ -858,7 +952,7 @@ export function check(review, files, directory, trustedRepo) {
       warnings.push(`${m.at} uses ${m.flag}, which ${m.scriptAt} does not accept (options: ${m.options.join(", ")}): record a finding or question at the documented option`);
     ground = { found: found.length, unlisted, unseen, steps: of, checked: quotes.checked, skipped: quotes.skipped, citations, cliMismatches };
   }
-  return { errors, warnings, owner, ground, checkout, skillComparison: skill.comparison };
+  return { errors, warnings, owner, ground, checkout, skillComparison: skill.comparison, meanings: meanings.meanings };
 }
 
 export { sourceOf } from "./sources.mjs";
@@ -927,7 +1021,7 @@ export function modelOf(review, files, owner, directory) {
   return { blocks, scenarios, mechanisms: weighed, together: combinedWeight(weighed, blocks), requirements, units: (review.units ?? []).map(unit), target: (review.target_units ?? []).map(unit), screens, owner,
     questions, files: fileMeta, counters,
     unasked: { unlinked: kept.filter((b) => !b.serves.length).map((b) => b.id), assumed: kept.filter(assumed).map((b) => b.id) },
-    carried: blocks.filter((b) => b.carried === true).map((b) => b.id),
+    carried: blocks.filter((b) => b.carried === true).map((b) => b.id), exits: exitsByFile(review, files),
     purpose: { file: Object.fromEntries(fileMeta.map((f) => [f.path, f.purpose])), block: blockPurpose, counts: purposeCounts }, blockFile,
     key: keyOf(review) };
 }

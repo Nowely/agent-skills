@@ -280,7 +280,7 @@ test("a revision is not a directory snapshot", "the shared checker accepts porta
   catch (e) { return e.message.includes("directory snapshot") || e.message; }
 });
 
-test("a moved line must cite a Markdown file that carries it now, not the dispositions file or a note outside; a sibling skill's page still does",
+test("a moved line must cite a Markdown file that carries it now, not the dispositions file, a note outside or a sibling skill's page",
   "a review removed an instruction and answered it as moved with its own disposition line or an external note, and the gate passed",
   () => {
     const q = "Looking a fact up needs no more than `low`.";
@@ -296,7 +296,7 @@ test("a moved line must cite a Markdown file that carries it now, not the dispos
     return all(
       lostIn("the quote is in the dispositions file itself", t1, [LOW], "d.md"),
       lostIn("the quote is in a note outside the checked area", t2, [LOW], "d.md"),
-      lostIn("the quote is in a sibling skill's page", t3, [], "d.md"),
+      lostIn("the quote is in a sibling skill's page", t3, [LOW], "d.md"),
     );
   });
 
@@ -323,8 +323,9 @@ test("a page that a directory link lists is held to the installed-folder rule, a
     );
   });
 
-test("a line moved into a loose Markdown file beside the skill is listed as lost, and one moved into a sibling skill's page is not",
-  "any Markdown file in the skill's parent folder carried a removed line, so a stray notes.md silently stood for a disposition",
+test("a line moved into a loose Markdown file beside the skill, or into a sibling skill's page, is listed as lost",
+  "any Markdown file in the skill's parent folder carried a removed line, so a stray notes.md silently stood for a disposition; "
+    + "a sibling skill's page carried one too, though a fact is one in `<dir>`",
   () => {
     const q = "Looking a fact up needs no more than `low`.";
     const beside = (name, files) => {
@@ -340,7 +341,8 @@ test("a line moved into a loose Markdown file beside the skill is listed as lost
     return all(
       lostIn("a loose notes.md beside the skill", beside("notes.md", { "notes.md": q + "\n" }), [LOW], "d.md"),
       lostIn("the same words with no disposition", beside("notes.md", { "notes.md": q + "\n" }), [LOW]),
-      lostIn("a sibling skill's page", beside("other/SKILL.md", { "other/SKILL.md": page("name: other\n" + DESC, q + "\n") }), [], "d.md"),
+      lostIn("a sibling skill's page", beside("other/SKILL.md", { "other/SKILL.md": page("name: other\n" + DESC, q + "\n") }), [LOW], "d.md"),
+      lostIn("the line itself in a sibling skill's page", beside("other/SKILL.md", { "other/SKILL.md": page("name: other\n" + DESC, "| `low` | fact lookup |\n") }), [LOW]),
     );
   });
 

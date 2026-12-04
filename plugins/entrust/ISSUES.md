@@ -7,6 +7,112 @@ description. Remove an entry when its fix lands and enters `CHANGELOG.md`.
 Path shorthand used in older entries: `orchestrate/…` or `codex/…` means `plugins/entrust/plugin/skills/…`; `evals/`
 and `research/` sit under `plugins/entrust/`.
 
+## E246. review's row warning reads fences only in the lines the saved diff shows, so a fence outside a change's hunk misleads it
+
+**Observed for the first case, inferred from reading for the second.** `review/scripts/skill-comparison.mjs`,
+`fencedLines` and `cutWarnings`: the side `checkMeanings` reads is the saved diff's new side (`sourceSide`, also with a
+trusted repository), and at a line it does not show the fence scan starts again outside a block.
+- A `|` line inside a fenced code block whose opening fence lies outside the hunk still warns as a table row: a
+  verifier reproduced it with a hunk `@@ -6,5 +6,6 @@`, a fence opened at line 3 and an added row at line 9.
+- A closing fence seen without its opener opens a block, so real rows after it go unwarned.
+- A review of a whole skill, diffed against the empty tree, shows every line and is unaffected.
+
+**Issue text.** When the trusted checkout holds the page at the reviewed head, scan its fences in the whole file;
+otherwise skip the row warning on a page whose hunks start in an unknown fence state. Add a case for each.
+
+## E245. Findings of a blind reader of rnd's meanings that wait for the real-use PR
+
+**Inferred from reading, by two agents.** In iteration 6 of the skill-review research, one reader given only the
+meanings, requirements and routes of iteration 5's review record of rnd at `9d2c878`, blind to the review's findings,
+returned 20 findings on rnd's text, each with its meanings, their places and a one-line change
+(`research/2026-11-30-skill-review/iter6/t2/return.md`). A verifier then read each against rnd at `e7576fc` and the
+owner's decisions (`research/2026-11-30-skill-review/iter6/t2v/return.md`). Left out here: 1 and 2, fixed since
+(b627fcc, by the owner's answer to the review's Q5; 612a802); 6, 11 and 12, decided (D27; D2 and D9; Q3's
+`return-list`, item 36); 8, 9 and 13, refuted (Claude's adapter settles step 4's check, research.md allows a
+restriction, and with no record both readings act alike); 16, fixed in the change that gave these states (step 9 now
+names the scorecard, the count of `answers.md`'s departures and the returns that keep marks on matters decided).
+What still stands, by file and section under `rnd/` with lines at `e7576fc`; only 14 makes an agent act wrongly:
+
+- **3.** In part: the user's word and the list of what goes have three names each, none defined in `SKILL.md` Terms
+  (`:24-34`), against `references/writing.md` (`:14`, one word for one thing): "the user's saved words" (step 6
+  `:120`), "attributable decision" (`:121`; `references/reflection.md` `:73`), "attributable words" (step 7 `:128`);
+  "saved list of what goes" (`:120-121`), "approved removal-list item" (`:128`), "saved in the messages file with the
+  user's word on it" (step 2 `:99`). The other half, steps 6 and 7's export wording, is fixed since b627fcc (Q2).
+- **4.** In part: a retro in a later session cannot find that session's inputs. The run directory has no location
+  (`SKILL.md` Terms `:32`); the step-2 file has no name (step 2 `:89`) and goes by "the messages file" (`:99`;
+  `references/reflection.md` `:13`) and "step 2's file" (`SKILL.md` step 9 `:144`); rnd links no adapter page for the
+  transcript (`references/reflection.md` "The auditor" `:46`, "A retro" `:136-138`). A retro in the session that ran
+  has all three.
+- **5.** "The plan says how `unknown` counts", and neither the plan's list (`SKILL.md` step 2 `:94-102`) nor the
+  rule's (`references/research.md` "Record before the measured runs" `:81-93`) has that item: `references/research.md`
+  "Assess" (`:131-132`).
+- **7.** In part: the privacy condition stands twice, against `references/writing.md` (`:15`, a fact has one place):
+  `SKILL.md` step 2 (`:91-93`) and the privacy reader's row (`:63`); and "leave the machine" has no limit:
+  `references/research.md` "Privacy" (`:156-157`). The two readings it saw of explicit authorization are refuted:
+  `references/reflection.md` (`:161`) puts each `private` line to the user.
+- **10.** In part: the lens offer of `SKILL.md` Agents (`:48-49`) and step 2 (`:95`) is restated in
+  `references/reflection.md` "Lenses" (`:86-88`), against `references/writing.md` (`:15`). No contradiction: the lens
+  row (`SKILL.md` `:64`) links the section that opens with the scorecard exclusion.
+- **14.** A Change that brings an unfamiliar procedure settles its design without the review of prior work that
+  `references/research.md` "Review prior work" (`:33-34`) asks for: the only ways in are step 2's sources bullet, "on
+  Create" (`SKILL.md` `:96-98`), and the Research route; the prior art lens (`references/reflection.md` `:99`) covers
+  a Change made because of a source.
+- **15.** A retro "on this session" (`SKILL.md` step 9 `:147`) starts the auditor and the request reader on the
+  session step 8 already read, with the same questions (`references/reflection.md` "A retro" `:136-141`), and nothing
+  says what it adds.
+- **17.** In part: one fact in two places, against `references/writing.md` (`:15`): handling a finding (`SKILL.md`
+  step 8 `:132-135`; `references/reflection.md` "What a mark makes you do" `:76-77`); "never the expected answer"
+  (`SKILL.md` `:46`; `references/writing.md` `:35`); the judgement override (`SKILL.md` `:67-68`;
+  `references/writing.md` `:37`).
+- **18.** In part: `references/research.md` (unchanged since `9d2c878`) says "claim no more than the evidence shows"
+  at `:42`, `:49`, `:58`, `:64-65`, `:68-69`, `:82-83`, `:102`, `:138` and `:151`, which by `references/writing.md`
+  (`:12`) become one concept. Its three pairs said twice are refuted: each pair is two stages.
+- **19.** Terms in several senses, or undefined: `default` (`SKILL.md` Agents `:48`; `references/writing.md` `:36`),
+  "pass" (`references/reflection.md` `:90-91`; `references/research.md` `:128`, `:131`), "budget"
+  (`references/research.md` `:8`, `:86`, beside `SKILL.md` `:102`), "the observation of a Change"
+  (`references/reflection.md` `:118`, `:146`).
+- **20.** In part: lines no step uses: `references/research.md` `:4-5` (a repository path on an installed page),
+  `:9-13` (the heading order again) and `:151` (the hash caveat); `references/reflection.md` `:6-8` (a contents list).
+  Removing one needs the user's word (`references/writing.md` `:50`).
+
+**Issue text.** Change each finding above by rnd's writing page, starting with 14, or record the owner's word that it
+stays; a line goes only on the user's word.
+
+## E244. review's `check` refuses a witness of several lines that `report.mjs witness` wrote, when a line leaves an apostrophe or a backtick open
+
+**Evidence, level 3.** `report.mjs witness` fills a meaning's witness with its full lines joined by newlines
+(`review/scripts/report.mjs:345`). `check` reads every `{at, quote}` of the record at its place
+(`review/scripts/review.mjs:906`, through `checkQuotes`): `standsAt` joins the cited lines with nothing between them
+(`review/scripts/ground.mjs:135`) and compares both through `strip` (`:24-36`), which drops white space except inside
+what it takes for a string, opened by `'`, `"` or a backtick. A prose apostrophe ("the user's"), or a code span that
+runs past the line's end, opens such a string, so the quote keeps its newline and the joined file lines have none,
+and the witness is refused as not at its place. `checkQuotes` on a small page: of four witnesses of two or three
+lines, the three whose first or middle line holds an apostrophe or an unclosed backtick are mismatches, and the one
+whose backticks close on their line stands. The review v3 run on rnd at `9d2c878`
+(`research/2026-11-30-skill-review/iter5/run/run.md`) met it in its first turn, on witnesses whose first line held an
+apostrophe or a backtick, while review v3 was frozen for the run; its record cites each witnessed line as a witness
+of its own.
+
+**Issue text.** A multi-line witness that `report.mjs witness` wrote from the saved diff must pass `check`. Compare a
+quote of several lines line by line, or join the file's lines with the newline the quote keeps, and add a case with an
+apostrophe and one with a code span across a line break.
+
+## E243. A typo fixed in a word of three letters or fewer is a lost line to rnd's gate, so a Repair of it becomes a Change
+
+**Evidence, level 3.** `respelt` carries a line that differs by one misspelt word only when that word has four
+letters or more (`rnd/scripts/check.mjs:351`). On two copies of a small skill, "Fix teh typo here in this long line of
+text." changed to "the" is listed `LOST`, exit 1, and the same line with "recieve" changed to "receive" is carried.
+The review v3 run on rnd at `9d2c878` (`research/2026-11-30-skill-review/iter5/run/run.md`) found it by a probe,
+finding `typo-3`. A typo is a Repair (`rnd/SKILL.md:20`), whose row says a line the gate lists makes it a Change, so
+the fix goes back to step 2 with a plan and agents. The review's critic found both fixes the reviewer first proposed
+worse than this cost: a `moved` answer to the corrected place is read by no one on Repair, which has no step 7, and the
+script does not compare values ("ten" changed to "two" passes with such an answer); a threshold under four letters
+more often takes one real word for a misspelling of another.
+
+**Issue text.** No change to the code or the text: this entry records the threshold's cost, a typo in a word of
+three letters or fewer fixed as a Change. A fix must neither let a changed value through on a route no reader reads
+nor lower the four-letter threshold.
+
 ## E242. `orchestrate/references/external.md` (33.7k) stays on the orchestrate page, not with the adapters
 
 **Evidence, level 2 (read).** The approved phase B plan moved `external.md` to the adapters. It stays in
@@ -223,9 +329,9 @@ has already lost a line, so `FAIL` and exit 1 are right there for another reason
 `ok` with exit 1. Use one `failed = lost.length || problems.length` for both, and add a case with an unchanged skill
 and one unparsed dispositions line, expecting `FAIL` and exit 1.
 
-## E204. Seven places of rnd's gate script and step 6 say something the code does not do
+## E204. Six places of rnd's gate script and step 6 say something the code does not do
 
-**Evidence, level 3 for two, level 1 for five.** The project's rule is that a page says what the code does. At
+**Evidence, level 3 for four, level 1 for two.** The project's rule is that a page says what the code does. At
 `08ee1d4`: (1) `rnd/scripts/check.mjs:277-278` ends "the quality read is what catches it", and no rnd agent reads for
 that (`grep quality` over the skill gives only `:278` and `rnd/references/research.md:145`); a changed word that is the
 last of its kind in the tree passes with nothing listed, exit 0 (research/2026-11-30-skill-review/iter1/review/logs/reviewer-runs.txt:40-43, `xhigh` to `high`);
@@ -233,16 +339,16 @@ last of its kind in the tree passes with nothing listed, exit 0 (research/2026-1
 named line and the four after it (`:402`): a quote one line above is refused with that message
 (research/2026-11-30-skill-review/iter1/review/logs/reviewer-runs.txt:27-31); (3) `:7-8`, "its file is not read further", where rule 12 does read the links of such a
 page; (4) `:23-25` names three exports, and the file exports thirteen, twelve of which the Claude adapter imports
-(`claude/scripts/check-skill.mjs:6`); (5) `:270-272` and `:378-379`, "a loose Markdown file carries no line", though a
-linked shared page inside the installation does; (6) `rnd/SKILL.md:116`, "stands nowhere in `<dir>` now", though a
-neighbouring skill and a linked page also carry a line; (7) `:22-23`, "Each rule's title names what it rests on", and
-the titles of rules 8, 11 and 12 name no source. Items 3 and 5 were reproduced by the design helper
-(`research/2026-11-30-skill-review/iter1/review/helpers/return-design.md`, G13a and G13d).
+(`claude/scripts/check-skill.mjs:6`); (5) `rnd/SKILL.md:116`, "stands nowhere in `<dir>` now", though a page that
+`<dir>` links also carries a line; (6) `:22-23`, "Each rule's title names what it rests on", and the titles of rules
+8, 11 and 12 name no source. Items 1 and 2 were run by the reviewer, and items 3 and 5 reproduced by the design
+helper (`research/2026-11-30-skill-review/iter1/review/helpers/return-design.md`, G13a and G13h); items 4 and 6 are
+read.
 
-**Issue text.** The header, comments and step 6 of rnd's format and gate script say seven things that the code does
+**Issue text.** The header, comments and step 6 of rnd's format and gate script say six things that the code does
 not do. Bring each to the code: `:278` ("nobody in rnd catches it"), `:406` ("on the named line or the four after it"),
-`:7-8`, `:23-25`, `:270-272`, `:378-379`, `rnd/SKILL.md:116`, and give the titles of rules 8, 11 and 12 their basis or
-change `:22-23`. No behaviour changes.
+`:7-8`, `:23-25`, `rnd/SKILL.md:116`, and give the titles of rules 8, 11 and 12 their basis or change `:22-23`. No
+behaviour changes.
 
 ## E203. `--installed` has no sentence naming who sets it, why the default cannot decide and what breaks
 
@@ -322,17 +428,15 @@ there, and the second disjunct follows from the first. A mutant without the refu
 **Issue text.** `check.mjs:398-399` refuses what `:400` refuses, with another message. Remove them and `isBaseDir`, or
 keep them for the clearer message and pin it with a case.
 
-## E197. A change that answers rnd's request reader at delivery is read by no one, and the retro and delivery treat its `unknown` rows differently
+## E197. A change that answers rnd's request reader at delivery is read by no one
 
 **Evidence, level 2: one fresh reader.** At step 8 a row of the request reader's is answered with a change and the
 route's checks rerun (`rnd/SKILL.md:126-127`), but nothing says whether the reader reads again, and step 9 reports
-each agent's marks (`:135`), which then describe the delivery before the change. Step 8 answers `part`, `not met` and
-`unknown` rows (`:126`), while a retro reports only `part` and `not met` (`rnd/references/reflection.md`, "A
-retro", step 4). The second request reader at the delivery of this change found both
-(`research/2026-11-29-real-use/delivery/request-reader-2.md`, findings 2 and 4).
+each agent's marks (`:135`), which then describe the delivery before the change. The second request reader at the
+delivery of this change found it (`research/2026-11-29-real-use/delivery/request-reader-2.md`, finding 2).
 
 **Issue text.** When rnd's request reader at delivery leads to a change, say whether it reads the result again or
-the report says its marks predate the change; and give its `unknown` rows one treatment in a retro and at delivery.
+the report says its marks predate the change.
 
 ## E196. rnd's plan names a lens whose condition can come to hold, and the critic of direction's second start is offered after a round
 

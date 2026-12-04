@@ -1,0 +1,12 @@
+$ node plugins/entrust/plugin/skills/rnd/scripts/check.mjs plugins/entrust/plugin/skills/rnd --installed plugins/entrust/plugin
+ok    plugins/entrust/plugin/skills/rnd: 8 of 8 rules passed, 4 file(s) read; name 3/64, description 521/1024, body 134/499 lines
+exit 0
+$ node plugins/entrust/plugin/skills/rnd/scripts/check.mjs plugins/entrust/plugin/skills/rnd --against /tmp/entrust/agent-skills/run-f9457f71c265/iter5/loop/base-rnd --dispositions /tmp/entrust/agent-skills/run-f9457f71c265/iter5/loop/dispositions.txt --installed plugins/entrust/plugin
+ok    plugins/entrust/plugin/skills/rnd against /tmp/entrust/agent-skills/run-f9457f71c265/iter5/loop/base-rnd: 0 line(s) lost, 8 answered by a disposition
+exit 0
+$ node scripts/skills.test.mjs
+79 pages read, 16 skills; 12 of 12 passed
+exit 0
+$ node plugins/entrust/evals/skill-check.test.mjs
+all 24 passed
+exit 0

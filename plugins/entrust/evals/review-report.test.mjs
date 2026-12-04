@@ -12,14 +12,14 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { ROOT, registry, runCases, skip, summarize } from "./lib/harness.mjs";
 import { prepare } from "./review/prepare.mjs";
-import { reportFixtures, hostileFixture, skillComparisonFixture } from "./review/report-fixtures.mjs";
+import { reportFixtures, hostileFixture, meaningsFixture, skillComparisonFixture } from "./review/report-fixtures.mjs";
 import { CATALOGS, LABELS, labelsOf, languageOf } from "../plugin/skills/review/scripts/labels.mjs";
-import { check, edgesOf, hasLanes, laneOf, modelOf, routeMatrix, weightOverview, sourceOf, ACTORS, LANES, BLOCK_KINDS, REQUIREMENT_STATES, PROVENANCES, CHALLENGERS, DIRECTIONS, EVIDENCE, MECHANISM_CHANGES, OUTCOMES, SHOTS, SOURCES, UNIT_VERDICTS, VERDICTS, QUESTION_KINDS, COVERAGE_KINDS, PURPOSES, purposeOfPath } from "../plugin/skills/review/scripts/review.mjs";
+import { check, edgesOf, exitsOf, hasLanes, isSkillReview, laneOf, modelOf, routeMatrix, weightOverview, sourceOf, ACTORS, LANES, BLOCK_KINDS, REQUIREMENT_STATES, PROVENANCES, CHALLENGERS, DIRECTIONS, EVIDENCE, MECHANISM_CHANGES, OUTCOMES, SHOTS, SOURCES, UNIT_VERDICTS, VERDICTS, QUESTION_KINDS, COVERAGE_KINDS, PURPOSES, purposeOfPath } from "../plugin/skills/review/scripts/review.mjs";
 import { page } from "../plugin/skills/review/scripts/page.mjs";
 import { createSyntax, highlight } from "../plugin/skills/review/scripts/highlight.mjs";
 import { parseDiff } from "../plugin/skills/review/scripts/diff.mjs";
 import { candidatesOf, checkoutOf, checkQuotes, citationsOf, cliEvidenceOf, driftOf, entriesOf } from "../plugin/skills/review/scripts/ground.mjs";
-import { SKILL_FATES } from "../plugin/skills/review/scripts/skill-comparison.mjs";
+import { checkMeanings, structuralLine, SKILL_FATES } from "../plugin/skills/review/scripts/skill-comparison.mjs";
 
 const { cases: TESTS, test } = registry();
 const SKILL = path.join(ROOT, "skills", "review"), SCRIPT = path.join(SKILL, "scripts", "report.mjs");
@@ -1558,6 +1558,8 @@ process.on("exit", () => fs.writeFileSync(${JSON.stringify(asked)}, JSON.stringi
       computed.push(...JSON.parse(fs.readFileSync(asked, "utf8")).filter((key) => !Object.hasOwn(LABELS, key) && key !== "toJSON"));
     }
     const asking = new Set([...named, ...built]);
+    // A skill's review reads a key's `<key>.skill` variant wherever it asks for the key: labelsOf and the runtime's L.
+    for (const key of [...asking]) if (Object.hasOwn(LABELS, `${key}.skill`)) asking.add(`${key}.skill`);
     const missing = [...new Set([...asking, ...computed])].filter((key) => !Object.hasOwn(LABELS, key) || !Object.hasOwn(CATALOGS.ru, key));
     if (missing.length) return `asked for, but not in both catalogs: ${missing.join(", ")}`;
     const unused = Object.keys(LABELS).filter((key) => !asking.has(key));
@@ -1938,7 +1940,9 @@ test("the page that tells a reviewer what to write names every word the check ac
   "the vocabulary lives in the check; a page that teaches another word sends the reviewer into a refusal",
   () => {
     const page = fs.readFileSync(path.join(SKILL, "references", "report-data.md"), "utf8");
-    const absent = [...VERDICTS, ...UNIT_VERDICTS, ...DIRECTIONS, ...EVIDENCE, ...SOURCES, ...CHALLENGERS, ...OUTCOMES, ...QUESTION_KINDS, ...COVERAGE_KINDS, ...ACTORS].filter((word) => !page.includes(`\`${word}\``));
+    // and the fields a skill's reading adds: a block's meanings with their witnesses, and a link's exit
+    const absent = [...VERDICTS, ...UNIT_VERDICTS, ...DIRECTIONS, ...EVIDENCE, ...SOURCES, ...CHALLENGERS, ...OUTCOMES, ...QUESTION_KINDS, ...COVERAGE_KINDS, ...ACTORS,
+      "meanings", "witnesses", "exit"].filter((word) => !page.includes(`\`${word}\``));
     if (absent.length) return `report-data.md does not name ${absent.join(", ")}`;
     const example = /\n {4}\{\n[\s\S]*?\n {4}\}\n/.exec(page);
     // The example carries the optional fields of the decision cards too; the minimal REVIEW renders without them.
@@ -2252,5 +2256,493 @@ test("the Shiki syntax is sequence-wide per hunk, deterministic, and falls back 
     })();
   });
 
+
+// ---- a skill read by meaning (iteration 5): its pages' meanings, its scripts' jobs and exits
+// The meanings fixture in a directory of its own, beside its saved diff and the task; `write` replaces the record there.
+const meaningsAt = (edit = () => {}) => {
+  const { record, diff, beside, facts } = meaningsFixture(), dir = fs.mkdtempSync(path.join(run, "meanings-")), target = path.join(dir, "review.json");
+  for (const [file, bytes] of Object.entries({ ...beside, "source.diff": diff })) fs.writeFileSync(path.join(dir, file), bytes);
+  edit(record, facts);
+  const write = (r) => fs.writeFileSync(target, JSON.stringify(r));
+  write(record);
+  return { record, diff, files: parseDiff(diff), facts, dir, target, write, run: (mode) => report(mode, target) };
+};
+// A file's added lines in an all-added diff, and an all-added diff section of a file: the next heads of a continuation.
+const pageLinesOf = (text, file) => { const rest = text.split(`+++ b/${file}\n`)[1].split("\n").slice(1); return rest.slice(0, rest.findIndex((l) => !l.startsWith("+")) >>> 0).map((l) => l.slice(1)); };
+const addedSection = (file, lines) => [`diff --git a/${file} b/${file}`, "new file mode 100644", "--- /dev/null", `+++ b/${file}`, `@@ -0,0 +1,${lines.length} @@`, ...lines.map((l) => `+${l}`)].join("\n");
+const warningsOf = (stderr) => stderr.split("\n").filter((line) => line.startsWith("warning: ")).map((line) => line.slice(9));
+const EXIT_2 = "skills/demo/scripts/check.mjs:8 exits 2, and no link from its step names that exit";
+
+test("a skill's page is read by meaning: a line with two duties gives two meanings, a meaning may run on into the next block, and the model and the printout hold each under its block with the totals by page",
+  "a line belonged to one block with one description, so a passage that promises two things showed one, and a later revision had no list to give fates to",
+  () => {
+    const m = meaningsAt(), done = m.run("render");
+    if (done.status !== 0) return done.stderr;
+    if (warningsOf(done.stderr).join("\n") !== EXIT_2) return `warnings: ${done.stderr}`;
+    const { errors, meanings } = check(m.record, m.files, m.dir);
+    if (errors.length) return errors.join("; ");
+    // SKILL.md has 21 added lines; 1, 4 (frontmatter fences), 5 (heading), 10, 15, 18 (blank), 11 and 12 (a table's header
+    // and delimiter) and 19, 21 (a code fence) need no meaning; limits.md has 4, its heading needs none.
+    const want = [{ path: m.facts.page, count: 12, cover: 11, structural: 10 }, { path: m.facts.limits, count: 3, cover: 3, structural: 1 }];
+    if (meanings?.count !== 15 || JSON.stringify(meanings.files) !== JSON.stringify(want)) return `totals ${JSON.stringify(meanings && { count: meanings.count, files: meanings.files })}`;
+    const two = meanings.byBlock[2];
+    if (two.map((x) => [x.n, x.lines.join()]).join(" ") !== "1,7 2,7 3,8 4,9,13,14" || meanings.byBlock[5] !== undefined
+      || JSON.stringify(two[3].witnesses.map(({ at, from, to }) => [at, from, to])) !== JSON.stringify([[`${m.facts.page}:9`, 9, 9], [`${m.facts.page}:13-14`, 13, 14]]))
+      return `block 2 ${JSON.stringify(two)}`;
+    const out = done.stdout;
+    const lines = ["  - B2.1 Ask the user before uploading. (skills/demo/SKILL.md:7)", "  - B2.2 Stop when the user refuses. (skills/demo/SKILL.md:7)",
+      "  - B2.4 Upload the file only within the limits of the table. (skills/demo/SKILL.md:9, skills/demo/SKILL.md:13-14)",
+      "Meanings: 15. skills/demo/SKILL.md: 12 meanings cover all 11 lines that need one; skills/demo/references/limits.md: 3 meanings cover all 3 lines that need one. Lines witnessed by two or more meanings: 3. Meanings that run past their block: 1."];
+    const missing = lines.filter((line) => !out.includes(line));
+    if (missing.length) return `missing ${JSON.stringify(missing)}`;
+    // under its own block: B2's meanings follow B2's line, and the script's block lists none
+    const map = out.slice(out.indexOf("## Change map"));
+    if (!(map.indexOf("- B2 `") < map.indexOf("  - B2.1 ") && map.indexOf("  - B2.4 ") < map.indexOf("- B3 `")) || /  - B5\.1/.test(map)) return map;
+    return true;
+  });
+
+test("check refuses a meaning that does not hold: a changed quote, a missing meaning, a witness in another file, a first line another block owns, meanings on a script or on a block with no added line, and a malformed entry",
+  "a reading the check cannot bind to the lines is a description again: a drift in the text, a line no meaning covers or a meaning filed under another block would pass unseen",
+  () => {
+    const m = meaningsAt(), page = m.facts.page, line = (n) => m.diff.split(`+++ b/${page}`)[1].split("\n").slice(2)[n - 1].slice(1);
+    const cases = [
+      [(r) => { r.blocks[1].meanings[0].witnesses[0].quote += "s"; }, `block 2 meaning 1 witness 1: ${page}:7: the quote differs at line 7 in this revision's saved diff`],
+      [(r) => { r.blocks[1].meanings.splice(2, 1); }, `${page}: no meaning covers added 8`],
+      [(r) => { r.blocks[1].meanings[2].witnesses = [{ at: `${m.facts.limits}:2`, quote: "- At most 2 files per upload." }]; }, `block 2 meaning 3 witness 1: ${m.facts.limits}:2 is in ${m.facts.limits}, and its block's page is ${page}`],
+      [(r) => { r.blocks[1].meanings[0].witnesses = [{ at: `${page}:6-7`, quote: `${line(6)}\n${line(7)}` }]; }, `block 2 meaning 1: its first line, ${page}:6, is not an added line of block 2`],
+      [(r) => { r.blocks[4].meanings = [{ text: "Exits 2 on a bad call.", witnesses: [{ at: `${m.facts.script}:8`, quote: "  process.exit(2);" }] }]; }, `block 5: meanings are for a Markdown page (.md, .mdx), and ${m.facts.script} is not one`],
+      [(r) => { r.blocks[1].meanings = []; }, "block 2: meanings is a nonempty list of {text, witnesses}"],
+      [(r) => { r.blocks[1].meanings[0].kind = "condition"; }, "block 2 meaning 1: a meaning is {text, witnesses}"],
+      [(r) => { r.blocks[1].meanings[0].text = " "; }, "block 2 meaning 1: a meaning is {text, witnesses}"],
+      [(r) => { delete r.blocks[1].meanings[0].witnesses; }, "block 2 meaning 1 witness: give a nonempty list of {at, quote}"],
+    ];
+    for (const [alter, want] of cases) {
+      const bad = structuredClone(m.record);
+      alter(bad);
+      m.write(bad);
+      const checked = m.run("check");
+      if (checked.status !== 1 || !checked.stderr.includes(want)) return `expected «${want}»: ${checked.status} ${checked.stderr}`;
+    }
+    // A block with removed lines only has no line a meaning could stand on.
+    const diffText = ["diff --git a/skills/x/SKILL.md b/skills/x/SKILL.md", "--- a/skills/x/SKILL.md", "+++ b/skills/x/SKILL.md", "@@ -1,2 +1,2 @@", "-Old rule.", "+New rule.", " Kept.", ""].join("\n");
+    const files = parseDiff(diffText), record = { ...twoUnits(diffText, [{ path: "skills/x/SKILL.md", removed: "1", does: "Drops the old rule.", serves: [1], verdict: "keep", meanings: [{ text: "x", witnesses: [{ at: "skills/x/SKILL.md:1", quote: "New rule." }] }] },
+      { path: "skills/x/SKILL.md", added: "1", does: "The new rule.", serves: [1], verdict: "keep" }]), units: [] };
+    const { errors } = check(record, files, m.dir);
+    return errors.includes("block 1: meanings are for a block with added lines, and it has none") || errors.join("; ");
+  });
+
+test("a line needs no meaning when it is structural by one rule — blank, a heading, a fence, a table's delimiter row and the header above it — and a carried block's lines need theirs",
+  "a rule that asked a meaning of every line would fill a page that opens on meanings with entries that say nothing, and one that skipped a table row would let a value go unread",
+  () => {
+    const { diff, facts } = meaningsFixture(), lines = diff.split(`+++ b/${facts.page}`)[1].split("\n").slice(2, 23).map((l) => l.slice(1));
+    const structural = lines.map((_, i) => i + 1).filter((n) => structuralLine(lines, n - 1));
+    if (structural.join() !== "1,4,5,10,11,12,15,18,19,21") return `structural ${structural}`;
+    for (const [text, next, want] of [["  ```js", undefined, true], ["~~~", undefined, true], ["#tag is not a heading", undefined, false], ["| a | b |", "| c | d |", false],
+      ["| a | b |", "| :--- | ---: |", true], ["a | b", "--- | ---", true], ["- a list item", undefined, false], ["   ", undefined, true]])
+      if (structuralLine([text, next], 0) !== want) return `«${text}» above «${next}» is ${want ? "" : "not "}structural`;
+    // a block without meanings leaves its lines uncovered, carried or not: carry brings a carried block's meanings with it
+    const m = meaningsAt((r) => { delete r.blocks[2].meanings; }), owner = check(m.record, m.files, m.dir).owner;
+    for (const carried of [false, true]) {
+      m.record.blocks[2].carried = carried;
+      const open = checkMeanings(m.record, m.files, owner).errors;
+      if (open.join() !== `${facts.page}: no meaning covers added 16-17, 20`) return `carried ${carried}: ${open}`;
+    }
+    return true;
+  });
+
+test("a skill's record with no meanings checks with one warning a page, a large kept block with meanings is not warned of as one verdict, and a code review gets neither",
+  "an error for every page without meanings would refuse the archived records; with no warning a review of a skill could leave its pages unread unseen",
+  () => {
+    const m = meaningsAt((r) => r.blocks.forEach((b) => { delete b.meanings; })), done = m.run("check");
+    const want = [`${m.facts.page}: 11 added lines of a skill's page have no meanings`, `${m.facts.limits}: 3 added lines of a skill's page have no meanings`, EXIT_2];
+    if (done.status !== 0 || warningsOf(done.stderr).sort().join("\n") !== want.sort().join("\n")) return `${done.status} ${done.stderr}`;
+    if (!isSkillReview(m.files) || isSkillReview(parseThemeDiff())) return "isSkillReview reads the wrong diffs";
+    // 40 kept lines under one verdict, each a rule of its own
+    const dir = fs.mkdtempSync(path.join(run, "large-")), rules = Array.from({ length: 40 }, (_, i) => `- Rule ${i + 1}.`);
+    const text = ["diff --git a/skills/x/SKILL.md b/skills/x/SKILL.md", "new file mode 100644", "--- /dev/null", "+++ b/skills/x/SKILL.md", "@@ -0,0 +1,40 @@", ...rules.map((r) => `+${r}`), ""].join("\n");
+    fs.writeFileSync(path.join(dir, "source.diff"), text);
+    const block = { path: "skills/x/SKILL.md", added: "1-40", does: "The rules.", serves: [1], verdict: "keep" };
+    const listed = { ...block, meanings: rules.map((r, i) => ({ text: r.slice(2), witnesses: [{ at: `skills/x/SKILL.md:${i + 1}`, quote: r }] })) };
+    const run40 = (b) => { fs.writeFileSync(path.join(dir, "review.json"), JSON.stringify({ ...twoUnits(text, [b]), units: [] })); return report("check", path.join(dir, "review.json")); };
+    const quiet = run40(listed), loud = run40(block);
+    if (quiet.status !== 0 || warningsOf(quiet.stderr).length) return `with meanings: ${quiet.stderr}`;
+    return loud.status === 0 && /block 1 \(skills\/x\/SKILL\.md \+1-40\) keeps 40 lines under one verdict/.test(loud.stderr) && loud.stderr.includes("skills/x/SKILL.md: 40 added lines of a skill's page have no meanings")
+      || `without meanings: ${loud.stderr}`;
+  });
+
+test("check warns of the two cuts the rule of one meaning decides by form: a table row fewer meanings witness than it has filled cells after the first, and a frontmatter value more than one meaning witnesses; a row cut by cell, one meaning a value, a `|` line inside a fenced code block and a carried block's lines stay quiet",
+  "two readers cut 111 units apart where the rule decides 81 of them, and the record followed it in 2 of 15 places: eight agent rows of four filled cells cut in two each and a description cut in three checked clean",
+  () => {
+    const page = "skills/x/SKILL.md", lines = ["---", "name: x", "description: >-", "  Uploads a file the user names.", "  Note: not for deleting one.", "  Asks before each upload.",
+      "metadata:", '  version: "1.0.0"', "---", "| Agent | Runs when | Start | Model |", "|---|---|---|---|", "| reader | a Change | default | strongest |", "| auditor | every route | offer | |",
+      "```markdown", "| example | a | b |", "```"];
+    const text = [`diff --git a/${page} b/${page}`, "new file mode 100644", "--- /dev/null", `+++ b/${page}`, `@@ -0,0 +1,${lines.length} @@`, ...lines.map((l) => `+${l}`), ""].join("\n");
+    const dir = fs.mkdtempSync(path.join(run, "cut-")), at = (from, to = from) => ({ at: `${page}:${from}${to === from ? "" : `-${to}`}`, quote: lines.slice(from - 1, to).join("\n") });
+    fs.writeFileSync(path.join(dir, "source.diff"), text);
+    const meaning = (words, ...witnesses) => ({ text: words, witnesses });
+    const checked = (meanings) => {
+      fs.writeFileSync(path.join(dir, "review.json"), JSON.stringify({ ...twoUnits(text, [{ path: page, added: `1-${lines.length}`, does: "The skill.", serves: [1], verdict: "keep", meanings }]), units: [] }));
+      return report("check", path.join(dir, "review.json"));
+    };
+    const name = meaning("The skill is named x.", at(2)), version = meaning("The skill's version is 1.0.0.", at(7, 8));
+    // a `|` line inside a fence is an example, no table row: one meaning for the block
+    const example = meaning("The page shows an example row of results.", at(14, 16));
+    // by the rule: one meaning a frontmatter value, the indented «Note:» part of the description's value; one a filled cell
+    const byRule = checked([name, meaning("The skill uploads a file the user names, after asking, and does not delete one.", at(3, 6)), version,
+      meaning("The reader runs on a Change.", at(12)), meaning("The reader starts by default.", at(12)), meaning("The reader runs on the strongest model.", at(12)),
+      meaning("The auditor runs on every route.", at(13)), meaning("The auditor is offered.", at(13)), example]);
+    if (byRule.status !== 0 || warningsOf(byRule.stderr).length) return `cut by the rule: ${byRule.status} ${byRule.stderr}`;
+    // as iteration 5's record cut them: the description in three (B1.2-B1.4), a row by two of its cells or whole (B5.9)
+    const cut = [name, meaning("The skill uploads a file the user names.", at(3, 4)), meaning("The skill does not delete a file.", at(5)), meaning("The skill asks before each upload.", at(6)), version,
+      meaning("The reader runs on a Change.", at(12)), meaning("The reader starts by default on the strongest model.", at(12)), meaning("The auditor runs on every route and is offered.", at(13)), example];
+    const whole = checked(cut);
+    const want = [`${page}:3-6: 3 meanings witness the frontmatter value of description; a value in frontmatter gives one`,
+      `${page}:12: a table row with 3 filled cells after the first is witnessed by 2 meanings; a row gives one for each that holds a rule`,
+      `${page}:13: a table row with 2 filled cells after the first is witnessed by 1 meaning; a row gives one for each that holds a rule`];
+    if (whole.status !== 0 || warningsOf(whole.stderr).join("\n") !== want.join("\n")) return `cut as the record did: ${whole.status} ${whole.stderr}`;
+    // a continuation's carried block keeps the cut the previous record made and is not read again: neither cut asks an
+    // answer of its lines, while a block read again on the same page is still warned of
+    const files = parseDiff(text), split = { ...twoUnits(text, [{ path: page, added: "1-12", does: "The skill and its reader.", serves: [1], verdict: "keep", meanings: cut.slice(0, 7) },
+      { path: page, added: "13-16", does: "The auditor and an example.", serves: [1], verdict: "keep", meanings: cut.slice(7) }]), units: [] };
+    const owner = check(split, files, dir).owner;
+    split.blocks[0].carried = true;
+    const carried = checkMeanings(split, files, owner).warnings;
+    return carried.join("\n") === want[2] || `a carried block: ${carried.join("; ")}`;
+  });
+
+test("export writes the owner's chat answers as the page's export, decisions-<key>.json beside the record with the record's digests and the same bytes on a rerun, and writes nothing for an item, a variant or a form the record does not hold, or over other answers",
+  "the owner answered a review's questions in the chat, and a continuation reads only an export: written by hand, its digests and key are the likeliest first stop",
+  () => {
+    const dir = fs.mkdtempSync(path.join(run, "export-")), record = structuredClone(REVIEW);
+    record.questions.push({ kind: "decision", text: "Which rate does a total use?", variants: [{ id: "fixed", text: "A fixed rate." }, { id: "daily", text: "The day's rate." }] });
+    const bytes = JSON.stringify(record), recordPath = path.join(dir, "review.json"), answers = path.join(dir, "answers.json");
+    fs.writeFileSync(recordPath, bytes);
+    fs.copyFileSync(patch, path.join(dir, "source.diff"));
+    const exported = (given) => { fs.writeFileSync(answers, JSON.stringify(given)); return report("export", recordPath, answers); };
+    const given = { q1: { text: "By the task's figures." }, q2: { variant: "daily" }, f1: { option: "fix" }, f2: { deferred: "After the release." }, i1: { option: "skip" } };
+    const done = exported(given), key = createHash("sha256").update(bytes).digest("hex").slice(0, 10), target = path.join(dir, `decisions-${key}.json`);
+    if (done.status !== 0 || !fs.existsSync(target)) return `${done.status} ${done.stderr}`;
+    const written = fs.readFileSync(target, "utf8"), out = JSON.parse(written);
+    if (out.schema_version !== 9 || out.record_sha256 !== createHash("sha256").update(bytes).digest("hex") || out.diff_sha256 !== record.diff.sha256 || out.key !== key
+      || out.title !== record.title || out.range !== record.range || out.revision !== null) return `the digests: ${JSON.stringify({ ...out, items: undefined })}`;
+    const answered = JSON.stringify(out.items.map(({ item, status, variant, option, text, reason }) => ({ item, status, variant, option, text, reason })));
+    const want = JSON.stringify([{ item: "q1", status: "answered", text: "By the task's figures." }, { item: "q2", status: "decided", variant: { id: "daily", text: "The day's rate." } },
+      { item: "f1", status: "decided", option: "fix" }, { item: "f2", status: "deferred", reason: "After the release." }, { item: "i1", status: "decided", option: "skip" }]);
+    if (answered !== want || JSON.stringify(out.progress) !== JSON.stringify({ total: 5, done: 4, open: 0, deferred: 1 })) return `the items: ${answered} ${JSON.stringify(out.progress)}`;
+    const again = exported(given);
+    if (again.status !== 0 || fs.readFileSync(target, "utf8") !== written) return `a rerun: ${again.status} ${again.stderr}`;
+    const refused = exported({ q9: { variant: "fixed" }, q2: { variant: "weekly" }, q1: { variant: "fixed" }, f1: { option: "fix", text: "Now." } });
+    const faults = ["- q9: the record holds no such item", "- q2 has no option weekly", "- q1 is a fact, which takes no variant", "- f1: an answer is one of"];
+    if (refused.status !== 1 || faults.some((f) => !refused.stderr.includes(f)) || fs.readFileSync(target, "utf8") !== written) return `refused: ${refused.status} ${refused.stderr}`;
+    const other = exported({ ...given, q2: { variant: "fixed" } });
+    return other.status === 1 && other.stderr.includes("is there with other answers") && fs.readFileSync(target, "utf8") === written || `over other answers: ${other.status} ${other.stderr}`;
+  });
+
+test("a row of the next revision's comparison that copies a previous record's meaning as its before checks with no new code, and one changed character fails",
+  "the meanings of a whole-skill record are the next run's baseline only if a copied meaning is verified against the record it came from",
+  () => {
+    const m = meaningsAt(), prev = path.join(m.dir, "previous");
+    fs.mkdirSync(prev);
+    fs.writeFileSync(path.join(prev, "source.diff"), m.diff);
+    const bytes = JSON.stringify(m.record);
+    fs.writeFileSync(path.join(prev, "review.json"), bytes);
+    const before = m.record.blocks[1].meanings[1];
+    const next = { ...structuredClone(m.record), previous: { record: "previous/review.json", sha256: createHash("sha256").update(bytes).digest("hex") },
+      skillComparison: { basis: "previous", routes: [{ previousRoute: 1, currentRoute: 1, reader: "Reviewer", limits: "The upload route.",
+        obligations: [{ text: before.text, fate: "preserved", reason: "The same line states it.", before: structuredClone(before.witnesses), after: structuredClone(before.witnesses) }] }] } };
+    m.write(next);
+    const ok = m.run("check");
+    if (ok.status !== 0) return ok.stderr;
+    next.skillComparison.routes[0].obligations[0].before[0].quote = before.witnesses[0].quote.replace("refusal", "refusals");
+    m.write(next);
+    const refused = m.run("check");
+    return refused.status === 1 && refused.stderr.includes(`obligation 1 before 1: ${m.facts.page}:7: the quote differs at line 7`) || refused.stderr;
+  });
+
+test("a continuation carries each block's meanings to the lines they now stand on, leaves out and lists one that cites a line read anew, and checks whole once that one is said again",
+  "a continuation's record held meanings only for the lines read again, so the review after it had no whole baseline; a meaning moved by guess would cite lines that no longer say it, and one dropped in silence would be lost",
+  () => {
+    const { record, diff, facts } = meaningsFixture(), dir = fs.mkdtempSync(path.join(run, "continue-")), prevDir = path.join(dir, "previous"), target = path.join(dir, "review.json");
+    // The previous whole-skill review, its third block given a unit; in a skill it is carried by its lines either way.
+    const previous = structuredClone(record);
+    previous.units.push({ name: "batch", jobs: ["handles a batch of files"], verdict: "keep", reason: "One rule of the page." });
+    previous.blocks[2].unit = "batch";
+    fs.mkdirSync(prevDir);
+    fs.writeFileSync(path.join(prevDir, "source.diff"), diff);
+    fs.writeFileSync(path.join(prevDir, "review.json"), JSON.stringify(previous));
+    // The next head, again from the empty tree: a row of the table changes and a row is added, so the page's last block
+    // moves down one line; block 2's fourth meaning cites the changed rows.
+    const page = pageLinesOf(diff, facts.page), next = [...page.slice(0, 12), "| files | 3 |", page[13], "| kinds | text |", ...page.slice(14)];
+    fs.writeFileSync(path.join(dir, "next.diff"), [addedSection(facts.page, next), addedSection(facts.limits, pageLinesOf(diff, facts.limits)), addedSection(facts.script, pageLinesOf(diff, facts.script))].join("\n") + "\n");
+    const made = report("scaffold", path.join(dir, "next.diff"), target), carried = made.status ? made : report("carry", path.join(prevDir, "review.json"), target);
+    if (carried.status !== 0) return carried.stderr;
+    const dropped = `B3 «Upload the file only within the limits of the table.» (B2.4 of the previous record, at ${facts.page}:9, ${facts.page}:13-14)`;
+    if (!carried.stdout.includes("9 meanings came with their blocks") || !carried.stdout.includes(`write each again in its block: ${dropped}.`)) return carried.stdout;
+    const after = JSON.parse(fs.readFileSync(target, "utf8")), ats = (b) => JSON.stringify((b.meanings ?? []).map((m) => m.witnesses.map((w) => w.at)));
+    const quotes = (b) => JSON.stringify((b.meanings ?? []).map((m) => m.witnesses.map((w) => w.quote)));
+    const [, , steps, batch, limits, script] = after.blocks;
+    // the last block moved down one line, its quotes as they were; the other page's block stands where it stood
+    if (!batch.carried || ats(batch) !== JSON.stringify([[`${facts.page}:17`], [`${facts.page}:18`], [`${facts.page}:20-22`]]) || quotes(batch) !== quotes(previous.blocks[2]))
+      return `the moved block: ${JSON.stringify(batch)}`;
+    if (!limits.carried || ats(limits) !== ats(previous.blocks[3]) || !script.carried || script.meanings) return `the blocks that stayed: ${JSON.stringify([limits, script])}`;
+    // the steps' block is read again in a changed page: three meanings came with it, the fourth did not
+    if (steps.carried || steps.verdict !== "" || JSON.stringify(steps.meanings.map((m) => m.text)) !== JSON.stringify(previous.blocks[1].meanings.slice(0, 3).map((m) => m.text)))
+      return `the steps: ${JSON.stringify(steps)}`;
+    // the reviewer writes the blocks read anew; the steps keep three meanings until the fourth is said again
+    const at = (from, to = from) => ({ at: `${facts.page}:${from}${to === from ? "" : `-${to}`}`, quote: next.slice(from - 1, to).join("\n") });
+    const meaning = (text, ...witnesses) => ({ text, witnesses });
+    const fourth = previous.blocks[1].meanings[3].text;
+    const fill = (steps4) => {
+      const r = { ...structuredClone(record), units: after.units, requirements: after.requirements, routes: after.routes, diff: after.diff, previous: after.previous, blocks: structuredClone(after.blocks) };
+      Object.assign(r.blocks[0], { does: "The skill's name and trigger.", serves: [1], verdict: "keep",
+        meanings: [meaning("The skill is named demo.", at(2)), meaning("The skill is for uploading a file the user names, after asking.", at(3))] });
+      Object.assign(r.blocks[1], { does: "Its purpose and the limits of an upload.", serves: [1], verdict: "keep",
+        meanings: [meaning("One upload takes one file the user names.", at(6)), meaning("At most 3 files are uploaded.", at(13)), meaning("A file is at most 10 MB.", at(14)), meaning("Only text files are uploaded.", at(15))] });
+      Object.assign(r.blocks[2], { verdict: "keep", meanings: [...r.blocks[2].meanings, ...steps4] });
+      return r;
+    };
+    const checked = (r) => { fs.writeFileSync(target, JSON.stringify(r)); return report("check", target); };
+    const open = checked(fill([]));
+    if (open.status !== 1 || !open.stderr.includes(`${facts.page}: no meaning covers added 9`)) return `the fourth meaning left out: ${open.status} ${open.stderr}`;
+    const reworded = checked(fill([meaning("Upload only files within the table's limits.", at(9), at(13, 15))]));
+    const warned = `block 3 holds the lines of the previous record's block 2, and not its meaning 4, «${fourth}»`;
+    if (reworded.status !== 0 || !warningsOf(reworded.stderr).some((w) => w.startsWith(warned))) return `reworded: ${reworded.stderr}`;
+    const rowed = fill([meaning("Upload only files within the table's limits.", at(9), at(13, 15))]);
+    rowed.skillComparison = { basis: "previous", routes: [{ previousRoute: 1, currentRoute: 1, reader: "Reviewer", limits: "The upload route.",
+      obligations: [{ text: fourth, fate: "changed", reason: "The table now has three rows.", before: previous.blocks[1].meanings[3].witnesses, after: [at(9), at(13, 15)] }] }] };
+    const answered = checked(rowed);
+    if (answered.status !== 0 || warningsOf(answered.stderr).some((w) => w.startsWith(warned))) return `a comparison row: ${answered.stderr}`;
+    const whole = fill([meaning(fourth, at(9), at(13, 15))]), done = checked(whole);
+    if (done.status !== 0 || warningsOf(done.stderr).join("\n") !== EXIT_2) return `said again: ${done.stderr}`;
+    // the record is a whole baseline: every line of the page to cover, the carried block's included, has a meaning
+    const files = parseDiff(fs.readFileSync(path.join(dir, after.diff.file), "utf8")), { meanings } = check(whole, files, dir);
+    if (JSON.stringify(meanings.files[0]) !== JSON.stringify({ path: facts.page, count: 13, cover: 12, structural: 10 })) return `totals ${JSON.stringify(meanings.files)}`;
+    whole.blocks[3].meanings.shift();
+    const lost = checked(whole);
+    return lost.status === 1 && lost.stderr.includes(`${facts.page}: no meaning covers added 17`) || `a carried block's line left without a meaning: ${lost.stderr}`;
+  });
+
+test("a meaning whose witness spans two carried blocks is left out and listed when a line comes between them, never stretched over that line, and its block is read again",
+  "two blocks can each be carried line for line while the passage a meaning cites across them is cut by a new line; one address over both would quote a line the meaning never cited",
+  () => {
+    const { record, diff, facts } = meaningsFixture(), dir = fs.mkdtempSync(path.join(run, "apart-")), prevDir = path.join(dir, "previous"), target = path.join(dir, "review.json");
+    const page = pageLinesOf(diff, facts.page), at = (from, to = from) => ({ at: `${facts.page}:${from}${to === from ? "" : `-${to}`}`, quote: page.slice(from - 1, to).join("\n") });
+    // The previous record: the page's last block divided at the blank line before the command, both halves of one unit,
+    // and a meaning of the first half whose witness runs on from the link to the end of the command.
+    const previous = structuredClone(record), [batch, steps, limits, script] = [previous.blocks[2], previous.blocks[1], previous.blocks[3], previous.blocks[4]];
+    previous.units.push({ name: "batch", jobs: ["handles a batch of files"], verdict: "keep", reason: "One rule of the page." });
+    const first = { ...batch, added: "15-17", unit: "batch", meanings: [batch.meanings[0], batch.meanings[1], { text: "See the limits, then run the check.", witnesses: [at(17, 21)] }] };
+    const second = { ...batch, added: "18-21", unit: "batch", does: "The check's command.", meanings: [batch.meanings[2]] };
+    previous.blocks = [previous.blocks[0], steps, first, second, limits, script];
+    previous.routes[0].steps.forEach((s) => { s.block = { 4: 5, 5: 6 }[s.block] ?? s.block; });
+    fs.mkdirSync(prevDir);
+    fs.writeFileSync(path.join(prevDir, "source.diff"), diff);
+    fs.writeFileSync(path.join(prevDir, "review.json"), JSON.stringify(previous));
+    const valid = check(previous, parseDiff(diff), prevDir).errors;
+    if (valid.length) return `the previous record: ${valid.join("; ")}`;
+    // The next head: one line between the link and the blank line before the command, so each half reads as before and
+    // the second moves down one line.
+    const next = [...page.slice(0, 17), "Read the limits before the check.", ...page.slice(17)];
+    fs.writeFileSync(path.join(dir, "next.diff"), [addedSection(facts.page, next), addedSection(facts.limits, pageLinesOf(diff, facts.limits)), addedSection(facts.script, pageLinesOf(diff, facts.script))].join("\n") + "\n");
+    const made = report("scaffold", path.join(dir, "next.diff"), target), carried = made.status ? made : report("carry", path.join(prevDir, "review.json"), target);
+    if (carried.status !== 0) return carried.stderr;
+    const after = JSON.parse(fs.readFileSync(target, "utf8")), ats = (b) => JSON.stringify((b?.meanings ?? []).map((m) => m.witnesses.map((w) => w.at)));
+    const [one, two] = after.blocks.filter((b) => b.unit === "batch");
+    if (one?.carried || one?.verdict !== "" || !two?.carried || ats(one) !== JSON.stringify([[`${facts.page}:16`], [`${facts.page}:17`]]) || ats(two) !== JSON.stringify([[`${facts.page}:20-22`]]))
+      return `the halves: ${JSON.stringify([one, two])}`;
+    const listed = `B4 «See the limits, then run the check.» (B3.3 of the previous record, at ${facts.page}:17-21)`;
+    return carried.stdout.includes(listed) && carried.stdout.includes("9 meanings came with their blocks") || carried.stdout;
+  });
+
+// A previous skill record and the next head's diff, from the meanings fixture: `edit` changes the record, `lines` the
+// next head of each file.
+const skillNext = (edit, lines) => {
+  const { record, diff, facts } = meaningsFixture(), previous = structuredClone(record);
+  edit(previous, facts, diff);
+  const next = [facts.page, facts.limits, facts.script].map((file) => addedSection(file, (lines[file] ?? ((x) => x))(pageLinesOf(diff, file)))).join("\n") + "\n";
+  return { previous, diff, next, facts };
+};
+// check's refusals of carried blocks in a carried record, its words taken from the previous record so check reads on.
+const staleErrors = (c, words, record = c.record) => {
+  const filled = { ...record, ...Object.fromEntries(["title", "range", "verdict", "now", "target", "recommendation", "change", "coverage"].map((k) => [k, words[k]])) };
+  return check(filled, parseDiff(fs.readFileSync(path.join(c.dir, record.diff.file), "utf8")), c.dir).errors.filter((e) => e.includes("is marked carried"));
+};
+
+test("in a skill's record a page that uses a changed page is carried by its own lines, its unit keeps its verdict and check accepts it; a script whose unit uses the changed unit is read again, as code, and so is the page in a code record of the same change",
+  "a continuation of rnd carried 2 of 80 blocks: its pages use each other, so one changed line sent every page that used it to be read again",
+  () => {
+    const s = skillNext((r) => {
+      r.units.push({ name: "limits", jobs: ["states the limits of an upload"], verdict: "keep", reason: "One list." },
+        { name: "batch", jobs: ["handles a batch of files"], uses: ["limits"], verdict: "keep", reason: "One rule of the page." });
+      r.blocks[2].unit = "batch"; r.blocks[3].unit = "limits"; r.units[0].uses = ["limits"];
+    }, { "skills/demo/references/limits.md": (l) => l.map((x) => x === "- At most 2 files per upload." ? "- At most 3 files per upload." : x) });
+    const c = continuation("skill-uses", s.previous, s.diff, s.next);
+    const batch = c.record.blocks.find((b) => b.unit === "batch"), units = Object.fromEntries(c.record.units.map((u) => [u.name, u.verdict]));
+    if (!batch?.carried || batch.verdict !== "keep" || units.batch !== "keep" || units.limits !== "") return JSON.stringify({ batch, units, out: c.out });
+    // the script is code: its unit uses the changed one, so it is read again and its unit judged again
+    const k = c.record.blocks.findIndex((b) => b.unit === "check"), script = c.record.blocks[k];
+    if (script?.carried || script?.verdict !== "" || units.check !== "") return `the script: ${JSON.stringify({ script, units })}`;
+    // the route steps on the changed page, so it does not come
+    if (!/0 of 1 routes came with them/.test(c.out)) return c.out;
+    const stale = staleErrors(c, s.previous);
+    if (stale.length) return `check refuses what carry carried: ${stale.join("; ")}`;
+    const forged = structuredClone(c.record);
+    Object.assign(forged.blocks[k], { verdict: "keep", carried: true });
+    if (!staleErrors(c, s.previous, forged).some((e) => e.startsWith(`block ${k + 1} is marked carried, and its unit check changed since the previous review, or uses a unit that did`)))
+      return `the script marked carried passed: ${staleErrors(c, s.previous, forged).join("; ")}`;
+    // the same change in code, with no SKILL.md: the block is read again for what its unit uses
+    const rename = (text) => text.replaceAll(s.facts.page, "skills/demo/GUIDE.md"), previous = JSON.parse(rename(JSON.stringify(s.previous)));
+    previous.diff.sha256 = sha(rename(s.diff));
+    const code = continuation("code-uses", previous, rename(s.diff), rename(s.next)), read = code.record.blocks.find((b) => b.unit === "batch");
+    if (read?.carried || read?.verdict !== "" || Object.fromEntries(code.record.units.map((u) => [u.name, u.verdict])).batch !== "") return `code: ${JSON.stringify(read)} ${code.out}`;
+    read.verdict = "keep"; read.carried = true;
+    const refused = staleErrors(code, previous);
+    return refused.some((e) => e.includes("its unit batch changed since the previous review, or uses a unit that did")) || `code: ${refused.join("; ")}`;
+  });
+
+test("in a skill's record a block whose meaning cites a line that changed is read again and check refuses it marked carried; a route whose every step's block came over comes with them",
+  "carried by its own lines alone, a block would keep a meaning that runs on into a passage that now says something else",
+  () => {
+    let first;
+    const s = skillNext((r, facts, diff) => {
+      // the page's last block divided at the blank line before the command, a meaning of the first half running on to the command's end
+      const page = pageLinesOf(diff, facts.page), batch = r.blocks[2];
+      first = { ...batch, added: "15-17", meanings: [batch.meanings[0], batch.meanings[1], { text: "See the limits, then run the check.", witnesses: [{ at: `${facts.page}:17-21`, quote: page.slice(16, 21).join("\n") }] }] };
+      r.blocks = [r.blocks[0], r.blocks[1], first, { ...batch, added: "18-21", does: "The check's command.", meanings: [batch.meanings[2]] }, r.blocks[3], r.blocks[4]];
+      r.routes[0].steps.forEach((step) => { step.block = { 4: 5, 5: 6 }[step.block] ?? step.block; });
+    }, { "skills/demo/SKILL.md": (l) => l.map((x) => x === "node scripts/check.mjs upload.txt" ? "node scripts/check.mjs --strict upload.txt" : x) });
+    const c = continuation("skill-cites", s.previous, s.diff, s.next);
+    const i = c.record.blocks.findIndex((b) => b.added === "15-17"), one = c.record.blocks[i];
+    if (!one || one.carried || one.verdict !== "" || one.does !== first.does || one.meanings?.length !== 2) return JSON.stringify({ one, out: c.out });
+    // the route's steps are on blocks that came over, so it comes, each step on its block's new number
+    const does = (record, n) => record.blocks[n - 1]?.does;
+    if (!/1 of 1 routes came with them/.test(c.out) || c.record.routes[0].steps.some((step, k) => does(c.record, step.block) !== does(s.previous, s.previous.routes[0].steps[k].block)))
+      return `the route: ${JSON.stringify(c.record.routes)} ${c.out}`;
+    const forged = structuredClone(c.record);
+    Object.assign(forged.blocks[i], { verdict: "keep", carried: true });
+    const refused = staleErrors(c, s.previous, forged);
+    return refused.some((e) => e.startsWith(`block ${i + 1} is marked carried, and a line its meaning 3 cites, in ${s.facts.page}:17-21 of the previous review, is in no carried block now`)) || refused.join("; ") || "nothing refused";
+  });
+
+test("witness fills each meaning's quote from the saved diff, keeps a quote that is there, and refuses an address the diff's new side does not hold, writing nothing",
+  "some 500 quotes typed by hand cost turns on whitespace and escaping; a fill that replaced a quote would hide a drift, and a half-written record would pass for a finished one",
+  () => {
+    const m = meaningsAt(), bare = structuredClone(m.record);
+    bare.blocks.forEach((b) => b.meanings?.forEach((x) => x.witnesses.forEach((w) => { delete w.quote; })));
+    bare.blocks[0].meanings[0].witnesses[0].quote = "name: kept as written";
+    m.write(bare);
+    const filled = report("witness", m.target);
+    if (filled.status !== 0 || !filled.stdout.includes("15 quotes written from the saved diff; 1 quotes that were there left as they were")) return `${filled.stderr} ${filled.stdout}`;
+    const after = JSON.parse(fs.readFileSync(m.target, "utf8")), quotes = (r) => r.blocks.flatMap((b) => (b.meanings ?? []).flatMap((x) => x.witnesses.map((w) => w.quote)));
+    const want = quotes(m.record);
+    want[0] = "name: kept as written";
+    if (JSON.stringify(quotes(after)) !== JSON.stringify(want)) return `quotes ${JSON.stringify(quotes(after))}`;
+    const checked = m.run("check");
+    if (checked.status !== 1 || !checked.stderr.includes(`block 1 meaning 1 witness 1: ${m.facts.page}:2: the quote differs at line 2`)) return `the kept quote: ${checked.stderr}`;
+    bare.blocks[0].meanings[0].witnesses[0] = { at: `${m.facts.page}:22` };
+    bare.blocks[3].meanings[0].witnesses[0] = { at: `${m.facts.limits}:0-1` };
+    m.write(bare);
+    const written = fs.readFileSync(m.target), refused = report("witness", m.target);
+    return refused.status === 1 && refused.stderr.includes(`- block 1 meaning 1 witness 1: ${m.facts.page}:22`) && refused.stderr.includes(`- block 4 meaning 1 witness 1: ${m.facts.limits}:0-1`)
+      && fs.readFileSync(m.target).equals(written) || `${refused.status} ${refused.stderr}`;
+  });
+
+test("a script is read by its jobs and exits: every code inside process.exit with its line, each answered by a link with that exit, a finding or a question on its line; an exit on another actor's link or outside 0-255 is refused, and a script with no unit is warned of",
+  "a script's card listed exit statements with nothing that tied a code to the link that explains it, and an empty record for a script was not named",
+  () => {
+    const m = meaningsAt(), script = m.files.find((f) => f.path === m.facts.script);
+    if (JSON.stringify(exitsOf(script)) !== JSON.stringify([{ line: 8, codes: [2], text: "  process.exit(2);" }, { line: 11, codes: [1, 0], text: "process.exit(failed ? 1 : 0);" }]))
+      return `exitsOf ${JSON.stringify(exitsOf(script))}`;
+    const other = parseDiff(["diff --git a/a.mjs b/a.mjs", "new file mode 100644", "--- /dev/null", "+++ b/a.mjs", "@@ -0,0 +1,3 @@",
+      "+if (x === 1) process.exit(lost.length || problems.length ? 1 : 0);", "+process.exitCode = failed ? 3 : 0;", "+process.exit(code);",
+      "diff --git a/a.py b/a.py", "new file mode 100644", "--- /dev/null", "+++ b/a.py", "@@ -0,0 +1 @@", "+sys.exit(2)  # process.exit(2)", ""].join("\n"));
+    if (JSON.stringify(exitsOf(other[0]).map((e) => [e.line, e.codes])) !== "[[1,[1,0]],[2,[3,0]],[3,[]]]" || exitsOf(other[1]).length) return `other languages and forms ${JSON.stringify(other.map(exitsOf))}`;
+    const model = modelOf(m.record, m.files, check(m.record, m.files, m.dir).owner, m.dir);
+    if (JSON.stringify(model.exits) !== JSON.stringify({ [m.facts.script]: [{ code: 0, lines: [11], links: [{ route: 0, link: 2 }], items: [] },
+      { code: 1, lines: [11], links: [{ route: 0, link: 3 }], items: [] }, { code: 2, lines: [8], links: [], items: [] }] })) return `model ${JSON.stringify(model.exits)}`;
+    const finding = { id: 7, title: "Exit 2 is unexplained", direction: "behavior", evidence: "read", at: `${m.facts.script}:8`, what: "The page says nothing of it.", shown_by: "The page.", fix: "Say it." };
+    for (const [name, alter, warned] of [
+      ["the fixture", () => {}, true],
+      ["a question on the exit's line", (r) => { r.questions = [{ at: `${m.facts.script}:8`, text: "What follows exit 2?", kind: "fact" }]; }, false],
+      ["a finding on the exit's line", (r) => { r.findings = [finding]; }, false],
+      ["a question on another line", (r) => { r.questions = [{ at: `${m.facts.script}:9`, text: "What follows?", kind: "fact" }]; }, true],
+      ["a link with that exit", (r) => { r.routes[0].links.push({ from: 3, to: 5, via: "a call without a file", exit: 2 }); }, false],
+      ["a link with that exit from another step", (r) => { r.routes[0].steps[3] = { block: 5, actor: "script", role: "Exits." }; r.routes[0].links.push({ from: 4, to: 5, via: "x", exit: 2 }); }, false],
+      ["no route stepping into the script", (r) => { delete r.routes; }, false],
+    ]) {
+      const r = structuredClone(m.record);
+      alter(r);
+      m.write(r);
+      const done = m.run("check");
+      if (done.status !== 0 || warningsOf(done.stderr).includes(EXIT_2) !== warned) return `${name}: ${done.status} ${done.stderr}`;
+    }
+    const q = structuredClone(m.record);
+    q.questions = [{ at: `${m.facts.script}:8`, text: "What follows exit 2?", kind: "fact" }];
+    if (JSON.stringify(modelOf(q, m.files, check(q, m.files, m.dir).owner, m.dir).exits[m.facts.script][2].items) !== '["q1"]') return "the question is not the exit's item";
+    for (const [alter, want] of [
+      [(r) => { r.routes[0].links[0].exit = 0; }, "route 1 link 1 has an exit, and step 1 is not a script's"],
+      [(r) => { r.routes[0].links[2].exit = 256; }, "route 1 link 3: exit is the code the script ends with, an integer from 0 to 255"],
+      [(r) => { r.routes[0].links[2].exit = "0"; }, "route 1 link 3: exit is the code the script ends with"],
+      [(r) => { r.routes[0].links[2].exit = -1; }, "route 1 link 3: exit is the code the script ends with"],
+    ]) {
+      const r = structuredClone(m.record);
+      alter(r);
+      m.write(r);
+      const done = m.run("check");
+      if (done.status !== 1 || !done.stderr.includes(want)) return `expected «${want}»: ${done.stderr}`;
+    }
+    const r = structuredClone(m.record);
+    delete r.blocks[4].unit; r.units = [];
+    m.write(r);
+    const done = m.run("check");
+    return done.status === 0 && warningsOf(done.stderr).includes(`${m.facts.script}: no unit says what this script does`)
+      && !warningsOf(done.stderr).some((w) => w.includes("SKILL.md: no unit")) || done.stderr;
+  });
+
+test("each route of a skill comparison counts its rows by fate",
+  "a loss among preserved rows is seen only when the page can say how many of each fate there are",
+  () => {
+    const { record, diff, beside } = skillComparisonFixture(), dir = fs.mkdtempSync(path.join(run, "fates-"));
+    for (const [file, bytes] of Object.entries({ ...beside, "source.diff": diff })) fs.writeFileSync(path.join(dir, file), bytes);
+    const counts = (r) => { const { errors, skillComparison } = check(r, parseDiff(diff), dir); return errors.length ? errors.join("; ") : JSON.stringify(skillComparison.routes[0].counts); };
+    const one = counts(record);
+    if (one !== JSON.stringify({ preserved: 1, moved: 1, changed: 1, lost: 1, unknown: 1 })) return one;
+    const changed = structuredClone(record);
+    changed.skillComparison.routes[0].obligations[0].fate = "changed";
+    const two = counts(changed);
+    return two === JSON.stringify({ preserved: 0, moved: 1, changed: 2, lost: 1, unknown: 1 }) || two;
+  });
+
+test("in a skill's review a key with a .skill variant reads as the variant, every other key as itself, and a code review never reads a variant",
+  "the skill's words were chosen key by key in two mechanisms, a map in the printout and a ternary at each place in the page, and a place that missed one said code of a skill's text",
+  () => {
+    for (const language of ["en", "ru"]) {
+      const skill = labelsOf({ language }, true), code = labelsOf({ language }), words = CATALOGS[language];
+      const variants = Object.keys(words).filter((key) => key.endsWith(".skill") && Object.hasOwn(words, key.slice(0, -6)));
+      if (variants.length < 15) return `${language}: only ${variants.length} variants`;
+      const filled = (key) => words[key].replace("{n}", "N").replace("{m}", "M");
+      const wrong = variants.filter((key) => skill(key.slice(0, -6), "N", "M") !== filled(key) || code(key.slice(0, -6), "N", "M") !== filled(key.slice(0, -6)));
+      if (wrong.length) return `${language}: ${wrong.join(", ")}`;
+      if (skill("verdict") !== words.verdict || skill("p.count.lines", 3, 4) !== code("p.count.lines", 3, 4)) return `${language}: a key with no variant changed`;
+    }
+    return labelsOf({ language: "ru" }, true)("units") === "Единицы" || "units";
+  });
+
+test("a skill's printout says text where a code review's says code, and a code review's printout keeps its words",
+  "a review of a skill called its pages code: the units, a step at unchanged text and what was read without a run",
+  () => {
+    const m = meaningsAt((r) => {
+      r.language = "ru";
+      r.findings = [{ id: 1, title: "Выход 2 не объяснён", direction: "behavior", evidence: "read", at: "skills/demo/scripts/check.mjs:8", what: "Страница молчит.", shown_by: "Страница.", fix: "Сказать." }];
+      r.mechanisms = [{ ...MECHANISM, name: "Проверка", units: ["check"], evidence: "read", findings: [1] }];
+      r.routes.push({ title: "Прочесть описание", steps: [{ block: 1, role: "Называет навык." }, { at: "skills/demo/README.md:3", quote: "Upload only with the user's word.", role: "Повторяет правило.", via: "ссылка" }] });
+    }), done = m.run("render");
+    if (done.status !== 0) return done.stderr;
+    const skill = done.stdout, words = ["прочитано, без запуска", "(неизменённый текст)", "Единицы: check"].filter((w) => !skill.includes(w));
+    if (words.length || /Единицы кода|по коду, без запуска|неизменённый код/.test(skill)) return `skill printout: ${words} ${skill.match(/.*(?:Единицы кода|по коду|неизменённый код).*/)?.[0]}`;
+    const code = withFlow((r) => { r.language = "ru"; r.mechanisms = [{ ...MECHANISM }]; });
+    if (code.status !== 0) return code.stderr;
+    return ["проверено по коду, без запуска", "(неизменённый код)", "Единицы кода: readArchive"].every((w) => code.stdout.includes(w)) || "the code review lost its words";
+  });
 
 process.exit(summarize(await runCases(TESTS), TESTS.length));

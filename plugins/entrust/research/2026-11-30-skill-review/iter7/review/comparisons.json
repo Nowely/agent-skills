@@ -1,0 +1,567 @@
+{
+  "diffSha256": "bcb46c5c3f8a986d404bbcdb27ab47468276beefb0bef7dc2b7164c3991add65",
+  "comparisons": [
+    {
+      "key": "b8b78beeb3f45205bc88",
+      "stage": "paths",
+      "file": "plugins/entrust/plugin/skills/rnd/scripts/check.mjs",
+      "property": "result across alternatives for installed",
+      "left": {
+        "side": "head",
+        "line": 51,
+        "value": "path.resolve(installed)"
+      },
+      "right": {
+        "side": "head",
+        "line": 51,
+        "value": "beside"
+      }
+    },
+    {
+      "key": "a25feee70d3d6c369bf9",
+      "stage": "paths",
+      "file": "plugins/entrust/plugin/skills/rnd/scripts/check.mjs",
+      "property": "result across alternatives for n.length === 1",
+      "left": {
+        "side": "head",
+        "line": 78,
+        "value": "\" \""
+      },
+      "right": {
+        "side": "head",
+        "line": 78,
+        "value": "\"\\n\".repeat(n.length - 1)"
+      }
+    },
+    {
+      "key": "c6c7710e0d5ca3de58d7",
+      "stage": "paths",
+      "file": "plugins/entrust/plugin/skills/rnd/scripts/check.mjs",
+      "property": "result across alternatives for raw === \">\"",
+      "left": {
+        "side": "head",
+        "line": 79,
+        "value": "\"\\n\""
+      },
+      "right": {
+        "side": "head",
+        "line": 79,
+        "value": "\"\""
+      }
+    },
+    {
+      "key": "e1e87097d2ad054d0ee4",
+      "stage": "paths",
+      "file": "plugins/entrust/plugin/skills/rnd/scripts/check.mjs",
+      "property": "result across alternatives for lines[0] === \"---\"",
+      "left": {
+        "side": "head",
+        "line": 109,
+        "value": "lines.indexOf(\"---\", 1)"
+      },
+      "right": {
+        "side": "head",
+        "line": 109,
+        "value": "-1"
+      }
+    },
+    {
+      "key": "7c204ac9fe2dd4315fed",
+      "stage": "paths",
+      "file": "plugins/entrust/plugin/skills/rnd/scripts/check.mjs",
+      "property": "result across alternatives for end < 0",
+      "left": {
+        "side": "head",
+        "line": 110,
+        "value": "0"
+      },
+      "right": {
+        "side": "head",
+        "line": 110,
+        "value": "lines.slice(0, end + 1).join(\"\\n\").length + 1"
+      }
+    },
+    {
+      "key": "f1303a294dc0b42720ba",
+      "stage": "paths",
+      "file": "plugins/entrust/plugin/skills/rnd/scripts/check.mjs",
+      "property": "result across alternatives for text === \"\"",
+      "left": {
+        "side": "head",
+        "line": 115,
+        "value": "0"
+      },
+      "right": {
+        "side": "head",
+        "line": 115,
+        "value": "text.replace(/\\n$/, \"\").split(\"\\n\").length"
+      }
+    },
+    {
+      "key": "9177aa40d940fc63d502",
+      "stage": "paths",
+      "file": "plugins/entrust/plugin/skills/rnd/scripts/check.mjs",
+      "property": "result across alternatives for n",
+      "left": {
+        "side": "head",
+        "line": 134,
+        "value": "`${base}-${n}`"
+      },
+      "right": {
+        "side": "head",
+        "line": 134,
+        "value": "base"
+      }
+    },
+    {
+      "key": "f36f456dfef08d4690ac",
+      "stage": "paths",
+      "file": "plugins/entrust/plugin/skills/rnd/scripts/check.mjs",
+      "property": "result across alternatives for dest && fs.existsSync(dest) && fs.statSync(dest).isDirectory()",
+      "left": {
+        "side": "head",
+        "line": 162,
+        "value": "fs.readdirSync(dest, { withFileTypes: true }).filter((f) => f.isFile() && f.name.endsWith(\".md\"))\n    .map((f) => path.join(dest, f.name))"
+      },
+      "right": {
+        "side": "head",
+        "line": 164,
+        "value": "[dest]"
+      }
+    },
+    {
+      "key": "dda5064a8f5f3caa3ee8",
+      "stage": "paths",
+      "file": "plugins/entrust/plugin/skills/rnd/scripts/check.mjs",
+      "property": "result across alternatives for d && contained(skill.installed, d) && skill.follows(d)",
+      "left": {
+        "side": "head",
+        "line": 168,
+        "value": "listed(d)"
+      },
+      "right": {
+        "side": "head",
+        "line": 168,
+        "value": "[d]"
+      }
+    },
+    {
+      "key": "cad246548c20325dd3bc",
+      "stage": "paths",
+      "file": "plugins/entrust/plugin/skills/rnd/scripts/check.mjs",
+      "property": "result across alternatives for from === skill.file",
+      "left": {
+        "side": "head",
+        "line": 174,
+        "value": "safeList(l.dest)"
+      },
+      "right": {
+        "side": "head",
+        "line": 174,
+        "value": "[l.dest]"
+      }
+    },
+    {
+      "key": "b79ef8354e8eb473e9f3",
+      "stage": "paths",
+      "file": "plugins/entrust/plugin/skills/rnd/scripts/check.mjs",
+      "property": "result across alternatives for !fs.existsSync(dir)",
+      "left": {
+        "side": "head",
+        "line": 201,
+        "value": "[]"
+      },
+      "right": {
+        "side": "head",
+        "line": 201,
+        "value": "fs.readdirSync(dir, { withFileTypes: true }).flatMap((f) =>\n  f.isDirectory() ? markdownUnder(path.join(dir, f.name)) : f.isFile() && f.name.endsWith(\".md\") ? [path.join(dir, f.name)] : [])"
+      }
+    },
+    {
+      "key": "6d28810abc704cc6b1a6",
+      "stage": "paths",
+      "file": "plugins/entrust/plugin/skills/rnd/scripts/check.mjs",
+      "property": "result across alternatives for f.isDirectory()",
+      "left": {
+        "side": "head",
+        "line": 202,
+        "value": "markdownUnder(path.join(dir, f.name))"
+      },
+      "right": {
+        "side": "head",
+        "line": 202,
+        "value": "f.isFile() && f.name.endsWith(\".md\") ? [path.join(dir, f.name)] : []"
+      }
+    },
+    {
+      "key": "6ddfa3cd087feb1d0f00",
+      "stage": "paths",
+      "file": "plugins/entrust/plugin/skills/rnd/scripts/check.mjs",
+      "property": "result across alternatives for f.isFile() && f.name.endsWith(\".md\")",
+      "left": {
+        "side": "head",
+        "line": 202,
+        "value": "[path.join(dir, f.name)]"
+      },
+      "right": {
+        "side": "head",
+        "line": 202,
+        "value": "[]"
+      }
+    },
+    {
+      "key": "144997577a794a0d71eb",
+      "stage": "paths",
+      "file": "plugins/entrust/plugin/skills/rnd/scripts/check.mjs",
+      "property": "result across alternatives for typeof fm.name === \"string\" && /^[a-z0-9-]+$/.test(fm.name)",
+      "left": {
+        "side": "head",
+        "line": 222,
+        "value": "[]"
+      },
+      "right": {
+        "side": "head",
+        "line": 222,
+        "value": "[`${rel(s.file)}: name is ${JSON.stringify(fm.name)}`]"
+      }
+    },
+    {
+      "key": "589e1660d1a13a49fb4f",
+      "stage": "paths",
+      "file": "plugins/entrust/plugin/skills/rnd/scripts/check.mjs",
+      "property": "result across alternatives for n < LIMITS.bodyLines",
+      "left": {
+        "side": "head",
+        "line": 227,
+        "value": "[]"
+      },
+      "right": {
+        "side": "head",
+        "line": 227,
+        "value": "[`${rel(s.file)}: ${n} lines of body`]"
+      }
+    },
+    {
+      "key": "3f8e0d74420270e585af",
+      "stage": "paths",
+      "file": "plugins/entrust/plugin/skills/rnd/scripts/check.mjs",
+      "property": "result across alternatives for typeof fm.name === \"string\"",
+      "left": {
+        "side": "head",
+        "line": 243,
+        "value": "fm.name"
+      },
+      "right": {
+        "side": "head",
+        "line": 243,
+        "value": "\"\""
+      }
+    },
+    {
+      "key": "7dc87c836b5e23ab3bd7",
+      "stage": "paths",
+      "file": "plugins/entrust/plugin/skills/rnd/scripts/check.mjs",
+      "property": "result across alternatives for typeof fm.description === \"string\"",
+      "left": {
+        "side": "head",
+        "line": 251,
+        "value": "fm.description.trim()"
+      },
+      "right": {
+        "side": "head",
+        "line": 251,
+        "value": "\"\""
+      }
+    },
+    {
+      "key": "b851247b5624120c6efe",
+      "stage": "paths",
+      "file": "plugins/entrust/plugin/skills/rnd/scripts/check.mjs",
+      "property": "result across alternatives for d.length <= LIMITS.description",
+      "left": {
+        "side": "head",
+        "line": 253,
+        "value": "[]"
+      },
+      "right": {
+        "side": "head",
+        "line": 253,
+        "value": "[`${rel(s.file)}: ${d.length} characters`]"
+      }
+    },
+    {
+      "key": "0453566dde32ffb17b36",
+      "stage": "paths",
+      "file": "plugins/entrust/plugin/skills/rnd/scripts/check.mjs",
+      "property": "result across alternatives for isSkill",
+      "left": {
+        "side": "head",
+        "line": 386,
+        "value": "[root]"
+      },
+      "right": {
+        "side": "head",
+        "line": 386,
+        "value": "near(root)"
+      }
+    },
+    {
+      "key": "4814be170d0f4e9731a3",
+      "stage": "paths",
+      "file": "plugins/entrust/plugin/skills/rnd/scripts/check.mjs",
+      "property": "result across alternatives for dispositions && fs.existsSync(dispositions)",
+      "left": {
+        "side": "head",
+        "line": 394,
+        "value": "answers(dispositions)"
+      },
+      "right": {
+        "side": "head",
+        "line": 395,
+        "value": "{ found: new Map(), problems: [] }"
+      }
+    },
+    {
+      "key": "7c1fb8d67e4e674659af",
+      "stage": "paths",
+      "file": "plugins/entrust/plugin/skills/rnd/scripts/check.mjs",
+      "property": "result across alternatives for answer.kind === \"moved\"",
+      "left": {
+        "side": "head",
+        "line": 398,
+        "value": "root"
+      },
+      "right": {
+        "side": "head",
+        "line": 398,
+        "value": "path.dirname(path.resolve(dispositions))"
+      }
+    },
+    {
+      "key": "66c26df7727f5f03dbef",
+      "stage": "paths",
+      "file": "plugins/entrust/plugin/skills/rnd/scripts/check.mjs",
+      "property": "result across alternatives for fs.existsSync(place) && fs.statSync(place).isFile()",
+      "left": {
+        "side": "head",
+        "line": 404,
+        "value": "collapse(read(place).split(\"\\n\").slice(answer.line - 1, answer.line + 4).join(\"\\n\"))"
+      },
+      "right": {
+        "side": "head",
+        "line": 404,
+        "value": "null"
+      }
+    },
+    {
+      "key": "a6ec570194190e2f36d8",
+      "stage": "paths",
+      "file": "plugins/entrust/plugin/skills/rnd/scripts/check.mjs",
+      "property": "result across alternatives for window === null",
+      "left": {
+        "side": "head",
+        "line": 406,
+        "value": "`${answer.file} is not a file`"
+      },
+      "right": {
+        "side": "head",
+        "line": 407,
+        "value": "quote.length <= 12 ? \"the quote is too short to find\"\n      : !stands(window, quote) ? `the quote is not at ${answer.file}:${answer.line}; copy it from within five lines of that line`\n      : answer.kind === \"moved\" && longWords(line).size && !shared ? \"the quote shares no word with the lost line\"\n      : answer.kind === \"retired\" && within(root, place) ? \"the user's words must stand outside the directory checked\"\n      : null"
+      }
+    },
+    {
+      "key": "a2b9163ff8d936dc8b64",
+      "stage": "paths",
+      "file": "plugins/entrust/plugin/skills/rnd/scripts/check.mjs",
+      "property": "result across alternatives for quote.length <= 12",
+      "left": {
+        "side": "head",
+        "line": 407,
+        "value": "\"the quote is too short to find\""
+      },
+      "right": {
+        "side": "head",
+        "line": 408,
+        "value": "!stands(window, quote) ? `the quote is not at ${answer.file}:${answer.line}; copy it from within five lines of that line`\n      : answer.kind === \"moved\" && longWords(line).size && !shared ? \"the quote shares no word with the lost line\"\n      : answer.kind === \"retired\" && within(root, place) ? \"the user's words must stand outside the directory checked\"\n      : null"
+      }
+    },
+    {
+      "key": "4aa27953ad8478c03d88",
+      "stage": "paths",
+      "file": "plugins/entrust/plugin/skills/rnd/scripts/check.mjs",
+      "property": "result across alternatives for !stands(window, quote)",
+      "left": {
+        "side": "head",
+        "line": 408,
+        "value": "`the quote is not at ${answer.file}:${answer.line}; copy it from within five lines of that line`"
+      },
+      "right": {
+        "side": "head",
+        "line": 409,
+        "value": "answer.kind === \"moved\" && longWords(line).size && !shared ? \"the quote shares no word with the lost line\"\n      : answer.kind === \"retired\" && within(root, place) ? \"the user's words must stand outside the directory checked\"\n      : null"
+      }
+    },
+    {
+      "key": "1693c3bd1970ab5cb2a5",
+      "stage": "paths",
+      "file": "plugins/entrust/plugin/skills/rnd/scripts/check.mjs",
+      "property": "result across alternatives for answer.kind === \"moved\" && longWords(line).size && !shared",
+      "left": {
+        "side": "head",
+        "line": 409,
+        "value": "\"the quote shares no word with the lost line\""
+      },
+      "right": {
+        "side": "head",
+        "line": 410,
+        "value": "answer.kind === \"retired\" && within(root, place) ? \"the user's words must stand outside the directory checked\"\n      : null"
+      }
+    },
+    {
+      "key": "dc5b52d5aa93e8ba1c6c",
+      "stage": "paths",
+      "file": "plugins/entrust/plugin/skills/rnd/scripts/check.mjs",
+      "property": "result across alternatives for answer.kind === \"retired\" && within(root, place)",
+      "left": {
+        "side": "head",
+        "line": 410,
+        "value": "\"the user's words must stand outside the directory checked\""
+      },
+      "right": {
+        "side": "head",
+        "line": 411,
+        "value": "null"
+      }
+    },
+    {
+      "key": "73deb99a6ccf60459b76",
+      "stage": "paths",
+      "file": "plugins/entrust/plugin/skills/rnd/scripts/check.mjs",
+      "property": "result across alternatives for files.includes(same)",
+      "left": {
+        "side": "head",
+        "line": 416,
+        "value": "collapse(read(same)).split(\" \")"
+      },
+      "right": {
+        "side": "head",
+        "line": 416,
+        "value": "[]"
+      }
+    },
+    {
+      "key": "0a285c4e61bac52c3bf8",
+      "stage": "paths",
+      "file": "plugins/entrust/plugin/skills/rnd/scripts/check.mjs",
+      "property": "result across alternatives for candidate.parts.length",
+      "left": {
+        "side": "head",
+        "line": 429,
+        "value": "lost"
+      },
+      "right": {
+        "side": "head",
+        "line": 429,
+        "value": "answered"
+      }
+    },
+    {
+      "key": "9df3cb4e2c6ca05231de",
+      "stage": "paths",
+      "file": "plugins/entrust/plugin/skills/rnd/scripts/check.mjs",
+      "property": "result across alternatives for typeof v === \"string\"",
+      "left": {
+        "side": "head",
+        "line": 439,
+        "value": "v.trim().length"
+      },
+      "right": {
+        "side": "head",
+        "line": 439,
+        "value": "0"
+      }
+    },
+    {
+      "key": "e64bab8d3e57e1741c39",
+      "stage": "paths",
+      "file": "plugins/entrust/plugin/skills/rnd/scripts/check.mjs",
+      "property": "result across alternatives for lost.length",
+      "left": {
+        "side": "head",
+        "line": 487,
+        "value": "\"FAIL\""
+      },
+      "right": {
+        "side": "head",
+        "line": 487,
+        "value": "\"ok  \""
+      }
+    },
+    {
+      "key": "ae0a6a2074138e07f560",
+      "stage": "paths",
+      "file": "plugins/entrust/plugin/skills/rnd/scripts/check.mjs",
+      "property": "result across alternatives for lost.length || problems.length",
+      "left": {
+        "side": "head",
+        "line": 489,
+        "value": "1"
+      },
+      "right": {
+        "side": "head",
+        "line": 489,
+        "value": "0"
+      }
+    },
+    {
+      "key": "1e55037bac800e6c6014",
+      "stage": "paths",
+      "file": "plugins/entrust/plugin/skills/rnd/scripts/check.mjs",
+      "property": "result across alternatives for bad.length",
+      "left": {
+        "side": "head",
+        "line": 500,
+        "value": "\"FAIL\""
+      },
+      "right": {
+        "side": "head",
+        "line": 500,
+        "value": "\"ok  \""
+      }
+    },
+    {
+      "key": "5ea4ed7aeb0c56be3985",
+      "stage": "paths",
+      "file": "plugins/entrust/plugin/skills/rnd/scripts/check.mjs",
+      "property": "result across alternatives for failed",
+      "left": {
+        "side": "head",
+        "line": 503,
+        "value": "1"
+      },
+      "right": {
+        "side": "head",
+        "line": 503,
+        "value": "0"
+      }
+    }
+  ],
+  "limits": [
+    {
+      "file": "plugins/entrust/plugin/skills/rnd/SKILL.md",
+      "reason": "Only patch replacements indexed."
+    },
+    {
+      "file": "plugins/entrust/plugin/skills/rnd/references/reflection.md",
+      "reason": "Only patch replacements indexed."
+    },
+    {
+      "file": "plugins/entrust/plugin/skills/rnd/references/research.md",
+      "reason": "Only patch replacements indexed."
+    },
+    {
+      "file": "plugins/entrust/plugin/skills/rnd/references/writing.md",
+      "reason": "Only patch replacements indexed."
+    }
+  ]
+}

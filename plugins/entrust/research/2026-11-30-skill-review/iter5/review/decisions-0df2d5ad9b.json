@@ -1,0 +1,214 @@
+{
+  "schema_version": 9,
+  "record_sha256": "50771964da61e6ef1dfe373e1f4472156eec54f52bd916df4f9a606885b293b4",
+  "diff_sha256": "571baa964b6a39ba3d4831f64b805a350fb1092198391b8439209a2e8132922c",
+  "key": "0df2d5ad9b",
+  "title": "Навык rnd целиком на 9d2c878",
+  "range": "git diff 4b825dc642cb6eb9a060e54bf8d69288fbee4904 9d2c878b6e0a350cb9815a30c8cad26e2922cb44 -- plugins/entrust/plugin/skills/rnd (пустое дерево против коммита 9d2c878; дифф заморожен в run/rnd-9d2c878.diff, sha256 571baa96…). Файлы читаются в отдельном рабочем дереве wt-9d2c878, отсоединённом на этом коммите.",
+  "revision": "9d2c878b6e0a350cb9815a30c8cad26e2922cb44",
+  "progress": {
+    "total": 33,
+    "done": 11,
+    "open": 22,
+    "deferred": 0
+  },
+  "items": [
+    {
+      "item": "q1",
+      "kind": "decision",
+      "status": "decided",
+      "variant": {
+        "id": "keep",
+        "text": "Шлюз нужен: исправить его пропуски"
+      }
+    },
+    {
+      "item": "q2",
+      "kind": "decision",
+      "status": "decided",
+      "variant": {
+        "id": "link",
+        "text": "Оставить в rnd одну строку-ссылку, а правило сверки держать у владельца формата"
+      }
+    },
+    {
+      "item": "q3",
+      "kind": "decision",
+      "status": "decided",
+      "variant": {
+        "id": "return-list",
+        "text": "Разрешить правку, но список шлюза возвращать родителю без ответа: строка остаётся до его слова"
+      }
+    },
+    {
+      "item": "q4",
+      "kind": "fact",
+      "status": "answered",
+      "text": "As is: the auditor reads the plan against the owner's messages on every route but Repair, after the work; no fresh reader of the plan before the work, and no request reader on Research. The variant picked in the question dialog, messages.md item 37."
+    },
+    {
+      "item": "q5",
+      "kind": "fact",
+      "status": "answered",
+      "text": "No file of the skill: on Research, rnd changes no file of the skill it studies, and the Research record stays in the repository's research/ folder. The variant picked in the question dialog, messages.md item 37."
+    },
+    {
+      "item": "q6",
+      "kind": "fact",
+      "status": "answered",
+      "text": "Keep both halves of the language rule. The variant picked in the question dialog, messages.md item 37."
+    },
+    {
+      "item": "q7",
+      "kind": "fact",
+      "status": "answered",
+      "text": "By the owner's recorded words: the privacy reader on the ordinary model, the evaluator on the strongest. The variant picked in the question dialog, messages.md item 37; asked again with the fact that the privacy reader on Sonnet was once stopped by the model's safeguards, the owner kept the ordinary model, the session rerunning that reader on a stronger one if the safeguards stop it (item 39)."
+    },
+    {
+      "item": "q8",
+      "kind": "decision",
+      "status": "decided",
+      "variant": {
+        "id": "reader-checks",
+        "text": "Скрипт оставить; шаг 6 говорит, что остальные обязанности строки проверяет dispositions reader"
+      }
+    },
+    {
+      "item": "q9",
+      "kind": "fact",
+      "status": "answered",
+      "text": "Enough: the checks made on earlier revisions count, and none runs again at 9d2c878. The variant picked in the question dialog, messages.md item 37."
+    },
+    {
+      "item": "q10",
+      "kind": "decision",
+      "status": "decided",
+      "variant": {
+        "id": "keep-narrow",
+        "text": "Шлюз нужен; строка остаётся в `<dir>` или на общей странице по ссылке — сузить скрипт"
+      }
+    },
+    {
+      "item": "q11",
+      "kind": "decision",
+      "status": "decided",
+      "variant": {
+        "id": "three",
+        "text": "`unknown` действует как `part` и `not met` и в прогоне, и в ретро"
+      }
+    },
+    {
+      "item": "fretired-self",
+      "kind": "finding",
+      "status": "open"
+    },
+    {
+      "item": "fgate-short-lines",
+      "kind": "finding",
+      "status": "open"
+    },
+    {
+      "item": "fgate-scope-text",
+      "kind": "finding",
+      "status": "open"
+    },
+    {
+      "item": "fretired-whole-line",
+      "kind": "finding",
+      "status": "open"
+    },
+    {
+      "item": "fgate-ok-exit1",
+      "kind": "finding",
+      "status": "open"
+    },
+    {
+      "item": "fexport-terms",
+      "kind": "finding",
+      "status": "open"
+    },
+    {
+      "item": "fstep8-chain",
+      "kind": "finding",
+      "status": "open"
+    },
+    {
+      "item": "fwhen-to-use",
+      "kind": "finding",
+      "status": "open"
+    },
+    {
+      "item": "ftests-gate",
+      "kind": "finding",
+      "status": "open"
+    },
+    {
+      "item": "ftests-cli",
+      "kind": "finding",
+      "status": "open"
+    },
+    {
+      "item": "ftypo-3",
+      "kind": "finding",
+      "status": "open"
+    },
+    {
+      "item": "fdisposition-base",
+      "kind": "finding",
+      "status": "open"
+    },
+    {
+      "item": "fanswers-timing",
+      "kind": "finding",
+      "status": "open"
+    },
+    {
+      "item": "fprivacy-twice",
+      "kind": "finding",
+      "status": "open"
+    },
+    {
+      "item": "fretro-list",
+      "kind": "finding",
+      "status": "open"
+    },
+    {
+      "item": "fsecond-reader",
+      "kind": "finding",
+      "status": "open"
+    },
+    {
+      "item": "fpast-experience",
+      "kind": "finding",
+      "status": "open"
+    },
+    {
+      "item": "fgate-catch-all",
+      "kind": "finding",
+      "status": "open"
+    },
+    {
+      "item": "ffrontmatter-empty-key",
+      "kind": "finding",
+      "status": "open"
+    },
+    {
+      "item": "fheader-installed",
+      "kind": "finding",
+      "status": "open"
+    },
+    {
+      "item": "i1",
+      "kind": "idea",
+      "status": "open"
+    },
+    {
+      "item": "i2",
+      "kind": "idea",
+      "status": "open"
+    }
+  ],
+  "lineComments": [],
+  "paragraphComments": [],
+  "checks": []
+}

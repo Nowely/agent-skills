@@ -16,15 +16,28 @@ const block = (text) => {
   return out;
 };
 
-// Shared by the offline document and the interactive route. Recorded strings are always text.
-export function skillComparisonHtml(comparison, route, t, esc) {
+// The lines that state something, each with its address: an obligation's before and after, a meaning's lines. Shared by
+// the offline document and the runtime, which adds its actions to each; recorded strings are always text.
+export function witnessesHtml(heading, sources, esc, actions = () => "") {
+  return sources.length ? `<div class="skill-witnesses">${heading ? `<b>${esc(heading)}</b>` : ""}${sources.map((s) => `<div><code>${esc(s.at)}</code><pre class="compare-source">${esc(s.quote)}</pre>${actions(s)}</div>`).join("")}</div>` : "";
+}
+
+// Shared by the offline document and the interactive route. Recorded strings are always text. The obligations are
+// counted by fate above the cards and drawn in the order page.mjs gives the fates, what was lost first, each keeping its
+// index; the runtime makes each count a filter.
+export function skillComparisonHtml(comparison, route, t, esc, witnessesHtml, interactive = false) {
   const word = (key) => esc(t(`skill.compare${key ? "." + key : ""}`));
+  const FATES = comparison.fates, TONE = { lost: "bad", changed: "warn", unknown: "q" };
+  const tag = (fate) => `<span class="tag ${TONE[fate] ?? "neutral"}">${esc(t(`skill.fate.${fate}`))}</span>`;
   const version = (label, side, title) =>
     `<div><b>${word(label)}</b>${title ? ` · ${esc(title)}` : ""} · <code>${esc(side.revision ?? t("p.compare.unknown"))}</code> <span class="muted small" title="${esc(side.diff)}">· ${esc(t("p.diff"))} ${esc(side.diff.slice(0, 12))}</span></div>`;
-  const evidence = (label, sources) => sources.length
-    ? `<div class="skill-witnesses"><b>${word(label)}</b>${sources.map((s) => `<div><code>${esc(s.at)}</code><pre class="compare-source">${esc(s.quote)}</pre></div>`).join("")}</div>` : "";
-  const rows = route.obligations.map((obligation, i) => `<li class="skill-obligation" data-obligation="${i}" tabindex="-1">
-    <div><span class="tag ${obligation.fate === "lost" || obligation.fate === "changed" ? "warn" : "neutral"}">${esc(t(`skill.fate.${obligation.fate}`))}</span> <b>${esc(obligation.text)}</b></div>
+  const evidence = (label, sources) => witnessesHtml(t(`skill.compare.${label}`), sources, esc);
+  const count = (fate) => `${tag(fate)} ${route.counts[fate]}`;
+  const counts = `<p class="fate-counts">${interactive ? `<button class="btn sm quiet" data-act="fate" aria-pressed="true">${esc(t("p.fate.all"))}</button>` : ""}${FATES.map((fate) => interactive
+    ? `<button class="btn sm quiet" data-act="fate" data-fate="${fate}" aria-pressed="false">${count(fate)}</button>` : `<span>${count(fate)}</span>`).join("")}</p>`;
+  const order = route.obligations.map((obligation, i) => [obligation, i]).sort(([a, i], [b, j]) => FATES.indexOf(a.fate) - FATES.indexOf(b.fate) || i - j);
+  const rows = order.map(([obligation, i]) => `<li class="skill-obligation" data-obligation="${i}" data-fate="${esc(obligation.fate)}" tabindex="-1">
+    <div>${tag(obligation.fate)} <b>${esc(obligation.text)}</b></div>
     <div><b>${word("reason")}:</b> ${esc(obligation.reason)}</div>
     <div class="compare-routes">${evidence("before", obligation.before)}<div class="skill-after">${evidence("after", obligation.after)}${evidence("searched", obligation.searched)}</div></div>
   </li>`).join("");
@@ -33,7 +46,7 @@ export function skillComparisonHtml(comparison, route, t, esc) {
     ${version("before", comparison.before, route.previousTitle)}${version("after", comparison.after, route.currentTitle)}
     <div class="small"><b>${word("reader")}:</b> ${esc(route.reader)} · <b>${word("second")}:</b> ${route.secondRead ? `${esc(route.secondRead.by)} — ${esc(route.secondRead.note)}` : word("no-second")}</div>
     <div class="small"><b>${word("limits")}:</b> ${esc(route.limits)}</div>
-    <ol class="plain skill-obligations">${rows}</ol></section>`;
+    ${counts}<ol class="plain skill-obligations">${rows}</ol></section>`;
 }
 
 export function cliMismatchHtml(rows, t, esc) {
@@ -87,7 +100,7 @@ export function documentOf(data, t, picture) {
 ${data.steps.length ? `<ol>${data.steps.map((s) => `<li>${prose(s.text)}${s.findings.length ? ` (${ids("F", s.findings)})` : ""}</li>`).join("")}</ol>` : ""}
  ${data.routes.length ? `<h3>${esc(t("routes"))}</h3>${matrixDoc(data.matrix)}<ol>${data.routes.map((r) => `<li><b>${prose(r.title)}</b>${r.kind === "states" ? ` (${esc(t("route.states"))})` : ""}${r.requirements.length ? ` (${ids("R", r.requirements)})` : ""}${phaseDoc(r.phaseMap)}
  <ol>${r.steps.map((s) => `<li>${s.block !== null ? `B${esc(s.block)}` : `<code>${esc(s.at)}</code> «${esc(s.quote)}» (${esc(t("route.unchanged"))})`}: ${prose(s.role)}${actor(s)}${s.value ? ` <span class="muted">${esc(t("route.value"))}: ${prose(s.value)}</span>` : ""}${s.via ? ` <span class="muted">${esc(t("route.via"))}: ${prose(s.via)}</span>` : ""}${s.findings.length || s.questions.length ? ` (${[...s.findings.map((f) => `F${esc(f)}`), ...s.questions.map((q) => `Q${esc(q)}`)].join(", ")})` : ""}${s.stops ? ` · ${esc(t("route.stops"))}: ${s.stops.finding !== null ? `F${esc(s.stops.finding)}` : `Q${esc(s.stops.question)}`}` : ""}${confirmation(s.confirmedBy)}</li>`).join("")}</ol>${r.links ? `<ul>${r.links.map((l) => `<li>${esc(l.from)} → ${esc(l.to)}: ${prose(l.via)}${l.question !== null ? ` (Q${esc(l.question)})` : ""}${confirmation(l.confirmedBy)}</li>`).join("")}</ul>` : ""}</li>`).join("")}</ol>${comparisonDoc(data.comparison)}` : ""}
-${(data.skillComparison?.routes ?? []).map((r) => skillComparisonHtml(data.skillComparison, r, t, esc)).join("")}
+${(data.skillComparison?.routes ?? []).map((r) => skillComparisonHtml(data.skillComparison, r, t, esc, witnessesHtml)).join("")}
 ${cliMismatchHtml(data.ground?.cliMismatches, t, esc)}
 <h3>${esc(t("requirements"))}</h3><table class="stbl"><tr><th>#</th><th>${esc(t("requirement"))}</th><th>${esc(t("status"))}</th><th>${esc(t("p.diff"))}</th></tr>
 ${data.requirements.map((r, i, all) => `${all.some((x) => !x.established) && (i === 0 || all[i - 1].established !== r.established) ? `<tr><th colspan="4">${esc(t(r.established ? "req.established" : "req.confirm-group"))}</th></tr>` : ""}<tr><td>R${esc(r.id)}</td><td>${prose(r.text)}<div class="muted">${esc(t("source"))}: ${esc(t(`source.${r.source}`))}${r.sources.length ? ` · ${r.sources.map((x) => esc(x.text)).join("; ")}` : ""}</div>${r.doubt ? `<div class="muted">${esc(t("p.req.doubt"))}: ${prose(r.doubt)}</div>` : ""}</td><td>${reqStatus(r)}</td><td>${r.blocks.length ? ids("B", r.blocks) : esc(t("p.req.none-linked"))}</td></tr>`).join("\n")}
@@ -162,17 +175,19 @@ ${(() => {
   return `<p class="muted">${esc(t("p.coverage.intro"))}</p>${part("p.coverage.limits", limits)}${part("coverage.ran", of("ran").map(stmt))}${part("coverage.read", of("read").map(stmt))}
 <h4>${esc(t("p.coverage.note"))}</h4>${data.coverageStructured.length ? "" : `<p class="muted">(${esc(t("p.coverage.unstructured"))})</p>`}${block(data.coverage)}`;
 })()}${data.tradeoffs.length ? `<h4>${esc(t("tradeoffs"))}</h4><ul>${data.tradeoffs.map((x) => `<li>${prose(x.text)} ${esc(t("tradeoff.consequence"))}: ${prose(x.consequence)}${srcs(x.sources)}</li>`).join("")}</ul>` : ""}
-<h3>${esc(t("p.details.report"))}</h3><dl>${def(t("p.scope"), prose(data.range))}${p ? def(t("p.report.repository"), esc(p.repository ?? "")) + def(t("p.report.base-head"), `${esc(p.base ?? "")} → ${esc(p.head ?? "")}`) + def(t("passport.reviewed-at"), esc(p.reviewedAt ?? "")) + (p.links ?? []).map((l) => def(l.kind, `${esc(l.label)}: ${esc(l.url)}`)).join("") : ""}${def(t("p.report.diff"), `${esc(data.digest.diffFile)} · sha256 ${esc(data.digest.diff)}`)}${def(t("passport.record"), `sha256 ${esc(data.digest.record)}`)}${data.history ? def(t("p.report.continues"), `${data.history.title ? esc(t("p.report.continues.title", data.history.title)) : esc(data.history.record)}${data.history.reviewedAt ? `, ${esc(data.history.reviewedAt)}` : ""} · sha256 ${esc(data.history.sha256)} · ${esc([t.count("p.count.carried", data.carried.length), t.count("p.count.replies", data.replies.length)].join(" · "))}`) : ""}</dl></section>`;
+<h3>${esc(t("p.details.report"))}</h3><dl>${def(t("p.scope"), prose(data.range))}${p ? def(t("p.report.repository"), esc(p.repository ?? "")) + def(t("p.report.base-head"), `${esc(p.base ?? "")} → ${esc(p.head ?? "")}`) + def(t("passport.reviewed-at"), esc(p.reviewedAt ?? "")) + (p.links ?? []).map((l) => def(l.kind, `${esc(l.label)}: ${esc(l.url)}`)).join("") : ""}${data.meanings ? def(t("p.meanings"), data.meanings.files.map((f) => `<code>${esc(f.path)}</code>: ${esc(t("p.meanings.report", f.count.toLocaleString(data.language), f.cover.toLocaleString(data.language)))}`).join("<br>")) : ""}${def(t("p.report.diff"), `${esc(data.digest.diffFile)} · sha256 ${esc(data.digest.diff)}`)}${def(t("passport.record"), `sha256 ${esc(data.digest.record)}`)}${data.history ? def(t("p.report.continues"), `${data.history.title ? esc(t("p.report.continues.title", data.history.title)) : esc(data.history.record)}${data.history.reviewedAt ? `, ${esc(data.history.reviewedAt)}` : ""} · sha256 ${esc(data.history.sha256)} · ${esc([t.count("p.count.carried", data.carried.length), t.count("p.count.replies", data.replies.length)].join(" · "))}`) : ""}</dl></section>`;
 
   return {
-    report: `<noscript id="static-report"><div class="static"><header><p class="muted">${esc(data.skill ? t("kind.skill") : t("kind"))}</p><h1>${esc(data.title)}</h1><p class="static-note">${esc(t("p.static.note"))}</p>
+    report: `<noscript id="static-report"><div class="static"><header><p class="muted">${esc(t("kind"))}</p><h1>${esc(data.title)}</h1><p class="static-note">${esc(t("p.static.note"))}</p>
 <nav><a href="#summary">${esc(t("p.tab.summary"))}</a> · <a href="#decisions">${esc(t("p.tab.decisions"))}</a> · <a href="#diff">${esc(t("p.tab.diff"))}</a> · <a href="#details">${esc(t("p.tab.details"))}</a></nav></header>
 ${summary}
 ${decisions}
 <h2 id="diff">${esc(t("p.tab.diff"))}</h2></div></noscript>`,
     details: `<noscript id="static-details"><div class="static">${details}</div></noscript>`,
-    // The line before a block's first row, and before a row where it resumes after other code: its verdict and what it does.
+    // The line before a block's first row, and before a row where it resumes after other code: its verdict and what it
+    // does, and under the first its meanings with their addresses.
     blockLine: (b, resumed) => resumed ? `<tr class="bn v-${b.verdict}"><td colspan="3">${esc(t("p.continues", `B${b.id}`))}</td></tr>`
-      : `<tr class="bn v-${b.verdict}" id="diff/b${b.id}"><td colspan="3"><b>B${b.id}</b> ${verdict(b.verdict)}${b.does ? ` · ${prose(b.does)}` : ""}${b.whole ? ` · ${esc(t("whole"))}: ${prose(b.whole)}` : ""} · ${b.serves.length ? `${esc(t("serves"))} ${ids("R", b.serves)}` : esc(t("serves-nothing"))}${b.findings.length || b.questions.length || b.ideas.length ? ` · ${[ids("F", b.findings), ids("Q", b.questions), ids("I", b.ideas)].filter(Boolean).join(", ")}` : ""}</td></tr>`,
+      : `<tr class="bn v-${b.verdict}" id="diff/b${b.id}"><td colspan="3"><b>B${b.id}</b> ${verdict(b.verdict)}${b.does ? ` · ${prose(b.does)}` : ""}${b.whole ? ` · ${esc(t("whole"))}: ${prose(b.whole)}` : ""} · ${b.serves.length ? `${esc(t("serves"))} ${ids("R", b.serves)}` : esc(t("serves-nothing"))}${b.findings.length || b.questions.length || b.ideas.length ? ` · ${[ids("F", b.findings), ids("Q", b.questions), ids("I", b.ideas)].filter(Boolean).join(", ")}` : ""}</td></tr>`
+        + (b.meanings ? `<tr class="bn-m"><td colspan="3"><ul>${b.meanings.map((m) => `<li><b>B${b.id}.${m.n}</b> ${prose(m.text)} <span class="muted">(${esc(m.witnesses.map((w) => w.at).join(", "))})</span></li>`).join("")}</ul></td></tr>` : ""),
   };
 }

@@ -306,6 +306,103 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
   - a role-to-tier column on the models pages, because it restates the map orchestrate owns, in two more places that must agree. Reopen when a page that reads the models pages without orchestrate is shown choosing the wrong tier for lack of the map. The executor wording (D24) does not need it
 - Evidence: [decisions.md][dec25], "Rejected builds"; the run's architecture critic, objections 4, 5 and 11
 
+## D26. review reads a skill by its meanings, each with the lines that state it, and opens its pages on the meanings with the lines on demand; a script by its jobs and exits.
+
+- Date: 2026-12-03
+- Word: the owner's answer to Q4 of [the skill-review plan][srplan] (does "scripts by meaning" set the review's depth
+  or only its presentation), iteration 5's item 26: work with meanings, mapped to the lines as review maps its blocks,
+  the lines visible on demand; with item 7 on scripts: their meaning matters, not their code line by line. Both are
+  paraphrased in [the request reader's table][rr5], rows 11, 17 and 18. The page calls them «Смыслы» / "Meanings",
+  by the owner's approval of the architect's recommendations that [the plan][srplan]'s iteration 5 table records;
+  the comparison of two revisions keeps its word for obligations.
+- Stands at: review's [data contract][rdata], «Meanings»; its [skill reference][rskill], «Diff, task and blocks» and
+  «Scripts by meaning»; the page in [page/README.md][page], «Diff».
+- Rejected: lines first with one description beside them, the page at `9d2c878`, because a line belongs to one block,
+  so a duty that shares its line with another is seen by neither and a later revision has no list to give fates to;
+  a line-by-line reading of a skill's scripts, because the owner asked for their meaning, not their code (item 7).
+- Evidence: [the request reader's table][rr5], rows 17 and 18 and finding 2: a mapping by meaning existed for one
+  passage of one pair of revisions, and for Markdown the page showed the lines first; [the visual check][vq5], defect
+  7: a skill's script card had no meaning in its meaning slot.
+
+## D27. rnd meets its requirement row 30 as it stands: the auditor reads the plan against the user's messages after the work; no fresh agent reads the plan before the work, nor a Research answer.
+
+- Date: 2026-12-04
+- Word: the owner's answer to question 4 of [the review of rnd at `9d2c878`][run5], in a question dialog: rnd stays
+  as it is, the coordinator's recommendation; [the skill-review messages][srmsg], item 37
+- Stands at: rnd's [SKILL.md][skill], "Agents", the auditor's and the request reader's rows;
+  [reflection.md][reflection], "The auditor"
+- Rejected: a fresh reader of the plan before the work, and a fresh reader of a Research answer against the user's
+  words, the two readings of row 30 the review asked about; the owner kept rnd as it is, where the auditor reads the
+  plan on every route but Repair
+- Evidence: [rnd-dense/requirements.md][dreq], row 30; the review's question 4, which cites the auditor's reading list
+  and the request reader's row
+
+## D28. rnd keeps both halves of its language rule: it writes to the user in the language of their messages, and a skill's files in the language of the skills beside it, else the user's.
+
+- Date: 2026-12-04
+- Word: the owner's answer to question 6 of [the review of rnd at `9d2c878`][run5], in a question dialog: both halves
+  stay; [the skill-review messages][srmsg], item 37
+- Stands at: rnd's [SKILL.md][skill], "Take the steps", the sentence before step 1
+- Rejected: dropping the first half as what the model does unprompted, by [writing.md][writing], "Trust the model";
+  dropping the rule as one no message of the owner had stated, which [rnd-dense/requirements.md][dreq], row 53,
+  records; the owner's answer now states it
+- Evidence: the review's question 6; [rnd-dense/requirements.md][dreq], row 53
+
+## D29. rnd's privacy reader runs on the host's ordinary model, and its evaluator on the strongest.
+
+- Date: 2026-12-04
+- Word: [real-use/messages.md](research/2026-11-29-real-use/messages.md) item 9 (the privacy reader is better on
+  Sonnet, the evaluator on Opus), which item 13 there left unanswered for rnd; taken as rnd's models when the owner,
+  answering question 7 of [the review of rnd at `9d2c878`][run5] in a question dialog, chose his own words, the
+  coordinator's recommendation, [the skill-review messages][srmsg] item 37; and kept `ordinary` when asked again with
+  the fact the first dialog left out, item 39 of the same messages
+- Stands at: rnd's [SKILL.md][skill], "Agents", the privacy reader's and the evaluator's rows: a model the user names
+  replaces the weight rule of D6
+- Rejected: the rows at `9d2c878`, the privacy reader on the strongest model and the evaluator on the ordinary one,
+  set by the weight rule alone, because the owner named the two models; the privacy reader on the strong model, which
+  the coordinator recommended when it asked again with the safeguards fact, because the owner kept `ordinary`
+  ([the skill-review messages][srmsg], item 39)
+- Evidence: the review's question 7, which found the table and the owner's recorded words saying the opposite; the
+  rnd real-use record ([real-use/messages.md](research/2026-11-29-real-use/messages.md), its checklist of what was
+  promised or started outside the plan) notes that the privacy reader on Sonnet was once stopped by the model's
+  safeguards and rerun on Opus; the first dialog omitted it, and the owner kept `ordinary` after seeing it
+  ([the skill-review messages][srmsg], item 39)
+
+## D30. rnd's requirement row 7 is met by the checks made on earlier revisions; they are not run again for `9d2c878`.
+
+- Date: 2026-12-04
+- Word: the owner's answer to question 9 of [the review of rnd at `9d2c878`][run5], in a question dialog: the earlier
+  checks suffice; [the skill-review messages][srmsg], item 37
+- Stands at: no rule
+- Rejected: running row 7's three checks (a practical Codex use, a comparison with an uncertain control, and a nearby
+  ordinary review request that does not route to Research) again at `9d2c878`, which the review asked about after
+  finding no test or run of them there; running them at the next edit of rnd that touches its routes or description,
+  such as iteration 6's gate fixes, which the coordinator recommended in the dialog and the owner declined for the
+  earlier checks (item 37)
+- Evidence: the review's question 9; [rnd-dense/requirements.md][dreq], row 7; what the earlier record holds, read
+  at `08ee1d4` by [the first review's tests helper][r1t], R45: comparisons with an uncertain control in several
+  rounds, a nearby review request at the 0.50.0 description, and no practical use in Codex
+
+## D31. review's default Mode for an agent skill reviewed whole with no previous record to continue is `multi`: the map first, then the four direction helpers and the meanings helper; a code review, and a skill's review that continues a whole record, keep one reviewer.
+
+- Date: 2026-12-04
+- Word: [the skill-review messages][srmsg], items 8, 40 and 41: item 8, once the map is built, as in an ordinary
+  review, several agents should work on different directions, for accuracy and quality; item 40, the owner's go for
+  [plan 8][sr8], whose step 1 item 3 this is; item 41, the owner's yes to fixing the dearer update that iteration 6's
+  critic of direction found, for the continuation's one reviewer
+- Stands at: review's [SKILL.md][rsk], "Plan"; [plan.md][rplan], "Choices"; [skill.md][rskill], "Diff, task and
+  blocks" and "Routes and map order"; [agents.md][ragents], "Direction helpers" and "Meanings helper"; orchestrate's
+  [roles.md][roles], the cross-reviewer's and the review direction helper's rows
+- Rejected: one reviewer as the default for a skill reviewed whole, review's default before iteration 6, because the
+  owner asked for several agents by direction once the map is built (item 8); `multi` with five helpers as the
+  default for the review that continues a whole record after an rnd Change, as iteration 6 first wrote it, because it
+  made the update dearer than the whole review it continues, against the cheap update of item 32 (item 41)
+- Evidence: the v3 run's log, [run.md][run5]: `multi` with four direction helpers after the map (:63, "Review's seven
+  choices, as taken"), 2,252,026 tokens over 9 turns and about 58 minutes (:159, "v3 run log"); T2
+  (`research/2026-11-30-skill-review/iter6/t2/return.md`): one reader of the v3 record's 351 meanings alone, blind to
+  the review's findings, returned 20 findings on rnd's text, of which a verifier at `e7576fc` confirmed 12, whole or in
+  part ([ISSUES.md][issues], E245)
+
 [agents]: ../../AGENTS.md
 [issues]: ISSUES.md
 [skill]: plugin/skills/rnd/SKILL.md
@@ -337,5 +434,19 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
 [pr126]: https://github.com/Nowely/agent-skills/pull/126
 [relrev]: research/2026-12-03-release-review/README.md
 [occat]: research/2026-12-03-opencode-catalogue/README.md
+[srplan]: research/2026-11-30-skill-review/PLAN.md
+[srmsg]: research/2026-11-30-skill-review/messages.md
+[run5]: research/2026-11-30-skill-review/iter5/run/run.md
+[dreq]: research/2026-11-28-rnd-dense/requirements.md
+[r1t]: research/2026-11-30-skill-review/iter1/review/helpers/return-tests.md
+[rr5]: research/2026-11-30-skill-review/iter5/rr/return.md
+[vq5]: research/2026-11-30-skill-review/iter5/vq/return.md
+[rdata]: plugin/skills/review/references/report-data.md
+[rskill]: plugin/skills/review/references/skill.md
+[rsk]: plugin/skills/review/SKILL.md
+[rplan]: plugin/skills/review/references/plan.md
+[ragents]: plugin/skills/review/references/agents.md
+[roles]: plugin/skills/orchestrate/references/roles.md
+[sr8]: research/2026-11-30-skill-review/plan-8.md
 [dec24]: research/2026-12-03-coordinator-efficiency/decisions.md#executor-names-the-model
 [dec25]: research/2026-12-03-coordinator-efficiency/decisions.md#rejected-builds

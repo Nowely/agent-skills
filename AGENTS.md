@@ -33,7 +33,7 @@ when a change touches it; CI on `main` and manual runs cover both OSes.
 
 ## Repository rules
 
-- **Commits:** One theme per commit; state what changed and why. Put version bumps in their own commit on the PR branch, keep changelog entries under `## Unreleased` until release, and omit attribution trailers. Commit and push only on the owner's word.
+- **Commits:** One theme per commit; state what changed and why. Put version bumps in their own commit on the PR branch, keep changelog entries under `## Unreleased` until release, and omit attribution trailers. The owner's standing word: commit and push to the work's PR branch as the work goes, drafts included, so results are not lost; a merge, a tag, a release, a push to the default branch or a force-push needs the owner's word.
 - **Subagent fan-outs:** Agree the team (agents, models, a ceiling) with the owner once: at the start, when the need appears, or before a new milestone; not for each launch. A model above the cheapest tier the plan names is always named. The owner may ask to be asked. The lists are in [`plan.md`](plugins/entrust/plugin/skills/orchestrate/references/plan.md#approvals-agreed-once) and [`DECISIONS.md`](DECISIONS.md) D1.
 - **Portable workflows:** Keep shared skills and scripts host- and VCS-neutral. Put host- or VCS-specific commands, formats, and assumptions in the matching adapter.
 - **Out-of-scope defects:** Record defects found in passing in `plugins/<name>/ISSUES.md` (or a root `ISSUES.md` for repo-wide issues) instead of fixing them in the same change (a read-only agent reports it). Remove an entry when its fix lands and enters `CHANGELOG.md`.

@@ -1,0 +1,16 @@
+# fourth probe of check.mjs at 9d2c878 (re-check of the critic's points), in a mktemp -d folder
+$ node check.mjs a --against base --dispositions dd
+check.mjs: EISDIR: illegal operation on a directory, read
+usage: node check.mjs <skill-directory> [<skill-directory> ...] [--installed <directory>]
+       node check.mjs <directory> --against <directory snapshot> [--dispositions <file>] [--installed <directory>]
+exit 2
+$ node check.mjs a --against --dispositions f
+check.mjs: --against takes one directory, and 2 were named: a, f
+usage: node check.mjs <skill-directory> [<skill-directory> ...] [--installed <directory>]
+       node check.mjs <directory> --against <directory snapshot> [--dispositions <file>] [--installed <directory>]
+exit 2
+$ node check.mjs d
+FAIL  10. description is present and at most 1,024 characters (open specification)
+      SKILL.md: no description
+FAIL  d: 7 of 8 rules passed, 1 file(s) read; name 1/64, description 0/1024, body 1/499 lines
+exit 1

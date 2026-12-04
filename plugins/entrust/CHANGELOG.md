@@ -3,6 +3,77 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## 0.57.0 — 2026-12-04
+
+- review reads an agent skill by meaning. A block of a skill's Markdown page lists in `meanings` the facts and duties
+  its lines state, each with `witnesses`, the full lines that state it, so a line with two duties gives two meanings;
+  a meaning stands in the block that owns its first line. `check` refuses a quote that differs from the head and, in
+  a page with meanings, an added line no meaning covers, apart from blank lines, headings, fences and a table's header
+  and delimiter rows; it warns a review of a skill of each page with none. `report.mjs witness` fills the quotes from
+  the saved diff, and the printout lists each block's meanings with their totals by page. A skill's page is
+  divided into blocks only where the verdict, the requirements served, the unit or the route step differs.
+- A skill's script is read by its jobs and exits: `check` warns of a script no unit describes, reads the codes inside
+  `process.exit(…)` in JavaScript and TypeScript, and warns of each exit of a script on a route that no link's new
+  `exit`, finding or question answers. Each route of a skill comparison counts its rows by fate, and a skill's
+  printout says text where a code review's says code.
+- The meanings of a whole-skill record are the baseline of the next revision's comparison. A skill's next review, one
+  after an rnd Change included, keeps that record's base, the empty tree, with `previous` naming it, so a continuation
+  reads only what changed.
+- A continuation keeps that baseline whole: `carry` brings a block's meanings with it, each witness at the lines its
+  block's lines moved to, and lists a meaning that cites a line read anew instead of moving it. `check` asks a meaning
+  of a carried block's lines as of any other, and warns of a previous block's meaning that its lines' block here does
+  not say again, until it is written again or given a row in the skill comparison.
+- A continuation of a skill carries a kept block of a Markdown page by its lines: `carry` and `check` read it again
+  only when a line one of its previous meanings cites is in no carried block now, or those lines no longer stand
+  together, not because its unit uses a unit that changed. Code, a skill's scripts included, keeps the unit rule. A
+  unit with a block read again, changed or gone is judged again; one whose blocks all stand keeps its verdict.
+  Carried from the v3 record onto rnd at this branch's head, 37 of 80 blocks are carried instead of 2.
+- The page opens a skill's Markdown on its meanings, the lines one click away, and so does a step's panel; a script's
+  card gives its unit's jobs and each exit with its link's words. A skill comparison counts its losses and lists them
+  first in their own colour; Show in Diff from a script's step lands on its line; excerpts of prose wrap; the prose
+  view keeps the file's line order; a step carries one number, its place in the route; Markdown links open their
+  target; a skill's page says text where a code review's says code.
+- review and rnd name each other in a cycle: rnd offers a review of the skill after a Change's step 7, the
+  review starts on the user's yes, and its export goes to the next rnd Change, whose step 6 verifies it against the
+  record.
+- rnd takes the owner's answers to the review of its `9d2c878` revision. Research changes no file of the skill it
+  studies, and that skill's record keeps the run. The privacy reader runs on the ordinary model and the evaluator on
+  the strongest, as the owner named them. A retro reports the request reader's `unknown` rows with `part` and
+  `not met`, as step 8 answers all three (E197 in part). Step 6 says the gate takes a `retired` answer for the whole
+  line and the dispositions reader checks the line's other duties, and checks an answer from a review's export by one
+  link to review's rule, in place of its sentences on an exported answer bundle and a synthetic actor; step 7 no
+  longer hands its reader the record and the export. A child with no user and no scope keeps each line the gate lists
+  and returns the list, unanswered, for its parent's word.
+- rnd's gate no longer counts a line as kept because a sibling skill holds it: only `<dir>` and the pages its skills
+  link carry a line, so a line moved into a sibling skill's page is listed as lost. The script's comments say so
+  (E204 in part).
+- review's `check` warns of the two cuts of meanings it can count: a table row that fewer meanings witness than it has
+  filled cells after the first, and a frontmatter value that more than one meaning witnesses; a `|` line inside a
+  fenced code block is no row. On the record of rnd at `9d2c878` it gives 16 warnings: the description witnessed by
+  three meanings, and fifteen table rows witnessed by fewer meanings than their filled cells (the Agents table's
+  eight, the five rows of reflection.md's lens table, two of research.md's). Neither warns on a carried block's lines,
+  whose cut the previous record made.
+- A skill reviewed whole with no previous record to continue takes `multi` mode by default, the direction helpers
+  briefed after the draft map; a code review keeps one reviewer. Its fifth helper reads the record's meanings alone,
+  with the requirements and routes and no other helper's return, for a fact said twice, meanings that contradict, a
+  meaning nothing needs, one too vague to act on, and words per meaning by section. A skill whose previous whole
+  record the plan can continue, such as after an rnd Change, takes the continuation by default, read by one reviewer,
+  the meanings helper, when chosen, only on meanings new or written again; an rnd Change made from the export's
+  answers does not by itself withhold it. rnd's offer of the skill reviewer and the README's review row say so, and
+  orchestrate's cross-reviewer and direction helper rows follow review's defaults (D31).
+- review writes the answers the owner gives in the chat as the page's export, to the file the page downloads, so a
+  continuation or an rnd Change reads and checks them as it does an export. `report.mjs export <review.json>
+  <answers.json>` writes it from a file of answers by item key, the digests and key taken from the record and its
+  saved diff, the same bytes on a rerun, and nothing for a key, variant or form the record does not hold or over a
+  file with other answers. Every question the record puts to the
+  owner carries variants and a recommendation, and so is a decision card; a fact or evidence card asks another
+  resolver.
+- rnd puts a reflection's mark on a matter the user already decided by an attributable decision to the user again
+  only with a fact they did not have when deciding; otherwise it stays in its agent's return, which the report names.
+  A reader's finding removes a line only as Facts allows, so writing.md agrees with the gate. Step 9's report names
+  the scorecard file, the count of `answers.md`'s departures and the returns that keep marks on decided matters, and
+  the auditor's marks go into the report except as that rule says.
+
 ## 0.56.1 — 2026-12-04
 
 - orchestrate: the run card keeps the approved plan and the standing permissions (`init --plan`, `add standing`);

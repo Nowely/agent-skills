@@ -823,15 +823,34 @@ Object.assign(CATALOGS.en, {
   "skill.fate.lost": "Lost", "skill.fate.unknown": "Unknown",
   "p.diff.view": "View", "p.diff.view.prose": "As prose", "p.diff.view.diff": "Diff",
   "p.script.view.summary": "By meaning", "p.script.view.code": "Code", "p.script.purpose": "Purpose",
-  "p.script.steps": "Route steps", "p.script.flags": "Option spellings visible in diff", "p.script.exits": "Exit statements",
+  "p.script.steps": "Route steps", "p.script.flags": "Option spellings visible in diff", "p.script.exits": "Exits",
   "p.script.commands": "Documented commands", "p.script.accepted": "Options accepted by the parser",
   "p.script.partial": "Partial view: no checked command contract. Source details come from diff hunks.",
   "p.script.hunks": "Exit statements, imports and exports are shown only from diff hunks.",
   "p.script.imports": "Imports", "p.script.exports": "Exports", "p.script.items": "Review items",
-  "p.script.lines": "{n} lines in diff hunks", "p.script.none": "None shown",
+  "p.script.none": "None shown",
   "p.routes.skill": "Skill flows", "p.routes.code": "Script and code routes",
   "p.ground.archived": "Archived research", "p.ground.archived-summary": "{n} places in {m} files (covered by directory)",
-  "p.unit.written.skill": "Units, as written", "p.flow.show-code": "Show source",
+  "p.units.written.skill": "Units, as written", "p.flow.show-code": "Show source",
+  // A skill's pages read by meaning, and its scripts by their jobs and exits.
+  "meanings": "Meanings", "meanings.page": "{n} meanings cover all {m} lines that need one",
+  "meanings.shared": "lines witnessed by two or more meanings: {n}", "meanings.past": "meanings that run past their block: {n}",
+  "p.diff.view.meaning": "By meaning", "p.md.view.meaning": "By meaning", "p.md.view.text": "Text", "p.meanings": "Meanings",
+  "p.meaning.show": "Show lines", "p.meaning.hide": "Hide lines",
+  "p.meanings.report": "{n} meanings over {m} lines; blank lines, headings, fences and table delimiters are not counted",
+  "p.fate.all": "All", "p.script.no-purpose": "Purpose not recorded", "p.script.header": "Header comment",
+  "p.script.exit": "Exit {n}", "p.script.exit.none": "No link, finding or question explains this exit", "p.script.details": "Code details",
+  "p.link.outside": "outside the diff", "p.script.exit.unread": "Exit codes are read from JavaScript and TypeScript only",
+  // The words a skill's review uses where a code review's say "code": labelsOf and the runtime's L read `<key>.skill`
+  // in place of `<key>` wherever it exists.
+  "units.skill": "Units", "evidence.read.skill": "read, not run", "route.unchanged.skill": "unchanged text",
+  "p.rel.units.skill": "Units", "p.cmap.no-unit.skill": "No unit", "p.units.none.skill": "No units recorded.",
+  "p.find.title.skill": "Find in the text and code, drawn or not ({n}+F)", "p.find.label.skill": "Find in the text and code",
+  "p.find.placeholder.skill": "Find in the text and code — every file, drawn or not",
+  "p.routes.note.skill": "each behaviour the change adds, step by step through the text and its scripts",
+  "p.flow.unchanged.skill": "Unchanged text", "unit.skill": "Unit", "p.place.unchanged.skill": "unchanged text, not in the diff",
+  "p.keys.find.skill": "Find in the text and code, drawn or not; Enter and Shift+Enter step",
+  "p.flow.read-note.skill": "The reviewer read this text; no run named in the record confirms it.", "p.flow.show-code.skill": "Show source text",
 });
 Object.assign(CATALOGS.ru, {
   "kind.skill": "Ревью навыка",
@@ -850,25 +869,43 @@ Object.assign(CATALOGS.ru, {
   "skill.fate.lost": "Потеряно", "skill.fate.unknown": "Неизвестно",
   "p.diff.view": "Вид", "p.diff.view.prose": "Как текст", "p.diff.view.diff": "Diff",
   "p.script.view.summary": "По смыслу", "p.script.view.code": "Код", "p.script.purpose": "Назначение",
-  "p.script.steps": "Шаги маршрутов", "p.script.flags": "Упоминания опций в Diff", "p.script.exits": "Завершение процесса",
+  "p.script.steps": "Шаги маршрутов", "p.script.flags": "Упоминания опций в Diff", "p.script.exits": "Выходы",
   "p.script.commands": "Команды из документации", "p.script.accepted": "Опции, которые принимает парсер",
   "p.script.partial": "Частичный обзор: контракт команд не проверен. Сведения о коде взяты из фрагментов Diff.",
   "p.script.hunks": "Завершение процесса, импорт и экспорт показаны только по фрагментам Diff.",
   "p.script.imports": "Импортирует", "p.script.exports": "Экспортирует", "p.script.items": "Пункты ревью",
-  "p.script.lines": "строк во фрагментах Diff: {n}", "p.script.none": "Ничего не показано",
+  "p.script.none": "Ничего не показано",
   "p.routes.skill": "Маршруты навыка", "p.routes.code": "Внутренние маршруты скриптов и кода",
   "p.ground.archived": "Архив исследований", "p.ground.archived-summary": "{n} мест в {m} файлах (покрыто каталогом)",
-  "p.unit.written.skill": "Единицы, как написано", "p.flow.show-code": "Показать код",
+  "p.units.written.skill": "Единицы, как написано", "p.flow.show-code": "Показать код",
+  "meanings": "Смыслы", "meanings.page": "смыслов: {n}, покрыты все строки, которым нужен смысл: {m}",
+  "meanings.shared": "строк, на которые ссылаются два смысла и больше: {n}", "meanings.past": "смыслов, выходящих за свой блок: {n}",
+  "p.diff.view.meaning": "По смыслу", "p.md.view.meaning": "По смыслу", "p.md.view.text": "Текст", "p.meanings": "Смыслы",
+  "p.meaning.show": "Показать строки", "p.meaning.hide": "Скрыть строки",
+  "p.meanings.report": "смыслов: {n}, строк: {m}; пустые строки, заголовки, ограждения и разделители таблиц не считаются",
+  "p.fate.all": "Все", "p.script.no-purpose": "Назначение не записано", "p.script.header": "Комментарий в начале файла",
+  "p.script.exit": "Код выхода {n}", "p.script.exit.none": "Этот выход не объясняет ни связь, ни замечание, ни вопрос", "p.script.details": "Подробности кода",
+  "p.link.outside": "вне diff", "p.script.exit.unread": "Коды выхода читаются только в JavaScript и TypeScript",
+  "units.skill": "Единицы", "evidence.read.skill": "прочитано, без запуска", "route.unchanged.skill": "неизменённый текст",
+  "p.rel.units.skill": "Единицы", "p.cmap.no-unit.skill": "Вне единиц", "p.units.none.skill": "Единицы не записаны.",
+  "p.find.title.skill": "Поиск по тексту и коду, отрисованным и нет ({n}+F)", "p.find.label.skill": "Поиск по тексту и коду",
+  "p.find.placeholder.skill": "Поиск по тексту и коду — во всех файлах, отрисованных и нет",
+  "p.routes.note.skill": "каждое поведение, которое добавляет изменение, шаг за шагом по тексту и скриптам",
+  "p.flow.unchanged.skill": "Неизменённый текст", "unit.skill": "Единица", "p.place.unchanged.skill": "неизменённый текст, его нет в diff",
+  "p.keys.find.skill": "Поиск по тексту и коду, отрисованным и нет; Enter и Shift+Enter — по совпадениям",
+  "p.flow.read-note.skill": "Ревьюер прочитал этот текст; ни один запуск из записи его не подтверждает.", "p.flow.show-code.skill": "Показать исходный текст",
 });
 
 // Russian for "ru" and "ru-*", English for any other tag; the plural rules follow the same language.
 export const languageOf = (review) => (review.language ?? "").toLowerCase().split("-")[0] === "ru" ? "ru" : "en";
 
 // The wording for one review: `t(key)`, or `t(key, n, m)` where the label has places for values; `t.count(key, n)`
-// picks a count's form by the language's plural rules and writes the number as the language does.
-export function labelsOf(review) {
+// picks a count's form by the language's plural rules and writes the number as the language does. In a skill's review
+// a key that has a variant `<key>.skill` reads as the variant: the words for a skill's text where a code review's say
+// code. The page's runtime picks its words by the same convention.
+export function labelsOf(review, skill = false) {
   const language = languageOf(review), words = CATALOGS[language], rules = new Intl.PluralRules(language);
-  const t = (key, n, m) => String(words[key]).replace("{n}", n).replace("{m}", m);
+  const t = (key, n, m) => String(words[skill && Object.hasOwn(words, `${key}.skill`) ? `${key}.skill` : key]).replace("{n}", n).replace("{m}", m);
   t.count = (key, count) => t(`${key}.${rules.select(count)}`, count.toLocaleString(language));
   return t;
 }
