@@ -1,0 +1,51 @@
+$ node plugins/entrust/plugin/skills/rnd/scripts/check.mjs plugins/entrust/plugin/skills/rnd
+FAIL  12. every relative link stays among the files installed with the skill
+      ../codex/SKILL.md:193: ../../README.md leaves the installed folders
+FAIL  plugins/entrust/plugin/skills/rnd: 7 of 8 rules passed, 4 file(s) read; name 3/64, description 521/1024, body 131/499 lines
+exit 1
+$ node plugins/entrust/plugin/skills/rnd/scripts/check.mjs plugins/entrust/plugin/skills/rnd --installed plugins/entrust/plugin
+ok    plugins/entrust/plugin/skills/rnd: 8 of 8 rules passed, 4 file(s) read; name 3/64, description 521/1024, body 131/499 lines
+exit 0
+$ node scripts/skills.test.mjs
+ok    1. name uses lowercase letters, digits and hyphens only (open specification)
+ok    2. description plus when_to_use is at most 1,536 characters (Claude Code's listing cuts the rest)
+ok    3. SKILL.md's body is under 500 lines (open specification)
+ok    4. SKILL.md's body is within 5,000 tokens, which the open specification recommends and Claude Code keeps through a compaction: 20,001 characters as it counts them
+ok    5. a linked file links each section after its line 100 from its first 100 lines (Anthropic's guide: a file is previewed)
+ok    6. every file SKILL.md reaches is linked from SKILL.md itself (open specification: references one level deep)
+ok    7. no backslash in a link target (Anthropic's guide)
+ok    8. every relative link opens, its anchor included
+ok    9. name is the folder's name, at most 64 characters, with no hyphen at an end or doubled (open specification)
+ok    10. description is present and at most 1,024 characters (open specification)
+ok    11. every file under the skill's references/ is linked from SKILL.md
+ok    12. every relative link stays among the files installed with the skill
+79 pages read, 16 skills; 12 of 12 passed
+exit 0
+$ node plugins/entrust/evals/skill-check.test.mjs
+ok    a skill that breaks no rule fails none, and each planted violation fails its own rule and no other
+ok    the command line prints the failed rule, exits 1 on a violation, 0 on none and 2 on a bad call, and importing the file runs nothing
+ok    rnd's own folder keeps its rules, and the summary line prints every limit the script holds
+ok    a table row cut from a skill is listed as lost, and an edit that keeps every line lists none
+ok    a corrected word and a corrected link list no line, and a word changed into another that the skill still uses is listed
+ok    a lost line passes only with a disposition whose quote stands at the place it names
+ok    a line that held two facts needs a disposition for each place, and every line given for it is checked
+ok    a dispositions file that does not exist yet is read as empty, and a refused call says what it refused
+ok    a skill in a Claude Code plugin may link the plugin's own files, and a skill outside one may not link above its neighbours
+ok    a copy from before the edit that lies inside the checked folder, and the dispositions file, carry no line
+ok    a revision is not a directory snapshot
+ok    a moved line must cite a Markdown file that carries it now, not the dispositions file or a note outside; a sibling skill's page still does
+ok    a value extended into a longer one is listed as lost, and the same line rewrapped is not
+ok    a page that a directory link lists is held to the installed-folder rule, as a page the walk reaches is
+ok    a line moved into a loose Markdown file beside the skill is listed as lost, and one moved into a sibling skill's page is not
+ok    a page that a directory link on a reference page lists is held to the installed-folder rule, and is not added to the walk
+ok    numeric and identifier extensions cannot carry a line or a quoted disposition
+ok    a disposition quote must end at a value boundary
+ok    linked installed shared pages carry lines and their transitive escapes are checked
+ok    a decimal cannot carry a numeric suffix, including a disposition quote
+ok    symlinked files and directories outside the installation cannot carry lines
+ok    a sibling snapshot and excluded page cannot make shared notes reachable
+ok    an external symlinked sibling entry is never read or used
+ok    installed Claude adapter enforces host rules and accepts an explicit installation root
+
+all 24 passed
+exit 0
