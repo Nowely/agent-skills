@@ -176,3 +176,19 @@ Asked (coordinator, in a question dialog, its recommendation first and marked): 
 ## 41. Owner, 2026-12-04, answering two question dialogs after iteration 6's critic of direction
 
 Questions shown by the coordinator, with variants, its recommendation first and marked: whether to fix in this PR the critic of direction's finding that iteration 6 made the update dearer (`multi` with five helpers after an rnd Change, against item 32), with a plan-only dry run (the critic's hypothesis 1); and whether to verify the meanings reader's 20 findings on the current rnd with one Opus verifier. Picks: fix it in this PR, with the dry run, the recommendation; yes, one Opus verifier, the recommendation.
+
+## 42. Owner, 2026-12-04, on the rule "Commit and push only on the owner's word" that #143 added to the repository's AGENTS.md
+
+The owner said this session's commits and pushes of drafts to the PR branch were correct, as item 23 asked, and that they did not know why the rule had been added.
+
+## 43. Owner, 2026-12-04, right after item 42
+
+The owner asked that AGENTS.md be edited accordingly.
+
+## 44. Owner, 2026-12-04, after the coordinator's account of the AGENTS.md edit
+
+The owner asked to run the critic of direction and the reflection, on the whole run.
+
+## 45. Owner, 2026-12-04, answering the question dialog on the AGENTS.md wording
+
+An agent's edit of AGENTS.md "Commits" was refused by the permission check, so the coordinator asked the owner which wording to write, with variants, its recommendation first and marked: commits and pushes to the work's PR branch, drafts included, on the owner's standing word, with a merge, a tag, a release, a push to the default branch or a force-push needing the owner's word; only removing the sentence; leaving it. Pick: the PR-branch wording, the recommendation.
