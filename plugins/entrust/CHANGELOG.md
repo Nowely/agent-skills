@@ -42,6 +42,9 @@ forensics remain in the repository references and release notes.
 - rnd's gate no longer counts a line as kept because a sibling skill holds it: only `<dir>` and the pages its skills
   link carry a line, so a line moved into a sibling skill's page is listed as lost. The script's comments say so
   (E204 in part).
+- review's `check` warns of the two cuts of meanings it can count: a table row that fewer meanings witness than it has
+  filled cells after the first, and a frontmatter value that more than one meaning witnesses. On the record of rnd at
+  `9d2c878` it names the description cut in three and the eight agent rows cut in two.
 
 ## 0.55.1 — 2026-12-03
 

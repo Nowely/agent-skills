@@ -373,9 +373,10 @@ head; a witness in another file than its block's; a meaning whose first line ano
 that is not Markdown or on a block with no added line; and, in a page with meanings, an added line none covers
 (`<path>: no meaning covers added 14, 20-22`). For a review of a skill it warns of a Markdown page with added lines and
 no meanings: give them, or name the page in coverage as not read by meaning. It cannot see that a text is true of its
-lines, that a passage was cut into the right number of meanings, or that nothing the lines state is missing. The
-critic and the verifier read the meanings in the printout, under each block as `B12.2 text (path:12)` with their
-totals by page, and the lines with `report.mjs lines`.
+lines, that a passage was cut into the right number of meanings, or that nothing the lines state is missing; of the
+cut it warns only of a table row that fewer meanings witness than it has filled cells after the first, and of a
+frontmatter value that more than one meaning witnesses. The critic and the verifier read the meanings in the
+printout, under each block as `B12.2 text (path:12)` with their totals by page, and the lines with `report.mjs lines`.
 
 A script is read by its unit's `jobs` and its exits. For a review of a skill, `check` warns of a file of production
 code no block of which names a unit. In JavaScript and TypeScript it reads where a script ends, every integer inside

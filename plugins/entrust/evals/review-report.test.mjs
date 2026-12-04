@@ -2370,6 +2370,34 @@ test("a skill's record with no meanings checks with one warning a page, a large 
       || `without meanings: ${loud.stderr}`;
   });
 
+test("check warns of the two cuts the rule of one meaning decides by form: a table row fewer meanings witness than it has filled cells after the first, and a frontmatter value more than one meaning witnesses; a row cut by cell and one meaning a value stay quiet",
+  "two readers cut 111 units apart where the rule decides 81 of them, and the record followed it in 2 of 15 places: eight agent rows of four filled cells cut in two each and a description cut in three checked clean",
+  () => {
+    const page = "skills/x/SKILL.md", lines = ["---", "name: x", "description: >-", "  Uploads a file the user names.", "  Note: not for deleting one.", "  Asks before each upload.",
+      "metadata:", '  version: "1.0.0"', "---", "| Agent | Runs when | Start | Model |", "|---|---|---|---|", "| reader | a Change | default | strongest |", "| auditor | every route | offer | |"];
+    const text = [`diff --git a/${page} b/${page}`, "new file mode 100644", "--- /dev/null", `+++ b/${page}`, `@@ -0,0 +1,${lines.length} @@`, ...lines.map((l) => `+${l}`), ""].join("\n");
+    const dir = fs.mkdtempSync(path.join(run, "cut-")), at = (from, to = from) => ({ at: `${page}:${from}${to === from ? "" : `-${to}`}`, quote: lines.slice(from - 1, to).join("\n") });
+    fs.writeFileSync(path.join(dir, "source.diff"), text);
+    const meaning = (words, ...witnesses) => ({ text: words, witnesses });
+    const checked = (meanings) => {
+      fs.writeFileSync(path.join(dir, "review.json"), JSON.stringify({ ...twoUnits(text, [{ path: page, added: `1-${lines.length}`, does: "The skill.", serves: [1], verdict: "keep", meanings }]), units: [] }));
+      return report("check", path.join(dir, "review.json"));
+    };
+    const name = meaning("The skill is named x.", at(2)), version = meaning("The skill's version is 1.0.0.", at(7, 8));
+    // by the rule: one meaning a frontmatter value, the indented «Note:» part of the description's value; one a filled cell
+    const byRule = checked([name, meaning("The skill uploads a file the user names, after asking, and does not delete one.", at(3, 6)), version,
+      meaning("The reader runs on a Change.", at(12)), meaning("The reader starts by default.", at(12)), meaning("The reader runs on the strongest model.", at(12)),
+      meaning("The auditor runs on every route.", at(13)), meaning("The auditor is offered.", at(13))]);
+    if (byRule.status !== 0 || warningsOf(byRule.stderr).length) return `cut by the rule: ${byRule.status} ${byRule.stderr}`;
+    // as iteration 5's record cut them: the description in three (B1.2-B1.4), a row by two of its cells or whole (B5.9)
+    const whole = checked([name, meaning("The skill uploads a file the user names.", at(3, 4)), meaning("The skill does not delete a file.", at(5)), meaning("The skill asks before each upload.", at(6)), version,
+      meaning("The reader runs on a Change.", at(12)), meaning("The reader starts by default on the strongest model.", at(12)), meaning("The auditor runs on every route and is offered.", at(13))]);
+    const want = [`${page}:3-6: 3 meanings witness the frontmatter value of description; a value in frontmatter gives one`,
+      `${page}:12: a table row with 3 filled cells after the first is witnessed by 2 meanings; a row gives one for each that holds a rule`,
+      `${page}:13: a table row with 2 filled cells after the first is witnessed by 1 meaning; a row gives one for each that holds a rule`];
+    return whole.status === 0 && warningsOf(whole.stderr).join("\n") === want.join("\n") || `cut as the record did: ${whole.status} ${whole.stderr}`;
+  });
+
 test("a row of the next revision's comparison that copies a previous record's meaning as its before checks with no new code, and one changed character fails",
   "the meanings of a whole-skill record are the next run's baseline only if a copied meaning is verified against the record it came from",
   () => {

@@ -152,11 +152,50 @@ export function structuralLine(lines, i) {
     || delimiterRow(line) || (line.includes("|") && delimiterRow(lines[i + 1]));
 }
 
+// The keys of a page's frontmatter, each with the lines of its value, from 1: the key's line, then each line more
+// indented that continues its value. A key more indented under one with no value of its own is a key of its own. A page
+// whose frontmatter the diff does not show whole gives none.
+const FRONT_KEY = /^\s*([\w.-]+)\s*:(?:\s+(\S.*))?$/;
+function frontmatterKeys(lines) {
+  if (!/^---\s*$/.test(lines[0] ?? "")) return [];
+  const keys = [];
+  for (let i = 1; i < lines.length; i++) {
+    const line = lines[i];
+    if (typeof line !== "string") return [];
+    if (/^---\s*$/.test(line)) return keys;
+    if (line.trim() === "") continue;
+    const open = keys.at(-1), key = FRONT_KEY.exec(line), indent = line.search(/\S/);
+    if (key && (!open || indent <= open.indent || !open.value)) keys.push({ key: key[1], indent, value: key[2] !== undefined, from: i + 1, to: i + 1 });
+    else if (open) open.to = i + 1;
+  }
+  return [];
+}
+
+// The two cuts of the rule of one meaning that a count can see: a table row gives one for each filled cell after the
+// first, and a value in frontmatter gives one. `own` holds the page's meanings with their lines, `added` the numbers
+// of its added lines.
+const cellsOf = (row) => row.trim().replace(/^\|/, "").replace(/(?<!\\)\|$/, "").split(/(?<!\\)\|/);
+function cutWarnings(path, side, added, own) {
+  const witnessing = (from, to) => own.filter((m) => m.lines.some((n) => n >= from && n <= to)).length;
+  const place = (from, to) => `${path}:${from}${to > from ? `-${to}` : ""}`;
+  const values = frontmatterKeys(side).flatMap(({ key, from, to }) => {
+    const count = witnessing(from, to);
+    return count > 1 ? [`${place(from, to)}: ${count} meanings witness the frontmatter value of ${key}; a value in frontmatter gives one`] : [];
+  });
+  const rows = added.flatMap((n) => {
+    const line = side[n - 1];
+    if (typeof line !== "string" || !/^\s*\|/.test(line) || structuralLine(side, n - 1)) return [];
+    const cells = cellsOf(line).slice(1).filter((cell) => cell.trim() !== "").length, count = witnessing(n, n);
+    return count && count < cells ? [`${place(n, n)}: a table row with ${cells} filled cells after the first is witnessed by ${count} meaning${count === 1 ? "" : "s"}; a row gives one for each that holds a rule`] : [];
+  });
+  return [...values, ...rows];
+}
+
 // The meanings of a skill's pages: a block of a Markdown page lists the facts and duties its added lines state, each
 // with the full lines that state it, quoted at the head. A meaning stands in the block that owns its first witnessed
 // line and may run on past it; in a page any block of which has meanings, every added line but a structural one is
 // witnessed, a carried block's included. The check proves the addresses, the quotes and the cover, never that a text is
-// true of its lines or that a passage was cut into the right number of meanings. `owner` is check's map of changed
+// true of its lines; of the cut it warns only of a table row and a frontmatter value. `owner` is check's map of changed
 // lines.
 export function checkMeanings(review, files, owner, trustedRepo) {
   const errors = [], warnings = [], blocks = Array.isArray(review.blocks) ? review.blocks : [];
@@ -204,6 +243,7 @@ export function checkMeanings(review, files, owner, trustedRepo) {
       if (loose.length) errors.push(`${file.path}: no meaning covers added ${compact(loose)}`);
       const own = blocks.flatMap((b, i) => b?.path === file.path ? byBlock[i + 1] ?? [] : []);
       stats.push({ path: file.path, count: own.length, cover: cover.length, structural: added.length - cover.length });
+      warnings.push(...cutWarnings(file.path, side, added.map((l) => l.new), own));
     } else if (skill && cover.length && !blocks.some((b) => b?.path === file.path && b.meanings !== undefined))
       warnings.push(`${file.path}: ${cover.length} added lines of a skill's page have no meanings`);
   }
