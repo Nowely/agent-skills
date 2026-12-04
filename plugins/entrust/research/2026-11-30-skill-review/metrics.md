@@ -132,3 +132,23 @@ Host-reported per agent turn (raw): tokens, duration, tool uses as the task noti
 | PR10 t2 | privacy reader, iteration 6 pass 2 | Opus | 283972 | 110.7 s | 18 | 6 (reflection) | raw |
 | W7 t2 | record writer: iteration 6 evidence copied with the privacy marks applied | Sonnet | 129696 | 46.5 s | 7 | 6 (reflection) | raw |
 | iteration 6 total | T1, T2, W8 ×4, DR7 ×3, V7 ×3, RR7, AU7, CD7, T2V, DRY, PR10 ×2, W7 | — | 3709395 (work 1354518; reflection, its fixes and the close 2354877) | 8471.4 s (141.2 agent-min) | — | 6 | derived |
+| W8 t5 | writer: AGENTS.md "Commits" and D1 (refused by the permission check: an agent loosening an oversight rule); messages item 42 | Opus | 148604 | 86.0 s | 11 | final | raw |
+| RR8 | request reader, final (whole run) | Fable | 172705 | 242.9 s | 20 | final | raw |
+| CD8 | critic of direction, final (whole run; stopped on the usage limit, continued) | Fable | 210770 | 178.5 s | 6 | final | raw (the continued turn only) |
+| AU8 | auditor, final (whole run) | Sonnet | 228283 | 436.9 s | 53 | final | raw |
+| W8 t6 | writer: carry by lines for a skill record (iteration 7 step 1; stopped before commit, probe 57 of 80) | Opus | 289529 | 984.8 s | 64 | 7 (rule) | raw |
+| W8 t7 | writer: scripts back on the unit rule, CHANGELOG folded into 0.57.0 (probe 37 of 80) | Opus | 308721 | 1425.2 s | 79 | 7 (rule) | raw |
+| DR7 t4 | dispositions reader: iteration 7 rule (all hold; gate exit 0, 31 answered) | Sonnet | 132190 | 69.2 s | 10 | 7 (checks) | raw |
+| S7 | setup worker: continuation run frozen (worktree, diff, previous, task files, protocol, plan, proof) | Sonnet | 112921 | 193.6 s | 19 | 7 (run) | raw |
+| U7 t1 | continuation reviewer: map, carry, draft, briefs | Fable | 345071 | 960.6 s | 41 | 7 (run) | raw |
+| V7c | continuation verifier (34 confirmed, 8 refuted or part, 5 not checkable) | Sonnet | 268741 | 434.7 s | 68 | 7 (run) | raw |
+| C7 | continuation critic | Fable | 265351 | 482.1 s | 40 | 7 (run) | raw |
+| U7 t2 | continuation reviewer: reconcile challenges, check, render, response | Fable | 96969 | 289.5 s | 8 | 7 (run) | raw |
+| S7 t2 | record writer: the audit record fixes (messages, goal-3, PLAN.md, README, index row) | Sonnet | 187079 | 137.6 s | 25 | 7 (close) | raw |
+| AU8 t2 | auditor, iteration 7 | Sonnet | 269576 | 106.5 s | 9 | 7 (reflection) | raw |
+| PR11 | privacy reader, pass 1: record fixes and final/ | Sonnet | 133986 | 84.3 s | 14 | 7 (close) | raw |
+| RR8 t2 | request reader, iteration 7 | Fable | 212533 | 142.1 s | 7 | 7 (reflection) | raw |
+| PR11 t2 | privacy reader, pass 2: iteration 7 and the review | Sonnet | 206735 | 265.8 s | 42 | 7 (close) | raw |
+| W7 t3 | record writer: the final reflection and iteration 7 copied with the privacy marks applied | Sonnet | 182970 | 133.2 s | 17 | 7 (close) | raw |
+| final reflection total | W8 t5, RR8, CD8, AU8 (before plan 9) | — | 760362 | 944.3 s (15.7 agent-min) | — | final | derived |
+| iteration 7 total | W8 ×2, DR7, S7 ×2, U7 ×2, C7, V7c, AU8, RR8, PR11 ×2, W7 (10 agents, 14 turns) | — | 3012372 (the rule 598250; checks 132190; the timed run with its setup 1089053; reflection, privacy and the record 1192879): plan 9's ceiling of 3.0M passed by 12,372 at the last copy | 5709.2 s (95.2 agent-min) | — | 7 | derived |

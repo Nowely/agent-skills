@@ -193,7 +193,7 @@ into this PR, kept PR #142 a draft, and approved plan 9 (item 47).
 | Probe 2 (the coordinator's script, kept in the run): 37 of 80 blocks carried, 12 to judge again, 11 new or changed; 252 meanings with their blocks; 0 of 6 routes | below plan 9's first threshold of 60 of 80; see the correction |
 | Threshold, corrected after the result with the owner's word (item 48): 60 of 80 had counted the 11 blocks v3 did not keep, which a continuation judges again by design, and a skill's scripts keep the unit rule; the rule can carry at most 38 blocks on this probe | not refuted: 37 of the 38 (before the rule, 2 of 80) |
 | Review gate on the change, with a dispositions reader (DR7) | every disposition holds at `7a7c9d9`; one wording note to the record |
-| Setup (S7): a frozen run, previous record and export copied, task files rechecked at the head | done: the run's protocol `run.md` and plan `u-plan.md`, frozen before the reviewer started (in the run directory until copied to `iter7/`) |
+| Setup (S7): a frozen run, previous record and export copied, task files rechecked at the head | done: the run's protocol `run.md` and plan `u-plan.md`, frozen before the reviewer started (copied to [iter7/](iter7/)) |
 | The timed continuation of review on rnd at `7a7c9d9` from the v3 record: reviewer Fable, critic Fable, verifier Sonnet | done: below |
 | The audit's record fixes (this page, messages.md, goal-3.md, README.md, the research index row) | done |
 
@@ -227,8 +227,8 @@ PR #142 is a draft, kept so by the owner's word (item 46).
 
 One list, each with where it lives.
 
-1. The review's two questions and its open findings (6 new, 16 carried): the continuation's folder, to be copied by the
-   record writer to `iter7/review/` (`review.html`, `review.json`, `response.md`).
+1. The review's two questions and its open findings (6 new, 16 carried): the continuation's folder, [iter7/review/](iter7/review/)
+   (`review.html`, `review.json`, `response.md`).
 2. The rnd gate's gaps: the v3 review's findings 0, 1, 4, 8, 11 and 17, in [iter5/review/](iter5/review/); still open at
    `7a7c9d9` by the continuation.
 3. [E231, E232 and E233](../../ISSUES.md) (E233, the fence warning limit; E232, the findings of the blind reader of rnd's
@@ -246,5 +246,5 @@ One list, each with where it lives.
    its "measure first" and "do not repeat" lists, and iteration 6's critic's hypotheses 3 to 5 (time the whole turn and
    test whether rnd's request reader and the next review do one job; one act for "as recommended"; determinism by
    fates). They are in [iter6/reflect/critic-direction-return.md](iter6/reflect/critic-direction-return.md) and in the
-   final critic's return, to be copied to `final/` by the record writer.
+   final critic's return, [final/critic-direction-return.md](final/critic-direction-return.md).
 9. The privacy read of iteration 2's gate files and the plan critics' returns: still in the run directory, never read.
