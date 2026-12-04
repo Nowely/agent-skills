@@ -9,10 +9,13 @@ forensics remain in the repository references and release notes.
   `show` prints `STANDING=<n>`, `check` refuses a card with no plan, and the page says to
   re-read both sections by range on a resume (closes E231). `return.mjs` validates the whole status value, so the
   unfilled `done | partial | blocked` template is refused (closes E232).
-- orchestrate: `capture-check.mjs` takes its run from the ledger's path when `ENTRUST_TEMP_CONTEXT` is unset, so a
-  check command starts with `node` and a prefix allow rule can match it (closes E217, E227).
+- orchestrate: `capture-check.mjs` takes its run first from the ledger's path (a ledger under `<scope>/ledgers/`), then
+  from the inherited `ENTRUST_TEMP_CONTEXT`, then starts a fresh one; the ledger's run is used only when it lies under
+  the effective temporary root. A check command therefore starts with `node` and a prefix allow rule can match it
+  (closes E217, E227).
 - prepare-feedback: `measure --session <id> --out <run dir>` reads one session and writes only `process.json` into
-  the run directory, and step 7 and the Claude adapter use it in place of `corpus` then `process` (closes E230).
+  the run directory, and step 7 and the Claude adapter use it in place of `corpus` then `process`, and the page and the `process` help send a session in progress to `measure`
+  (closes E230).
   `process` reports `input_share` beside `share` for the coordinator, the agents and Codex runs; `top_tier_commands`
   leaves out a judge's required `return.mjs` call and the untagged-launch count leaves out the pinned
   `entrust:relay` (closes E237); the approval and card-mention counts are named as text matches (closes E223); a write
@@ -25,8 +28,10 @@ forensics remain in the repository references and release notes.
 - evals: `run-lock.mjs` publishes a lock by `link` and takes a stale one by rename and compare, so a contender cannot
   unlink a live lock; two interleavings are forced in `run-lock.test.mjs`; the window between the rename and the
   link-back stays open (narrows E233). The two opencode settle cases run on a read-count clock (closes E229). The
-  `lock` and `protocol` suites count a zombie as dead and the `cli` suite skips a root-only case; this narrows E222
-  to the `design-to-code` timeout and the macOS `stalled-turn` flake.
+  `lock` and `protocol` suites count a zombie as dead and the `cli` suite skips a root-only case, and the `stalled-turn`
+  case waits 3 s instead of 0.5 s on a loaded runner. The `design-to-code` "timeout" was not the repository's: the
+  900 s was a verifier's own command limit, and the only bound is CI's 25 minutes, where the entrust jobs take 4 to 7
+  (closes E222).
 - Research records: the Fable coordinator trial's protocol is amended before any stage 3 data (input-side share, the
   counters' exclusions, no approval-ask baseline, stage 1 collects only the plan shown for approval).
 

@@ -100,18 +100,6 @@ card's closed display list only.
 **Issue text.** A later edit can drop a class, rename a tier in one place or reorder the table without a failing
 suite. Add cases that read the three places and compare the lists, or record why a page check suffices.
 
-## E222. The `design-to-code` suite exceeds its timeout in the container, and the `protocol` stalled-turn case flakes on macOS
-
-**Evidence, level 3 (verifier's runs, 2026-12-04).** `design-to-code` took 1238 s and 1292 s and passed 190 of 190, and
-timed out at 900 s in an earlier run. The `protocol` suite's 0.5-second `stalled-turn` case failed on macOS in CI
-(attempt 1: "the driver never sent turn/interrupt"); attempt 2 passed, and it passed on Ubuntu and in the first run on
-both. It is a timing flake, not a container red. The three earlier container reds (`lock` 5 of 71, `protocol` 1 of
-179, `cli` 1 of 126) are fixed: a killed process left as a zombie is counted as dead, and the `cli` case that writes
-into a read-only directory is skipped under root.
-
-**Issue text.** Give `design-to-code` a timeout above its measured 1292 s, and give the `stalled-turn` case a wait that
-holds on a loaded macOS runner.
-
 ## E215. Older ambiguities in opencode's and orchestrate's model naming that the release review left
 
 **Evidence, level 3 (fresh readers of the release review's changes, on text this PR did not change).**
