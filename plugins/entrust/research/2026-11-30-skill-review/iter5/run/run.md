@@ -106,3 +106,31 @@ into this protocol and into `result.md`.
 ## After the run
 
 The page goes to the owner. While he reads: the key, pass B, then the judge, then `result.md`.
+
+## The key's readings of the rule, recorded before pass B (2026-12-04)
+
+The key worker (Sonnet) wrote `iter5/determinism/key/` from the final record (`review.json` sha256 `50771964…`) and
+tested `match.mjs` on a synthetic pass B and on the fixture; no real pass B existed. Where the rule's words left a
+mechanical choice open, it chose as below; the coordinator accepts each before pass B starts. None moves a threshold or
+changes what a count means.
+
+- "Returned once": `fill` and `coverage` count rounds; the second run counts what still fails; a third run refuses.
+- "Seeded places": candidates keep their listed order; each repeat and each known pair is inserted at a seeded
+  position; the draw order is in `seed.txt` (seed 20261204).
+- A candidate's mark is its first item's; the repeated item is read only for disagreement.
+- "Within 0.03 … the stricter row applies": a number within 0.03 of a threshold, above or below, is read as below it,
+  so the row with less agreement applies. Reason: the rule's intent is not to credit a result that one judgement
+  could move across the line.
+- Exits: a code a link names with no line found keeps `line: null`; B's exits with a non-integer code or a line outside
+  the file are returned in `fill`'s message once and then dropped.
+- `fileOfStep` is repeated (three lines; review v3 does not export it); `exitsOf`, `structuralLine`, `placeOf` and
+  `compact` are imported from review v3.
+- The message for a bad address is the key worker's wording (the rule gives none); the uncovered-lines message is
+  `check`'s, word for word.
+- Pass A: `SKILL.md` 119 meanings; `check.mjs` 11 jobs and 5 exits, all 5 answered by links with `exit`.
+- Exposure: of seven agents, four ran commands under `plugins/entrust/research/` (none under
+  `2026-11-30-skill-review/`, which is not on the worktree's disk); text quoted in `ISSUES.md` and a test file reached
+  several agents; `exposure.md` lists it.
+- The key is committed as written. Its `SHA256SUMS` names the rule by its run-directory path (`../../design/`); in
+  this folder the rule is `iter5/run/determinism-rule-b.md`, with the same digest (`a937b139…`). The seven other
+  digests check here. `exposure.md` lost only the agent ids the privacy reader marked private.
