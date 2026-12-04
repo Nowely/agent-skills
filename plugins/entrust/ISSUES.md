@@ -95,6 +95,16 @@ minutes". The figures come from one run's continuations and the page links no re
 **Issue text.** A reader cannot check the minutes or tell how general they are. Link the run that measured them, or
 measure again over several runs and say how many.
 
+## E226. `return.mjs` reads every `adapter.json` at load, and a malformed one ends it with its "problems found" exit code
+
+**Evidence, level 3 (`strace -f` of one run, 12 `adapter.json` reads at import).**
+`orchestrate/scripts/return.mjs:18` imports `FIVE` from `lint-draft.mjs`, and loading `lint-draft.mjs` reads the
+adapters (`lint-draft.mjs:88`). An unreadable or malformed `adapter.json` makes the import throw, so `return.mjs`
+exits 1 before it parses the return file, and 1 is also the code for "the file has problems".
+
+**Issue text.** A coordinator reads exit 1 as a bad return when the validator never ran. Move the label pattern into a
+module with no load-time reads and import it from both scripts, or give the crash its own exit code.
+
 ## E222. In the container the offline entrust suite has three baseline reds, and two full runs at once report more
 
 **Evidence, level 3 (verifier's run, 2026-12-04).** `node evals/run-all.mjs --skip-conformance` at `57be7c5` in this

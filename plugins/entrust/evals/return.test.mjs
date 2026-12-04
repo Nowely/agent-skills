@@ -63,6 +63,14 @@ test("a file missing a field is refused and the field is named",
     );
   });
 
+test("a list item or indented line that begins with a label word is content, not a second block",
+  "an evidence item such as `- status: 200` must not be refused as a repeated label",
+  async () => {
+    const d = fresh();
+    const r = await run(["--file", put(d, GOOD.replace("- node a.test.mjs exit 0, 3 cases", "- status: 200 from the probe\n  result: kept as a continuation\n- open: none of these"))]);
+    return (r.code === 0 && r.last === "PROBLEMS=0") || `exit ${r.code}: ${r.out}`;
+  });
+
 test("a status outside the three words and a result over the schema's cap are refused",
   "the caps have one owner, the shipped schema; the script must apply it, not restate it",
   async () => {

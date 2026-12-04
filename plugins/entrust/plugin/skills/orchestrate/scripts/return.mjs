@@ -53,7 +53,8 @@ function parseReturn(text) {
   const blocks = {}, problems = [];
   let label = null;
   for (const line of text.split("\n")) {
-    const m = FIVE.exec(line);
+    // A label opens a block only at the start of a line: an indented or "- " line is content.
+    const m = /^[A-Za-z*]/.test(line) ? FIVE.exec(line) : null;
     if (m) {
       label = m[1].toLowerCase();
       if (label in blocks) problems.push([label, "invalid", "written twice"]);
