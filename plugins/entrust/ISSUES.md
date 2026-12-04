@@ -7,6 +7,39 @@ description. Remove an entry when its fix lands and enters `CHANGELOG.md`.
 Path shorthand used in older entries: `orchestrate/…` or `codex/…` means `plugins/entrust/plugin/skills/…`; `evals/`
 and `research/` sit under `plugins/entrust/`.
 
+## E228. A Sonnet coordinator on 0.56.0 skipped five page rules in a pilot
+
+**Evidence, level 3 (two runs of one task, one model: a Claude Code session on Sonnet coordinating
+`/entrust:orchestrate` from the branch's plugin in a scratch repository, the plan approved in the prompt, no one to
+answer, a prefix allow list; run twice, measured with `prepare-feedback corpus` and `process`).** Skipped, run 2 / run 1:
+- no `card.mjs check` before the answer: both (no `check` call in either transcript);
+- hand-backs of 21 and 19 lines against the 10-line limit: both (`AUDIT_RETURNS`, largest at `T1.s1`);
+- returns read only from the hand-back text, never by range from the return file: both;
+- the final answer names the card's path: both;
+- the run report: run 2's answer neither gives one nor says the run was not measured; run 1's says it was not measured.
+
+Followed in both: briefs as files with short launch prompts, no tracked-file edit and no check by the coordinator,
+no approval ask (`approval_asks=0`), Sonnet only (`top_tier_commands=0`), no commit without a check.
+
+**Issue text.** Input for the 0.56.1 decomposition of `orchestrate`: put each of these rules where a coordinator
+reads it at the step that needs it (the check before the answer, the hand-back limit and the range read at the
+launch and the return, the answer's contents at the answer), and re-run the pilot to see whether they hold.
+
+## E227. The check command's form is not matched by prefix allow rules
+
+**Evidence, level 3 (two pilot runs, see E228).** `orchestrate/references/roles.md`, "Checks" (and each brief built
+from it) runs a check as `ENTRUST_TEMP_CONTEXT=<json> node …/capture-check.mjs …`. A host rule such as
+`Bash(node:*)` never matches a command that starts with a variable assignment, so on a host that asks before
+unlisted commands and has no one to answer, the worker and the verifier could not run a check. In both runs they
+stopped and the coordinator did not commit; the code was written and `node --test` passed 3 of 3 in both trees.
+Open and untried: `export ENTRUST_TEMP_CONTEXT=… && node …` (run 2's list allowed `export` and `node:*`; run 1's did
+not allow `export`) and a plain `node --test` (allowed by `node:*`). The other refusals were limits of the pilot's
+list, each with an open form the agents used: a `cd` outside the added directory (the full path), a variable in the
+command (full paths), a heredoc (the Write or Edit tool), a chain (separate calls).
+
+**Issue text.** Give the check a form a prefix rule can match: the context passed by a flag or a file, or `export`
+first as its own command; or have the adapter name the rule a host needs. Not decided.
+
 ## E198. The live gate drops extended launcher plan rows
 
 **Evidence, level 2.** `orchestrate/scripts/agent-run.mjs:543-551` accepts five- and six-field agent rows, and
