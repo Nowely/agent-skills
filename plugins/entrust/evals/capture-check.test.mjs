@@ -10,9 +10,10 @@
 // swept with it and none reaches the machine's own temporary directory.
 
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-import { ROOT, registry, runCases, spawnNode, summarize, tempDir } from "./lib/harness.mjs";
+import { ROOT, registry, runCases, skip, spawnNode, summarize, tempDir } from "./lib/harness.mjs";
 
 const { cases: CASES, test } = registry();
 const RUNNER = path.join(ROOT, "skills", "orchestrate", "scripts", "capture-check.mjs");
@@ -272,7 +273,7 @@ test("a marked evaluation TMPDIR narrows the inherited run without adding anothe
       || `marked child added a new namespace: ${r.out}`;
   });
 
-test("without the variable, a ledger under a run directory puts the log and receipt under that run; the variable still wins; a ledger under no run starts a fresh one",
+test("without the variable, a ledger under a run directory puts the log and receipt under that run; the ledger's run wins over a different run in the variable; a ledger under no run uses the variable, else starts a fresh one",
   "E227/E217: a worker's shell carries no variable, and its checks must still land in the run its ledger lies under",
   async () => {
     const proj = path.join(TMP, "ledger-proj"); fs.mkdirSync(proj, { recursive: true });
@@ -281,14 +282,44 @@ test("without the variable, a ledger under a run directory puts the log and rece
     const ledgerA = path.join(a.scope, "ledgers", "W.jsonl");
     const noVar = await run(["--label", "q1", "--ledger", ledgerA, "--", "echo one"], { cwd: proj, env: { ENTRUST_TEMP_CONTEXT: "" } });
     const wins = await run(["--label", "q2", "--ledger", ledgerA, "--", "echo two"], { cwd: proj, env: { ENTRUST_TEMP_CONTEXT: JSON.stringify(b) } });
-    const bare = path.join(TMP, "no-run-ledger", "L.jsonl");
+    // This suite's own scratch may lie inside a real run; the ledger of "no run" must not.
+    const outside = [os.tmpdir(), "/tmp"].find((d) => {
+      for (let at = path.resolve(d); ; at = path.dirname(at)) {
+        if (fs.existsSync(path.join(at, ".entrust-run.json"))) return false;
+        if (path.dirname(at) === at) return true;
+      }
+    });
+    if (!outside) return skip("every temporary directory here lies inside a run");
+    const bareDir = fs.mkdtempSync(path.join(outside, "capture-bare-"));
+    const bare = path.join(bareDir, "L.jsonl");
+    const fallback = await run(["--label", "q4", "--ledger", bare, "--", "echo four"], { cwd: proj, env: { ENTRUST_TEMP_CONTEXT: JSON.stringify(b) } });
     const none = await run(["--label", "q3", "--ledger", bare, "--", "echo three"], { cwd: proj, env: { ENTRUST_TEMP_CONTEXT: "" } });
     const rec = fs.readFileSync(ledgerA, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)).find((r) => r.label === "q1");
     const logRun = (r) => path.dirname(path.dirname(path.dirname(r.field("LOG"))));
     return (noVar.code === 0 && logRun(noVar) === a.scope && rec?.log === noVar.field("LOG")
-      && wins.code === 0 && logRun(wins) === b.scope
+      && wins.code === 0 && logRun(wins) === a.scope
+      && fallback.code === 0 && logRun(fallback) === b.scope
       && none.code === 0 && ![a.scope, b.scope].includes(logRun(none)) && fs.existsSync(bare))
+      && (fs.rmSync(bareDir, { recursive: true, force: true }), true)
       || `ledger run not used: ${noVar.out} | ${wins.out} | ${none.out}`;
+  });
+
+test("a ledger under a run outside the temporary root does not take the log there: it falls to the variable, else a fresh run under the root",
+  "the user-restricted temporary scope must not leak logs; a ledger's run is used only under the root",
+  async () => {
+    const elsewhere = fs.mkdtempSync(path.join(os.tmpdir(), "capture-outside-"));
+    try {
+      const proj = path.join(TMP, "outside-proj"); fs.mkdirSync(proj, { recursive: true });
+      const out = JSON.parse(contextFor(elsewhere, proj));
+      const inRoot = JSON.parse(contextFor(TMP, proj));
+      const ledger = path.join(out.scope, "ledgers", "W.jsonl");
+      const under = (r, root) => !path.relative(root, r.field("LOG")).startsWith("..");
+      const none = await run(["--label", "o1", "--ledger", ledger, "--", "echo a"], { cwd: proj, env: { ENTRUST_TEMP_CONTEXT: "" } });
+      const viaVar = await run(["--label", "o2", "--ledger", ledger, "--", "echo b"], { cwd: proj, env: { ENTRUST_TEMP_CONTEXT: JSON.stringify(inRoot) } });
+      return (none.code === 0 && under(none, TMP) && !under(none, out.scope)
+        && viaVar.code === 0 && path.dirname(path.dirname(path.dirname(viaVar.field("LOG")))) === inRoot.scope)
+        || `a log left the root: ${none.out} | ${viaVar.out}`;
+    } finally { fs.rmSync(elsewhere, { recursive: true, force: true }); }
   });
 
 const failed = await runCases(CASES);

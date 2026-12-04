@@ -42,12 +42,14 @@ The words after -- are joined with spaces into one command line and run by
 \`| tail\` of your own cannot hide a failure. Its stdout and stderr go, merged
 in the order written, into a new file under <temp>/entrust/<project>/<run>/checks/check-<random>/:
 check-<label>.<random>.log, mode 0600; the directory is 0700. <temp> is
-Node's os.tmpdir(). An inherited ENTRUST_TEMP_CONTEXT shares the project/run;
-inside an agent the log is under its own TMPDIR/checks instead. Without the
-variable, the run is the one found by walking up from --ledger to the
+Node's os.tmpdir(). The run is the one found by walking up from --ledger to the
 ${TEMP_CONTEXT} that a run directory holds, and the log goes under it, so a
 command needs no variable: node capture-check.mjs --ledger <scope>/ledgers/<id>.jsonl
--- '<command>'. A ledger under no run, and no variable, creates a fresh run. None of it is printed but the tail,
+-- '<command>'. That run wins over an inherited ENTRUST_TEMP_CONTEXT naming another
+run, but only when it lies under the temporary root (TMPDIR, else os.tmpdir()):
+a log never lands outside that root. Otherwise an inherited ENTRUST_TEMP_CONTEXT
+is used (inside an agent the log is then under its own TMPDIR/checks), else a fresh
+run is created under the root. None of it is printed but the tail,
 so a pipe into head or tail is never needed; under pipefail a producer that
 head cuts off exits 141 (SIGPIPE), and that is the status reported.
 
@@ -213,13 +215,18 @@ function run(o) {
     }
   }
   let dir;
-  // An inherited ENTRUST_TEMP_CONTEXT wins; else the run the ledger lies under; else a fresh run.
+  // The run the ledger lies under, when it lies under the temporary root, wins, so a shell that inherited another run's variable cannot log into it;
+  // else an inherited ENTRUST_TEMP_CONTEXT; else a fresh run.
   let found = null;
-  if (!process.env.ENTRUST_TEMP_CONTEXT && o.ledger) {
+  if (o.ledger) {
     let real = o.ledger;
     try { real = path.join(fs.realpathSync(path.dirname(o.ledger)), path.basename(o.ledger)); } catch {}
     const at = findRunDir(path.dirname(real));
     try { found = at && JSON.parse(fs.readFileSync(path.join(at, TEMP_CONTEXT), "utf8")); } catch {}
+    // A log never lands outside the effective temporary root: a run outside it is not used.
+    const canon = (p) => { try { return fs.realpathSync(p); } catch { return path.resolve(p); } };
+    const rel = path.relative(canon(os.tmpdir()), canon(at ?? "/"));
+    if (found && (rel === ".." || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel))) found = null;
   }
   try {
     if (found?.root) process.env.ENTRUST_TEMP_CONTEXT = JSON.stringify(found);
