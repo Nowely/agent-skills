@@ -120,17 +120,7 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
   the owner's words excluded them
 - Evidence: [decisions.md][dec], "[Publication permission][dec-p]"
 
-## D9. "Executor" names the ordinary worker model, not a class of agents.
-
-- Date: 2026-12-03
-- Word: [decisions.md][dec], "[Executor names the model][dec-e]"
-- Stands at: no rule. The wording of orchestrate's pages follows it
-- Rejected: defining "executor" as every agent that is not the coordinator or a relay, because under it a top-tier
-  critic is an executor and the line the owner asked to keep (a strong model is not used to run shell scripts)
-  blurs; a role-to-tier column on the models pages, because it restates the map that orchestrate owns
-- Evidence: [decisions.md][dec], "[Executor names the model][dec-e]"
-
-## D10. A run's decisions are recorded with their motivation in the run's research folder.
+## D9. A run's decisions are recorded with their motivation in the run's research folder.
 
 - Date: 2026-12-03
 - Word: [decisions.md][dec], "[Decisions are recorded with their motivation][dec-r]"
@@ -168,5 +158,4 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
 [dec]: plugins/entrust/research/2026-12-03-coordinator-efficiency/decisions.md
 [dec-a]: plugins/entrust/research/2026-12-03-coordinator-efficiency/decisions.md#approvals-agreed-once
 [dec-p]: plugins/entrust/research/2026-12-03-coordinator-efficiency/decisions.md#publication-permission
-[dec-e]: plugins/entrust/research/2026-12-03-coordinator-efficiency/decisions.md#executor-names-the-model
 [dec-r]: plugins/entrust/research/2026-12-03-coordinator-efficiency/decisions.md#decisions-recorded-with-their-motivation

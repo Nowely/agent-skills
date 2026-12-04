@@ -19,11 +19,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { TEMP_CONTEXT } from "./temp-dir.mjs";
 
-export const SHOW_LINES = 20;
+const SHOW_LINES = 20;
 export const TIERS = ["top", "strong", "cheap", "bulk", "relay"];
-export const STAGE_STATES = ["todo", "doing", "blocked", "done", "dropped"];
-export const LAUNCH_STATES = ["running", "idle", "ended"];
-export const LAUNCH_NEEDS = ["id", "role", "tier", "effort", "brief"];
+const STAGE_STATES = ["todo", "doing", "blocked", "done", "dropped"];
+const LAUNCH_STATES = ["running", "idle", "ended"];
+const LAUNCH_NEEDS = ["id", "role", "tier", "effort", "brief"];
 const SECTIONS = ["Request", "Standing words", "Plan", "Stages", "Launches", "Materials", "Decisions"];
 const BLOCKS = { Request: "request", Plan: "plan" };
 const ROWS = { "Standing words": "standing", Stages: "stages", Launches: "launches", Materials: "materials", Decisions: "decisions" };
@@ -118,7 +118,7 @@ class Refusal extends Error {}
 const refuse = (why) => { throw new Refusal(why); };
 
 // The card must lie under a run directory; only the file's own location is read, never the environment.
-export function underRun(file) {
+function underRun(file) {
   let dir = path.dirname(path.resolve(file));
   try { dir = fs.realpathSync(dir); } catch { refuse(`the directory of ${file} does not exist`); }
   for (let at = dir; ; at = path.dirname(at)) {
@@ -165,7 +165,7 @@ const FLAGS = {
   material: ["path", "note"], decision: ["text", "reason"],
 };
 
-export function addRow(card, kind, f, at) {
+function addRow(card, kind, f, at) {
   const need = (...names) => { for (const n of names) if (!f[n]) refuse(`add ${kind} needs --${n}`); };
   const body = () => {
     if ((f.file === undefined) === (f.text === undefined)) refuse(`add ${kind} needs one of --file, --text`);
@@ -236,7 +236,7 @@ const fit = (items, max, line) => {
   return [...items.slice(0, max - 1).map(line), `  …+${items.length - max + 1} more`];
 };
 
-export function show(card, cardFile, now) {
+function show(card, cardFile, now) {
   const open = card.stages.filter((s) => !closed(s));
   const live = card.launches.filter(alive);
   const missing = card.materials.filter((m) => !fs.existsSync(materialPath(cardFile, m.path)));
@@ -258,7 +258,7 @@ export function show(card, cardFile, now) {
   return out.slice(0, SHOW_LINES);
 }
 
-export function check(card, cardFile) {
+function check(card, cardFile) {
   const problems = [];
   const bad = (rule, detail) => problems.push(`CHECK=${rule}: ${detail}`);
   if (!card.request.some((b) => b.text.trim())) bad("request", "the Request section holds no words");
@@ -283,7 +283,7 @@ export function check(card, cardFile) {
 
 // ---- command line -----------------------------------------------------------------------------------
 
-export function parseArgs(argv) {
+function parseArgs(argv) {
   const o = { command: null, kind: null, flags: {}, card: null, request: null, plan: null, at: null, help: false, error: null };
   const args = [...argv];
   const known = (name) => name === "card" || name === "at" || (o.command === "init" && (name === "request" || name === "plan"))

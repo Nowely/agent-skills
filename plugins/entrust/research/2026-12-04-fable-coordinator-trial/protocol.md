@@ -57,6 +57,9 @@ and the checkout alone, a reference sheet kept apart from the sessions:
 The sheet is frozen when the first session starts. Where the owner cannot tell a requirement from a preference, it goes
 in as a preference and is not scored.
 
+Isolation: stage 1 sessions run on pinned checkouts that hold no record of the trial or of this run's outcomes; stage 2
+answerers work only from a bench folder outside the repository, never with it checked out.
+
 ## Running a session
 
 For each of the six cells (3 requests x 2 arms) the owner:

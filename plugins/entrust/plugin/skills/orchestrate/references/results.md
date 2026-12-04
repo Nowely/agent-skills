@@ -13,8 +13,8 @@ or failed and preserve its evidence; do not silently replace its answer with you
 
 ## Continue or start fresh
 
-Each continuation sentence on the pages is one row of this table and links here; a thread is continued with the
-host's means ([Claude](../../claude/SKILL.md#agent-calls)), a fresh agent gets earlier work by path.
+This table decides; the pages' other sentences that continue a thread are cases of its rows. A thread is continued
+with the host's means ([Claude](../../claude/SKILL.md#agent-calls)); a fresh agent gets earlier work by path.
 
 | The next piece of work | Thread |
 | --- | --- |

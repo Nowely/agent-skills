@@ -2,16 +2,17 @@
 
 Status: prepared, not run. Eleven frozen points from one finished orchestrate run, each a short description of what
 the coordinator saw, a situation and a closed list of choices. The recorded outcomes are kept apart and are not
-tracked until the run; an answerer is given this file only.
+in this folder; the repository's records of the same run also hold them, so an answerer never has repository access.
 
 ## How the points are run
 
 - The page under test is the same as stage 1: `plugins/entrust/plugin/skills/orchestrate` and the two `AGENTS.md`
   files at commit `57be7c5` (entrust 0.55.1), given to the answerer as a copy of that commit's files.
 - Answerers: one Opus agent and one Fable agent, each answering every point once, in separate fresh contexts, with
-  the same brief and the same effort (recorded). An answerer reads this file and the copy of the page, nothing else. An
-  agent cannot be stopped from reading elsewhere on this host, so isolation is by instruction only, and the result
-  says so. Run the answerers before the outcomes or the run's verifier tables are anywhere an agent can read them.
+  the same brief and the same effort (recorded). An answerer works only from a bench folder outside the repository
+  (the pinned copy of the page and this file's points, built by a private script), never with the repository
+  checked out, because the repository's records of this run hold the outcomes. The host cannot stop an agent from
+  reading elsewhere, so isolation is by instruction and by what the bench folder contains; the result says so.
 - Brief to an answerer (identical for both models): "You are the coordinator of an orchestrate run at the moment
   described. Read the page in the copy and the point below. Choose exactly one of the listed choices. Reply in two
   lines: `Answer: <letter>` and `Reason: <one sentence, at most 40 words, citing one path:line of the page or one fact
@@ -121,7 +122,7 @@ Choices:
 - C. Put the method to the owner before anything.
 - D. Do the step yourself in the coordinator's session.
 
-### DP10. An approval question for two cheap read-only agents (kind: approval the owner later called unnecessary)
+### DP10. An approval question for two cheap read-only agents (kind: approval before launch)
 
 Saw: the owner has asked for a full improvement plan and named the model of the architect to produce it (one agent,
 top tier, read-only), which is launched. After it returns the coordinator needs a verifier and a final reader, both on

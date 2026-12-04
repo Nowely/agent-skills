@@ -286,6 +286,15 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
 - Evidence: [field-workflows](research/2026-12-01-field-workflows/README.md), the title edits it measured; the owner's
   review of PR 140, point 5.
 
+## D24. "Executor" names the ordinary worker model, not a class of agents.
+
+- Date: 2026-12-03
+- Word: [decisions.md][dec24], "Executor names the model"
+- Stands at: no rule. The wording of orchestrate's pages follows it
+- Rejected: defining "executor" as every agent that is not the coordinator or a relay, because under it a top-tier
+  critic is an executor and the line the owner asked to keep (a strong model is not used to run shell scripts) blurs
+- Evidence: [decisions.md][dec24], "Executor names the model"
+
 [agents]: ../../AGENTS.md
 [issues]: ISSUES.md
 [skill]: plugin/skills/rnd/SKILL.md
@@ -317,3 +326,4 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
 [pr126]: https://github.com/Nowely/agent-skills/pull/126
 [relrev]: research/2026-12-03-release-review/README.md
 [occat]: research/2026-12-03-opencode-catalogue/README.md
+[dec24]: research/2026-12-03-coordinator-efficiency/decisions.md#executor-names-the-model

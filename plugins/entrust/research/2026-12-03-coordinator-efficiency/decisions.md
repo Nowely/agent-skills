@@ -77,7 +77,7 @@ them as written.
 
 - **Decided.** In orchestrate's vocabulary "executor" is the owner's word for a model level, the ordinary cheap worker
   model, not a class of agents. The pages say "the host's cheap tier (Sonnet in Claude Code, Terra in Codex)" beside
-  it; "agent" names the class. No role-to-model column goes on the models pages.
+  it; "agent" names the class. No role-to-model column goes on the models pages for now (held for the owner, item 4 below).
 - **By.** The owner's own use of the word in the second request (the owner introduced the terminology so that a smart
   coordinator model would not be used as an executor of shell scripts); the coordinator applied it after the
   architecture critic read the request (X1, objection 11) against the plan.
@@ -85,7 +85,7 @@ them as written.
   that, a Fable critic is an executor, which blurs the line the owner asked to keep: a strong model is not used to run
   scripts. A role-to-tier column on both models pages restates a map that orchestrate's page already owns, and three
   places would have to agree.
-- **Replaced.** Item T point 1 (the class definition) and point 5 (the models-page column).
+- **Replaced.** Item T point 1 (the class definition); point 5 (the models-page column) is held, not applied.
 
 ### Decisions recorded with their motivation
 
@@ -268,6 +268,7 @@ and stands until the owner says otherwise.
 - **O12, the continue-or-fresh table** accepted as the rule, including "a thread's own fix is continued, even cold".
 - **O13, the `AGENTS.md` edits of item G** as the plan lists them.
 - **The scout is not a default** (plan item 4); it is a standing pre-approved row.
+- **Why these defaults.** The owner ordered the full plan and fewer approvals, so the plan's recommendation was taken wherever the owner's own words did not decide otherwise; each is reversible; a default that touches how a session behaves (O11, O13) was written as the plan's text, linked from one owner, not restated in three places.
 
 ### The architecture critic (X1, Fable) and what became of each verdict
 
@@ -287,7 +288,7 @@ once (a single card writer; no reliance on the inherited run context) and held t
 | research-index test | keep, with two unowned files assigned | applied (WR owns the CI step and the terse row) |
 | approval lists | change: one owner | applied ("Approvals agreed once") |
 | continue-or-fresh table | keep, pause criterion to the Claude adapter, three figures corrected | applied |
-| tier vocabulary | change: "executor" stays a model word, no models-page column | applied ("Executor names the model") |
+| tier vocabulary | change: "executor" stays a model word; the models-page column held for the owner | word applied; column held ("Executor names the model") |
 | description trigger | keep, narrowed to the command typed as a command, recorded as unmeasured | applied |
 | trial stage 2 | change: the judge and the isolation of the ground truth | held; answerers run before the records enter the tree, isolation by instruction only |
 | ownership and order | change | applied (see below) |
@@ -307,18 +308,32 @@ The owner's question on X1's verdict (both approaches) was cut off by a worker r
   started only work identical under both approaches, holding the contested parts (the scope of `return.mjs` and
   `check-brief.mjs`, `lint-draft --phase`, the models column, the hand-back limit, the stage-2 judge) until the owner
   answers; it will re-ask in plain text, not in a blocking dialog.
-- **Why.** The page says an architecture verdict other than `keep` goes to the owner before anyone else starts (a
-  deviation from its letter, logged). The owner had ordered the full plan, the resume, and fewer approvals. Each
-  decision is reversible.
-- **C2's verdict: change, first wave confirmed with cuts.** Applied: ISSUES.md whole to the release-notes worker
-  (several workers would otherwise write it); the suite list and its README count to the card worker; the CI step and
-  terse's missing row to WR; decisions.md and plan.md drafted in staging and copied into the tree only after the
-  privacy read, by WR continued; no file of owner messages; WA gets a link check and fixed anchors (the acceptance
-  check for AGENTS and DECISIONS had decided nothing); the README rule agrees with the index test; WM transcript-only
-  until the card script lands; the page-size completion criterion (orchestrate `SKILL.md` at most 12,200 bytes; 11,602
-  at the start). Dropped: a version bump (no release was asked for), the compaction probe session (no owner; near the
-  rule that a session does not compact ahead), the privacy pass over 12 flagged files (the grep found placeholder home
-  paths only), and the stage-2 scorer if the marks are a closed comparison.
+- **By.** The coordinator, logged as a deviation from the letter of the orchestrate page, which sends an architecture
+  verdict other than `keep` to the owner with both approaches before anyone else starts.
+- **Why.** The owner had ordered the full plan to continue unattended and had asked for fewer approvals; the question
+  about X1's verdict had been cut by a worker restart and stayed unanswered. Each decision is reversible, and every
+  wave-1 brief excluded the held pieces. **Replaced:** waiting for the owner before any worker started.
+- **C2's verdict: change, first wave confirmed with cuts.**
+  - *Dropped:* the version bump (no release was asked for; a release starts on the owner's word and the changelog
+    entries stay under `## Unreleased`); the compaction probe session (no owner for it, near the rule that a session
+    does not compact ahead of the quota; recorded as an unrun reading); the privacy pass over twelve flagged files as
+    a worker task (the critic's grep found placeholder home paths only, so the privacy reader confirms with one grep
+    and no frozen archive is edited); the stage-2 scorer if the marks are a closed comparison.
+  - *Ownership:* `ISSUES.md` goes whole to the release-notes worker (three plan items edit it, and a concurrent edit
+    loses one; workers report issue edits in their returns); `prepare-feedback`'s page stays with the measuring
+    worker; the suite list and its README count go to the card worker (an unlisted suite fails the full run); the CI
+    step and terse's missing row to the records worker; `orchestrate.test.mjs` to the text worker; new files are
+    staged with `git add -N` before the full run, since the package suite needs them tracked.
+  - *Order:* the card script before the return script, the brief check and the measuring tool's card audits (they
+    read its format); command text written once after the scripts; the records worker drafts in staging, is continued
+    with the later decisions, and copies into the tree after the privacy read (the coordinator never edits the tree);
+    no file of owner messages, so the owner's words stay out of the tree beyond the paraphrases here.
+  - *Acceptance:* WA's check is a link check over the four rule files, because the skills suite never reads
+    `AGENTS.md` or `DECISIONS.md` and the first check decided nothing; the README rule agrees with the index test;
+    orchestrate's `SKILL.md` at most 12,200 bytes (11,602 at the start), since it is re-attached whole after a
+    compaction and the plan itself warned of more text on a dense page.
+  - *Why:* each fix removes a failure the critic showed (a lost write, a red suite on arrival, a dangling link, a
+    check that decides nothing); the version bump and the probe served nothing the owner asked for.
 - **Baseline.** Reds in this container before any change: `lock` (5), `protocol` (1), `cli` (1), and the
   design-to-code suite timed out at 900 s; every suite wave 1 touches was green.
 
@@ -349,51 +364,8 @@ research commit.
 
 ## Implementation decisions
 
-Taken by the coordinator while the workers returned (2026-12-04), with the reason and what each replaced. The held
-items are listed last.
-
-### Starting while the owner was silent
-
-- **Decided.** Run the plan critic and start only the work that is identical under both of the architecture critic's
-  approaches; hold the contested parts for the owner.
-- **By.** The coordinator, logged as a deviation from the letter of the orchestrate page, which sends an architecture
-  verdict other than "keep" to the owner with both approaches before anyone else starts.
-- **Why.** The owner had ordered the full plan to continue unattended, and had asked for
-  fewer approvals; the question about X1's verdict had been cut by a worker restart and the owner did not answer. Each decision is reversible, and every wave-1 brief excluded the held pieces. The coordinator
-  re-asks in plain text, not in a blocking dialog.
-- **Replaced.** Waiting for the owner before any worker started.
-
-### The plan critic's cuts and ownership changes
-
-- **Dropped: the version bump.** No release was asked for; a release starts on the owner's word, and the changelog
-  entries stay under `## Unreleased`.
-- **Dropped: the compaction probe session.** No owner for it, and it sits near the rule that a session does not compact
-  ahead of the quota. Recorded as an unrun reading.
-- **Dropped: the privacy pass over twelve flagged files as a worker task.** The critic's grep over the research folders
-  found only placeholder home paths; the privacy reader confirms with one grep and no frozen archive is edited.
-- **Ownership.** `ISSUES.md` goes whole to the release-notes worker (three plan items edit it; a concurrent edit loses
-  one), workers report issue edits in their returns; `prepare-feedback`'s page stays with the measuring worker; the
-  suite list and its README count go to the card worker (an unlisted suite fails the full run); the CI step and
-  terse's missing row to the records worker; `orchestrate.test.mjs` to the text worker; new files are staged with
-  `git add -N` before the full run, since the package suite needs them tracked.
-- **Order.** The card script before the return script, the brief check and the measuring tool's card audits (they
-  read its format); command text written once after the scripts; the records worker writes the tree only after the
-  privacy read.
-- **The records worker is continued, not repeated.** It drafts in staging, is continued with the later decisions, and
-  copies into the tree after the privacy read; the coordinator never edits the tree. No file of owner messages: the
-  owner's words stay out of the tree beyond the paraphrases here.
-- **The page-size completion criterion.** Orchestrate's `SKILL.md` at most 12,200 bytes (11,602 at the start): it is
-  re-attached whole after a compaction and the plan itself warned of more text on a dense page. WA's analogous check
-  is a link check over the four rule files, because the skills suite never reads `AGENTS.md` or `DECISIONS.md`.
-- **Why.** Each fix removes a failure the critic showed (a lost write, a red suite on arrival, a link that dangles, a
-  check that decides nothing), and "version bump" and "probe" served nothing the owner asked for.
-
-### The defaults O1 to O13 and why
-
-See "Defaults taken under the order to implement the plan" above for each default. The reasons that decided them:
-the owner ordered the full plan and fewer approvals, so the plan's recommendation was taken wherever the owner's own
-words did not decide otherwise; each is reversible; a default that touches how a session behaves (O11, O13) was written
-as the plan's text, linked from one owner, not restated in three places.
+What the workers decided as they returned (2026-12-04). The coordinator's own decisions of this phase (the deviation,
+C2's cuts, the defaults) are above under "Phase 3"; the held items are listed last.
 
 ### What the workers decided
 
@@ -401,7 +373,7 @@ as the plan's text, linked from one owner, not restated in three places.
   restating them (first draft: 4,252 bytes against 2,943 before; trimmed to 3,700 or less, because the plan estimated
   about 700 characters of growth and every agent reads this file). The fan-out rule names "a model above the cheapest
   tier the plan names", not "the cheap tier", because only entrust's models pages define the latter and the root file
-  also governs terse. New root entries D1 (replaced), D8, D9, D10 link the four anchors above; the old D1 sits under
+  also governs terse. The repository's decision files link the four anchors above (root D1, D8 and D9 for approvals, publication and decision records, and entrust D24 for the executor vocabulary); the old D1 sits under
   "Rejected". The plugin file's research rule covers any research run and moves files into the tree after the privacy
   read; its duplicate skills-suite line was dropped.
 - **Card script (WC).** `card.mjs` with `init`, `add`, `show`, `check`; `--card <path>` is required and must lie under a
@@ -446,7 +418,7 @@ as the plan's text, linked from one owner, not restated in three places.
    dropping it, because the plan's own cut order names it first and two sentences already carry the double-work point
    (those are in the pages).
 3. `lint-draft --phase`: the critic's drop (no caller, cause gone) or keep. Not built.
-4. The role-to-tier column on the models pages: dropped for now (it restates the map orchestrate owns).
+4. The role-to-tier column on the models pages: held, not built (the critic's objection is that it restates the map orchestrate owns); the owner decides.
 5. Where the run report's command is named: the Claude adapter (the critic's recommendation) or orchestrate's pages.
    Not written.
 6. Stage 2's judge: the owner, a judge the owner names, or a closed comparison by table; the answerers are not

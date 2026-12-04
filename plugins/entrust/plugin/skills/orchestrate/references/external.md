@@ -249,14 +249,14 @@ request and its outcome). The adapter's page lists the rest.
 | 0 | the turn completed and passed its gates | check the answer yourself |
 | 1 | the model's turn failed | read `turnError` |
 | 2 | refused before a turn, or the CLI refused the request | read `error`; fix the prompt |
-| 3 | cut by the budget (step 8); the answer or partial is kept | continue with `RESUME:`, once per cut, if work remains |
+| 3 | cut by the budget (step 8); the answer or partial is kept | continue once with `RESUME:` if work remains |
 | 4 | the CLI or its server failed, or reported rights other than the ones asked for | with a `turnStatus`, the report is complete: read it; without one, report it |
 | 5 | the agent observed nothing, or no command matched `EXPECT:` | do not retry the same prompt |
 | 6 | a request was declined or expired | read `escalations` |
 | 7 | the agent needed an answer it could not get (a question, or a request with no mailbox) | read `error` |
 | 8 | no answer | read the report before relaunching |
 | 10 | busy: another run holds the directory, or the run to continue has not finished | wait for it, then run again |
-| 13 | the answer does not fit `OUTPUT_SCHEMA:` | continue asking for the fields, once per failure |
+| 13 | the answer does not fit `OUTPUT_SCHEMA:` | continue once asking for the fields |
 
 The proxy's message is a copy a small model made, and it has dropped the last line (`REPORT=`) in three hand-backs
 of one measured run ([measured](../../claude/references/incidents.md#a-hand-back-that-lost-its-last-line)). Before you act on one, have the launcher compare it with the run, in a quoted heredoc on

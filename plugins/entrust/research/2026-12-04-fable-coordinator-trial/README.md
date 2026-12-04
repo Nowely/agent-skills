@@ -16,8 +16,8 @@ the owner's later real use. The page under test is `plugins/entrust/plugin` at `
 
 ## Untracked until the run
 
-- The recorded outcomes of the decision points and the script that builds the bench copies: kept private so answerers
-  cannot read them before stage 2.
+- The recorded outcomes of the decision points and the script that builds the bench copies: kept private. The repository's
+  records of the same run also hold them, so stage 2 answerers work only from a bench folder outside the repository.
 - The three request texts, the reference and answer sheets, the collected cards and briefs, the blinding key and the
   answerers' replies: research material, private by default; tracked only after a privacy read.
 - The result record (metrics, conclusion, the owner's verdict) is added to this folder when the run is done.

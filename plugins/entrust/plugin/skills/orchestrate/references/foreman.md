@@ -23,7 +23,7 @@ Write each brief from the approved plan, with concrete inputs, ownership and wha
 Use the host's delegation, continuation and completion facilities; use an integration's adapter only
 for workers that actually require it. Group independent workers within the agreed capacity; keep a
 shared prerequisite with one owner. Workers and their verification follow
-[the orchestrate page](../SKILL.md); a failed worker gets one continuation per failure, with the error, before the
+[the orchestrate page](../SKILL.md); a failed worker gets one continuation with the error before the
 foreman reports the unresolved failure. A worker's requested change of task, scope or rights goes back
 to the coordinator as blocked. The coordinator supplies a decision within existing authority or asks
 the user; the foreman never expands the plan on its own.

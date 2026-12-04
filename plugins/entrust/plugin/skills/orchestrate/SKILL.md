@@ -20,7 +20,7 @@ user conversation and the synthesis; agents do the work.
   and, for a provider the user named, the launcher's `--plan`, `--new`, `--decide`, `--handback`, `--status`,
   `--pending` and `--stop`.
 - You may write your card, briefs and draft under your temporary directory; read the agents'
-  returns and summary artifacts, and its own pages, the card's files; and read a cited file:line range of at most 40 lines to settle a conflict
+  returns and summary artifacts, and its own pages and the card's files by range; and read a cited file:line range of at most 40 lines to settle a conflict
   between returns, a claim you are about to relay or an objection you are about to apply or overrule.
 - Hand a worker's artifacts to the next agent by path, verbatim, never as your paraphrase.
 - Only the user's explicit word for a specific edit lets you make that edit. There is no solo lane: invoking this
@@ -39,7 +39,7 @@ user conversation and the synthesis; agents do the work.
    Wait for approval unless the user already authorised that scope and allocation. A model, route, scope or right
    outside the card and its [standing rows](references/plan.md#approvals-agreed-once) needs a new decision;
    commits and publication need their own authority.
-3. At approval run `node "<skill-dir>/scripts/card.mjs" init --card <scope>/card.md` (`--help` gives the rest),
+3. At approval run `node "<skill-dir>/scripts/card.mjs" init --card <scope>/card.md` (see `--help`),
    then `add` the stages with their completion criteria, and launches, materials, stage changes and decisions
    with reasons as they happen. After a compaction or re-invocation, re-read this contract, run `card.mjs show` and
    continue the approved work without planning again; if the path is lost, ask the user.
@@ -97,7 +97,7 @@ the user's or project's instructions (CLAUDE.md, AGENTS.md). Each named model th
 `node "<skill-dir>/scripts/adapter-status.mjs" --skip <the adapter of the host's own provider>` and route each named
 model through the adapter that lists it; for OpenCode, "lists it" means `status.mjs --catalogue --family <name>`
 of the opencode adapter, run only when OpenCode is a candidate route (Desktop's stored list is display only). Then follow [external.md](references/external.md) and that adapter's page.
-Nothing proposes another provider unprompted, a cross-family opinion included. The
+Nothing proposes another provider unprompted, a cross-family second opinion included. The
 [main proxy mode](references/main-proxy.md) is the proxy skill's.
 
 ## Capacity and models
@@ -116,7 +116,7 @@ value is unknown or unsupported, use an approved fallback or ask the user before
 `max` and `ultra` when inherited; selecting either otherwise requires the user's explicit word. A foreman uses
 the coordinator's approved allocation, including effort, for its workers.
 
-Tiers map to models on the models pages:
+The models pages map tiers to models:
 [Claude Code](../claude/references/models.md), [Codex](../codex/references/models.md).
 
 At most 6 agents are alive at once, every route counted, and 1 top-tier agent at a time, a standing advisor not

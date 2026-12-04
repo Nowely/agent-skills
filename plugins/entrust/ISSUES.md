@@ -16,7 +16,7 @@ keeps only rows with five fields, so `planRecord` discards the extended row befo
 **Issue text.** Read both launcher plan formats in the live gate so registered agents in extended rows are included
 in the checks of the card and launches.
 
-## E223. The approval-ask and card-mention counts of `prepare-feedback process` read English text only
+## E223. The approval-ask and card-mention counts of `prepare-feedback process` are text matches: English words and two Russian stems, so other phrasings are missed
 
 **Evidence, level 2 (read from the code).** `plugin/skills/prepare-feedback/scripts/prepare-feedback.mjs` counts a
 coordinator message as an approval ask (`:53`) when it has a question mark and an English approval word or the Russian
