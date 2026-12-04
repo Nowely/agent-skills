@@ -422,6 +422,10 @@ reason; the owner's decision is recorded in the card, paraphrased here). Choices
    number: this phase's own briefs used 10, and at 30 (the existing cap on a `result`) the hand-back would equal
    today's return and save nothing. *Replaces:* the plan's `return.mjs` that listed the file in the card through the
    inherited context and printed the hand-back "verbatim", and the card default of 30 lines (O4).
+   - *Sub-decision: the page's 30-line cap on a return's `result` is removed.* The file's `result` has one cap, the
+     shipped schema's, which `return.mjs` enforces. *Why:* the architecture critic's objection 2 (the caps should have
+     one owner; a second hand-written cap would be a third definition of the five fields). Made by the text worker and
+     accepted by the coordinator in the commit that describes the return file. *Replaces:* the 30-line cap on `result`.
 4. **The run-report command is named in the Claude adapter,** not on orchestrate's shared pages. *Recommended by* X1.
    *Why:* the script is Claude-specific, the portable-workflows rule keeps host commands in the adapter, and
    `prepare-feedback` already starts orchestrate, so naming it on the shared page closes a cycle. *Replaces:* the
