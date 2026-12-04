@@ -53,6 +53,19 @@ forensics remain in the repository references and release notes.
 - Open defects: the duplicate `E198` is renumbered (rnd's gate refusal is `E216`); `E217` to `E225` record
   capture-check receipts outside the run's scope, the unmeasured claude trigger, the unprobed Codex half of the
   no-fork rule, unpinned approval lists and tables, the cache-pause source, the container's red baseline and three limits of the transcript audits.
+- orchestrate: the coordinator writes the user's request verbatim to `<scope>/request.txt` before `card.mjs init`,
+  with each message sent before approval, and adds each later message verbatim with `card.mjs add request`, so a
+  resume and the readers see what the user said, not a paraphrase.
+- orchestrate: each brief is a file under the temporary directory and the agent's launch prompt is short, naming that
+  file, its role row and where to return; long briefs no longer travel in the coordinator's context.
+- orchestrate: where the host's adapter says how to measure a run (Claude's does), the coordinator runs that
+  measurement with `--card` before the answer and gives its context figures; where it says none, the answer says the
+  run was not measured.
+- orchestrate: standing approvals cover cheap read-only roles by class, any role on the cheap tier that edits nothing
+  (scout, readers, verifier, measurer, privacy reader, replacement), so a new reader of that kind needs no new
+  approval.
+- orchestrate: where the user authorized commits, a change is committed only after the verifier has run on it, and
+  the answer reports the verifier's own run, not a worker's.
 
 ## 0.55.1 — 2026-12-03
 
