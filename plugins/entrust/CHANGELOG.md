@@ -10,6 +10,13 @@ forensics remain in the repository references and release notes.
   decisions with reasons). `show` prints at most twenty lines for a resume after a compaction; `check` refuses an
   open stage, an incomplete launch row or a missing material before the answer, and replaces the prose check in
   `answer.md`. The card suite is in the offline run.
+- orchestrate: a native agent writes its return to a labelled file (status, result, evidence, artifacts, open; list
+  fields as "- " items) and checks it with `return.mjs`: one verdict per field against the shipped schema, whose caps
+  are the only ones (the result cap is the schema's alone), and with `--handback` the hand-back's path and its limit
+  of ten lines of findings. It takes the file by `--file`, refuses a path outside a run directory, reads no
+  environment and writes nothing; external routes keep the driver's schema check. The agent hands back status, one
+  sentence, at most ten lines and the file's path, and `roles.md` shows the form. The `return` suite is in the
+  offline run.
 - orchestrate: approvals are agreed once (required roles, standing rows within a ceiling, the user's word always
   reserved), on `plan.md`; the team table has a final reader row; invoking the skill approves the required roles.
 - orchestrate: "executor" names the cheap-tier model; a top-tier coordinator still launches executors on the cheap
@@ -20,7 +27,8 @@ forensics remain in the repository references and release notes.
   research runs and shipped measurement scripts.
 - claude: never a `fork` under orchestrate, and the Agent call takes no effort; the cache-pause criterion lives on
   the adapter page. The description loads the adapter when a message types the orchestrate command (selection
-  unmeasured, E218).
+  unmeasured, E218). The adapter names the run-report command: `prepare-feedback corpus`, then `process`, each time
+  under a new slug.
 - prepare-feedback: `process` reports the coordinator's context per call and by category (token-calls up to the next
   compaction), and per agent the requested and served model, tier, fork, return size and continuations (pause,
   cache read and write), with audits of tiers, the coordinator's contract, return size and paths several agents
@@ -31,7 +39,8 @@ forensics remain in the repository references and release notes.
 - Repository rules: subagent fan-outs are approved once (a class with model and ceiling counts; a change needs
   approval for what it changes); `AGENTS.md` gains research-index and open-defect lookup rows, a commit-authority
   clause and the privacy-read order; `DECISIONS.md` records the approval, publication, executor and decision-record
-  decisions.
+  decisions, and D25 records three builds not made: a brief checker, a phase mode of the draft linter and a
+  role-to-tier column on the models pages, each with what would reopen it.
 - Research records: `scripts/research-index.test.mjs` fails when a plugin's research folder has a run with no row in
   its index or a row with no run, and runs in CI. entrust's research index lists every run with what it settled and
   marks `protocols.md` and `roles.md` retired; two broken links in the orchestration-practices README are fixed.
