@@ -14,7 +14,7 @@ When to read each section:
 ## Larger teams and profiles
 
 Beyond the default team, a comparison or a design takes 2 to 4 agents, and complex work 5 or more, launched in
-batches, all within the orchestrate page's alive-at-once bound. The profiles guide allocation:
+batches, all within the orchestrate page's running-at-once bound. The profiles guide allocation:
 
 | Profile | Allocation |
 |---|---|
@@ -37,7 +37,7 @@ quota savings are evidenced.
 For a role/model pairing without comparable evidence, define the acceptance rule and pilot representative work.
 Compare the same inputs with a verifiable reference; check omissions, incorrect results and usefulness. If no
 reference can be established, report the limit; use a different model as reference only when authorized. Expand
-when the rule passes: give the remaining independent units to agents that run side by side within the alive
+when the rule passes: give the remaining independent units to agents that run side by side within the running
 bound, each external one with its own proxy, unless usage rather than time is the limit. A continuation of the
 pilot carries them one batch after another ([measured](../../claude/references/incidents.md#batches-in-turn)).
 Estimate batches from comparable runs, including a rerun margin. When an agent's tokens per unit exceed three
@@ -64,3 +64,6 @@ reading the returns by letter with each model's name removed; and a budget with 
 rule. Arms get the same brief except the composition and never see each other's returns. Record a
 failed arm with its reason; never rerun it for a better number. Write the metrics and a conclusion that
 names n, what stayed unmeasured and the confounds; the user's verdict decides, and neither is rewritten.
+A directional
+comparison by reading (the diff, core invariants, stated confidence; no harness or full suite unless ordered) is not a
+behavioural benchmark, which has a cap on setup time and attempts.

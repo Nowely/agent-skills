@@ -32,7 +32,7 @@ Include the information below; its labels are not required section names:
   Name a role the user explicitly dropped as dropped at the user's word. Do not restate the coordinator's model or
   call it unknown. Show each agent's and continuation's concrete effort under the orchestration policy, not
   `inherited`. If the inherited value is unknown, propose a concrete effort for approval without presenting it as
-  confirmed. Where the host cannot apply effort, show the session's as the upper bound; report `unknown` at the launch check. A provider ID only when it disambiguates, a route only when it differs from the host's native one.
+  confirmed. Where the host cannot apply effort, show the session's as the upper bound; report `unknown` at the launch check (step 6's comparison of the launches with the card). A provider ID only when it disambiguates, a route only when it differs from the host's native one.
 - Bounds: state what may be read, what may be changed or written and where, and applicable worktree, network,
   shell and tool restrictions. Give read and write permissions separate items when both apply; put the card link
   with temporary writes. For an action outside the requested permissions, say that approval must come before execution.
@@ -44,7 +44,7 @@ Show worker concurrency only when it affects parallel work; count nested workers
 `card.mjs` writes the card file in fixed sections: Request (verbatim, later additions dated), Standing words, Plan
 (approved, amendments dated), Stages (name, state, completion criterion; a dropped stage has a reason), Launches
 (id, role, tier, effort, brief, return, state, size), Materials, Decisions (with reasons). The Work point's completion
-criteria become the Stages rows at `init`.
+criteria become the Stages rows, added with `add stage` after `init`.
 
 A plan to check a CSV export might use these fragments.
 
@@ -71,10 +71,10 @@ Allocate by the work, not to fill a team size: the smallest team that meets the 
 For a mechanical edit (the request fixes the value; the read-back is the whole check; the old value is restorable;
 nothing else is triggered), the [default team](../SKILL.md#the-default-team) names an owner-selected exception.
 Give each deliverable one owner, keep dependent execution together, and settle shared interfaces before parallel
-writes; who verifies is the orchestrate page's [Verification](launch.md#verification). Apply its
+writes; a split the user asked for waits until its shared interface is settled on the card; who verifies is the orchestrate page's [Verification](launch.md#verification). Apply its
 [model and effort defaults](../SKILL.md#capacity-and-models), and leave cost estimates off the card.
 
-Honour requested models, routes and exclusions. A tier does not select a model or authorize a fallback: an
+Honour requested models, routes, exclusions and team size. A tier does not select a model or authorize a fallback: an
 unavailable model or unsupported effort goes to the user with the available alternatives, unless the approved
 plan names that fallback. A setting is inherited only when the runtime resolves it and the approved plan covers
 that exact allocation; otherwise it is `unknown` and needs a decision before launch. Existing authorization covers
@@ -87,7 +87,7 @@ native delegation needs no external adapter merely because a model has the same 
 
 ## Approvals agreed once
 
-- Invoking the skill approves the verifier, the plan critic (strong tier, both reads) and the final reader.
+- Invoking the skill approves the verifier, the plan critic (strong tier, both reads), the final reader and one cheap read-only scout before the plan.
 - The card approves its standing rows, which carry over to a new request: cheap read-only roles, any role on the cheap tier that edits nothing (scout, readers, verifier, measurer, privacy
   reader, replacement), continuations in scope, a ceiling in agents; phase reports name each launch.
 - Always the user's word: a stronger model not on the card, another provider, rights or network, commits and
@@ -104,8 +104,6 @@ commits and publication need their own authority.
 
 ## At approval
 
-After a compaction or re-invocation, re-read this contract, run `card.mjs show`, re-read the card's Plan and Standing sections by range, and
-continue the approved work without planning again; if the path is lost, ask the user.
 The coordinator writes the user's request verbatim to `<scope>/request.txt` before `init`, with each message the
 user sends before approval, and after `init` runs `card.mjs add request` for each later message of the user,
 verbatim, as it comes.

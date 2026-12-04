@@ -47,7 +47,7 @@ continuations as well as external agents.
   whatever its brief says, so a blind or independent Claude role still sees them; an external run with
   `SAFE_MODE: yes` does not ([external.md](references/external.md)).
 - Claude agents launched together share the session's `$TMPDIR`. A file an agent must leave goes in a
-  directory of its own that it makes with `mktemp -d`, with the path in its return.
+  directory of its own that it makes with `mktemp -d`, with the path in its return; its return file goes under the run's temporary directory.
 - Continue an agent with SendMessage, loading it first when the session lists it as deferred. Whether to continue
   is [the table's](../orchestrate/references/results.md#continue-or-start-fresh) call; the pause criterion is
   here: a thread idle more than a few minutes is re-read at the write price, not from cache (measured in one run, the repository's research `research/2026-12-03-coordinator-efficiency/`: warm at 4

@@ -17,7 +17,7 @@ host transports user messages and Claude's replies.
 | Role | What it does | May write | Returns |
 |---|---|---|---|
 | coordinator | the main session: what it owns and may do is [the orchestrate page's contract](../SKILL.md#the-contract); it decides when a result lands, which a worker applies and the verifier checks ([results.md](results.md#a-worktree-agents-harvest)) | its card, briefs, decision log and draft under its temporary directory | the answer |
-| worker | one deliverable by file ownership, in the live tree or a worktree, or the harvest of an approved worktree result; writes its own tests and runs its checks as [Checks](#checks) says; how it writes is [its section](#the-worker) | its owned files, or its worktree, harvested as a diff | the diff, with the counts of what ran and its ledger's path, and in `open` its additions: each concept the diff adds, with the request's words that require it or `none`, and the existing code it searched and why that did not serve; commits only with existing authority and runtime permission |
+| worker | one deliverable by file ownership, in the live tree or a worktree, or the harvest of an approved worktree result; writes its own tests unless the plan gives them to another worker as a deliverable, and runs its checks as [Checks](#checks) says; how it writes is [its section](#the-worker) | its owned files, or its worktree, harvested as a diff | the diff, with the counts of what ran and its ledger's path, and in `open` its additions: each concept the diff adds, with the request's words that require it or `none`, and the existing code it searched and why that did not serve; commits only with existing authority and runtime permission |
 | plan critic | judges the plan as written, as [its section](#the-plan-critic) says; briefed for [its second read](#its-second-read), reads the combined diff for what can go, by that subsection alone and without a card | nothing | `result`: the verdict `sound`, `change` or `stop`, at most five ranked objections, what the plan can drop, and the acceptance checks the verifier should run; on [its second read](#its-second-read), the additions the request does not require |
 | architecture critic | challenges the chosen approach and the solution's architecture, as [its section](#the-architecture-critic) says | nothing | `result`: the verdict `keep`, `change approach` or `stop`; at most five ranked objections; on `change approach`, the alternative in a few lines, with what it removes or moves and who relies on it; and what evidence would change the verdict |
 | verifier | checks the final combined tree, or for read-only work the claims of the workers' findings, against the requirements, as [its section](#the-verifier) says | its ledger and logs under its temporary directory | `evidence`: a requirement → evidence table, and each of the plan critic's objections marked by whether the check it named failed; `open`: the unverified parts |
@@ -35,7 +35,7 @@ or necessary consumer it serves and what would be lost without it. It removes ch
 need or consequence is unknown, it reports the question in `open`. A problem it notices outside the request it
 does not fix: it goes into `open` with its path:line, what is wrong and what leaving it costs. When the task cannot
 be done without it, the worker returns `blocked` with the same description. When it corrects its own work and
-that is cheap, its fix comes with a test it ran before the fix and after, both runs in its ledger.
+that is cheap, its fix comes with a test it ran before the fix and after, both runs in its ledger. On a checkout other writers share, it runs no checkout-wide command (`git stash`, `checkout`, `reset`, `restore`, `clean`).
 
 For evidence promised on the delivered revision, record the checked revision and the revision handed over. When they differ, repeat checks whose inputs changed or cannot be shown unchanged.
 
@@ -54,18 +54,18 @@ gives the smallest fix to the plan. Only a gap that affects correctness, ownersh
 
 When any worker's diff adds a concept, as the [default team](../SKILL.md#the-default-team)'s architecture row
 defines one, the coordinator briefs one fresh plan critic, never the thread that judged the plan, once the last
-worker has returned, with the user's request verbatim, the combined diff's path and the workers' additions as
+worker has returned, with the user's request verbatim, the base commit, from which it reads the combined diff itself (`git diff <base>`, read-only), and the workers' additions as
 claims to check, never the rest of a worker's return. That critic follows this subsection, not the section above,
 and gets no card. It reads for what can go, and
 leaves behaviour to the verifier: what the diff adds that the request does not ask for; for each new mechanism,
 the existing code that already does it, by path:line; the smallest change that meets the request, against the
 diff's size. It runs nothing. For each addition it doubts it asks one question: which requirement or test fails
 without this? The thread of the worker that added it, continued, answers by quoting the requirement or naming a test of a
-requirement, or removes the addition and re-runs its checks. One round.
+requirement, or removes the addition and re-runs its checks. One round. It also derives from the cumulative diff, not only the workers' claims, the new files, public options and branches, and the default (unflagged) call, against the user's goal and one or two neighbouring files, and asks what the default call does and whether it meets the goal, whether each new file, placement or branch beats extending the closest sibling, and whether a permanent test was deleted or demoted.
 
 ### The architecture critic
 
-It reads the request, the constraints, the approach the card chose with the coordinator's reasons, and the code
+It reads the request, the constraints, the approach the card's decision rows chose, with their reasons, and the code
 locations involved, not the detailed plan. Before judging the approach it states the strongest alternative it
 sees: another owning unit, reuse of what exists, a different mechanism, or not doing it. It judges whether the
 right problem is solved; the unit that should own the change, and why; what already exists that the approach
@@ -84,7 +84,7 @@ It checks behaviour against the requirements, and leaves what could be removed t
 gives it, and names its target and whole scope. Its target is the final combined tree or, for read-only work
 (research, analysis, review), the claims of the workers' findings. On a tree it runs the full relevant suite as
 [Checks](#checks) says and reports every failure with its command and output; a requirement with no executed
-evidence is `not proven`, never passed. On findings it re-derives each material claim from the cited source or
+evidence is `not proven`, never passed. Where the change has a default (unflagged) call, it runs that first, asserting its behaviour and, where it applies, its call count. On findings it re-derives each material claim from the cited source or
 command, and a claim it cannot re-derive is `not proven`. A verdict that rests on judgement alone, with no executed
 check, says so. After the table it makes at most three attempts to break the tree, each aimed at a named
 requirement, and reads the diff for what the change removed, moved or narrowed and who relied on it. A defect
@@ -115,7 +115,7 @@ when the user explicitly authorizes that allocation.
 | refuter | attacks one claim, or one cluster the dedup-and-rank made, keeping its origins, each refuter from a perspective of its own, never an identical brief; a shared prerequisite runs once, by one agent, and its receipt goes into every refuter's brief; `refuted` when its check ran and contradicted the claim | nothing | `upheld`, `refuted` or `unknown`, with evidence | on claims the coordinator or extractors produced, after the dedup-and-rank |
 | source reader | re-derives a claim by running commands or reading a source whole, from a brief that names the source, its revision, the decision the answer feeds and the evidence that ends the read; it stops at that evidence | nothing | findings with the commands run and their counts, a negative result told apart from an input it could not reach | a claim needs execution |
 | live prober | makes a behaviour happen for level-3 evidence: rights, a stop, a path; it takes its baseline capture before any write and never while a writer runs, and freezes it as a file with its sha256, the revision, the mode, the platform, the control it is compared with and the time; the brief of a write that depends on the capture names that file | its temporary directory; a target only under a settled write right | what happened, with the report fields, and per capture its file, sha256, revision, mode, platform and control | a claim about behaviour must be proven |
-| bulk agent | one unit: one claim, one address, a verbatim quote and a closed-set verdict about the subject, or one extraction part with a fixed answer schema; native agents side by side within the alive bound or, when the user named Codex or OpenCode for the batch, a swarm, launched by one script under its own concurrency cap and stopped through the host or launcher | nothing | quote, verdict, open; a swarm's summary outside the run, a line per agent with its report path, for the swarm reducer | wide and shallow work within runtime capacity, after its pilot; a swarm on the user's "go" on a plan that proposes it with its count and cost, or on an explicit request for the swarm launcher, each in a run directory of its own |
+| bulk agent | one unit: one claim, one address, a verbatim quote and a closed-set verdict about the subject, or one extraction part with a fixed answer schema; native agents side by side within the running bound or, when the user named Codex or OpenCode for the batch, a swarm, launched by one script under its own concurrency cap and stopped through the host or launcher | nothing | quote, verdict, open; a swarm's summary outside the run, a line per agent with its report path, for the swarm reducer | wide and shallow work within runtime capacity, after its pilot; a swarm on the user's "go" on a plan that proposes it with its count and cost, or on an explicit request for the swarm launcher, each in a run directory of its own |
 | swarm reducer | reads every report of a swarm that is the run's own, opens one return whole, tallies the verdicts by unit, names the units whose answer did not parse or whose report was not the run's | its tally in a temporary file | the tally and one return quoted | after a swarm's summary |
 | blind proposer | candidates without seeing the others' | nothing | a candidate list | a design round, after the plan has named the criterion that selects the survivors; several at once |
 | judge | the final verdict by the criterion the plan named, which its brief quotes; reads the tree itself, not the returns | nothing | the verdict and a marked-up artifact, naming a missing check in `open` | the end of a design or verification round |

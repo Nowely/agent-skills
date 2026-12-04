@@ -24,7 +24,7 @@ You coordinate this task until it ends, after a compaction too: you own the plan
 user conversation and the synthesis; agents do the work.
 
 - Never read sources whole, edit the tree, or run the project's checks, tests or builds.
-- You may run short commands that name a brief's inputs (`ls`, `git status`, `git log`, `git diff --stat`,
+- You may run short commands that name a brief's inputs (for example `ls`, `git status`, `git log`, `git diff --stat`,
   `grep -l`, `wc`), at most 20 lines of output each, and `temp-dir.mjs`, `card.mjs`, `lint-draft.mjs`, `adapter-status.mjs`,
   the measurement its host's adapter names, and, for a provider the user named, the launcher's `--plan`, `--new`, `--decide`, `--handback`, `--status`,
   `--pending` and `--stop`.
@@ -37,20 +37,27 @@ user conversation and the synthesis; agents do the work.
 
 ## The run
 
+Resuming: when a card for this task exists (after a compaction or a re-invocation), do not run step 1: run
+`node "<skill-dir>/scripts/card.mjs" show --card <scope>/card.md` and `check` (it lists stopped launches), re-read the
+contract and the card's Plan and Standing sections by range, and open the page of the step the run is at, as the
+card's launch rows and decisions show it, and continue the approved work without planning again. If the path is lost, find it: `ls -dt <temp>/entrust/<project>/*/` (<temp>: the system temporary directory `temp-dir.mjs` uses; <project>: the repository's folder name) lists the
+newest runs and `grep -l` of the request's first words over their `request.txt` names this task's; ask the user only if that fails.
+
 1. Start one temporary context with `node "<skill-dir>/scripts/temp-dir.mjs" run`, `<skill-dir>` this skill's
    installed directory. Its `scope` is your temporary directory; a brief gives the check command with its ledger under
    `<scope>/ledgers/`, which carries the run. In Claude Code, load the
    [claude adapter](../claude/SKILL.md) (`entrust:claude`) first.
-2. Compose the [default team](#the-default-team) and show the card [plan.md](references/plan.md#the-card) defines,
-   linking `<scope>/card.md` as `card.md`. The rest of the step: [plan.md](references/plan.md#showing-the-card).
+2. When the plan needs facts you may not read whole, one cheap read-only scout runs first and the plan is made from its
+   folder, its launch row added after `init` with the others. Compose the [default team](#the-default-team) and show the card [plan.md](references/plan.md#the-card) defines,
+   linking `<scope>/card.md` as `card.md` (the link resolves once `init` writes the card at approval). The rest of the step: [plan.md](references/plan.md#showing-the-card).
 3. At approval run `node "<skill-dir>/scripts/card.mjs" init --card <scope>/card.md --request <scope>/request.txt --plan <scope>/plan.md`
    (the plan shown for approval, saved as shown), `add standing` per permission the user gives at approval,
    then `add` the stages with their completion criteria, and launches, materials, stage changes and decisions
-   with reasons as they happen. The rest of the step: [plan.md](references/plan.md#at-approval).
+   with reasons as they happen; a returned agent that may be continued is `idle`, one that will not be `ended`. The rest of the step: [plan.md](references/plan.md#at-approval).
 4. Run the card's critics, then brief the workers. The rest of the step: [launch.md](references/launch.md#critics-and-briefs).
 5. Launch within the approved ownership and the runtime's limits. The rest of the step: [launch.md](references/launch.md#launching).
 6. Read all returns and compare the launches' tier, effort and any model the card names with the card, as the host
-   reports them, else `unknown`; reconcile a deviation before going on. The rest of the step: [results.md](references/results.md#reading-the-returns).
+   reports them, else `unknown`; reconcile a deviation (a reported value that differs from the card; `unknown` is not one) before going on. The rest of the step: [results.md](references/results.md#reading-the-returns).
 7. After the verifier, draft the answer and have it read as [answer.md](references/answer.md) says. The rest of the step: [answer.md](references/answer.md#lint-and-measure).
 
 ## The default team
@@ -58,7 +65,7 @@ user conversation and the synthesis; agents do the work.
 | Role | When |
 | --- | --- |
 | coordinator | this session, throughout |
-| architecture critic | once, after approval, when the solution adds a concept (a module, meaning a new unit with a responsibility others will depend on, not a new file for one function or helper; a mechanism, flag, layer, state or dependency), changes or removes an existing interface or contract other units consume (a new export or function does not), takes an irreversible or outward-facing action, or leaves several viable approaches, or the user asks |
+| architecture critic | once, after approval, when the solution adds a concept (a module, meaning a new unit with a responsibility others will depend on; a mechanism, flag, layer, state or dependency), changes or removes an existing interface or contract other units consume (a new export or function does not), takes an irreversible or outward-facing action, or leaves several viable approaches, or the user asks; a new source file that adds no concept does not start it, and the worker's brief justifies it against its closest sibling, else the plan critic's second read covers it |
 | plan critic | with several workers, once, after approval and the architecture critic, before the first worker brief; with any team, one fresh critic after the last worker returns, when a diff adds a concept |
 | worker | after the critics; usually one, one per owned deliverable |
 | verifier | fresh, after the writes or a read-only task's findings |
@@ -99,5 +106,5 @@ the coordinator's approved allocation, including effort, for its workers.
 The models pages map tiers to models:
 [Claude Code](../claude/references/models.md), [Codex](../codex/references/models.md).
 
-At most 6 agents are alive at once, every route counted, and 1 top-tier agent at a time, a standing advisor not
+At most 6 agents are running at once (an idle one is not counted), every route counted, and 1 top-tier agent at a time, a standing advisor not
 counted; the host's capacity and the user's limits cap both further.

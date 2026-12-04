@@ -6,6 +6,9 @@ When a worker's diff adds a concept,
 brief one fresh plan critic, once the last worker has returned, for
 [its second read](roles.md#its-second-read) of the combined diff before the verifier. A phase report, sent when a stage
 changes state, says what is verified, pending and blocked, in the user's language, never the card, its link or its path.
+Read a return file by range. A hand-back over its cap (status, one sentence, at most 10 lines, the path) is continued
+once to shorten it, the continuation a card decision, and its content is read from the return file either way;
+`unknown` is for a malformed return file.
 
 ## The agent's return
 
@@ -29,6 +32,8 @@ to check: what it changes, its test and the worker's ledger. Fix and re-verify a
 return the blocker to the user, and the same blocker in two rounds needs a revised plan. A stronger reviewer
 uses a different model only when the user authorized it.
 Where the user authorized commits, a change to code, scripts or a skill's pages is committed only after the verifier has run on it, and the answer reports the verifier's own run, not a worker's.
+An `open` item that contradicts the user's goal is resolved (fixed, or put to the user) before a commit
+or a push.
 
 ## Completion and failure
 
@@ -40,6 +45,9 @@ Continue unfinished work with its concrete error, once per failure, when the tas
 A rejected prerequisite or a gate verdict needs a decision, not a blind rerun. If the agent asks
 for broader scope or rights, follow [approvals.md](approvals.md). Report a worker that stays blocked
 or failed and preserve its evidence; do not silently replace its answer with your own.
+A hand-off file is versioned by attempt and never overwritten in place.
+A stopped arm is a cut-off task (the table's continue row); its `stopped` row, which `card.mjs check` lists, turns
+`ended` once the continuation or a fresh replacement has delivered its work, and the stage is not `done` before that.
 
 ## Continue or start fresh
 
@@ -52,7 +60,7 @@ with the host's means ([Claude](../../claude/SKILL.md#agent-calls)); a fresh age
 | corrects the thread's own work, once per failure; answers a question on its own addition ([roles.md](roles.md#its-second-read)); re-checks fixes to what it verified, two rounds; supplies missing return fields; finishes its own cut-off task; the standing advisor's next question; reads the final draft when [answer.md](answer.md#the-read) says | continue, whatever the thread's size or pause |
 | the next step of its own brief, or a new task on the same files | continue when the work needs most of what the thread read, is short and the thread is small or the host's adapter says it is still cheap to continue; otherwise fresh, with the earlier return's artifacts by path |
 | more units of a batch | fresh, side by side ([plan-cases.md](plan-cases.md#model-fit-and-estimates)) |
-| a thread that has compacted, is near its limit, or whose plan changed under it | fresh, with the earlier return's artifacts by path |
+| an agent's own thread that has compacted (the coordinator's compaction does not count), is near its limit, or whose plan changed under it | fresh, with the earlier return's artifacts by path |
 
 ## A worktree agent's harvest
 

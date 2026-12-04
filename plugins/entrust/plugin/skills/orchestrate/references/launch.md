@@ -22,6 +22,10 @@ can settle neither way stays a claim for the verifier, which marks whether its c
 verdict other than `keep`, with both approaches, before anyone else starts ([exception](roles.md#the-architecture-critic)).
 Each brief is a file under the temporary directory; the agent's launch prompt is short and names that file, its
 role row and where to return.
+A brief has four parts, with plumbing (paths, the runner, the schema) apart from them: the goal and decisions
+verbatim with their source (no relay noise, no "go" standing for the goal); the settled contract and precedent (the
+consumer, the default call, the closest sibling file, non-goals); hypotheses marked check-only (measure and report,
+never code around one without a decision); verification and the return.
 
 ## Verification
 
