@@ -94,6 +94,7 @@ Host-reported per agent turn (raw): tokens, duration, tool uses as the task noti
 | V1v3 | v3 verifier (turn after the limit; the stopped turn reported no figures) | Sonnet | 168666 | 131.6 s | 14 | 5 (run) | raw |
 | C1v3 | v3 critic (turn after the limit; the stopped turn reported no figures) | Fable | 179010 | 173.6 s | 6 | 5 (run) | raw |
 | U5 t3 | v3 reviewer: challenges, check, render, response | Fable | 231265 | 187.5 s | 6 | 5 (run) | raw |
+| v3 run total | U5 t1–t3, H1v3–H4v3, C1v3, V1v3 | — | 2252026 (lower bound: C1v3's and V1v3's turns stopped by the usage limit reported no figures) | 5513.3 s (91.9 agent-min, lower bound); wall about 58 min without the pause | — | 5 (run) | derived |
 | K6 | determinism key worker: key, match.mjs, exposure, pass B folder | Sonnet | 172428 | 296.2 s | 24 | 5 (determinism) | raw |
 | PR6 | privacy reader: the key, exposure, protocol note | Opus | 148706 | 248.9 s | 28 | 5 (determinism) | raw |
 | B6 | determinism pass B (blind) | Opus | 160917 | 448.0 s | 12 | 5 (determinism) | raw |
@@ -107,3 +108,5 @@ Host-reported per agent turn (raw): tokens, duration, tool uses as the task noti
 | CD6 | critic of direction, iteration 5 | Fable | 190957 | 224.5 s | 30 | 5 (reflection) | raw |
 | AU6 | auditor, iteration 5 | Sonnet | 282269 | 671.4 s | 59 | 5 (reflection) | raw |
 | PR8 | privacy reader: the v3 record, loop and reflection inputs | Opus | 343349 | 742.2 s | 99 | 5 (reflection) | raw |
+| W6 | record writer: messages 15–39, D25–D28 links, README review index | Opus | 235916 | 434.5 s | 58 | 5 (reflection) | raw |
+| PR9 | privacy reader: the rest of iteration 5 (pushed diff, working tree, design, returns, ledgers, reflection) | Opus | 308045 | 578.8 s | 72 | 5 (reflection) | raw |

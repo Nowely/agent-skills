@@ -308,7 +308,7 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
 
 - Date: 2026-12-04
 - Word: the owner's answer to question 4 of [the review of rnd at `9d2c878`][run5], in a question dialog: rnd stays
-  as it is, the coordinator's recommendation; iteration 5's item 37 of the skill-review messages
+  as it is, the coordinator's recommendation; [the skill-review messages][srmsg], item 37
 - Stands at: rnd's [SKILL.md][skill], "Agents", the auditor's and the request reader's rows;
   [reflection.md][reflection], "The auditor"
 - Rejected: a fresh reader of the plan before the work, and a fresh reader of a Research answer against the user's
@@ -321,7 +321,7 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
 
 - Date: 2026-12-04
 - Word: the owner's answer to question 6 of [the review of rnd at `9d2c878`][run5], in a question dialog: both halves
-  stay; iteration 5's item 37 of the skill-review messages
+  stay; [the skill-review messages][srmsg], item 37
 - Stands at: rnd's [SKILL.md][skill], "Take the steps", the sentence before step 1
 - Rejected: dropping the first half as what the model does unprompted, by [writing.md][writing], "Trust the model";
   dropping the rule as one no message of the owner had stated, which [rnd-dense/requirements.md][dreq], row 53,
@@ -334,22 +334,31 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
 - Word: [real-use/messages.md](research/2026-11-29-real-use/messages.md) item 9 (the privacy reader is better on
   Sonnet, the evaluator on Opus), which item 13 there left unanswered for rnd; taken as rnd's models when the owner,
   answering question 7 of [the review of rnd at `9d2c878`][run5] in a question dialog, chose his own words, the
-  coordinator's recommendation; iteration 5's item 37 of the skill-review messages
+  coordinator's recommendation, [the skill-review messages][srmsg] item 37; and kept `ordinary` when asked again with
+  the fact the first dialog left out, item 39 of the same messages
 - Stands at: rnd's [SKILL.md][skill], "Agents", the privacy reader's and the evaluator's rows: a model the user names
   replaces the weight rule of D6
 - Rejected: the rows at `9d2c878`, the privacy reader on the strongest model and the evaluator on the ordinary one,
-  set by the weight rule alone, because the owner named the two models
-- Evidence: the review's question 7, which found the table and the owner's recorded words saying the opposite
+  set by the weight rule alone, because the owner named the two models; the privacy reader on the strong model, which
+  the coordinator recommended when it asked again with the safeguards fact, because the owner kept `ordinary`
+  ([the skill-review messages][srmsg], item 39)
+- Evidence: the review's question 7, which found the table and the owner's recorded words saying the opposite; the
+  rnd real-use record ([real-use/messages.md](research/2026-11-29-real-use/messages.md), its checklist of what was
+  promised or started outside the plan) notes that the privacy reader on Sonnet was once stopped by the model's
+  safeguards and rerun on Opus; the first dialog omitted it, and the owner kept `ordinary` after seeing it
+  ([the skill-review messages][srmsg], item 39)
 
 ## D28. rnd's requirement row 7 is met by the checks made on earlier revisions; they are not run again for `9d2c878`.
 
 - Date: 2026-12-04
 - Word: the owner's answer to question 9 of [the review of rnd at `9d2c878`][run5], in a question dialog: the earlier
-  checks suffice; iteration 5's item 37 of the skill-review messages
+  checks suffice; [the skill-review messages][srmsg], item 37
 - Stands at: no rule
 - Rejected: running row 7's three checks (a practical Codex use, a comparison with an uncertain control, and a nearby
   ordinary review request that does not route to Research) again at `9d2c878`, which the review asked about after
-  finding no test or run of them there
+  finding no test or run of them there; running them at the next edit of rnd that touches its routes or description,
+  such as iteration 6's gate fixes, which the coordinator recommended in the dialog and the owner declined for the
+  earlier checks (item 37)
 - Evidence: the review's question 9; [rnd-dense/requirements.md][dreq], row 7; what the earlier record holds, read
   at `08ee1d4` by [the first review's tests helper][r1t], R45: comparisons with an uncertain control in several
   rounds, a nearby review request at the 0.50.0 description, and no practical use in Codex
@@ -386,6 +395,7 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
 [relrev]: research/2026-12-03-release-review/README.md
 [occat]: research/2026-12-03-opencode-catalogue/README.md
 [srplan]: research/2026-11-30-skill-review/PLAN.md
+[srmsg]: research/2026-11-30-skill-review/messages.md
 [run5]: research/2026-11-30-skill-review/iter5/run/run.md
 [dreq]: research/2026-11-28-rnd-dense/requirements.md
 [r1t]: research/2026-11-30-skill-review/iter1/review/helpers/return-tests.md
