@@ -107,7 +107,7 @@ D8 (DECISIONS.md:101-111: behaviour a session must show is carried by a narrow a
 Gap: the table (H SKILL.md:65-71) lists no final reader; answer.md:19-22 requires one when the answer is a
 publication, an architecture critic ran or no verifier did; a role absent from the approved card needs a new user
 decision (H :37-38). This coordinator avoided it only by reading answer.md before the card (decision 2).
-Options: (a) a table row "final reader | after the draft, when [the read](references/answer.md#the-read) says"
+Options: (a) a table row "final reader | after the draft, when [the read](../../plugin/skills/orchestrate/references/answer.md#the-read) says"
 (+~110 chars); (b) at H :35-36 "name the final reader the answer page requires" (+~55); (c) no change.
 Evidence: decision 2; predicted for a weaker model reading answer.md at step 7 only; no failure observed.
 

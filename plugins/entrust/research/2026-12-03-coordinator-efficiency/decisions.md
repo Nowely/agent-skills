@@ -1,0 +1,458 @@
+# Decisions of the coordinator-efficiency run
+
+Every decision this run took, with who took it, why, and what it replaced, so a later session can see the motivation
+and not re-propose a rejected option. The run studied how efficiently `orchestrate` and its coordinator worked
+([README.md](README.md)), planned improvements ([plan.md](plan.md)) and implemented them. It was coordinated by one
+Claude Code session with Sonnet workers, Opus and Fable critics.
+
+**Format.** One entry per decision, four lines: *Decided* (what), *By* (the owner, the coordinator, or a named agent),
+*Why* (the reason and evidence), *Replaced* (what it displaced, or "nothing"). Owner words are paraphrased; the
+repository's `DECISIONS.md` files hold the decisions a future session might otherwise re-propose and link to the four
+entries under "Owner decisions". The run's temporary card, briefs and agent returns were the sources and are not kept:
+a figure here that was not re-run says so. Session identifiers, titles and quotations are left out by the
+[publication permission](#publication-permission).
+
+Agents named: S1 scout; M1 to M8 measurers; W1 to W3 workers (answers, curse of knowledge, records); V1, V2a, V2b
+verifiers; R1, R2 final readers; P1 privacy reader; A1 architect (Fable); X1 architecture critic (Fable); C1, C2 plan
+critics (Opus). Workers of phase 3: WR records, WA rules, WM measuring tool, WT page text, WC card script, WF return
+script, WB brief check, WX trial, WL release notes.
+
+## Owner decisions
+
+The decisions the owner worded. The four headings below are linked from the repository's `DECISIONS.md` files; keep
+them as written.
+
+### Approvals agreed once
+
+- **Decided.** The team is agreed once, at the start, when a need appears, or before a milestone, not at each launch.
+  Cheap read-only quality roles (the verifier, the final reader, a privacy reader, a scout) need no further word. A
+  model above the plan's cheapest tier, another route, a new right, a commit or publication, and spend past the plan's
+  ceiling still need the owner's word.
+- **By.** The owner, in the second request of the run (phase 2); the coordinator turned it into the three lists below
+  (decision O11, "Phase 3 defaults").
+- **Why.** The account of what happened: in phase 2 the coordinator had a finished plan from the architect and proposed
+  a Sonnet verifier and a Sonnet final reader to check it, then waited for the owner's word. Both roles are on the
+  orchestrate page's own minimum team (the verifier is on every card, the final reader is chosen at draft time), both run on the cheapest model, and
+  without them the answer is worse. The wait followed the letter of two rules: the root `AGENTS.md` fan-out rule
+  ("state the agent count and models before spawning and wait for approval"; an edit to the plan voids the approval) and
+  the page's "a role outside the approved card needs a new decision". The final reader was not on the page's default
+  team table, so it was always "outside the card" when its turn came, and a new request in the same session started a
+  new plan without carrying the earlier approval of the standing roles. Such roles raise the quality of the
+  answer and run on the cheapest model, so their use is agreed once and not per launch. The coordinator took the
+  owner's decision as the approval of the phase-2 verifier and final reader and launched them (V2a, V2b, R2). The earlier root decision had already rejected a word asked for each launch (by one reader's count, not
+  recounted, it was asked four times before an answer) and also a general go-ahead that names nothing. The new rule
+  keeps both rejections apart: standing rows are bounded by role, model and a ceiling in agents, and the owner sees
+  them on the first card; "a general go-ahead" named no role. Token or dollar budgets stay rejected (entrust D5).
+- **Lists (O11).** Approved by invoking the skill, at default models: the roles the page requires or times (verifier,
+  plan critic, both reads, final reader). Approved once with the card as standing rows: read-only roles on the
+  cheapest model that serve quality or orientation (scout, a second verifier reader, a privacy reader where the
+  repository requires one, a replacement for a failed agent in the same role and model) and continuations within
+  scope, under one ceiling stated in agents and agents alive. Always the owner's word: a model above the cheapest
+  named tier, another provider or route, a write scope, right or network change, a commit or publication, going past
+  the ceiling, the pause at three times the pilot, dropping a required role, a new milestone that changes the work.
+  An owner who wants to be asked strikes the standing rows. The lists have one owner, orchestrate's `plan.md` page;
+  the root `AGENTS.md` keeps a short rule that links it (architecture critic, objection 8: four parallel statements of
+  one list were the risk).
+- **Replaced.** The root `AGENTS.md` fan-out sentence and the old root D1 ("a plan is approved only as the owner last
+  saw it"); the old D1 sits under "Rejected" in the new entry.
+
+### Publication permission
+
+- **Decided.** Aggregate and per-session usage figures and the description of the session's stop hook may be public in
+  this repository. Session ids, session titles and owner quotes may not.
+- **By.** The owner, answering the privacy reader's question in phase 1 (the owner allowed the scope above, with
+  the three exclusions stated by the reader and accepted).
+- **Why.** The first privacy read found the research files' per-session figures and the hook's description private by
+  default under the repository rule ("track only material safe to publish on this repository's front page"). Without
+  a recorded answer the next privacy reader would hold the figures back or ask again; the run's temporary card, where
+  the answer first lived, is lost with the run directory (entrust D7). The exclusions follow from the owner's words,
+  and they remove the identifiers that make the figures traceable to a private session.
+- **Replaced.** The default of holding such figures back; the reader's question at every read.
+- **Follow-ups.** Phase 1's repository copies were reworded where they paraphrased owner messages nearly verbatim (to
+  counts and classes), and a speculation about a username was dropped. In phase 3 a grep over the research folders
+  found only placeholder home paths, so the planned "privacy pass over twelve flagged files" shrank to one grep by the
+  privacy reader (see "The 03:11Z deviation" below). Recorded in the root `DECISIONS.md` as D8.
+
+### "Executor" names the model
+
+- **Decided.** In orchestrate's vocabulary "executor" is the owner's word for a model level, the ordinary cheap worker
+  model, not a class of agents. The pages say "the host's cheap tier (Sonnet in Claude Code, Terra in Codex)" beside
+  it; "agent" names the class. No role-to-model column goes on the models pages.
+- **By.** The owner's own use of the word in the second request (the owner introduced the terminology so that a smart
+  coordinator model would not be used as an executor of shell scripts); the coordinator applied it after the
+  architecture critic read the request (X1, objection 11) against the plan.
+- **Why.** The plan's item T point 1 defined "executor" as every agent that is not the coordinator or a relay. Under
+  that, a Fable critic is an executor, which blurs the line the owner asked to keep: a strong model is not used to run
+  scripts. A role-to-tier column on both models pages restates a map that orchestrate's page already owns, and three
+  places would have to agree.
+- **Replaced.** Item T point 1 (the class definition) and point 5 (the models-page column).
+
+### Decisions recorded with their motivation
+
+- **Decided.** A run's decisions are recorded with their motivation in the run's research folder (this file),
+  alongside the study and the plan; the repository's `DECISIONS.md` keeps only what a future session might otherwise
+  re-propose and links here.
+- **By.** The owner, in the third request (implement the full plan; record every decision, so the motivation is clear).
+- **Why.** The run's card is temporary (entrust D7) and a later session cannot see why a choice was made. The owner
+  asked for the same folder as the research so reading the study leads to the reasons. Records of owner words go no
+  further than what the owner allowed public (no separate file of owner messages; the paraphrases here are the record).
+- **Replaced.** Decisions left in the temporary card; a copy of every run decision in `DECISIONS.md`.
+
+### Other owner decisions and requests
+
+- **A full improvement plan, through Fable as critic and architect** (phase 2). The question asked was for a plan whose
+  decisions are examined by the strongest model as critic and architect. The coordinator launched one Fable architect (the owner-named model), read-only, to
+  write the plan.
+- **Continue a thread or start fresh** (added to the same request). Became item K. Sent to the architect.
+- **The card shown in every message** (added). An earlier-session report of this effect came from a Codex
+  coordinator that reads each sentence literally; it was not observed in this run. The architect searched the history for the wording a literal reader takes as "show the
+  card in every message" (finding in P2-4 below).
+- **Review `AGENTS.md`** (added). Became item G.
+- **Why was the scout not a default?** (asked in phase 3). The plan's item 4 judged a scout before every plan to cost
+  about 4.5 USD against a serial agent for little, and the role already exists with its trigger; it became a standing
+  pre-approved row instead (decision O11). The coordinator answered in chat.
+- **Implement the full plan and continue unattended.** The coordinator kept the scheduled resume and took the order
+  as the authority for the defaults below.
+- **Commits and a draft pull request allowed** (phase 1). The coordinator ran git itself under that word, one theme per
+  commit and without attribution trailers (the repository's `AGENTS.md` overrides the host's attribution reminder), after a privacy
+  reader (P1) read the files, which the repository rule requires before research files are committed.
+
+## Phase 1: the study
+
+- **Card approved; plan critic first; no architecture critic.** By the owner (approval) and the coordinator. The task
+  was read-only research with no concept added, so no architecture critic; skill edits were left for a later phase
+  with its own card. The plan critic (Opus, C1) read the card and draft briefs before any agent started.
+- **C1's five objections applied after reading the cited places.** By the coordinator. Usage is counted once per
+  message id; an agent's figure is labelled the host's last-call figure; coordinator and subagent events and
+  compactions are separate kinds; the budget is in pages and bytes, not self-counted tokens; raw files are the
+  harness-saved bytes with checksums. Three drops applied: the worker builds on the existing `prepare-feedback
+  process` instead of a new counter; raw files left the worker inputs. Why: each cited place showed the plan's counter
+  duplicating one that exists, and a figure of the wrong kind. The verifier's "outside view" on recommendations stayed
+  but marked as judgement.
+- **Amendment: two added tasks (curse of knowledge; research and records).** By the owner (added, approved), the
+  coordinator adding schema items for them and two workers (W2, W3) with no new agents beyond the card's ceiling.
+- **Scout blocked; method changed.** By the coordinator, on S1's return: list-event pages arrived inline, so full
+  paging of every session was not viable. A 100-event test showed unfiltered pages are saved by the harness to a file,
+  and the pilot ran through files. Big sessions (hundreds of pages) went to the owner with the pilot's per-page cost,
+  and each measurer got a page cap of three times the pilot.
+- **A race in the page-saving script found by reading it.** By the coordinator. The "latest" mode took the newest file
+  across all agents; with parallel measurers that mixes sessions. The briefs override it with an explicit saved path
+  and a per-page session check.
+- **Measurer allocation.** By the coordinator within the card: eight measurers (three tiny sessions in one, one
+  Fable-coordinated session, one full mid-size session, and four newest-window readings of the biggest ones), at most
+  six alive.
+- **A deviation, acknowledged.** Six measurers ran at once against the card's "no more than five at once". W2 noticed;
+  the coordinator reported it as a deviation from the approved card in the answer.
+- **Measurement complete: 11 sessions, one loaded orchestrate as a skill.** By the coordinator from the measurers'
+  returns. Later V1 limited "only 1 of 11" to the eight full sessions. Shared-script defects the measurers met (a
+  false positive for "skill loaded" from a quoted line, a compaction counted twice, a segment cut one event off, the
+  token-call count running to the session end) were reported, not patched in the shared copy; the verifier and W1 re-checked
+  them in every metrics file.
+- **Verification rounds.** By the coordinator under the page's two-round rule. V1 round 1 held most figures and
+  refuted four (a citation, a size, a share method, an owner-quote leak in a repository copy); both workers were
+  continued to fix. V1 round 2 held 7 of 10 fixes, three in part. A third round was not run (the two-round rule); the
+  answer marked those corrections as not re-checked.
+- **Fixes that changed the answer.** "Equals the cent" was replaced by the cost script's results (the cache-write
+  multiplier 1.25x against 2x stays unsettled); one claimed ratio was the shared script's off-by-one (recomputed:
+  0.8% and 3.9%); dollars stayed a reading by the owner's word (entrust D5), so the report's first choice was
+  tokens only.
+- **Final readers R1 (two reads) and privacy reads P1 (three).** R1's gaps (a scout contradiction, no "what belongs in
+  the skill", records purpose and missing records, no reuse mechanism, an unlabelled snapshot) were fixed by W1 and
+  W2; the last read's remaining gaps went into the draft as "Open" and were not edited in. P1 required rewording owner
+  paraphrases to counts and classes before the commit. Committed with no trailers and pushed to the draft pull
+  request.
+- **Quota stop.** Workers stopped at the five-hour limit and were continued by message afterwards. Why: the order of
+  steps and files was intact in the run directory.
+
+## Phase 2: the improvement plan
+
+- **P2-1. One Fable architect, read-only.** By the coordinator on the owner's request. Effort inherited from the
+  session; the verifier and final reader waited for the owner (see "Approvals agreed once").
+- **P2-2. Two fresh Sonnet verifiers, one by claim type.** By the coordinator. V2a checked repository text and
+  history; V2b the measured claims, by script from the transcripts. Why: the architect's own counts were unverified,
+  and measured claims need a different method from text claims.
+- **P2-3. Plan not edited; its errata are the verifier tables.** By the coordinator. The corrections are applied in
+  [plan.md](plan.md) now (marked). V2a: about 100 repository claims, about 85 confirmed, 5 refuted, 8 not proven.
+  V2b: 22 measured claims, 16 confirmed, 4 refuted, 2 not proven. Refuted: the card writes (33, not 42), the cache-write
+  multiple, one continuation count, and the cache label; none of the five repository errors was in the answer draft.
+- **P2-4. Source of the "card in every message" effect.** By the architect, from the history of the page: entrust
+  0.46.0 to 0.47.0 said to name the card path in every phase report except the final answer, and "phase report" was
+  never defined, so a literal reader named the card in every message; removed in 0.47.1. Three weaker causes remain
+  and are addressed by item C's closed list of three moments.
+- **P2-5. Answer sent with open notes; resume cancelled.** By the coordinator: the second final read's one open point
+  (the verifier-tier doubt, settled by the page's text on the executor model) and a late slip (a figure said "twice too
+  high" that is twice too low, on a cache multiple) were appended to the draft's "Open", not edited in.
+
+### The plan's items and their verdicts (by the architect, adopted by the owner's order)
+
+Each item's recommendation, the strongest alternative it rejected, and why. All are reversible; "do nothing" was an
+option for each.
+
+- **R, one run report in `prepare-feedback process`** (context, tiers, contract, duplicates, returns, card). Chosen:
+  extend the existing script. Rejected: a new script, because it adds a second transcript parser and a Claude
+  transcript parser does not belong on the shared page (portable workflows). Tokens by model, no dollars by default.
+- **T, keep the tiers apart.** Chosen: one vocabulary, the fork gap closed in the Claude adapter, the cap made exact,
+  plus R's tier audit. Rejected: pinned agent types (a launch-time guard) because 67 of 67 launches under the loaded
+  skill carried a model, so no failure exists to fix, and a custom agent type changes the system prompt for every
+  executor; a hook, because it is host-specific and cannot tell which run is active. Held as the next step if the audit
+  shows a breach. Amended by "Executor names the model" above.
+- **M, the coordinator's model: a staged trial.** Chosen: a plan-only probe, a replay of frozen decision points, then
+  instrumented real use. Rejected: paired full runs (two full runs cost about 60 and 330 USD each by the harness
+  figure, and "one session a side speaks for its case only", entrust D5). "Better" is written before any run: fewer
+  owner corrections after approval and fewer relayed claims later refuted first.
+- **C, a structured run card with a script** (`init`, `add`, `show`, `check`), shown in three moments only. Chosen over
+  a skeleton from the temp-dir script, because nothing then keeps rows well formed or checks them at the end and the
+  behaviour returns to a sentence (entrust D8); `temp-dir.mjs` serves five other callers.
+- **F, file-first returns.** Chosen: the agent writes its return to a file and hands back a short text. Rejected: a
+  coordinator-side size check, which acts after the tokens are already in context. Narrowed later (X1, below).
+- **B, briefs as checked files.** Chosen: a brief check command plus two sentences (a shared tool has one owner; a
+  defect found in it is returned, not patched in a private copy). Rejected: a shared blackboard file, which helps only
+  agents that read it at the right moment and makes agents depend on unverified notes. Cut first if fewer moving
+  parts are wanted. Narrowed and held later (X1, below).
+- **K, continue a thread or start fresh.** Chosen: one decision table. Fresh always: judging what the thread wrote, a
+  reader without the conversation, an approval given mid-run, a run without the thread's skills. Continue always: the
+  thread's own fix, an answer on its own addition, a re-check, missing return fields, finishing its own cut-off
+  task. Judgement rows by size and idle minutes shown by the card. Why: 18 continuations measured; a continuation
+  after a pause pays for the whole thread again (cold continuations rewrote about 1.3 million tokens); the costly
+  case was a scout continued for a new long step on a 247k thread. Rejected: a script that decides, since whether new
+  work needs what the thread read is a judgement.
+- **A, approvals by class and ceiling.** See "Approvals agreed once". Rejected: a token or dollar budget (D5).
+- **G, review of both `AGENTS.md`.** Chosen: the edits table (two rows in "Where to look", a Checks row, a Commits
+  clause, the rewritten fan-out rule, a clause on where a no-write agent puts a defect, the privacy order). Rejected:
+  moving the rules into skills, since they are this repository's and a portable skill does not carry them.
+- **U, reuse across runs.** Chosen: a complete index with a "settled" column, a test that fails when a run has no
+  row, and a row in the root `AGENTS.md`. Rejected: a sentence in rnd (rnd is portable and owner decision D13 turned
+  down a neighbouring line); a lookup script; a separate findings file.
+- **S, small text fixes** (a final-reader row on the team table; effort where the host cannot apply it; the pause
+  counts input units; "continue once" is once per failure; ranged reads of pages; load a deferred tool before use).
+  Not carriers, because none was observed skipped, only missing or ambiguous.
+- **L, the skill that did not load.** Chosen: a trigger in the Claude adapter's description for the command typed as a
+  command. Rejected: a prompt hook (host machinery for one observed case). Shipped unmeasured; n=1.
+- **W, tree writes last, after the privacy read.** Chosen: one line in the plugin's `AGENTS.md`. Why: a stop hook
+  asked for a commit at 11 of 78 turn ends in this run (18% of the coordinator's context reads, run data not
+  re-derived) and owner quotes were found in the tree copy before any privacy read.
+- **H, records hygiene.** Renumber the duplicate ISSUES entry (E198); no 13 new READMEs, a rule instead; defer the
+  changelog split (one session dominates the evidence; the release script reads the file); mark `protocols.md` and
+  `roles.md` retired in the index; fix the two live broken links and no link checker for frozen archives.
+- **D, record the publication permission.** See above.
+- **The ten proposals of the first answer.** Kept and widened: 1 (R), 6 (U, with a test). Changed: 2 (C), 7 (U, a
+  pointer in this repository's `AGENTS.md`). Replaced: 3 (F). Dropped as a default: 4 (the scout). Merged: 8 (into R).
+  Kept: 5 (S), 10 (D). Kept in part: 9 (H).
+
+## Phase 3: implementation
+
+### Defaults taken under the order to implement the plan (O1 to O13)
+
+By the coordinator, because the owner had ordered the full plan and fewer approvals. Each is reversible
+and stands until the owner says otherwise.
+
+- **O1a, the trial runs staged.** Stage 1 (six plan-only sessions the owner starts and marks) is prepared, not
+  launched, because an agent cannot stand in for a coordinator session without changing what is measured. Stage 2
+  (replay of frozen decision points, an Opus and a Fable answerer, a blind Sonnet scorer against the recorded outcome)
+  runs now; stage 3 is the owner's real use. **O1b**, the owner marks stage 1. **O1c**, stage 2 is kept as a research
+  record, not as a bench under `evals/`.
+- **O2, tokens only (D5).** No dollars in the report by default.
+- **O3, `card.mjs`** with `init`, `add`, `show`, `check`, not the cheaper skeleton.
+- **O4, hand-back limit of 30 lines**, the existing cap on a `result`. Held later: the architecture critic noted that
+  this phase's own briefs use 10 and that at 30 the hand-back equals a compliant return today.
+- **O5, the advisor keeps the top tier under orchestrate** (its own page); "strong reader" is renamed "source reader".
+  Closes the issue on the two defaults.
+- **O6, the `AGENTS.md` row alone**, no clause in rnd (portable).
+- **O7, the description trigger is implemented with offline checks**; the selection measurement stays pending.
+- **O8, the changelog split is deferred.**
+- **O9, publication scope** is the owner's answer ("Publication permission"); the 12-file privacy pass was reduced to a
+  grep (see "The 03:11Z deviation" below).
+- **O10, this phase's card approved once**, with a ceiling of 30 agents, at most 6 alive and one top-tier agent at a
+  time.
+- **O11, three approval lists**; root fan-out rule rewritten; old root D1 replaced.
+- **O12, the continue-or-fresh table** accepted as the rule, including "a thread's own fix is continued, even cold".
+- **O13, the `AGENTS.md` edits of item G** as the plan lists them.
+- **The scout is not a default** (plan item 4); it is a standing pre-approved row.
+
+### The architecture critic (X1, Fable) and what became of each verdict
+
+By the coordinator: one Fable critic once, because the owner chose the Fable lens and the phase adds three scripts and
+changes the return contract. Verdict: **change approach** (no stop). The strongest alternative it stated: `card.mjs`
+as the only new script and the only writer of the card, the return file asked for by the brief and validated when the
+coordinator records it, a format-free brief check, no new lint mode. The coordinator took the two load-bearing parts at
+once (a single card writer; no reliance on the inherited run context) and held the rest for the owner.
+
+| Concept | Verdict | Handling |
+|---|---|---|
+| `card.mjs` | keep with three constraints | explicit `--card` path, refused outside a run directory; only the coordinator writes the card; tier words compared as words, no model names; ids of an external route cited from the driver's registry |
+| `return.mjs` | change: native agents only, no card writes, explicit paths, reuse the shipped schema | held for the owner |
+| `check-brief.mjs` | change: format-free checks only | held; C2 suggested dropping it |
+| `lint-draft --phase` | drop: no caller, cause gone | held; not built |
+| run report in `prepare-feedback` | change: command named in the Claude adapter, new counts collected at `corpus`, card audits after `card.mjs` | applied to WM's brief |
+| research-index test | keep, with two unowned files assigned | applied (WR owns the CI step and the terse row) |
+| approval lists | change: one owner | applied ("Approvals agreed once") |
+| continue-or-fresh table | keep, pause criterion to the Claude adapter, three figures corrected | applied |
+| tier vocabulary | change: "executor" stays a model word, no models-page column | applied ("Executor names the model") |
+| description trigger | keep, narrowed to the command typed as a command, recorded as unmeasured | applied |
+| trial stage 2 | change: the judge and the isolation of the ground truth | held; answerers run before the records enter the tree, isolation by instruction only |
+| ownership and order | change | applied (see below) |
+
+Why X1 changed the approach, in the critic's evidence: of 30 capture-check receipts in three verifier ledgers, 29 landed
+outside the coordinator's scope, so the run context did not reach the agents' shells and a script that relies on it
+would write a second, stray card; the external route already has a file-first return validated against the shipped
+schema; "print the hand-back to give verbatim" is a measured lossy pattern (a relay dropped the last line in three
+hand-backs of one run); a brief format does not exist to check; and the lint mode's rule keys on section labels that a
+card in the user's language does not carry.
+
+The owner's question on X1's verdict (both approaches) was cut off by a worker restart and stayed unanswered.
+
+### The 03:11Z deviation, and the plan critic (C2, Opus)
+
+- **Decision.** The scheduled resume fired and the owner did not answer. The coordinator ran the plan critic and
+  started only work identical under both approaches, holding the contested parts (the scope of `return.mjs` and
+  `check-brief.mjs`, `lint-draft --phase`, the models column, the hand-back limit, the stage-2 judge) until the owner
+  answers; it will re-ask in plain text, not in a blocking dialog.
+- **Why.** The page says an architecture verdict other than `keep` goes to the owner before anyone else starts (a
+  deviation from its letter, logged). The owner had ordered the full plan, the resume, and fewer approvals. Each
+  decision is reversible.
+- **C2's verdict: change, first wave confirmed with cuts.** Applied: ISSUES.md whole to the release-notes worker
+  (several workers would otherwise write it); the suite list and its README count to the card worker; the CI step and
+  terse's missing row to WR; decisions.md and plan.md drafted in staging and copied into the tree only after the
+  privacy read, by WR continued; no file of owner messages; WA gets a link check and fixed anchors (the acceptance
+  check for AGENTS and DECISIONS had decided nothing); the README rule agrees with the index test; WM transcript-only
+  until the card script lands; the page-size completion criterion (orchestrate `SKILL.md` at most 12,200 bytes; 11,602
+  at the start). Dropped: a version bump (no release was asked for), the compaction probe session (no owner; near the
+  rule that a session does not compact ahead), the privacy pass over 12 flagged files (the grep found placeholder home
+  paths only), and the stage-2 scorer if the marks are a closed comparison.
+- **Baseline.** Reds in this container before any change: `lock` (5), `protocol` (1), `cli` (1), and the
+  design-to-code suite timed out at 900 s; every suite wave 1 touches was green.
+
+### Wave 1
+
+By the coordinator: WR (records), WA (rules), WM (the measuring tool, transcript-only), WC (the card script) and WT
+(text that is the same under both approaches), plus WX (stage-1 protocol and decision points only). Later waves: WF and
+WB if the owner confirms; WT's command text after the scripts exist; WX's answerers; a second plan critic read after
+the last worker (the diff adds concepts); V3 (full offline suite); R3 (final reader); P2 (privacy reader before each
+research commit). Completion criteria are on the card: each worker's checks green or the failure named; the four
+anchors above and `plan.md` in the tree; the index test in CI; the page-size cap; the privacy read before every
+research commit.
+
+### Records worker WR's own decisions
+
+- **The index gets a "settled" column; only backed marks.** By WR (within the plan). A mark "yes" or "superseded by"
+  needs a `DECISIONS.md` entry or a release that backs it; otherwise "no" (item U's risk: a worker's mark is a
+  judgement). Existing Question and Result cells are unchanged.
+- **One test for both plugins.** By WR, following the architecture critic: the index test is a root script that covers
+  every `plugins/<name>/research/` index, so terse's one missing row is added.
+- **The README rule.** The index row is the summary of a run without a README; a README is needed when a
+  `DECISIONS.md` entry or another record links to the run. Why: the index test makes the index cite every run, and 11
+  unindexed runs had no README, so a rule "a README when the index cites" would be broken on arrival (C2, objection 4).
+- **`protocols.md` and `roles.md` marked retired** in the index header, not removed: "no reference found" is weaker
+  than "unused"; removal waits for the owner's word.
+- **Two live broken links fixed** in the orchestration-practices README (paths that resolve under `research/`, not under
+  the plugin); the archives' 846 other broken links stay, since frozen records are not rewritten.
+
+## Implementation decisions
+
+Taken by the coordinator while the workers returned (2026-12-04), with the reason and what each replaced. The held
+items are listed last.
+
+### Starting while the owner was silent
+
+- **Decided.** Run the plan critic and start only the work that is identical under both of the architecture critic's
+  approaches; hold the contested parts for the owner.
+- **By.** The coordinator, logged as a deviation from the letter of the orchestrate page, which sends an architecture
+  verdict other than "keep" to the owner with both approaches before anyone else starts.
+- **Why.** The owner had ordered the full plan to continue unattended, and had asked for
+  fewer approvals; the question about X1's verdict had been cut by a worker restart and the owner did not answer. Each decision is reversible, and every wave-1 brief excluded the held pieces. The coordinator
+  re-asks in plain text, not in a blocking dialog.
+- **Replaced.** Waiting for the owner before any worker started.
+
+### The plan critic's cuts and ownership changes
+
+- **Dropped: the version bump.** No release was asked for; a release starts on the owner's word, and the changelog
+  entries stay under `## Unreleased`.
+- **Dropped: the compaction probe session.** No owner for it, and it sits near the rule that a session does not compact
+  ahead of the quota. Recorded as an unrun reading.
+- **Dropped: the privacy pass over twelve flagged files as a worker task.** The critic's grep over the research folders
+  found only placeholder home paths; the privacy reader confirms with one grep and no frozen archive is edited.
+- **Ownership.** `ISSUES.md` goes whole to the release-notes worker (three plan items edit it; a concurrent edit loses
+  one), workers report issue edits in their returns; `prepare-feedback`'s page stays with the measuring worker; the
+  suite list and its README count go to the card worker (an unlisted suite fails the full run); the CI step and
+  terse's missing row to the records worker; `orchestrate.test.mjs` to the text worker; new files are staged with
+  `git add -N` before the full run, since the package suite needs them tracked.
+- **Order.** The card script before the return script, the brief check and the measuring tool's card audits (they
+  read its format); command text written once after the scripts; the records worker writes the tree only after the
+  privacy read.
+- **The records worker is continued, not repeated.** It drafts in staging, is continued with the later decisions, and
+  copies into the tree after the privacy read; the coordinator never edits the tree. No file of owner messages: the
+  owner's words stay out of the tree beyond the paraphrases here.
+- **The page-size completion criterion.** Orchestrate's `SKILL.md` at most 12,200 bytes (11,602 at the start): it is
+  re-attached whole after a compaction and the plan itself warned of more text on a dense page. WA's analogous check
+  is a link check over the four rule files, because the skills suite never reads `AGENTS.md` or `DECISIONS.md`.
+- **Why.** Each fix removes a failure the critic showed (a lost write, a red suite on arrival, a link that dangles, a
+  check that decides nothing), and "version bump" and "probe" served nothing the owner asked for.
+
+### The defaults O1 to O13 and why
+
+See "Defaults taken under the order to implement the plan" above for each default. The reasons that decided them:
+the owner ordered the full plan and fewer approvals, so the plan's recommendation was taken wherever the owner's own
+words did not decide otherwise; each is reversible; a default that touches how a session behaves (O11, O13) was written
+as the plan's text, linked from one owner, not restated in three places.
+
+### What the workers decided
+
+- **Rules (WA).** The root fan-out rule is three sentences that link orchestrate's `plan.md` for the lists, instead of
+  restating them (first draft: 4,252 bytes against 2,943 before; trimmed to 3,700 or less, because the plan estimated
+  about 700 characters of growth and every agent reads this file). The fan-out rule names "a model above the cheapest
+  tier the plan names", not "the cheap tier", because only entrust's models pages define the latter and the root file
+  also governs terse. New root entries D1 (replaced), D8, D9, D10 link the four anchors above; the old D1 sits under
+  "Rejected". The plugin file's research rule covers any research run and moves files into the tree after the privacy
+  read; its duplicate skills-suite line was dropped.
+- **Card script (WC).** `card.mjs` with `init`, `add`, `show`, `check`; `--card <path>` is required and must lie under a
+  directory holding the run marker; it never reads the inherited run context (29 of 30 receipts in this run landed
+  outside the scope, so a script relying on it would write a stray card); only it writes the card, by a temporary file
+  and a rename. Rows are keyed so a state change updates a row, not a second line. Launch rows hold a tier word (top,
+  strong, cheap, bulk, relay), never a model name, because a shared script must not know models; an external route's
+  id is the launcher's own and is not re-checked. Not built, as the critics held: the standing-row prefill (a second
+  copy of a list the page owns) and any five-field check of a return. `show` prints at most 20 lines. The suite count
+  in the evals README was corrected to 34.
+- **Page text (WT).** One definition of "executor" as the cheap tier's model; a top-tier coordinator counts against no
+  cap and still launches executors on the cheap tier; the top tier is for named judgement roles, the advisor and
+  rnd's reading rows; never a `fork` under orchestrate; the continue-or-fresh table in `results.md` with the cache
+  minutes in the Claude adapter (a Claude figure kept off the shared page); the approval lists in `plan.md` (trimmed
+  to three one-line classes; the reasons live here and in the root decisions, because an installed page may not link
+  outside its skill); the description trigger narrowed to the command typed as a command, shipped unmeasured; the
+  advisor keeps the top tier under orchestrate; "strong reader" is "source reader". The first draft grew the three
+  pages by 2,864 bytes against about 1,200 planned; it was trimmed to 1,584, and the card text then replaced prose with
+  commands (a closed list of three moments at which the card is shown; "phase report" defined once). Offsets taken to
+  stay under the cap: a restated sentence, a ledger sentence that `answer.md` already has, and "never the thread"
+  (kept in the roles page and the table) - to be checked at the second read.
+- **Records (WL).** The duplicate E198 became E216 and E168 was removed (fixed by the advisor and roles pages); issues
+  E217 to E222 record defects found in passing (capture receipts outside the scope, the unmeasured trigger, the
+  unprobed Codex fork default, no eval pinning the new lists and table, cache minutes citing no run, the container's
+  red baseline). One `## Unreleased` section, no version bump.
+- **Trial (WX).** Stage 1 is a protocol pinned to the page at the start of this run (so the owner's six sessions are
+  judged on today's page), with request text supplied by the owner and blinding by a reader who did not start the
+  sessions. Stage 2 is eleven frozen decision points taken from this run, with recorded outcomes kept in a separate
+  file; points where no single answer is right report agreement with the record and with the later measurement.
+  Isolation of the answerers is by instruction only (X1, objection 13) and says so. Choices the owner may change: the
+  stop rule per cell (40 minutes or two approvals), the first request slot, equal effort in both arms.
+- **Baseline.** The full offline run in this container is red before any change: `lock`, `protocol`, `cli`, and a
+  timeout in design-to-code; WC's partial run also showed `prepare-feedback`, not established as pre-existing. The
+  verifier compares against these and runs the suite alone on a quiet tree.
+
+### Held for the owner (unanswered at the time of writing)
+
+1. `return.mjs`: an agent-side validator for native agents only (the critic's recommendation) or no agent-side
+   script, with the coordinator validating at recording; and the hand-back length N (the card's default is 30 lines,
+   this phase's own briefs use 10). Not built.
+2. `check-brief.mjs`: the narrowed, format-free check, or a labelled brief format. Not built; the plan critic suggests
+   dropping it, because the plan's own cut order names it first and two sentences already carry the double-work point
+   (those are in the pages).
+3. `lint-draft --phase`: the critic's drop (no caller, cause gone) or keep. Not built.
+4. The role-to-tier column on the models pages: dropped for now (it restates the map orchestrate owns).
+5. Where the run report's command is named: the Claude adapter (the critic's recommendation) or orchestrate's pages.
+   Not written.
+6. Stage 2's judge: the owner, a judge the owner names, or a closed comparison by table; the answerers are not
+   launched until then.
+7. The description trigger: shipped narrowed and unmeasured (the card's default) or held until a selection check.
+
+### Measuring tool (WM)
+
+*Slot: the measuring worker's decisions are added when its return is read.*

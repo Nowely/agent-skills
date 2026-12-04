@@ -100,6 +100,11 @@ Part 2, [curse-of-knowledge.md](curse-of-knowledge.md): proposals 1 to 7 as list
 
 Part 3, [records-audit.md](records-audit.md): the 11-item re-ranking and R1-R4 in its section above.
 
+## Part 4: the improvement plan and its decisions
+
+- [plan.md](plan.md): the improvement plan of the second request (15 items, five phases, the owner decisions it needs), with the verifiers' corrections applied and marked.
+- [decisions.md](decisions.md): every decision of the run with its motivation, who took it and what it replaced: the study, the plan, the architecture critic's verdict and how it was handled, the defaults taken while the owner was away, and the implementation. The repository's `DECISIONS.md` files link to four entries there (approvals agreed once, publication permission, "executor" names the model, decisions recorded with their motivation).
+
 ## Limits
 
 One skill session among the 8 full ones (the 3 windows show no load in their last 150 pages; earlier history unknown) and this run; one Fable and no weaker coordinator; windows are not comparable with full sessions; category sizes are estimates and "own output" includes hidden thinking; dollars are input-side lower bounds; the skill version in effect is inferred. The full answers of part 1, with their sources and the options of each proposal, are in the run's private report, not in this record. The "this run" figures are snapshots of a live run: 87 calls (sections above, unless a row says 114) and 114 calls.
