@@ -7,6 +7,25 @@ description. Remove an entry when its fix lands and enters `CHANGELOG.md`.
 Path shorthand used in older entries: `orchestrate/…` or `codex/…` means `plugins/entrust/plugin/skills/…`; `evals/`
 and `research/` sit under `plugins/entrust/`.
 
+## E220. Findings of a blind reader of rnd's meanings that wait for the real-use PR
+
+**Evidence, level 2: one fresh reader.** In iteration 6 of the skill-review research, one reader given only the
+meanings, requirements and routes of iteration 5's review record of rnd at `9d2c878`, blind to the review's findings,
+returned 20 findings on rnd's text, each with its meanings, their places at `9d2c878` and a one-line change
+(`research/2026-11-30-skill-review/iter6/t2/return.md`). Iteration 5's Change answered finding 1 and the exported
+answer bundle and synthetic actor of finding 3; finding 2 (writing.md let a reader's finding remove a line that Facts
+and step 6 keep for the user's words) is fixed in the change that adds this entry. The rest were not checked against
+the current text: the undefined terms and three names for the user's saved word of steps 6 and 7 (3); a retro's
+inputs with no fixed name or place (4); how `unknown` counts in a verdict, in neither the plan's nor the rule's list
+(5); the request reader's row without Research (6); the privacy reader's two conditions (7); step 4's host check (8);
+stopping a research session that may not be restricted (9); the lens exclusion said twice, differently (10); rounds
+that no step makes (11); a named Change with no user and no auditor (12); reads across runs that keep no record (13);
+prior work on a Change (14); a retro in the same session (15); the report's contents in six places (16); facts in two
+or three places (17, 18); colliding and undefined terms (19); meanings no requirement or route needs (20).
+
+**Issue text.** Open each of findings 3 to 20 at its place in the current text; change each that still holds by rnd's
+writing page, and say why for each that does not.
+
 ## E219. review's `check` refuses a witness of several lines that `report.mjs witness` wrote, when a line leaves an apostrophe or a backtick open
 
 **Evidence, level 3.** `report.mjs witness` fills a meaning's witness with its full lines joined by newlines
