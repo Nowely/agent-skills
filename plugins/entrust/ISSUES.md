@@ -7,17 +7,18 @@ description. Remove an entry when its fix lands and enters `CHANGELOG.md`.
 Path shorthand used in older entries: `orchestrate/…` or `codex/…` means `plugins/entrust/plugin/skills/…`; `evals/`
 and `research/` sit under `plugins/entrust/`.
 
-## E239. The worker row does not forbid checkout-wide commands on a checkout other writers share
+## E240. Codex isolation caveats and a preflight before a blind or parallel fan-out are not on the page
 
-**Evidence, level 3 (observed in the 0.56.1 run), level 2 for the page.** A worker ran `git stash` and `git stash pop`
-on the shared tree to compare a suite without its changes; another worker edited `prepare-feedback.mjs` in that
-window, the pop aborted, and that file's edits were restored from the stash's commit. `orchestrate/references/roles.md`
-"The worker" says nothing of such commands; the rule stands only in `orchestrate/references/results.md:37-38`
-("Writers collided"), which a worker reads after a collision, not before it.
+**Evidence, level 3 as reported by a user in one Codex session (about twenty turns on 0.55.0 to 0.56.0), not reproduced
+here; Codex cannot be probed in this environment.** In blind runs a native subagent started with `fork_turns: "none"`
+still received four delegation messages that exposed later decisions; `codex exec --ephemeral` did not disable the
+user's memory file, and only an explicit `--disable memories` did; `--approve-for-me` with `--sandbox` exited 2; and
+`agent thread limit reached` stopped a fan-out part way, with no check beforehand.
 
-**Issue text.** Put the rule where a worker reads it before it acts: the worker row, or the brief's standing lines
-(no `git stash`, `checkout`, `reset`, `restore` or `clean` on a checkout others write), without growing the row past
-the page's size limits. Not decided.
+**Issue text.** In `codex/references/models.md`, state the two isolation caveats (`fork_turns: "none"` does not hide
+earlier delegation messages; `--ephemeral` does not disable memories, `--disable memories` does) and add a one-shot
+preflight before a blind or parallel fan-out: free host slots, flags that parse together, and the isolation actually
+holding. Not decided whether the preflight is a page rule or a script. Verify each caveat in a Codex session first.
 
 ## E233. Stale-lock takeover has a window between the rename and the link-back
 
@@ -28,29 +29,8 @@ module's comment names remains: between the rename and the link-back of a lock t
 one, a third contender can find the lock absent and take it, and the link-back then fails. No test forces it. The same
 window is in the driver's `takeReclaimMarker`.
 
-**Issue text.** Close the window (a takeover guard or an exclusive publish of the replacement) or say in the module
-that it is accepted, and add the third-contender interleaving to the test. Not decided.
-
-## E228. A Sonnet coordinator on 0.56.0 skipped five page rules in a pilot
-
-**Evidence, level 3 (two runs of one task, one model: a Claude Code session on Sonnet coordinating
-`/entrust:orchestrate` from the branch's plugin in a scratch repository, the plan approved in the prompt, no one to
-answer, a prefix allow list; run twice, measured with `prepare-feedback corpus` and `process`).** Skipped, run 2 / run 1:
-- no `card.mjs check` before the answer: both (no `check` call in either transcript);
-- hand-backs over the 13-line allowance (status, one sentence, at most 10 lines of findings, the path; the figure the
-  `process` audit uses): three of four (19 lines in run 1; 21 and 20 in run 2); run 1's other, 13 lines, is within it by
-  count, its content not inspected;
-- one command output over the contract's 20 lines in each run (29 and 68 lines), and three whole-file reads in run 2;
-- returns read only from the hand-back text, never by range from the return file: both;
-- the final answer names the card's path: both;
-- the run report: run 2's answer neither gives one nor says the run was not measured; run 1's says it was not measured.
-
-Followed in both: briefs as files with short launch prompts, no tracked-file edit and no check by the coordinator,
-no approval ask (`approval_asks=0`), Sonnet only (`top_tier_commands=0`), no commit without a check.
-
-**Issue text.** Input for the 0.56.1 decomposition of `orchestrate`: put each of these rules where a coordinator
-reads it at the step that needs it (the check before the answer, the hand-back limit and the range read at the
-launch and the return, the answer's contents at the answer), and re-run the pilot to see whether they hold.
+**Issue text.** The owner accepted the window, and the third-contender interleaving stays untested; the module says so.
+Reopen it when a third contender is seen in practice.
 
 ## E198. The live gate drops extended launcher plan rows
 
@@ -89,16 +69,6 @@ not, runs on when none is named.
 **Issue text.** The pages cannot say whether a native Codex worker started without a model tag runs on the session's
 model, so the coordinator cannot show the model at the launch check. Probe a native Codex subagent with and without a
 fork, record the model it reports, and write the rule once on the codex page.
-
-## E220. No eval pins the approval lists, the tier vocabulary or the continue-or-fresh table
-
-**Evidence, level 1.** The approval classes in `orchestrate/references/plan.md:92` ("Approvals agreed once"), the five
-tier words (`card.mjs` constant `TIERS`, and the model rows of `orchestrate/SKILL.md`) and the table at
-`orchestrate/references/results.md:14` are text with no case in `evals/orchestrate.test.mjs`; its one new case pins the
-card's closed display list only.
-
-**Issue text.** A later edit can drop a class, rename a tier in one place or reorder the table without a failing
-suite. Add cases that read the three places and compare the lists, or record why a page check suffices.
 
 ## E215. Older ambiguities in opencode's and orchestrate's model naming that the release review left
 

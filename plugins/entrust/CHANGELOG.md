@@ -24,6 +24,34 @@ forensics remain in the repository references and release notes.
   description, and a launch with no transcript or an external run is reported as unavailable (closes E235); an older
   corpus is reported as unavailable with a rebuild notice (closes E236); a check is what a command runs, not text that
   mentions one (closes E238).
+- orchestrate: the page is split by the moment each text is needed, word for word: `SKILL.md` keeps the contract, each
+  step's first sentence with a link, the default team, other providers and capacity; `launch.md` takes steps 4-5,
+  `results.md` and `answer.md` the rest of steps 6 and 7, `plan-cases.md` the plan's occasional cases and
+  `mechanical-edit.md` the owner-selected route. Bytes read at each moment, before and after: entry 13.4k to 7.9k, plan
+  26.4k to 15.6k, launch 26.4k to 20.0k, returns 29.4k to 24.8k, answer 31.9k to 27.8k.
+- orchestrate: a coordinator that resumes after a compaction runs `card.mjs show` and `check`, re-reads the contract and
+  the card's Plan and Standing by range, and opens the page of the step the run is at (`show` prints a `NEXT=` line);
+  a lost scope path is found from the newest runs by the request's first words before the user is asked. The rules a
+  Sonnet coordinator skipped in a pilot are put where it reads them: the card check and the no-card-path rule in the
+  answer, a hand-back over its cap continued once and its content read from the return file by range (closes E228).
+- orchestrate: a brief has four parts, with plumbing apart from them: the goal and decisions verbatim with their source,
+  the settled contract and precedent, hypotheses marked check-only, verification and the return.
+- claude: an agent's return file goes under the run's temporary directory, as `return.mjs` requires; the `mktemp -d`
+  directory is for its other files.
+- orchestrate: a new source file that adds no concept does not start the architecture critic: the worker's brief
+  justifies it against its closest sibling, else the plan critic's second read covers it, and that read derives the new files, public options and branches and the default (unflagged) call from the cumulative
+  diff against the user's goal, and the verifier runs that default call first; an `open` item that contradicts the
+  user's goal is resolved before a commit or a push; the final reader checks that the draft dropped or softened no
+  caveat that changes the decision.
+- orchestrate: a hand-off file is versioned by attempt and not overwritten; a launch row may be `stopped` (`card.mjs
+  check` lists it until a later row of its id settles it), and a stage is not `done` while an arm stopped without a
+  valid hand-back; a returned agent is `idle` if it may be continued and `ended` if not.
+- orchestrate: the answer carries the standing lines the user's or the host's rules require (such as `Next:`) before the
+  read, measures before the final read (the reader's own launch falls outside the figures), and a follow-up on
+  delivered work closes the card without the full ceremony; a team size the user asks for is honoured like requested
+  models; a directional comparison by reading is distinct from a benchmark; a worker writes its own tests unless the
+  plan gives them to another worker, and runs no checkout-wide command on a shared checkout (closes E239).
+- evals: `orchestrate.test.mjs` pins the approval rows, the tier words and the continue-or-fresh table (closes E220).
 - claude: the cache-pause figures name the run that measured them (closes E221).
 - evals: `run-lock.mjs` publishes a lock by `link` and takes a stale one by rename and compare, so a contender cannot
   unlink a live lock; two interleavings are forced in `run-lock.test.mjs`; the window between the rename and the
