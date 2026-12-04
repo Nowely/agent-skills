@@ -12,10 +12,9 @@ forensics remain in the repository references and release notes.
   `answer.md`. The card suite is in the offline run.
 - orchestrate: a native agent writes its return to a labelled file (status, result, evidence, artifacts, open; list
   fields as "- " items) and checks it with `return.mjs`: one verdict per field against the shipped schema, whose caps
-  are the only ones (the result cap is the schema's alone), and with `--handback` the hand-back's path and its limit
-  of ten lines of findings. It takes the file by `--file`, refuses a path outside a run directory, reads no
+  are the only ones (the result cap is the schema's alone). It takes the file by `--file`, refuses a path outside a run directory, reads no
   environment and writes nothing; external routes keep the driver's schema check. The agent hands back status, one
-  sentence, at most ten lines and the file's path, and `roles.md` shows the form. The `return` suite is in the
+  sentence, at most ten lines of findings and the file's path (the hand-back, a page rule), and `roles.md` shows the form. The `return` suite is in the
   offline run.
 - orchestrate: approvals are agreed once (required roles, standing rows within a ceiling, the user's word always
   reserved), on `plan.md`; the team table has a final reader row; invoking the skill approves the required roles.
@@ -27,12 +26,12 @@ forensics remain in the repository references and release notes.
   research runs and shipped measurement scripts.
 - claude: never a `fork` under orchestrate, and the Agent call takes no effort; the cache-pause criterion lives on
   the adapter page. The description loads the adapter when a message types the orchestrate command (selection
-  unmeasured, E218). The adapter names the run-report command: `prepare-feedback corpus`, then `process`, each time
-  under a new slug.
+  unmeasured, E218). The adapter names the run-report command: `prepare-feedback corpus`, then `process --run` with the
+  absolute `RUN=` path `corpus` prints, each time under a new slug.
 - prepare-feedback: `process` reports the coordinator's context per call and by category (token-calls up to the next
   compaction), and per agent the requested and served model, tier, fork, return size and continuations (pause,
-  cache read and write), with audits of tiers, the coordinator's contract, return size and paths several agents
-  wrote; tokens by model, no dollars. `process --card <card.md>` compares the card's Launches rows with the
+  cache read and write), with audits of tiers, the coordinator's contract, return size against the hand-back the page allows (status, one sentence, at most ten lines of findings and the
+  path: 13 lines, not the former 30-line cap) and paths several agents wrote; tokens by model, no dollars. `process --card <card.md>` compares the card's Launches rows with the
   transcript's launches (launches with no row, rows with no launch, differing tier words), and `process` counts the
   coordinator's approval turns and its mentions of the card outside the moments the page lists. The page names these
   and the source reader.
@@ -44,9 +43,9 @@ forensics remain in the repository references and release notes.
 - Research records: `scripts/research-index.test.mjs` fails when a plugin's research folder has a run with no row in
   its index or a row with no run, and runs in CI. entrust's research index lists every run with what it settled and
   marks `protocols.md` and `roles.md` retired; two broken links in the orchestration-practices README are fixed.
-- Open defects: the duplicate `E198` is renumbered (rnd's gate refusal is `E216`); `E217` to `E225` record
+- Open defects: the duplicate `E198` is renumbered (rnd's gate refusal is `E216`); `E217` to `E226` record
   capture-check receipts outside the run's scope, the unmeasured claude trigger, the unprobed Codex half of the
-  no-fork rule, unpinned approval lists and tables, the cache-pause source, the container's red baseline and three limits of the transcript audits.
+  no-fork rule, unpinned approval lists and tables, the cache-pause source, the container's red baseline and three limits of the transcript audits and `return.mjs` reading every adapter file at load.
 
 ## 0.55.1 — 2026-12-03
 
