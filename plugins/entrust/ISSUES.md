@@ -7,6 +7,22 @@ description. Remove an entry when its fix lands and enters `CHANGELOG.md`.
 Path shorthand used in older entries: `orchestrate/…` or `codex/…` means `plugins/entrust/plugin/skills/…`; `evals/`
 and `research/` sit under `plugins/entrust/`.
 
+## E229. Two settle-timing cases of the opencode suite fail under parallel load and pass alone
+
+**Evidence, level 3 for the failures, level 2 for the cause.** Observed: in the CI job "entrust (ubuntu)" on a
+pull-request run of an ISSUES-only commit, "a stable list whose inventory was ready early stays settled at the cap,
+and the inventory is not read again once ready" failed (`false !== true`); and in two full offline runs in this
+container, "the settle interval starts when the inventory became ready, not when the list last changed" failed. The
+second passed 176 of 176 when the suite ran alone. The branch changed neither `opencode`'s scripts nor
+`evals/opencode.test.mjs`. Read, from `evals/opencode.test.mjs`: both cases measure real time against a fake server.
+The first sets a 1500 ms inventory delay from read 2 and expects `settled` to be true at `capMs: 600` with
+`settleMs: 50` and `pollMs: 20`, so one slow poll or a late first inventory read leaves the list unsettled at the cap.
+The second expects at least 8 catalogue reads with the inventory ready at read 5, which holds only if the polls
+keep their 20 ms pace under the `LISTING` margins; a loaded runner delays polls and shifts the counts.
+
+**Issue text.** Widen the margins of the two cases or drive the clock (a fake timer or a read-count cap) so the
+outcome does not depend on the host's scheduling. Not decided.
+
 ## E228. A Sonnet coordinator on 0.56.0 skipped five page rules in a pilot
 
 **Evidence, level 3 (two runs of one task, one model: a Claude Code session on Sonnet coordinating
