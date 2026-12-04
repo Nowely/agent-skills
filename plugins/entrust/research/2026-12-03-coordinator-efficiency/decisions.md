@@ -546,4 +546,3 @@ to load again. *Replaces:* the plan's item L check (a selection check as `rnd` p
 **Next 7. No second answer per model on the same eleven points.** *Why:* new decision points from the next real run
 tell more than repeating the same ones, and one answer per model on points from one run speaks for that run only
 (entrust D5). *Replaces:* repeated answers to estimate noise.
-
