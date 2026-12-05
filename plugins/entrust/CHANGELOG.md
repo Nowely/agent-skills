@@ -3,6 +3,10 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## 0.58.1 — 2026-12-05
+
+- Refine `entrust:coordinate` role tiers and reasoning effort, preserve approved file placement in briefs, and strengthen verification and code review.
+
 ## 0.58.0 — 2026-12-05
 
 - Add the user-invoked `entrust:coordinate` skill alongside `entrust:orchestrate` for side-by-side field testing.
