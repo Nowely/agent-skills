@@ -3,6 +3,10 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## 0.58.0 — 2026-12-05
+
+- Add the user-invoked `entrust:coordinate` skill alongside `entrust:orchestrate` for side-by-side field testing.
+
 ## 0.57.0 — 2026-12-04
 
 - review reads an agent skill by meaning. A block of a skill's Markdown page lists in `meanings` the facts and duties
