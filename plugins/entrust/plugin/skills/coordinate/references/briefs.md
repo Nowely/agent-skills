@@ -67,8 +67,10 @@ Require every subagent to wait for all shell commands to complete and return **�
   **two steps—zoom out BEFORE reading line-by-line**—and state a verdict (`approve` | `simplify` | `reject`):
   - **Step 1 — Direction & Human Review (zoomed out):**
     1. **Diff budget & blast radius:** Why is every file outside the target domain or any shared helper touched?
-       Can adjacent-domain/shared edits be reverted and solved locally? Is total test size proportional to the
-       feature (flag mega-tests >60–80 lines or bloated copy-pasted mock suites)?
+       Can adjacent-domain/shared edits be reverted and solved locally? If the implementation or tests seem
+       disproportionate to the task, identify the most significant such section before returning `approve`.
+       State what can be removed while preserving behavior, or which specific behavior or test coverage
+       requires keeping it.
     2. **Human readability & deletion:** Would a senior engineer recoil at chains of local wrapper types,
        custom Result wrappers over native JS/TS primitives (`Promise.allSettled`), runtime guards duplicating
        TypeScript contracts, `?: never` gymnastics, parallel index arrays, closures hoisted after `return`,
