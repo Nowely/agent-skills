@@ -44,10 +44,10 @@ delegation is unavailable, explicitly report that independent verification/criti
 
 | Role | Default tier | When to step up | Purpose |
 | --- | --- | --- | --- |
-| `scout` | `cheap` (grep, file/log/PR extraction) | `strong` (`high`) for complex design tracing, cross-module contracts, or root-cause analysis | Read-only discovery returning ≤ 3–4 KB facts + `path:line` |
-| `worker` | `cheap` (verbatim edits, configs/docs, git/arc) | `strong` (`high`) for non-trivial production code, refactors, and tests | Batched execution (`edit → diff/byte check → tests → attempt-N.diff`) |
+| `scout` | `cheap` (repo/wave discovery, grep, file/log/PR extraction) | `strong` (`high`) only for a specific unresolved contract conflict or subtle root cause—not bulk scanning | Read-only discovery returning ≤ 3–4 KB facts + `path:line` |
+| `worker` | `cheap` (verbatim edits, pure file moves, configs/docs, git/arc) | `strong` (`high`) for non-trivial production code, refactors, and tests | Batched execution (`edit → diff/byte check → tests → attempt-N.diff`) |
 | `verifier` | fresh `cheap` | `strong` only when checking intricate contract invariants | Independent checks on the final tree (`git status` + `git diff`), default-call test, coverage delta |
-| `critic` | fresh `top` (`high`) | cross-family strong/top model when authorized on the host | Read-only adversarial review (no builds/tests): complex plans pre-code; code craft & bugs post-code |
+| `critic` | fresh `top` (`high`) | cross-family strong/top model when authorized on the host | Read-only adversarial review (no builds/tests): once per risky design decision and post-code on non-trivial diffs |
 
 When the user authorizes a cross-family reviewer on the host, assign post-code `critic` to that model to break
 same-family blind spots.
@@ -67,10 +67,9 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
 ### 2. Plan (+ conditional `critic`)
 - Inspect key interfaces or closest sibling precedents directly (up to ~150–200 lines) so the plan matches
   local conventions before any edit starts.
-- **Pre-code `critic` (conditional):** Run one fresh `critic` *before* proposing the plan only when the
-  design spans multiple modules/PRs, introduces a new shared abstraction/contract, or has genuinely competing
-  architectures (skip it for a single straightforward action or small local edit). Ask what is simpler and
-  which inherited flags, layers, or new files can be cut.
+- **Pre-code `critic` (conditional):** Run one fresh `critic` *before* proposing the plan only for a genuinely
+  new architectural risk or competing design (not on every plan tweak, minor delta, or pure file relocation).
+  Ask what is simpler and which inherited flags, layers, or new files can be cut.
 - **Pivot invalidation:** Whenever the plan changes entry point, consumer, or scope (e.g., editing an
   existing endpoint → adding a new one), re-justify every carried-over parameter, compatibility branch, and
   new file from scratch; the **default unflagged call** must directly achieve the primary goal.
@@ -83,9 +82,10 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
   attempt-<n>.diff`) into one run. Run `commit`/`push` only after Step 4 clears (and only when authorized);
   trivial edits that skip independent review may still batch commit/push when authorized.
 - Keep code and tests for one local feature in a single `worker` run instead of splitting them across two
-  workers. Never relax an approved placement target (e.g., an existing file) into an optional separate file
-  inside the brief. For non-trivial logic, include a brief skeleton (key types + 3–4 pure helper signatures)
-  rather than pointing to legacy monoliths as style precedents.
+  workers. Quote the approved placement for the **implementation body** verbatim into both `worker` and
+  `critic` briefs—never soften it into "prefer" or allow extracting a separate file. For non-trivial logic,
+  include a brief skeleton (key types + 3–4 pure helper signatures) rather than pointing to legacy monoliths as
+  style precedents.
 - **Clean stop rule:** `worker` fixes its own shell syntax/PATH glitches silently and stops only on a real
   target discrepancy (missing file or anchor, dirty VCS, unexpected SHA, failing test/validator).
 - Require every subagent to wait for all its shell commands to finish before returning.

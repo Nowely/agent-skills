@@ -64,9 +64,12 @@ Require every subagent to wait for all shell commands to complete and return **�
   2. **Deletability & precedent:** Does every new file, parameter, branch, or wrapper beat extending the
      closest sibling—or a direct re-export/alias when no new behavior is needed? Name what to delete.
   3. **Code craft & runtime traps:** Readable top-to-bottom in ~30s? Clean helper pipeline without parallel
-     index arrays, closures hoisted after `return`, or dummy adapter calls? Safe against runtime/type traps
-     (`in` checks on optional fields, `undefined` keys in `isEqual`, `tsconfig` target)? Compact parameterized
-     tests rather than copy-pasted mock walls?
+     index arrays, closures hoisted after `return`, or dummy adapter calls? Inspect the body of every reused
+     helper across **all** union/enum input variants (not only tested fixtures), keep response-level validation
+     outside item-level `try/catch`, test every new `throw` branch with its message, and check runtime/type
+     traps (`in` checks on optional fields, `undefined` keys in `isEqual`, `tsconfig` target). Flag mega-tests
+     (>60–80 lines bundling unrelated invariants) and collapse repetitive matrices into parameterized cases
+     (`it.each` / table-driven tests).
   4. **Integrity:** Any defensive workaround for an unverified hypothesis, hidden caveat, or lost permanent
      coverage?
 
