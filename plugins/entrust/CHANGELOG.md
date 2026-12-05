@@ -3,6 +3,10 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## 0.58.2 — 2026-12-05
+
+- Update `entrust:coordinate` to review direction, blast radius, and readability before line-level correctness, and stop fix rounds that grow the diff, touch adjacent code or shared helpers, or inflate tests.
+
 ## 0.58.1 — 2026-12-05
 
 - Refine `entrust:coordinate` role tiers and reasoning effort, preserve approved file placement in briefs, and strengthen verification and code review.

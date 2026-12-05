@@ -55,23 +55,26 @@ Require every subagent to wait for all shell commands to complete and return **�
      temporary mock.
 
 ### `critic`
-- Inputs: raw user goal + (pre-code: proposed plan + 1–2 key interfaces) OR (post-code: full tracked +
-  untracked diff + 1–2 closest sibling files). Never pass worker rationalizations.
+- Inputs: raw user goal + (pre-code: proposed plan + 1–2 key interfaces) OR (post-code: `git diff --stat`,
+  full tracked + untracked diff, and 1–2 closest sibling files). Never pass worker rationalizations.
 - Read-only (read only the brief, diff, and 1–2 sibling files; run no builds or tests). If any required input
-  is missing or truncated, return `partial` naming what was skipped—never `approve`. Otherwise state a clear
-  verdict (`approve` | `simplify` | `reject`) and answer:
-  1. **Default call:** Does the simplest unflagged call achieve the primary goal directly?
-  2. **Deletability & precedent:** Does every new file, parameter, branch, or wrapper beat extending the
-     closest sibling—or a direct re-export/alias when no new behavior is needed? Name what to delete.
-  3. **Code craft & runtime traps:** Readable top-to-bottom in ~30s? Clean helper pipeline without parallel
-     index arrays, closures hoisted after `return`, or dummy adapter calls? Inspect the body of every reused
-     helper across **all** union/enum input variants (not only tested fixtures), keep response-level validation
-     outside item-level `try/catch`, test every new `throw` branch with its message, and check runtime/type
-     traps (`in` checks on optional fields, `undefined` keys in `isEqual`, `tsconfig` target). Flag mega-tests
-     (>60–80 lines bundling unrelated invariants) and collapse repetitive matrices into parameterized cases
-     (`it.each` / table-driven tests).
-  4. **Integrity:** Any defensive workaround for an unverified hypothesis, hidden caveat, or lost permanent
-     coverage?
+  is missing or truncated, return `partial` naming what was skipped—never `approve`. Otherwise review in
+  **two steps—zoom out BEFORE reading line-by-line**—and state a verdict (`approve` | `simplify` | `reject`):
+  - **Step 1 — Direction & Human Review (zoomed out):**
+    1. **Diff budget & blast radius:** Why is every file outside the target domain or any shared helper touched?
+       Can adjacent-domain/shared edits be reverted and solved locally? Is total test size proportional to the
+       feature (flag mega-tests >60–80 lines or bloated copy-pasted mock suites)?
+    2. **Human readability & deletion:** Would a senior engineer recoil at chains of local wrapper types,
+       custom Result wrappers over native JS/TS primitives (`Promise.allSettled`), runtime guards duplicating
+       TypeScript contracts, `?: never` gymnastics, parallel index arrays, closures hoisted after `return`,
+       or dummy adapter calls? Does every new file, parameter, or wrapper beat extending the closest sibling
+       or a direct re-export/alias? List everything to **delete**.
+  - **Step 2 — Correctness & Ratchet Breaker (line-level):**
+    3. **Default call & real bugs:** Does the simplest unflagged call achieve the primary goal directly? Check
+       reused helpers on actual input variants, real runtime/type hazards, unapproved hypothesis workarounds,
+       and lost permanent test coverage.
+    4. **Break the complexity ratchet:** For every bug found in new code, recommend *deleting or simplifying*
+       the construct that caused it before proposing an additive patch and more tests.
 
 ## Compaction checkpoint (`<tmp>/plan.md`)
 
