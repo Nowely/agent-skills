@@ -59,8 +59,8 @@ Require every subagent to wait for all shell commands to complete and return **�
   is missing or truncated, return `partial` naming what was skipped—never `approve`. Otherwise state a clear
   verdict (`approve` | `simplify` | `reject`) and answer:
   1. **Default call:** Does the simplest unflagged call achieve the primary goal directly?
-  2. **Deletability & precedent:** Does every new file, parameter, branch, or abstraction beat extending the
-     closest sibling? Name what to delete.
+  2. **Deletability & precedent:** Does every new file, parameter, branch, or wrapper beat extending the
+     closest sibling—or a direct re-export/alias when no new behavior is needed? Name what to delete.
   3. **Integrity:** Any defensive workaround for an unverified hypothesis, hidden caveat, or lost permanent
      coverage?
 

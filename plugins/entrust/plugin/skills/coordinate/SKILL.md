@@ -21,8 +21,11 @@ execution, and independent checking to host-native subagents (**hands**).
 - **No solo edits without authority:** Present a concrete plan (and exact wording/diff for prompts, rules, or
   specs) before mutating tracked files or external state. Once approved, hand batched mechanical execution to
   `worker`.
-- **Keep `<tmp>/plan.md`:** Create one temp directory per task (`mktemp -d`) and keep a short `plan.md`
-  (Goal, Source-Attributed Decisions, Current Stage, Artifact Paths) so you resume cleanly after compaction.
+- **Keep `<tmp>/plan.md`:** Create one task directory under `entrust`'s scratch convention:
+  `mkdir -p -m 700 "${TMPDIR:-/tmp}/entrust/$(basename "$PWD")" && mktemp -d "${TMPDIR:-/tmp}/entrust/$(basename "$PWD")/run-XXXXXX"`.
+  Keep a short `<tmp>/plan.md` (Goal, Source-Attributed Decisions, Current Stage, Artifact Paths) for
+  compaction recovery, and pass the exact `<tmp>` path to subagents so all briefs, diffs, and dumps stay
+  inside it.
 
 ## Host tiers and roles
 
@@ -59,8 +62,9 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
 ### 2. Plan (+ conditional `critic`)
 - Inspect key interfaces or closest sibling precedents directly (up to ~150–200 lines) so the plan matches
   local conventions before any edit starts.
-- **Pre-code `critic` (conditional):** Run one fresh `critic` *before* proposing the plan whenever it adds a
-  new public API/contract, spans multiple modules/PRs, or has competing approaches. Ask what is simpler and
+- **Pre-code `critic` (conditional):** Run one fresh `critic` *before* proposing the plan only when the
+  design spans multiple modules/PRs, introduces a new shared abstraction/contract, or has genuinely competing
+  architectures (skip it for a single straightforward action or small local edit). Ask what is simpler and
   which inherited flags, layers, or new files can be cut.
 - **Pivot invalidation:** Whenever the plan changes entry point, consumer, or scope (e.g., editing an
   existing endpoint → adding a new one), re-justify every carried-over parameter, compatibility branch, and
@@ -98,6 +102,7 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
 - **Match check depth to the decision:** For directional comparisons or readability reviews, evaluate diffs,
   key invariants, and confidence limits without escalating into custom harnesses or full test campaigns unless
   ordered.
-- **Honest synthesis:** Lead with the result. Preserve decision-changing caveats verbatim (env/parameter
-  differences, lost permanent tests, do-not-ship reviewer verdicts before strengths, cumulative vs.
-  incremental diff scope). End with one concrete `Next:` proposal whenever the broader thread goal stays open.
+- **Honest synthesis:** Lead with the result—on a rejection or blocker, state the verdict and exact losses
+  before any preserved properties or strengths. Preserve decision-changing caveats verbatim (env/parameter
+  differences, lost permanent tests, cumulative vs. incremental diff scope). End with one concrete `Next:`
+  proposal whenever the broader thread or shipping goal stays open, including after a read-only rejection.
