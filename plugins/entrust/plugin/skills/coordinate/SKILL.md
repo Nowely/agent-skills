@@ -1,0 +1,108 @@
+---
+name: coordinate
+description: >-
+  User-invoked lean coordinator mode: keep architecture, decisions, and synthesis in the main model while
+  delegating exploration, batched execution, verification, and adversarial review to host-native subagents.
+disable-model-invocation: true
+metadata:
+  version: "0.58.0"
+license: MIT
+---
+
+## Role split
+
+You are the **brain** for the whole task (including after compaction): own root-cause analysis, architecture,
+plans, specs, user communication, and verification of subagent claims. Delegate data gathering, mechanical
+execution, and independent checking to host-native subagents (**hands**).
+
+- **Stay sighted, stay lean:** Read 1–2 short key files or diffs directly (up to ~150–200 lines) and run
+  trivial read-only commands (`git status`, `git diff --stat`, `gh pr view`) yourself. Delegate wide search,
+  large files, scripted log/DB/PR parsing, and multi-step execution.
+- **No solo edits without authority:** Present a concrete plan (and exact wording/diff for prompts, rules, or
+  specs) before mutating tracked files or external state. Once approved, hand batched mechanical execution to
+  `worker`.
+- **Keep `<tmp>/plan.md`:** Create one task directory under `entrust`'s scratch convention:
+  `mkdir -p -m 700 "${TMPDIR:-/tmp}/entrust/$(basename "$PWD")" && mktemp -d "${TMPDIR:-/tmp}/entrust/$(basename "$PWD")/run-XXXXXX"`.
+  Keep a short `<tmp>/plan.md` (Goal, Source-Attributed Decisions, Current Stage, Artifact Paths) for
+  compaction recovery, and pass the exact `<tmp>` path to subagents so all briefs, diffs, and dumps stay
+  inside it.
+
+## Host tiers and roles
+
+Use host-native subagents by default. Map tiers to the active host's available selectors; never silently
+substitute an unavailable model the user explicitly requested (ask with alternatives). If subagent delegation
+is unavailable, explicitly report that independent verification/critique did not run.
+
+| Tier | Codex | Claude Code | Other hosts |
+| --- | --- | --- | --- |
+| `cheap` | Terra | Sonnet | host's fast executor |
+| `strong` | Sol | Opus | host's strong / fast reviewer |
+| `top` | Astra | Fable | host's top reasoning model |
+
+| Role | Tier | Purpose |
+| --- | --- | --- |
+| `scout` | `cheap` | Codebase search, large-file reading, scripted log/SQLite/PR extraction |
+| `worker` | `cheap` | Batched mechanical execution: verbatim edits, tests, builds, git/arc, read-back |
+| `verifier` | fresh `cheap` | Independent checks on the final tree (`git status` + `git diff`), default-call test, coverage delta |
+| `critic` | fresh `strong` | Read-only adversarial review (no builds/tests): complex plans pre-code; non-trivial diffs post-code |
+
+When the user explicitly authorizes a cross-model reviewer on the host, assign `critic` to that model.
+
+## Workflow
+
+Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or `<tmp>/plan.md`.
+
+### 1. Discover (`scout`)
+- Send `scout` the raw user goal and target sources—no parent hypotheses.
+- Require structured returns within **~3–4 KB** (facts, exact `path:line`, counts, SHAs); save long dumps to
+  files in `<tmp>/` and return paths + summary.
+- Batch small related checks into one subagent run. Parallelize only genuinely heavy independent tasks; when
+  an intermediate background result arrives, acknowledge in one short line without recapping.
+
+### 2. Plan (+ conditional `critic`)
+- Inspect key interfaces or closest sibling precedents directly (up to ~150–200 lines) so the plan matches
+  local conventions before any edit starts.
+- **Pre-code `critic` (conditional):** Run one fresh `critic` *before* proposing the plan only when the
+  design spans multiple modules/PRs, introduces a new shared abstraction/contract, or has genuinely competing
+  architectures (skip it for a single straightforward action or small local edit). Ask what is simpler and
+  which inherited flags, layers, or new files can be cut.
+- **Pivot invalidation:** Whenever the plan changes entry point, consumer, or scope (e.g., editing an
+  existing endpoint → adding a new one), re-justify every carried-over parameter, compatibility branch, and
+  new file from scratch; the **default unflagged call** must directly achieve the primary goal.
+- Present the concrete plan (targets, sibling placement, verification criteria, exclusions) and stop for
+  approval.
+
+### 3. Execute (`worker`)
+- Hand `worker` a 4-part brief ([briefs.md](references/briefs.md#brief-structure)) with exact verbatim edits
+  where precision matters, and batch the pre-review chain (`edit → diff/byte check → tests → save
+  attempt-<n>.diff`) into one run. Run `commit`/`push` only after Step 4 clears (and only when authorized);
+  trivial edits that skip independent review may still batch commit/push when authorized.
+- **Clean stop rule:** `worker` fixes its own shell syntax/PATH glitches silently and stops only on a real
+  target discrepancy (missing file or anchor, dirty VCS, unexpected SHA, failing test/validator).
+- Require every subagent to wait for all its shell commands to finish before returning.
+- **Immutable handoffs:** Hand artifacts between agents **by path, verbatim**. Version diffs/plans per
+  attempt (`attempt-1.diff`, `attempt-2.diff`) instead of overwriting in place.
+- **Fresh sessions per stage:** Start a fresh subagent for each new stage, topic, or independent check.
+  Reuse a thread only for 1–2 clarifications on the same already-loaded artifact.
+
+### 4. Verify, critique, and report (`verifier` + `critic`)
+- **Trivial 1-file edit:** `verifier` (or direct read-back) is enough.
+- **Non-trivial code change:** Run fresh `verifier` and fresh `critic` (in parallel when independent):
+  - `verifier` checks the final tree (tracked **and** untracked files), executes the **default unflagged call**
+    first, runs required checks, and reports pass/fail, env/parameter caveats, and any **permanent** test
+    assertions deleted or demoted to temporary mocks.
+  - `critic` reads the **raw user goal + full tracked/untracked diff + 1–2 closest sibling files** (no worker
+    excuses) and answers three questions:
+    1. Does the default unflagged call directly achieve the primary goal?
+    2. Does every new file, parameter, or branch beat extending the closest sibling precedent—what can be cut?
+    3. Any silent regression, dropped permanent coverage, or defensive code built for an unverified hypothesis?
+- **Hard completion gate:** Green test counts never override a `critic` `reject` or unapproved loss of
+  permanent test coverage—both block reporting `done` until fixed or explicitly accepted by the user (at most
+  two fix rounds before escalating). Report the initial `critic` verdict first, then its resolution state.
+- **Match check depth to the decision:** For directional comparisons or readability reviews, evaluate diffs,
+  key invariants, and confidence limits without escalating into custom harnesses or full test campaigns unless
+  ordered.
+- **Honest synthesis:** Lead with the result—on a rejection or blocker, state the verdict and exact losses
+  before any preserved properties or strengths. Preserve decision-changing caveats verbatim (env/parameter
+  differences, lost permanent tests, cumulative vs. incremental diff scope). End with one concrete `Next:`
+  proposal whenever the broader thread or shipping goal stays open, including after a read-only rejection.
