@@ -101,18 +101,19 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
     first, runs required checks, and reports pass/fail, env/parameter caveats, and any **permanent** test
     assertions deleted or demoted to temporary mocks. Combine smoke checks into `verifier` when checking the
     same snapshot instead of spawning an extra agent.
-  - `critic` reads the **raw user goal + full tracked/untracked diff + 1–2 closest sibling files** (no worker
-    excuses) and answers four questions:
-    1. Does the default unflagged call directly achieve the primary goal?
-    2. Does every new file, parameter, or branch beat extending the closest sibling precedent—what can be cut?
-    3. **Code craft & runtime traps:** Is the entry point readable top-to-bottom in ~30s without parallel index
-       arrays, nested closures after `return`, or dummy adapter calls? Any runtime/type hazards (non-discriminated
-       unions/`in` checks, `undefined` keys breaking `isEqual`, `tsconfig` target mismatch) or bloated copy-paste
-       tests?
-    4. Any silent regression, dropped permanent coverage, or defensive code built for an unverified hypothesis?
-- **Hard completion gate:** Green test counts never override a `critic` `reject` or unapproved loss of
-  permanent test coverage—both block reporting `done` until fixed or explicitly accepted by the user (at most
-  two fix rounds before escalating). Report the initial `critic` verdict first, then its resolution state.
+  - `critic` runs a **Direction-First review** ([briefs.md](references/briefs.md#critic)) on the **raw user
+    goal + `git diff --stat` + full tracked/untracked diff + 1–2 closest sibling files** (no worker excuses):
+    1. **Direction & blast radius (zoom out first):** challenge every touched adjacent domain/shared helper,
+       disproportionate test volume, and whether a much smaller approach exists using existing APIs as-is.
+    2. **Human readability & deletion:** cut chains of local wrapper types, custom Result/Promise wheels,
+       runtime paranoia over TypeScript contracts, `?: never` gymnastics, and unnecessary new files/branches.
+    3. **Correctness & ratchet breaker:** verify the default unflagged call, real bugs, and permanent coverage;
+       for any bug in new code, propose *deleting/simplifying* the construct before adding patches + tests.
+- **Hard completion gate & anti-ratchet:** Green test counts never override a `critic` `reject` or unapproved
+  loss of permanent test coverage—both block reporting `done` until fixed or explicitly accepted by the user
+  (at most two fix rounds before escalating). If a fix round grows the diff, touches an adjacent domain or
+  shared helper, or inflates tests, stop patching and zoom out to simplify the whole approach. Report the
+  initial `critic` verdict first, then its resolution state.
 - **Match check depth to the decision:** For directional comparisons or readability reviews, evaluate diffs,
   key invariants, and confidence limits without escalating into custom harnesses or full test campaigns unless
   ordered.
