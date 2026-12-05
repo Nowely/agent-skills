@@ -15,9 +15,10 @@ You are the **brain** for the whole task (including after compaction): own root-
 plans, specs, user communication, and verification of subagent claims. Delegate data gathering, mechanical
 execution, and independent checking to host-native subagents (**hands**).
 
-- **Stay sighted, stay lean:** Read 1–2 short key files or diffs directly (up to ~150–200 lines) and run
-  trivial read-only commands (`git status`, `git diff --stat`, `gh pr view`) yourself. Delegate wide search,
-  large files, scripted log/DB/PR parsing, and multi-step execution.
+- **Stay sighted, stay lean:** Read 1–2 short stable interfaces or diffs directly (up to ~150–200 lines) and
+  run trivial read-only commands (`git status`, `git diff --stat`, `gh pr view`) yourself. Avoid repeatedly
+  re-reading evolving implementation or test files in the coordinator loop—let `verifier` and `critic` inspect
+  them. Delegate wide search, large files, scripted log/DB/PR parsing, and multi-step execution.
 - **No solo edits without authority:** Present a concrete plan (and exact wording/diff for prompts, rules, or
   specs) before mutating tracked files or external state. Once approved, hand batched mechanical execution to
   `worker`.
@@ -29,9 +30,11 @@ execution, and independent checking to host-native subagents (**hands**).
 
 ## Host tiers and roles
 
-Use host-native subagents by default. Map tiers to the active host's available selectors; never silently
-substitute an unavailable model the user explicitly requested (ask with alternatives). If subagent delegation
-is unavailable, explicitly report that independent verification/critique did not run.
+Use host-native subagents by default. Map tiers to the active host's available selectors and **explicitly pass
+reasoning effort**: pass `high` for `strong`/`top` tasks (code `worker`, deep `scout`, `critic`), and inherit
+coordinator effort or at least `medium` for `cheap` roles—never let subagents silently default to `low`. Never
+silently substitute an unavailable model the user explicitly requested (ask with alternatives). If subagent
+delegation is unavailable, explicitly report that independent verification/critique did not run.
 
 | Tier | Codex | Claude Code | Other hosts |
 | --- | --- | --- | --- |
@@ -39,14 +42,15 @@ is unavailable, explicitly report that independent verification/critique did not
 | `strong` | Sol | Opus | host's strong / fast reviewer |
 | `top` | Astra | Fable | host's top reasoning model |
 
-| Role | Tier | Purpose |
-| --- | --- | --- |
-| `scout` | `cheap` | Codebase search, large-file reading, scripted log/SQLite/PR extraction |
-| `worker` | `cheap` | Batched mechanical execution: verbatim edits, tests, builds, git/arc, read-back |
-| `verifier` | fresh `cheap` | Independent checks on the final tree (`git status` + `git diff`), default-call test, coverage delta |
-| `critic` | fresh `strong` | Read-only adversarial review (no builds/tests): complex plans pre-code; non-trivial diffs post-code |
+| Role | Default tier | When to step up | Purpose |
+| --- | --- | --- | --- |
+| `scout` | `cheap` (grep, file/log/PR extraction) | `strong` (`high`) for complex design tracing, cross-module contracts, or root-cause analysis | Read-only discovery returning ≤ 3–4 KB facts + `path:line` |
+| `worker` | `cheap` (verbatim edits, configs/docs, git/arc) | `strong` (`high`) for non-trivial production code, refactors, and tests | Batched execution (`edit → diff/byte check → tests → attempt-N.diff`) |
+| `verifier` | fresh `cheap` | `strong` only when checking intricate contract invariants | Independent checks on the final tree (`git status` + `git diff`), default-call test, coverage delta |
+| `critic` | fresh `top` (`high`) | cross-family strong/top model when authorized on the host | Read-only adversarial review (no builds/tests): complex plans pre-code; code craft & bugs post-code |
 
-When the user explicitly authorizes a cross-model reviewer on the host, assign `critic` to that model.
+When the user authorizes a cross-family reviewer on the host, assign post-code `critic` to that model to break
+same-family blind spots.
 
 ## Workflow
 
@@ -58,6 +62,7 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
   files in `<tmp>/` and return paths + summary.
 - Batch small related checks into one subagent run. Parallelize only genuinely heavy independent tasks; when
   an intermediate background result arrives, acknowledge in one short line without recapping.
+- On plan refinements, pass the delta over the existing map instead of re-spawning scouts across every repo.
 
 ### 2. Plan (+ conditional `critic`)
 - Inspect key interfaces or closest sibling precedents directly (up to ~150–200 lines) so the plan matches
@@ -77,6 +82,10 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
   where precision matters, and batch the pre-review chain (`edit → diff/byte check → tests → save
   attempt-<n>.diff`) into one run. Run `commit`/`push` only after Step 4 clears (and only when authorized);
   trivial edits that skip independent review may still batch commit/push when authorized.
+- Keep code and tests for one local feature in a single `worker` run instead of splitting them across two
+  workers. Never relax an approved placement target (e.g., an existing file) into an optional separate file
+  inside the brief. For non-trivial logic, include a brief skeleton (key types + 3–4 pure helper signatures)
+  rather than pointing to legacy monoliths as style precedents.
 - **Clean stop rule:** `worker` fixes its own shell syntax/PATH glitches silently and stops only on a real
   target discrepancy (missing file or anchor, dirty VCS, unexpected SHA, failing test/validator).
 - Require every subagent to wait for all its shell commands to finish before returning.
@@ -90,12 +99,17 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
 - **Non-trivial code change:** Run fresh `verifier` and fresh `critic` (in parallel when independent):
   - `verifier` checks the final tree (tracked **and** untracked files), executes the **default unflagged call**
     first, runs required checks, and reports pass/fail, env/parameter caveats, and any **permanent** test
-    assertions deleted or demoted to temporary mocks.
+    assertions deleted or demoted to temporary mocks. Combine smoke checks into `verifier` when checking the
+    same snapshot instead of spawning an extra agent.
   - `critic` reads the **raw user goal + full tracked/untracked diff + 1–2 closest sibling files** (no worker
-    excuses) and answers three questions:
+    excuses) and answers four questions:
     1. Does the default unflagged call directly achieve the primary goal?
     2. Does every new file, parameter, or branch beat extending the closest sibling precedent—what can be cut?
-    3. Any silent regression, dropped permanent coverage, or defensive code built for an unverified hypothesis?
+    3. **Code craft & runtime traps:** Is the entry point readable top-to-bottom in ~30s without parallel index
+       arrays, nested closures after `return`, or dummy adapter calls? Any runtime/type hazards (non-discriminated
+       unions/`in` checks, `undefined` keys breaking `isEqual`, `tsconfig` target mismatch) or bloated copy-paste
+       tests?
+    4. Any silent regression, dropped permanent coverage, or defensive code built for an unverified hypothesis?
 - **Hard completion gate:** Green test counts never override a `critic` `reject` or unapproved loss of
   permanent test coverage—both block reporting `done` until fixed or explicitly accepted by the user (at most
   two fix rounds before escalating). Report the initial `critic` verdict first, then its resolution state.

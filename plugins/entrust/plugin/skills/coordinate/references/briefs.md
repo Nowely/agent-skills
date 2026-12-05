@@ -8,11 +8,13 @@ into the user's request block:
 
 1. **Goal & verbatim decisions** — the actual user problem and source-attributed decisions (naming the target
    object each quote governs; strip `"go"` and thread-relay boilerplate).
-2. **Settled contract & precedent** — consumer, **default unflagged call** and expected call/perf budget,
-   closest sibling file/placement to extend or mirror, exact verbatim text/edits when applicable, and explicit
-   exclusions (including dropped legacy options after a pivot).
-3. **Check-only hypotheses** — open risks or questions explicitly tagged *observe and report only*: never
-   implement defensive fallbacks, retries, or isolation paths without a separate approved change.
+2. **Settled contract & placement** — consumer, **default unflagged call** and expected call/perf budget,
+   exact target file/placement from the approved plan (never downgraded to an optional new file), brief code
+   skeleton for non-trivial logic (discriminated types + 3–4 pure helpers), exact verbatim edits when
+   applicable, and explicit exclusions (including dropped legacy options after a pivot).
+3. **Check-only hypotheses** — open risks or questions explicitly tagged *observe and report only*: never put
+   implementation instructions in this block, and never implement defensive fallbacks, retries, or isolation
+   paths without a separate approved change.
 4. **Verification & return** — required checks, artifact paths to write (versioned per attempt, e.g.
    `attempt-1.diff`), and the return budget below.
 
@@ -61,7 +63,11 @@ Require every subagent to wait for all shell commands to complete and return **�
   1. **Default call:** Does the simplest unflagged call achieve the primary goal directly?
   2. **Deletability & precedent:** Does every new file, parameter, branch, or wrapper beat extending the
      closest sibling—or a direct re-export/alias when no new behavior is needed? Name what to delete.
-  3. **Integrity:** Any defensive workaround for an unverified hypothesis, hidden caveat, or lost permanent
+  3. **Code craft & runtime traps:** Readable top-to-bottom in ~30s? Clean helper pipeline without parallel
+     index arrays, closures hoisted after `return`, or dummy adapter calls? Safe against runtime/type traps
+     (`in` checks on optional fields, `undefined` keys in `isEqual`, `tsconfig` target)? Compact parameterized
+     tests rather than copy-pasted mock walls?
+  4. **Integrity:** Any defensive workaround for an unverified hypothesis, hidden caveat, or lost permanent
      coverage?
 
 ## Compaction checkpoint (`<tmp>/plan.md`)
