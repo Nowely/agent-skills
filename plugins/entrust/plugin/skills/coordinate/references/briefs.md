@@ -8,11 +8,14 @@ into the user's request block:
 
 1. **Goal & verbatim decisions** — the actual user problem and source-attributed decisions (naming the target
    object each quote governs; strip `"go"` and thread-relay boilerplate).
-2. **Settled contract & placement** — consumer, **default unflagged call** and expected call/perf budget,
-   exact target files and approved placement (never downgrade it to an optional new file), verbatim edits where applicable, and explicit
-   exclusions (including dropped legacy options after a pivot). Distinguish owner decisions and contract facts
-   from proposed implementation choices. For a public interface, reference the approved plan’s consumer example,
-   including its expected observable result.
+2. **Contract & placement** — use two fields:
+   - **Required:** Cite the owner decision or contract source for each requirement. Include the consumer,
+     **default unflagged call** and expected call/perf budget, exact target files and approved placement
+     (never downgrade it to an optional new file), verbatim edits where applicable, and explicit exclusions
+     (including dropped legacy options after a pivot). For a public interface, reference the approved
+     plan’s consumer example, including its expected observable result.
+   - **Proposed:** Name the coordinator’s implementation choices. The worker may replace them while
+     preserving the required behavior.
 3. **Check-only hypotheses** — open risks or questions explicitly tagged *observe and report only*: never put
    implementation instructions in this block, and never implement defensive fallbacks, retries, or isolation
    paths without a separate approved change.
