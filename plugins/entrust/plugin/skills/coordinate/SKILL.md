@@ -74,7 +74,7 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
   existing endpoint → adding a new one), re-justify every carried-over parameter, compatibility branch, and
   new file from scratch; the **default unflagged call** must directly achieve the primary goal.
 - Present the concrete plan (targets, sibling placement, verification criteria, exclusions) and stop for
-  approval.
+  approval. For a public interface, show its ordinary call and expected result using a real consumer’s data.
 
 ### 3. Execute (`worker`)
 - Hand `worker` a 4-part brief ([briefs.md](references/briefs.md#brief-structure)) with exact verbatim edits
@@ -83,9 +83,8 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
   trivial edits that skip independent review may still batch commit/push when authorized.
 - Keep code and tests for one local feature in a single `worker` run instead of splitting them across two
   workers. Quote the approved placement for the **implementation body** verbatim into both `worker` and
-  `critic` briefs—never soften it into "prefer" or allow extracting a separate file. For non-trivial logic,
-  include a brief skeleton (key types + 3–4 pure helper signatures) rather than pointing to legacy monoliths as
-  style precedents.
+  `critic` briefs—never soften it into "prefer" or allow extracting a separate file. Give the worker the
+  behavior the design must preserve. Identify coordinator design suggestions as proposals the worker may improve.
 - **Clean stop rule:** `worker` fixes its own shell syntax/PATH glitches silently and stops only on a real
   target discrepancy (missing file or anchor, dirty VCS, unexpected SHA, failing test/validator).
 - Require every subagent to wait for all its shell commands to finish before returning.
@@ -102,7 +101,8 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
     assertions deleted or demoted to temporary mocks. Combine smoke checks into `verifier` when checking the
     same snapshot instead of spawning an extra agent.
   - `critic` runs a **Direction-First review** ([briefs.md](references/briefs.md#critic)) on the **raw user
-    goal + `git diff --stat` + full tracked/untracked diff + 1–2 closest sibling files** (no worker excuses):
+    goal + diff size + full tracked/untracked diff + 1–2 closest sibling files** for a named snapshot.
+    Include the consumer example for a public interface. Give the critic the owner’s decisions directly:
     1. **Direction & blast radius (zoom out first):** challenge every touched adjacent domain/shared helper,
        disproportionate test volume, and whether a much smaller approach exists using existing APIs as-is.
     2. **Human readability & deletion:** cut chains of local wrapper types, custom Result/Promise wheels,
@@ -113,7 +113,10 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
   loss of permanent test coverage—both block reporting `done` until fixed or explicitly accepted by the user
   (at most two fix rounds before escalating). If a fix round grows the diff, touches an adjacent domain or
   shared helper, or inflates tests, stop patching and zoom out to simplify the whole approach. Report the
-  initial `critic` verdict first, then its resolution state.
+  initial `critic` verdict first, then its resolution state. Before handoff, adopt a material simplification
+  within scope or justify retaining the current design. Ask the owner only for an unresolved material choice.
+  If a later edit changes behavior or an assumption behind the verdict, have the critic reassess the affected
+  path on the final snapshot.
 - **Match check depth to the decision:** For directional comparisons or readability reviews, evaluate diffs,
   key invariants, and confidence limits without escalating into custom harnesses or full test campaigns unless
   ordered.

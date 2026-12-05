@@ -9,9 +9,9 @@ into the user's request block:
 1. **Goal & verbatim decisions** — the actual user problem and source-attributed decisions (naming the target
    object each quote governs; strip `"go"` and thread-relay boilerplate).
 2. **Settled contract & placement** — consumer, **default unflagged call** and expected call/perf budget,
-   exact target file/placement from the approved plan (never downgraded to an optional new file), brief code
-   skeleton for non-trivial logic (discriminated types + 3–4 pure helpers), exact verbatim edits when
-   applicable, and explicit exclusions (including dropped legacy options after a pivot).
+   exact target files and approved placement (never downgrade it to an optional new file), verbatim edits where applicable, and explicit
+   exclusions (including dropped legacy options after a pivot). Distinguish owner decisions and contract facts
+   from proposed implementation choices. For a public interface, show the call at the intended consumer.
 3. **Check-only hypotheses** — open risks or questions explicitly tagged *observe and report only*: never put
    implementation instructions in this block, and never implement defensive fallbacks, retries, or isolation
    paths without a separate approved change.
@@ -55,9 +55,10 @@ Require every subagent to wait for all shell commands to complete and return **�
      temporary mock.
 
 ### `critic`
-- Inputs: raw user goal + (pre-code: proposed plan + 1–2 key interfaces) OR (post-code: `git diff --stat`,
-  full tracked + untracked diff, and 1–2 closest sibling files). Never pass worker rationalizations.
-- Read-only (read only the brief, diff, and 1–2 sibling files; run no builds or tests). If any required input
+- Inputs: the user’s goal and decisions from their words or a separate source, independent of the worker brief.
+  Pre-code: proposed plan and 1–2 key interfaces. Post-code: a fixed full tracked/untracked diff, its size and
+  1–2 closest siblings. For a public interface, include an actual or proposed call at the real consumer.
+  Omit worker rationalizations. Read the supplied material only; run no builds or tests. If any required input
   is missing or truncated, return `partial` naming what was skipped—never `approve`. Otherwise review in
   **two steps—zoom out BEFORE reading line-by-line**—and state a verdict (`approve` | `simplify` | `reject`):
   - **Step 1 — Direction & Human Review (zoomed out):**
@@ -68,7 +69,8 @@ Require every subagent to wait for all shell commands to complete and return **�
        custom Result wrappers over native JS/TS primitives (`Promise.allSettled`), runtime guards duplicating
        TypeScript contracts, `?: never` gymnastics, parallel index arrays, closures hoisted after `return`,
        or dummy adapter calls? Does every new file, parameter, or wrapper beat extending the closest sibling
-       or a direct re-export/alias? List everything to **delete**.
+       or a direct re-export/alias? Tie the verdict to an observable result from the reviewed path. When there
+      is a material simpler option, name it and the behavior it preserves or loses.
   - **Step 2 — Correctness & Ratchet Breaker (line-level):**
     3. **Default call & real bugs:** Does the simplest unflagged call achieve the primary goal directly? Check
        reused helpers on actual input variants, real runtime/type hazards, unapproved hypothesis workarounds,
