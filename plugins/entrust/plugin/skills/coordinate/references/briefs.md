@@ -75,8 +75,10 @@ Require every subagent to wait for all shell commands to complete and return **â
        custom Result wrappers over native JS/TS primitives (`Promise.allSettled`), runtime guards duplicating
        TypeScript contracts, `?: never` gymnastics, parallel index arrays, closures hoisted after `return`,
        or dummy adapter calls? Does every new file, parameter, or wrapper beat extending the closest sibling
-       or a direct re-export/alias? Tie the verdict to an observable result from the reviewed path. When there
-      is a material simpler option, name it and the behavior it preserves or loses.
+       or a direct re-export/alias? Tie the verdict to an observable result from the reviewed path.
+       When the goal is to reduce repeated work, trace the ordinary consumer call and identify what runs
+       once per batch, per group, and per item, including preparation before the network call.
+       When there is a material simpler option, name it and the behavior it preserves or loses.
   - **Step 2 â€” Correctness & Ratchet Breaker (line-level):**
     3. **Default call & real bugs:** Does the simplest unflagged call achieve the primary goal directly? Check
        reused helpers on actual input variants, real runtime/type hazards, unapproved hypothesis workarounds,
