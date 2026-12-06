@@ -21,6 +21,9 @@ into the user's request block:
    paths without a separate approved change.
 4. **Verification & return** â€” required checks, artifact paths to write (versioned per attempt, e.g.
    `attempt-1.diff`), and the return budget below.
+   For a public entry point, ask the worker and critic to read its body top to bottom. Can they name the
+   domain steps and see where external calls happen? If that requires tracing loops, promise states or
+   how response rows match inputs, show a clearer way to separate those responsibilities.
 
 ## Return contract
 
@@ -83,6 +86,9 @@ Require every subagent to wait for all shell commands to complete and return **â
     3. **Default call & real bugs:** Does the simplest unflagged call achieve the primary goal directly? Check
        reused helpers on actual input variants, real runtime/type hazards, unapproved hypothesis workarounds,
        and lost permanent test coverage.
+       Before requesting a fix that changes a caller-visible result, give the input, the expected result
+       and the owner decision or contract that establishes it. If the plan chose among plausible outcomes
+       and the source leaves that choice open, bring the example to the owner before changing code or tests.
     4. **Break the complexity ratchet:** For every bug found in new code, recommend *deleting or simplifying*
        the construct that caused it before proposing an additive patch and more tests.
 
