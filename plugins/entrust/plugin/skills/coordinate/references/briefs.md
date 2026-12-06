@@ -8,15 +8,22 @@ into the user's request block:
 
 1. **Goal & verbatim decisions** — the actual user problem and source-attributed decisions (naming the target
    object each quote governs; strip `"go"` and thread-relay boilerplate).
-2. **Settled contract & placement** — consumer, **default unflagged call** and expected call/perf budget,
-   exact target file/placement from the approved plan (never downgraded to an optional new file), brief code
-   skeleton for non-trivial logic (discriminated types + 3–4 pure helpers), exact verbatim edits when
-   applicable, and explicit exclusions (including dropped legacy options after a pivot).
+2. **Contract & placement** — use two fields:
+   - **Required:** Cite the owner decision or contract source for each requirement. Include the consumer,
+     **default unflagged call** and expected call/perf budget, exact target files and approved placement
+     (never downgrade it to an optional new file), verbatim edits where applicable, and explicit exclusions
+     (including dropped legacy options after a pivot). For a public interface, reference the approved
+     plan’s consumer example, including its expected observable result.
+   - **Proposed:** Name the coordinator’s implementation choices. The worker may replace them while
+     preserving the required behavior.
 3. **Check-only hypotheses** — open risks or questions explicitly tagged *observe and report only*: never put
    implementation instructions in this block, and never implement defensive fallbacks, retries, or isolation
    paths without a separate approved change.
 4. **Verification & return** — required checks, artifact paths to write (versioned per attempt, e.g.
    `attempt-1.diff`), and the return budget below.
+   For a public entry point, ask the worker and critic to read its body top to bottom. Can they name the
+   domain steps and see where external calls happen? If that requires tracing loops, promise states or
+   how response rows match inputs, show a clearer way to separate those responsibilities.
 
 ## Return contract
 
@@ -55,24 +62,33 @@ Require every subagent to wait for all shell commands to complete and return **�
      temporary mock.
 
 ### `critic`
-- Inputs: raw user goal + (pre-code: proposed plan + 1–2 key interfaces) OR (post-code: `git diff --stat`,
-  full tracked + untracked diff, and 1–2 closest sibling files). Never pass worker rationalizations.
-- Read-only (read only the brief, diff, and 1–2 sibling files; run no builds or tests). If any required input
+- Inputs: the user’s goal and decisions from their words or a separate source, independent of the worker brief.
+  Pre-code: proposed plan and 1–2 key interfaces. Post-code: a fixed full tracked/untracked diff, its size and
+  1–2 closest siblings. For a public interface, include an actual or proposed call at the real consumer.
+  Omit worker rationalizations. Read the supplied material only; run no builds or tests. If any required input
   is missing or truncated, return `partial` naming what was skipped—never `approve`. Otherwise review in
   **two steps—zoom out BEFORE reading line-by-line**—and state a verdict (`approve` | `simplify` | `reject`):
   - **Step 1 — Direction & Human Review (zoomed out):**
     1. **Diff budget & blast radius:** Why is every file outside the target domain or any shared helper touched?
-       Can adjacent-domain/shared edits be reverted and solved locally? Is total test size proportional to the
-       feature (flag mega-tests >60–80 lines or bloated copy-pasted mock suites)?
+       Can adjacent-domain/shared edits be reverted and solved locally? If the implementation or tests seem
+       disproportionate to the task, identify the most significant such section before returning `approve`.
+       State what can be removed while preserving behavior, or which specific behavior or test coverage
+       requires keeping it.
     2. **Human readability & deletion:** Would a senior engineer recoil at chains of local wrapper types,
        custom Result wrappers over native JS/TS primitives (`Promise.allSettled`), runtime guards duplicating
        TypeScript contracts, `?: never` gymnastics, parallel index arrays, closures hoisted after `return`,
        or dummy adapter calls? Does every new file, parameter, or wrapper beat extending the closest sibling
-       or a direct re-export/alias? List everything to **delete**.
+       or a direct re-export/alias? Tie the verdict to an observable result from the reviewed path.
+       When the goal is to reduce repeated work, trace the ordinary consumer call and identify what runs
+       once per batch, per group, and per item, including preparation before the network call.
+       When there is a material simpler option, name it and the behavior it preserves or loses.
   - **Step 2 — Correctness & Ratchet Breaker (line-level):**
     3. **Default call & real bugs:** Does the simplest unflagged call achieve the primary goal directly? Check
        reused helpers on actual input variants, real runtime/type hazards, unapproved hypothesis workarounds,
        and lost permanent test coverage.
+       Before requesting a fix that changes a caller-visible result, give the input, the expected result
+       and the owner decision or contract that establishes it. If the plan chose among plausible outcomes
+       and the source leaves that choice open, bring the example to the owner before changing code or tests.
     4. **Break the complexity ratchet:** For every bug found in new code, recommend *deleting or simplifying*
        the construct that caused it before proposing an additive patch and more tests.
 
