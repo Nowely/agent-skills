@@ -45,9 +45,9 @@ delegation is unavailable, explicitly report that independent verification/criti
 | Role | Default tier | When to step up | Purpose |
 | --- | --- | --- | --- |
 | `scout` | `cheap` (repo/wave discovery, grep, file/log/PR extraction) | `strong` (`high`) only for a specific unresolved contract conflict or subtle root cause—not bulk scanning | Read-only discovery returning ≤ 3–4 KB facts + `path:line` |
-| `worker` | `cheap` (verbatim edits, pure file moves, configs/docs, git/arc) | `strong` (`high`) for non-trivial production code, refactors, and tests | Batched execution (`edit → diff/byte check → tests → attempt-N.diff`) |
+| `worker` | `cheap` (verbatim edits, pure file moves, configs/docs, git/arc) | `strong` (`high`) for non-trivial production code, refactors, and tests | Execution and scoped regression checks (Step 3) |
 | `verifier` | fresh `cheap` | `strong` only when checking intricate contract invariants | Independent checks on the final tree (`git status` + `git diff`), default-call test, coverage delta |
-| `critic` | fresh `top` (`high`) | cross-family strong/top model when authorized on the host | Read-only adversarial review (no builds/tests): once per risky design decision and post-code on non-trivial diffs |
+| `critic` | fresh `top` (`high`) | cross-family strong/top model when authorized on the host | Read-only adversarial review (no builds/tests): at risky design decisions and when Step 4 calls for review |
 
 When the user authorizes a cross-family reviewer on the host, assign post-code `critic` to that model to break
 same-family blind spots.
@@ -65,37 +65,46 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
 - On plan refinements, pass the delta over the existing map instead of re-spawning scouts across every repo.
 
 ### 2. Plan (+ conditional `critic`)
-- Inspect key interfaces or closest sibling precedents directly (up to ~150–200 lines) so the plan matches
-  local conventions before any edit starts.
+- Read the key interfaces and closest precedent yourself. When a mechanism depends on a particular input or
+  failure, check that case at the consumer, producer, or contract. If it remains unverified, record the hypothesis.
+  Show the direct design first. Present optional mechanisms and dependency workarounds with their costs.
 - **Pre-code `critic` (conditional):** Run one fresh `critic` *before* proposing the plan only for a genuinely
   new architectural risk or competing design (not on every plan tweak, minor delta, or pure file relocation).
   Ask what is simpler and which inherited flags, layers, or new files can be cut.
-- **Pivot invalidation:** Whenever the plan changes entry point, consumer, or scope (e.g., editing an
-  existing endpoint → adding a new one), re-justify every carried-over parameter, compatibility branch, and
-  new file from scratch; the **default unflagged call** must directly achieve the primary goal.
+- When the entry point, consumer, scope, or public result changes, trace one ordinary input to the new result.
+  Re-justify inherited identifiers, conversions, parameters, compatibility branches, and new files against that
+  path. The default unflagged call must achieve the primary goal.
 - Present the concrete plan (targets, sibling placement, verification criteria, exclusions) and stop for
   approval. For a public interface, show its ordinary call and expected result using a real consumer’s data.
+  Before approval, check who needs each proposed caller-supplied identifier. If affected consumers use it
+  differently, show what each would do without it.
 
 ### 3. Execute (`worker`)
-- Hand `worker` a 4-part brief ([briefs.md](references/briefs.md#brief-structure)) with exact verbatim edits
-  where precision matters, and batch the pre-review chain (`edit → diff/byte check → tests → save
-  attempt-<n>.diff`) into one run. Run `commit`/`push` only after Step 4 clears (and only when authorized);
-  trivial edits that skip independent review may still batch commit/push when authorized.
+- Use the [4-part brief](references/briefs.md#brief-structure), with exact edits where needed. For an approved
+  follow-up on the same work, send the delta against that brief. One worker edits, captures the diff, and checks it.
+  When the owner asks to see the diff, share it as soon as it exists and state which checks are pending.
+  The same worker may commit/push once the applicable Step 4 checks pass and the action is authorized.
 - Keep code and tests for one local feature in a single `worker` run instead of splitting them across two
-  workers. Quote the approved placement for the **implementation body** verbatim into both `worker` and
-  `critic` briefs—never soften it into "prefer" or allow extracting a separate file. Give the worker the
+  workers. Quote the approved placement for the **implementation body** verbatim in the `worker` brief and
+  any assigned `critic`’s brief—never soften it into "prefer" or allow extracting a separate file. Give the worker the
   behavior the design must preserve. Identify coordinator design suggestions as proposals the worker may improve.
 - **Clean stop rule:** `worker` fixes its own shell syntax/PATH glitches silently and stops only on a real
   target discrepancy (missing file or anchor, dirty VCS, unexpected SHA, failing test/validator).
 - Require every subagent to wait for all its shell commands to finish before returning.
 - **Immutable handoffs:** Hand artifacts between agents **by path, verbatim**. Version diffs/plans per
   attempt (`attempt-1.diff`, `attempt-2.diff`) instead of overwriting in place.
-- **Fresh sessions per stage:** Start a fresh subagent for each new stage, topic, or independent check.
-  Reuse a thread only for 1–2 clarifications on the same already-loaded artifact.
+- Use the same worker for an approved follow-up on the same artifact. Elsewhere start fresh for each new stage,
+  topic, or independent check, with at most two clarifications per thread on its loaded artifact.
 
 ### 4. Verify, critique, and report (`verifier` + `critic`)
-- **Trivial 1-file edit:** `verifier` (or direct read-back) is enough.
-- **Non-trivial code change:** Run fresh `verifier` and fresh `critic` (in parallel when independent):
+- **Approved follow-up:** Use one worker when the design is settled and the coordinator can name the observable
+  regression and a scoped check that would catch it. Otherwise follow **Other changes** below.
+  For changes to results, error scope, or RPC scheduling, check that specific effect. For a verbatim
+  transfer, compare the final content with the approved candidate. Read the diff against the approval.
+  Use a critic for an open design or contract decision and a verifier for a result the worker cannot establish.
+  Keep any independent check the owner requested. Bring newly discovered scope changes back to the owner.
+- **Other changes:** Direct read-back suffices for trivial edits. For non-trivial changes run fresh
+  `verifier` and `critic` (in parallel when independent):
   - `verifier` checks the final tree (tracked **and** untracked files), executes the **default unflagged call**
     first, runs required checks, and reports pass/fail, env/parameter caveats, and any **permanent** test
     assertions deleted or demoted to temporary mocks. Combine smoke checks into `verifier` when checking the
@@ -115,8 +124,7 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
   shared helper, or inflates tests, stop patching and zoom out to simplify the whole approach. Report the
   initial `critic` verdict first, then its resolution state. Before handoff, adopt a material simplification
   within scope or justify retaining the current design. Ask the owner only for an unresolved material choice.
-  If a later edit changes behavior or an assumption behind the verdict, have the critic reassess the affected
-  path on the final snapshot.
+  If the final path changes behavior the critic reviewed, or an assumption its verdict relied on, have it reassess that path.
 - **Match check depth to the decision:** For directional comparisons or readability reviews, evaluate diffs,
   key invariants, and confidence limits without escalating into custom harnesses or full test campaigns unless
   ordered.

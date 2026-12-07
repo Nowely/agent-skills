@@ -7,7 +7,9 @@ Separate every implementation or review brief into four labeled blocks—never b
 into the user's request block:
 
 1. **Goal & verbatim decisions** — the actual user problem and source-attributed decisions (naming the target
-   object each quote governs; strip `"go"` and thread-relay boilerplate).
+   object each quote governs; omit relay boilerplate). For a short approval, cite the proposal and its author.
+   Deliver a material owner correction in their words to the affected worker or in the next affected brief.
+   Preserve its scope and put the observable result in Verification & return.
 2. **Contract & placement** — use two fields:
    - **Required:** Cite the owner decision or contract source for each requirement. Include the consumer,
      **default unflagged call** and expected call/perf budget, exact target files and approved placement
@@ -21,9 +23,11 @@ into the user's request block:
    paths without a separate approved change.
 4. **Verification & return** — required checks, artifact paths to write (versioned per attempt, e.g.
    `attempt-1.diff`), and the return budget below.
-   For a public entry point, ask the worker and critic to read its body top to bottom. Can they name the
+   For a public entry point, ask the worker and any assigned critic to read its body top to bottom. Can they name the
    domain steps and see where external calls happen? If that requires tracing loops, promise states or
-   how response rows match inputs, show a clearer way to separate those responsibilities.
+   how response rows match inputs, show a clearer separation. Before first handoff, trace an ordinary input to the
+   result. Justify intermediate representations by the operations that need them.
+   After a correction, check the result against the owner's concern. Explain any work that moved or remains.
 
 ## Return contract
 
@@ -44,8 +48,7 @@ Require every subagent to wait for all shell commands to complete and return **�
 - Output: verified facts, `path:line` citations, sibling conventions, and saved raw extracts under `<tmp>/`.
 
 ### `worker`
-- Inputs: 4-part brief, exact verbatim replacements where needed, batched pre-review chain (`edit → diff/byte
-  check → tests → save attempt-<n>.diff`). Commit/push only after review clears and when explicitly authorized.
+- Follow [Step 3](../SKILL.md#3-execute-worker) for the brief, diff, checks, and authorized commit/push.
 - Rules: prefer `read`/`edit` over brittle regex/sed scripts; fix own shell/PATH mistakes silently; stop and
   report only on real target discrepancies (missing file/anchor, dirty VCS, unexpected SHA, failing test).
 - Save `attempt-<n>.diff` (including new untracked files) and report both incremental and cumulative diff
@@ -65,7 +68,8 @@ Require every subagent to wait for all shell commands to complete and return **�
 - Inputs: the user’s goal and decisions from their words or a separate source, independent of the worker brief.
   Pre-code: proposed plan and 1–2 key interfaces. Post-code: a fixed full tracked/untracked diff, its size and
   1–2 closest siblings. For a public interface, include an actual or proposed call at the real consumer.
-  Omit worker rationalizations. Read the supplied material only; run no builds or tests. If any required input
+  Give the critic the coordinator's material design assumptions and their cited sources separately from owner decisions.
+  Challenge those assumptions. Omit worker rationalizations. Read the supplied material only; run no builds or tests. If any required input
   is missing or truncated, return `partial` naming what was skipped—never `approve`. Otherwise review in
   **two steps—zoom out BEFORE reading line-by-line**—and state a verdict (`approve` | `simplify` | `reject`):
   - **Step 1 — Direction & Human Review (zoomed out):**
