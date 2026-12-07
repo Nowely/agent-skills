@@ -11,7 +11,13 @@ into the user's request block:
    Deliver a material owner correction in their words to the affected worker or in the next affected brief.
    Preserve its scope and put the observable result in Verification & return.
 2. **Contract & placement** — use two fields:
-   - **Required:** Cite the owner decision or contract source for each requirement. Include the consumer,
+   - **Required:** Cite the owner decision or contract source for each requirement.
+     When input or scope changes, recheck which cases the cited contract or owner decision covers. Keep
+     the agreed outcome or call budget Required for those cases and raise any conflict. If covering an
+     additional case needs a new mechanism, keep the direct design for that case and the extension in
+     Proposed until the owner chooses it. Before implementation, show the owner both outcomes on an input
+     the affected caller can produce, or state that the benefit is hypothetical.
+     Include the consumer,
      **default unflagged call** and expected call/perf budget, exact target files and approved placement
      (never downgrade it to an optional new file), verbatim edits where applicable, and explicit exclusions
      (including dropped legacy options after a pivot). For a public interface, reference the approved
