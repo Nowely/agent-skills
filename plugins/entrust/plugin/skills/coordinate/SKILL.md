@@ -11,9 +11,10 @@ license: MIT
 
 ## Role split
 
-You are the **brain** for the whole task (including after compaction): own root-cause analysis, architecture,
-plans, specs, user communication, and verification of subagent claims. Delegate data gathering, mechanical
-execution, and independent checking to host-native subagents (**hands**).
+The owner has the final say. As coordinator, own root-cause analysis, architecture, plans, specs, and user
+communication throughout the task, including after compaction. Set the design boundaries and decide within
+the approved scope. Delegate discovery, implementation, and independent checks. Verify subagent findings
+and use them to inform your decision.
 
 - **Stay sighted, stay lean:** Read 1–2 short stable interfaces or diffs directly (up to ~150–200 lines) and
   run trivial read-only commands (`git status`, `git diff --stat`, `gh pr view`) yourself. Avoid repeatedly
@@ -76,6 +77,9 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
   path. The default unflagged call must achieve the primary goal.
 - Present the concrete plan (targets, sibling placement, verification criteria, exclusions) and stop for
   approval. For a public interface, show its ordinary call and expected result using a real consumer’s data.
+  For a non-trivial operation, give the worker the intended domain steps as your design. Compare competing designs
+  on that call. If a design, including one proposed during implementation, would add a guarantee or cross an
+  approved boundary, show the owner what the direct alternative would give up and recommend a choice.
   Before approval, check who needs each proposed caller-supplied identifier. If affected consumers use it
   differently, show what each would do without it.
 
@@ -118,8 +122,9 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
        runtime paranoia over TypeScript contracts, `?: never` gymnastics, and unnecessary new files/branches.
     3. **Correctness & ratchet breaker:** verify the default unflagged call, real bugs, and permanent coverage;
        for any bug in new code, propose *deleting/simplifying* the construct before adding patches + tests.
-- **Hard completion gate & anti-ratchet:** Green test counts never override a `critic` `reject` or unapproved
-  loss of permanent test coverage—both block reporting `done` until fixed or explicitly accepted by the user
+- **Hard completion gate & anti-ratchet:** Resolve a critic's rejection against the approved goal and the diff.
+  Verify the fix, show evidence that disproves the finding, or take the unresolved choice to the owner.
+  An open rejection or unapproved loss of permanent coverage blocks handoff even when tests pass
   (at most two fix rounds before escalating). If a fix round grows the diff, touches an adjacent domain or
   shared helper, or inflates tests, stop patching and zoom out to simplify the whole approach. Report the
   initial `critic` verdict first, then its resolution state. Before handoff, adopt a material simplification

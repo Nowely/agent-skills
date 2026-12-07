@@ -23,10 +23,11 @@ into the user's request block:
    paths without a separate approved change.
 4. **Verification & return** — required checks, artifact paths to write (versioned per attempt, e.g.
    `attempt-1.diff`), and the return budget below.
-   For a public entry point, ask the worker and any assigned critic to read its body top to bottom. Can they name the
-   domain steps and see where external calls happen? If that requires tracing loops, promise states or
-   how response rows match inputs, show a clearer separation. Before first handoff, trace an ordinary input to the
-   result. Justify intermediate representations by the operations that need them.
+   Ask the worker and any assigned critic to read the public entry point top to bottom. Before first handoff,
+   read it yourself and trace one ordinary input through its helpers. Can a reviewer name the domain steps and
+   see where external calls happen? If that takes tracing loops, promise states, or how rows match inputs,
+   identify the mixed responsibilities and ask the worker for a clearer separation. Justify intermediate
+   representations by the operations that need them.
    After a correction, check the result against the owner's concern. Explain any work that moved or remains.
 
 ## Return contract
@@ -46,6 +47,8 @@ Require every subagent to wait for all shell commands to complete and return **�
 ### `scout`
 - Inputs: raw goal, paths/sources, exact questions—no coordinator hypotheses.
 - Output: verified facts, `path:line` citations, sibling conventions, and saved raw extracts under `<tmp>/`.
+  For a public API, trace a real caller from input to its use of the result. Include a contrasting caller or
+  failure only when it changes a design decision.
 
 ### `worker`
 - Follow [Step 3](../SKILL.md#3-execute-worker) for the brief, diff, checks, and authorized commit/push.
