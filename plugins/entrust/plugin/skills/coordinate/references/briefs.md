@@ -1,5 +1,7 @@
 # Briefs, checklists, and checkpoint
 
+[Compaction checkpoint](#compaction-checkpoint)
+
 ## Brief structure
 
 Write non-trivial briefs to `<tmp>/brief-<role>-<n>.md` and send a short launch prompt pointing to that file.
@@ -105,9 +107,9 @@ Require every subagent to wait for all shell commands to complete and return **â
     4. **Break the complexity ratchet:** For every bug found in new code, recommend *deleting or simplifying*
        the construct that caused it before proposing an additive patch and more tests.
 
-## Compaction checkpoint (`<tmp>/plan.md`)
+## Compaction checkpoint
 
-Keep one tiny file updated at stage boundaries:
+Keep `<tmp>/plan.md` short and update it at stage boundaries:
 
 ```markdown
 # Plan â€” <task>
