@@ -8,7 +8,7 @@ description: >-
   model the coordinator (“Прокси на GLM”) is answered with the explicit proxy command; ordinary native
   Codex/Claude delegation uses native agents.
 metadata:
-  version: "0.58.3"
+  version: "0.58.4"
 license: MIT
 ---
 
