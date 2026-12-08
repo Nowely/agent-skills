@@ -3,6 +3,10 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## 0.58.4 — 2026-12-08
+
+- Clarify direct-first design and scoped checks for approved `entrust:coordinate` follow-ups, including when a critic or verifier is needed.
+
 ## 0.58.3 — 2026-12-07
 
 - Ground `entrust:coordinate` plans in real consumer calls, separate requirements from implementation proposals, and clarify critic inputs and when to reassess a verdict.
