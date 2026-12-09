@@ -3,9 +3,7 @@
 Every measurement the `entrust` plugin's rules rest on, and the runs that produced them. Nothing here is
 installed with the plugin or read at runtime. Each directory has its own README with the result; this is
 the index. terse's runs have [their own index](../../terse/research/README.md). The repository's
-[research method](../../entrust/plugin/skills/rnd/references/research.md) applies to new studies; the [review protocol](../evals/review/protocol.md) specializes it for review comparisons. Retired: [protocols.md](protocols.md) (experiments registered and not yet run) and [roles.md](roles.md) (roles only
-research and feedback runs use). No skill, decision or record refers to them; they stay until the owner says to remove
-them, and a new run does not add to them.
+[research method](../../entrust/plugin/skills/rnd/references/research.md) applies to new studies; the [review protocol](../evals/review/protocol.md) specializes it for review comparisons.
 
 **What a row is.** Every run directory has a row, and `node scripts/research-index.test.mjs` fails when one has none
 or a row points at a missing directory. The row is the summary of a run without a README; a run needs a README when a
