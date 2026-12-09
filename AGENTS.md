@@ -27,8 +27,9 @@ when a change touches it; CI on `main` and manual runs cover both OSes.
 | --- | --- |
 | Any `SKILL.md` or file it links | `node scripts/skills.test.mjs` |
 | `scripts/release.mjs` | `node scripts/release.test.mjs` |
-| `plugins/terse/` pages or scripts | `node plugins/terse/evals/pages.test.mjs && node plugins/terse/plugin/skills/rewrite/scripts/selftest.mjs` |
+| `plugins/terse/` pages or scripts | `node plugins/terse/evals/pages.test.mjs && node plugins/terse/evals/content.selftest.mjs && node plugins/terse/plugin/skills/rewrite/scripts/selftest.mjs` |
 | `plugins/<name>/research/` (a run added or renamed) | `node scripts/research-index.test.mjs` |
+| Repository docs, manifests, READMEs, or hygiene rules | `node scripts/hygiene.test.mjs` |
 | `plugins/entrust/` | Run affected suites in `plugins/entrust/evals/`; full offline run is `node evals/run-all.mjs --skip-conformance` from `plugins/entrust/` |
 
 ## Repository rules

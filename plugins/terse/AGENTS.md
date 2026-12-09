@@ -13,6 +13,7 @@ Run after editing any page or script under `plugins/terse/`:
 
 ```bash
 node plugins/terse/evals/pages.test.mjs
+node plugins/terse/evals/content.selftest.mjs
 node plugins/terse/plugin/skills/rewrite/scripts/selftest.mjs
 node scripts/skills.test.mjs
 ```
