@@ -5,7 +5,7 @@ forensics remain in the repository references and release notes.
 
 ## Unreleased
 
-- Add `agents/openai.yaml` (`allow_implicit_invocation: false`) to the six explicit-only skills (`advisor`, `cleanup`, `coordinate`, `prepare-feedback`, `review`, `swarm`) so Codex matches `disable-model-invocation: true` (E187).
+- Add `agents/openai.yaml` (`allow_implicit_invocation: false`) to the six explicit-only skills (`advisor`, `cleanup`, `coordinate`, `prepare-feedback`, `review`, `swarm`) so Codex matches `disable-model-invocation: true`.
 - List `coordinate` in `plugins/entrust/plugin/README.md`.
 
 ## 0.58.4 — 2026-12-08

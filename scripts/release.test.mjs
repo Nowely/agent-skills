@@ -194,6 +194,75 @@ test("verify passes on clean bumped commit and detects version mismatch, dirty t
   }
 });
 
+test("bump refuses noisy Unreleased entries atomically without editing files", () => {
+  const badEntries = [
+    ["### Validation\n\n- Ran 12 tests.", /disallowed heading "### Validation"/],
+    ["### Known issues\n\n- Something open.", /disallowed heading "### Known issues"/],
+    ["- Details in research/2026-12-01-foo/README.md.", /internal repository paths/],
+    ["- Covered by evals/suite.test.mjs.", /internal repository paths/],
+    ["- Fixed clarity invocation (E141) per D12.", /internal defect\/decision IDs \(E141, D12\)/],
+    ["Unbulleted prose paragraph without a bullet.", /use "- " bullets instead of unbulleted prose/],
+    [`- ${"x".repeat(401)}`, /is 401 chars \(max 400\)/],
+  ];
+  for (const [unreleased, want] of badEntries) {
+    const root = makeFixture({ unreleased });
+    try {
+      const res = run(["bump", "demo", "1.1.0", "--date", "2026-12-01", "--root", root]);
+      assert.notEqual(res.status, 0, `expected failure for: ${unreleased}`);
+      assert.match(res.stderr, want, `wrong error for ${unreleased}: ${res.stderr}`);
+      const manifest = JSON.parse(fs.readFileSync(path.join(root, "plugins/demo/plugin/.claude-plugin/plugin.json"), "utf8"));
+      assert.equal(manifest.version, "1.0.0", "bump mutated plugin.json despite invalid Unreleased");
+      const cl = fs.readFileSync(path.join(root, "plugins/demo/CHANGELOG.md"), "utf8");
+      assert.match(cl, /^## Unreleased$/m, "bump mutated CHANGELOG.md despite invalid Unreleased");
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  }
+});
+
+test("notes and verify reject invalid sections and allow large multi-section releases with concise bullets", () => {
+  const manyBullets = [
+    "### Breaking",
+    "",
+    "- Require explicit invocation for clarity across hosts.",
+    "",
+    "### Added",
+    "",
+    ...Array.from({ length: 15 }, (_, i) => `- Add concise user-facing capability ${i + 1} with E2E, UTF-8, SHA-256, 3D, and Node 24 support.`),
+    "",
+    "### Fixed",
+    "",
+    "- Handle quoted paths cleanly on macOS and Linux.",
+  ].join("\n");
+  const root = makeFixture({ unreleased: manyBullets });
+  try {
+    const bumpRes = run(["bump", "demo", "2.0.0", "--date", "2026-12-09", "--root", root]);
+    assert.equal(bumpRes.status, 0, bumpRes.stderr + bumpRes.stdout);
+    assert.equal(run(["notes", "demo", "2.0.0", "--root", root]).status, 0);
+    git(root, ["add", "."]);
+    git(root, ["commit", "-q", "-m", "Bump demo to 2.0.0"]);
+    const verOk = run(["verify", "demo", "2.0.0", "--root", root]);
+    assert.equal(verOk.status, 0, verOk.stdout + verOk.stderr);
+
+    // Inject internal noise into 2.0.0 and confirm both notes and verify reject it.
+    const clPath = path.join(root, "plugins/demo/CHANGELOG.md");
+    fs.writeFileSync(
+      clPath,
+      fs.readFileSync(clPath, "utf8").replace("## 1.0.0", "### Known issues\n\n- E999 remains open.\n\n## 1.0.0"),
+      "utf8",
+    );
+    const badNotes = run(["notes", "demo", "2.0.0", "--root", root]);
+    assert.notEqual(badNotes.status, 0);
+    assert.match(badNotes.stderr, /disallowed heading "### Known issues"/);
+
+    const badVerify = run(["verify", "demo", "2.0.0", "--root", root]);
+    assert.equal(badVerify.status, 1);
+    assert.match(badVerify.stdout, /FAIL\s+release notes format/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 let failed = 0;
 for (const [name, fn] of cases) {
   try {
@@ -201,7 +270,7 @@ for (const [name, fn] of cases) {
     console.log(`ok    ${name}`);
   } catch (e) {
     failed++;
-    console.log(`FAIL  ${name}\n      ${e.stack}`);
+    console.log(`FAIL  ${name}\n      ${e.message}`);
   }
 }
 console.log(`${cases.length - failed} of ${cases.length} passed`);
