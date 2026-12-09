@@ -42,7 +42,8 @@ jobs:
       # not arrive disguised as a broken test. The list is the directories, so a new script is covered
       # the day it is added.
       - name: Parse every shipped script under this engine
-        run: for f in plugin/skills/*/scripts/*.mjs evals/*.mjs evals/lib/*.mjs; do node --check "$f"; done
+        shell: bash
+        run: while IFS= read -r -d '' f; do node --check "$f"; done < <(find plugin evals -path '*/cases' -prune -o -path '*/node_modules' -prune -o -type f \( -name '*.mjs' -o -name '*.js' \) -print0)
       # No install step: the driver, the suites and the fixture import node: builtins only.
       # Conformance is explicitly skipped: it generates schemas from a locally installed Codex CLI.
       # The other suites needing real CLIs or opt-in live sessions report when they do not run.
@@ -68,10 +69,11 @@ jobs:
         with:
           node-version: "24"
       - name: Parse every shipped script under this engine
-        run: for f in plugin/skills/*/scripts/*.mjs evals/*.mjs; do node --check "$f"; done
-      # The page checks (links, the run-directory line, the frozen digests) and the rewrite scripts' selftest.
+        shell: bash
+        run: while IFS= read -r -d '' f; do node --check "$f"; done < <(find plugin evals -path '*/cases' -prune -o -path '*/node_modules' -prune -o -type f \( -name '*.mjs' -o -name '*.js' \) -print0)
+      # The page checks (links, the run-directory line, the frozen digests), content selftest, and the rewrite scripts' selftest.
       - name: Suites
-        run: node evals/pages.test.mjs && node plugin/skills/rewrite/scripts/selftest.mjs
+        run: node evals/pages.test.mjs && node evals/content.selftest.mjs && node plugin/skills/rewrite/scripts/selftest.mjs
 
   skills:
     name: skills
@@ -91,3 +93,5 @@ jobs:
         run: node scripts/release.test.mjs
       - name: Research indexes
         run: node scripts/research-index.test.mjs
+      - name: Repository hygiene
+        run: node scripts/hygiene.test.mjs
