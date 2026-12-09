@@ -484,22 +484,6 @@ one from 4accfe8, so the gate that ran was not the version under test. One sessi
 `check.mjs`, so its format check and gate are those of another version. Decide whether `<skill-dir>` needs to be resolved
 to an absolute path in the plan, or whether the harness's copy is the cause, and test it in a session.
 
-## E187. review is advertised as user-started in Codex but has no `agents/openai.yaml`
-
-**Evidence, level 1 for the files, level 2 for Codex's behaviour.** `plugins/entrust/plugin/README.md:35` lists review
-as started by "you: `/entrust:review`, `$entrust:review`", and `review/SKILL.md:7` carries
-`disable-model-invocation: true`, but `plugins/entrust/plugin/skills/review/` holds no `agents/openai.yaml`, where
-`orchestrate/agents/openai.yaml` and `proxy/agents/openai.yaml` set `allow_implicit_invocation: false`. terse's suite
-counts a skill with no such file as implicit (`plugins/terse/evals/pages.test.mjs:199-202`), and no suite that reads
-entrust's skills checks review's. Codex's own default with no file was not run. Found by the case writer of round 13
-of `research/2026-11-28-rnd-dense/`; cleanup, advisor, swarm and prepare-feedback also have no such file, and whether
-each of them is meant to be explicit-only in Codex is not stated.
-
-**Issue text.** review is documented as started only by the user in both hosts, but in Codex nothing marks it
-explicit-only: it has no `agents/openai.yaml` with `allow_implicit_invocation: false`. Decide whether entrust's
-explicit-only skills each carry that file, and whether a suite checks every skill's invocation policy in both hosts
-rather than orchestrate's alone.
-
 ## E186. Nineteen lines of rnd that a fresh reader guessed at or read two ways on a Create request
 
 **Evidence, level 2.** A fresh reader (Fable) followed `rnd` at 603e30f on a Create request (terse's `translate`) and

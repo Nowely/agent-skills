@@ -9,3 +9,14 @@
 # settings.local.json is one machine's, and --worktree cuts its trees under it.
 # They stay untracked here only via one contributor's global excludes otherwise.
 .claude/
+.codex/
+Thumbs.db
+.env
+.env.*
+/node_modules/
+plugins/*/plugin/node_modules/
+/*.log
+*.orig
+*.rej
+*.swp
+*.tmp

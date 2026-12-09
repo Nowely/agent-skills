@@ -3,6 +3,12 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## Unreleased
+
+### Changed
+
+- Describe `clarity` in `plugin.json` and `.claude-plugin/marketplace.json` as explicitly invoked, matching its host invocation policy (E141).
+
 ## 0.7.1 — 2026-12-05
 
 ### Changed

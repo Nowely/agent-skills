@@ -54,11 +54,7 @@ path, signals and teardown, and `cleanup.test.mjs` what the cleanup script inven
 it drives `scripts/cleanup.mjs`, never the driver, and every fixture it plants lives under a scratch state
 directory, config directory and `TMPDIR` of its own.
 
-`fragments.test.mjs` checks the text two pages share against its one source, through `fragments.mjs`, which
-holds the fragments and regenerates their copies (`node evals/fragments.mjs --write`): the codex page's
-composition and rights sections, generated into `orchestrate/references/codex-composition.md`; the
-five-field schema file, copied inline into the orchestrate and swarm pages; the run-directory path four
-pages name. It runs before `package`, so a release run stops on drift. `capture-check.test.mjs` and
+`fragments.test.mjs` checks shared literal text against its single source through `fragments.mjs` (`--check` and `--list`): currently the `<state>/orchestrate/<project-slug>/<run>/` run-directory path shared by `codex/references/orchestration.md` and `swarm/SKILL.md`. `run-all` runs it so drift fails before release. `capture-check.test.mjs` and
 `lint-draft.test.mjs` drive the orchestrate mode's two scripts. `gate-checks.test.mjs` runs the live gate's
 reading of a session, `lib/gate-checks.mjs`, against fixture streams, so what the paid gate concludes is
 checked on every run. `status.test.mjs` drives `scripts/status.mjs` against the fake server in each state it
@@ -106,7 +102,7 @@ plan-critic and advisor cases choose. Its header lists the cases and what each s
 
 Publishing an already merged, versioned candidate reuses its recorded checks and required PR CI. It does not
 start these live gates, another offline run, a protocol upgrade or a new review; see
-[RELEASING.md](../../../RELEASING.md#publishing-a-merged-candidate).
+[RELEASING.md](../../../RELEASING.md#2-publish).
 
 ## Regressions for recurring findings
 
