@@ -11,7 +11,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
-import { EVALS, ROOT, SCRIPTS, VERSION, measured, parseCount, registry, runCases, skip, spawnNode,
+import { EVALS, ROOT, VERSION, measured, parseCount, registry, runCases, skip, spawnNode,
          summarize, tempDir } from "./lib/harness.mjs";
 
 const { cases: CASES, test } = registry();
@@ -145,21 +145,33 @@ test("every file the plugin needs to run is in the payload",
   "an install is a copy of this tree: a file left untracked is a file the user does not get, and the failure lands at delegation time as exit 90 or a missing reference",
   () => {
     if (!hasRepo) return skip("no git repository here; what an install carries is decided in the checkout it was cut from");
-    // The fixed entries are the files no directory listing yields; skill pages and scripts come from
-    // the tree itself, so a file created and never `git add`ed is caught here rather than at a
-    // user's install.
-    const under = (rel) => fs.readdirSync(path.join(ROOT, rel)).filter((f) => f.endsWith(".mjs")).map((f) => `${rel}/${f}`);
+    // Fixed contract anchors at the root, plus recursive discovery across every skill's scripts,
+    // schemas, Codex invocation policy, and plugin agents so newly added files are covered on day one.
+    const walk = (relDir, pred) => {
+      const abs = path.join(ROOT, relDir);
+      if (!fs.existsSync(abs)) return [];
+      const out = [];
+      for (const e of fs.readdirSync(abs, { withFileTypes: true })) {
+        const rel = `${relDir}/${e.name}`;
+        if (e.isDirectory()) out.push(...walk(rel, pred));
+        else if (pred(e.name)) out.push(rel);
+      }
+      return out.sort();
+    };
+    const skillDirs = fs.readdirSync(path.join(ROOT, "skills"), { withFileTypes: true })
+      .filter((d) => d.isDirectory()).map((d) => `skills/${d.name}`).sort();
     const required = [
       ".claude-plugin/plugin.json",
-      "skills/codex/schemas/review-output.schema.json",
-      "skills/orchestrate/schemas/five-fields.schema.json",
+      "package.json",
       "skills/claude/adapter.json", "skills/codex/adapter.json", "skills/opencode/adapter.json",
       "LICENSE", "README.md",
       ...skillPages,
-      ...under(path.relative(ROOT, SCRIPTS)),
-      ...under("skills/claude/scripts"), ...under("skills/swarm/scripts"), ...under("skills/cleanup/scripts"),
-      ...under("skills/orchestrate/scripts"), ...under("skills/prepare-feedback/scripts"),
-      ...under("skills/review/scripts"), ...under("skills/design-to-code/scripts"),
+      ...skillDirs.flatMap((dir) => [
+        ...walk(`${dir}/scripts`, (n) => /\.(mjs|js|css)$/.test(n)),
+        ...walk(`${dir}/schemas`, (n) => n.endsWith(".json")),
+        ...(fs.existsSync(path.join(ROOT, dir, "agents/openai.yaml")) ? [`${dir}/agents/openai.yaml`] : []),
+      ]),
+      ...walk("agents", (n) => n.endsWith(".md")),
     ];
     // The suites are not in that list: they sit beside ROOT, and what installs is ROOT alone.
     const have = new Set(tracked ?? []);
