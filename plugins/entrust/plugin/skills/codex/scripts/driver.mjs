@@ -22,7 +22,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { createAgentTemp, agentTempAncestor, stateDirectory, TEMP_OWNER } from "../../../scripts/run.mjs";
+import { createAgentTemp, agentTempAncestor, stateDirectory, TEMP_OWNER } from "../../keeper/scripts/run.mjs";
 import { EXIT, canonical, insideByInode, parseRights, planWritesToRights, resolveModel, resolveRights, standingRules, within, writeRootProblem } from "../../orchestrate/scripts/drivers.mjs";
 import { DEADLINE_MS, deadlineMs, mailboxProblem, openMailbox, requestId } from "../../orchestrate/scripts/mailbox.mjs";
 import { shortName } from "./launch.mjs";
@@ -677,7 +677,7 @@ function passwdHome(what) {
   catch (e) { fail(EXIT.USAGE, `cannot resolve your home directory from the passwd database, which ${what} needs (${e.code ?? e.message}); this happens for a uid with no passwd entry`); }
 }
 
-// One base for everything in STATE_SUBDIRS, by plugin-root scripts/run.mjs rules: in the temporary
+// One base for everything in STATE_SUBDIRS, by skills/keeper/scripts/run.mjs rules: in the temporary
 // directory, not the home, so nothing outlives an uninstall. Resolved once, in readOpts, absolute or exit
 // 2 before a lock, a home or a worktree exists, rather than refused after the tokens are spent.
 let stateRoot = null;

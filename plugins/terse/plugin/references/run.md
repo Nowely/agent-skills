@@ -16,7 +16,7 @@ RUN=$(node "$SKILL_DIR/../../scripts/run.mjs" init ${RUN_ROOT:+--root "$RUN_ROOT
 Pass `RUN` in later commands and agent briefs; keep the owner's words in `purpose.md`, and name the path to the user
 and in the run's files (the next skill receives it from the user or `latest`). After compaction, recover the latest run
 with `node "$SKILL_DIR/../../scripts/run.mjs" latest ${RUN_ROOT:+--root "$RUN_ROOT"}`. If `contract.md` or `purpose.md`
-already exists in `RUN` or `RUN_ROOT` (for example from an upstream `entrust:recon` run), read it as settled
+already exists in `RUN` or `RUN_ROOT` (for example from an upstream `entrust:analyst` run), read it as settled
 requirements instead of re-asking answered questions. An audit's report goes into the repository only in the folder the
 user settles; every path in that report is relative to the repository. Running code in full mode still uses a disposable
 copy under the runtime's temporary root, even when the report directory is durable.

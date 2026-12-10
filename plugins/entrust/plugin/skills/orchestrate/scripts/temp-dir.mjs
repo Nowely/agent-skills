@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
-import { runCli } from "../../../scripts/run.mjs";
+import { runCli } from "../../keeper/scripts/run.mjs";
 
-export * from "../../../scripts/run.mjs";
+export * from "../../keeper/scripts/run.mjs";
 
 const isMain = (() => {
   try { return fs.realpathSync(process.argv[1] ?? "") === fileURLToPath(import.meta.url); }

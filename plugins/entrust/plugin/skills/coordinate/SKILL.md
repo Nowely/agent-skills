@@ -23,7 +23,7 @@ and use them to inform your decision.
 - **No solo edits without authority:** Present a concrete plan (and exact wording/diff for prompts, rules, or
   specs) before mutating tracked files or external state. Once approved, hand batched mechanical execution to
   `worker`.
-- **Keep `<run>` workspace:** Open or reuse `<run>` via [run.md](../../references/run.md) (`RUN="$(node "<skill-dir>/../../scripts/run.mjs" init)"`, which reuses `ENTRUST_TEMP_CONTEXT` or `--run <dir>`, and otherwise starts a fresh run; run `latest` after compaction or to pick up a prior standalone `/entrust:recon` run). Keep `<run>/plan.md` (Goal, Source-Attributed Decisions, Current Stage, Artifact Paths) beside `<run>/contract.md`, and keep briefs, diffs, and dumps inside `<run>`.
+- **Keep `<run>` workspace:** Open or reuse `<run>` via [run.md](../keeper/references/run.md) (`RUN="$(node "<skill-dir>/../keeper/scripts/run.mjs" init)"`, which reuses `ENTRUST_TEMP_CONTEXT` or `--run <dir>`, and otherwise starts a fresh run; run `latest` after compaction or to pick up a prior standalone `/entrust:analyst` run). Keep `<run>/plan.md` (Goal, Source-Attributed Decisions, Current Stage, Artifact Paths) beside `<run>/contract.md`, and keep briefs, diffs, and dumps inside `<run>`.
 
 ## Agents
 
@@ -33,7 +33,7 @@ Use host-native subagents by default.
   [Codex](../codex/references/models.md)); on other hosts, map `cheap` to the fast executor, `strong` to the strong /
   fast reviewer, and `top` to the top reasoning model.
 - **Explicitly pass reasoning effort** (taking precedence over indicative adapter defaults): pass `high` for
-  `strong`/`top` tasks (`recon`, code `worker`, deep `scout`, `critic`), and inherit coordinator effort or at least `medium`
+  `strong`/`top` tasks (`analyst`, code `worker`, deep `scout`, `critic`), and inherit coordinator effort or at least `medium`
   for `cheap` roles—never let subagents silently default to `low`.
 - Never silently substitute an unavailable model the user explicitly requested (ask with alternatives). If subagent
   delegation is unavailable, explicitly report that independent verification/critique did not run.
@@ -42,7 +42,7 @@ Use host-native subagents by default.
 
 | Agent | Runs when | Start | Tier | Brief |
 | --- | --- | --- | --- | --- |
-| `recon` | Step 1 when requirements, consumer API ergonomics, adaptive UI/UX flows, or cross-domain interactions are open or underspecified | default | `top` (`high`) | [recon/SKILL.md](../recon/SKILL.md) (`Delegated` mode): writes `<run>/contract.md`, returns `<= 3–4 KB` + numbered owner questions |
+| `analyst` | Step 1 when requirements, consumer API ergonomics, adaptive UI/UX flows, or cross-domain interactions are open or underspecified | default | `top` (`high`) | [analyst/SKILL.md](../analyst/SKILL.md) (`Delegated` mode): writes `<run>/contract.md`, returns `<= 3–4 KB` + numbered owner questions |
 | `scout` | Step 1 narrow mechanical lookups when requirements are already clear (or step up only for one isolated contract check) | default | `cheap` (step up: `strong`, `high`) | [briefs.md](references/briefs.md#scout): read-only discovery returning ≤ 3–4 KB facts + `path:line` |
 | `worker` | Step 3 execution after plan approval (verbatim edits, pure file moves, configs/docs, git/arc; step up for non-trivial production code, refactors, and tests) | default | `cheap` (step up: `strong`, `high`) | [briefs.md](references/briefs.md#worker): execution and scoped regression checks (Step 3) |
 | `verifier` | Step 4 independent checks on non-trivial changes (step up only when checking intricate contract invariants) | default | fresh `cheap` (step up: `strong`) | [briefs.md](references/briefs.md#verifier): final tree (`git status` + `git diff`), default-call test, coverage delta |
@@ -55,9 +55,9 @@ same-family blind spots.
 
 Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or `<run>/plan.md`.
 
-### 1. Discover (`recon` / `scout`)
+### 1. Discover (`analyst` / `scout`)
 - If `<run>/contract.md` already holds a settled contract (`Status: ready`), read it and skip re-discovery except for new deltas.
-- Otherwise, when requirements, consumer API ergonomics, adaptive UI/UX flows, or cross-domain interactions are open or underspecified, start `recon` (`Delegated` mode: point the brief to [recon/SKILL.md](../recon/SKILL.md), passing `<run>` path and raw user goal—no parent hypotheses). Present any numbered questions + recommendations from `recon` to the user before planning, and relay the owner's answers back into that `recon` thread (or a fresh `recon` with `--run <run>` after compaction) until `<run>/contract.md` reaches `Status: ready`.
+- Otherwise, when requirements, consumer API ergonomics, adaptive UI/UX flows, or cross-domain interactions are open or underspecified, start `analyst` (`Delegated` mode: point the brief to [analyst/SKILL.md](../analyst/SKILL.md), passing `<run>` path and raw user goal—no parent hypotheses). Present any numbered questions + recommendations from `analyst` to the user before planning, and relay the owner's answers back into that `analyst` thread (or a fresh `analyst` with `--run <run>` after compaction) until `<run>/contract.md` reaches `Status: ready`.
 - When requirements are already clear and settled, use `scout` for targeted lookups with the raw user goal and target sources—no parent hypotheses.
 - Require structured returns within **~3–4 KB** (facts, exact `path:line`, counts, SHAs); save long dumps to `<run>/extracts/` and return paths + summary.
 - Batch small related checks into one subagent run. Parallelize only genuinely heavy independent tasks; when an intermediate background result arrives, acknowledge in one short line without recapping.

@@ -165,8 +165,6 @@ test("every file the plugin needs to run is in the payload",
       "package.json",
       "skills/claude/adapter.json", "skills/codex/adapter.json", "skills/opencode/adapter.json",
       "LICENSE", "README.md",
-      ...walk("scripts", (n) => /\.(mjs|js|css)$/.test(n)),
-      ...walk("references", (n) => n.endsWith(".md")),
       ...skillPages,
       ...skillDirs.flatMap((dir) => [
         ...walk(`${dir}/scripts`, (n) => /\.(mjs|js|css)$/.test(n)),

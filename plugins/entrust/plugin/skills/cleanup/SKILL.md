@@ -25,7 +25,7 @@ exactly as the command printed it.
 1. Run the listing with the Bash description "List files left by
    entrust."
 
-       F="$(node "<skill-dir>/../../scripts/run.mjs" cleanup)" && node "<skill-dir>/scripts/cleanup.mjs" --list --json >"$F" && cat "$F" && echo "snapshot: $F"
+       F="$(node "<skill-dir>/../keeper/scripts/run.mjs" cleanup)" && node "<skill-dir>/scripts/cleanup.mjs" --list --json >"$F" && cat "$F" && echo "snapshot: $F"
 
    The helper gives each listing its own file at
    `<temp>/entrust/.cleanup/snapshot-<six random characters>/listing.json`,

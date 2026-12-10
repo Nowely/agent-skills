@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 // Behavioral checks for the plugin-root run workspace CLI/API (scripts/run.mjs), the orchestrate
-// temp-dir compatibility forwarder, and structural contracts for the recon and keeper skills.
+// temp-dir compatibility forwarder, and structural contracts for the analyst and keeper skills.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import * as runMod from "../plugin/scripts/run.mjs";
+import * as runMod from "../plugin/skills/keeper/scripts/run.mjs";
 import * as tempDirFwd from "../plugin/skills/orchestrate/scripts/temp-dir.mjs";
 import { ROOT, registry, runCases, spawnNode, summarize, tempDir } from "./lib/harness.mjs";
 
 const { cases: CASES, test } = registry();
-const RUN_CLI = path.join(ROOT, "scripts/run.mjs");
+const RUN_CLI = path.join(ROOT, "skills/keeper/scripts/run.mjs");
 const TEMP_DIR_FWD = path.join(ROOT, "skills/orchestrate/scripts/temp-dir.mjs");
 const PLUGIN_VERSION = JSON.parse(fs.readFileSync(path.join(ROOT, ".claude-plugin/plugin.json"), "utf8")).version;
 
@@ -256,20 +256,20 @@ test("orchestrate/scripts/temp-dir.mjs forwards all exports and CLI subcommands"
     return true;
   });
 
-test("recon SKILL.md fulfills mode, agent, workspace, and contract invariants",
-  "recon must remain model-invocable, top-tier aware, read-only, and grounded in the shared run workspace",
+test("analyst SKILL.md fulfills mode, agent, workspace, and contract invariants",
+  "analyst must remain model-invocable, top-tier aware, read-only, and grounded in the shared run workspace",
   () => {
-    const skillDir = path.join(ROOT, "skills/recon");
+    const skillDir = path.join(ROOT, "skills/analyst");
     const text = fs.readFileSync(path.join(skillDir, "SKILL.md"), "utf8");
     const checks = [
-      [/^name: recon$/m.test(text), "name: recon missing"],
+      [/^name: analyst$/m.test(text), "name: analyst missing"],
       [text.includes(`version: "${PLUGIN_VERSION}"`), `version "${PLUGIN_VERSION}" missing`],
-      [!/^disable-model-invocation:/m.test(text), "recon must remain model-invocable"],
-      [!fs.existsSync(path.join(skillDir, "agents/openai.yaml")), "recon should not ship agents/openai.yaml"],
+      [!/^disable-model-invocation:/m.test(text), "analyst must remain model-invocable"],
+      [!fs.existsSync(path.join(skillDir, "agents/openai.yaml")), "analyst should not ship agents/openai.yaml"],
       [/^## Modes$/m.test(text) && text.includes("`Interactive`") && text.includes("`Delegated`"), "Interactive/Delegated modes missing"],
       [/^## Agents$/m.test(text) && text.includes("../claude/references/models.md") && text.includes("../codex/references/models.md"), "Agents tier links missing"],
-      [text.includes("medium") && text.includes("Never let a delegated `recon` agent spawn another `top`-tier agent"), "delegation/effort guard missing"],
-      [text.includes("../../references/run.md") && text.includes("scripts/run.mjs") && text.includes("Status: draft"), "shared run workspace / initial draft state missing"],
+      [text.includes("medium") && text.includes("Never let a delegated `analyst` agent spawn another `top`-tier agent"), "delegation/effort guard missing"],
+      [text.includes("../keeper/references/run.md") && text.includes("../keeper/scripts/run.mjs") && text.includes("Status: draft"), "keeper run workspace / initial draft state missing"],
       [text.includes("Strictly read-only on the repository"), "read-only repo constraint missing"],
       ...["Status & Run", "Goal & Settled Requirements", "Usage / API / UX Contract", "Verified Facts & Precedents", "Explicit Non-Goals", "Checked Sources & Open Unknowns"]
         .map((h) => [text.includes(h), `contract.md section missing: ${h}`]),
@@ -290,7 +290,7 @@ test("keeper SKILL.md fulfills zero-subagent persistence and drift-check invaria
       [!fs.existsSync(path.join(skillDir, "agents/openai.yaml")), "keeper should not ship agents/openai.yaml"],
       [text.includes("Zero-subagent persistence") && text.includes("Edits no repository files"), "zero-subagent / read-only repo constraint missing"],
       [/^## Routes$/m.test(text) && /^## Save$/m.test(text) && /^## Restore$/m.test(text) && /^## List$/m.test(text), "Save/Restore/List sections missing"],
-      [text.includes("../../references/run.md") && text.includes("scripts/run.mjs"), "shared run workspace reference missing"],
+      [text.includes("](references/run.md)") && text.includes('"<skill-dir>/scripts/run.mjs"'), "keeper run workspace reference missing"],
       [text.includes("state.md") && text.includes("contract.md") && text.includes("Status: draft"), "state.md/contract.md/Status: draft references missing"],
       [text.includes("git status --short") && text.includes("git rev-parse --short HEAD") && text.includes("VCS: none"), "git drift / VCS fallback missing"],
       [text.includes("RUNS=none") && text.includes("../cleanup/SKILL.md") && text.includes("<state>/retro/"), "RUNS=none, cleanup link, or retro separation missing"],

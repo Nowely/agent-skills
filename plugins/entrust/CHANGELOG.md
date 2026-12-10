@@ -7,12 +7,12 @@ forensics remain in the repository references and release notes.
 
 ### Added
 
-- Add model-invocable `recon` (`top`-tier task discovery, real API/UX stress-testing, decision-tree grilling, and persistent `<run>/contract.md` output for `coordinate`, `design-to-code`, and `review`).
-- Add model-invocable `keeper` (zero-subagent checkpoints, `<run>/state.md` handoffs, and compaction recovery) alongside the plugin-root workspace layer (`scripts/run.mjs` and `references/run.md`).
+- Add model-invocable `analyst` (`top`-tier task analysis, real API/UX stress-testing, decision-tree grilling, and persistent `<run>/contract.md` output for `coordinate`, `design-to-code`, and `review`).
+- Add model-invocable `keeper` owning the shared run-workspace layer (`skills/keeper/scripts/run.mjs` and `references/run.md`) for zero-subagent checkpoints, `<run>/state.md` handoffs, and compaction recovery.
 
 ### Changed
 
-- Wire `coordinate`, `design-to-code`, `review`, `rnd`, `retro`, and `cleanup` to the shared plugin-root run workspace (`scripts/run.mjs`) and consume `<run>/contract.md` during planning, UI builds, verification, and review.
+- Wire `coordinate`, `design-to-code`, `review`, `rnd`, `retro`, and `cleanup` to `keeper`'s shared run workspace (`skills/keeper/scripts/run.mjs`) and consume `<run>/contract.md` during planning, UI builds, verification, and review.
 
 ## 0.59.0 — 2026-12-10
 

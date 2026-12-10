@@ -33,7 +33,7 @@ import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { EXIT, VERSION, canonPath, dropReclaimMarker, holderAlive, holdsReclaimMarker, reclaimable,
          takeReclaimMarker } from "../../codex/scripts/driver.mjs";
-import { TEMP_KINDS, TEMP_OWNER, TEMP_CONTEXT, PATH_KEY, STATE_DIR_NAME } from "../../../scripts/run.mjs";
+import { TEMP_KINDS, TEMP_OWNER, TEMP_CONTEXT, PATH_KEY, STATE_DIR_NAME } from "../../keeper/scripts/run.mjs";
 
 // A removal that was attempted and failed. The other three codes are the driver's own.
 const EXIT_FAILED = 1;
