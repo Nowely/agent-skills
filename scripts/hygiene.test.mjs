@@ -11,7 +11,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { listChangelogSections, validateReleaseNotes } from "./release.mjs";
+import { listChangelogSections, validateChangelogHeadings, validateReleaseNotes } from "./release.mjs";
 
 const DEFAULT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const MAX_FILE_BYTES = 512 * 1024;
@@ -196,7 +196,12 @@ export function checkInvocationPolicy(root) {
       let implicitValue = null;
       if (hasOpenai) {
         const raw = fs.readFileSync(openaiPath, "utf8");
-        const m = /^policy:\r?\n {2}allow_implicit_invocation:\s*(true|false)\r?\n?$/.exec(raw);
+        const normalized = raw
+          .split(/\r?\n/)
+          .map((line) => line.replace(/(?:^|\s)#.*$/, ""))
+          .filter((line) => !/^[ \t]*$/.test(line))
+          .join("\n");
+        const m = /^policy:[ \t]*\n {2}allow_implicit_invocation:[ \t]*(true|false)[ \t]*$/.exec(normalized);
         if (!m) {
           problems.push(`${openaiRel}: malformed policy YAML (expected "policy:\\n  allow_implicit_invocation: true|false")`);
           continue;
@@ -297,13 +302,14 @@ export function checkTrackedHygiene(root, opts = {}) {
       tracked = ls.stdout.split("\0").filter(Boolean);
     }
     if (!ignoredTracked) {
-      const ig = git(["ls-files", "-i", "-c", "--exclude-standard", "-z"]);
+      const ig = git(["ls-files", "-i", "-c", "--exclude-per-directory=.gitignore", "-z"]);
       if (ig.status !== 0) return [`git ls-files -i -c failed: ${ig.stderr.trim()}`];
       ignoredTracked = ig.stdout.split("\0").filter(Boolean);
     }
   }
 
   for (const f of ignoredTracked) {
+    if (FIXTURE_NODE_MODULES_RE.test(f)) continue;
     problems.push(`${f}: tracked by git but ignored by .gitignore`);
   }
 
@@ -346,6 +352,7 @@ export function checkChangelogs(root) {
     const full = path.join(root, rel);
     if (!fs.existsSync(full)) continue;
     const text = fs.readFileSync(full, "utf8");
+    problems.push(...validateChangelogHeadings(text, { label: rel }));
     const sections = listChangelogSections(text);
     if (sections.length === 0) {
       problems.push(`${rel}: has no ## release sections`);
@@ -466,6 +473,12 @@ function runSuite() {
       assert.deepEqual(checkInvocationPolicy(root), []);
 
       const yPath = path.join(root, "plugins/demo/plugin/skills/alpha/agents/openai.yaml");
+      fs.writeFileSync(yPath, "# Codex invocation policy\n\npolicy: # section comment\n  # explicit only\n  allow_implicit_invocation: false # disable implicit trigger\n\n");
+      assert.deepEqual(checkInvocationPolicy(root), []);
+
+      fs.writeFileSync(yPath, "policy:\n  allow_implicit_invocation: false\nextra: true\n");
+      assert.ok(checkInvocationPolicy(root).some((e) => e.includes("malformed policy YAML")));
+
       fs.writeFileSync(yPath, "policy:\n  allow_implicit_invocation: true\n");
       assert.ok(checkInvocationPolicy(root).some((e) => e.includes("expected false")));
 
@@ -525,7 +538,10 @@ function runSuite() {
     ]);
     const problems = checkTrackedHygiene("/unused", {
       tracked,
-      ignoredTracked: ["debug.log"],
+      ignoredTracked: [
+        "debug.log",
+        "plugins/entrust/evals/review/cases/slot-edit/head/node_modules/@acme/forms/index.js",
+      ],
       sizeOf: (f) => sizes.get(f) ?? 100,
     });
     assert.ok(problems.some((e) => e.startsWith("debug.log: tracked by git but ignored")));
@@ -538,6 +554,44 @@ function runSuite() {
     assert.ok(!problems.some((e) => e.includes("slot-edit/head/node_modules/")));
     assert.ok(!problems.some((e) => e.includes("vendor/shiki.mjs")));
     assert.ok(!problems.some((e) => e.startsWith("README.md:")));
+  });
+
+  test("tracked hygiene ignores personal core.excludesFile while catching repo .gitignore collisions", () => {
+    const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), "hygiene-excludes-"));
+    const repo = path.join(sandbox, "repo");
+    const excludes = path.join(sandbox, "personal-ignore");
+    const git = (args) => {
+      const res = spawnSync("git", ["-C", repo, ...args], {
+        encoding: "utf8",
+        env: {
+          ...process.env,
+          GIT_AUTHOR_NAME: "Test",
+          GIT_AUTHOR_EMAIL: "test@example.com",
+          GIT_COMMITTER_NAME: "Test",
+          GIT_COMMITTER_EMAIL: "test@example.com",
+        },
+      });
+      assert.equal(res.status, 0, `git ${args.join(" ")} failed: ${res.stderr}`);
+      return res.stdout;
+    };
+    try {
+      fs.writeFileSync(excludes, "README.md\nnode_modules/\n", "utf8");
+      write(repo, ".gitignore", "*.log\nnode_modules/\n");
+      write(repo, "README.md", "# Repo\n");
+      write(repo, "app.log", "log\n");
+      write(repo, "plugins/entrust/evals/review/cases/slot-edit/head/node_modules/@acme/forms/index.js", "export {};\n");
+      git(["init", "-q"]);
+      git(["config", "core.excludesFile", excludes]);
+      git(["add", "-f", "."]);
+      git(["commit", "-q", "-m", "Init"]);
+
+      const problems = checkTrackedHygiene(repo);
+      assert.ok(problems.some((e) => e === "app.log: tracked by git but ignored by .gitignore"));
+      assert.ok(!problems.some((e) => e.startsWith("README.md:")));
+      assert.ok(!problems.some((e) => e.includes("slot-edit/head/node_modules/")));
+    } finally {
+      fs.rmSync(sandbox, { recursive: true, force: true });
+    }
   });
 
   test("changelog check enforces release-notes rules across Unreleased and historical sections while allowing big clean releases", () => {
@@ -586,6 +640,10 @@ function runSuite() {
         "",
         `- ${"a".repeat(401)}`,
         "",
+        "## Fixed",
+        "",
+        "- Mistyped level-2 heading.",
+        "",
         "## 0.9.0 — 2026-11-01",
         "",
         "- Known issues: see ISSUES.md.",
@@ -593,6 +651,7 @@ function runSuite() {
       write(root, "plugins/demo/CHANGELOG.md", badBody);
       const errs = checkChangelogs(root);
       assert.ok(errs.some((e) => e.includes("Unreleased") && e.includes('disallowed heading "### Validation"')));
+      assert.ok(errs.some((e) => e.includes('unexpected changelog heading "## Fixed"')));
       assert.ok(errs.some((e) => e.includes("internal repository paths")));
       assert.ok(errs.some((e) => e.includes("internal defect/decision IDs (E141, D12)")));
       assert.ok(errs.some((e) => e.includes("use \"- \" bullets")));

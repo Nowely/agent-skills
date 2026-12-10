@@ -10,8 +10,8 @@ Evaluated whether a **Fable** coordinator matches or outperforms an **Opus** coo
 
 ## Stage 2 Outcome
 
-- **Raw letter-keyed total (`8` scored points):** **Fable `8 / 8`** vs **Opus `5 / 8`**.
-- **Reason-adjusted delta:** Three scored points were keyed directly to historical coordinator recommendations accepted by the owner (matching by construction). Evaluating underlying rationales showed `DP5` had no practical distinction, narrowing the real model difference strictly to **`DP1` and `DP4`**.
+- **Raw letter-keyed total (`8` scored points; `11/11` vs `8/11` overall):** **Fable `8 / 8`** vs **Opus `5 / 8`**.
+- **Reason-adjusted delta:** `DP2`, `DP9`, and `DP10` were excluded from the `8` scored points because both models matched on historical coordinator recommendations accepted by the owner (leaving `11/11` vs `8/11` across all `11` points). Evaluating underlying rationales across the remaining differences showed `DP5` had no practical distinction, narrowing the real model difference strictly to **`DP1` and `DP4`**.
 - **Limits:** Offline closed-choice decision points measure isolated single-turn judgment (`n = 1` setup), not multi-turn coordinator discipline, cost variance, or compaction recovery (`2026-12-03-coordinator-efficiency.md` noted `1` live Fable session required `5` owner corrections).
 
 ## Next Step

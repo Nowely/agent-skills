@@ -31,9 +31,9 @@ Enable a single session coordinator to plan multi-step work, delegate bounded ex
 | --- | --- | --- |
 | [`orchestrate`](plugin/skills/orchestrate/SKILL.md) | Full multi-agent lifecycle: plan approval, bounded fan-out, independent verification, attributed synthesis, and mechanical single-worker route. | Owns shared role definitions and approval policy; delegates host-specific dispatch to adapters. |
 | [`coordinate`](plugin/skills/coordinate/SKILL.md) | Lean host-native coordinator: keeps architecture and final synthesis in the main model while batching read/build/verify subagents. | Lightweight alternative when full external-adapter setup and state cards are unnecessary. |
-| [`proxy`](plugin/skills/proxy/SKILL.md) | Hands full Claude Code execution off on confirmation while relaying messages inside the existing session journal. | Claude host relay only; does not replace `orchestrate` multi-host planning. |
+| [`proxy`](plugin/skills/proxy/SKILL.md) | Explicit `/entrust:proxy` (Claude Code) or `$entrust:proxy` (Codex) handoff for Claude-only execution while relaying messages in the active session journal. | Executes only on Claude models after explicit confirmation; does not replace `orchestrate` multi-host planning. |
 | [`swarm`](plugin/skills/swarm/SKILL.md) | High-fan-out batch map-reduce (up to 50 uniform units) from an approved plan or explicit command. | Strictly homogeneous parallel unit processing; unsuitable for interdependent design tasks. |
-| [`advisor`](plugin/skills/advisor/SKILL.md) | One-shot top-tier second opinion on a single decision on the host's active models. | Advisory only; mutates no files and manages no worker lifecycle. |
+| [`advisor`](plugin/skills/advisor/SKILL.md) | Standing top-tier second-opinion thread consulted across all material decisions in scope without per-question approval. | Advisory only; mutates no files and manages no worker lifecycle. |
 
 ### Review, UI & Skill Engineering
 
@@ -42,7 +42,7 @@ Enable a single session coordinator to plan multi-step work, delegate bounded ex
 | [`review`](plugin/skills/review/SKILL.md) | Evidence-grounded review across behavior, necessity, design, and tests (`multi` by default for unreviewed whole skills; single reviewer for code or continuation updates), with optional interactive HTML UI. | Evaluates changes and skill meanings without silently rewriting the author's branch. |
 | [`rnd`](plugin/skills/rnd/SKILL.md) | Portable method for researching, evaluating, retro-auditing, creating, or revising agent skills under structural checks, fresh readers, and post-run reflection audits. | Repository-agnostic workflow; must not embed repo-specific storage paths inside its installed payload. |
 | [`design-to-code`](plugin/skills/design-to-code/SKILL.md) | Numeric layout/frame verification loop comparing live renders against design packs, overflow sweeps, and explicit deviation ledgers. | Targets Figma/screenshot fidelity and CSS layout invariants; does not invent visual design. |
-| [`prepare-feedback`](plugin/skills/prepare-feedback/SKILL.md) | Extracts sanitized interaction episodes from local host session stores for `entrust` and `terse` retrospectives. | Read/extract preparation only; leaves privacy filtering and skill edits to `rnd` and `AGENTS.md`. |
+| [`prepare-feedback`](plugin/skills/prepare-feedback/SKILL.md) | Extracts sanitized interaction episodes from local host session stores and runs an independent privacy check before report output. | Read-only extraction for retrospectives; leaves skill evaluation and edits to `rnd` and `AGENTS.md`. |
 | [`cleanup`](plugin/skills/cleanup/SKILL.md) | Enumerates and removes stale `entrust` temp/state artifacts on the local machine with user confirmation. | Local maintenance only; never alters git working trees or plugin installations. |
 
 ### Host Adapters

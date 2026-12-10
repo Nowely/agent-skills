@@ -4,6 +4,8 @@ One procedure for every plugin in the marketplace. Releases use annotated `<plug
 releases. Never move or recreate a published tag, and never publish from an unclean tree.
 
 > Entrust tags start at `entrust@0.16.0`; earlier `codex-delegate@*` tags are the same plugin under its previous name.
+>
+> GitHub Releases before 2026-12-09 were retrospectively synced to the cleaned `main` changelogs; the original release text stays in git history on the immutable tag commits.
 
 **A request to release is the go-ahead.** When the owner asks for a release, it starts at once and runs to the end.
 The request covers the push, the PR, the squash merge, the tag and the GitHub release: no further approval, no
