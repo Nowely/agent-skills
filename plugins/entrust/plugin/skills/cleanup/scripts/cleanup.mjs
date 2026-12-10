@@ -260,10 +260,30 @@ function resolveRoots() {
   const config = process.env.CLAUDE_CONFIG_DIR || (home ? path.join(home, ".claude") : null);
   const cwd = path.resolve(process.cwd());
   const project = canonPath(cwd) ?? cwd;
+  // Match run.mjs's resolveProject(cwd) (git rev-parse --show-toplevel) without spawning git:
+  // walking upward from canonical cwd recognizes workspaces created at the repo root when cleanup
+  // runs inside a subdirectory, while never looking downward into child repositories.
+  const gitToplevel = (dir) => {
+    if (!dir) return null;
+    for (let at = dir; ; at = path.dirname(at)) {
+      if (path.basename(at) === ".git") return null;
+      const dot = path.join(at, ".git");
+      const st = statAt(dot);
+      if (!st.ok) return null;
+      if (st.value !== null && !st.value.isSymbolicLink()) {
+        if (st.value.isDirectory()) return at;
+        if (st.value.isFile() && /^gitdir:\s*\S+/m.test(textAt(dot).value ?? "")) return at;
+      }
+      if (path.dirname(at) === at) return null;
+    }
+  };
+  const workspaceProject = gitToplevel(project) ?? project;
   const r = {
     state, tmp, tmpSource: tmpFromEnv ? "TMPDIR" : `os.tmpdir() (TMPDIR ${tmpFallback})`,
     tmpFallback, config, project,
     projectName: path.basename(project) || project,
+    workspaceProject,
+    workspaceProjectName: path.basename(workspaceProject) || workspaceProject,
     projectSlug: slug(project),
     projectsDir: config === null ? null : path.join(config, "projects"),
     dataDir: config === null ? null : path.join(config, "plugins", "data"),
@@ -675,7 +695,7 @@ function listArtifacts(roots, owned, ps, agents, projects) {
     for (const run of namesIn(path.join(base, project)).sort()) {
       if (!PATH_KEY.test(project) && !groupedRun(path.join(base, project, run))) continue;
       const rec = workspaceRecord(roots, path.join(base, project, run), project, run);
-      const wsOurs = rec === null ? true : canonLoose(rec.projectRoot) === roots.project;
+      const wsOurs = rec === null ? true : canonLoose(rec.projectRoot) === roots.workspaceProject;
       for (const kind of TEMP_KINDS) category([project, run, kind], kind, wsOurs);
     }
   }
@@ -741,7 +761,7 @@ function listWorkspaces(roots, owned, ps, agents, projects) {
       const rec = workspaceRecord(roots, runDir, project, run);
       if (rec === null) continue;
       const canonProj = canonLoose(rec.projectRoot);
-      const ours = canonProj !== null && canonProj === roots.project;
+      const ours = canonProj !== null && canonProj === roots.workspaceProject;
       const emptyScratch = isEmptyScratchRun(runDir, rec);
       const row = scratchRow("workspace", roots.T, ["entrust", project, run], runDir,
         { project, run, ours, emptyScratch, key: `${project}/${run}`,
@@ -1184,7 +1204,7 @@ function nameRow(roots, row) {
     case "report":
       return `the standalone report from run ${JSON.stringify(row.run)}`;
     case "workspace": {
-      const where = row.ours ? roots.projectName : "another project";
+      const where = row.ours ? roots.workspaceProjectName : "another project";
       const numbered = /^run-(\d+)$/.exec(row.run);
       const d = numbered ? null : dateInName(row.run);
       const what = numbered ? `run ${numbered[1]}`

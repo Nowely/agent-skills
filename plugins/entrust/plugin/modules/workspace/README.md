@@ -23,7 +23,7 @@ In bash commands below, `<workspace-dir>` is `modules/workspace/` inside the ins
 | File / dir | Owner | Role |
 | --- | --- | --- |
 | `contract.md` | `analyst` (or checkpoint) | Settled contract (`Status: draft \| gaps \| ready` and six standard sections below) |
-| `state.md` | workflow checkpoint | Handoff snapshot across compactions or sessions (`git` state, completed/remaining, next step, artifact paths) |
+| `state.md` | workflow checkpoint | Handoff snapshot across compactions or sessions (VCS state, completed/remaining, next step, artifact paths) |
 | `plan.md` / `card.md` | `coordinate` / `orchestrate` | Active execution plan, stage state, and worker launch tracking |
 | `extracts/`, `brief-*.md`, `attempt-*.diff` | `analyst`, `coordinate` | Raw discovery dumps, delegated briefs, and versioned diffs |
 | `checks/`, `ledgers/` | `capture-check`, drivers, `coordinate` | Captured check output logs and compact check receipts |
@@ -36,8 +36,8 @@ Run noisy builds or test suites via `node "<workspace-dir>/capture-check.mjs" --
 
 ## Checkpoints and recovery
 
-- **Saving `<run>/state.md`:** Capture current git state (`git rev-parse --abbrev-ref HEAD`, `git rev-parse --short HEAD`, `git status --short`; outside git record `VCS: none`). If `<run>/plan.md` exists, reference it instead of duplicating stage progress; otherwise record verbatim user goal, settled decisions, completed vs remaining work, open blockers, exact absolute paths to active workspace files, concrete next step, and pending checks. Never write secrets or private host credentials.
-- **Resuming after compaction or across sessions:** Run `latest` (or `list` if multiple tasks share the repo), verify the workspace matches the current task, read `<run>/contract.md`, `<run>/state.md`, and `<run>/plan.md` (or `card.md`) when present, and compare saved git state against current branch/`HEAD`/dirty tree to call out any drift before acting.
+- **Saving `<run>/state.md`:** Capture current VCS state when the workspace is tracked by a VCS (for git: `git rev-parse --abbrev-ref HEAD`, `git rev-parse --short HEAD`, `git status --short`; use equivalent branch/revision/status commands for other VCSes, and record `VCS: none` only when no VCS tracks the workspace). If `<run>/plan.md` exists, reference it instead of duplicating stage progress; otherwise record verbatim user goal, settled decisions, completed vs remaining work, open blockers, exact absolute paths to active workspace files, concrete next step, and pending checks. Never write secrets or private host credentials.
+- **Resuming after compaction or across sessions:** Run `latest` (or `list` if multiple tasks share the repo), verify the workspace matches the current task, read `<run>/contract.md`, `<run>/state.md`, and `<run>/plan.md` (or `card.md`) when present, and compare saved VCS state against current branch/revision/working tree to call out any drift before acting.
 
 ## contract.md schema
 

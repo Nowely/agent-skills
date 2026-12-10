@@ -231,9 +231,12 @@ export function listRuns({ cwd = process.cwd(), root = os.tmpdir(), limit = 10 }
   if (!Number.isInteger(limit) || limit < 1) throw new Error(`limit must be a positive integer, got ${JSON.stringify(limit)}`);
   const realRoot = existingRoot(root);
   if (!realRoot) return [];
-  const entrustDir = existingDirectory(path.join(realRoot, "entrust"));
-  if (!entrustDir) return [];
   const { projectRoot, project } = resolveProject(cwd);
+  const prior = inheritedContext(realRoot, { create: false });
+  const scanRoot = prior && prior.projectRoot === projectRoot ? existingRoot(prior.root) : realRoot;
+  if (!scanRoot) return [];
+  const entrustDir = existingDirectory(path.join(scanRoot, "entrust"));
+  if (!entrustDir) return [];
   const projectDir = existingDirectory(path.join(entrustDir, project));
   if (!projectDir) return [];
 

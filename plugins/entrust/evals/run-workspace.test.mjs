@@ -57,6 +57,7 @@ test("scripts/run.mjs init creates and reuses run workspace and validates --run"
     const agentScope = path.join(runPath, "agents", "agent-123");
     fs.mkdirSync(agentScope, { recursive: true });
     fs.writeFileSync(path.join(agentScope, runMod.TEMP_OWNER), JSON.stringify({ version: 1, kind: "agents", pid: process.pid }) + "\n");
+    fs.writeFileSync(path.join(runPath, "contract.md"), "# Saved contract\n");
     const rNarrow = await runCliProc(["init"], {
       tmp: agentScope,
       cwd: proj,
@@ -65,6 +66,26 @@ test("scripts/run.mjs init creates and reuses run workspace and validates --run"
     });
     if (rNarrow.code !== 0 || rNarrow.out.trim() !== fs.realpathSync(runPath)) {
       return `init returned narrowed agent scope instead of run dir: out=${rNarrow.out} err=${rNarrow.err}`;
+    }
+    for (const [label, childCtx] of [["parent-scope", ctx], ["agent-scope", { ...ctx, scope: fs.realpathSync(agentScope) }]]) {
+      const rNarrowLatest = await runCliProc(["latest"], {
+        tmp: agentScope,
+        cwd: proj,
+        unsetEnv: [],
+        env: { ENTRUST_TEMP_CONTEXT: JSON.stringify(childCtx) },
+      });
+      if (rNarrowLatest.code !== 0 || rNarrowLatest.out.trim() !== `RUN=${fs.realpathSync(runPath)}\nARTIFACTS=contract.md`) {
+        return `latest failed under narrowed TMPDIR (${label}): code=${rNarrowLatest.code} out=${JSON.stringify(rNarrowLatest.out)} err=${rNarrowLatest.err}`;
+      }
+      const rNarrowList = await runCliProc(["list"], {
+        tmp: agentScope,
+        cwd: proj,
+        unsetEnv: [],
+        env: { ENTRUST_TEMP_CONTEXT: JSON.stringify(childCtx) },
+      });
+      if (rNarrowList.code !== 0 || !rNarrowList.out.includes(` | ${fs.realpathSync(runPath)} | contract.md`)) {
+        return `list failed under narrowed TMPDIR (${label}): code=${rNarrowList.code} out=${JSON.stringify(rNarrowList.out)} err=${rNarrowList.err}`;
+      }
     }
 
     const otherProj = path.join(base, "other-proj");
@@ -77,6 +98,15 @@ test("scripts/run.mjs init creates and reuses run workspace and validates --run"
     });
     if (rForeignCtx.code !== 0 || rForeignCtx.out.trim() === fs.realpathSync(runPath)) {
       return `init reused foreign project context: out=${rForeignCtx.out}`;
+    }
+    const rForeignLatest = await runCliProc(["latest"], {
+      tmp: agentScope,
+      cwd: otherProj,
+      unsetEnv: [],
+      env: { ENTRUST_TEMP_CONTEXT: JSON.stringify({ ...ctx, scope: fs.realpathSync(agentScope) }) },
+    });
+    if (rForeignLatest.code !== 0 || rForeignLatest.out.trim() !== "RUN=none\nARTIFACTS=none") {
+      return `latest leaked foreign project under narrowed TMPDIR: out=${JSON.stringify(rForeignLatest.out)}`;
     }
 
     const deletedRun = (await runCliProc(["init"], { tmp, cwd: proj })).out.trim();

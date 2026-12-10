@@ -2763,6 +2763,46 @@ test("63 · run workspaces reject parent-cwd ownership, protect state-backed/sym
     return m.done();
   });
 
+test("64 · running cleanup from a git repository subdirectory recognizes the repo-root workspace without spawning git",
+  "run.mjs anchors workspaces to the git toplevel, so listing from a subdirectory must not classify the same repo's workspace as foreign",
+  async () => {
+    const w = makeWorld("workspace-subdir"), m = misses();
+    const runScript = path.join(ROOT, "modules", "workspace", "run.mjs");
+    const repo = path.join(w.root, "sub-repo");
+    const nested = path.join(repo, "packages", "web");
+    fs.mkdirSync(nested, { recursive: true });
+    const g = spawnSync("git", ["-C", repo, "init", "-q"], { encoding: "utf8" });
+    if (g.status !== 0) return skip("git init unavailable");
+
+    const initOut = spawnSync(process.execPath, [runScript, "init", "--cwd", nested], {
+      cwd: nested, encoding: "utf8", env: { ...process.env, TMPDIR: w.tmp, ENTRUST_TEMP_CONTEXT: "" },
+    });
+    if (initOut.status !== 0) return `run.mjs init failed: ${initOut.stderr || initOut.stdout}`;
+    const ws = fs.realpathSync(initOut.stdout.trim());
+    fs.writeFileSync(path.join(ws, "contract.md"), "# Contract\n");
+    const leaf = plantArtifact(w, "checks", "check-sub", { pid: DEAD_PID }, [path.basename(repo), path.basename(ws), "checks"]);
+
+    const shim = path.join(w.root, "no-git-bin"), marker = path.join(w.root, "git-called");
+    fs.mkdirSync(shim);
+    fs.writeFileSync(path.join(shim, "git"), `#!/bin/sh\necho "$*" >> ${JSON.stringify(marker)}\nexit 1\n`, { mode: 0o755 });
+    const env = { PATH: `${shim}:${process.env.PATH}` };
+
+    const subSnap = await snapshot(w, { cwd: nested, env });
+    const badSub = need(w, subSnap); if (badSub) return badSub;
+    m.ok(!fs.existsSync(marker), "cleanup spawned git while resolving workspace ownership");
+    const wsRow = rowAt(subSnap.j, ws), leafRow = rowAt(subSnap.j, leaf);
+    m.ok(wsRow?.kind === "workspace" && wsRow.selectable && !wsRow.proposed && wsRow.name.includes("in sub-repo"),
+      `subdir workspace not ours: ${JSON.stringify(wsRow)}`);
+    m.ok(leafRow?.kind === "artifact" && leafRow.proposed, `subdir workspace check leaf not ours: ${JSON.stringify(leafRow)}`);
+
+    const parentSnap = await snapshot(w, { cwd: w.root, env });
+    const badParent = need(w, parentSnap); if (badParent) return badParent;
+    const parentWsRow = rowAt(parentSnap.j, ws);
+    m.ok(parentWsRow?.kind === "workspace" && !parentWsRow.selectable && !parentWsRow.proposed && /another project/.test(parentWsRow.name),
+      `parent above repo claimed child workspace: ${JSON.stringify(parentWsRow)}`);
+    return m.done();
+  });
+
 const failed = await runCases(CASES);
 for (const c of kids) { try { c.kill("SIGKILL"); } catch { /* already gone */ } }
 process.exit(summarize(failed, CASES.length));
