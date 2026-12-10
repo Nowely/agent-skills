@@ -3,7 +3,7 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
-## Unreleased
+## 0.58.5 — 2026-12-10
 
 - Add `agents/openai.yaml` (`allow_implicit_invocation: false`) to the six explicit-only skills (`advisor`, `cleanup`, `coordinate`, `prepare-feedback`, `review`, `swarm`) so Codex matches `disable-model-invocation: true`.
 - List `coordinate` in `plugins/entrust/plugin/README.md`.
