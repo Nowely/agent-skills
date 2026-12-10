@@ -23,11 +23,11 @@ and use them to inform your decision.
 - **No solo edits without authority:** Present a concrete plan (and exact wording/diff for prompts, rules, or
   specs) before mutating tracked files or external state. Once approved, hand batched mechanical execution to
   `worker`.
-- **Keep `<run>` workspace:** Recover or attach to `<run>` across turns via [run.md](../keeper/references/run.md): run `latest` first to pick up an active `/entrust:analyst` or `/entrust:keeper` run (or after compaction), and run `RUN="$(node "<skill-dir>/../keeper/scripts/run.mjs" init)"` only when no matching run exists (`ENTRUST_TEMP_CONTEXT` carries only inside spawned child process trees). Keep `<run>/plan.md` (Goal, Source-Attributed Decisions, Current Stage, Artifact Paths) beside `<run>/contract.md`, and keep briefs, diffs, and dumps inside `<run>`.
+- **Keep `<run>` workspace:** Recover or attach to `<run>` across turns via [workspace](../../modules/workspace/README.md): run `latest` first to pick up an active `/entrust:analyst` or checkpointed run (or after compaction), and run `RUN="$(node "<skill-dir>/../../modules/workspace/run.mjs" init)"` only when no matching run exists (`ENTRUST_TEMP_CONTEXT` carries only inside spawned child process trees). Keep `<run>/plan.md` (Goal, Source-Attributed Decisions, Current Stage, Artifact Paths) beside `<run>/contract.md`, and keep briefs, diffs, and dumps inside `<run>`.
 
 ## Agents
 
-Use host-native subagents by default.
+Use host-native subagents by default. When the user explicitly names a non-native model or external provider, route it via [shared adapter routing](../../modules/adapter/README.md#provider-and-model-routing).
 
 - Map `Tier` through the active host's adapter ([Claude](../claude/references/models.md),
   [Codex](../codex/references/models.md)); on other hosts, map `cheap` to the fast executor, `strong` to the strong /

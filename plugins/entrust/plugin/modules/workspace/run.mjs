@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const TEMP_KINDS = ["checks", "swarm", "cleanup", "evals", "agents"];
+export const TEMP_KINDS = ["checks", "cleanup", "evals", "agents"];
 export const TEMP_OWNER = ".entrust-owner.json";
 export const TEMP_CONTEXT = ".entrust-run.json";
 export const PATH_KEY = /^[a-zA-Z0-9._-]+-[a-f0-9]{12}$/;

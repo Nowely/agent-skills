@@ -17,7 +17,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { findRunDir, TEMP_CONTEXT } from "./temp-dir.mjs";
+import { findRunDir, TEMP_CONTEXT } from "../../../modules/workspace/run.mjs";
 
 const SHOW_LINES = 20;
 export const TIERS = ["top", "strong", "cheap", "bulk", "relay"];

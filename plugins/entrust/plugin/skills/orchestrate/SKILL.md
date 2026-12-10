@@ -25,7 +25,7 @@ user conversation and the synthesis; agents do the work.
 
 - Never read sources whole, edit the tree, or run the project's checks, tests or builds.
 - You may run short commands that name a brief's inputs (for example `ls`, `git status`, `git log`, `git diff --stat`,
-  `grep -l`, `wc`), at most 20 lines of output each, and `temp-dir.mjs`, `card.mjs`, `lint-draft.mjs`, `adapter-status.mjs`,
+  `grep -l`, `wc`), at most 20 lines of output each, and `run.mjs`, `card.mjs`, `lint-draft.mjs`, `adapter-status.mjs`,
   the measurement its host's adapter names, and, for a provider the user named, the launcher's `--plan`, `--new`, `--decide`, `--handback`, `--status`,
   `--pending` and `--stop`.
 - You may write your card, briefs and draft under your temporary directory; read the agents'
@@ -43,10 +43,10 @@ actions.
 Resuming: when a card for this task exists (after a compaction or a re-invocation), do not run step 1: run
 `node "<skill-dir>/scripts/card.mjs" show --card <scope>/card.md` and `check` (it lists stopped launches), re-read the
 contract and the card's Plan and Standing sections by range, and open the page of the step the run is at, as the
-card's launch rows and decisions show it, and continue the approved work without planning again. If the path is lost, find it: `ls -dt <temp>/entrust/<project>/*/` (<temp>: the system temporary directory `temp-dir.mjs` uses; <project>: the repository's folder name) lists the
+card's launch rows and decisions show it, and continue the approved work without planning again. If the path is lost, find it: `ls -dt <temp>/entrust/<project>/*/` (<temp>: the system temporary directory `run.mjs` uses; <project>: the repository's folder name) lists the
 newest runs and `grep -l` of the request's first words over their `request.txt` names this task's; ask the user only if that fails.
 
-1. Start one temporary context with `node "<skill-dir>/scripts/temp-dir.mjs" run`, `<skill-dir>` this skill's
+1. Start one temporary context with `node "<skill-dir>/../../modules/workspace/run.mjs" run` ([workspace](../../modules/workspace/README.md)), `<skill-dir>` this skill's
    installed directory. Its `scope` is your temporary directory; a brief gives the check command with its ledger under
    `<scope>/ledgers/`, which carries the run. In Claude Code, load the
    [claude adapter](../claude/SKILL.md) (`entrust:claude`) first.
@@ -82,13 +82,10 @@ The owner-selected mechanical-edit route, for an edit to a record in a service, 
 
 ## Other providers
 
-A provider, model or route other than the host's own appears only when the user names it, in the conversation or
-the user's or project's instructions (CLAUDE.md, AGENTS.md). Each named model the host runs natively is native. For any other, run
-`node "<skill-dir>/scripts/adapter-status.mjs" --skip <the adapter of the host's own provider>` and route each named
-model through the adapter that lists it; for OpenCode, "lists it" means `status.mjs --catalogue --family <name>`
-of the opencode adapter, run only when OpenCode is a candidate route (Desktop's stored list is display only). Then follow [external.md](references/external.md) and that adapter's page.
-Nothing proposes another provider unprompted, a cross-family second opinion included. The
-[main proxy mode](../proxy/references/main-proxy.md) is the proxy skill's.
+Follow [shared adapter routing](../../modules/adapter/README.md#provider-and-model-routing) (using
+`node "<skill-dir>/../../modules/adapter/adapter-status.mjs" --skip <the adapter of the host's own provider>` for
+non-native models) and then [external.md](../../modules/adapter/external.md) plus the matching adapter's page.
+The [main proxy mode](../proxy/references/main-proxy.md) is the proxy skill's.
 
 ## Capacity and models
 
@@ -96,15 +93,8 @@ For every ordinary agent role except the plan critic, including the architecture
 foreman, use the host's executor model by default: its cheap tier, Terra in Codex, Sonnet in Claude Code, a
 top-tier coordinator still launches executors on the cheap tier, and its own model counts against no cap. The plan critic, both reads, uses the
 host's strong tier by default: Sol in Codex, Opus in Claude Code. The top tier is for a judgement role the user
-named, the advisor and rnd's reading rows, never for a role that runs commands. An explicit user choice
-of model or effort takes precedence for its stated scope. A transport relay keeps the
-relay model and effort its adapter specifies. On another host use its runtime's model choices.
-
-Use the coordinator's effort for each executor and continuation. Trust inheritance when the host confirms it;
-when a launch needs an explicit value, pass the coordinator's value, not the CLI's own default. If the required
-value is unknown or unsupported, use an approved fallback or ask the user before launching. This includes
-`max` and `ultra` when inherited; selecting either otherwise requires the user's explicit word. A foreman uses
-the coordinator's approved allocation, including effort, for its workers.
+named, the advisor and rnd's reading rows, never for a role that runs commands. Explicit user overrides, effort
+inheritance, `max`/`ultra` confirmation, and unavailability rules follow [shared adapter policy](../../modules/adapter/README.md#unavailability-tiers-and-effort); a foreman uses the coordinator's approved allocation, including effort, for its workers.
 
 The models pages map tiers to models:
 [Claude Code](../claude/references/models.md), [Codex](../codex/references/models.md).

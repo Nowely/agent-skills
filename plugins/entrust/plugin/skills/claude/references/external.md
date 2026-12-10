@@ -7,7 +7,7 @@ CLAUDE.md and memory (`SAFE_MODE`), or under rights the driver sets. `<skill-dir
 directory; `<state>` the state directory, `ENTRUST_STATE_DIR`, else `<tmp>/entrust-state`.
 
 It needs the `claude` CLI at 2.1.259 or later, signed in. `node <skill-dir>/scripts/status.mjs --json` says
-`ready`, `signed-out`, `outdated` or `missing` and calls no model; orchestrate's adapter-status collects it.
+`ready`, `signed-out`, `outdated` or `missing` and calls no model; the shared `adapter-status.mjs` collects it.
 
 ## The plan row and the prompt
 
@@ -20,7 +20,7 @@ pins the model and the writes: a prompt that names neither runs on the row's, on
 | `RIGHTS:` (first) | `read [dir]`, `write <dir>`, `worktree <repo>`; `full <dir>` for the main proxy only | the table below; absent: the plan row's writes, else `read` in the current directory |
 | `MODEL:` | `opus`, `sonnet`, `haiku`, `fable`, or a full `claude-…` id | absent: the plan row's, else the user's default |
 | `EFFORT:` | `low`, `medium`, `high`, `xhigh`, `max` | absent: the user's default |
-| `OUTPUT_SCHEMA:` | an absolute path | absent: the [five-field schema](../../orchestrate/schemas/five-fields.schema.json); the driver validates the answer against the original schema |
+| `OUTPUT_SCHEMA:` | an absolute path | absent: the [five-field schema](../../../modules/adapter/five-fields.schema.json); the driver validates the answer against the original schema |
 | `RESUME:` | the absolute path of an earlier claude report | continues that run's session, in its directory, with its rights; a `RIGHTS:` line names the same or is left out |
 | `SAFE_MODE: yes` | explicitly requested broader isolation; an omitted field on worker RESUME retains a recorded safe mode; an unknown or conflicting one requires an explicit choice | passes `--safe-mode` to suppress CLAUDE.md, memory, skills, plugins, hooks and MCP servers; no mailbox approvals; this does not prevent file reads through other tools |
 | `ALLOW_NO_COMMANDS: yes` | | the agent may answer from what it knows; without it, a turn that ran no command and read no file is exit 5 |
@@ -45,15 +45,15 @@ user's own allow rules cover it.
 
 ## The call
 
-Make, run, read, continue and stop it as the [shared call page](../../orchestrate/references/external.md) says;
+Make, run, read, continue and stop it as the [shared call page](../../../modules/adapter/external.md) says;
 without a plan, `--new` takes `--adapter claude`. What Claude adds:
 
 - In Codex the relay is the shared page's native Luna subagent at `medium` effort
   ([models](../../codex/references/models.md)); in Claude Code, `entrust:relay`. Never run `--run` from the
   coordinator's own shell or in the background.
-- A request is a command or a whole tool call ([What each adapter adds](../../orchestrate/references/external.md#what-each-adapter-adds)):
+- A request is a command or a whole tool call ([What each adapter adds](../../../modules/adapter/external.md#what-each-adapter-adds)):
   a Bash call with a timeout or in the background is a tool call too, and an accept restates its whole body.
-- A run launched without a mailbox (a swarm) and a `SAFE_MODE` run deny whatever would ask, and exit 7 when they
+- A run launched without a mailbox and a `SAFE_MODE` run deny whatever would ask, and exit 7 when they
   did.
 
 Root oneOf/anyOf/allOf are removed only from the submission copy required by Claude Code's tool schema;

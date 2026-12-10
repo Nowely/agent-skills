@@ -65,8 +65,8 @@
 //
 // Every agent has a mailbox, DIR/approvals/, made by --new beside the prompt and handed to the driver by
 // --run's keeper; no flag a caller sets arms it, because nobody could say who would leave one off. The
-// launch-only form a caller runs itself hands it no mailbox: that caller (swarm) runs agents nobody is
-// there to answer, so their requests are declined at once as before. The keeper is the same launch-only
+// launch-only form a caller runs itself hands it no mailbox: its agents have nobody waiting to answer, so
+// their requests are declined at once as before. The keeper is the same launch-only
 // form, and --keeper, which only the orphan step passes, is what tells the two apart. --pending and --decide
 // are the caller's two hands on it, because a coordinator must never hand-write a decision: --decide copies the run's identity out of the request file,
 // publishes by link(2) so one decision per request is all there can be, and reads the request again
@@ -81,7 +81,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { adapters } from "./adapters.mjs";
 import { insideByInode } from "./drivers.mjs";
 import { REQUEST_ID, decisionFits as fits } from "./mailbox.mjs";
-import { stateDirectory } from "./temp-dir.mjs";
+import { stateDirectory } from "../workspace/run.mjs";
 
 const SELF = fileURLToPath(import.meta.url);
 // The adapters with a launcher, each with what its launch.mjs gives this script, and those a plan row names.
@@ -160,7 +160,7 @@ const SIGNALS = ["SIGTERM", "SIGINT", "SIGHUP"];
 export const agentDirOf = (report) => path.join(path.dirname(report), "agent");
 
 const USAGE = `agent-run — make, run or read one external agent for its proxy. The steps a coordinator takes are
-orchestrate/references/external.md; this is each mode's contract.
+modules/adapter/external.md; this is each mode's contract.
 
   node agent-run.mjs --plan [--amend] --run-dir RUN < rows
       Registers rows "id | adapter | model | role | writes | tokens" in RUN/plan.txt at 0600 (RUN 0700).

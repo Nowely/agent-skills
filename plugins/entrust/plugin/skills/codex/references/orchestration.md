@@ -1,13 +1,14 @@
-# External Codex in an orchestrated Claude session
+# External Codex in a coordinated Claude session
 
-Read this only when the orchestration plan uses this adapter. Native Codex agents use the
-host's delegation facilities and do not use these commands. The orchestration skill owns the
-plan, roles, five-field return and verification; this page owns the external transport.
+Read this only when a coordinated plan uses this adapter. Native Codex agents use the
+host's delegation facilities and do not use these commands. The active workflow skill (`coordinate` or
+`orchestrate`) owns the plan, roles, verification and synthesis; [shared adapter routing](../../../modules/adapter/README.md)
+and [external.md](../../../modules/adapter/external.md) own the common transport; this page owns Codex-specific
+multi-agent rules.
 
-Resolve `<codex-skill-dir>` from the loaded codex skill and `<orchestrate-skill-dir>` from its
-sibling installed directory. `<state>` is the driver's state directory named by the codex
-skill; substitute the resolved paths in commands. Dynamic skill variables are not expanded
-when a reference is read as a plain file.
+Resolve `<codex-skill-dir>` from the loaded codex skill and `<plugin-root>` as `<codex-skill-dir>/../..`.
+`<state>` is the driver's state directory named by the codex skill; substitute the resolved paths in commands.
+Dynamic skill variables are not expanded when a reference is read as a plain file.
 
 ## Contents
 
@@ -19,24 +20,24 @@ when a reference is read as a plain file.
 ## Composition
 The sibling's [composition table](../SKILL.md#composition) holds under this mode: an allocation or refusal the user states, the announcement, attribution, no backfill, no allow-rules. Workers are not duplicated: one per task, split by ownership, and which side takes which is your call.
 
-Allocate inside the page's bounds by judgement, not to fill a band; [roles.md](../../orchestrate/references/roles.md) defines the responsibility, rights and return of each role seen so far, and a new one is named the same way. Run a decisive check before commissioning a panel. Several writers at once is how a task goes faster: split by file ownership, as Claude agents on one live tree or as Codex agents in separate worktrees, never two Codex write agents on one directory. Disjoint filenames do not make work independent, so settle the contract between the owners before they start; work that collides anyway is repaired as [results.md](#writers-collided) says.
+Allocate inside the active workflow's bounds by judgement, not to fill a band; roles follow the active workflow's role definitions. Run a decisive check before commissioning a panel. Several writers at once is how a task goes faster: split by file ownership, as Claude agents on one live tree or as Codex agents in separate worktrees, never two Codex write agents on one directory. Disjoint filenames do not make work independent, so settle the contract between the owners before they start; work that collides anyway is repaired as [Writers collided](#writers-collided) says.
 
 
 ## Registering the plan
 
 After the adapter's status check has established the available models, register every agent,
-Claude or Codex, with `node "<orchestrate-skill-dir>/scripts/agent-run.mjs" --plan --run-dir <run>`
-(the launcher's `--help` defines the rows). Build the card from those rows before presenting it.
-Use `--plan --amend` for an approved amendment; the launcher refuses an unlisted Codex agent.
-An all-native plan needs no driver registration or state directory.
+Claude or Codex, with `node "<plugin-root>/modules/adapter/agent-run.mjs" --plan --run-dir <run>`
+as [Make the agent](../../../modules/adapter/external.md#2-make-the-agent---new) defines (use `--plan --amend`
+for an approved amendment; the launcher refuses an unlisted Codex agent; an all-native plan needs no driver
+registration or state directory).
 
-Every external worker uses `OUTPUT_SCHEMA: <codex-skill-dir>/../orchestrate/schemas/five-fields.schema.json`
+Every external worker uses `OUTPUT_SCHEMA: <plugin-root>/modules/adapter/five-fields.schema.json`
 for the shared return, without `BRIEF:` (which would clip its answer). Read those fields from
 `answerJson` in the report. A requested larger return uses a copied schema with adjusted caps.
 
 ## State and artifacts
 
-The run directory is `<state>/orchestrate/<project-slug>/<run>/`, `<state>` the driver's state directory,
+The run directory is `<state>/external/<project-slug>/<run>/`, `<state>` the driver's state directory,
 `<run>` unique and `<project-slug>` the working directory's absolute path with every character that is not a
 letter or a digit replaced by `-`. It is outside every repository, so no `.gitignore`. The launcher and the
 driver create it, through `--report-file`, and it is what they make of it: a report per agent and, beside it,
@@ -50,23 +51,20 @@ for a file there costs a refused write and exit 6 ([measured](incidents.md#a-rea
 
 ## Model tiers
 
-A Codex or Claude agent's model and effort follow the approved card and the orchestrate page's
-[defaults](../../orchestrate/SKILL.md#capacity-and-models). Every Codex agent carries a `MODEL:` line and
+A Codex or Claude agent's model and effort follow the approved plan and [shared effort policy](../../../modules/adapter/README.md#unavailability-tiers-and-effort). Every Codex agent carries a `MODEL:` line and
 an `EFFORT:` line for that allocation, never the external CLI's config default; pass its Agent call no `model` and
 no `effort`: either is spent on the wrapper alone and never reaches Codex. Its card description is
 "Codex <short name> <id>: <task in a few words>". Use current or user-supplied price estimates with their
-source; do not hard-code volatile ratios. For bulk batches, keep the unit and pilot rules in
-[plan-cases.md](../../orchestrate/references/plan-cases.md#a-bulk-row). The adapter's pool and launch protocol remain
-authoritative for an actual swarm.
+source; do not hard-code volatile ratios.
 
 ## Bounds
 
-Orchestrate's [bounds](../../orchestrate/SKILL.md#capacity-and-models) hold, and one Codex write agent per
+The active workflow's concurrency bounds and [shared adapter policy](../../../modules/adapter/README.md#unavailability-tiers-and-effort) hold, and one Codex write agent per
 directory: a second on the same directory exits 10 at once, before its turn runs. A waiting thread frees a slot
 only when the runtime says so. A Codex agent starts without the user's and the project's CLAUDE.md and memory
 index, which every Claude agent has. While another writer holds part of a checkout, nobody changes what they
 share: no stash, branch switch, reset, clean or rebase, and that binds you too when you run a check of your own.
-When two writers' work collides, repair it as [results.md](../../orchestrate/references/results.md#writers-collided)
+When two writers' work collides, repair it as [Writers collided](#writers-collided)
 says. A brief names the checks that read the files its writer changed, not the whole suite.
 
 ## A Workflow
@@ -77,7 +75,7 @@ Use a Workflow as the [claude adapter](../../claude/SKILL.md#workflow) says; in 
 ## Mechanism
 
 
-A Codex agent is one Agent call, as the shared call page's [Run it](../../orchestrate/references/external.md#3-run-it) says: in the background when agents run side by side and you work while they do, in the foreground for the one agent you wait for and for every agent in a headless session. `<REPORT>` is `<run>/<agent>/report.json` under the run directory above, and `<DIR>` the agent's directory, `agent/` beside it.
+A Codex agent is one Agent call, as the shared call page's [Run it](../../../modules/adapter/external.md#3-run-it) says: in the background when agents run side by side and you work while they do, in the foreground for the one agent you wait for and for every agent in a headless session. `<REPORT>` is `<run>/<agent>/report.json` under the run directory above, and `<DIR>` the agent's directory, `agent/` beside it.
 Wait for background agents as the [claude adapter](../../claude/SKILL.md#waiting) says. For the Codex agents in the background, also launch one poll as a background Bash task over every alive one's `exit` and `approvals/pending` markers, one wake per event: `while :; do for d in <DIR>...; do [ -s "$d/exit" ] && { echo "DONE=<id>"; exit 0; }; [ -s "$d/approvals/pending" ] && { echo "ASK=<id>"; exit 0; }; done; sleep 5; done` — one task for the whole batch, not one per agent, and it exits the moment it prints either marker rather than looping on. Its line arrives as a notification beside the wrappers' hand-backs. `DONE=<id>` is that agent's own exit marker: read its report as [the result](#the-result) says, which also holds the next report path, a failed result and a harvest. `ASK=<id>` is that agent's own request waiting on your decision, as a wrapper's hand-back may be: decide it as [the rule](#the-rule) says. In a headless session launch each agent in the foreground, as the [claude adapter](../../claude/SKILL.md#waiting) says; its hand-back arrives inside the same turn.
 Never launch an agent under another state directory while an armed agent is alive: containment is the driver's own inode check against its one state directory, and a peer under another one is outside what that check can see.
 
@@ -91,11 +89,11 @@ foreground like its Claude workers.
 
 ## DONE, RUNNING and the next report path
 
-`DONE=<id>` is that agent's own exit marker: it says the run has ended even after a `RUNNING=` hand-back, and you read the report file after it (measured 2026-09-27). Continuing and stopping are the shared call page's [steps 6 and 7](../../orchestrate/references/external.md#6-continue-an-agent); a registered plan admits `<run>/<agent>-<n>/report.json` for a listed Codex agent once the run before it has ended.
+`DONE=<id>` is that agent's own exit marker: it says the run has ended even after a `RUNNING=` hand-back, and you read the report file after it (measured 2026-09-27). Continuing and stopping are the shared call page's [steps 6 and 7](../../../modules/adapter/external.md#6-continue-an-agent); a registered plan admits `<run>/<agent>-<n>/report.json` for a listed Codex agent once the run before it has ended.
 
 ## The result
 
-Read the shared call page's [Read the result](../../orchestrate/references/external.md#4-read-the-result) for the status lines, the report's core and the exit codes, and the sibling's [Codex part](../SKILL.md#the-results-codex-part); under this mode:
+Read the shared call page's [Read the result](../../../modules/adapter/external.md#4-read-the-result) for the status lines, the report's core and the exit codes, and the sibling's [Codex part](../SKILL.md#the-results-codex-part); under this mode:
 
 | Result | What to do |
 | --- | --- |
@@ -119,11 +117,11 @@ When two writers' work collides anyway, stop the writers, restate the contract, 
 
 ## Deciding a request
 
-`ASK=<id>` is that agent's own request waiting on your decision, and the wrapper's own hand-back may carry the same waiting block instead of the nine lines: read it whole from that hand-back or with `--pending`, decide it as the rule below says, send the wrapper the very same message block again, then launch the poll again over the agents still alive and keep waiting; an armed agent is launched and waited for like any other. The block's other lines, `LATE=`, `STALE=` and `ORPHANED=`, mean what the launcher's `--help` says under `--pending`, and an accept restates the command between `COMMAND<<TOKEN` and `COMMAND>>TOKEN` as the shared call page's [Decide a request](../../orchestrate/references/external.md#5-decide-a-request) shows.
+`ASK=<id>` is that agent's own request waiting on your decision, and the wrapper's own hand-back may carry the same waiting block instead of the nine lines: read it whole from that hand-back or with `--pending`, decide it as the rule below says, send the wrapper the very same message block again, then launch the poll again over the agents still alive and keep waiting; an armed agent is launched and waited for like any other. The block's other lines, `LATE=`, `STALE=` and `ORPHANED=`, mean what the launcher's `--help` says under `--pending`, and an accept restates the command between `COMMAND<<TOKEN` and `COMMAND>>TOKEN` as the shared call page's [Decide a request](../../../modules/adapter/external.md#5-decide-a-request) shows.
 
 ## The rule
 
-A Codex agent can ask before it runs a command. Approving it runs the command as you, with no sandbox, the way every Claude agent in this session already runs; the line for Codex is not stricter than for Claude. Read the request whole and approve nothing you have not read. Decide from the waiting result the wrapper handed back, and answer with the shared call page's [`--decide` call](../../orchestrate/references/external.md#5-decide-a-request). Approve a request that is non-destructive and in the plan's direction: a query, a read, a fetch of a source the plan named, a file written where the plan said files go, a deletion inside the agent's own temp root (`ROOTS=` names it), a signal to a process the agent started (`ps -o pid,ppid` shows it below the driver, the pid on its pid line in `<DIR>/err.txt`, `entrust: pid=<n> identity=… reportPath=…`), a `codex sandbox` check the plan named, which runs one command under Codex's sandbox and ends with it. Take to the owner, while the turn waits, a request that is destructive or irreversible, or outside the plan: a deletion beyond the agent's own temp root, a signal to a process the agent did not start or whose parentage `ps` cannot show, a process tree the driver cannot stop (a nested Codex agent, a server, a watcher), a write the plan did not place, a command that names `~/.codex` or the plugin's state directory. In a headless run decline it and name it in the answer. When you retell an approval, say what the entry's `outcome` says: "it ran and exited 0", or "whether it ran is not known".
+A Codex agent can ask before it runs a command. Approving it runs the command as you, with no sandbox, the way every Claude agent in this session already runs; the line for Codex is not stricter than for Claude. Read the request whole and approve nothing you have not read. Decide from the waiting result the wrapper handed back, and answer with the shared call page's [`--decide` call](../../../modules/adapter/external.md#5-decide-a-request). Approve a request that is non-destructive and in the plan's direction: a query, a read, a fetch of a source the plan named, a file written where the plan said files go, a deletion inside the agent's own temp root (`ROOTS=` names it), a signal to a process the agent started (`ps -o pid,ppid` shows it below the driver, the pid on its pid line in `<DIR>/err.txt`, `entrust: pid=<n> identity=… reportPath=…`), a `codex sandbox` check the plan named, which runs one command under Codex's sandbox and ends with it. Take to the owner, while the turn waits, a request that is destructive or irreversible, or outside the plan: a deletion beyond the agent's own temp root, a signal to a process the agent did not start or whose parentage `ps` cannot show, a process tree the driver cannot stop (a nested Codex agent, a server, a watcher), a write the plan did not place, a command that names `~/.codex` or the plugin's state directory. In a headless run decline it and name it in the answer. When you retell an approval, say what the entry's `outcome` says: "it ran and exited 0", or "whether it ran is not known".
 
 ## The synthesis
 

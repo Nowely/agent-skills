@@ -5,7 +5,7 @@ description: >-
   flows before planning or coding: gather verified facts, stress-test usage and missing states, grill blocking
   choices in rounds, and write <run>/contract.md. Works standalone or delegated under coordinate. Not for narrow
   lookups, codebase explanations, settled UI builds (design-to-code), coding or implementation planning, reviewing
-  diffs (review), audits (retro), checkpoints (keeper), or skill engineering (rnd).
+  diffs (review), audits (retro), or skill engineering (rnd).
 metadata:
   version: "0.59.0"
 license: MIT
@@ -14,7 +14,7 @@ license: MIT
 # Task analysis and contract framing
 
 Strictly read-only on the repository: change no project code, commit nothing, and write no implementation plan. `<skill-dir>`
-is the directory this `SKILL.md` was opened from. Opens or reuses `<run>` per [run.md](../keeper/references/run.md) and writes
+is the directory this `SKILL.md` was opened from. Opens or reuses `<run>` per [workspace](../../modules/workspace/README.md) and writes
 `<run>/contract.md` incrementally so verified facts, usage constraints, and owner decisions survive compaction and feed
 [coordinate](../coordinate/SKILL.md), [design-to-code](../design-to-code/SKILL.md), and [review](../review/SKILL.md).
 
@@ -37,7 +37,7 @@ Use host-native read-only delegation only when wide scanning would bloat context
 
 ## Method
 
-1. **Open or reuse `<run>`:** If a parent supplied `--run <dir>`, validate it with `node "<skill-dir>/../keeper/scripts/run.mjs" init --run <dir>`. On a direct resumed session without `--run`, check `node "<skill-dir>/../keeper/scripts/run.mjs" latest` first and reuse its printed `RUN=` directly when its goal matches this task; otherwise run `RUN="$(node "<skill-dir>/../keeper/scripts/run.mjs" init)"`. If `<run>/contract.md` already exists, read it first and carry settled decisions forward instead of re-asking them; otherwise initialize `<run>/contract.md` at `Status: draft` with the verbatim user goal.
+1. **Open or reuse `<run>`:** If a parent supplied `--run <dir>`, validate it with `node "<skill-dir>/../../modules/workspace/run.mjs" init --run <dir>`. On a direct resumed session without `--run`, check `node "<skill-dir>/../../modules/workspace/run.mjs" latest` first and reuse its printed `RUN=` directly when its goal matches this task; otherwise run `RUN="$(node "<skill-dir>/../../modules/workspace/run.mjs" init)"`. If `<run>/contract.md` already exists, read it first and carry settled decisions forward instead of re-asking them; otherwise initialize `<run>/contract.md` at `Status: draft` with the verbatim user goal.
 2. **Gather facts before asking:** Never ask the user what code, configs, tests, git history, or accessible specs can establish. Trace and record:
    - **Callers, consumers, and sibling modes:** Every relevant call site, producer of inputs, consumer of outputs, sibling UI screen/variant, and closest code precedent.
    - **Contracts and constraints:** Active schemas, types, design-system tokens/components, permissions, `.design/returns.md` when present, durability/cleanup boundaries, and governing ADRs or open defect entries.
@@ -49,4 +49,4 @@ Use host-native read-only delegation only when wide scanning would bloat context
 4. **Grill open decisions in rounds (decision tree):** Focus strictly on **blocking or decision-changing** open choices and map them as a dependency tree. In each round, ask every choice whose prerequisites are settled as numbered questions with labeled options (`a)`, `b)`, ...), each carrying one concrete recommendation and its trade-off so a brief reply (`"yes"` or `"1a, 2b"`) closes the round. Hold dependent downstream questions until prerequisites resolve. Record verbatim owner answers into `<run>/contract.md` **after every round**. If the owner asks to proceed with your recommendations, record those recommendations as settled choices and advance to Step 5.
    - In `Interactive` mode, confirm shared understanding on the final summary and mark `Status: ready`.
    - In `Delegated` mode, pause at `Status: gaps` whenever blocking questions remain and return only the numbered round; on resume, record the relayed answers verbatim and ask the next dependent round or proceed to Step 5.
-5. **Finalize `<run>/contract.md`:** Ensure all six canonical sections in [run.md](../keeper/references/run.md#contractmd-schema) are populated and current with `Status: ready`. Hand off `<run>/contract.md` path and a concise summary (naming any irreversible cross-cutting decision as an ADR candidate for the owner—without editing repository files).
+5. **Finalize `<run>/contract.md`:** Ensure all six canonical sections in [workspace](../../modules/workspace/README.md#contractmd-schema) are populated and current with `Status: ready`. Hand off `<run>/contract.md` path and a concise summary (naming any irreversible cross-cutting decision as an ADR candidate for the owner—without editing repository files).

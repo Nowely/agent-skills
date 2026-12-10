@@ -9,7 +9,7 @@ When to read each section:
 - [Launching](#launching): when launching agents.
 - [Environment and worktrees](#environment-and-worktrees): when an agent works in a worktree or outside the
   coordinator's working directory.
-- [Skills per invocation](#skills-per-invocation): when the user asks for an invocation without skills.
+- [Skills per invocation](../../../modules/adapter/README.md#skills-per-invocation): when the user asks for an invocation without skills.
 
 ## Critics and briefs
 
@@ -35,7 +35,7 @@ and acceptance checks (without one, the card's checks), and the raw artifacts. I
 with a test, give the verifier the test and that defence as a claim to check, not the rest of the writer's return;
 on read-only work, give it the workers' findings as claims to re-derive, never their judgement that they hold.
 Give it and the workers the resolved
-`<skill-dir>/scripts/capture-check.mjs`; their rows say how to run it. A decisive check that could not run yields
+`<skill-dir>/../../modules/workspace/capture-check.mjs`; their rows say how to run it. A decisive check that could not run yields
 `unknown`, not a refutation.
 
 ## Launching
@@ -44,21 +44,6 @@ Read [approvals.md](approvals.md)
 when an agent needs a decision and [results.md](results.md) when work fails, a worktree needs
 landing or writers collide. Continue or start fresh by [this table](results.md#continue-or-start-fresh). With several workers, a
 [foreman](foreman.md) may run them where the host allows nested agents.
-
-## Skills per invocation
-
-Workers use the skills their runtime makes available by default, subject to the adapter's documented limits.
-If the user asks for an invocation without skills, put “Do not use skills in this invocation” in that
-worker's brief. For a task-wide request, include it in every affected launch and continuation without asking
-again; for a single invocation, do not carry it to another. An invocation with no such instruction uses the
-ordinary settings. The coordinator carries the user's scope in the conversation; no skills mode is stored.
-
-This is an instruction, not removal from the runtime's catalogue or a file-access restriction. A resumed
-thread may still contain skills read earlier. If the user needs a history without them, start a new context
-without inherited history: omit `RESUME:` for an external worker, and select the host's no-history fork for
-a native worker when available ([Codex](../../codex/references/models.md#native-history)). If the host cannot
-provide it, report the limitation. Claude's `SAFE_MODE` also suppresses other configuration and approvals, so choose it only when that broader
-mode is explicitly requested.
 
 ## Environment and worktrees
 

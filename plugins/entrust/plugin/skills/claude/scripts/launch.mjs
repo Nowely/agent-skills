@@ -1,4 +1,4 @@
-// What the shared launcher, orchestrate/scripts/agent-run.mjs, takes from the Claude adapter: its driver, the
+// What the shared launcher, modules/adapter/agent-run.mjs, takes from the Claude adapter: its driver, the
 // name a status line gives a Claude model, the plan's pins an invocation records, and the typed request
 // `claude.permission` the approval server adds to the mailbox beside the launcher's command requests.
 import crypto from "node:crypto";

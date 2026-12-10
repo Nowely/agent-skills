@@ -39,7 +39,7 @@ const skills = fs.readdirSync(path.join(ROOT, "plugins"), { withFileTypes: true 
           bound: plugin,
           installed: plugin,
           skips: agent,
-          follows: (dest) => inside(plugin, dest) && path.basename(dest) !== "README.md" && !agent(dest)
+          follows: (dest) => inside(plugin, dest) && dest !== path.join(plugin, "README.md") && !agent(dest)
             && (!inside(path.join(plugin, "skills"), dest) || inside(dir, dest)),
         });
       });

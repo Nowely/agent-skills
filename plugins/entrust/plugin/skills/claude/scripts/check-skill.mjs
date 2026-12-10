@@ -59,8 +59,10 @@ export function claudeRules(skills, rel = (p) => p) {
       return r.length <= LIMITS.reattached ? [] : [`${rel(s.file)}: ${r.length} characters re-attached; the cut `
         + `falls at line ${r.line} of ${r.lines}, and ${r.kept}% of the body is kept`];
     })],
-    [5, "a linked file links each section after its line 100 from its first 100 lines (Anthropic's guide: a file is previewed)", () => pages
-      .filter((f) => !["SKILL.md", "README.md"].includes(path.basename(f)))
+    [5, "a linked file links each section after its line 100 from its first 100 lines (Anthropic's guide: a file is previewed)", () => {
+      const pluginReadmes = new Set(skills.map((s) => path.join(s.installed, "README.md")));
+      return pages
+      .filter((f) => path.basename(f) !== "SKILL.md" && !pluginReadmes.has(f))
       .flatMap((f) => {
         // The vendor: "For reference files longer than 100 lines, include a table of contents at the top." Claude
         // "might use commands like `head -100` to preview content rather than reading entire files". So each
@@ -70,7 +72,8 @@ export function claudeRules(skills, rel = (p) => p) {
         const late = targets(f).filter((t) => (t.level === 2 || t.level === 0) && t.line > LIMITS.preview && !early.has(t.id));
         return late.length === 0 ? [] : [`${rel(f)}: ${late.length} section(s) after line 100 not linked in `
           + `lines 1-100, the first ${late[0].id} at line ${late[0].line}`];
-      })],
+      });
+    }],
     [7, "no backslash in a link target (Anthropic's guide)", () => pages.flatMap((f) => links(f)
       // The vendor: "Always use forward slashes in file paths, even on Windows"
       .filter((l) => l.target.includes("\\"))

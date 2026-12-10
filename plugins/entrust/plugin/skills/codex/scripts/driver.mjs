@@ -22,9 +22,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { createAgentTemp, agentTempAncestor, stateDirectory, TEMP_OWNER } from "../../keeper/scripts/run.mjs";
-import { EXIT, canonical, insideByInode, parseRights, planWritesToRights, resolveModel, resolveRights, standingRules, within, writeRootProblem } from "../../orchestrate/scripts/drivers.mjs";
-import { DEADLINE_MS, deadlineMs, mailboxProblem, openMailbox, requestId } from "../../orchestrate/scripts/mailbox.mjs";
+import { createAgentTemp, agentTempAncestor, stateDirectory, TEMP_OWNER } from "../../../modules/workspace/run.mjs";
+import { EXIT, canonical, insideByInode, parseRights, planWritesToRights, resolveModel, resolveRights, standingRules, within, writeRootProblem } from "../../../modules/adapter/drivers.mjs";
+import { DEADLINE_MS, deadlineMs, mailboxProblem, openMailbox, requestId } from "../../../modules/adapter/mailbox.mjs";
 import { shortName } from "./launch.mjs";
 
 const LEVELS = new Set(["read", "write"]);
@@ -229,7 +229,7 @@ function wrapJoined(items, sep, indent, width = 79) {
 function helpText() {
   return `entrust ${VERSION} — run one Codex turn with rights declared per call.
 
-The launcher (orchestrate's agent-run.mjs) runs this driver with a prompt file, a report path and a
+The launcher (modules/adapter/agent-run.mjs) runs this driver with a prompt file, a report path and a
 mailbox; a coordinator never types it. A person reads this to know what that run does.
 
   node driver.mjs --prompt-file F --report-file ABS --approval-dir D
@@ -677,7 +677,7 @@ function passwdHome(what) {
   catch (e) { fail(EXIT.USAGE, `cannot resolve your home directory from the passwd database, which ${what} needs (${e.code ?? e.message}); this happens for a uid with no passwd entry`); }
 }
 
-// One base for everything in STATE_SUBDIRS, by skills/keeper/scripts/run.mjs rules: in the temporary
+// One base for everything in STATE_SUBDIRS, by modules/workspace/run.mjs rules: in the temporary
 // directory, not the home, so nothing outlives an uninstall. Resolved once, in readOpts, absolute or exit
 // 2 before a lock, a home or a worktree exists, rather than refused after the tokens are spent.
 let stateRoot = null;
@@ -823,7 +823,7 @@ function runTmpDir() {
   const from = reportFilePath === null ? null : canonPath(path.dirname(reportFilePath));
   const rel = state && from ? path.relative(state, from).split(path.sep) : [];
   const conventional = path.basename(reportFilePath ?? "") === "report.json";
-  const runPath = conventional && rel[0] === "orchestrate" && rel.length === 4 ? path.dirname(from)
+  const runPath = conventional && rel[0] === "external" && rel.length === 4 ? path.dirname(from)
     : conventional && rel[0] === "reports" && rel.length === 2 ? from : null;
   try {
     const made = createAgentTemp({ cwd, reportPath: reportFilePath, runPath });
@@ -2291,7 +2291,7 @@ function replayEarly() {
 
 // ---------------------------------------------------------------- approvals
 //
-// The mailbox the launcher armed with --approval-dir (orchestrate/scripts/mailbox.mjs), and the requests
+// The mailbox the launcher armed with --approval-dir (modules/adapter/mailbox.mjs), and the requests
 // offered through it. Nothing blocks here: the turn waits until <id>.decision.json appears, the deadline runs
 // out, or the request's turn or the run ends. Each of those settles the request and answers the server, the
 // settlement recorded first, so a status read after a crash never shows less than the server was told.
@@ -2456,7 +2456,7 @@ function checkMailbox(d) {
   if (misplaced) fail(EXIT.USAGE, misplaced);
   // None of the driver's own subdirectories may hold a mailbox, and neither may another run's $TMPDIR,
   // which that run's sandbox writes and this run's roots do not cover: a run directory,
-  // <state>/reports/<run> or the orchestrate page's, is the only place for one.
+  // <state>/reports/<run> or <state>/external/<project-slug>/<run>, is the only place for one.
   for (const own of [...STATE_SUBDIRS.map(([sub]) => path.join(stateDir(), sub.replace(/\/$/, ""))), ...runTmpBases]) {
     if (insideByInode(real, own))
       fail(EXIT.USAGE, `--approval-dir ${real} lies inside ${own}, which this driver keeps for itself or hands to agents as a writable root: a run there could publish another's decision`);

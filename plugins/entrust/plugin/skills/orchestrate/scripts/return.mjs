@@ -16,11 +16,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { underRun } from "./card.mjs";
 import { FIVE } from "./five-label.mjs";
-import { validateValue } from "./json-schema.mjs";
-import { TEMP_CONTEXT } from "./temp-dir.mjs";
+import { validateValue } from "../../../modules/adapter/json-schema.mjs";
+import { TEMP_CONTEXT } from "../../../modules/workspace/run.mjs";
 
 const FIELDS = ["status", "result", "evidence", "artifacts", "open"];
-const SCHEMA = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "schemas", "five-fields.schema.json");
+const SCHEMA = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "modules", "adapter", "five-fields.schema.json");
 
 const USAGE = `return — check an agent's return file against the five fields. For native agents only.
 
