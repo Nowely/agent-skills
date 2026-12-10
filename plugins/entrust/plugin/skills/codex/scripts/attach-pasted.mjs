@@ -26,7 +26,7 @@ import os from "node:os";
 import path from "node:path";
 import readline from "node:readline";
 import { fileURLToPath } from "node:url";
-import { stateDirectory } from "../../orchestrate/scripts/temp-dir.mjs";
+import { stateDirectory } from "../../keeper/scripts/run.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DRIVER = path.join(HERE, "driver.mjs");

@@ -10,7 +10,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createTempContext, createTempDir } from "../../plugin/skills/orchestrate/scripts/temp-dir.mjs";
+import { createTempContext, createTempDir } from "../../plugin/skills/keeper/scripts/run.mjs";
 
 // Straight out of the driver, never restated: a suite holding its own copy of EXIT, of the prompt-file
 // vocabulary or of the lock's key has a copy that can disagree with the thing it is testing. Importing

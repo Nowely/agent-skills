@@ -15,7 +15,7 @@ import { splitModel, modelKey, digest, id, sleep, atomicJson, readJson } from ".
 import { startLocalServer } from "./local-server.mjs";
 import { startObserver, ownMessages } from "./observe.mjs";
 import { deadlineMs, mailboxProblem, openMailbox } from "../../orchestrate/scripts/mailbox.mjs";
-import { stateDirectory } from "../../orchestrate/scripts/temp-dir.mjs";
+import { stateDirectory } from "../../keeper/scripts/run.mjs";
 import { git, guardedTarget, makeWorktree, passwdHome, rightsScope, scopeWithin, standingRules, worktreeFacts, writeRootProblem } from "../../orchestrate/scripts/drivers.mjs";
 import {
   EXIT, parsePrompt, validateOutput, extractJson, envelope, decisionsOf, canonical, within,

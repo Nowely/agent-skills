@@ -32,6 +32,8 @@ Then invoke `$entrust:orchestrate`; it uses Codex's own subagents.
 | [design-to-code](skills/design-to-code/SKILL.md) | you: `/entrust:design-to-code`, `$entrust:design-to-code`; or an agent given a design or screenshots | builds UI from design references to match them at every frame and adapt between them, every remaining difference explained: a design pack, a script that compares the page with the design in numbers at every frame and checks the widths between for overflow, clipping, overlap and layout changes, a ledger of deliberate deviations, and a before/design/after gallery; experimental |
 | [orchestrate](skills/orchestrate/SKILL.md) | you: `/entrust:orchestrate`, `$entrust:orchestrate` | coordinates: plans with you, has the host's own agents critique the plan, do the work and verify it, and synthesises; another provider only when you name it |
 | [coordinate](skills/coordinate/SKILL.md) | you: `/entrust:coordinate`, `$entrust:coordinate` | lean coordinator mode: keeps architecture, decisions, and synthesis in the main model while delegating exploration, batched execution, verification, and adversarial review to host-native subagents |
+| [analyst](skills/analyst/SKILL.md) | the assistant (e.g. `coordinate` at task start); or you: `/entrust:analyst`, `$entrust:analyst` | `top`-tier task analysis and requirements framing: gathers codebase facts, stress-tests real API consumer ergonomics or responsive UI/UX flows and missing states, interviews in decision-tree rounds, and persists `<run>/contract.md` |
+| [keeper](skills/keeper/SKILL.md) | the assistant (standalone checkpoints / recovery); or you: `/entrust:keeper`, `$entrust:keeper` | zero-subagent persistence owning `<run>` ([run.md](skills/keeper/references/run.md) + `scripts/run.mjs`): saves `state.md` checkpoints, recovers runs across compactions/sessions with git drift checks, and lists active project runs |
 | [proxy](skills/proxy/SKILL.md) | you: `/entrust:proxy <model>`, `$entrust:proxy <model>` | starts full Claude Code execution after confirmation; the host relays messages and replies, with tool activity in the existing journal |
 | [review](skills/review/SKILL.md) | you: `/entrust:review`, `$entrust:review` | proposes a plan for approval before reviewing behavior, necessity, design and tests, with evidence, questions and the smallest clean solution; one reviewer by default, or a coordinator that uses fresh-context helpers per direction and keeps the one map and report: on request, and by default for an agent skill reviewed whole with no previous record to continue, where one more helper reads the skill's meanings. Where its plan can continue a skill's previous whole record, one reviewer reads what changed since. A complete review has a structured report with a connected code map and mechanism costs; incomplete coverage is partial. On request, a complete review can have an interactive HTML view where you mark what to apply |
 | [cleanup](skills/cleanup/SKILL.md) | you: `/entrust:cleanup`, `$entrust:cleanup` | lists what entrust left on this machine and deletes the items you pick by number |
@@ -62,11 +64,12 @@ subagent on the host's smallest model elsewhere, a fresh one for each run of the
 
 ## Where things live
 
-In the system's temporary directory `<tmp>`, Node's `os.tmpdir()`: scratch under `<tmp>/entrust/` and what
-outlives one command (reports, mailboxes, write locks, the worktree ledger, the isolated Codex home) under
-`<tmp>/entrust-state/`, both made 0700 and refused when they are someone else's or a link. They stay until the
-system clears its temporary directory or `/entrust:cleanup` removes what you pick. Private `retro` runs live under
-`<tmp>/entrust-state/retro/`, and `/entrust:cleanup` neither lists nor removes them.
+In the system's temporary directory `<tmp>`, Node's `os.tmpdir()`: shared run workspaces managed by `skills/keeper/scripts/run.mjs`
+(`<tmp>/entrust/<project>/run-<hex>/`, holding `contract.md`, `state.md`, `plan.md`/`card.md`, `review.json`, and
+`checks/`) sit under `<tmp>/entrust/`, and what outlives one command (reports, mailboxes, write locks, the worktree
+ledger, the isolated Codex home) sits under `<tmp>/entrust-state/`, both made 0700 and refused when they are someone
+else's or a link. `/entrust:cleanup` lists and removes scratch leaves (`checks/`, `swarm/`, `evals/`, `agents/`)
+and legacy state you pick (keeping `.cleanup/` snapshots); `<run>` workspace directories and their markdown/JSON artifacts stay until the OS clears its temporary directory or you remove them manually. Private `retro` runs live under `<tmp>/entrust-state/retro/`, and `/entrust:cleanup` neither lists nor removes them.
 `ENTRUST_STATE_DIR`, an absolute path, moves the state elsewhere. An earlier version kept the state in
 `~/.claude/plugins/data/entrust-nowely/`; nothing reads it any more, and the cleanup lists it and leaves its
 removal to you.

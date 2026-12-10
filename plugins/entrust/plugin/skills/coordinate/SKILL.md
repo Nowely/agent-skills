@@ -23,11 +23,7 @@ and use them to inform your decision.
 - **No solo edits without authority:** Present a concrete plan (and exact wording/diff for prompts, rules, or
   specs) before mutating tracked files or external state. Once approved, hand batched mechanical execution to
   `worker`.
-- **Keep `<tmp>/plan.md`:** Create one task directory under `entrust`'s scratch convention:
-  `mkdir -p -m 700 "${TMPDIR:-/tmp}/entrust/$(basename "$PWD")" && mktemp -d "${TMPDIR:-/tmp}/entrust/$(basename "$PWD")/run-XXXXXX"`.
-  Keep a short `<tmp>/plan.md` (Goal, Source-Attributed Decisions, Current Stage, Artifact Paths) for
-  compaction recovery, and pass the exact `<tmp>` path to subagents so all briefs, diffs, and dumps stay
-  inside it.
+- **Keep `<run>` workspace:** Recover or attach to `<run>` across turns via [run.md](../keeper/references/run.md): run `latest` first to pick up an active `/entrust:analyst` or `/entrust:keeper` run (or after compaction), and run `RUN="$(node "<skill-dir>/../keeper/scripts/run.mjs" init)"` only when no matching run exists (`ENTRUST_TEMP_CONTEXT` carries only inside spawned child process trees). Keep `<run>/plan.md` (Goal, Source-Attributed Decisions, Current Stage, Artifact Paths) beside `<run>/contract.md`, and keep briefs, diffs, and dumps inside `<run>`.
 
 ## Agents
 
@@ -37,8 +33,8 @@ Use host-native subagents by default.
   [Codex](../codex/references/models.md)); on other hosts, map `cheap` to the fast executor, `strong` to the strong /
   fast reviewer, and `top` to the top reasoning model.
 - **Explicitly pass reasoning effort** (taking precedence over indicative adapter defaults): pass `high` for
-  `strong`/`top` tasks (code `worker`, deep `scout`, `critic`), and inherit coordinator effort or at least `medium` for
-  `cheap` roles—never let subagents silently default to `low`.
+  `strong`/`top` tasks (`analyst`, code `worker`, deep `scout`, `critic`), and inherit coordinator effort or at least `medium`
+  for `cheap` roles—never let subagents silently default to `low`.
 - Never silently substitute an unavailable model the user explicitly requested (ask with alternatives). If subagent
   delegation is unavailable, explicitly report that independent verification/critique did not run.
 - `default`: started when its step condition holds under the workflow below (Step 4 skips `verifier` and `critic` on
@@ -46,7 +42,8 @@ Use host-native subagents by default.
 
 | Agent | Runs when | Start | Tier | Brief |
 | --- | --- | --- | --- | --- |
-| `scout` | Step 1 discovery (repo/wave search, grep, file/log/PR extraction); step up only for a specific unresolved contract conflict or subtle root cause—not bulk scanning | default | `cheap` (step up: `strong`, `high`) | [briefs.md](references/briefs.md#scout): read-only discovery returning ≤ 3–4 KB facts + `path:line` |
+| `analyst` | Step 1 when requirements, consumer API ergonomics, adaptive UI/UX flows, or cross-domain interactions are open or underspecified | default | `top` (`high`) | [analyst/SKILL.md](../analyst/SKILL.md) (`Delegated` mode): writes `<run>/contract.md`, returns `<= 3–4 KB` + numbered owner questions |
+| `scout` | Step 1 narrow mechanical lookups when requirements are already clear (or step up only for one isolated contract check) | default | `cheap` (step up: `strong`, `high`) | [briefs.md](references/briefs.md#scout): read-only discovery returning ≤ 3–4 KB facts + `path:line` |
 | `worker` | Step 3 execution after plan approval (verbatim edits, pure file moves, configs/docs, git/arc; step up for non-trivial production code, refactors, and tests) | default | `cheap` (step up: `strong`, `high`) | [briefs.md](references/briefs.md#worker): execution and scoped regression checks (Step 3) |
 | `verifier` | Step 4 independent checks on non-trivial changes (step up only when checking intricate contract invariants) | default | fresh `cheap` (step up: `strong`) | [briefs.md](references/briefs.md#verifier): final tree (`git status` + `git diff`), default-call test, coverage delta |
 | `critic` | Step 2 pre-code only for a genuinely new architectural risk or competing design; Step 4 post-code on non-trivial changes or open design/contract decisions | default | fresh `top` (`high`; cross-family `strong`/`top` when authorized) | [briefs.md](references/briefs.md#critic): read-only adversarial review (no builds/tests) |
@@ -56,14 +53,14 @@ same-family blind spots.
 
 ## Workflow
 
-Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or `<tmp>/plan.md`.
+Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or `<run>/plan.md`.
 
-### 1. Discover (`scout`)
-- Send `scout` the raw user goal and target sources—no parent hypotheses.
-- Require structured returns within **~3–4 KB** (facts, exact `path:line`, counts, SHAs); save long dumps to
-  files in `<tmp>/` and return paths + summary.
-- Batch small related checks into one subagent run. Parallelize only genuinely heavy independent tasks; when
-  an intermediate background result arrives, acknowledge in one short line without recapping.
+### 1. Discover (`analyst` / `scout`)
+- If `<run>/contract.md` already holds a settled contract (`Status: ready`), read it and skip re-discovery except for new deltas.
+- Otherwise, when requirements, consumer API ergonomics, adaptive UI/UX flows, or cross-domain interactions are open or underspecified, start `analyst` (`Delegated` mode: point the brief to the absolute path of [analyst/SKILL.md](../analyst/SKILL.md), passing `<run>` path and raw user goal—no parent hypotheses). Present any numbered questions + recommendations from `analyst` to the user before planning, and relay the owner's answers back into that `analyst` thread (or a fresh `analyst` with `--run <run>` after compaction) until `<run>/contract.md` reaches `Status: ready`.
+- When requirements are already clear and settled, use `scout` for targeted lookups with the raw user goal and target sources—no parent hypotheses.
+- Require structured returns within **~3–4 KB** (facts, exact `path:line`, counts, SHAs); save long dumps to `<run>/extracts/` and return paths + summary.
+- Batch small related checks into one subagent run. Parallelize only genuinely heavy independent tasks; when an intermediate background result arrives, acknowledge in one short line without recapping.
 - On plan refinements, pass the delta over the existing map instead of re-spawning scouts across every repo.
 
 ### 2. Plan (+ conditional `critic`)
@@ -98,7 +95,7 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
 - Require every subagent to wait for all its shell commands to finish before returning.
 - **Immutable handoffs:** Hand artifacts between agents **by path, verbatim**. Version diffs/plans per
   attempt (`attempt-1.diff`, `attempt-2.diff`) instead of overwriting in place.
-- Use the same worker for an approved follow-up on the same artifact. Elsewhere start fresh for each new stage,
+- Use the same worker for an approved follow-up on the same artifact. In Steps 3–4, start fresh for each new stage,
   topic, or independent check, with at most two clarifications per thread on its loaded artifact.
 
 ### 4. Verify, critique, and report (`verifier` + `critic`)
@@ -109,13 +106,13 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
   Use a critic for an open design or contract decision and a verifier for a result the worker cannot establish.
   Keep any independent check the owner requested. Bring newly discovered scope changes back to the owner.
 - **Other changes:** Direct read-back suffices for trivial edits. For non-trivial changes run fresh
-  `verifier` and `critic` (in parallel when independent):
+  `verifier` and `critic` (in parallel when independent), passing `<run>/contract.md` when present as the settled requirements baseline:
   - `verifier` checks the final tree (tracked **and** untracked files), executes the **default unflagged call**
     first, runs required checks, and reports pass/fail, env/parameter caveats, and any **permanent** test
     assertions deleted or demoted to temporary mocks. Combine smoke checks into `verifier` when checking the
     same snapshot instead of spawning an extra agent.
   - `critic` runs a **Direction-First review** ([briefs.md](references/briefs.md#critic)) on the **raw user
-    goal + diff size + full tracked/untracked diff + 1–2 closest sibling files** for a named snapshot.
+    goal + `<run>/contract.md` (when present) + diff size + full tracked/untracked diff + 1–2 closest sibling files** for a named snapshot.
     Include the consumer example for a public interface. Give the critic the owner’s decisions directly:
     1. **Direction & blast radius (zoom out first):** challenge every touched adjacent domain/shared helper,
        disproportionate test volume, and whether a much smaller approach exists using existing APIs as-is.

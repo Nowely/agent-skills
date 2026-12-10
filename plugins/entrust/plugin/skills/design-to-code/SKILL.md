@@ -17,6 +17,7 @@ pack](references/pack.md#reviewing-an-implementation).
 
 ## Before building
 
+- **The contract and run workspace.** Check for an existing upstream `<run>` via `latest` (or a parent-supplied `<run>`) per [run.md](../keeper/references/run.md) and read `<run>/contract.md` when present for settled data bounds, adaptive behavior, UI states, and explicit non-goals—do not initialize an empty `<run>` when no contract exists. Only when multi-screen flows or product scope are still unframed, initialize `<run>` via `init` and invoke [analyst](../analyst/SKILL.md) (`Delegated` mode if running inside a subagent) before building; leave component-level missing bounds or states to the pack/review flow below.
 - **The references.** List each with its role in [`review.md`](references/review.md): a target frame, a detail of
   one, or context.
 - **The product.** Find the closest working UI (its kit components, tokens, assets) and who calls what you change.

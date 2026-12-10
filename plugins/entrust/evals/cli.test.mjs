@@ -853,7 +853,7 @@ flow("an agent's child check stays under the agent's exclusive TMPDIR without an
 flow("approval mailboxes may use evaluator storage, but ancestor and cross-run agent grants remain forbidden",
   "shared run provenance is not a writable grant, and an agent must not forge another run's approval",
   async () => {
-    const helper = path.join(ROOT, "skills", "orchestrate", "scripts", "temp-dir.mjs");
+    const helper = path.join(ROOT, "skills", "keeper", "scripts", "run.mjs");
     const contextAt = (root) => {
       const r = spawnSync(process.execPath, [helper, "run"], { cwd: SHIM, encoding: "utf8",
         env: { ...process.env, TMPDIR: root, ENTRUST_TEMP_CONTEXT: "" } });

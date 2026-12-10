@@ -94,6 +94,6 @@ For a README, there are genre notes for [plugin or skill libraries](references/g
 
 [The field's practices](references/prior-art.md), gathered and ranked.
 
-**How the deep skills work:** A run uses temporary storage by default, or a durable directory you supply; [creation, lifetime and path hand-over](references/run.md). The local path variables are `RUN_ROOT` and `RUN`, with `SKILL_DIR` for rewrite's installed helper. An audit's report goes into your repository only if you choose, and nothing is committed. In `rewrite`, a sentence the truth critics refute goes back to the same writer before you see the text. The skills ask for your word before applying a draft to your repository.
+**How the deep skills work:** A run uses temporary storage by default, or a durable directory you supply; [creation, lifetime and path hand-over](references/run.md). The local path variables are `RUN_ROOT` and `RUN`, with `SKILL_DIR` for the active skill's installed directory. An audit's report goes into your repository only if you choose, and nothing is committed. In `rewrite`, a sentence the truth critics refute goes back to the same writer before you see the text. The skills ask for your word before applying a draft to your repository.
 
 **Not guaranteed:** that a person reads the result better; what is measured is what AI readers get from the text.

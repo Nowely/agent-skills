@@ -3,6 +3,17 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## Unreleased
+
+### Added
+
+- Add model-invocable `analyst` (`top`-tier task analysis, real API/UX stress-testing, decision-tree grilling, and persistent `<run>/contract.md` output for `coordinate`, `design-to-code`, and `review`).
+- Add model-invocable `keeper` owning the shared run-workspace layer (`skills/keeper/scripts/run.mjs` and `references/run.md`) for zero-subagent checkpoints, `<run>/state.md` handoffs, and compaction recovery.
+
+### Changed
+
+- Wire `coordinate`, `design-to-code`, `review`, `rnd`, `retro`, and `cleanup` to `keeper`'s shared run workspace (`skills/keeper/scripts/run.mjs`), and wire `coordinate`, `design-to-code`, and `review` to consume `<run>/contract.md` when present.
+
 ## 0.59.0 — 2026-12-10
 
 ### Breaking

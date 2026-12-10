@@ -22,7 +22,7 @@
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { createTempContext, createTempDir } from "../../orchestrate/scripts/temp-dir.mjs";
+import { createTempContext, createTempDir } from "../../keeper/scripts/run.mjs";
 import { adapters } from "../../orchestrate/scripts/adapters.mjs";
 
 const EXIT = { OK: 0, FAILED: 1, USAGE: 2 };
