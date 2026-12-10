@@ -29,26 +29,27 @@ and use them to inform your decision.
   compaction recovery, and pass the exact `<tmp>` path to subagents so all briefs, diffs, and dumps stay
   inside it.
 
-## Host tiers and roles
+## Agents
 
-Use host-native subagents by default. Map tiers to the active host's available selectors and **explicitly pass
-reasoning effort**: pass `high` for `strong`/`top` tasks (code `worker`, deep `scout`, `critic`), and inherit
-coordinator effort or at least `medium` for `cheap` roles—never let subagents silently default to `low`. Never
-silently substitute an unavailable model the user explicitly requested (ask with alternatives). If subagent
-delegation is unavailable, explicitly report that independent verification/critique did not run.
+Use host-native subagents by default.
 
-| Tier | Codex | Claude Code | Other hosts |
-| --- | --- | --- | --- |
-| `cheap` | Terra | Sonnet | host's fast executor |
-| `strong` | Sol | Opus | host's strong / fast reviewer |
-| `top` | Astra | Fable | host's top reasoning model |
+- Map `Tier` through the active host's adapter ([Claude](../claude/references/models.md),
+  [Codex](../codex/references/models.md)); on other hosts, map `cheap` to the fast executor, `strong` to the strong /
+  fast reviewer, and `top` to the top reasoning model.
+- **Explicitly pass reasoning effort** (taking precedence over indicative adapter defaults): pass `high` for
+  `strong`/`top` tasks (code `worker`, deep `scout`, `critic`), and inherit coordinator effort or at least `medium` for
+  `cheap` roles—never let subagents silently default to `low`.
+- Never silently substitute an unavailable model the user explicitly requested (ask with alternatives). If subagent
+  delegation is unavailable, explicitly report that independent verification/critique did not run.
+- `default`: started when its step condition holds under the workflow below (Step 4 skips `verifier` and `critic` on
+  trivial edits and scopes them for settled approved follow-ups).
 
-| Role | Default tier | When to step up | Purpose |
-| --- | --- | --- | --- |
-| `scout` | `cheap` (repo/wave discovery, grep, file/log/PR extraction) | `strong` (`high`) only for a specific unresolved contract conflict or subtle root cause—not bulk scanning | Read-only discovery returning ≤ 3–4 KB facts + `path:line` |
-| `worker` | `cheap` (verbatim edits, pure file moves, configs/docs, git/arc) | `strong` (`high`) for non-trivial production code, refactors, and tests | Execution and scoped regression checks (Step 3) |
-| `verifier` | fresh `cheap` | `strong` only when checking intricate contract invariants | Independent checks on the final tree (`git status` + `git diff`), default-call test, coverage delta |
-| `critic` | fresh `top` (`high`) | cross-family strong/top model when authorized on the host | Read-only adversarial review (no builds/tests): at risky design decisions and when Step 4 calls for review |
+| Agent | Runs when | Start | Tier | Brief |
+| --- | --- | --- | --- | --- |
+| `scout` | Step 1 discovery (repo/wave search, grep, file/log/PR extraction); step up only for a specific unresolved contract conflict or subtle root cause—not bulk scanning | default | `cheap` (step up: `strong`, `high`) | [briefs.md](references/briefs.md#scout): read-only discovery returning ≤ 3–4 KB facts + `path:line` |
+| `worker` | Step 3 execution after plan approval (verbatim edits, pure file moves, configs/docs, git/arc; step up for non-trivial production code, refactors, and tests) | default | `cheap` (step up: `strong`, `high`) | [briefs.md](references/briefs.md#worker): execution and scoped regression checks (Step 3) |
+| `verifier` | Step 4 independent checks on non-trivial changes (step up only when checking intricate contract invariants) | default | fresh `cheap` (step up: `strong`) | [briefs.md](references/briefs.md#verifier): final tree (`git status` + `git diff`), default-call test, coverage delta |
+| `critic` | Step 2 pre-code only for a genuinely new architectural risk or competing design; Step 4 post-code on non-trivial changes or open design/contract decisions | default | fresh `top` (`high`; cross-family `strong`/`top` when authorized) | [briefs.md](references/briefs.md#critic): read-only adversarial review (no builds/tests) |
 
 When the user authorizes a cross-family reviewer on the host, assign post-code `critic` to that model to break
 same-family blind spots.
