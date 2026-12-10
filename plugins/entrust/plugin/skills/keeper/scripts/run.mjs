@@ -170,6 +170,20 @@ export function initRun({ cwd = process.cwd(), root = os.tmpdir(), run = null } 
     }
     const existing = existingDirectory(run, "run directory");
     if (!existing) throw new Error(`run directory ${run} does not exist`);
+    const ctxPath = path.join(existing, TEMP_CONTEXT);
+    let ctxSt, ctx;
+    try { ctxSt = fs.lstatSync(ctxPath); }
+    catch (e) {
+      if (e.code === "ENOENT") throw new Error(`run directory ${run} is missing ${TEMP_CONTEXT}`);
+      throw e;
+    }
+    const why = ctxSt.isSymbolicLink() ? "is a symbolic link" : !ctxSt.isFile() ? "is not an ordinary file"
+      : typeof process.getuid === "function" && ctxSt.uid !== process.getuid()
+        ? `belongs to uid ${ctxSt.uid}, not to this user` : null;
+    if (why) throw new Error(`run record ${ctxPath} ${why}`);
+    try { ctx = JSON.parse(fs.readFileSync(ctxPath, "utf8")); }
+    catch { throw new Error(`run record ${ctxPath} is not valid JSON`); }
+    if (ctx?.version !== 1) throw new Error(`run record ${ctxPath} has invalid version`);
     return existing;
   }
   return createTempContext({ root, cwd, inherit: true }).scope;
@@ -200,7 +214,7 @@ export function listRuns({ cwd = process.cwd(), root = os.tmpdir(), limit = 10 }
     if (ctxSt.isSymbolicLink() || !ctxSt.isFile()) continue;
     if (typeof process.getuid === "function" && ctxSt.uid !== process.getuid()) continue;
     try { ctx = JSON.parse(fs.readFileSync(path.join(dirPath, TEMP_CONTEXT), "utf8")); } catch { continue; }
-    if (ctx?.version !== 1 || (ctx.projectRoot && ctx.projectRoot !== projectRoot)) continue;
+    if (ctx?.version !== 1 || ctx.projectRoot !== projectRoot) continue;
 
     let maxMtime = Math.max(dirSt.mtimeMs, ctxSt.mtimeMs);
     const artifacts = [];

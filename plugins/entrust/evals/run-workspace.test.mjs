@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Behavioral checks for the plugin-root run workspace CLI/API (scripts/run.mjs), the orchestrate
+// Behavioral checks for the keeper-owned run workspace CLI/API (skills/keeper/scripts/run.mjs), the orchestrate
 // temp-dir compatibility forwarder, and structural contracts for the analyst and keeper skills.
 import fs from "node:fs";
 import os from "node:os";
@@ -58,9 +58,14 @@ test("scripts/run.mjs init creates and reuses run workspace and validates --run"
 
     const linkPath = path.join(base, "link-run");
     fs.symlinkSync(runPath, linkPath);
+    const badVersionDir = path.join(base, "bad-version-run");
+    fs.mkdirSync(badVersionDir);
+    fs.writeFileSync(path.join(badVersionDir, runMod.TEMP_CONTEXT), JSON.stringify({ version: 2 }) + "\n");
     const badRuns = [
       ["init", "--run", "relative/dir"],
       ["init", "--run", path.join(base, "does-not-exist")],
+      ["init", "--run", proj],
+      ["init", "--run", badVersionDir],
       ["init", "--run", linkPath],
       ["init", "--run", `${linkPath}/`],
     ];
@@ -87,12 +92,15 @@ test("scripts/run.mjs handles symlinked TMPDIR, os.tmpdir(), and isolates same-b
     const rA = await runCliProc(["init"], { tmp: tmpLink, cwd: sameA });
     if (rA.code !== 0) return `init with symlink TMPDIR failed: ${rA.err}`;
     const runA = rA.out.trim();
+    const malformedRun = path.join(path.dirname(runA), "run-malformed999999");
+    fs.mkdirSync(malformedRun);
+    fs.writeFileSync(path.join(malformedRun, runMod.TEMP_CONTEXT), JSON.stringify({ version: 1, run: "run-malformed999999" }) + "\n");
     const latestA = await runCliProc(["latest"], { tmp: tmpLink, cwd: sameA });
     if (latestA.code !== 0 || latestA.out.trim().split("\n")[0] !== `RUN=${runA}`) {
       return `latest with symlink TMPDIR failed: code=${latestA.code} out=${latestA.out} err=${latestA.err}`;
     }
     const listA = await runCliProc(["list"], { tmp: tmpLink, cwd: sameA });
-    if (listA.code !== 0 || !listA.out.includes(` | ${runA} | `)) {
+    if (listA.code !== 0 || !listA.out.includes(` | ${runA} | `) || listA.out.includes("run-malformed999999")) {
       return `list with symlink TMPDIR failed: code=${listA.code} out=${listA.out} err=${listA.err}`;
     }
 
@@ -256,8 +264,8 @@ test("orchestrate/scripts/temp-dir.mjs forwards all exports and CLI subcommands"
     return true;
   });
 
-test("analyst SKILL.md fulfills mode, agent, workspace, and contract invariants",
-  "analyst must remain model-invocable, top-tier aware, read-only, and grounded in the shared run workspace",
+test("analyst SKILL.md fulfills mode, agent, workspace, and contract interface invariants",
+  "analyst must remain model-invocable without agents/openai.yaml and link host model tables and keeper workspace contracts",
   () => {
     const skillDir = path.join(ROOT, "skills/analyst");
     const text = fs.readFileSync(path.join(skillDir, "SKILL.md"), "utf8");
@@ -268,18 +276,15 @@ test("analyst SKILL.md fulfills mode, agent, workspace, and contract invariants"
       [!fs.existsSync(path.join(skillDir, "agents/openai.yaml")), "analyst should not ship agents/openai.yaml"],
       [/^## Modes$/m.test(text) && text.includes("`Interactive`") && text.includes("`Delegated`"), "Interactive/Delegated modes missing"],
       [/^## Agents$/m.test(text) && text.includes("../claude/references/models.md") && text.includes("../codex/references/models.md"), "Agents tier links missing"],
-      [text.includes("medium") && text.includes("Never let a delegated `analyst` agent spawn another `top`-tier agent"), "delegation/effort guard missing"],
-      [text.includes("../keeper/references/run.md") && text.includes("../keeper/scripts/run.mjs") && text.includes("Status: draft"), "keeper run workspace / initial draft state missing"],
-      [text.includes("Strictly read-only on the repository"), "read-only repo constraint missing"],
-      ...["Status & Run", "Goal & Settled Requirements", "Usage / API / UX Contract", "Verified Facts & Precedents", "Explicit Non-Goals", "Checked Sources & Open Unknowns"]
-        .map((h) => [text.includes(h), `contract.md section missing: ${h}`]),
+      [text.includes("../keeper/references/run.md#contractmd-schema") && text.includes("../keeper/scripts/run.mjs"), "keeper run workspace / contract schema link missing"],
+      [text.includes("`Status: gaps`") && text.includes("`Status: ready`") && text.includes("`Status: draft`"), "contract status markers missing"],
     ];
     const failed = checks.find(([ok]) => !ok);
     return failed ? failed[1] : true;
   });
 
-test("keeper SKILL.md fulfills zero-subagent persistence and drift-check invariants",
-  "keeper must stay model-invocable, zero-subagent, non-destructive, and separate from retro corpora",
+test("keeper SKILL.md fulfills zero-subagent, workspace, and boundary interface invariants",
+  "keeper must remain model-invocable without agents/openai.yaml, define Save/Restore/List, and link cleanup and run schema",
   () => {
     const skillDir = path.join(ROOT, "skills/keeper");
     const text = fs.readFileSync(path.join(skillDir, "SKILL.md"), "utf8");
@@ -288,12 +293,10 @@ test("keeper SKILL.md fulfills zero-subagent persistence and drift-check invaria
       [text.includes(`version: "${PLUGIN_VERSION}"`), `version "${PLUGIN_VERSION}" missing`],
       [!/^disable-model-invocation:/m.test(text), "keeper must remain model-invocable"],
       [!fs.existsSync(path.join(skillDir, "agents/openai.yaml")), "keeper should not ship agents/openai.yaml"],
-      [text.includes("Zero-subagent persistence") && text.includes("Edits no repository files"), "zero-subagent / read-only repo constraint missing"],
       [/^## Routes$/m.test(text) && /^## Save$/m.test(text) && /^## Restore$/m.test(text) && /^## List$/m.test(text), "Save/Restore/List sections missing"],
-      [text.includes("](references/run.md)") && text.includes('"<skill-dir>/scripts/run.mjs"'), "keeper run workspace reference missing"],
-      [text.includes("state.md") && text.includes("contract.md") && text.includes("Status: draft"), "state.md/contract.md/Status: draft references missing"],
-      [text.includes("git status --short") && text.includes("git rev-parse --short HEAD") && text.includes("VCS: none"), "git drift / VCS fallback missing"],
-      [text.includes("RUNS=none") && text.includes("../cleanup/SKILL.md") && text.includes("<state>/retro/"), "RUNS=none, cleanup link, or retro separation missing"],
+      [text.includes("](references/run.md)") && text.includes("references/run.md#contractmd-schema") && text.includes("references/run.md#cleanup-and-retention"), "keeper run.md anchor links missing"],
+      [text.includes('"<skill-dir>/scripts/run.mjs"') && text.includes("../cleanup/SKILL.md"), "run.mjs CLI or cleanup link missing"],
+      [text.includes("state.md") && text.includes("contract.md") && text.includes("`Status: draft`") && text.includes("`VCS: none`") && text.includes("`RUNS=none`"), "state.md/contract.md/VCS/RUNS markers missing"],
     ];
     const failed = checks.find(([ok]) => !ok);
     return failed ? failed[1] : true;

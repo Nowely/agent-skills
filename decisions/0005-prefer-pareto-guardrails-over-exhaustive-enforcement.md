@@ -23,7 +23,7 @@ This 80/20 Pareto rule applies strictly to automated guardrails, linters, and CI
 ## Evidence
 
 - A fresh read-only repository audit on `main` (`ba0243b`, 2026-12-10) verified that existing offline suites (`scripts/hygiene.test.mjs`, `scripts/knowledge.test.mjs`, `scripts/skills.test.mjs`, `scripts/release.test.mjs`) already maintained zero broken same-file anchors, zero ADR status mismatches, zero `DESIGN.md` skill-map gaps, and zero manifest/version mismatches; proposed extra CI and script gates targeted zero active defects.
-- Immediately after recording the initial version, an agent misapplied the Pareto rule to propose keeping shared workspace utilities inside a retiring skill directory rather than promoting them to the plugin root, confirming the architecture boundary must be explicit.
+- Immediately after recording the initial version, an agent misapplied the Pareto rule to propose keeping shared workspace utilities inside a retiring skill directory rather than extracting them out of the retiring skill, confirming the architecture boundary must be explicit.
 
 ## Revisit When
 

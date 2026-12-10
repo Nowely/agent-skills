@@ -12,7 +12,7 @@ forensics remain in the repository references and release notes.
 
 ### Changed
 
-- Wire `coordinate`, `design-to-code`, `review`, `rnd`, `retro`, and `cleanup` to `keeper`'s shared run workspace (`skills/keeper/scripts/run.mjs`) and consume `<run>/contract.md` during planning, UI builds, verification, and review.
+- Wire `coordinate`, `design-to-code`, `review`, `rnd`, `retro`, and `cleanup` to `keeper`'s shared run workspace (`skills/keeper/scripts/run.mjs`), and wire `coordinate`, `design-to-code`, and `review` to consume `<run>/contract.md` when present.
 
 ## 0.59.0 — 2026-12-10
 

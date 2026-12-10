@@ -206,6 +206,13 @@ test("the shared run recipe creates distinct absolute temporary and supplied dur
     if (!latestOut.includes(`RUN=${paths[3]}`) || !latestOut.includes("ROOT_ARTIFACTS=contract.md")) {
       problems.push(`unexpected latest output: ${latestOut}`);
     }
+    fs.writeFileSync(path.join(paths[3], "audit.md"), "# Audit\n");
+    fs.writeFileSync(path.join(paths[3], "01-draft.md"), "# Draft\n");
+    const realArtifactsOut = execFileSync(process.execPath, [path.join(ROOT, "scripts/run.mjs"), "latest", "--root", durableRoot, "--cwd", tmp],
+      { cwd: tmp, env: withoutClaudePaths(tmp), encoding: "utf8" });
+    if (!realArtifactsOut.includes("ARTIFACTS=audit.md,01-draft.md")) {
+      problems.push(`terse latest missed real artifacts: ${realArtifactsOut}`);
+    }
     const tmpLink = path.join(tmp, "tmp-link");
     const linkedTarget = path.join(tmp, "tmp-target");
     fs.mkdirSync(linkedTarget, { recursive: true });
@@ -215,6 +222,9 @@ test("the shared run recipe creates distinct absolute temporary and supplied dur
     fs.mkdirSync(sameB, { recursive: true });
     const runViaLink = execFileSync(process.execPath, [path.join(ROOT, "scripts/run.mjs"), "init", "--cwd", sameA, "s"],
       { cwd: sameA, env: withoutClaudePaths(tmpLink), encoding: "utf8" }).trim();
+    const malformedRun = path.join(path.dirname(runViaLink), "run-malformed-999999999999");
+    fs.mkdirSync(malformedRun);
+    fs.writeFileSync(path.join(malformedRun, ".terse-run.json"), JSON.stringify({ version: 1, run: "run-malformed-999999999999" }) + "\n");
     const latestViaLink = execFileSync(process.execPath, [path.join(ROOT, "scripts/run.mjs"), "latest", "--cwd", sameA],
       { cwd: sameA, env: withoutClaudePaths(tmpLink), encoding: "utf8" });
     if (!latestViaLink.includes(`RUN=${runViaLink}`)) problems.push(`symlinked TMPDIR latest failed: ${latestViaLink}`);

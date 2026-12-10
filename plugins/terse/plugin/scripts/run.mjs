@@ -7,7 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const RUN_MARKER = ".terse-run.json";
-export const KNOWN_ARTIFACTS = ["contract.md", "purpose.md", "plan.md", "report.md"];
+export const KNOWN_ARTIFACTS = ["contract.md", "purpose.md", "context.md", "questions.md", "audit.md", "01-plan.md", "02-plan.md", "01-draft.md", "02-repaired.md"];
 
 const component = (s) => typeof s === "string" && s.length > 0 && !s.includes("\0")
   && !s.includes("/") && !s.includes("\\") && path.basename(s) === s && s !== "." && s !== "..";
@@ -130,7 +130,7 @@ export function latestRun({ root = null, cwd = process.cwd(), tmp = os.tmpdir() 
     if (ctxSt.isSymbolicLink() || !ctxSt.isFile()) continue;
     if (typeof process.getuid === "function" && ctxSt.uid !== process.getuid()) continue;
     try { meta = JSON.parse(fs.readFileSync(path.join(dirPath, RUN_MARKER), "utf8")); } catch { continue; }
-    if (meta?.version !== 1 || (!root && meta.projectRoot && meta.projectRoot !== projectRoot)) continue;
+    if (meta?.version !== 1 || (!root && meta.projectRoot !== projectRoot)) continue;
 
     const scanned = scanArtifacts(dirPath);
     const mtimeMs = Math.max(dirSt.mtimeMs, ctxSt.mtimeMs, scanned.maxMtime);
@@ -147,7 +147,7 @@ const USAGE = `usage: node run.mjs <init|latest> [options]
 
 Commands:
   init [--root <dir>] [--cwd <dir>] <slug>    create a private terse run directory; prints absolute path
-  latest [--root <dir>] [--cwd <dir>]         print RUN=<path|none> and ARTIFACTS=<csv|none>
+  latest [--root <dir>] [--cwd <dir>]         print RUN=<path|none>, ARTIFACTS=<csv|none>, and optional ROOT_ARTIFACTS=<csv>
 `;
 
 function parseArgs(args) {

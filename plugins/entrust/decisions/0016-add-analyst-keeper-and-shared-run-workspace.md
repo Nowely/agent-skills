@@ -20,13 +20,14 @@ Shared temporary run directory management lived inside `skills/orchestrate/scrip
 - **Sharing one external `keeper` skill across `entrust` and `terse` via symlinks, `source: "./"`, or a 3rd `keeper@nowely` plugin:** Host manifests forbid `..` path escapes and remote skill URLs inside `plugin.json`; Codex drops symlinks when caching plugins and lacks cross-plugin `dependencies` installation; and `source: "./"` leaks full repo contents into both caches without filtering in Codex. Keeping `keeper` inside primary plugin `entrust` preserves single-command installs on both hosts and avoids duplicate `/entrust:keeper` and `/terse:keeper` entries.
 - **Wrapping `run.mjs` directory management in an obligatory `keeper` invocation for every skill:** Adds an extra tool/skill hop, listing noise, and compaction-budget overhead inside automated workflows (`coordinate`, `review`, `rnd`) where direct CLI calls to `keeper`'s script are faster and strictly deterministic.
 - **Keeping `temp-dir.mjs` owned inside retiring `skills/orchestrate/` under Pareto:** Violates clean modular boundaries ([root ADR-0005](../../../decisions/0005-prefer-pareto-guardrails-over-exhaustive-enforcement.md)) and blocks future deletion of `orchestrate`.
-- **Expanding cheap `scout` or explicit-only `advisor` into requirements discovery:** Cheap models miss consumer ergonomics and cross-screen UX design bugs; explicit-only invocation prevents `coordinate` from invoking the role automatically on open tasks.
+- **Expanding cheap `scout` or explicit-only `advisor` into requirements discovery:** Under the working hypothesis that cheap tiers miss subtle consumer ergonomics and cross-screen UX edge cases, decision weight favors defaulting `analyst` to `top`; explicit-only invocation prevents `coordinate` from invoking the role automatically on open tasks.
 
 ## Evidence
 
 - [incidents.md](../plugin/skills/claude/references/incidents.md#explicit-only-skills) shows explicit-only skills fail to load when not named by the user, confirming model-invocable configuration for coordinator-dispatched `analyst` and `keeper`.
 - `skills/orchestrate/scripts/temp-dir.mjs` was directly imported/executed from `22` files across adapters, `cleanup`, `retro`, `swarm`, and eval suites prior to extraction.
+- Defaulting `analyst` to `top` is an unmeasured design hypothesis (no paired live model/effort/host trial run yet).
 
 ## Revisit When
 
-When `terse` is merged into `entrust` (letting `terse` skills call `keeper` directly and removing `plugins/terse/plugin/scripts/run.mjs`), when host plugins support cross-plugin dependencies across both Claude Code and Codex, or when `orchestrate` is retired and its forwarder stub can be deleted.
+When newer `cheap`/`strong` model generations demonstrate equivalent API ergonomics and cross-screen UX defect discovery against `top` in paired live trials, when `terse` is merged into `entrust` (letting `terse` skills call `keeper` directly and removing `plugins/terse/plugin/scripts/run.mjs`), when host plugins support cross-plugin dependencies across both Claude Code and Codex, or when `orchestrate` is retired and its forwarder stub can be deleted.

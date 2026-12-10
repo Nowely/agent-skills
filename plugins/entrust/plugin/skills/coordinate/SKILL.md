@@ -23,7 +23,7 @@ and use them to inform your decision.
 - **No solo edits without authority:** Present a concrete plan (and exact wording/diff for prompts, rules, or
   specs) before mutating tracked files or external state. Once approved, hand batched mechanical execution to
   `worker`.
-- **Keep `<run>` workspace:** Open or reuse `<run>` via [run.md](../keeper/references/run.md) (`RUN="$(node "<skill-dir>/../keeper/scripts/run.mjs" init)"`, which reuses `ENTRUST_TEMP_CONTEXT` or `--run <dir>`, and otherwise starts a fresh run; run `latest` after compaction or to pick up a prior standalone `/entrust:analyst` run). Keep `<run>/plan.md` (Goal, Source-Attributed Decisions, Current Stage, Artifact Paths) beside `<run>/contract.md`, and keep briefs, diffs, and dumps inside `<run>`.
+- **Keep `<run>` workspace:** Recover or attach to `<run>` across turns via [run.md](../keeper/references/run.md): run `latest` first to pick up an active `/entrust:analyst` or `/entrust:keeper` run (or after compaction), and run `RUN="$(node "<skill-dir>/../keeper/scripts/run.mjs" init)"` only when no matching run exists (`ENTRUST_TEMP_CONTEXT` carries only inside spawned child process trees). Keep `<run>/plan.md` (Goal, Source-Attributed Decisions, Current Stage, Artifact Paths) beside `<run>/contract.md`, and keep briefs, diffs, and dumps inside `<run>`.
 
 ## Agents
 
@@ -57,7 +57,7 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
 
 ### 1. Discover (`analyst` / `scout`)
 - If `<run>/contract.md` already holds a settled contract (`Status: ready`), read it and skip re-discovery except for new deltas.
-- Otherwise, when requirements, consumer API ergonomics, adaptive UI/UX flows, or cross-domain interactions are open or underspecified, start `analyst` (`Delegated` mode: point the brief to [analyst/SKILL.md](../analyst/SKILL.md), passing `<run>` path and raw user goal—no parent hypotheses). Present any numbered questions + recommendations from `analyst` to the user before planning, and relay the owner's answers back into that `analyst` thread (or a fresh `analyst` with `--run <run>` after compaction) until `<run>/contract.md` reaches `Status: ready`.
+- Otherwise, when requirements, consumer API ergonomics, adaptive UI/UX flows, or cross-domain interactions are open or underspecified, start `analyst` (`Delegated` mode: point the brief to the absolute path of [analyst/SKILL.md](../analyst/SKILL.md), passing `<run>` path and raw user goal—no parent hypotheses). Present any numbered questions + recommendations from `analyst` to the user before planning, and relay the owner's answers back into that `analyst` thread (or a fresh `analyst` with `--run <run>` after compaction) until `<run>/contract.md` reaches `Status: ready`.
 - When requirements are already clear and settled, use `scout` for targeted lookups with the raw user goal and target sources—no parent hypotheses.
 - Require structured returns within **~3–4 KB** (facts, exact `path:line`, counts, SHAs); save long dumps to `<run>/extracts/` and return paths + summary.
 - Batch small related checks into one subagent run. Parallelize only genuinely heavy independent tasks; when an intermediate background result arrives, acknowledge in one short line without recapping.
