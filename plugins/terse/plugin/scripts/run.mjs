@@ -131,7 +131,7 @@ export function latestRun({ root = null, cwd = process.cwd(), tmp = os.tmpdir(),
     if (ctxSt.isSymbolicLink() || !ctxSt.isFile()) continue;
     if (typeof process.getuid === "function" && ctxSt.uid !== process.getuid()) continue;
     try { meta = JSON.parse(fs.readFileSync(path.join(dirPath, RUN_MARKER), "utf8")); } catch { continue; }
-    if (meta?.version !== 1 || (!root && meta.projectRoot !== projectRoot)) continue;
+    if (meta?.version !== 1 || (!root && meta.projectRoot !== projectRoot) || (slug !== null && meta.slug !== slug)) continue;
 
     const scanned = scanArtifacts(dirPath);
     const mtimeMs = Math.max(dirSt.mtimeMs, ctxSt.mtimeMs, scanned.maxMtime);
@@ -200,7 +200,7 @@ export function runCli(argv = process.argv.slice(2)) {
 }
 
 const isMain = (() => {
-  try { return fs.realpathSync(process.argv[1] ?? "") === fileURLToPath(import.meta.url); }
+  try { return fs.realpathSync(process.argv[1] ?? "") === fs.realpathSync(fileURLToPath(import.meta.url)); }
   catch { return false; }
 })();
 
