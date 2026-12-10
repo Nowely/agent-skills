@@ -21,6 +21,7 @@ Use sequential four-digit IDs (`0001`, `0002`, ...) with `Status`, `Date`, `Scop
 | [ADR-0003](0003-ship-releases-on-owner-request-without-waiting-on-ci.md) | Ship releases on owner request without waiting on CI | repo, releases | Accepted | Execute owner-requested releases end to end immediately without waiting on post-merge CI or re-running already-green offline checks |
 | [ADR-0004](0004-store-per-plugin-design-adrs-and-distilled-research-only.md) | Store per-plugin DESIGN, ADRs, and distilled research only | repo, plugins | Accepted | Keep durable design boundaries in `DESIGN.md`, numbered ADRs in `decisions/`, and flat privacy-verified research `.md` notes only |
 | [ADR-0005](0005-prefer-pareto-guardrails-over-exhaustive-enforcement.md) | Prefer Pareto guardrails over exhaustive enforcement | repo, ci, processes | Accepted | Target ~80% Pareto guardrail coverage via cheap high-leverage checks; only automate new edge cases after concrete recurrence or release breakage |
+| [ADR-0006](0006-keep-workflows-vcs-neutral-with-git-fast-path.md) | Keep workflows VCS-neutral with Git fast path | repo, workflows, workspace, cleanup | Accepted | Keep shared contracts/prompts VCS-neutral (`VCS: none` only when untracked) while using Git as a built-in script fast path with `cwd` fallback and no speculative VCS adapters |
 
 ## ADR Template
 
