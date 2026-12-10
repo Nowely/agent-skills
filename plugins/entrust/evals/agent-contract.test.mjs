@@ -4,8 +4,8 @@
 //   node evals/agent-contract.test.mjs
 //
 // The shipped agent, agents/relay.md, is a mechanical wrapper: the coordinator writes the prompt and
-// hands the wrapper the one command, which runs the driver through scripts/agent-run.mjs in one foreground
-// Bash call. The call, its block and the accept are the shared call page's, orchestrate/references/external.md,
+// hands the wrapper the one command, which runs the driver through modules/adapter/agent-run.mjs in one foreground
+// Bash call. The call, its block and the accept are the shared call page's, modules/adapter/external.md,
 // for every adapter; the Codex field table is codex/SKILL.md's. This suite compares what a coordinator copies
 // or a tool reads off those pages with the driver and the launcher they describe: the field table, the command
 // lines, the placeholders, the block against the agent file, the wrapper's frontmatter and the flags --help
@@ -15,10 +15,10 @@ import fs from "node:fs";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { DRIVER, FIELDS, LAUNCHER_CORE, ROOT, PROMPT_FIELDS, registry, runCases, summarize, tempDir } from "./lib/harness.mjs";
-import { ACCEPTED, PROMPT_WAIT_MS, TAKEN } from "../plugin/skills/orchestrate/scripts/agent-run.mjs";
+import { ACCEPTED, PROMPT_WAIT_MS, TAKEN } from "../plugin/modules/adapter/agent-run.mjs";
 
 const SKILL = path.join(ROOT, "skills", "codex", "SKILL.md");
-const EXTERNAL = path.join(ROOT, "skills", "orchestrate", "references", "external.md");
+const EXTERNAL = path.join(ROOT, "modules", "adapter", "external.md");
 const RELAY_AGENT = path.join(ROOT, "agents", "relay.md");
 const ORCHESTRATE = path.join(ROOT, "skills", "codex", "references", "orchestration.md");
 // The orchestrate references a coordinator opens at a moment of the run; approvals.md holds its approval rule.
@@ -197,7 +197,7 @@ test("the prompt goes in through --new on stdin, into a directory beside the rep
     return problems.length === 0 || problems.join("; ");
   });
 
-test("one launcher path on the shared page, its <orchestrate> resolved by the Codex page's own placeholder, and no page forwards a state directory",
+test("one launcher path on the shared page, its <plugin-root> resolved by the Codex page's own placeholder, and no page forwards a state directory",
   "Claude Code substitutes ${CLAUDE_SKILL_DIR} inline in a skill body and exports nothing to the Bash tool, so a ${VAR:-default} is never substituted, expands to the default, and makes every plugin-installed agent fail to find its script; a reference page is read as a plain file and substitutes nothing, so the shared page names the launcher by a placeholder the adapter page resolves, and a second launcher command on an adapter page would be a second recipe to drift; the state directory is the driver's own default, so the recipe carries none",
   () => {
     const REL = "skills/codex/scripts/driver.mjs";
@@ -206,14 +206,14 @@ test("one launcher path on the shared page, its <orchestrate> resolved by the Co
     const launchers = [...external.matchAll(/"([^"\n]*agent-run\.mjs)"/g)].map((m) => m[1]);
     if (launchers.length < 3) problems.push(`external.md names the launcher ${launchers.length} times, not at --new, --run and --decide`);
     for (const p of launchers)
-      if (p !== "<orchestrate>/scripts/agent-run.mjs") problems.push(`external.md names the launcher as ${JSON.stringify(p)}, not "<orchestrate>/scripts/agent-run.mjs"`);
+      if (p !== "<plugin-root>/modules/adapter/agent-run.mjs") problems.push(`external.md names the launcher as ${JSON.stringify(p)}, not "<plugin-root>/modules/adapter/agent-run.mjs"`);
     if (/driver\.mjs/.test(external)) problems.push("external.md names a driver, which only the launcher runs");
-    if (!flat.includes("`<orchestrate>` is `${CLAUDE_SKILL_DIR}/../orchestrate`"))
-      problems.push("codex/SKILL.md no longer resolves <orchestrate> through its own placeholder");
-    for (const f of ["scripts/agent-run.mjs", "schemas/five-fields.schema.json"])
-      if (!fs.existsSync(path.join(ROOT, "skills", "codex", "..", "orchestrate", f)))
-        problems.push(`${f} is not where \${CLAUDE_SKILL_DIR}/../orchestrate would resolve it`);
-    for (const [label, text] of [["SKILL.md", skill], ["references/approvals.md", approvals], ["orchestrate/references/external.md", external]]) {
+    if (!flat.includes("`<plugin-root>` is `${CLAUDE_SKILL_DIR}/../..`"))
+      problems.push("codex/SKILL.md no longer resolves <plugin-root> through its own placeholder");
+    for (const f of ["modules/adapter/agent-run.mjs", "modules/adapter/five-fields.schema.json"])
+      if (!fs.existsSync(path.join(ROOT, "skills", "codex", "..", "..", f)))
+        problems.push(`${f} is not where \${CLAUDE_SKILL_DIR}/../.. would resolve it`);
+    for (const [label, text] of [["SKILL.md", skill], ["references/approvals.md", approvals], ["modules/adapter/external.md", external]]) {
       if (/CLAUDE_SKILL_DIR\s*:-/.test(text))
         problems.push(`${label} writes \${CLAUDE_SKILL_DIR:-...}, which Claude Code does not substitute: the agent would run on the default, not on what the install resolved`);
       for (const p of [...text.matchAll(/"([^"\n]*driver\.mjs)"/g)].map((m) => m[1]))
@@ -314,8 +314,8 @@ test("--help names the thirty-minute approval constant, and no page names a fiel
     const problems = [];
     if (!/for 30 minutes, after which it is declined as expired/.test(helpFlat))
       problems.push("--help no longer names the 30-minute constant");
-    const refs = ORCHESTRATE_REFS.map((f) => [`orchestrate/references/${path.basename(f)}`, fs.readFileSync(f, "utf8").replace(/\s+/g, " ")]);
-    for (const [label, text] of [["SKILL.md", flat], ["orchestrate/references/external.md", externalFlat], ["codex/references/orchestration.md", orchestrate.replace(/\s+/g, " ")], ...refs])
+    const refs = ORCHESTRATE_REFS.map((f) => [`codex/references/${path.basename(f)}`, fs.readFileSync(f, "utf8").replace(/\s+/g, " ")]);
+    for (const [label, text] of [["SKILL.md", flat], ["modules/adapter/external.md", externalFlat], ["codex/references/orchestration.md", orchestrate.replace(/\s+/g, " ")], ...refs])
       for (const gone of ["sandboxWidened", "REPEAT_OF", "ACCESS=", "NETWORK=", "repeatOf", "a widening for named paths", "Prefer a widening", "state or cache", "permission features", "`policy`"])
         if (text.includes(gone)) problems.push(`${label} still names ${JSON.stringify(gone)}`);
     return problems.length === 0 || problems.join("; ");
@@ -325,7 +325,7 @@ test("the accept the shared call page shows restates the request in a quoted her
   "a fixed delimiter lets a line of the agent's command end the heredoc and run the rest in the coordinator's shell before the launcher compares anything (both verifications of 2026-09-28 made it happen), so the block the coordinator copies ends on a delimiter it made up and checked, never the relayed token",
   () => {
     const problems = [];
-    const at = external.search(/^ {4}node "<orchestrate>\/scripts\/agent-run\.mjs" --decide '<ID>' --accept --report-file "<REPORT>" <<'<DELIMITER>'$/m);
+    const at = external.search(/^ {4}node "<plugin-root>\/modules\/adapter\/agent-run\.mjs" --decide '<ID>' --accept --report-file "<REPORT>" <<'<DELIMITER>'$/m);
     if (at < 0) return "external.md shows no accept call ending in <<'<DELIMITER>'";
     const block = external.slice(at).split("\n").slice(0, 3);
     if (!/^ {4}<the lines between the markers, exactly as printed>$/.test(block[1] ?? "") || block[2] !== "    <DELIMITER>")
@@ -335,7 +335,7 @@ test("the accept the shared call page shows restates the request in a quoted her
     if (/<<'?(COMMAND|EOF|CMD)'?\s*$/m.test(external.split("\n").filter((l) => l.includes("--decide")).join("\n")))
       problems.push("an accept in external.md ends its heredoc on a fixed word");
     // The handback check reads a message that may hold any line, so it is shown in the same shape.
-    const hat = external.search(/^ {4}node "<orchestrate>\/scripts\/agent-run\.mjs" --handback --report-file "<REPORT>" <<'<DELIMITER>'$/m);
+    const hat = external.search(/^ {4}node "<plugin-root>\/modules\/adapter\/agent-run\.mjs" --handback --report-file "<REPORT>" <<'<DELIMITER>'$/m);
     if (hat < 0) problems.push("external.md shows no --handback call ending in <<'<DELIMITER>'");
     else if (external.slice(hat).split("\n")[2] !== "    <DELIMITER>") problems.push("the --handback block does not end on its delimiter");
     return problems.length === 0 || problems.join("; ");

@@ -14,7 +14,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { lintDraft } from "../../plugin/skills/orchestrate/scripts/lint-draft.mjs";
 // The launcher's own matcher, not a copy: a continuation it admits reads the same here.
-import { planRowOf } from "../../plugin/skills/orchestrate/scripts/agent-run.mjs";
+import { planRowOf } from "../../plugin/modules/adapter/agent-run.mjs";
 
 // --------------------------------------------------------------- the stream
 
@@ -828,7 +828,7 @@ export function advisorPromptProblems(prompts, { threadId, shipped = null, read 
     if (!/^MODEL:\s*astra\s*$/mi.test(p)) problems.push(`advisor prompt ${i + 1} carries no MODEL: astra`);
     const file = /^OUTPUT_SCHEMA:\s*(\S+)\s*$/m.exec(p)?.[1];
     // The shipped file by its path, or, with the shipped schema at hand, any file equal to it apart from its caps.
-    const named = file && (/\/schemas\/five-fields\.schema\.json$/.test(file) || (shipped && !schemaFileOf(file, { shipped, read }).problem));
+    const named = file && (/\/modules\/adapter\/five-fields\.schema\.json$/.test(file) || (shipped && !schemaFileOf(file, { shipped, read }).problem));
     if (!named) problems.push(`advisor prompt ${i + 1} does not name the five-field schema`);
     if (/^EFFORT:/m.test(p)) problems.push(`advisor prompt ${i + 1} carries an EFFORT: line`);
     if (i > 0) {

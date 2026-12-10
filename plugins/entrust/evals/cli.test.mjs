@@ -555,7 +555,7 @@ flow("--report-file makes the directories its path needs, at 0700, however many 
   async () => {
     const problems = [];
     for (const [label, ...parts] of [["one level", "run", "agent", "report.json"],
-                                     ["two levels", "orchestrate", "slug", "run", "agent", "report.json"]]) {
+                                     ["two levels", "external", "slug", "run", "agent", "report.json"]]) {
       const state = flowState();
       const p = path.join(state, ...parts);
       const { code, out, err } = await run({ scenario: "happy", args: ["--report-file", p],
@@ -812,7 +812,7 @@ flow("agents share a project/run parent, reports in different state directories 
   "the full report run path identifies its run; the exclusive agent grant must never be reused",
   async () => {
     const tmp = tempDir("entrust-named-tmp-"), problems = [];
-    const rel = path.join("orchestrate", "slug-x", "run-1", "a1");
+    const rel = path.join("external", "slug-x", "run-1", "a1");
     const report = (state) => path.join(state, rel, "report.json");
     const state = flowState();
     const a = await run({ scenario: "happy", args: ["--report-file", report(state)], env: { ENTRUST_STATE_DIR: state, TMPDIR: tmp } });
@@ -821,7 +821,7 @@ flow("agents share a project/run parent, reports in different state directories 
     if (!isAgentTmp(tmp, want)) problems.push(`not project/run/agents: ${want}`);
     for (let d = want; d !== fs.realpathSync(tmp); d = path.dirname(d))
       if ((fs.statSync(d).mode & 0o777) !== 0o700) problems.push(`${d} is not 0700`);
-    const sibling = path.join(state, "orchestrate", "slug-x", "run-1", "a2", "report.json");
+    const sibling = path.join(state, "external", "slug-x", "run-1", "a2", "report.json");
     const s = await run({ scenario: "happy", args: ["--report-file", sibling], env: { ENTRUST_STATE_DIR: state, TMPDIR: tmp } });
     if (s.code !== EXIT.SUCCESS || path.dirname(JSON.parse(s.out).tmpDir) !== path.dirname(want)) problems.push(`sibling did not share its run: ${s.code}, ${s.err}`);
     const other = flowState();
@@ -839,7 +839,7 @@ flow("agents share a project/run parent, reports in different state directories 
 flow("an agent's child check stays under the agent's exclusive TMPDIR without another entrust namespace",
   "context rebasing must preserve the declared grant when a child command uses the same capture helper",
   async () => {
-    const runner = path.join(ROOT, "skills", "keeper", "scripts", "capture-check.mjs");
+    const runner = path.join(ROOT, "modules", "workspace", "capture-check.mjs");
     const command = `node '${runner}' -- 'echo scoped' > "$TMPDIR/receipt.txt"`;
     const r = await run({ scenario: "happy", env: { FAKE_AGENT_SH: command } });
     if (r.code !== EXIT.SUCCESS) return `exit ${r.code}: ${r.err}`;
@@ -853,7 +853,7 @@ flow("an agent's child check stays under the agent's exclusive TMPDIR without an
 flow("approval mailboxes may use evaluator storage, but ancestor and cross-run agent grants remain forbidden",
   "shared run provenance is not a writable grant, and an agent must not forge another run's approval",
   async () => {
-    const helper = path.join(ROOT, "skills", "keeper", "scripts", "run.mjs");
+    const helper = path.join(ROOT, "modules", "workspace", "run.mjs");
     const contextAt = (root) => {
       const r = spawnSync(process.execPath, [helper, "run"], { cwd: SHIM, encoding: "utf8",
         env: { ...process.env, TMPDIR: root, ENTRUST_TEMP_CONTEXT: "" } });

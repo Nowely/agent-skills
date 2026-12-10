@@ -10,13 +10,13 @@ import { ROOT, registry, runCases, spawnNode, summarize, tempDir } from "./lib/h
 import { desktopModels, splitModel, digest } from "../plugin/skills/opencode/scripts/config.mjs";
 import { Client } from "../plugin/skills/opencode/scripts/client.mjs";
 import { parsePrompt, FIVE_FIELDS_SCHEMA, checkSchemaSubset, validateOutput, decisionsOf, extractJson, expectation } from "../plugin/skills/opencode/scripts/contract.mjs";
-import { decisionFits } from "../plugin/skills/orchestrate/scripts/mailbox.mjs";
+import { decisionFits } from "../plugin/modules/adapter/mailbox.mjs";
 import { editScope, noteWait, rejectTrackedRequest, sessionPermissions, resolveModel, observe } from "../plugin/skills/opencode/scripts/driver.mjs";
 import { desktopStore, fakeCli, fakeOpenCode } from "./fake-opencode.mjs";
 import { typedRequest } from "../plugin/skills/opencode/scripts/launch.mjs";
 import { startLocalServer } from "../plugin/skills/opencode/scripts/local-server.mjs";
 import { startObserver, readObservation } from "../plugin/skills/opencode/scripts/observe.mjs";
-import { statusLines } from "../plugin/skills/orchestrate/scripts/agent-run.mjs";
+import { statusLines } from "../plugin/modules/adapter/agent-run.mjs";
 
 const { cases, test: register } = registry();
 const test = (name, fn) => register(name, name, async () => { await fn(); return true; });
@@ -43,8 +43,8 @@ test("Desktop's shown models are read in its order with its variants, a provider
   const foreign = path.join(dir, "foreign.sqlite"); fs.writeFileSync(foreign, "not a database");
   assert.match((await desktopModels({ ENTRUST_OPENCODE_DESKTOP_STATE: foreign })).error, /could not be read/);
 });
-test("default answer schema comes from the existing Codex contract", () => {
-  assert.equal(FIVE_FIELDS_SCHEMA, path.join(ROOT, "skills/orchestrate/schemas/five-fields.schema.json"));
+test("default answer schema comes from the shared adapter contract", () => {
+  assert.equal(FIVE_FIELDS_SCHEMA, path.join(ROOT, "modules/adapter/five-fields.schema.json"));
   assert.equal(parsePrompt(prompt(), {}).error, undefined);
 });
 test("a registered model fills an absent MODEL and refuses inherit or another model", () => {
@@ -112,7 +112,7 @@ test("approved write root rejects another root even when rights kind matches", (
 });
 test("malformed schema branches are refused, and required fields are checked", () => {
   assert.equal(checkSchemaSubset({ type: "object", oneOf: [] }).ok, false);
-  const s = JSON.parse(fs.readFileSync(path.join(ROOT, "skills/orchestrate/schemas/five-fields.schema.json"), "utf8"));
+  const s = JSON.parse(fs.readFileSync(path.join(ROOT, "modules/adapter/five-fields.schema.json"), "utf8"));
   assert.equal(validateOutput(s, { status: "done" }).ok, false);
 });
 test("oneOf validates exactly one branch and checks every nested schema", () => {

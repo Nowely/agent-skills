@@ -470,5 +470,27 @@ test("installed Claude adapter enforces host rules and accepts an explicit insta
   return (before.code === 0 && hostBefore.code === 0 && genericMarked.code === 1 && /FAIL  12\./.test(genericMarked.out) && hostMarked.code === 1 && /FAIL  2\./.test(hostMarked.out) && !/FAIL  12\./.test(hostMarked.out) && unmarked.code === 1 && /FAIL  12\./.test(unmarked.out) && portable.code === 0 && host.code === 1 && /FAIL  2\./.test(host.out) && !/FAIL  12\./.test(host.out)) || `preservation ${before.code}: ${before.out}; unmarked ${unmarked.code}: ${unmarked.out}; common ${portable.code}: ${portable.out}; Claude ${host.code}: ${host.out}`;
 });
 
+test("nested module README.md is checked by Rule 5 while plugin-root README.md is skipped",
+  "shared modules live at modules/<name>/README.md and must be validated instead of skipped with the plugin root README",
+  () => {
+    const top = path.join(TMP, String(++n)), plugin = path.join(top, "plugin");
+    const skill = path.join(plugin, "skills", "sample");
+    fs.mkdirSync(path.join(plugin, ".claude-plugin"), { recursive: true });
+    fs.writeFileSync(path.join(plugin, ".claude-plugin", "plugin.json"), "{}");
+    fs.writeFileSync(path.join(plugin, "README.md"), "# Plugin\n" + "line\n".repeat(110) + "\n## Unindexed\n");
+    fs.mkdirSync(path.join(plugin, "modules", "shared"), { recursive: true });
+    fs.writeFileSync(path.join(plugin, "modules", "shared", "README.md"), "# Shared\n" + "line\n".repeat(110) + "\n## Late\n");
+    fs.mkdirSync(skill, { recursive: true });
+    fs.writeFileSync(path.join(skill, "SKILL.md"), page(`name: sample\n${DESC}`, "Read [plugin](../../README.md) and [shared](../../modules/shared/README.md).\n"));
+    const s = claudeSkillAt(skill, {
+      bound: plugin,
+      installed: plugin,
+      follows: (dest) => dest.startsWith(plugin + path.sep) && dest !== path.join(plugin, "README.md"),
+    });
+    const r5 = claudeRules([s]).found.find(([num]) => num === 5)?.[2] ?? [];
+    return (r5.length === 1 && r5[0].includes("modules/shared/README.md"))
+      || `expected single Rule 5 hit on modules/shared/README.md, got ${JSON.stringify(r5)}`;
+  });
+
 const failed = await runCases(CASES);
 process.exit(summarize(failed, CASES.length));

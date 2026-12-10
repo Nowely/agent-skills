@@ -75,7 +75,7 @@ test("a status outside the three words and a result over the schema's cap are re
   "the caps have one owner, the shipped schema; the script must apply it, not restate it",
   async () => {
     const d = fresh();
-    const cap = JSON.parse(fs.readFileSync(path.join(ROOT, "skills", "orchestrate", "schemas", "five-fields.schema.json"), "utf8")).properties.result.maxLength;
+    const cap = JSON.parse(fs.readFileSync(path.join(ROOT, "modules", "adapter", "five-fields.schema.json"), "utf8")).properties.result.maxLength;
     const over = await run(["--file", put(d, GOOD.replace("The change is in.", "x".repeat(cap + 1)))]);
     const exact = await run(["--file", put(d, GOOD.replace("The change is in.", "x".repeat(cap)), "b.md")]);
     const status = await run(["--file", put(d, GOOD.replace("status: done", "status: finished"), "c.md")]);

@@ -192,10 +192,10 @@ test("a read run: manual mode, read tools, the mailbox denied rules, no approval
 
 test("the mailbox rules cover this run's mailbox and every one under the state directory but the worktrees", () => {
   const state = tempDir("entrust-claude-rules-"), real = fs.realpathSync(state);
-  for (const d of ["worktrees/inv_1/src/approvals", "orchestrate/p/run/a/agent/approvals"]) fs.mkdirSync(path.join(state, d), { recursive: true });
-  const box = path.join(state, "orchestrate/p/run/a/agent/approvals");
+  for (const d of ["worktrees/inv_1/src/approvals", "external/p/run/a/agent/approvals"]) fs.mkdirSync(path.join(state, d), { recursive: true });
+  const box = path.join(state, "external/p/run/a/agent/approvals");
   const rules = mailboxRules(state, box);
-  assert.ok(rules.includes(`Edit(/${box}/**)`)); assert.ok(rules.includes(`Edit(/${real}/orchestrate/**/approvals/**)`));
+  assert.ok(rules.includes(`Edit(/${box}/**)`)); assert.ok(rules.includes(`Edit(/${real}/external/**/approvals/**)`));
   assert.equal(rules.some((r) => r.includes("worktrees") || r === `Edit(/${real}/**/approvals/**)`), false, rules.join(" "));
   assert.equal(rules.every((r) => r.startsWith("Edit(//")), true);
 });

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Does skills/keeper/scripts/capture-check.mjs keep a check's output out of the context and its exit
+// Does modules/workspace/capture-check.mjs keep a check's output out of the context and its exit
 // status true?
 //
 //   node evals/capture-check.test.mjs
@@ -12,13 +12,11 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
 import { ROOT, registry, runCases, skip, spawnNode, summarize, tempDir } from "./lib/harness.mjs";
 
 const { cases: CASES, test } = registry();
-const RUNNER = path.join(ROOT, "skills", "keeper", "scripts", "capture-check.mjs");
-const FORWARDER = path.join(ROOT, "skills", "orchestrate", "scripts", "capture-check.mjs");
+const RUNNER = path.join(ROOT, "modules", "workspace", "capture-check.mjs");
 const TMP = tempDir("capture-check-test-");
 
 const runner = (args, { env = {}, cwd, killAfterMs = 60_000 } = {}) =>
@@ -322,20 +320,6 @@ test("a ledger under a run outside the temporary root does not take the log ther
         && viaVar.code === 0 && path.dirname(path.dirname(path.dirname(viaVar.field("LOG")))) === inRoot.scope)
         || `a log left the root: ${none.out} | ${viaVar.out}`;
     } finally { fs.rmSync(elsewhere, { recursive: true, force: true }); }
-  });
-
-test("orchestrate/scripts/capture-check.mjs forwards CLI and exports from keeper/scripts/capture-check.mjs",
-  "retiring orchestrate capture callers keep working through the forwarder until orchestrate is deleted",
-  async () => {
-    const ledger = path.join(TMP, "fwd-ledger.jsonl");
-    const r = await spawnNode([FORWARDER, "--label", "fwd", "--ledger", ledger, "--", "echo ok"], {
-      env: { TMPDIR: TMP },
-    }).done;
-    const modFwd = await import(pathToFileURL(FORWARDER).href);
-    const modKeeper = await import(pathToFileURL(RUNNER).href);
-    return (r.code === 0 && r.out.includes("LABEL=fwd") && r.out.includes("EXIT=0")
-      && modFwd.readLedger === modKeeper.readLedger && modFwd.MAX_LINES === modKeeper.MAX_LINES)
-      || `forwarder failed: code=${r.code} out=${r.out} err=${r.err}`;
   });
 
 const failed = await runCases(CASES);

@@ -121,6 +121,7 @@ test("no skill page names a Codex model by its version",
       }
     };
     walk("skills");
+    walk("modules");
     const hits = pages.flatMap((rel) => read(rel).split("\n").map((l, i) => [rel, i + 1, l]))
       .filter(([, , l]) => /\bgpt-\d/.test(l)).map(([rel, n, l]) => `${rel}:${n}: ${l.trim().slice(0, 80)}`);
     return pages.length > 0 && hits.length === 0 || `a page names a versioned model: ${hits.join("; ") || "no pages found"}`;
@@ -146,7 +147,7 @@ test("every file the plugin needs to run is in the payload",
   () => {
     if (!hasRepo) return skip("no git repository here; what an install carries is decided in the checkout it was cut from");
     // Fixed contract anchors at the root, plus recursive discovery across every skill's scripts,
-    // schemas, Codex invocation policy, and plugin agents so newly added files are covered on day one.
+    // schemas, Codex invocation policy, shared modules, and plugin agents so newly added files are covered on day one.
     const walk = (relDir, pred) => {
       const abs = path.join(ROOT, relDir);
       if (!fs.existsSync(abs)) return [];
@@ -160,6 +161,7 @@ test("every file the plugin needs to run is in the payload",
     };
     const skillDirs = fs.readdirSync(path.join(ROOT, "skills"), { withFileTypes: true })
       .filter((d) => d.isDirectory()).map((d) => `skills/${d.name}`).sort();
+    const modulePages = walk("modules", (n) => n.endsWith(".md"));
     const required = [
       ".claude-plugin/plugin.json",
       "package.json",
@@ -171,29 +173,29 @@ test("every file the plugin needs to run is in the payload",
         ...walk(`${dir}/schemas`, (n) => n.endsWith(".json")),
         ...(fs.existsSync(path.join(ROOT, dir, "agents/openai.yaml")) ? [`${dir}/agents/openai.yaml`] : []),
       ]),
+      ...walk("modules", (n) => /\.(mjs|json|md)$/.test(n)),
       ...walk("agents", (n) => n.endsWith(".md")),
     ];
     // The suites are not in that list: they sit beside ROOT, and what installs is ROOT alone.
     const have = new Set(tracked ?? []);
     const missing = required.filter((f) => !have.has(f));
-    // Every reference a SKILL.md sends the reader to, resolved rather than listed here: a new one is
-    // covered the moment it is linked, and a link to a file nobody committed is caught before release.
-    // Every page, because orchestrate's whole mechanism is a link into the sibling.
-    const linked = skillPages.flatMap((page) => [...read(page).matchAll(/\[[^\]]*\]\(([^)\s]+)\)/g)]
+    // Every reference a SKILL.md or shared module page sends the reader to, resolved rather than listed here:
+    // a new one is covered the moment it is linked, and a link to a file nobody committed is caught before release.
+    const linked = [...skillPages, ...modulePages].flatMap((page) => [...read(page).matchAll(/\[[^\]]*\]\(([^)\s]+)\)/g)]
       .map((m) => m[1].split("#")[0])
       .filter((t) => t && !/^[a-z]+:/.test(t))                     // an external URL is not part of the payload
       .map((t) => path.relative(ROOT, path.resolve(path.dirname(path.join(ROOT, page)), t)).split(path.sep).join("/")));
     const dangling = [...new Set(linked)].filter((f) => !have.has(f));
     const problems = [];
     if (missing.length) problems.push(`not tracked, so not shipped: ${missing.join(", ")}`);
-    if (dangling.length) problems.push(`SKILL.md links to files the payload does not carry: ${dangling.join(", ")}`);
+    if (dangling.length) problems.push(`SKILL.md or module page links to files the payload does not carry: ${dangling.join(", ")}`);
     return problems.length === 0 || problems.join("; ");
   });
 
 test("the shipped five-field schema is strict and carries the default size caps",
   "an orchestrated return gets one installed contract, with local limits the driver can enforce",
   () => {
-    const file = path.join(ROOT, "skills/orchestrate/schemas/five-fields.schema.json");
+    const file = path.join(ROOT, "modules/adapter/five-fields.schema.json");
     const s = JSON.parse(fs.readFileSync(file, "utf8"));
     const names = ["status", "result", "evidence", "artifacts", "open"];
     if (s.type !== "object" || s.additionalProperties !== false || JSON.stringify(s.required) !== JSON.stringify(names)

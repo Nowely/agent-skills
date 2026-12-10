@@ -3,18 +3,18 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { adapterRegistry, collectStatuses, parseArgs } from "../plugin/skills/orchestrate/scripts/adapter-status.mjs";
+import { adapterRegistry, collectStatuses, parseArgs } from "../plugin/modules/adapter/adapter-status.mjs";
 import { registry, runCases, summarize, spawnNode, tempDir } from "./lib/harness.mjs";
 import { desktopStore, fakeCli, fakeOpenCode } from "./fake-opencode.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../plugin");
-const SCRIPT = path.join(ROOT, "skills/orchestrate/scripts/adapter-status.mjs");
+const SCRIPT = path.join(ROOT, "modules/adapter/adapter-status.mjs");
 const { cases, test } = registry();
 const add = (name, fn) => test(name, name, async () => { await fn(); return true; });
 
 add("status collector returns adapter reports verbatim and skip avoids the selected probe", async () => {
-  const manifest = [{ id: "codex", script: "../codex/scripts/status.mjs", args: ["--json"] },
-    { id: "opencode", script: "../opencode/scripts/status.mjs", args: ["--format", "json"] }];
+  const manifest = [{ id: "codex", script: "skills/codex/scripts/status.mjs", args: ["--json"] },
+    { id: "opencode", script: "skills/opencode/scripts/status.mjs", args: ["--format", "json"] }];
   const calls = [];
   const result = await collectStatuses({ manifest, skip: parseArgs(["--skip", "codex"], manifest), probe: async (entry) => {
     calls.push(entry.id);
@@ -73,7 +73,7 @@ add("OpenCode's status carries the stored Desktop entries that its private serve
 });
 
 add("the status collector has no host-context input or adapter skill loading", () => {
-  const source = fs.readFileSync(path.join(ROOT, "skills/orchestrate/scripts/adapter-status.mjs"), "utf8");
+  const source = fs.readFileSync(path.join(ROOT, "modules/adapter/adapter-status.mjs"), "utf8");
   assert.equal(source.includes("host-context"), false);
   assert.equal(source.includes("SKILL.md"), false);
   assert.deepEqual(adapterRegistry().map((entry) => entry.id), ["claude", "codex", "opencode"]);

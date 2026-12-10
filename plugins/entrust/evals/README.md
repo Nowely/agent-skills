@@ -38,7 +38,7 @@ node evals/run-all.mjs        # every suite, one per core at a time, longest fir
 node evals/cli.test.mjs       # one suite, when it is the thing being worked on
 ```
 
-`run-all.mjs` lists the thirty-six suites longest first: protocol, opencode, opencode-owner, agent-run, lock, worktree, conformance, cli, review-page-browser, claude, main-proxy, cleanup, swarm, retro, capture-check, fidelity, package, agent-contract, orchestrate, attach-pasted, status, adapter-status, advisor, fragments, lint-draft, card, return, run-lock, skill-check, gate-checks, review-eval, review-report, review-decisions, review-page, design-to-code, orchestrate-live. It refuses to start when that list disagrees with the directory, so a suite nobody
+`run-all.mjs` lists the thirty-five suites longest first: protocol, opencode, opencode-owner, agent-run, lock, worktree, conformance, cli, review-page-browser, claude, main-proxy, cleanup, retro, capture-check, fidelity, package, agent-contract, orchestrate, attach-pasted, status, adapter-status, advisor, lint-draft, card, return, run-lock, run-workspace, skill-check, gate-checks, review-eval, review-report, review-decisions, review-page, design-to-code, orchestrate-live. It refuses to start when that list disagrees with the directory, so a suite nobody
 listed cannot go unrun. It runs as many suites at once as the machine has cores: they mostly wait on the
 driver's real timers, so a full run takes about as long as its longest suite rather than ten minutes. Each
 suite's output is printed whole when it ends. A red suite does not stop the run, so one run names every
@@ -54,8 +54,9 @@ path, signals and teardown, and `cleanup.test.mjs` what the cleanup script inven
 it drives `scripts/cleanup.mjs`, never the driver, and every fixture it plants lives under a scratch state
 directory, config directory and `TMPDIR` of its own.
 
-`fragments.test.mjs` checks shared literal text against its single source through `fragments.mjs` (`--check` and `--list`): currently the `<state>/orchestrate/<project-slug>/<run>/` run-directory path shared by `codex/references/orchestration.md` and `swarm/SKILL.md`. `run-all` runs it so drift fails before release. `capture-check.test.mjs` and
-`lint-draft.test.mjs` drive the orchestrate mode's two scripts. `gate-checks.test.mjs` runs the live gate's
+`capture-check.test.mjs` drives the shared workspace capture helper (`modules/workspace/capture-check.mjs`),
+`run-workspace.test.mjs` checks `modules/workspace/run.mjs` and the shared module contracts, and
+`lint-draft.test.mjs` drives `orchestrate`'s answer linter. `gate-checks.test.mjs` runs the live gate's
 reading of a session, `lib/gate-checks.mjs`, against fixture streams, so what the paid gate concludes is
 checked on every run. `status.test.mjs` drives `scripts/status.mjs` against the fake server in each state it
 prints, and reads the line the codex page injects to run it.

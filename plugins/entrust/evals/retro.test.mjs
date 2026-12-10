@@ -1502,7 +1502,7 @@ test("measure reads one session by its id and its subagents, writes process.json
     const perm = ["--experimental-permission", "--permission"].find((f) => process.allowedNodeEnvironmentFlags.has(f));
     const P = path.join(config11, "projects");
     // Node's permission model, when this node has it: only skills/, the projects directory, A's project and --out and the card's directory are readable, only --out writable.
-    const flags = perm ? [perm, `--allow-fs-read=${path.join(ROOT, "skills")}/*`, `--allow-fs-read=${P}`, `--allow-fs-read=${path.join(P, "-work-a")}`, `--allow-fs-read=${path.join(P, "-work-a")}/*`,
+    const flags = perm ? [perm, `--allow-fs-read=${path.join(ROOT, "skills")}/*`, `--allow-fs-read=${path.join(ROOT, "modules")}/*`, `--allow-fs-read=${P}`, `--allow-fs-read=${path.join(P, "-work-a")}`, `--allow-fs-read=${path.join(P, "-work-a")}/*`,
       `--allow-fs-read=${out11}`, `--allow-fs-read=${out11}/*`, `--allow-fs-write=${out11}`, `--allow-fs-write=${out11}/*`,
       `--allow-fs-read=${path.dirname(cardFile)}`, `--allow-fs-read=${path.dirname(cardFile)}/*`] : [];
     const r = await spawnNode([...flags, SCRIPT, "measure", "--session", MA, "--out", out11, "--card", cardFile],
