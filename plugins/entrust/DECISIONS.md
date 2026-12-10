@@ -317,7 +317,7 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
   the comparison of two revisions keeps its word for obligations.
 - Stands at: review's [data contract][rdata], «Meanings»; its [skill reference][rskill], «Diff, task and blocks» and
   «Scripts by meaning»; the page in [page/README.md][page], «Diff».
-- Rejected: lines first with one description beside them, the page at `9d2c878`, because a line belongs to one block,
+- Rejected: lines first with one description beside them, the page at `ff7fa5b`, because a line belongs to one block,
   so a duty that shares its line with another is seen by neither and a later revision has no list to give fates to;
   a line-by-line reading of a skill's scripts, because the owner asked for their meaning, not their code (item 7).
 - Evidence: [the request reader's table][rr5], rows 17 and 18 and finding 2: a mapping by meaning existed for one
@@ -327,7 +327,7 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
 ## D27. rnd meets its requirement row 30 as it stands: the auditor reads the plan against the user's messages after the work; no fresh agent reads the plan before the work, nor a Research answer.
 
 - Date: 2026-12-04
-- Word: the owner's answer to question 4 of [the review of rnd at `9d2c878`][run5], in a question dialog: rnd stays
+- Word: the owner's answer to question 4 of [the review of rnd at `ff7fa5b`][run5], in a question dialog: rnd stays
   as it is, the coordinator's recommendation; [the skill-review messages][srmsg], item 37
 - Stands at: rnd's [SKILL.md][skill], "Agents", the auditor's and the request reader's rows;
   [reflection.md][reflection], "The auditor"
@@ -340,7 +340,7 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
 ## D28. rnd keeps both halves of its language rule: it writes to the user in the language of their messages, and a skill's files in the language of the skills beside it, else the user's.
 
 - Date: 2026-12-04
-- Word: the owner's answer to question 6 of [the review of rnd at `9d2c878`][run5], in a question dialog: both halves
+- Word: the owner's answer to question 6 of [the review of rnd at `ff7fa5b`][run5], in a question dialog: both halves
   stay; [the skill-review messages][srmsg], item 37
 - Stands at: rnd's [SKILL.md][skill], "Take the steps", the sentence before step 1
 - Rejected: dropping the first half as what the model does unprompted, by [writing.md][writing], "Trust the model";
@@ -353,12 +353,12 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
 - Date: 2026-12-04
 - Word: [real-use/messages.md](research/2026-11-29-real-use/messages.md) item 9 (the privacy reader is better on
   Sonnet, the evaluator on Opus), which item 13 there left unanswered for rnd; taken as rnd's models when the owner,
-  answering question 7 of [the review of rnd at `9d2c878`][run5] in a question dialog, chose his own words, the
+  answering question 7 of [the review of rnd at `ff7fa5b`][run5] in a question dialog, chose his own words, the
   coordinator's recommendation, [the skill-review messages][srmsg] item 37; and kept `ordinary` when asked again with
   the fact the first dialog left out, item 39 of the same messages
 - Stands at: rnd's [SKILL.md][skill], "Agents", the privacy reader's and the evaluator's rows: a model the user names
   replaces the weight rule of D6
-- Rejected: the rows at `9d2c878`, the privacy reader on the strongest model and the evaluator on the ordinary one,
+- Rejected: the rows at `ff7fa5b`, the privacy reader on the strongest model and the evaluator on the ordinary one,
   set by the weight rule alone, because the owner named the two models; the privacy reader on the strong model, which
   the coordinator recommended when it asked again with the safeguards fact, because the owner kept `ordinary`
   ([the skill-review messages][srmsg], item 39)
@@ -368,19 +368,19 @@ reversal replaces the entry and lists the old decision under `Rejected`. Check p
   safeguards and rerun on Opus; the first dialog omitted it, and the owner kept `ordinary` after seeing it
   ([the skill-review messages][srmsg], item 39)
 
-## D30. rnd's requirement row 7 is met by the checks made on earlier revisions; they are not run again for `9d2c878`.
+## D30. rnd's requirement row 7 is met by the checks made on earlier revisions; they are not run again for `ff7fa5b`.
 
 - Date: 2026-12-04
-- Word: the owner's answer to question 9 of [the review of rnd at `9d2c878`][run5], in a question dialog: the earlier
+- Word: the owner's answer to question 9 of [the review of rnd at `ff7fa5b`][run5], in a question dialog: the earlier
   checks suffice; [the skill-review messages][srmsg], item 37
 - Stands at: no rule
 - Rejected: running row 7's three checks (a practical Codex use, a comparison with an uncertain control, and a nearby
-  ordinary review request that does not route to Research) again at `9d2c878`, which the review asked about after
+  ordinary review request that does not route to Research) again at `ff7fa5b`, which the review asked about after
   finding no test or run of them there; running them at the next edit of rnd that touches its routes or description,
   such as iteration 6's gate fixes, which the coordinator recommended in the dialog and the owner declined for the
   earlier checks (item 37)
 - Evidence: the review's question 9; [rnd-dense/requirements.md][dreq], row 7; what the earlier record holds, read
-  at `08ee1d4` by [the first review's tests helper][r1t], R45: comparisons with an uncertain control in several
+  at `2270759` by [the first review's tests helper][r1t], R45: comparisons with an uncertain control in several
   rounds, a nearby review request at the 0.50.0 description, and no practical use in Codex
 
 ## D31. review's default Mode for an agent skill reviewed whole with no previous record to continue is `multi`: the map first, then the four direction helpers and the meanings helper; a code review, and a skill's review that continues a whole record, keep one reviewer.

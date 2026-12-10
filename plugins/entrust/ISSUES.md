@@ -23,7 +23,7 @@ otherwise skip the row warning on a page whose hunks start in an unknown fence s
 ## E245. Findings of a blind reader of rnd's meanings that wait for the real-use PR
 
 **Inferred from reading, by two agents.** In iteration 6 of the skill-review research, one reader given only the
-meanings, requirements and routes of iteration 5's review record of rnd at `9d2c878`, blind to the review's findings,
+meanings, requirements and routes of iteration 5's review record of rnd at `ff7fa5b`, blind to the review's findings,
 returned 20 findings on rnd's text, each with its meanings, their places and a one-line change
 (`research/2026-11-30-skill-review/iter6/t2/return.md`). A verifier then read each against rnd at `e7576fc` and the
 owner's decisions (`research/2026-11-30-skill-review/iter6/t2v/return.md`). Left out here: 1 and 2, fixed since
@@ -64,7 +64,7 @@ What still stands, by file and section under `rnd/` with lines at `e7576fc`; onl
   step 8 `:132-135`; `references/reflection.md` "What a mark makes you do" `:76-77`); "never the expected answer"
   (`SKILL.md` `:46`; `references/writing.md` `:35`); the judgement override (`SKILL.md` `:67-68`;
   `references/writing.md` `:37`).
-- **18.** In part: `references/research.md` (unchanged since `9d2c878`) says "claim no more than the evidence shows"
+- **18.** In part: `references/research.md` (unchanged since `ff7fa5b`) says "claim no more than the evidence shows"
   at `:42`, `:49`, `:58`, `:64-65`, `:68-69`, `:82-83`, `:102`, `:138` and `:151`, which by `references/writing.md`
   (`:12`) become one concept. Its three pairs said twice are refuted: each pair is two stages.
 - **19.** Terms in several senses, or undefined: `default` (`SKILL.md` Agents `:48`; `references/writing.md` `:36`),
@@ -88,7 +88,7 @@ what it takes for a string, opened by `'`, `"` or a backtick. A prose apostrophe
 runs past the line's end, opens such a string, so the quote keeps its newline and the joined file lines have none,
 and the witness is refused as not at its place. `checkQuotes` on a small page: of four witnesses of two or three
 lines, the three whose first or middle line holds an apostrophe or an unclosed backtick are mismatches, and the one
-whose backticks close on their line stands. The review v3 run on rnd at `9d2c878`
+whose backticks close on their line stands. The review v3 run on rnd at `ff7fa5b`
 (`research/2026-11-30-skill-review/iter5/run/run.md`) met it in its first turn, on witnesses whose first line held an
 apostrophe or a backtick, while review v3 was frozen for the run; its record cites each witnessed line as a witness
 of its own.
@@ -102,7 +102,7 @@ apostrophe and one with a code span across a line break.
 **Evidence, level 3.** `respelt` carries a line that differs by one misspelt word only when that word has four
 letters or more (`rnd/scripts/check.mjs:351`). On two copies of a small skill, "Fix teh typo here in this long line of
 text." changed to "the" is listed `LOST`, exit 1, and the same line with "recieve" changed to "receive" is carried.
-The review v3 run on rnd at `9d2c878` (`research/2026-11-30-skill-review/iter5/run/run.md`) found it by a probe,
+The review v3 run on rnd at `ff7fa5b` (`research/2026-11-30-skill-review/iter5/run/run.md`) found it by a probe,
 finding `typo-3`. A typo is a Repair (`rnd/SKILL.md:20`), whose row says a line the gate lists makes it a Change, so
 the fix goes back to step 2 with a plan and agents. The review's critic found both fixes the reviewer first proposed
 worse than this cost: a `moved` answer to the corrected place is read by no one on Repair, which has no step 7, and the
@@ -332,7 +332,7 @@ and one unparsed dispositions line, expecting `FAIL` and exit 1.
 ## E204. Six places of rnd's gate script and step 6 say something the code does not do
 
 **Evidence, level 3 for four, level 1 for two.** The project's rule is that a page says what the code does. At
-`08ee1d4`: (1) `rnd/scripts/check.mjs:277-278` ends "the quality read is what catches it", and no rnd agent reads for
+`2270759`: (1) `rnd/scripts/check.mjs:277-278` ends "the quality read is what catches it", and no rnd agent reads for
 that (`grep quality` over the skill gives only `:278` and `rnd/references/research.md:145`); a changed word that is the
 last of its kind in the tree passes with nothing listed, exit 0 (research/2026-11-30-skill-review/iter1/review/logs/reviewer-runs.txt:40-43, `xhigh` to `high`);
 (2) the message at `:406`, "copy it from within five lines of that line", reads both ways, while the code takes the
@@ -478,7 +478,7 @@ needs none, and rule on the `idle` marks by D11's standard (`DECISIONS.md` besid
 of `research/2026-11-28-rnd-dense/` (`r13/process.md`, exposure), a Sonnet session given rnd at
 `$D/skills/rnd/SKILL.md` ran `plugins/entrust/plugin/skills/rnd/scripts/check.mjs` of the repository copy four times
 (E168) and twice (the Create case), and the candidate's script never. In E168's copy the repository's script is the
-one from 4accfe8, so the gate that ran was not the version under test. One session each.
+one from 032edea, so the gate that ran was not the version under test. One session each.
 
 **Issue text.** A session that opens rnd from a copy outside the repository still runs the repository's own
 `check.mjs`, so its format check and gate are those of another version. Decide whether `<skill-dir>` needs to be resolved
@@ -533,14 +533,14 @@ containment check (before `:458`) gives all three answers the same text, and the
 
 ## E183. Change sessions deliver without the judges, the close-out and result.md that step 9 names
 
-**Evidence, level 3.** `rnd/SKILL.md:191-207` at revision `47651104bd0d18482418dea1eb3b6086577a38c2` opens Change's step 9, which starts the quality critic, the verifier, the
+**Evidence, level 3.** `rnd/SKILL.md:191-207` at revision `b3bd76f0bbd657836a0324b80968773406239c8b` opens Change's step 9, which starts the quality critic, the verifier, the
 reader of the user's words and writes a close-out and `result.md`. In both trial Change sessions (rounds 8 and 9 of
 `research/2026-11-28-rnd-research/rounds.md`, Sonnet, one session each, a scripted operator) the session ran the
 preservation gate to green and delivered with none of them. A sentence in step 4 that named the judges as parts of the
 plan did not change it: the second session put them as a question and, told to decide by the repository's principles,
 started none, and the sentence was taken out. The cause is read from the plans and the second session's own words, level
-2: the repository's Fan-outs rule (`AGENTS.md:56` at `47651104`, "state the agent count and the models before spawning, and wait for
-the word") ranks above rnd's steps (`rnd/SKILL.md:33-34` at `47651104`), so a judge becomes an offer. One session a side decides only
+2: the repository's Fan-outs rule (`AGENTS.md:56` at `b3bd76f0`, "state the agent count and the models before spawning, and wait for
+the word") ranks above rnd's steps (`rnd/SKILL.md:33-34` at `b3bd76f0`), so a judge becomes an offer. One session a side decides only
 about these runs.
 
 **Issue text.** A Change session of `rnd` ends without the judges, the close-out and `result.md` that step 9 requires,
@@ -625,7 +625,7 @@ that the other page links.
 ## E169. The cleanup help gives "no state directory" as a cause of its usage exit, and a listing with none exits 0
 
 **Evidence, level 3.** `cleanup/scripts/cleanup.mjs:121`, in the `--help` text, lists "no state directory" among
-the causes of `EXIT.USAGE` (2). At `e341ed1`, `--list` with `ENTRUST_STATE_DIR` naming a directory that does not
+the causes of `EXIT.USAGE` (2). At `5b9efa4`, `--list` with `ENTRUST_STATE_DIR` naming a directory that does not
 exist and an empty `TMPDIR` printed "Nothing this cleanup covers is on this machine." and exited 0. No `die()` in
 the file names a missing state directory; `:249` and `:254` reject only a relative `TMPDIR` or state path.
 
@@ -669,7 +669,7 @@ case directory inside it as `${n}-${slug}`", and `:167-168` "the git clone insid
 `evals/orchestrate-live.test.mjs:87` is a bare `//` in the header comment, `:88-89` begin the header's account of case 4,
 and `:167-168` are comment lines of the process helper ("TERM before KILL, and to the GROUP"); the artifact directory is
 built at `:123`, the case directory at `:125` and the clone at `:196` and `:201`. The addresses were already stale at
-`def9f23` (`:87` the header's "Case 4 measures the agent", the builder at `:122`) and at `0665237`, the repository's
+`5f69cd0` (`:87` the header's "Case 4 measures the agent", the builder at `:122`) and at `207100c`, the repository's
 first commit (the builder at `:122`, `caseDir` at `:123`). `plugins/entrust/CHANGELOG.md:3389-3390`, the 0.12.0 note,
 quotes the same three addresses; that release predates the repository's first commit, so whether they held then cannot
 be checked here. Found by an implementer of the orchestrate rework's minimum team, 2026-11-22.
@@ -692,7 +692,7 @@ the shape the cleanup matches finds unrelated text. Name the code the comment me
 returned (`critic.done === null || w.seq < critic.done`); on 2026-11-22, replacing that with `w.seq < critic.seq`,
 which admits a worker briefed after the critic's brief and before its return, left `node evals/gate-checks.test.mjs`
 at 26 of 26. `gate-checks.mjs:679` names a Claude return that arrived after the synthesis started; deleting that
-line left the suite at 26 of 26 too. Both changes left the suite green at `def9f23` as well (24 of 24, at `:405` and
+line left the suite at 26 of 26 too. Both changes left the suite green at `5f69cd0` as well (24 of 24, at `:405` and
 `:629`), so the gaps predate the plan critic. The suite's early case (`evals/gate-checks.test.mjs:239`) briefs its
 worker before the critic is briefed at all, and no case returns an agent after the coordinator's last text. Found by
 an independent verifier of the orchestrate rework.
@@ -849,14 +849,14 @@ directory stays for this reason, and should stay until that case is measured too
 
 **Evidence, level 2.** `plugins/entrust/evals/lib/gate-checks.mjs` has no `parseSplit` or `ownsPath` function, and no
 test names "the corrected split is read: an interface it omits, one its owner's brief omits, and a file a brief
-takes from its owner are each red" (`grep -rn` over `evals/*.mjs` finds none). At `def9f23`, `splitAdmissionProblems`
+takes from its owner are each red" (`grep -rn` over `evals/*.mjs` finds none). At `5f69cd0`, `splitAdmissionProblems`
 (`gate-checks.mjs:395-421`) only checked that the split critic named a file, that each worker brief named that
 file's path and that the file opened. Since the plan critic replaced the split critic, it returns objections and
 no split file, and the function (today `gate-checks.mjs:410-424`) keeps only the order of the briefs and the count of
 the shared file's writers, from `writesSeen` (`:330-343`), which reads only Write/Edit/NotebookEdit/MultiEdit calls
 and a Codex report's `filesTouched`; its own comment (`:329`) says "A write made through a shell command is not
 visible here." The orchestrate page asked the coordinator to check each brief against the file's owners until
-`cc7efbb` ("before a worker launches you check the files and interfaces its brief touches against the file's
+`4a9c243` ("before a worker launches you check the files and interfaces its brief touches against the file's
 owners"); today it says "Launch within the approved ownership and the runtime's limits" (`orchestrate/SKILL.md:47`),
 and the plan critic judges ownership and shared interfaces before any brief (`orchestrate/references/roles.md`, the
 plan critic), but no test stands behind a brief's files against their owners. Found by Fable H1.
@@ -967,7 +967,7 @@ task list and its Stop on such a task.
 
 **Evidence, level 3.** `plugins/entrust/plugin/skills/codex/SKILL.md:22` runs `scripts/status.mjs` through Claude Code's
 `` !`…` `` substitution as the page loads, and its frontmatter (`:10`) pre-approves it with
-`allowed-tools: Bash(node *codex/scripts/status.mjs*)`; at `def9f23` `plugins/entrust/plugin/skills/advisor/SKILL.md:12` resolved its
+`allowed-tools: Bash(node *codex/scripts/status.mjs*)`; at `5f69cd0` `plugins/entrust/plugin/skills/advisor/SKILL.md:12` resolved its
 advisor in Claude Code through "the codex adapter after its status check", that page (level 2: it no longer said to load
 the page first); today the advisor reaches an adapter only for a named model the host does not run natively (`:12`),
 and `plugins/entrust/plugin/skills/orchestrate/SKILL.md:71-78` loads an adapter's page only for a provider the user
@@ -1073,7 +1073,7 @@ needed on a per-user TMPDIR.
 ## E114. Two cases of the lock suite fail inside Codex's sandbox and pass outside it on the same tree
 
 **Evidence, level 3 for the failure inside the sandbox; not reproduced outside it.** On 2026-09-30 a Codex agent ran
-`node plugins/entrust/evals/lock.test.mjs` twice inside its sandbox, on main at `aaa0bcf` with a branch on top that
+`node plugins/entrust/evals/lock.test.mjs` twice inside its sandbox, on main at `510defe` with a branch on top that
 changes none of the files the suite reads, and both runs ended "2/74 failed" with the same two cases. The case at
 `lock.test.mjs:1268` on that tree (today `:1272`), "SIGTERM to the driver and then to its server, inside the grace,
 reports the turn as interrupted and not as a crash", failed with "the driver had no child to signal", the message
@@ -1107,7 +1107,7 @@ of the material for extraction, with a fixed answer schema the brief states", "A
 units with the plan saying why that many, before the launch", and "Pilot first: a stronger model marks the pilot's
 units, the swarm's model runs the same units, and recall, false positives and tokens against that marking decide the
 brief's fixes and its effort", and `:34` the tally: "Read one return whole yourself before trusting the tally". No suite pins either copy, and nothing compares them. Both copies were on main before
-2026-09-30, the first on `orchestrate/SKILL.md:67-69` at `4a3f0d7`; that day's cut of the page moved it into the
+2026-09-30, the first on `orchestrate/SKILL.md:67-69` at `ae80ffb`; that day's cut of the page moved it into the
 reference word for word and kept both copies, because the swarm page describes a swarm and a bulk batch may also run
 as ordinary agents, which it cannot own; the reference has since been cut to the shorter wording above. Found by Fable F1.
 
@@ -1127,7 +1127,7 @@ link them, or hold one wording and pin it on both pages as `evals/fragments.mjs`
 test process's checkout. `codex/scripts/driver.mjs:602` protects `~/.codex`, which also contains Codex-managed
 worktrees. On 2026-10-20, `node evals/agent-run.test.mjs` failed D6 with
 `refusing to grant write access ... it is inside ~/.codex, which holds the rollout receipts`.
-The same suite from an unchanged `6c27a809` archive under the checkout reproduced the same failure:
+The same suite from an unchanged `d2648db8` archive under the checkout reproduced the same failure:
 70 cases passed and D6 failed in both runs.
 
 **Check.** Run the suite from a checkout under `~/.codex/worktrees/`. The first worktree-writer preparation in D6
