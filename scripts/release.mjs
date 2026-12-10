@@ -139,6 +139,24 @@ export function extractChangelogSection(text, headingMatch) {
   return { start, end, body };
 }
 
+export function listChangelogSections(text) {
+  const lines = text.split("\n");
+  const headers = [];
+  for (let i = 0; i < lines.length; i++) {
+    const match = /^##[ \t]+(.+?)[ \t]*$/.exec(lines[i]);
+    if (match) headers.push({ start: i, title: match[1] });
+  }
+  return headers.map((header, idx) => {
+    const end = idx + 1 < headers.length ? headers[idx + 1].start : lines.length;
+    return {
+      start: header.start,
+      end,
+      title: header.title,
+      body: lines.slice(header.start + 1, end).join("\n").trim(),
+    };
+  });
+}
+
 export function validateReleaseNotes(body, { label = "release notes" } = {}) {
   const errors = [];
   if (!body || !body.trim()) return [`${label}: release notes are empty`];
@@ -149,6 +167,9 @@ export function validateReleaseNotes(body, { label = "release notes" } = {}) {
   const idMatches = [...new Set(body.match(/\b[ED]\d+\b/g) ?? [])];
   if (idMatches.length) {
     errors.push(`${label}: contains internal defect/decision IDs (${idMatches.join(", ")})`);
+  }
+  if (/^\s*-\s+Known issues\b/im.test(body) || /\bISSUES\.md\b/.test(body)) {
+    errors.push(`${label}: contains internal "Known issues" / ISSUES.md reference`);
   }
 
   const lines = body.split(/\r?\n/);

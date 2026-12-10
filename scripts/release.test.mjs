@@ -201,6 +201,7 @@ test("bump refuses noisy Unreleased entries atomically without editing files", (
     ["- Details in research/2026-12-01-foo/README.md.", /internal repository paths/],
     ["- Covered by evals/suite.test.mjs.", /internal repository paths/],
     ["- Fixed clarity invocation (E141) per D12.", /internal defect\/decision IDs \(E141, D12\)/],
+    ["- Known issues: see ISSUES.md.", /Known issues.*ISSUES\.md/],
     ["Unbulleted prose paragraph without a bullet.", /use "- " bullets instead of unbulleted prose/],
     [`- ${"x".repeat(401)}`, /is 401 chars \(max 400\)/],
   ];
