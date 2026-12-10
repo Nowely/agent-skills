@@ -13,7 +13,7 @@ Asking for separate owner permission before launching every cheap read-only revi
 
 1. Agree the subagent team (roles, model tiers, and ceiling) with the owner once per task or milestone.
 2. Cheap read-only quality roles (verifiers, final readers) run on standing approval when bounded in the plan.
-3. Require explicit owner confirmation only before using a model above the agreed cheapest tier, exceeding the ceiling, adding new rights, creating or merging a PR, tagging, releasing, pushing to `main`, or force-pushing.
+3. Require explicit owner confirmation before using a model above the agreed cheapest tier, switching to another provider or route ([`plan.md`](../plugins/entrust/plugin/skills/orchestrate/references/plan.md#approvals-agreed-once)), exceeding the ceiling, adding new rights, creating or merging a PR, tagging, releasing, pushing to `main`, or force-pushing.
 4. Commit and push work-in-progress updates to the task's PR branch continuously on the owner's standing word so completed rounds are never lost.
 
 ## Rejected Alternatives

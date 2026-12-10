@@ -261,6 +261,8 @@ function bump(root, plugin, version, date) {
 
   if (!fs.existsSync(paths.changelog)) die(`missing ${rel(paths.changelog)}`);
   const changelogText = fs.readFileSync(paths.changelog, "utf8");
+  const headingErrs = validateChangelogHeadings(changelogText, { label: rel(paths.changelog) });
+  if (headingErrs.length) die(headingErrs.join("; "));
   if (extractChangelogSection(changelogText, isVersionHeading(version))) {
     die(`${rel(paths.changelog)} already has a section for ${version}`);
   }
@@ -292,11 +294,38 @@ function bump(root, plugin, version, date) {
   console.log(`bumped ${plugin} to ${version} (${touched.length} files)`);
 }
 
+export function validateChangelogHeadings(text, { label = "CHANGELOG.md" } = {}) {
+  const problems = [];
+  const lines = text.split(/\r?\n/);
+  let fence = null;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const fenceMatch = line.match(/^[ \t]*(`{3,}|~{3,})/);
+    if (fenceMatch) {
+      const marker = fenceMatch[1];
+      if (!fence) fence = marker;
+      else if (marker[0] === fence[0] && marker.length >= fence.length && /^[ \t]*$/.test(line.slice(fenceMatch[0].length))) {
+        fence = null;
+      }
+      continue;
+    }
+    if (fence) continue;
+    if (!/^##(?:[ \t]|$)/.test(line)) continue;
+    if (/^## Unreleased[ \t]*$/.test(line)) continue;
+    if (/^## \d+\.\d+\.\d+[ \t]+—[ \t]+\d{4}-\d{2}-\d{2}[ \t]*$/.test(line)) continue;
+    problems.push(`${label}:${i + 1}: unexpected changelog heading "${line.trim()}" (expected "## Unreleased" or "## X.Y.Z — YYYY-MM-DD")`);
+  }
+  return problems;
+}
+
 function notes(root, plugin, version, outFile) {
   const paths = pluginPaths(root, plugin);
   const rel = (p) => path.relative(root, p).split(path.sep).join("/");
   if (!fs.existsSync(paths.changelog)) die(`missing ${rel(paths.changelog)}`);
-  const section = extractChangelogSection(fs.readFileSync(paths.changelog, "utf8"), isVersionHeading(version));
+  const changelogText = fs.readFileSync(paths.changelog, "utf8");
+  const headingErrs = validateChangelogHeadings(changelogText, { label: rel(paths.changelog) });
+  if (headingErrs.length) die(headingErrs.join("; "));
+  const section = extractChangelogSection(changelogText, isVersionHeading(version));
   if (!section || !section.body) die(`${rel(paths.changelog)} has no non-empty section for ${version}`);
   const notesErrors = validateReleaseNotes(section.body, { label: `${rel(paths.changelog)} (${version})` });
   if (notesErrors.length) die(notesErrors.join("\n"));
@@ -367,6 +396,12 @@ function verify(root, plugin, version, head) {
     const section = extractChangelogSection(fs.readFileSync(paths.changelog, "utf8"), isVersionHeading(version));
     if (!section || !section.body) return `${rel(paths.changelog)} has no non-empty "## ${version} " section`;
     const errs = validateReleaseNotes(section.body, { label: `${rel(paths.changelog)} (${version})` });
+    return errs.length ? errs.join("; ") : null;
+  });
+
+  check("changelog headings", () => {
+    if (!fs.existsSync(paths.changelog)) return `missing ${rel(paths.changelog)}`;
+    const errs = validateChangelogHeadings(fs.readFileSync(paths.changelog, "utf8"), { label: rel(paths.changelog) });
     return errs.length ? errs.join("; ") : null;
   });
 

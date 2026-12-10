@@ -91,10 +91,12 @@ export function checkAdrs(root) {
 
     const entries = fs.readdirSync(absDir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
     const idxPath = path.join(absDir, "README.md");
+    let hasIdx = false;
     let idxText = "";
     if (!fs.existsSync(idxPath) || !fs.statSync(idxPath).isFile()) {
       problems.push(`${relDir}/README.md: missing ADR index`);
     } else {
+      hasIdx = true;
       idxText = fs.readFileSync(idxPath, "utf8");
     }
 
@@ -158,12 +160,12 @@ export function checkAdrs(root) {
       if (HOME_PATH_RE.test(text)) {
         problems.push(`${rel}: contains personal home directory path`);
       }
-      if (idxText && !idxText.includes(`[ADR-${id}](${entry.name})`)) {
+      if (hasIdx && !idxText.includes(`[ADR-${id}](${entry.name})`)) {
         problems.push(`${relDir}/README.md: missing index entry [ADR-${id}](${entry.name})`);
       }
     }
 
-    if (idxText) {
+    if (hasIdx) {
       const strippedIdx = stripCode(idxText);
       for (const m of strippedIdx.matchAll(/\[[^\]]*\]\(([^)#\s]+)(?:#[^)\s]*)?\)/g)) {
         const target = m[1].replace(/^\.\//, "");
@@ -192,10 +194,12 @@ export function checkResearchNotes(root) {
   for (const { relDir, absDir } of dirs) {
     const entries = fs.readdirSync(absDir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
     const idxPath = path.join(absDir, "README.md");
+    let hasIdx = false;
     let idxText = "";
     if (!fs.existsSync(idxPath) || !fs.statSync(idxPath).isFile()) {
       problems.push(`${relDir}/README.md: missing research index`);
     } else {
+      hasIdx = true;
       idxText = fs.readFileSync(idxPath, "utf8");
     }
 
@@ -228,7 +232,7 @@ export function checkResearchNotes(root) {
       if (HOME_PATH_RE.test(text)) {
         problems.push(`${rel}: contains personal home directory path`);
       }
-      if (idxText) {
+      if (hasIdx) {
         const cleanIdx = stripCode(idxText);
         const linked = cleanIdx.includes(`(${entry.name})`) || cleanIdx.includes(`./${entry.name})`);
         if (!linked) {
@@ -237,7 +241,7 @@ export function checkResearchNotes(root) {
       }
     }
 
-    if (idxText) {
+    if (hasIdx) {
       const strippedIdx = stripCode(idxText);
       for (const m of strippedIdx.matchAll(/\[[^\]]*\]\(([^)#\s]+)(?:#[^)\s]*)?\)/g)) {
         const target = m[1].replace(/^\.\//, "");
@@ -363,6 +367,10 @@ function runSuite() {
       assert.ok(errs.some((e) => e.includes("personal home directory path")));
       assert.ok(errs.some((e) => e.includes("missing index entry [ADR-0002](0002-big.md)")));
       assert.ok(errs.some((e) => e.includes('index link target "9999-missing.md" does not exist')));
+
+      write(root, "decisions/README.md", "");
+      const emptyIdxErrs = checkAdrs(root);
+      assert.ok(emptyIdxErrs.some((e) => e.includes("decisions/README.md: missing index entry [ADR-0001](0001-root-rule.md)")));
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }
@@ -385,6 +393,10 @@ function runSuite() {
       assert.ok(errs.some((e) => e.includes("personal home directory path")));
       assert.ok(errs.some((e) => e.includes("missing index link for 2026-12-10-second.md")));
       assert.ok(errs.some((e) => e.includes('index link target "2026-12-10-gone.md" does not exist')));
+
+      write(root, "plugins/demo/research/README.md", "");
+      const emptyIdxErrs = checkResearchNotes(root);
+      assert.ok(emptyIdxErrs.some((e) => e.includes("plugins/demo/research/README.md: missing index link for 2026-12-10-pilot.md")));
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }

@@ -203,6 +203,7 @@ test("bump refuses noisy Unreleased entries atomically without editing files", (
     ["- Recorded in decisions/0004-store-per-plugin-design-adrs-and-distilled-research-only.md and DESIGN.md.", /internal repository paths/],
     ["- Fixed clarity invocation (E141) per D12 and ADR-0002.", /internal defect\/decision IDs \(E141, D12, ADR-0002\)/],
     ["- Known issues: see ISSUES.md.", /Known issues.*ISSUES\.md/],
+    ["- Valid entry.\n\n## Fixed\n\n- Accidentally used level-2 heading.", /unexpected changelog heading "## Fixed"/],
     ["Unbulleted prose paragraph without a bullet.", /use "- " bullets instead of unbulleted prose/],
     [`- ${"x".repeat(401)}`, /is 401 chars \(max 400\)/],
   ];
@@ -260,6 +261,31 @@ test("notes and verify reject invalid sections and allow large multi-section rel
     const badVerify = run(["verify", "demo", "2.0.0", "--root", root]);
     assert.equal(badVerify.status, 1);
     assert.match(badVerify.stdout, /FAIL\s+release notes format/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("notes and verify reject unexpected level-2 changelog headings such as ## Fixed", () => {
+  const root = makeFixture({ unreleased: "- Valid feature.\n" });
+  try {
+    assert.equal(run(["bump", "demo", "1.1.0", "--date", "2026-12-09", "--root", root]).status, 0);
+    const clPath = path.join(root, "plugins/demo/CHANGELOG.md");
+    fs.writeFileSync(
+      clPath,
+      fs.readFileSync(clPath, "utf8").replace("## 1.0.0", "## Fixed\n\n- Mistyped heading.\n\n## 1.0.0"),
+      "utf8",
+    );
+    git(root, ["add", "."]);
+    git(root, ["commit", "-q", "-m", "Bump demo to 1.1.0"]);
+
+    const badNotes = run(["notes", "demo", "1.1.0", "--root", root]);
+    assert.notEqual(badNotes.status, 0);
+    assert.match(badNotes.stderr, /unexpected changelog heading "## Fixed"/);
+
+    const badVerify = run(["verify", "demo", "1.1.0", "--root", root]);
+    assert.equal(badVerify.status, 1);
+    assert.match(badVerify.stdout, /FAIL\s+changelog headings:.*unexpected changelog heading "## Fixed"/);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
