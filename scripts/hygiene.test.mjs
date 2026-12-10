@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Repository-wide hygiene checks: plugin/marketplace/README parity, Claude<->Codex invocation
-// policy alignment, relative markdown links/anchors outside research & fixtures, and tracked junk/size
-// guardrails (research/ is excluded until cleaned up separately).
+// policy alignment, relative markdown links/anchors across all maintained docs, and tracked
+// junk/size guardrails.
 //
 //   node scripts/hygiene.test.mjs
 
@@ -236,7 +236,7 @@ function collectAnchors(filePath) {
 
 function walkDocs(dir, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    if ([".git", "node_modules", "research", "cases"].includes(entry.name)) continue;
+    if ([".git", "node_modules", "cases"].includes(entry.name)) continue;
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) walkDocs(full, out);
     else if (entry.name.endsWith(".md") && entry.name !== "CHANGELOG.md" && entry.name !== "ISSUES.md") out.push(full);
@@ -308,8 +308,6 @@ export function checkTrackedHygiene(root, opts = {}) {
   }
 
   for (const f of tracked) {
-    if (/^plugins\/[^/]+\/research\//.test(f)) continue;
-
     if (/(^|\/)(\.DS_Store|Thumbs\.db|\.env(\.|$))/.test(f)) {
       problems.push(`${f}: local/OS/env artifact must not be tracked`);
       continue;
@@ -334,7 +332,7 @@ export function checkTrackedHygiene(root, opts = {}) {
           return fs.existsSync(full) ? fs.statSync(full).size : 0;
         })();
     if (size > MAX_FILE_BYTES && !SIZE_ALLOWLIST.has(f)) {
-      problems.push(`${f}: ${size} bytes exceeds ${MAX_FILE_BYTES}-byte limit outside research/`);
+      problems.push(`${f}: ${size} bytes exceeds ${MAX_FILE_BYTES}-byte limit`);
     }
   }
 
@@ -481,15 +479,20 @@ function runSuite() {
     }
   });
 
-  test("doc links catch broken files and anchors while ignoring fenced blocks, CHANGELOG, and ISSUES", () => {
+  test("doc links catch broken files and anchors (including in research/) while ignoring fenced blocks, CHANGELOG, and ISSUES", () => {
     const root = makeRepoFixture();
     try {
       assert.deepEqual(checkDocLinks(root), []);
 
       write(root, "plugins/demo/CHANGELOG.md", "[old](missing.md#gone)\n");
       write(root, "plugins/demo/ISSUES.md", "[example](references/gone.md)\n");
-      write(root, "plugins/demo/research/2026-01-01-x/note.md", "[old](missing.md)\n");
       write(root, "README.md", "# Root\n\n```md\n[fenced](missing.md#nope)\n```\n");
+      assert.deepEqual(checkDocLinks(root), []);
+
+      write(root, "plugins/demo/research/2026-01-01-note.md", "[old](missing.md)\n");
+      assert.ok(checkDocLinks(root).some((e) => e.includes("plugins/demo/research/2026-01-01-note.md") && e.includes("target does not exist")));
+      write(root, "plugins/demo/research/2026-01-01-note.md", "[readme](README.md)\n");
+      write(root, "plugins/demo/research/README.md", "# Research\n");
       assert.deepEqual(checkDocLinks(root), []);
 
       write(root, "README.md", "# Root\n\nSee [anchor](plugins/demo/plugin/README.md#missing-anchor).\n");
@@ -502,7 +505,7 @@ function runSuite() {
     }
   });
 
-  test("tracked hygiene rejects junk, stray node_modules, oversized files, and gitignore collisions while allowing allowlisted fixtures and research", () => {
+  test("tracked hygiene rejects junk, stray node_modules, oversized files (including research/), and gitignore collisions while allowing allowlisted fixtures", () => {
     const tracked = [
       ".DS_Store",
       ".env.local",
@@ -531,9 +534,9 @@ function runSuite() {
     assert.ok(problems.some((e) => e.startsWith(".claude/settings.local.json:")));
     assert.ok(problems.some((e) => e.startsWith("plugins/entrust/plugin/node_modules/")));
     assert.ok(problems.some((e) => e.startsWith("plugins/entrust/evals/huge-dump.json:")));
+    assert.ok(problems.some((e) => e.startsWith("plugins/entrust/research/2026-11-30-skill-review/iter7/review/review.html:")));
     assert.ok(!problems.some((e) => e.includes("slot-edit/head/node_modules/")));
     assert.ok(!problems.some((e) => e.includes("vendor/shiki.mjs")));
-    assert.ok(!problems.some((e) => e.includes("plugins/entrust/research/")));
     assert.ok(!problems.some((e) => e.startsWith("README.md:")));
   });
 
