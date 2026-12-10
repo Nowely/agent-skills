@@ -27,7 +27,7 @@ Enable a single session coordinator to plan multi-step work, delegate bounded ex
 
 ### Standalone Agent Tables
 
-Standalone multi-agent skills (`rnd`, `retro`) keep their own domain `## Agents` table (`| Agent | Runs when | Start | Tier | Brief |`) mapped directly to the host adapters' tier tables (`claude/references/models.md`, `codex/references/models.md`: `bulk`, `cheap`, `strong`, `top`) rather than sharing a cross-skill central role registry or reloading `orchestrate`.
+Standalone multi-agent skills (`rnd`, `retro`, `coordinate`) keep their own domain `## Agents` table (`| Agent | Runs when | Start | Tier | Brief |`) mapped directly to the host adapters' tier tables (`claude/references/models.md`, `codex/references/models.md`: `bulk`, `cheap`, `strong`, `top`) rather than sharing a cross-skill central role registry or reloading `orchestrate`.
 
 ### Orchestration & Coordination
 

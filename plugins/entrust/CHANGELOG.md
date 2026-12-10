@@ -12,6 +12,7 @@ forensics remain in the repository references and release notes.
 ### Changed
 
 - Extract post-run reflection, direction critique, and privacy checks from `rnd` into standalone `retro` without loading `orchestrate`, unify `rnd` and `retro` agent tables around host adapter tiers (`cheap`, `top`), and require research reports to record observed models, effort, and host.
+- Align `coordinate` with the shared `## Agents` table format and resolve its model tiers through the `claude` and `codex` adapter model tables instead of duplicating model names inline.
 
 ## 0.58.5 — 2026-12-10
 
