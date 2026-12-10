@@ -1,0 +1,32 @@
+# Bottom-Up Error Analysis & LLM-Judge Alignment Reference
+
+- **Date:** 2026-12-10
+- **Scope:** `entrust:retro`, `entrust:rnd`
+- **Models & Host:** Not an empirical model trial (external practitioner reference synthesis); follow-up validations of new `retro`/`rnd` steps must record observed models, effort, and host.
+- **Origin:** Review of Paweł Huryn's X thread synthesizing Hamel Husain & Shreya Shankar's AI Evals methodology, traced back to the primary *AI Evals FAQ* and *Field Guide* sources.
+
+## Sources Reviewed
+
+| Source | Version or date | Read on | Whole or in part | What it gives |
+| --- | --- | --- | --- | --- |
+| Paweł Huryn, [X thread `2131032556892033189`](https://x.com/PawelHuryn/status/2131032556892033189) (main post + 7-part thread + 8 infographics, `v8`) | 2026-12-10 | 2026-12-10 | whole | Compact 5-step synthesis of bottom-up error analysis (synthetic tuples, open/axial coding, re-code & count, specification vs. generalization triage, code vs. LLM-as-judge, TPR/TNR). **Erratum caught against primary source:** its TPR/TNR slide labels `Positive = Pass` while repeating the primary FAQ's "TPR is most impactful" rule, inverting the primary source's sign convention. |
+| Hamel Husain & Shreya Shankar, [*AI Evals: Everything You Need to Know (FAQ)*](https://hamel.dev/blog/posts/evals-faq/) (pages: error analysis, agentic workflows, automated evaluator triage, non-model issues, trusting automated evals, synthetic data, criteria drift, judge disagreement) | 2025-05 – 2026-09 (rev. Sep 2026) | 2026-12-10 | in part (8 key pages) | Primary method: open coding of user-visible problems before root-cause diagnosis, noting the **first upstream failure** in a trace, **transition failure matrices** (`last successful state -> first failure`) for agentic workflows, minimal failing repro tests, `criteria drift`, `specification` vs. `generalization` triage, code assertions (tool choice, arguments, preconditions/authorization, resulting state), and judge validation (`dev`/`held-out test` split, `Positive = failure present` `TPR` and `TNR`, one narrow binary failure mode per judge). |
+| Hamel Husain, [*A Field Guide to Rapidly Improving AI Products*](https://hamel.dev/blog/posts/field-guide/) | 2025-03-24 | 2026-12-10 | in part (synthetic data guidelines) | Synthetic data principles: generate user **inputs only** (never synthetic expected AI answers, which inherit generator bias), ground in real constraints, and verify that generated cases trigger intended scenarios. |
+
+## What Carried Over
+
+- **`entrust:retro` (`SKILL.md`, `references/audit.md`):**
+  - Open coding first in `Corpus` (`source reader` receives loaded skill/script paths when available, logs user-visible problems and surprises before diagnosing root cause, marks the first upstream failure alongside distinct independent failures, and records per-skill `last successful step -> first failed step` transitions) plus upstream-first attribution for cascading errors in `Run` / `Past-session retro` (`auditor`).
+  - Explicit axial coding into a small set of binary failure modes with distinct, non-overlapping definitions strictly grounded in notes, plus an optional `recoder` (`cheap` tier, one per session in batches `<= 6`) for multi-session corpora where cross-session modes were not checked in every session, marking `present`/`absent`/`not applicable`/`unknown` to report full-corpus `k / N` (`present + absent`) incidence with `unknown` separate and per-skill transition failure tables.
+  - Split `skill text` findings into `skill text (specification)` (fix unclear/missing text first), `skill text (generalization)` (route clear instructions that models still break to structural carriers or automated evals instead of prose caveats, reinforcing [`ADR-0001`](../decisions/0001-keep-skill-instructions-dense-structured-and-trusted.md)), and `skill text (unknown)` when skill text cannot be inspected.
+- **`entrust:rnd` (`references/research.md`, `references/writing.md`):**
+  - `Choose the material`: hypothesis-driven synthetic case generation (`3+` dimensions -> structured tuples -> user/expert pruning -> natural-language inputs only -> pruning -> pilot/dev scenario-coverage check without treating design runs as held out or claiming production prevalence), minimal reproduction for agentic failures (multi-turn only when conversation state drives the bug), and inspecting actual execution traces before locking exploratory rubrics (`criteria drift`).
+  - `Assess`: specification-vs-generalization triage before building evaluators, deterministic code assertions (tool choice, arguments, preconditions/authorization, resulting state) ahead of LLM-as-judge, single-failure-mode binary judges keeping `unknown` distinct, and reusable LLM-judge validation against human labels (`dev` / untouched `held-out test` with pre-registered `TPR`, `TNR`, and abstention thresholds, `Positive = failure present`, reporting `TPR`, `TNR`, and abstention separately).
+  - `writing.md`: one dense rule tying persistent generalization failures to structural carriers over prose caveats, and steering `fresh reader` requests toward realistic edge/multi-condition paths.
+
+## Intentionally Left Out & Limits
+
+- **No `~100 traces` rule of thumb:** That saturation heuristic fits low-cost single-turn chatbots; long multi-agent coding sessions in `retro` typically analyze `5–30` sessions, and confirmatory `rnd` pilots size samples to their question and budget.
+- **No pure-binary replacement for `unknown` / `part`:** Binary tags work for corpus failure-mode incidence and single-metric automated evals, but `research.md` (`Assess`) and `audit.md` (`request reader`, `auditor`) must keep `unknown` and `part` separate so missing evidence is never scored as a pass or failure.
+- **No prose methodology dump or speculative CLI commands:** Instructions stay compact per [`ADR-0001`](../decisions/0001-keep-skill-instructions-dense-structured-and-trusted.md), and `retro.mjs` gains no new subcommand until real `Corpus` runs demonstrate recurring friction ([root ADR-0005](../../../decisions/0005-prefer-pareto-guardrails-over-exhaustive-enforcement.md), [`ADR-0014`](../decisions/0014-reject-unneeded-brief-lint-and-duplicate-role-tables.md)).
+- **Evidence limit:** External practitioner guidance is treated as a design hypothesis until observed in live `retro` and `rnd` sessions; track future adoption and cost in `scorecard.md` and distilled run notes.

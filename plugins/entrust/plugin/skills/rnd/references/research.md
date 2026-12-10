@@ -58,6 +58,20 @@ change the choice. A narrow local change whose precedent is already known needs 
 - A passing test suite, an accepted change or the absence of later fixes proves no case free of defects.
 - Add no evaluation finding or grading criterion to a participant's inputs unless it is the intervention studied. A
   genuine task that names the issue keeps it, and the exposure is recorded.
+- When real traces are scarce or a rare failure needs stress-testing, bootstrap synthetic cases from explicit failure
+  hypotheses rather than open-ended prompt generation: choose at least three failure-relevant dimensions, generate
+  structured tuples (cross-product then filter when most combinations are valid; direct generation when most are
+  invalid), review and prune duplicates and unrealistic tuples with the user (or a domain expert), convert each tuple
+  into a natural-language user input only (never synthetic expected AI answers, which inherit generator bias), review
+  and prune awkward inputs before running them, and verify on a pilot or dev subset that generated cases actually
+  trigger their intended branch or constraint (cases run during design stay formative, never held out). Synthetic cases
+  uncover failures and check scenario coverage; they never measure production prevalence, and should be checked against
+  real traces once available.
+- Reproduce an observed agentic failure with the simplest case that still triggers it; use multi-turn transcripts only
+  when conversation state drives the failure.
+- In exploratory work, inspect actual execution traces and write open observations before freezing a detailed rubric so
+  reviewers do not miss unanticipated failures outside the checklist (criteria drift); once a confirmatory rule is
+  pre-registered, keep it frozen.
 
 ## Choose the controls
 
@@ -138,6 +152,23 @@ For a confirmatory comparison, write its rule before the measured runs:
 - Independent checking reduces error; it does not make a model's judgement ground truth.
 - When a material flaw is found after the results, keep the original inputs and results, name the claims it affects,
   and record the correction as an explicit later version or addendum.
+- Triage before building automated evaluators: report specification failures (missing, ambiguous, or contradictory
+  instructions) for a skill edit before investing in automated evaluators, and reserve automated evaluators for
+  persistent or recurring generalization failures (clear instructions the model still breaks) or explicitly requested
+  regression monitors. Prefer deterministic code assertions—checking tool choice, arguments, preconditions or
+  authorization, and resulting state separately—before LLM-as-judge; for ad-hoc study outcomes use the blind evaluator
+  and confirmer pass above, and for reusable automated LLM judges scope each judge to one narrow binary failure mode
+  while keeping `unknown` distinct whenever evidence is missing.
+- Before trusting a reusable LLM judge across runs—including when deciding whether the task's own model family is
+  reliable as that reusable judge—validate it against human-labeled examples split into a `dev` set (for prompt
+  refinement and model choice) and an untouched held-out `test` set (to catch overfitting). Pre-register the minimum
+  acceptable `TPR`, `TNR`, and maximum abstention rate before running the held-out `test` set; when human-labeled
+  traces do not exist yet, collect and human-label outputs from initial runs first (never synthetic expected answers or
+  unvalidated LLM marks) and label the judge uncalibrated until it meets those pre-registered thresholds on the
+  held-out `test` set. Explicitly define the positive class (`Positive = failure present`) and report both `TPR` (share
+  of actual failures caught) and `TNR` (share of passing outputs correctly passed), plus the abstention rate separately
+  whenever the judge may emit `unknown` (never folding `unknown` into `TNR` as a pass); independent LLM confirmation
+  checks citations, not systematic judge bias.
 
 ## Report
 

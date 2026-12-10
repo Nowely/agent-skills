@@ -14,6 +14,9 @@ Contents: [What earns a line](#what-earns-a-line), [dense](#dense), [structured]
   only with the run that showed the failure or the user's words beside it; without either it goes to the report as an
   open objection, and no line is written for it.
 - Three lines on one concern become the concept that names them, or one agent's question.
+- Distinguish specification from generalization failures: fix missing, ambiguous, or contradictory instructions first;
+  when runs still break an already clear instruction, move the rule into a structural carrier (script gate, table, or
+  fresh agent in [a concern beside the work](#a-concern-beside-the-work)) rather than appending prose caveats.
 - Trust the model: leave out what it does unprompted, and name a concept it knows instead of explaining it.
 - Define only the skill's own terms, once, before their first use; one word for one thing.
 - A fact has one place; every other place links it.
@@ -45,10 +48,11 @@ The writer of a text cannot see what it leaves unsaid, the curse of knowledge; t
 
 ## The fresh reader
 
-It gets the skill's folder with the files its links reach, and one request the skill should serve, nothing else. Its
-question: following only these files on this request, at which line do you stop, guess or see two readings, and which
-line did you never need? It marks each line it names `stops`, `guesses`, `two readings` or `idle`, and returns no rule
-to add.
+It gets the skill's folder with the files its links reach, and one request the skill should serve, nothing else.
+Pick a request that stresses a realistic edge or multi-condition path the change touches rather than a trivial happy
+path. Its question: following only these files on this request, at which line do you stop, guess or see two readings,
+and which line did you never need? It marks each line it names `stops`, `guesses`, `two readings` or `idle`, and
+returns no rule to add.
 
 - `stops`, `guesses`, `two readings`: change the line by [what earns a line](#what-earns-a-line).
 - `idle`: the report names it as a line to remove on the user's word.

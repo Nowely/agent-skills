@@ -20,7 +20,7 @@ while `Corpus` stores its private run under `<state>/retro/<date>-<slug>/` (`<co
 |---|---|---|
 | Checkpoint | mid-run zoom-out after a round (regressions half of findings or more, or a planned checkpoint) to pause local tweaks and assess direction | confirm `critic of direction` (or reuse prior approval), read `rounds.md`, plan, rule/marks, and skill; return ranked hypotheses and wait before another pass |
 | Run | post-run audit of the active session (e.g. from `rnd` step 8), or a past session the user named | active session: run `request reader`, write `answers.md`, run `auditor` and accepted lenses, `scorecard.md`, `privacy reader`; past session: [audit.md](references/audit.md#past-session-retro) |
-| Corpus | multi-session feedback across local Claude Code sessions (attaching linked Codex worker rollouts, not standalone native Codex sessions); runs only on explicit user request, never unprompted by an agent | agree scope and wait for `"go"`, build corpus, run `timeline`/`process`, `source reader` batches, `refuter`, `quotes`, `privacy reader`, return report |
+| Corpus | multi-session feedback across local Claude Code sessions (attaching linked Codex worker rollouts, not standalone native Codex sessions); runs only on explicit user request, never unprompted by an agent | agree scope and wait for `"go"`, build corpus, run `timeline`/`process`, `source reader` batches (open coding), axial coding, optional `recoder`, `refuter`, `quotes`, `privacy reader`, return report |
 | Measure | process telemetry (`process.json`) of one in-progress Claude Code session without building a corpus | `retro.mjs measure [--session <id>] --out <run dir> [--card <card.md>]` |
 
 ## Agents
@@ -33,7 +33,7 @@ coordinator summary, never the expected answer), and runs no edits or external m
 - Map `Tier` through the active host's adapter ([Claude](../claude/references/models.md),
   [Codex](../codex/references/models.md)). A model the user names replaces the tier. When `orchestrate` is already
   loaded in the session, this table governs its own rows.
-- In `Corpus`, run `source reader` in batches of at most 6 sessions at a time.
+- In `Corpus`, run `source reader` and `recoder` in batches of at most 6 sessions at a time.
 
 | Agent | Runs when | Start | Tier | Brief |
 |---|---|---|---|---|
@@ -43,6 +43,7 @@ coordinator summary, never the expected answer), and runs no edits or external m
 | `combinations` | `Run`: the auditor's table lists a thing dropped on judgement | offer | top | [audit.md](references/audit.md#lenses) |
 | `critic of direction` | `Checkpoint`: regressions >= 50% of a round's findings or planned zoom-out; `Run`: `evidence` and `from zero` conditions both hold | offer | top | [audit.md](references/audit.md#lenses) |
 | `source reader` | `Corpus`: one per session (or per task in a long one), batches <= 6 | default | cheap | [Reading a corpus](#reading-a-corpus) |
+| `recoder` | `Corpus`: one per session (batches <= 6) when corpus has > 1 session and axial coding surfaces cross-session modes not checked across every session | offer | cheap | [Reading a corpus](#reading-a-corpus) |
 | `refuter` | `Corpus`: one per cluster of findings | default | top | [The report](#the-report) |
 | `privacy reader` | any run-directory artifact, user passage, or `Corpus` report leaves the run directory or enters a repository | default | cheap | [audit.md](references/audit.md#the-privacy-reader) |
 
@@ -76,7 +77,8 @@ session/run paths).
    fail or limit the work, what worked, and what would improve it. Agree on the filters (`--plugin entrust|terse`,
    `--project <dir>`, `--since`/`--until` UTC dates, `--version <v>`, `--all-sessions`, or explicit `--session <id>`
    list; note that Claude Code deletes transcripts after 30 days unless `cleanupPeriodDays` changes it) and the planned
-   readers (`source reader` batches <= 6, `refuter`, `privacy reader`), then wait for `"go"` before running `corpus`.
+   readers (`source reader` batches <= 6, optional `recoder`, `refuter`, `privacy reader`),
+   then wait for `"go"` before running `corpus`.
 2. After `"go"`, build the private corpus using the script:
 
        node "<skill-dir>/scripts/retro.mjs" <command> …
@@ -93,10 +95,26 @@ session/run paths).
    if auditing an `orchestrate` card) to write `measures/process.json`. To measure an active Claude Code session
    directly without a corpus, run `measure` with `[--session <id>] --out <run dir>` (`CLAUDE_CODE_SESSION_ID` when
    `--session` is omitted; opens only that session and writes `process.json` without touching other sessions).
-4. Give each `source reader` the question, its timeline slice, and its transcript paths from `corpus/index.json` (in
-   batches of at most 6). Require findings with exact addresses, kind (`skill text`, `script`, `environment`), and
-   evidence level (`1` line resolves, `2` independent reader agrees, `3` behavior observed/reproduced). A transcript
-   event or counter is a fact; a model's explanation of why it acted is a hypothesis and marked as one.
+4. Give each `source reader` the question, its timeline slice, its transcript paths from `corpus/index.json`, and the
+   paths of the loaded skill and script files when available (in batches of at most 6). Record user-visible problems
+   and surprises first (open coding) before diagnosing root cause, marking the first upstream failure in each trace
+   (tag additional independent failures separately) and, for multi-step skills, recording `last successful step` ->
+   `first failed step` (`start -> step 1` if step 1 failed; `none` on clean runs). Require findings with exact
+   addresses, kind (`skill text (specification)` when instructions are missing, ambiguous, or contradictory;
+   `skill text (generalization)` when clear instructions are still broken by the model; `skill text (unknown)` if the
+   skill text cannot be inspected; `script`; `environment`), and evidence level (`1` line resolves, `2` independent
+   reader agrees, `3` behavior observed/reproduced). A transcript event or counter is a fact; a model's explanation of
+   why it acted is a hypothesis and marked as one.
+5. Synthesize `source reader` notes into a small set of binary failure modes with distinct, non-overlapping definitions
+   (multiple modes may fire in one session) grounded strictly in those notes without inventing categories (axial coding;
+   confirm boundaries with the user when ambiguous or exceeding five modes). When `recoder`'s condition holds, start it
+   if step 1's approval already covers it; otherwise pause to offer `recoder` (`cheap` tier) before proceeding with
+   open-coding counts only. Give each `recoder` (one per session, batches <= 6) only the finalized failure-mode
+   definitions, its timeline slice, and its transcript paths (never `source reader` notes) to mark each mode `present`
+   (with exact address), `absent`, `not applicable`, or `unknown` (missing or truncated evidence), and confirm the
+   session's per-skill step transition (`last successful step` -> `first failed step`). Reconcile disagreements against
+   the cited transcript address (or pass them to `refuter`) and count full-corpus `k / N` incidence per applicable
+   scope or skill (`N` = sessions marked `present` or `absent`; report `unknown` counts separately).
 
 ## The report
 
@@ -106,6 +124,11 @@ session/run paths).
   line it bears on, kind, evidence level, and refuter verdict; what worked; proposals naming the finding each answers;
   and `scope and method` recording the sessions, readers, exclusions, and **observed models, effort, and host** for both
   the analyzed runs and the retro agents.
+- Include the binary failure-mode counts (`k / N` over `present` + `absent` per applicable skill or scope, with
+  `unknown` reported separately and stating whether counted across every session by `recoder` or from open-coding
+  mentions only) and any per-skill transition failure table for multi-step skills. Route `skill text (specification)`
+  findings to text edits first; route `skill text (generalization)` findings to structural carriers (script gate, table,
+  or narrow fresh agent) or automated evals rather than prose caveats.
 - Run [the privacy reader](references/audit.md#the-privacy-reader) on every passage before output; summarize redactions
   beside the report by category and count (or local run-directory file and line), never echoing the redacted text.
 - Output the report as the title on its own line followed by one fenced block whose outer fence is longer than any

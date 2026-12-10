@@ -3,6 +3,13 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## Unreleased
+
+### Changed
+
+- Upgrade `retro` corpus and run audits with open-to-axial failure coding, first-upstream-failure attribution, optional full-corpus `recoder` incidence counts and step-transition tables, and `specification` vs. `generalization` triage for `skill text` findings.
+- Expand `rnd` research and authoring references with hypothesis-driven synthetic case generation (`dimensions -> tuples -> inputs`), minimal agentic reproductions, criteria-drift caution, code-before-LLM evaluator triage, and `dev`/`held-out test` `TPR`/`TNR` validation for reusable LLM judges.
+
 ## 0.60.0 — 2026-12-10
 
 ### Breaking

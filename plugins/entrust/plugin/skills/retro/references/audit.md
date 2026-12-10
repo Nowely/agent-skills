@@ -65,7 +65,8 @@ returns tables, each row with a mark and a place:
 - each claim of the state and each answer of `answers.md`: `holds`, `part` or `does not hold`, with what the run
   shows that it missed.
 
-Then at most five findings, ranked, and what it could not read. It returns no verdict.
+Then at most five findings, ranked, and what it could not read. When errors cascade across steps, attribute the chain to
+the first upstream failure with its address. It returns no verdict.
 
 ## What a mark makes you do
 
