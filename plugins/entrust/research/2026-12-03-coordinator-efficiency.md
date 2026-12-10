@@ -1,7 +1,7 @@
 # Coordinator Efficiency & Context Composition
 
 - **Date:** 2026-12-03
-- **Scope:** `entrust:orchestrate`, `prepare-feedback`, repository knowledge hygiene
+- **Scope:** `entrust:orchestrate`, `prepare-feedback` (now `retro`), repository knowledge hygiene
 - **Origin:** Context/cost attribution across `11` historical sessions (`A`–`K`, 2026-11-11 to 2026-12-03) plus a live `orchestrate` audit run (`curse-of-knowledge` + `records-audit`).
 
 ## Key Measurements

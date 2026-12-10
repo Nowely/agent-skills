@@ -30,7 +30,7 @@ A claim should hold in the world the text describes: code for documentation, evi
 
 **Use the reader's name for a thing.** A private label makes an outside reader translate; an exact public or internal term can stay when they must search or act on it, with a brief explanation at first use. A label carried from an earlier thread needs its meaning when the new reader lacks that thread. *Source: owner, 2026-09-11.*
 
-**Comments carry what code alone cannot.** Apply the reader's task and knowledge to the edit point; the full definition and its boundaries live in [code comments](genres/code-comments.md). *P21 in `plugins/terse/research/2026-09-26-writing-replication/publication/issue-comment.md`.*
+**Comments carry what code alone cannot.** Apply the reader's task and knowledge to the edit point; the full definition and its boundaries live in [code comments](genres/code-comments.md). *P21 in `plugins/terse/research/2026-09-26-writing-replication/publication/issue-comment.md` (commit `e9c9038`).*
 
 ### Winning the reader
 
@@ -50,9 +50,9 @@ These suggestions apply to a text that introduces something and asks a reader to
 
 **Place detail where it earns its space.** A mechanism belongs near an action only if it changes that action; otherwise give it a later home for the reader who wants it. A dedicated “How it works” section is useful when it answers a real question, not because the genre seems to require it. *Source: owner, 2026-09-11 and 2026-09-25 to 2026-09-26.*
 
-**Offer alternatives when there is a real choice.** Explain the meaningful options, their consequences, and the recommendation you can support; the owner still chooses. If one missing fact alone blocks progress, ask for that fact directly. This adds judgment inputs to the usable route without inventing decisions. *P16 in `plugins/terse/research/2026-09-26-writing-replication/publication/issue-comment.md`.*
+**Offer alternatives when there is a real choice.** Explain the meaningful options, their consequences, and the recommendation you can support; the owner still chooses. If one missing fact alone blocks progress, ask for that fact directly. This adds judgment inputs to the usable route without inventing decisions. *P16 in `plugins/terse/research/2026-09-26-writing-replication/publication/issue-comment.md` (commit `e9c9038`).*
 
-**Make warnings proportionate.** Label a change by its actual effect on the affected reader and say what action it requires. A private new script with one consumer and a published interface with integrators have different consequences; a real failure can still matter to one consumer. This supplements route and detail advice where action depends on severity. *P06 in `plugins/terse/research/2026-09-26-writing-replication/publication/issue-comment.md`.*
+**Make warnings proportionate.** Label a change by its actual effect on the affected reader and say what action it requires. A private new script with one consumer and a published interface with integrators have different consequences; a real failure can still matter to one consumer. This supplements route and detail advice where action depends on severity. *P06 in `plugins/terse/research/2026-09-26-writing-replication/publication/issue-comment.md` (commit `e9c9038`).*
 
 ### Form
 

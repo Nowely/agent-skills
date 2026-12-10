@@ -4,7 +4,7 @@ import { modelKey, SERVER_USER } from "./config.mjs";
 // No route of the V2 server says that a location's model catalogue is final: the plugin-activation wait of
 // 2.1.2 (up to 5 s, then HTTP 503), the plugin inventory and the `plugin.updated` event cover plugins only, and a
 // refreshed or late-registering catalogue changes without a signal. What is measured
-// (research/2026-12-03-opencode-catalogue/README.md, Linux x64, no credentials):
+// (research/2026-12-03-opencode-catalogue.md, Linux x64, no credentials):
 //   2.4.x answers the first read with `[]` in about 0.1 s (once it blocked 1.2 s) and the models arrive 0.6 to 0.74 s
 //   after that first answer; in twelve cold runs every list stopped changing within 0.92 s of the first answer;
 //   2.1.2 blocks the first read until plugins have activated (a 3 s plugin: 3.6 s) and answers 503 after about 5 s;

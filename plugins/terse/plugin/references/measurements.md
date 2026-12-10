@@ -35,7 +35,9 @@
 - [M33. A problem line can help an opening](#m33)
 - [M34. Inherited example rule, limited provenance](#m34)
 
-These entries keep dated observations and inherited provenance behind the advice. A principle drawn
+These entries keep dated observations and inherited provenance behind the advice; raw
+`plugins/terse/research/2026-*/` study folders cited below are archived in git history at commit `e9c9038`
+(with distilled notes under `plugins/terse/research/`). A principle drawn
 from owner feedback is identified as such; it is not a measured rate. M1–M23 concern one README and one
 owner in 2026-09-10 to 2026-09-12 (`plugins/terse/research/2026-09-11-markup-round-0/`). M24–M25
 cover the 2026-09-22/23 terse README run; M26–M33 cover the maestro, light-trial, second-checks and

@@ -298,9 +298,8 @@ worth taking is the declared-type field, which makes a claimed type mechanically
 Ranked within each group by what it buys. Every line names where it lives and what it costs. The numbers
 are labels for reference; ranking runs within a group, not across the whole list.
 
-This is the curated selection. All 271 practices the survey returned are in
-[practices-full.md](practices-full.md), unedited and unranked, because a practice that reads as taste
-today is sometimes the one that turns out to carry a defect.
+This is the curated selection. The unedited 271 raw returns from round two are preserved in git history
+(`terse@0.7.2`, `practices-full.md`), omitted from the installed payload so only ranked findings ship.
 
 ### The answer key
 
@@ -898,18 +897,18 @@ ruler itself, one `gpt-5.6-sol` on procedure writing, eight `gpt-5.6-terra` on t
 compared. That second writing found an arithmetic error neither the first writer nor the returning agent
 had caught, corrected an overstated census, and is kept whole in the archive.
 
-Round two's structured returns hold **271 practices**; the ones worth taking are ranked above and all 271 are kept
-in [practices-full.md](practices-full.md). The raw returns — eleven Codex seat reports and sixteen agent
-returns including the critic's — are preserved under `plugins/terse/research/2026-09-11-terse-survey/` at the repository
-root, outside every plugin payload, together with round one's twelve returns and round three's eleven
-seats. Every raw return from all three rounds is in the repository.
+Round two's structured returns hold **271 practices**; the ones worth taking are ranked above and the full raw list
+is preserved in git history (`terse@0.7.2`, `practices-full.md`). The raw returns — eleven Codex seat reports and
+sixteen agent returns including the critic's — are archived at commit
+[`e9c9038`](https://github.com/Nowely/agent-skills/tree/e9c90386a8e051736c03fa0a21d8eb1a931e8e62/plugins/terse/research)
+(`plugins/terse/research/2026-09-11-terse-survey/`), together with round one's twelve returns and round three's eleven
+seats.
 
-**The evidence this plugin was built on is one directory over:** `plugins/terse/research/2026-09-10-chain/` holds the
-four-pass rewrite stage by stage, the claim ledger C01–C67 that the plugin's ledger format comes from, the
-cut ledger, the prerequisite inventory, and forty Codex seat returns from the bake-off whose result
-decided most of the plugin's shape. It
-was living outside version control until 2026-09-11, and the two reproduced blocks in `rewrite` now carry
-the SHA-256 of their own text so the reproduction claim is checkable even without it.
+**The historical evidence this plugin was built on lives in git history (`e9c9038`):**
+`plugins/terse/research/2026-09-10-chain/` (distilled in `plugins/terse/research/`) holds the four-pass rewrite stage by
+stage, the claim ledger C01–C67 that the plugin's ledger format comes from, the cut ledger, the prerequisite inventory,
+and forty Codex seat returns from the bake-off whose result decided most of the plugin's shape. The two reproduced blocks
+in `rewrite` carry the SHA-256 of their own text so the reproduction claim is checkable even without the raw archive.
 
 Weaknesses. The Codex seats were single-pass and unreplicated; where two inputs disagreed, both are
 recorded rather than reconciled. The craft literature is mostly notes and quotations rather than opened

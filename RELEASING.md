@@ -36,7 +36,7 @@ it does not hold the release. Token-spending or live checks (`fidelity.test.mjs 
    node scripts/release.mjs verify <plugin> <X.Y.Z>
    ```
 
-   `node scripts/skills.test.mjs` runs here too, since the bump edits every `SKILL.md`; it takes under a second.
+   Also run `node scripts/skills.test.mjs` here (the bump edits every `SKILL.md`, and the suite takes under a second).
    Push the branch and open the PR if it is not open.
 
 ## 2. Publish
@@ -65,11 +65,11 @@ it does not hold the release. Token-spending or live checks (`fidelity.test.mjs 
 3. **Tag and create the GitHub release:**
 
    ```bash
-   node scripts/release.mjs notes <plugin> <X.Y.Z> --out "$TMPDIR/notes-<plugin>-<X.Y.Z>.md"
+   node scripts/release.mjs notes <plugin> <X.Y.Z> --out "${TMPDIR:-/tmp}/notes-<plugin>-<X.Y.Z>.md"
    git tag -a <plugin>@<X.Y.Z> -m '<plugin> <X.Y.Z>' "$MERGE"
    git push origin <plugin>@<X.Y.Z>
    gh release create <plugin>@<X.Y.Z> --verify-tag --title '<plugin> <X.Y.Z>' \
-     --notes-file "$TMPDIR/notes-<plugin>-<X.Y.Z>.md"
+     --notes-file "${TMPDIR:-/tmp}/notes-<plugin>-<X.Y.Z>.md"
    ```
 
    Confirm with `gh release view <plugin>@<X.Y.Z> --json isDraft,url` that it is published (not draft), and leave the

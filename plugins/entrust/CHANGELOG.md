@@ -14,6 +14,10 @@ forensics remain in the repository references and release notes.
 - Extract post-run reflection, direction critique, and privacy checks from `rnd` into standalone `retro` without loading `orchestrate`, unify `rnd` and `retro` agent tables around host adapter tiers (`cheap`, `top`), and require research reports to record observed models, effort, and host.
 - Align `coordinate` with the shared `## Agents` table format and resolve its model tiers through the `claude` and `codex` adapter model tables instead of duplicating model names inline.
 
+### Fixed
+
+- Sync `entrust` manifest and `README.md` descriptions with current skills (`retro`, `coordinate`, `$entrust:` Codex triggers, and `cleanup` leaving `<state>/retro/` untouched), remove a repo-local path from `rnd`, and clarify historical research pointers.
+
 ## 0.58.5 — 2026-12-10
 
 - Add `agents/openai.yaml` (`allow_implicit_invocation: false`) to the six explicit-only skills (`advisor`, `cleanup`, `coordinate`, `prepare-feedback`, `review`, `swarm`) so Codex matches `disable-model-invocation: true`.

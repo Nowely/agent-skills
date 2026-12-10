@@ -33,4 +33,4 @@ Post-run reflection, direction critique, and session-corpus feedback were split 
 ## Revisit When
 
 - A newer generation of `cheap` or `bulk` models matches `top`-tier critic reliability (`>= 16/21` valid catches on `rnd`/skill benchmarks under blind evaluation with observed model, effort, and host recorded); or
-- Remaining skills (`coordinate`, `review`) are migrated to the unified standalone `## Agents` table convention or an explicit cross-skill registry becomes necessary.
+- Remaining standalone skills (`review`) are migrated to the unified standalone `## Agents` table convention or an explicit cross-skill registry becomes necessary.

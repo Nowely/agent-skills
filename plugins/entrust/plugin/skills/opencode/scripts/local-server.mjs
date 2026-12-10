@@ -33,7 +33,7 @@ function compareVersions(left, right) {
 // <home>\AppData\Local when that is unset (the installer script names the app id directory; the Programs root is
 // electron-builder's default, unverified). The staged copies sit under Desktop's userData directory, as its store does.
 // Linux: /opt/OpenCode, electron-builder's deb/rpm convention (unverified). The staged copies also cover AppImage
-// and non-default install directories. research/2026-12-03-opencode-catalogue/README.md has the sources.
+// and non-default install directories. Archived research/2026-12-03-opencode-catalogue/README.md at commit e9c9038 has the packaging sources.
 export function desktopCandidates({ platform, home, env, optRoot = "/opt", applications }) {
   const p = platformPath(platform);
   const stagedRoot = p.join(desktopUserData({ platform, home, env }), "cli");

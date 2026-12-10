@@ -56,7 +56,7 @@ Live probes established:
 There is no steer: continue an agent with `RESUME:` after its turn. The V1 path this adapter ran
 until 2026-10-21, and the 2026-10-02 pilot that first measured V2 (against OpenCode 1.18.34, whose
 create ignored permissions and whose model resolver had no OpenRouter dispatch), are in the
-repository's research (`research/2026-10-02-opencode-v2-pilot/`).
+archived research at git commit `e9c9038` (`research/2026-10-02-opencode-v2-pilot/`; later V2 notes in `research/2026-10-09-host-driver-mechanics.md`).
 
 The installed server's `/openapi.json`, actual responses and pinned upstream source take precedence
 over examples for other versions: [server docs](https://opencode.ai/v2/docs/api),
@@ -92,7 +92,7 @@ also shows models that are visible by default and sorts by display name, so the 
 a selector, and its variants never choose a `VARIANT:`.
 
 No route says a location's catalogue is final (measurements and sources: the repository's research,
-`research/2026-12-03-opencode-catalogue/`), so status waits as SKILL.md's step 1 says. The plugin inventory lists
+`research/2026-12-03-opencode-catalogue.md`), so status waits as SKILL.md's step 1 says. The plugin inventory lists
 OpenCode's built-in plugins once the location has activated (89 to 103 entries in the measurements), so a user with no
 plugins of their own still settles. The worker's own check rereads its location's catalogue on a miss until the exact
 enabled ID and requested variant appear together or its 5-second window, which opens when the first answer arrives,

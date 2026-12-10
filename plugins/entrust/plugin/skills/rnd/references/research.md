@@ -1,9 +1,9 @@
 # Research method
 
 The general method for research across the marketplace. Exploratory work develops a question; a confirmatory
-comparison tests one fixed before its results. An experiment's own protocol adds details, such as the review skill's
-`plugins/entrust/evals/review/protocol.md`, which exists only in this repository's checkout. A record made under an
-earlier method stays a record of that method: none of its results counts as obtained under this one.
+comparison tests one fixed before its results. An experiment's own protocol adds details when the target project keeps
+one beside its evaluation suite. A record made under an earlier method stays a record of that method: none of its
+results counts as obtained under this one.
 
 On the Research route, follow it within the permissions and budget that actually apply: choose the work the question
 needs, sessions included when authorized, and record their scope and cost. The work goes in this order:
