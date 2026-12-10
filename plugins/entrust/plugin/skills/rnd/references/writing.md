@@ -55,6 +55,9 @@ and which line did you never need? It marks each line it names `stops`, `guesses
 returns no rule to add.
 
 - `stops`, `guesses`, `two readings`: change the line by [what earns a line](#what-earns-a-line).
+- pre-existing out-of-scope findings on untouched lines: verify at their place before sealing `answers.md`; if
+  confirmed out of scope and repository rules keep a defect log (such as `ISSUES.md`), record them there and cite the
+  entry in the report rather than editing out of scope or leaving them unverified.
 - `idle`: the report names it as a line to remove on the user's word.
 
 ## Removing beats adding
@@ -70,7 +73,7 @@ user accepts starts after the plan's word and before step 3, and no lens reads a
 | Lens | Its condition | It reads | It must not open |
 |---|---|---|---|
 | from zero | a rewrite of a whole skill | the user's messages and the repository as it was before the skill, then the skill | the skill and its record, until its own sketch is written |
-| prior art | a rewrite of a whole skill with a row of `sources.md` (or the saved research record's source table) read in part; a Change made because a document, tool or study the skill rests on has no row there, a row read in part, or a newer version or date than its row | the skill and each such source, whole | nothing more |
+| prior art | a rewrite of a whole skill with a row of `sources.md` (or the saved research record's source table) read in part; a Change made because a document, tool or study the skill rests on has no row there, a row read in part (excluding multi-page living sites already read on all cited sections), or a newer version or date than its row | the skill and each such source whole (or all cited pages/sections for multi-page living references) | nothing more |
 
 Each lens returns at most five hypotheses, ranked, its own top two marked, each with: the change; the result it would
 move, with its evidence (`1` text says so, `2` independent reader agrees, `3` observed); why the skill as it stands misses

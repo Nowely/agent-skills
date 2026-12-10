@@ -55,7 +55,7 @@ Each is fresh: it wrote none of the work, gets paths and no summary, and never t
 
 | Agent | Runs when | Start | Tier | Brief |
 |---|---|---|---|---|
-| fresh reader | Create; a Change that adds a step, a route or a file | default | top | [writing.md](references/writing.md#the-fresh-reader) |
+| fresh reader | Create; a Change that adds a step, a route or a file; or a step-8 edit that adds or alters a rule or trigger | default | top | [writing.md](references/writing.md#the-fresh-reader) |
 | dispositions reader | the gate reports a disposition answered that no dispositions reader has read | default | cheap | step 7 |
 | critic of the rule | the work runs a confirmatory comparison | default | top | [research.md](references/research.md#record-before-the-measured-runs) |
 | evaluator, then confirmer | the work runs sessions whose outcomes are marked | default | top | [research.md](references/research.md#assess) |
@@ -95,9 +95,10 @@ else the user's.
    - the checks;
    - each agent from `rnd` and [retro](../retro/SKILL.md#agents) whose condition holds or can come to hold in the
      planned work, as its row starts it, with its tier or model;
-   - on Create, each source read before the plan and what it gives, by
-     [the research method](references/research.md#review-prior-work), saved to `sources.md` as
-     [the record](references/research.md#the-record) says;
+   - on Create, and on any Change that introduces or re-reads external sources, each source read before the plan and
+     what it gives, by [the research method](references/research.md#review-prior-work), saved to `sources.md` in the
+     run directory (entering the repository's record after passing `privacy reader`, as
+     [the record](references/research.md#the-record) says);
    - on a rewrite, each section and page that goes, by heading, saved in the messages file with the user's word on it;
    - on work that runs [rounds](references/writing.md#rounds), the round after which the run stops; the user's
      number replaces yours;
@@ -133,10 +134,15 @@ else the user's.
    `holds` or `does not hold`. Restore each `does not hold`, or put it to the user as a
    question. Rerun step 6; it, not a second reader, checks what you restored.
 8. **Reflect**: on every route except `Repair` (`Create`, `Change`, and `Research`), invoke [retro](../retro/SKILL.md)
-   in `Run` mode on this session, passing the run directory, messages file, plan, diff, `<dir>`, and any accepted
-   post-run lenses. Open each finding and `part`, `not met` or `unknown` row it returns: fix what stands by
-   [writing.md](references/writing.md#what-earns-a-line) and re-run steps 4 and 6 where the route takes them, or carry
-   it into the report, then record `scorecard.md`.
+   in `Run` mode on this session, passing the run directory, messages file, plan, diff (empty or delivered artifacts on
+   `Research`), `<dir>` (the studied skill on `Research`), and any accepted post-run lenses. Open each finding and
+   `part`, `not met` or `unknown` row it returns: verify pre-existing out-of-scope findings per
+   [audit.md](../retro/references/audit.md#what-a-mark-makes-you-do); for in-scope fixes by
+   [writing.md](references/writing.md#what-earns-a-line), pause for user word before applying any departure from an
+   agreed plan (or leave it unapplied and carry it into the report), re-run steps 4 and 6 where the route takes them
+   plus step 7 whenever new dispositions appear and a targeted step-5 `fresh reader` when a step-8 edit adds or alters a
+   rule or trigger, and finish all post-edit checks before sealing `answers.md` and starting `auditor`. Record
+   `scorecard.md` after `auditor` and all accepted lenses finish.
 9. **Report**:
    - for Research, the answer and the evidence it rests on (recording observed model(s), effort, and host);
    - what changed;
@@ -144,7 +150,7 @@ else the user's.
    - each agent's marks, or why it did not run;
    - `scorecard.md`, the count of `answers.md`'s departures the auditor's tables hold, and each return that keeps a
      mark on a matter the user already decided, by file;
-   - objections still open;
+   - objections still open (and any confirmed out-of-scope defect entries logged under repository rules);
    - what was promised or started and is left open, and, where step 2's file exists, each part of the plan and each
      thing promised or started outside it that the file does not mark done;
    - what did not run;

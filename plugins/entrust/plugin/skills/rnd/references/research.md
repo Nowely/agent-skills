@@ -162,13 +162,15 @@ For a confirmatory comparison, write its rule before the measured runs:
 - Before trusting a reusable LLM judge across runs—including when deciding whether the task's own model family is
   reliable as that reusable judge—validate it against human-labeled examples split into a `dev` set (for prompt
   refinement and model choice) and an untouched held-out `test` set (to catch overfitting). Pre-register the minimum
-  acceptable `TPR`, `TNR`, and maximum abstention rate before running the held-out `test` set; when human-labeled
-  traces do not exist yet, collect and human-label outputs from initial runs first (never synthetic expected answers or
-  unvalidated LLM marks) and label the judge uncalibrated until it meets those pre-registered thresholds on the
-  held-out `test` set. Explicitly define the positive class (`Positive = failure present`) and report both `TPR` (share
-  of actual failures caught) and `TNR` (share of passing outputs correctly passed), plus the abstention rate separately
-  whenever the judge may emit `unknown` (never folding `unknown` into `TNR` as a pass); independent LLM confirmation
-  checks citations, not systematic judge bias.
+  acceptable `TPR`, `TNR`, maximum abstention rate, and minimum positive and negative class support counts before
+  running the held-out `test` set; when human-labeled traces do not exist yet, collect and human-label outputs from
+  initial runs first (never synthetic expected answers or unvalidated LLM marks) and label the judge uncalibrated (or
+  low-support) until it meets those pre-registered thresholds and support minimums on the held-out `test` set.
+  Explicitly define the positive class (`Positive = failure present`), keep judge `unknown` outputs in the denominators
+  of `TPR` (`TP / all human-labeled failures`) and `TNR` (`TN / all human-labeled passes`) while excluding
+  human-ungradable examples from both and reporting them separately, and report raw confusion counts (`TP/P`, `TN/N`,
+  and `unknown` by true class) alongside `TPR`, `TNR`, and abstention rate (never folding `unknown` into `TNR` as a
+  pass); independent LLM confirmation checks citations, not systematic judge bias.
 
 ## Report
 
@@ -196,9 +198,11 @@ The skill's record is where the repository's rules keep the research of the skil
 Research the skill it studies. During a run, `sources.md`, `rounds.md` and
 [scorecard.md](../../retro/references/audit.md#the-scorecard) live in the run directory. What enters the repository's
 record after passing [the privacy reader](../../retro/references/audit.md#the-privacy-reader) follows the repository's
-storage format: distill them into a single flat research note (preserving source rows and provenance that a later run
-reads) where the repository mandates distilled notes, or copy the named files where the repository keeps per-run files.
-Where the repository keeps no research record, they stay in the run directory. On a Create, record each source in the
-run's `sources.md`, one row each: `source | version or date | read on | whole or in part | what it gives`. A run that
-reads a source again gives it a new row, and `prior art`'s condition reads the latest row of each source from the saved
-record (or `sources.md`).
+storage format: distill them into a dated flat research note the run creates or updates (`## Sources`, `## Rounds`,
+`## Scorecard`, preserving source rows and provenance that a later run reads—otherwise they stay in the run directory)
+where the repository mandates distilled notes, or copy the named files where the repository keeps per-run files. Where
+the repository keeps no research record, they stay in the run directory. On a Create, and on any Change that introduces
+or re-reads external sources, record each source in the run's `sources.md` (or the dated note's `## Sources` table),
+one row each: `source | version or date | read on | whole or in part | what it gives`. A run that reads a source again
+gives it a new row, and `prior art`'s condition reads the latest row of each source from the saved record (or
+`sources.md`).
