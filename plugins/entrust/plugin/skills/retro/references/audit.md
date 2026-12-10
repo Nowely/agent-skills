@@ -121,9 +121,9 @@ request reader, the auditor, each lens) to `scorecard.md` in the run directory:
 `part | model | what it offered | what stood or was taken | what only this part found | outcome for the part: adopt, adjust or drop`
 
 The `answers.md` row carries the auditor's mark of each answer by its number. Where repository rules keep a skill
-record ([the record](../../rnd/references/research.md#the-record)), `scorecard.md` enters it from the run directory
-after passing [the privacy reader](#the-privacy-reader); otherwise it stays in the run directory. The report names the
-file.
+record ([the record](../../rnd/references/research.md#the-record)), `scorecard.md` enters it in the repository's
+storage format (distilled into the flat research note where mandated, or copied where per-run files are kept) after
+passing [the privacy reader](#the-privacy-reader); otherwise it stays in the run directory. The report names the file.
 
 ## Past-session retro
 

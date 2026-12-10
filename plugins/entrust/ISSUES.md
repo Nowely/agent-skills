@@ -456,9 +456,11 @@ to an absolute path in the plan, or whether the harness's copy is the cause, and
 `translate`), which round 13 (`research/2026-11-28-rnd-dense/r13/process-confirm.md`, `2d5284b`) checked across two live
 sessions (`CR` Create and `ER` Change): `13` reached (`2` `hit`, `11` `passed`), `6` not reached — establishing that cold
 readers over-reported guesses. `finding 13` (hit in the `Create` session, research record location across
-`reflection.md` and `AGENTS.md`) is now resolved by removing `rnd/references/reflection.md` and standardizing flat
+`reflection.md` and `AGENTS.md`) is resolved by removing `rnd/references/reflection.md`, standardizing flat
 `research/` storage in [root ADR-0004](../../decisions/0004-store-per-plugin-design-adrs-and-distilled-research-only.md)
-and `AGENTS.md`.
+and `AGENTS.md`, and aligning `rnd/references/research.md` (`## The record`) plus `retro/references/audit.md`
+(`## The scorecard`) so run files (`sources.md`, `rounds.md`, `scorecard.md`) defer repository record shape to the
+repository's storage rules (distilling into one flat note where mandated).
 
 **Issue text.** Watch `finding 4` (hit in the `Change` session: `rnd/SKILL.md` `## Facts` asking A or B vs Change/Create
 instructions) in upcoming live sessions and fix only if it recurs without fresh-reader over-editing.

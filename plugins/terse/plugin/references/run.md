@@ -17,7 +17,9 @@ Pass `RUN` in later commands and agent briefs; keep the owner's words in `purpos
 and in the run's files (the next skill receives it from the user or `latest`). After compaction, recover the latest run
 with `node "$SKILL_DIR/../../scripts/run.mjs" latest ${RUN_ROOT:+--root "$RUN_ROOT"} [--slug <slug>]` (prints `RUN=`, `ARTIFACTS=`,
 and `ROOT_ARTIFACTS=` when `--root` holds known artifacts such as `contract.md`). If `contract.md` or `purpose.md`
-already exists in `RUN` or `RUN_ROOT` (for example from an upstream `entrust:analyst` run), read it as settled
-requirements instead of re-asking answered questions. An audit's report goes into the repository only in the folder the
+already exists in `RUN` or `RUN_ROOT` (for example from an upstream `entrust:analyst` run), reuse its verified facts
+and owner-confirmed decisions (such as a `Status: ready` contract) instead of re-asking answered questions, while
+treating open choices and analyst recommendations in a `Status: draft` or `Status: gaps` contract as unconfirmed
+inputs to confirm rather than settled requirements. An audit's report goes into the repository only in the folder the
 user settles; every path in that report is relative to the repository. Running code in full mode still uses a disposable
 copy under the runtime's temporary root, even when the report directory is durable.

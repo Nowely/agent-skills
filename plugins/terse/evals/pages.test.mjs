@@ -263,6 +263,14 @@ test("the shared run recipe creates distinct absolute temporary and supplied dur
   finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
 
+test("run.md distinguishes confirmed contract.md decisions from unconfirmed draft/gaps proposals", () => {
+  const flat = fs.readFileSync(path.join(ROOT, "references/run.md"), "utf8").replace(/\s+/g, " ");
+  const ok = /verified facts and owner-confirmed decisions[\s\S]*Status: ready/i.test(flat)
+    && /Status: draft` or `Status: gaps` contract as unconfirmed/i.test(flat)
+    && !/read it as settled requirements/i.test(flat);
+  return ok || "references/run.md must keep Status: draft/gaps proposals unconfirmed instead of settled requirements";
+});
+
 test("all skills require explicit invocation in both hosts", () => {
   const implicit = (skill) => {
     const file = path.join(ROOT, "skills", skill, "agents/openai.yaml");

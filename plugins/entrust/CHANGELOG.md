@@ -18,6 +18,7 @@ forensics remain in the repository references and release notes.
 
 - Rewire `codex`, `claude`, `opencode`, `proxy`, `advisor`, `coordinate`, `orchestrate`, `analyst`, `design-to-code`, `review`, `rnd`, `retro`, and `cleanup` to `modules/adapter/` and `modules/workspace/`; confirm with the user before `coordinate` launches `analyst`, and consume `<run>/contract.md` when present in `coordinate`, `design-to-code`, and `review`.
 - Teach `/entrust:cleanup` to surface inactive `<run>` workspaces for user-selected deletion (auto-suggesting only empty scratch shells and keeping `.cleanup/` snapshots and active workspaces), move `proxy`'s script, reference, and schema into `skills/proxy/`, and isolate `latest`/`list` from scratch-only temp runs.
+- Preserve `Status` and provenance (owner decisions, verified facts, and unconfirmed proposals) across `<run>/contract.md` handoffs into `coordinate`, `design-to-code`, and `review`, add an interactive `Status: draft` pause in `analyst`, justify `analyst` offers in one sentence, and align `rnd` research records with each repository's storage format.
 
 ## 0.59.0 — 2026-12-10
 

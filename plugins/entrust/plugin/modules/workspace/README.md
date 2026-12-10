@@ -22,7 +22,7 @@ In bash commands below, `<workspace-dir>` is `<plugin-root>/modules/workspace`, 
 
 | File / dir | Owner | Role |
 | --- | --- | --- |
-| `contract.md` | `analyst` (or checkpoint) | Settled contract (`Status: draft \| gaps \| ready` and six standard sections below) |
+| `contract.md` | `analyst` (or checkpoint) | Task contract (`Status: draft \| gaps \| ready` and six standard sections below) |
 | `state.md` | workflow checkpoint | Handoff snapshot across compactions or sessions (VCS state, completed/remaining, next step, artifact paths) |
 | `plan.md` / `card.md` | `coordinate` / `orchestrate` | Active execution plan, stage state, and worker launch tracking |
 | `extracts/`, `brief-*.md`, `attempt-*.diff` | `analyst`, `coordinate` | Raw discovery dumps, delegated briefs, and versioned diffs |
@@ -42,14 +42,16 @@ Run noisy builds or test suites via `node "<workspace-dir>/capture-check.mjs" --
 
 ## contract.md schema
 
-Canonical header status: `Status: draft` (initial framing or chat fallback), `Status: gaps` (delegated `analyst` awaiting owner answers), or `Status: ready` (all blocking decisions resolved). Populate these six `##` sections:
+Canonical header status: `Status: draft` (initial framing, interactive pause before choice, or chat fallback), `Status: gaps` (delegated `analyst` awaiting owner answers), or `Status: ready` (all blocking decisions resolved). Populate these six `##` sections:
 
 1. `Status & Run` (`Status`, `<run>` path, date, mode)
-2. `Goal & Settled Requirements` (verbatim user goals and confirmed decisions with source attribution)
+2. `Goal & Settled Requirements` (verbatim user goals and owner-confirmed decisions with source attribution — never unconfirmed recommendations or open options)
 3. `Usage / API / UX Contract` (ordinary unflagged call / cross-screen flows, bounds, states)
 4. `Verified Facts & Precedents` (callers, consumers, schemas, design-kit tokens, exact `path:line`)
 5. `Explicit Non-Goals` (excluded features, unrequested compatibility shims)
-6. `Checked Sources & Open Unknowns` (inspected paths/commits and unreached dependencies)
+6. `Checked Sources & Open Unknowns` (inspected paths/commits, unreached dependencies, and remaining open choices or unconfirmed recommendations with what depends on each)
+
+**Consumer handoff rule:** Preserve `Status` and provenance across every consumer (`coordinate`, `design-to-code`, `review`, `terse`). Verified facts (with citations) may be relied on when checking existing behavior, and verbatim owner-confirmed decisions are binding for their stated scope; unconfirmed recommendations, assumptions, and open choices in `Status: draft` or `Status: gaps` are never binding acceptance criteria. A `Status: ready` contract informs a plan; implementation still requires the applicable approval.
 
 ## Cleanup and retention
 

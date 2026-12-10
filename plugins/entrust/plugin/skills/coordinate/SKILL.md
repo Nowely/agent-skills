@@ -57,8 +57,8 @@ same-family blind spots.
 Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or `<run>/plan.md`.
 
 ### 1. Discover (`analyst` / `scout`)
-- If `<run>/contract.md` already holds a settled contract (`Status: ready`), read it and skip re-discovery except for new deltas.
-- Otherwise, when requirements, consumer API ergonomics, adaptive UI/UX flows, or cross-domain interactions are open or underspecified, **propose starting `analyst` (`top`, `high`) and wait for brief owner confirmation** before launching it (unless launching `analyst` was already authorized in the request or approved plan). Point the `analyst` brief (`Delegated` mode) to the absolute path of [analyst/SKILL.md](../analyst/SKILL.md), passing `<run>` path and raw user goal—no parent hypotheses. Present any numbered questions + recommendations from `analyst` to the user before planning, and relay the owner's answers back into that `analyst` thread (or a fresh `analyst` with `--run <run>` after compaction) until `<run>/contract.md` reaches `Status: ready`.
+- If `<run>/contract.md` already exists: at `Status: ready`, read it and skip re-discovery except for new deltas (a `ready` contract informs the plan; implementation still needs Step 2 approval); at `Status: draft` or `Status: gaps`, reuse its verified facts and explicitly confirmed owner decisions while treating open choices and analyst recommendations as unsettled.
+- When no `Status: ready` contract exists and requirements, consumer API ergonomics, adaptive UI/UX flows, or cross-domain interactions remain open or underspecified, **state in one sentence the concrete open decision that warrants the extra run, propose starting (or resuming) `analyst` (`top`, `high`), and wait for brief owner confirmation** before launching it (unless launching `analyst` was already authorized in the request or approved plan). Point the `analyst` brief (`Delegated` mode) to the absolute path of [analyst/SKILL.md](../analyst/SKILL.md), passing `<run>` path and raw user goal—no parent hypotheses. Present any numbered questions + recommendations from `analyst` to the user before planning, and relay the owner's answers back into that `analyst` thread (or a fresh `analyst` with `--run <run>` after compaction) until `<run>/contract.md` reaches `Status: ready`.
 - When requirements are already clear and settled, use `scout` for targeted lookups with the raw user goal and target sources—no parent hypotheses.
 - Require structured returns within **~3–4 KB** (facts, exact `path:line`, counts, SHAs); save long dumps to `<run>/extracts/` and return paths + summary.
 - Batch small related checks into one subagent run. Parallelize only genuinely heavy independent tasks; when an intermediate background result arrives, acknowledge in one short line without recapping.
@@ -107,13 +107,13 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
   Use a critic for an open design or contract decision and a verifier for a result the worker cannot establish.
   Keep any independent check the owner requested. Bring newly discovered scope changes back to the owner.
 - **Other changes:** Direct read-back suffices for trivial edits. For non-trivial changes run fresh
-  `verifier` and `critic` (in parallel when independent), passing `<run>/contract.md` when present as the settled requirements baseline:
+  `verifier` and `critic` (in parallel when independent), passing `<run>/contract.md` when present **with its `Status` and provenance preserved** (verified facts may inform checks of existing behavior and verbatim owner-confirmed decisions are binding; open choices and analyst recommendations in `Status: draft`/`gaps` are non-binding and must never be enforced as missed requirements):
   - `verifier` checks the final tree (tracked **and** untracked files), executes the **default unflagged call**
     first, runs required checks, and reports pass/fail, env/parameter caveats, and any **permanent** test
     assertions deleted or demoted to temporary mocks. Combine smoke checks into `verifier` when checking the
     same snapshot instead of spawning an extra agent.
   - `critic` runs a **Direction-First review** ([briefs.md](references/briefs.md#critic)) on the **raw user
-    goal + `<run>/contract.md` (when present) + diff size + full tracked/untracked diff + 1–2 closest sibling files** for a named snapshot.
+    goal + `<run>/contract.md` (when present, distinguishing owner decisions, verified facts, and unconfirmed proposals) + diff size + full tracked/untracked diff + 1–2 closest sibling files** for a named snapshot.
     Include the consumer example for a public interface. Give the critic the owner’s decisions directly:
     1. **Direction & blast radius (zoom out first):** challenge every touched adjacent domain/shared helper,
        disproportionate test volume, and whether a much smaller approach exists using existing APIs as-is.

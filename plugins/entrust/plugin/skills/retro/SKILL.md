@@ -59,7 +59,8 @@ overrides none.
 - **Run (active session):** Start `request reader` first and apply or record its findings (re-running format/gate checks
   if edits are made). After the last change, write `answers.md` in the run directory from memory without opening files;
   then start `auditor` (without sharing `request reader`'s return) and any accepted post-run lenses, recount any
-  touched results, update `scorecard.md`, and run `privacy reader` on any file moving into a repository record.
+  touched results, update `scorecard.md`, and run `privacy reader` on any material entering a repository record (in the
+  repository's storage format).
 - **Run (past session):** Follow [past-session retro](references/audit.md#past-session-retro) (no `answers.md` written
   by the retro session; audit that session's transcript, run directory, diff, and prior `answers.md`).
 
