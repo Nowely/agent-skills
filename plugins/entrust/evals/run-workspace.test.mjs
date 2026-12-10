@@ -381,7 +381,7 @@ test("analyst SKILL.md fulfills mode, agent, workspace, and contract interface i
       [!fs.existsSync(path.join(skillDir, "agents/openai.yaml")), "analyst should not ship agents/openai.yaml"],
       [/^## Modes$/m.test(text) && text.includes("`Interactive`") && text.includes("`Delegated`"), "Interactive/Delegated modes missing"],
       [/^## Agents$/m.test(text) && text.includes("../claude/references/models.md") && text.includes("../codex/references/models.md"), "Agents tier links missing"],
-      [text.includes("../../modules/workspace/README.md#contractmd-schema") && text.includes("../../modules/workspace/run.mjs"), "workspace module / contract schema link missing"],
+      [text.includes("../../modules/workspace/README.md#contractmd-schema") && text.includes('PLUGIN_ROOT="$(cd -P -- "<skill-dir>/../.." && pwd -P)"') && text.includes("$PLUGIN_ROOT/modules/workspace/run.mjs"), "workspace module / contract schema link missing"],
       [text.includes("`Status: gaps`") && text.includes("`Status: ready`") && text.includes("`Status: draft`"), "contract status markers missing"],
     ];
     const failed = checks.find(([ok]) => !ok);
@@ -399,7 +399,7 @@ test("shared adapter and workspace modules own their READMEs and removed keeper/
       [!fs.existsSync(path.join(ROOT, "skills/orchestrate/scripts/temp-dir.mjs")), "orchestrate temp-dir forwarder should be removed"],
       [!fs.existsSync(path.join(ROOT, "skills/orchestrate/scripts/capture-check.mjs")), "orchestrate capture-check forwarder should be removed"],
       [/^## Contract\.md schema$/im.test(wsReadme) && /^## Checkpoints and recovery$/m.test(wsReadme) && /^## Cleanup and retention$/m.test(wsReadme), "workspace README sections missing"],
-      [wsReadme.includes("`Status: draft`") && wsReadme.includes("`VCS: none`") && wsReadme.includes("`RUNS=none`") && wsReadme.includes("../../skills/cleanup/SKILL.md"), "workspace README markers or cleanup link missing"],
+      [wsReadme.includes("`Status: draft`") && wsReadme.includes("`VCS: none`") && wsReadme.includes("`RUN=none`") && wsReadme.includes("`RUNS=none`") && wsReadme.includes("not assessed (no analyst pass)") && wsReadme.includes("../../skills/cleanup/SKILL.md"), "workspace README markers, anti-fabrication rule, or cleanup link missing"],
       [/^## Provider and model routing$/m.test(adapterReadme) && /^## Unavailability, tiers, and effort$/m.test(adapterReadme) && /^## Skills per invocation$/m.test(adapterReadme), "adapter README sections missing"],
       [!adapterReadme.includes("](external.md"), "adapter README must not markdown-link external.md (Rule 6)"],
     ];

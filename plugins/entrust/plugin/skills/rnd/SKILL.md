@@ -27,10 +27,10 @@ Standalone retrospectives, session-feedback corpora, and mid-run zoom-out checkp
 | Term | Meaning |
 |---|---|
 | `<skill-dir>` | the directory this `SKILL.md` was opened from |
-| `<plugin-root>` | the folder the host installs as the plugin |
+| `<plugin-root>` | the physical folder the host installs as the plugin (`$(cd -P -- "<skill-dir>/../.." && pwd -P)`) |
 | `<skills>` | the folder of each skill the change touches |
 | `<dir>` | the skill's folder, or, when `<skills>` are several, the folder of skills holding them; a file outside a skill, such as a changelog, never widens it |
-| run directory | this run's workspace (check `latest` on resumption, else `init` via `node "<skill-dir>/../../modules/workspace/run.mjs"`, [workspace](../../modules/workspace/README.md)) |
+| run directory | this run's workspace (check `latest` on resumption, else `init` via `node "$(cd -P -- "<skill-dir>/../.." && pwd -P)/modules/workspace/run.mjs"`, [workspace](../../modules/workspace/README.md)) |
 | `<base>` | a copy of `<dir>` from before the first edit, in the run directory |
 | `<file>` | the dispositions file, in the run directory |
 

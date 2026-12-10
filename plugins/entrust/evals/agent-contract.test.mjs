@@ -208,11 +208,11 @@ test("one launcher path on the shared page, its <plugin-root> resolved by the Co
     for (const p of launchers)
       if (p !== "<plugin-root>/modules/adapter/agent-run.mjs") problems.push(`external.md names the launcher as ${JSON.stringify(p)}, not "<plugin-root>/modules/adapter/agent-run.mjs"`);
     if (/driver\.mjs/.test(external)) problems.push("external.md names a driver, which only the launcher runs");
-    if (!flat.includes("`<plugin-root>` is `${CLAUDE_SKILL_DIR}/../..`"))
-      problems.push("codex/SKILL.md no longer resolves <plugin-root> through its own placeholder");
+    if (!flat.includes('`<plugin-root>` is `$(cd -P -- "${CLAUDE_SKILL_DIR}/../.." && pwd -P)`'))
+      problems.push("codex/SKILL.md no longer resolves <plugin-root> physically through ${CLAUDE_SKILL_DIR}");
     for (const f of ["modules/adapter/agent-run.mjs", "modules/adapter/five-fields.schema.json"])
       if (!fs.existsSync(path.join(ROOT, "skills", "codex", "..", "..", f)))
-        problems.push(`${f} is not where \${CLAUDE_SKILL_DIR}/../.. would resolve it`);
+        problems.push(`${f} is not where physical \${CLAUDE_SKILL_DIR}/../.. would resolve it`);
     for (const [label, text] of [["SKILL.md", skill], ["references/approvals.md", approvals], ["modules/adapter/external.md", external]]) {
       if (/CLAUDE_SKILL_DIR\s*:-/.test(text))
         problems.push(`${label} writes \${CLAUDE_SKILL_DIR:-...}, which Claude Code does not substitute: the agent would run on the default, not on what the install resolved`);

@@ -5,7 +5,7 @@ All workflow skills in `entrust` share one private run directory `<run>` under `
 
 ## Create or reuse `<run>`
 
-In bash commands below, `<workspace-dir>` is `modules/workspace/` inside the installed `entrust` plugin (from any `entrust` skill `<skill-dir>`: `<skill-dir>/../../modules/workspace`). `ENTRUST_TEMP_CONTEXT` is inherited only inside spawned driver/Node child process trees, **never** across separate agent shell calls.
+In bash commands below, `<workspace-dir>` is `<plugin-root>/modules/workspace`, where `<plugin-root>` is the physical installed `entrust` plugin root (`PLUGIN_ROOT="$(cd -P -- "<skill-dir>/../.." && pwd -P)"` from any `entrust` skill `<skill-dir>`, resolving symlinked skill layouts before walking up). `ENTRUST_TEMP_CONTEXT` is inherited only inside spawned driver/Node child process trees, **never** across separate agent shell calls.
 
 - **Recover or attach across chat turns / skill handoffs (check first):**
   ```bash
@@ -37,7 +37,8 @@ Run noisy builds or test suites via `node "<workspace-dir>/capture-check.mjs" --
 ## Checkpoints and recovery
 
 - **Saving `<run>/state.md`:** Capture current VCS state when the workspace is tracked by a VCS (for git: `git rev-parse --abbrev-ref HEAD`, `git rev-parse --short HEAD`, `git status --short`; use equivalent branch/revision/status commands for other VCSes, and record `VCS: none` only when no VCS tracks the workspace). If `<run>/plan.md` exists, reference it instead of duplicating stage progress; otherwise record verbatim user goal, settled decisions, completed vs remaining work, open blockers, exact absolute paths to active workspace files, concrete next step, and pending checks. Never write secrets or private host credentials.
-- **Resuming after compaction or across sessions:** Run `latest` (or `list` if multiple tasks share the repo), verify the workspace matches the current task, read `<run>/contract.md`, `<run>/state.md`, and `<run>/plan.md` (or `card.md`) when present, and compare saved VCS state against current branch/revision/working tree to call out any drift before acting.
+- **Writing `<run>/contract.md` from chat when absent:** If chat settled requirements without an `analyst` pass and `<run>/contract.md` does not exist, create it at `Status: draft` containing verbatim owner decisions only. Mark unverified analytical sections `not assessed (no analyst pass)` — never fabricate API or UX analysis. Set `Status: ready` only when all material decisions were explicitly confirmed by the owner with no open unknowns.
+- **Resuming after compaction or across sessions:** Run `latest` (or `list` if multiple tasks share the repo); if `latest` prints `RUN=none`, stop and report that no workspace exists for this project instead of inventing prior state. Otherwise verify the workspace matches the current task, read `<run>/contract.md`, `<run>/state.md`, and `<run>/plan.md` (or `card.md`) when present, and compare saved VCS state against current branch/revision/working tree to call out any drift before acting.
 
 ## contract.md schema
 

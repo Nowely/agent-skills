@@ -43,6 +43,9 @@ const EXIT_FAILED = 1;
 const SPAWN_TIMEOUT_MS = 120_000;
 
 const PLUGIN_NAME = "entrust";
+// Temp kinds retired with removed skills: excluded from generic orphan cleanup so an upgrade
+// never proposes deleting an active pre-upgrade leaf without reviving the skill or scanning its state.
+const RETIRED_TEMP_KINDS = ["swarm"];
 const RIGHTS_RE = /^codex-agent\.[A-Za-z0-9]{8}$/;            // SKILL.md's mktemp template
 const WT_RE = /^codex-[0-9a-z]+-[0-9a-f]{8}$/;             // driver.mjs's worktree names
 const EVAL_KINDS = [["entrust-test-", "the delegation tests"],
@@ -731,6 +734,12 @@ function workspaceUse(roots, dir, ctx, ps, agents) {
       if (use !== "free") return use;
     }
   }
+  for (const kind of RETIRED_TEMP_KINDS) {
+    const sub = path.join(dir, kind);
+    const st = statAt(sub);
+    if (!st.ok) return "unreadable";
+    if (st.value !== null) return "no-record";
+  }
   return "free";
 }
 
@@ -802,7 +811,7 @@ function listTemps(roots, owned, agents, projects) {
     if (use !== "free") { row.inUse = true; if (row.readable) row.cond = use; }
   };
   for (const top of namesIn(base).sort()) {
-    if (TEMP_KINDS.includes(top) || top === "_global" || top === ".cleanup") continue;
+    if (TEMP_KINDS.includes(top) || RETIRED_TEMP_KINDS.includes(top) || top === "_global" || top === ".cleanup") continue;
     if (top === "external") {
       for (const s of namesIn(path.join(base, top)).sort()) {
         if (groupedRun(path.join(base, top, s))) continue;
@@ -1835,7 +1844,7 @@ function stillFree(roots, m) {
   if (m.kind === "artifact") {
     if (m.parts.length === 5) {
       const wsRec = workspaceRecord(roots, path.join(roots.T, "entrust", m.parts[1], m.parts[2]), m.parts[1], m.parts[2]);
-      if (wsRec !== null && canonLoose(wsRec.projectRoot) !== roots.project) return false;
+      if (wsRec !== null && canonLoose(wsRec.projectRoot) !== roots.workspaceProject) return false;
     }
     const agents = listAgents(roots);
     for (const s of agents) if (!s.inUse && s.chainOk && jobHolds(jobs, s.path)) s.inUse = true;
@@ -1856,7 +1865,7 @@ function stillFree(roots, m) {
   if (m.kind === "workspace") {
     const rec = workspaceRecord(roots, m.path, m.project, m.run);
     if (rec === null) return false;
-    if (canonLoose(rec.projectRoot) !== roots.project) return false;
+    if (canonLoose(rec.projectRoot) !== roots.workspaceProject) return false;
     if (m.emptyScratch && !isEmptyScratchRun(m.path, rec)) return false;
     return workspaceUse(roots, m.path, rec, suiteScan(), agents) === "free";
   }

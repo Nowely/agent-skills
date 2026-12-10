@@ -142,7 +142,7 @@ at most 10 lines of findings and the file's path. The file's `result` cap is the
 ## Checks
 
 An agent that runs a check runs it when its result can change the next decision, through the runner its brief
-names by its resolved path: `node "<skill-dir>/../../modules/workspace/capture-check.mjs" --label <question> --ledger <file> -- '<command>'`,
+names by its resolved path: `node "$(cd -P -- "<skill-dir>/../.." && pwd -P)/modules/workspace/capture-check.mjs" --label <question> --ledger <file> -- '<command>'`,
 with its ledger under the run's `<scope>/ledgers/`, which carries the run. The full log and the ledger go under the run's
 temporary directory, and the real exit status is reported even when a pipeline fails. Put the ledger under
 `<scope>/ledgers/`, an approved temporary root, and set `TMPDIR` to that root when the default temporary directory is outside the approved

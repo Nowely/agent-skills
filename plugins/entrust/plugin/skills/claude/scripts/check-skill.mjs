@@ -30,10 +30,24 @@ function reattached(file) {
   return { length, line: lineAt(text, start + cut), lines: lineCount(text), kept: Math.round(100 * cut / block.length) };
 }
 
+const inside = (dir, p) => p.startsWith(dir + path.sep);
+
 export function claudeSkillAt(dir, options = {}) {
   const root = path.resolve(dir), beside = path.dirname(root), plugin = path.dirname(beside);
   const whole = path.basename(beside) === "skills" && fs.existsSync(path.join(plugin, ".claude-plugin", "plugin.json"));
-  return skillAt(root, { ...options, installed: options.installed ?? (whole ? plugin : beside) });
+  const installed = path.resolve(options.installed ?? (whole ? plugin : beside));
+  const inPlugin = whole || installed !== beside;
+  const agent = (dest) => inside(path.join(installed, "agents"), dest);
+  return skillAt(root, {
+    ...options,
+    installed,
+    bound: options.bound ?? (inPlugin ? installed : root),
+    skips: options.skips ?? (inPlugin ? agent : undefined),
+    follows: options.follows ?? (inPlugin
+      ? (dest) => inside(installed, dest) && dest !== path.join(installed, "README.md") && !agent(dest)
+        && (!inside(beside, dest) || inside(root, dest))
+      : undefined),
+  });
 }
 
 export function claudeRules(skills, rel = (p) => p) {

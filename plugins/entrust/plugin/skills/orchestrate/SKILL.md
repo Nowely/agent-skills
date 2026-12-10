@@ -46,7 +46,7 @@ contract and the card's Plan and Standing sections by range, and open the page o
 card's launch rows and decisions show it, and continue the approved work without planning again. If the path is lost, find it: `ls -dt <temp>/entrust/<project>/*/` (<temp>: the system temporary directory `run.mjs` uses; <project>: the repository's folder name) lists the
 newest runs and `grep -l` of the request's first words over their `request.txt` names this task's; ask the user only if that fails.
 
-1. Start one temporary context with `node "<skill-dir>/../../modules/workspace/run.mjs" run` ([workspace](../../modules/workspace/README.md)), `<skill-dir>` this skill's
+1. Start one temporary context with `PLUGIN_ROOT="$(cd -P -- "<skill-dir>/../.." && pwd -P)" && node "$PLUGIN_ROOT/modules/workspace/run.mjs" run` ([workspace](../../modules/workspace/README.md)), `<skill-dir>` this skill's
    installed directory. Its `scope` is your temporary directory; a brief gives the check command with its ledger under
    `<scope>/ledgers/`, which carries the run. In Claude Code, load the
    [claude adapter](../claude/SKILL.md) (`entrust:claude`) first.
@@ -83,7 +83,7 @@ The owner-selected mechanical-edit route, for an edit to a record in a service, 
 ## Other providers
 
 Follow [shared adapter routing](../../modules/adapter/README.md#provider-and-model-routing) (using
-`node "<skill-dir>/../../modules/adapter/adapter-status.mjs" --skip <the adapter of the host's own provider>` for
+`node "$(cd -P -- "<skill-dir>/../.." && pwd -P)/modules/adapter/adapter-status.mjs" --skip <the adapter of the host's own provider>` for
 non-native models) and then [external.md](../../modules/adapter/external.md) plus the matching adapter's page.
 The [main proxy mode](../proxy/references/main-proxy.md) is the proxy skill's.
 
@@ -93,8 +93,11 @@ For every ordinary agent role except the plan critic, including the architecture
 foreman, use the host's executor model by default: its cheap tier, Terra in Codex, Sonnet in Claude Code, a
 top-tier coordinator still launches executors on the cheap tier, and its own model counts against no cap. The plan critic, both reads, uses the
 host's strong tier by default: Sol in Codex, Opus in Claude Code. The top tier is for a judgement role the user
-named, the advisor and rnd's reading rows, never for a role that runs commands. Explicit user overrides, effort
-inheritance, `max`/`ultra` confirmation, and unavailability rules follow [shared adapter policy](../../modules/adapter/README.md#unavailability-tiers-and-effort); a foreman uses the coordinator's approved allocation, including effort, for its workers.
+named, the advisor and rnd's reading rows, never for a role that runs commands. Use the coordinator's effort for
+each executor and continuation; when a launch needs an explicit value, pass the coordinator's value, not the CLI's
+own default. Explicit user overrides, effort inheritance, `max`/`ultra` confirmation, and unavailability rules follow
+[shared adapter policy](../../modules/adapter/README.md#unavailability-tiers-and-effort); a foreman uses the
+coordinator's approved allocation, including effort, for its workers.
 
 The models pages map tiers to models:
 [Claude Code](../claude/references/models.md), [Codex](../codex/references/models.md).

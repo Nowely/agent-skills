@@ -122,7 +122,7 @@ ran on 2026-09-28 over the fix run's tree; the gate's header says how each ended
 | F15, F21 | "bounded" never a number, and inline work never priced | `capture-check.test.mjs`: the ledger refuses a second command on one question, and `--summary` totals what the runner showed |
 | F16, P13b | machinery, walls and unsupported success in what the user reads | `lint-draft.test.mjs`: the shapes #15 recorded red, their false positives green |
 | F20a | agents missing from the answer, or named by an id alone | `lint-draft.test.mjs`: every agent in `--agents` named by model and id |
-| F18, P5, P12b | the codex page loaded for every plan; hand copies of shared text drifting | `fragments.test.mjs`: the copies against their sources, and a mutation per fragment |
+| F18, P5, P12b | the codex page loaded for every plan; hand copies of shared text drifting | `agent-contract.test.mjs` and `orchestrate.test.mjs`: shared launcher/protocol single-source paths (`modules/adapter/`) and cross-page relay parity |
 | F11, F19, P10a | writes outside the writable roots; daemons that crash in the sandbox | `cli.test.mjs`: the thread's developer instructions name the effective writable roots and the staged-input rule |
 | F14, P9b | agents launched that the plan never listed | `agent-run.test.mjs`: `--new` refuses an id the registered plan lacks until an explicit amendment; `cleanup.test.mjs`: the plan file is a run's own |
 | P11a | returns past their size | `cli.test.mjs`: `maxLength` and `maxItems` spend the corrective turn and keep the overflow |

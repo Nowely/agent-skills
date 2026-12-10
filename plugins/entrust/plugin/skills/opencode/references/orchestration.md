@@ -43,3 +43,6 @@ Return [five fields](../../../modules/adapter/five-fields.schema.json) through `
 driver validates them locally and allows one corrective turn. Verify results with a fresh verifier that wrote
 none of the work, and attribute model, tool failures, callback decisions and unknown outcomes separately.
 The advisor does not judge work it advised on.
+
+For a bulk batch, pilot the selected model and check quality/usage before widening the pool. A provider's model
+name establishes no tier, cost or throughput.

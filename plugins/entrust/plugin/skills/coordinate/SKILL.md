@@ -23,7 +23,7 @@ and use them to inform your decision.
 - **No solo edits without authority:** Present a concrete plan (and exact wording/diff for prompts, rules, or
   specs) before mutating tracked files or external state. Once approved, hand batched mechanical execution to
   `worker`.
-- **Keep `<run>` workspace:** Recover or attach to `<run>` across turns via [workspace](../../modules/workspace/README.md): run `latest` first to pick up an active `/entrust:analyst` or checkpointed run (or after compaction), and run `RUN="$(node "<skill-dir>/../../modules/workspace/run.mjs" init)"` only when no matching run exists (`ENTRUST_TEMP_CONTEXT` carries only inside spawned child process trees). Keep `<run>/plan.md` (Goal, Source-Attributed Decisions, Current Stage, Artifact Paths) beside `<run>/contract.md`, and keep briefs, diffs, and dumps inside `<run>`.
+- **Keep `<run>` workspace:** Recover or attach to `<run>` across turns via [workspace](../../modules/workspace/README.md): resolve `PLUGIN_ROOT="$(cd -P -- "<skill-dir>/../.." && pwd -P)"`, run `node "$PLUGIN_ROOT/modules/workspace/run.mjs" latest` first to pick up an active `/entrust:analyst` or checkpointed run (or after compaction), and run `RUN="$(node "$PLUGIN_ROOT/modules/workspace/run.mjs" init)"` only when no matching run exists (`ENTRUST_TEMP_CONTEXT` carries only inside spawned child process trees). Keep `<run>/plan.md` (Goal, Source-Attributed Decisions, Current Stage, Artifact Paths) beside `<run>/contract.md`, and keep briefs, diffs, and dumps inside `<run>`.
 
 ## Agents
 

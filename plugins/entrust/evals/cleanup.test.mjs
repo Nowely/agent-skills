@@ -2398,7 +2398,7 @@ test("54 · the cleanup recipe creates separate private grouped snapshots and ea
   async () => {
     const w = makeWorld("grouped-recipe"), m = misses();
     const page = fs.readFileSync(CLEANUP_PAGE, "utf8");
-    const recipe = page.split("\n").find((line) => line.trimStart().startsWith('F="$('))?.trim();
+    const recipe = page.split("\n").find((line) => line.includes('F="$(') && line.includes("cleanup.mjs"))?.trim();
     if (!recipe) return "no snapshot recipe";
     const paths = [];
     for (let i = 0; i < 2; i++) {
@@ -2800,6 +2800,52 @@ test("64 · running cleanup from a git repository subdirectory recognizes the re
     const parentWsRow = rowAt(parentSnap.j, ws);
     m.ok(parentWsRow?.kind === "workspace" && !parentWsRow.selectable && !parentWsRow.proposed && /another project/.test(parentWsRow.name),
       `parent above repo claimed child workspace: ${JSON.stringify(parentWsRow)}`);
+
+    if (wsRow && leafRow) {
+      const del = await pick(w, subSnap.file, [leafRow.n, wsRow.n], { cwd: nested, env });
+      m.eq(del.code, EXIT.SUCCESS, `deleting repo-root leaf and workspace from subdir exited ${del.code}: ${(del.err || del.out).trim().slice(0, 240)}`);
+      m.ok(!fs.existsSync(leaf), "selected check leaf survived subdir deletion");
+      m.ok(!fs.existsSync(ws), "selected repo-root workspace survived subdir deletion");
+      m.ok(!fs.existsSync(marker), "cleanup spawned git during subdir deletion");
+    }
+    return m.done();
+  });
+
+test("65 · retired legacy swarm temp directories are excluded from orphan cleanup even while active",
+  "removing swarm from TEMP_KINDS must not let listTemps classify <tmp>/entrust/swarm as a free orphan or let workspace cleanup delete a workspace with a retired swarm subdir",
+  async () => {
+    const w = makeWorld("retired-swarm"), m = misses();
+    const worker = liveChild();
+    const legacySwarmDir = path.join(w.tmp, "entrust", "swarm");
+    const legacyLeaf = path.join(legacySwarmDir, "swarm-Ab12Cd");
+    fs.mkdirSync(legacyLeaf, { recursive: true });
+    fs.writeFileSync(path.join(legacyLeaf, ".entrust-owner.json"),
+      JSON.stringify({ version: 1, kind: "swarm", pid: worker.pid, reportPath: null }));
+
+    const runScript = path.join(ROOT, "modules", "workspace", "run.mjs");
+    const initOut = spawnSync(process.execPath, [runScript, "init", "--cwd", w.project], {
+      cwd: w.project, encoding: "utf8", env: { ...process.env, TMPDIR: w.tmp, ENTRUST_TEMP_CONTEXT: "" },
+    });
+    if (initOut.status !== 0) { await stopChild(worker); return `run.mjs init failed: ${initOut.stderr || initOut.stdout}`; }
+    const ws = fs.realpathSync(initOut.stdout.trim());
+    const wsSwarm = path.join(ws, "swarm", "swarm-Ef34Gh");
+    fs.mkdirSync(wsSwarm, { recursive: true });
+    fs.writeFileSync(path.join(wsSwarm, ".entrust-owner.json"),
+      JSON.stringify({ version: 1, kind: "swarm", pid: worker.pid, reportPath: null }));
+
+    const snap = await snapshot(w);
+    const bad = need(w, snap);
+    if (bad) { await stopChild(worker); return bad; }
+
+    const swarmRow = rowAt(snap.j, legacySwarmDir) ?? rowAt(snap.j, legacyLeaf);
+    m.ok(!swarmRow, `retired legacy swarm directory leaked into cleanup listing: ${JSON.stringify(swarmRow)}`);
+    m.eq(snap.j.proposed.length, 0, `unexpected proposed items: ${JSON.stringify(snap.j.proposed)}`);
+
+    const wsRow = rowAt(snap.j, ws);
+    m.ok(wsRow?.kind === "workspace" && wsRow.status === "kept" && !wsRow.selectable && !wsRow.proposed,
+      `workspace holding retired swarm subdir was not kept: ${JSON.stringify(wsRow)}`);
+
+    await stopChild(worker);
     return m.done();
   });
 

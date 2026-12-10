@@ -209,6 +209,101 @@ test("the shipped five-field schema is strict and carries the default size caps"
       || "an array does not contain strings";
   });
 
+test("documented module commands succeed from a sibling-symlink skill installation",
+  "linking individual skills/<name> directories side by side breaks lexical <skill-dir>/../../modules paths in Node; documented commands must resolve the physical plugin root before walking up",
+  () => {
+    // Guard against bare lexical ../../modules invocations returning in any skill or module page.
+    const bareHits = [];
+    for (const rel of [...skillPages, "skills/orchestrate/references/roles.md", "modules/adapter/README.md", "modules/adapter/external.md", "modules/workspace/README.md"]) {
+      const text = read(rel);
+      if (/node\s+["']?(?:<skill-dir>|\$\{CLAUDE_SKILL_DIR\})\/\.\.\/\.\.\/modules\//.test(text)
+          || /\$\{CLAUDE_SKILL_DIR\}\/\.\.\/\.\.\/modules\//.test(text))
+        bareHits.push(rel);
+    }
+    if (bareHits.length) return `bare lexical ../../modules path found in: ${bareHits.join(", ")}`;
+
+    const base = tempDir("entrust-sibling-links-");
+    const links = path.join(base, "skills"), scratch = path.join(base, "tmp"), state = path.join(base, "state"), proj = path.join(base, "proj");
+    fs.mkdirSync(links, { recursive: true });
+    fs.mkdirSync(scratch, { recursive: true });
+    fs.mkdirSync(state, { recursive: true });
+    fs.mkdirSync(proj, { recursive: true });
+    for (const d of fs.readdirSync(path.join(ROOT, "skills"), { withFileTypes: true }).filter((e) => e.isDirectory()))
+      fs.symlinkSync(path.join(ROOT, "skills", d.name), path.join(links, d.name));
+
+    const env = { ...process.env, TMPDIR: scratch, ENTRUST_STATE_DIR: state, ENTRUST_TEMP_CONTEXT: "" };
+    const runBash = (cmd) => spawnSync("bash", ["-c", cmd], { cwd: proj, env, encoding: "utf8", timeout: 30_000 });
+    const problems = [];
+
+    // 1. cleanup/SKILL.md step 1 listing command
+    const cleanupLine = read("skills/cleanup/SKILL.md").split("\n").find((l) => l.includes("modules/workspace/run.mjs") && l.includes("cleanup.mjs"));
+    if (!cleanupLine) problems.push("cleanup/SKILL.md listing command not found");
+    else {
+      const cmd = cleanupLine.trim().replaceAll("<skill-dir>", path.join(links, "cleanup"));
+      const r = runBash(cmd);
+      if (r.status !== 0 || !/^snapshot: /m.test(r.stdout))
+        problems.push(`cleanup linked run failed (${r.status}): ${(r.stderr || r.stdout).trim().slice(0, 200)}`);
+    }
+
+    // 2. analyst/SKILL.md step 1 (latest + init)
+    const analystText = read("skills/analyst/SKILL.md");
+    const analystResolve = /PLUGIN_ROOT="\$\([^)]+\)"/.exec(analystText)?.[0];
+    if (!analystResolve) problems.push("analyst/SKILL.md lacks physical PLUGIN_ROOT resolution");
+    else {
+      const prefix = analystResolve.replaceAll("<skill-dir>", path.join(links, "analyst"));
+      const rLatest = runBash(`${prefix} && node "$PLUGIN_ROOT/modules/workspace/run.mjs" latest`);
+      const rInit = runBash(`${prefix} && node "$PLUGIN_ROOT/modules/workspace/run.mjs" init`);
+      if (rLatest.status !== 0 || !/^RUN=none$/m.test(rLatest.stdout))
+        problems.push(`analyst linked latest failed (${rLatest.status}): ${(rLatest.stderr || rLatest.stdout).trim().slice(0, 200)}`);
+      if (rInit.status !== 0 || !fs.existsSync(rInit.stdout.trim()))
+        problems.push(`analyst linked init failed (${rInit.status}): ${(rInit.stderr || rInit.stdout).trim().slice(0, 200)}`);
+    }
+
+    // 3. orchestrate/SKILL.md step 1 (run) + Other providers (adapter-status) + roles.md (capture-check)
+    const orchRun = /`([^`]*modules\/workspace\/run\.mjs[^`]*)`/.exec(read("skills/orchestrate/SKILL.md"))?.[1];
+    const orchStatus = /`([^`]*modules\/adapter\/adapter-status\.mjs[^`]*)`/.exec(read("skills/orchestrate/SKILL.md"))?.[1];
+    const orchCheck = /`([^`]*modules\/workspace\/capture-check\.mjs[^`]*)`/.exec(read("skills/orchestrate/references/roles.md"))?.[1];
+    if (!orchRun || !orchStatus || !orchCheck) problems.push("orchestrate documented module commands missing");
+    else {
+      const rRun = runBash(orchRun.replaceAll("<skill-dir>", path.join(links, "orchestrate")));
+      if (rRun.status !== 0 || !/"scope":/.test(rRun.stdout))
+        problems.push(`orchestrate linked run failed (${rRun.status}): ${(rRun.stderr || rRun.stdout).trim().slice(0, 200)}`);
+      const rStatus = runBash(orchStatus.replaceAll("<skill-dir>", path.join(links, "orchestrate"))
+        .replace("<the adapter of the host's own provider>", "codex --skip claude --skip opencode"));
+      if (rStatus.status !== 0 || !/"adapters":/.test(rStatus.stdout))
+        problems.push(`orchestrate linked adapter-status failed (${rStatus.status}): ${(rStatus.stderr || rStatus.stdout).trim().slice(0, 200)}`);
+      const ledger = path.join(scratch, "check.jsonl");
+      const rCheck = runBash(orchCheck.replaceAll("<skill-dir>", path.join(links, "orchestrate"))
+        .replace("<question>", "smoke").replace("<file>", ledger).replace("<command>", "printf ok"));
+      if (rCheck.status !== 0 || !fs.existsSync(ledger))
+        problems.push(`orchestrate linked capture-check failed (${rCheck.status}): ${(rCheck.stderr || rCheck.stdout).trim().slice(0, 200)}`);
+    }
+
+    // 4. coordinate/SKILL.md and rnd/SKILL.md workspace commands
+    const coordResolve = /PLUGIN_ROOT="\$\([^)]+\)"/.exec(read("skills/coordinate/SKILL.md"))?.[0];
+    const rndRun = /`([^`]*modules\/workspace\/run\.mjs[^`]*)`/.exec(read("skills/rnd/SKILL.md"))?.[1];
+    if (!coordResolve || !rndRun) problems.push("coordinate or rnd documented workspace command missing");
+    else {
+      const rCoord = runBash(`${coordResolve.replaceAll("<skill-dir>", path.join(links, "coordinate"))} && node "$PLUGIN_ROOT/modules/workspace/run.mjs" latest`);
+      if (rCoord.status !== 0 || !/^RUN=/m.test(rCoord.stdout))
+        problems.push(`coordinate linked latest failed (${rCoord.status}): ${(rCoord.stderr || rCoord.stdout).trim().slice(0, 200)}`);
+      const rRnd = runBash(`${rndRun.replaceAll("<skill-dir>", path.join(links, "rnd"))} latest`);
+      if (rRnd.status !== 0 || !/^RUN=/m.test(rRnd.stdout))
+        problems.push(`rnd linked latest failed (${rRnd.status}): ${(rRnd.stderr || rRnd.stdout).trim().slice(0, 200)}`);
+    }
+
+    // 5. codex/SKILL.md physical <plugin-root> expression resolves five-fields.schema.json and agent-run.mjs
+    const codexExpr = /`<plugin-root>` is `(\$\([^`]+\))`/.exec(read("skills/codex/SKILL.md"))?.[1];
+    if (!codexExpr) problems.push("codex/SKILL.md physical <plugin-root> expression missing");
+    else {
+      const rCodex = runBash(`P="${codexExpr.replaceAll("${CLAUDE_SKILL_DIR}", path.join(links, "codex"))}" && test -f "$P/modules/adapter/five-fields.schema.json" && node "$P/modules/adapter/agent-run.mjs" --help`);
+      if (rCodex.status !== 0)
+        problems.push(`codex linked <plugin-root> failed (${rCodex.status}): ${(rCodex.stderr || rCodex.stdout).trim().slice(0, 200)}`);
+    }
+
+    return problems.length === 0 || problems.join("; ");
+  });
+
 test("no local artifact is in the payload",
   "`source: \"./\"` makes every tracked file part of the install; a committed .claude/settings.local.json ships one machine's model pin to every user, and a stale .entrust.lock ships a lock",
   () => {

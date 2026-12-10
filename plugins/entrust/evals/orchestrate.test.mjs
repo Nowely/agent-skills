@@ -271,7 +271,14 @@ test("the five tier words are one list: card.mjs TIERS, each host's models table
     const check = (r) => tierProblems(r, capacity);
     problems.push(...mutates(check, rows, (r) => ({ ...r, "claude/references/models.md": r["claude/references/models.md"].map((w) => (w === "strong" ? "mid" : w)) }), "strong renamed in the Claude models table"));
     problems.push(...mutates(check, rows, (r) => ({ ...r, "codex/references/models.md": r["codex/references/models.md"].slice(1) }), "a tier row dropped from the Codex models table"));
-    if (capacity) problems.push(...mutates((c) => tierProblems(rows, c), capacity, (t) => t.replace(/\bcheap tier\b/g, "economy tier"), "cheap renamed in Capacity and models"));
+    if (capacity) {
+      problems.push(...mutates((c) => tierProblems(rows, c), capacity, (t) => t.replace(/\bcheap tier\b/g, "economy tier"), "cheap renamed in Capacity and models"));
+      if (!/coordinator's effort/i.test(capacity)) problems.push("'Capacity and models' drops the coordinator's effort default");
+    }
+    const adapterReadme = fs.readFileSync(path.join(ROOT, "modules/adapter/README.md"), "utf8");
+    if (!/defaulting to the coordinator's effort/i.test(adapterReadme)) problems.push("modules/adapter/README.md drops the coordinator's effort default");
+    if (!/variants=none/i.test(adapterReadme) || !/omit `EFFORT:`\/`VARIANT:`/.test(adapterReadme))
+      problems.push("modules/adapter/README.md drops the no-variant omission exception");
     return problems.length === 0 || problems.join("; ");
   });
 

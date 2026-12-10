@@ -14,7 +14,7 @@ allowed-tools: Bash(node *codex/scripts/status.mjs*)
 
 Under a coordinated plan, first read [orchestration.md](references/orchestration.md) whole before
 `--plan` or `--new`: it adds Codex-specific multi-agent registration, polling and harvest rules.
-Its `<codex-skill-dir>` is `${CLAUDE_SKILL_DIR}`, `<plugin-root>` is `${CLAUDE_SKILL_DIR}/../..`, and `<state>` is the driver's state directory, `<tmp>/entrust-state`
+Its `<codex-skill-dir>` is `${CLAUDE_SKILL_DIR}`, `<plugin-root>` is `$(cd -P -- "${CLAUDE_SKILL_DIR}/../.." && pwd -P)`, and `<state>` is the driver's state directory, `<tmp>/entrust-state`
 (`ENTRUST_STATE_DIR` when set).
 
 The Codex this machine can run, asked of its server as this page loaded:
@@ -104,7 +104,7 @@ at the first line that is not one; a non-field upper-case `NAME:` above it is ex
 | `WRITABLE:` | `<dir>`, repeatable | a write agent needs one more root than the directory it was given |
 | `RESUME:` | the earlier run's report path, as `REPORT=` printed it | this agent continues that run's thread, in its directory, with its rights: `RIGHTS:` names the same or is left out, and `WRITABLE:` is left out |
 | `EXPECT:` | `<regex>` | the answer is evidence only if a command matching it ran and succeeded; none is exit 5. Do not point it at a check whose failure IS the finding |
-| `OUTPUT_SCHEMA:` | `<path to a strict JSON Schema file>`; the shared five-field schema ships at `${CLAUDE_SKILL_DIR}/../../modules/adapter/five-fields.schema.json` | the answer must parse as one JSON object |
+| `OUTPUT_SCHEMA:` | `<path to a strict JSON Schema file>`; the shared five-field schema ships at `<plugin-root>/modules/adapter/five-fields.schema.json` | the answer must parse as one JSON object |
 | `MODEL:` | `astra`, `sol`, `terra`, `luna`, the newest listed model of that name, or a full slug | this agent needs a model other than the configured default; in prose the name is capitalised |
 | `EFFORT:` | `low`, `medium`, `high`, `xhigh`, `max`, and `ultra` where the model lists it; no line inherits `~/.codex/config.toml` | set for each launch and continuation under [shared effort policy](../../modules/adapter/README.md#unavailability-tiers-and-effort) |
 | `WEB_SEARCH:` | `cached`, `indexed`, `live`: the provider's search tool, not the network | the user asked for the provider's web search; "the network is allowed" is not that ask |
@@ -143,8 +143,8 @@ run, never claim a test passed without the count — so do not repeat them.
 ## The call
 
 Make, run, read, continue and stop every Codex agent as the [shared call page](../../modules/adapter/external.md)
-says; read it whole before the first `--new`. On it, `<plugin-root>` is `${CLAUDE_SKILL_DIR}/../..`, the
-installed `entrust` plugin root. What Codex adds to it:
+says; read it whole before the first `--new`. On it, `<plugin-root>` is `$(cd -P -- "${CLAUDE_SKILL_DIR}/../.." && pwd -P)`, the
+physical installed `entrust` plugin root. What Codex adds to it:
 
 - Without a plan, `--new` takes `--adapter codex`.
 - The Agent call's description is `Codex <short name> <id>: <task in a few words>`, the name on the `MODEL:` line

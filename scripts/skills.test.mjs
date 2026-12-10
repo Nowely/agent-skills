@@ -19,30 +19,18 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { skillAt } from "../plugins/entrust/plugin/skills/rnd/scripts/check.mjs";
-import { claudeRules } from "../plugins/entrust/plugin/skills/claude/scripts/check-skill.mjs";
+import { claudeRules, claudeSkillAt } from "../plugins/entrust/plugin/skills/claude/scripts/check-skill.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const rel = (p) => path.relative(ROOT, p).split(path.sep).join("/");
-const inside = (dir, p) => p.startsWith(dir + path.sep);
 
 const skills = fs.readdirSync(path.join(ROOT, "plugins"), { withFileTypes: true })
   .filter((p) => p.isDirectory() && fs.existsSync(path.join(ROOT, "plugins", p.name, "plugin/skills")))
   .flatMap((p) => {
     const plugin = path.join(ROOT, "plugins", p.name, "plugin");
-    const agent = (dest) => inside(path.join(plugin, "agents"), dest);
     return fs.readdirSync(path.join(plugin, "skills"), { withFileTypes: true })
       .filter((s) => s.isDirectory() && fs.existsSync(path.join(plugin, "skills", s.name, "SKILL.md")))
-      .map((s) => {
-        const dir = path.join(plugin, "skills", s.name);
-        return skillAt(dir, {
-          bound: plugin,
-          installed: plugin,
-          skips: agent,
-          follows: (dest) => inside(plugin, dest) && dest !== path.join(plugin, "README.md") && !agent(dest)
-            && (!inside(path.join(plugin, "skills"), dest) || inside(dir, dest)),
-        });
-      });
+      .map((s) => claudeSkillAt(path.join(plugin, "skills", s.name)));
   });
 
 const { found, pages } = claudeRules(skills, rel);
