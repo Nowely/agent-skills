@@ -15,6 +15,11 @@ it does not hold the release. Token-spending or live checks (`fidelity.test.mjs 
 
 ## 1. Prepare on the PR branch
 
+> **Release notes format:** Write `## Unreleased` for plugin users as short `- ` bullets (<= 400 chars each), optionally
+> under standard headings (`Breaking`, `Added`, `Changed`, `Fixed`, `Removed`, `Deprecated`, `Security`). Keep internal
+> checks/validation sections, `Known issues`, `research/` or `evals/` paths, and internal IDs (`E<n>`, `D<n>`) out of
+> release notes. `release.mjs bump`, `verify`, and `notes` enforce this automatically.
+
 1. **Bump version and changelog** in one command (updates `plugin.json`, every `SKILL.md` `metadata.version`,
    entrust's `driver.mjs` `VERSION` when present, and promotes `## Unreleased` in `CHANGELOG.md`):
 

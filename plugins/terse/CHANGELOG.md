@@ -7,7 +7,7 @@ forensics remain in the repository references and release notes.
 
 ### Changed
 
-- Describe `clarity` in `plugin.json` and `.claude-plugin/marketplace.json` as explicitly invoked, matching its host invocation policy (E141).
+- Describe `clarity` in `plugin.json` and `.claude-plugin/marketplace.json` as explicitly invoked, matching its host invocation policy.
 
 ## 0.7.1 — 2026-12-05
 

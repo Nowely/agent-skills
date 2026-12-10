@@ -113,7 +113,18 @@ function readDriverVersion(file, label) {
   return m[1];
 }
 
-function extractChangelogSection(text, headingMatch) {
+export const MAX_BULLET_CHARS = 400;
+export const ALLOWED_RELEASE_HEADINGS = new Set([
+  "Breaking",
+  "Added",
+  "Changed",
+  "Fixed",
+  "Removed",
+  "Deprecated",
+  "Security",
+]);
+
+export function extractChangelogSection(text, headingMatch) {
   const lines = text.split("\n");
   const start = lines.findIndex((line) => headingMatch(line));
   if (start < 0) return null;
@@ -126,6 +137,78 @@ function extractChangelogSection(text, headingMatch) {
   }
   const body = lines.slice(start + 1, end).join("\n").trim();
   return { start, end, body };
+}
+
+export function validateReleaseNotes(body, { label = "release notes" } = {}) {
+  const errors = [];
+  if (!body || !body.trim()) return [`${label}: release notes are empty`];
+
+  if (/\b(?:research|evals)\//.test(body)) {
+    errors.push(`${label}: contains internal repository paths (research/ or evals/)`);
+  }
+  const idMatches = [...new Set(body.match(/\b[ED]\d+\b/g) ?? [])];
+  if (idMatches.length) {
+    errors.push(`${label}: contains internal defect/decision IDs (${idMatches.join(", ")})`);
+  }
+
+  const lines = body.split(/\r?\n/);
+  const bullets = [];
+  let current = null;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const lineNo = i + 1;
+    if (!line.trim()) {
+      current = null;
+      continue;
+    }
+    if (/^##(?:\s|$)/.test(line)) {
+      errors.push(`${label}: line ${lineNo}: nested "##" headings are not allowed inside release notes`);
+      current = null;
+      continue;
+    }
+    if (/^####+/.test(line)) {
+      errors.push(`${label}: line ${lineNo}: level-4+ headings are not allowed inside release notes`);
+      current = null;
+      continue;
+    }
+    if (/^###(?:\s|$)/.test(line)) {
+      const m = line.match(/^###[ \t]+(.+?)[ \t]*$/);
+      if (!m) {
+        errors.push(`${label}: line ${lineNo}: empty "###" heading`);
+      } else if (!ALLOWED_RELEASE_HEADINGS.has(m[1])) {
+        errors.push(`${label}: line ${lineNo}: disallowed heading "### ${m[1]}" (allowed: ${[...ALLOWED_RELEASE_HEADINGS].join(", ")})`);
+      }
+      current = null;
+      continue;
+    }
+    if (/^- /.test(line)) {
+      current = { lineNo, parts: [line.slice(2).trim()] };
+      bullets.push(current);
+      continue;
+    }
+    if (current && /^ {2,}- /.test(line)) {
+      current.parts.push(line.trim());
+      continue;
+    }
+    if (current && /^ {2,}\S/.test(line)) {
+      current.parts.push(line.trim());
+      continue;
+    }
+    errors.push(`${label}: line ${lineNo}: use "- " bullets instead of unbulleted prose`);
+    current = null;
+  }
+
+  if (bullets.length === 0) {
+    errors.push(`${label}: release notes must contain at least one bullet`);
+  }
+  for (const b of bullets) {
+    const normalized = b.parts.join(" ").replace(/\s+/g, " ").trim();
+    if (normalized.length > MAX_BULLET_CHARS) {
+      errors.push(`${label}: line ${b.lineNo}: bullet starting "${normalized.slice(0, 50)}..." is ${normalized.length} chars (max ${MAX_BULLET_CHARS})`);
+    }
+  }
+  return errors;
 }
 
 const isVersionHeading = (version) => (line) => line === `## ${version}` || line.startsWith(`## ${version} `);
@@ -163,6 +246,8 @@ function bump(root, plugin, version, date) {
   const unreleased = extractChangelogSection(changelogText, (line) => /^## Unreleased[ \t]*$/.test(line));
   if (!unreleased) die(`${rel(paths.changelog)} has no "## Unreleased" section to promote`);
   if (!unreleased.body) die(`${rel(paths.changelog)} "## Unreleased" section is empty`);
+  const notesErrors = validateReleaseNotes(unreleased.body, { label: `${rel(paths.changelog)} (Unreleased)` });
+  if (notesErrors.length) die(notesErrors.join("\n"));
   const changelogLines = changelogText.split("\n");
   changelogLines[unreleased.start] = `## ${version} — ${date}`;
 
@@ -192,6 +277,8 @@ function notes(root, plugin, version, outFile) {
   if (!fs.existsSync(paths.changelog)) die(`missing ${rel(paths.changelog)}`);
   const section = extractChangelogSection(fs.readFileSync(paths.changelog, "utf8"), isVersionHeading(version));
   if (!section || !section.body) die(`${rel(paths.changelog)} has no non-empty section for ${version}`);
+  const notesErrors = validateReleaseNotes(section.body, { label: `${rel(paths.changelog)} (${version})` });
+  if (notesErrors.length) die(notesErrors.join("\n"));
   const output = `${section.body}\n`;
   if (outFile) {
     fs.writeFileSync(outFile, output, "utf8");
@@ -254,6 +341,14 @@ function verify(root, plugin, version, head) {
     return section && section.body ? null : `${rel(paths.changelog)} has no non-empty "## ${version} " section`;
   });
 
+  check("release notes format", () => {
+    if (!fs.existsSync(paths.changelog)) return `missing ${rel(paths.changelog)}`;
+    const section = extractChangelogSection(fs.readFileSync(paths.changelog, "utf8"), isVersionHeading(version));
+    if (!section || !section.body) return `${rel(paths.changelog)} has no non-empty "## ${version} " section`;
+    const errs = validateReleaseNotes(section.body, { label: `${rel(paths.changelog)} (${version})` });
+    return errs.length ? errs.join("; ") : null;
+  });
+
   const git = (args) => spawnSync("git", ["-C", root, ...args], { encoding: "utf8" });
   const inGit = git(["rev-parse", "--git-dir"]).status === 0;
 
@@ -287,24 +382,36 @@ function verify(root, plugin, version, head) {
   process.exit(failed ? 1 : 0);
 }
 
-const { command, plugin, version, extra, opts } = parseArgs(process.argv.slice(2));
-if (opts.help || !command) {
-  usage();
-  process.exit(opts.help ? 0 : 2);
-}
-if (!["bump", "notes", "verify"].includes(command)) die(`unknown command "${command}"`, 2);
-if (!plugin || !version || extra.length) {
-  usage();
-  process.exit(2);
-}
-if (!SEMVER.test(version)) die(`invalid version "${version}" (expected X.Y.Z)`, 2);
+function main() {
+  const { command, plugin, version, extra, opts } = parseArgs(process.argv.slice(2));
+  if (opts.help || !command) {
+    usage();
+    process.exit(opts.help ? 0 : 2);
+  }
+  if (!["bump", "notes", "verify"].includes(command)) die(`unknown command "${command}"`, 2);
+  if (!plugin || !version || extra.length) {
+    usage();
+    process.exit(2);
+  }
+  if (!SEMVER.test(version)) die(`invalid version "${version}" (expected X.Y.Z)`, 2);
 
-const root = opts.root ? path.resolve(opts.root) : DEFAULT_ROOT;
+  const root = opts.root ? path.resolve(opts.root) : DEFAULT_ROOT;
 
-try {
-  if (command === "bump") bump(root, plugin, version, opts.date ?? new Date().toISOString().slice(0, 10));
-  else if (command === "notes") notes(root, plugin, version, opts.out);
-  else if (command === "verify") verify(root, plugin, version, opts.head);
-} catch (e) {
-  die(e.message);
+  try {
+    if (command === "bump") bump(root, plugin, version, opts.date ?? new Date().toISOString().slice(0, 10));
+    else if (command === "notes") notes(root, plugin, version, opts.out);
+    else if (command === "verify") verify(root, plugin, version, opts.head);
+  } catch (e) {
+    die(e.message);
+  }
 }
+
+const isMain = (() => {
+  try {
+    return fs.realpathSync(process.argv[1] ?? "") === fs.realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+})();
+
+if (isMain) main();
