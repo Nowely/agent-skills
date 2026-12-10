@@ -5,7 +5,7 @@ description: >-
   user's selection after approval.
 disable-model-invocation: true
 metadata:
-  version: "0.59.0"
+  version: "0.60.0"
 license: MIT
 ---
 
