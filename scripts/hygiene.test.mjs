@@ -11,13 +11,12 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { extractChangelogSection, validateReleaseNotes } from "./release.mjs";
+import { listChangelogSections, validateReleaseNotes } from "./release.mjs";
 
 const DEFAULT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const MAX_FILE_BYTES = 512 * 1024;
 const SIZE_ALLOWLIST = new Set([
   "plugins/entrust/plugin/skills/review/scripts/vendor/shiki.mjs",
-  "plugins/entrust/CHANGELOG.md",
 ]);
 const FIXTURE_NODE_MODULES_RE = /^plugins\/entrust\/evals\/review\/cases\/[^/]+\/(?:base|clean|head)\/node_modules\//;
 
@@ -342,16 +341,21 @@ export function checkTrackedHygiene(root, opts = {}) {
   return problems;
 }
 
-export function checkUnreleasedChangelogs(root) {
+export function checkChangelogs(root) {
   const problems = [];
   for (const plugin of listPluginDirs(root)) {
     const rel = `plugins/${plugin}/CHANGELOG.md`;
     const full = path.join(root, rel);
     if (!fs.existsSync(full)) continue;
     const text = fs.readFileSync(full, "utf8");
-    const unreleased = extractChangelogSection(text, (line) => /^## Unreleased[ \t]*$/.test(line));
-    if (!unreleased) continue;
-    problems.push(...validateReleaseNotes(unreleased.body, { label: `${rel} (Unreleased)` }));
+    const sections = listChangelogSections(text);
+    if (sections.length === 0) {
+      problems.push(`${rel}: has no ## release sections`);
+      continue;
+    }
+    for (const section of sections) {
+      problems.push(...validateReleaseNotes(section.body, { label: `${rel} (${section.title})` }));
+    }
   }
   return problems;
 }
@@ -428,8 +432,8 @@ function runSuite() {
     assert.deepEqual(checkTrackedHygiene(DEFAULT_ROOT), []);
   });
 
-  test("repo: Unreleased changelog entries follow user-facing release-notes rules", () => {
-    assert.deepEqual(checkUnreleasedChangelogs(DEFAULT_ROOT), []);
+  test("repo: all changelog sections follow user-facing release-notes rules", () => {
+    assert.deepEqual(checkChangelogs(DEFAULT_ROOT), []);
   });
 
   test("parity catches missing README entry, mismatched marketplace description, and version drift", () => {
@@ -533,12 +537,16 @@ function runSuite() {
     assert.ok(!problems.some((e) => e.startsWith("README.md:")));
   });
 
-  test("unreleased changelog check rejects internal headings, paths, IDs, prose walls, and oversized bullets while allowing big clean releases", () => {
+  test("changelog check enforces release-notes rules across Unreleased and historical sections while allowing big clean releases", () => {
     const root = makeRepoFixture();
     try {
-      // Absent Unreleased is valid right after a release.
+      // Missing ## sections fails.
+      write(root, "plugins/demo/CHANGELOG.md", "# Changelog\n\nNo version headings.\n");
+      assert.ok(checkChangelogs(root).some((e) => e.includes("has no ## release sections")));
+
+      // Absent Unreleased with clean historical release is valid right after a release.
       write(root, "plugins/demo/CHANGELOG.md", "# Changelog\n\n## 1.0.0 — 2026-12-01\n\n- Initial release.\n");
-      assert.deepEqual(checkUnreleasedChangelogs(root), []);
+      assert.deepEqual(checkChangelogs(root), []);
 
       // Big multi-section clean release with 12 short bullets + E2E/UTF-8/SHA-256/3D/Node 24 passes.
       const bigClean = [
@@ -553,11 +561,15 @@ function runSuite() {
         "### Fixed",
         "",
         "- Fix quoted command arguments.",
+        "",
+        "## 1.0.0 — 2026-12-01",
+        "",
+        "- Initial release.",
       ].join("\n");
       write(root, "plugins/demo/CHANGELOG.md", bigClean);
-      assert.deepEqual(checkUnreleasedChangelogs(root), []);
+      assert.deepEqual(checkChangelogs(root), []);
 
-      // Violations are each rejected.
+      // Violations are each rejected across Unreleased and historical sections.
       const badBody = [
         "# Changelog",
         "",
@@ -570,14 +582,19 @@ function runSuite() {
         "Unbulleted prose line.",
         "",
         `- ${"a".repeat(401)}`,
+        "",
+        "## 0.9.0 — 2026-11-01",
+        "",
+        "- Known issues: see ISSUES.md.",
       ].join("\n");
       write(root, "plugins/demo/CHANGELOG.md", badBody);
-      const errs = checkUnreleasedChangelogs(root);
-      assert.ok(errs.some((e) => e.includes('disallowed heading "### Validation"')));
+      const errs = checkChangelogs(root);
+      assert.ok(errs.some((e) => e.includes("Unreleased") && e.includes('disallowed heading "### Validation"')));
       assert.ok(errs.some((e) => e.includes("internal repository paths")));
       assert.ok(errs.some((e) => e.includes("internal defect/decision IDs (E141, D12)")));
       assert.ok(errs.some((e) => e.includes("use \"- \" bullets")));
       assert.ok(errs.some((e) => e.includes("(max 400)")));
+      assert.ok(errs.some((e) => e.includes("0.9.0 — 2026-11-01") && /Known issues.*ISSUES\.md/.test(e)));
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }
