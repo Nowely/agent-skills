@@ -415,6 +415,10 @@ export async function main(argv = process.argv.slice(2)) {
   } finally { release?.(); }
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+const isMain = (() => {
+  try { return fs.realpathSync(process.argv[1] ?? "") === fs.realpathSync(fileURLToPath(import.meta.url)); }
+  catch { return false; }
+})();
+if (isMain) {
   main().catch((e) => { process.stderr.write(`${e.message}\n`); process.exitCode = 2; });
 }

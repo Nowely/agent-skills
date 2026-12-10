@@ -13,7 +13,7 @@ forensics remain in the repository references and release notes.
 ### Changed
 
 - Wire `coordinate`, `design-to-code`, `review`, `rnd`, `retro`, and `cleanup` to `keeper`'s shared run workspace (`skills/keeper/scripts/run.mjs`), confirm with the user before `coordinate` launches `analyst`, and consume `<run>/contract.md` when present in `coordinate`, `design-to-code`, and `review`.
-- Teach `/entrust:cleanup` to surface inactive `<run>` workspaces for user-selected deletion (while auto-suggesting only empty scratch shells and never touching `.cleanup/` snapshots or active workspaces), make `proxy` self-contained under `skills/proxy/`, and isolate `latest`/`list` from scratch-only temp runs.
+- Teach `/entrust:cleanup` to surface inactive `<run>` workspaces for user-selected deletion (while auto-suggesting only empty scratch shells and never touching `.cleanup/` snapshots or active workspaces), move `proxy`'s script, reference, and schema into `skills/proxy/`, and isolate `latest`/`list` from scratch-only temp runs.
 
 ## 0.59.0 — 2026-12-10
 

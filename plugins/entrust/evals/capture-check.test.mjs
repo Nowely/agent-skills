@@ -12,6 +12,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
 import { ROOT, registry, runCases, skip, spawnNode, summarize, tempDir } from "./lib/harness.mjs";
 
@@ -330,8 +331,8 @@ test("orchestrate/scripts/capture-check.mjs forwards CLI and exports from keeper
     const r = await spawnNode([FORWARDER, "--label", "fwd", "--ledger", ledger, "--", "echo ok"], {
       env: { TMPDIR: TMP },
     }).done;
-    const modFwd = await import(`file://${FORWARDER}`);
-    const modKeeper = await import(`file://${RUNNER}`);
+    const modFwd = await import(pathToFileURL(FORWARDER).href);
+    const modKeeper = await import(pathToFileURL(RUNNER).href);
     return (r.code === 0 && r.out.includes("LABEL=fwd") && r.out.includes("EXIT=0")
       && modFwd.readLedger === modKeeper.readLedger && modFwd.MAX_LINES === modKeeper.MAX_LINES)
       || `forwarder failed: code=${r.code} out=${r.out} err=${r.err}`;

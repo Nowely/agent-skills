@@ -81,6 +81,43 @@ test("scripts/run.mjs init creates and reuses run workspace and validates --run"
       return `init reused foreign project context: out=${rForeignCtx.out}`;
     }
 
+    const deletedRun = (await runCliProc(["init"], { tmp, cwd: proj })).out.trim();
+    const deletedCtx = fs.readFileSync(path.join(deletedRun, runMod.TEMP_CONTEXT), "utf8");
+    fs.rmSync(deletedRun, { recursive: true, force: true });
+    const rStale = await runCliProc(["init"], {
+      tmp,
+      cwd: proj,
+      unsetEnv: [],
+      env: { ENTRUST_TEMP_CONTEXT: deletedCtx },
+    });
+    const staleRunPath = rStale.out.trim();
+    if (rStale.code !== 0 || staleRunPath === deletedRun
+        || !fs.existsSync(path.join(staleRunPath, runMod.TEMP_CONTEXT))) {
+      return `init recreated or failed on deleted ENTRUST_TEMP_CONTEXT: code=${rStale.code} out=${rStale.out} err=${rStale.err}`;
+    }
+
+    const scratchTmp = path.join(base, "scratch-promote-tmp");
+    fs.mkdirSync(scratchTmp);
+    const rScratch = await runCliProc(["run"], { tmp: scratchTmp, cwd: proj });
+    if (rScratch.code !== 0) return `run failed: ${rScratch.err}`;
+    const scratchCtx = JSON.parse(rScratch.out);
+    const beforePromote = await runCliProc(["latest"], { tmp: scratchTmp, cwd: proj });
+    if (beforePromote.code !== 0 || beforePromote.out.trim() !== "RUN=none\nARTIFACTS=none") {
+      return `empty scratch leaked into latest before init: ${beforePromote.out}`;
+    }
+    const rPromoted = await runCliProc(["init"], {
+      tmp: scratchTmp,
+      cwd: proj,
+      unsetEnv: [],
+      env: { ENTRUST_TEMP_CONTEXT: JSON.stringify(scratchCtx) },
+    });
+    const promotedCtx = JSON.parse(fs.readFileSync(path.join(scratchCtx.scope, runMod.TEMP_CONTEXT), "utf8"));
+    const afterPromote = await runCliProc(["latest"], { tmp: scratchTmp, cwd: proj });
+    if (rPromoted.code !== 0 || rPromoted.out.trim() !== scratchCtx.scope || promotedCtx.kind !== "workspace"
+        || !afterPromote.out.startsWith(`RUN=${scratchCtx.scope}\n`)) {
+      return `init did not promote scratch context cleanly: out=${rPromoted.out} kind=${promotedCtx.kind} latest=${afterPromote.out}`;
+    }
+
     const linkPath = path.join(base, "link-run");
     fs.symlinkSync(runPath, linkPath);
     const badVersionDir = path.join(base, "bad-version-run");
@@ -89,12 +126,20 @@ test("scripts/run.mjs init creates and reuses run workspace and validates --run"
     const foreignCtxDir = path.join(base, "foreign-run");
     fs.mkdirSync(foreignCtxDir);
     fs.writeFileSync(path.join(foreignCtxDir, runMod.TEMP_CONTEXT), JSON.stringify({ ...ctx, run: "run-elsewhere" }) + "\n");
+    const wrongProjDir = path.join(ctx.root, "entrust", "wrong-proj", ctx.run);
+    fs.mkdirSync(wrongProjDir, { recursive: true });
+    fs.writeFileSync(path.join(wrongProjDir, runMod.TEMP_CONTEXT), JSON.stringify(ctx) + "\n");
+    const wrongRootDir = path.join(base, "wrong-root-dir");
+    fs.mkdirSync(wrongRootDir);
+    fs.writeFileSync(path.join(wrongRootDir, runMod.TEMP_CONTEXT), JSON.stringify({ ...ctx, root: base }) + "\n");
     const badRuns = [
       ["init", "--run", "relative/dir"],
       ["init", "--run", path.join(base, "does-not-exist")],
       ["init", "--run", proj],
       ["init", "--run", badVersionDir],
       ["init", "--run", foreignCtxDir],
+      ["init", "--run", wrongProjDir],
+      ["init", "--run", wrongRootDir],
       ["init", "--run", linkPath],
       ["init", "--run", `${linkPath}/`],
       ["init", "--run", runPath, "--run", runPath],
@@ -122,15 +167,20 @@ test("scripts/run.mjs handles symlinked TMPDIR, os.tmpdir(), and isolates same-b
     const rA = await runCliProc(["init"], { tmp: tmpLink, cwd: sameA });
     if (rA.code !== 0) return `init with symlink TMPDIR failed: ${rA.err}`;
     const runA = rA.out.trim();
+    const ctxA = JSON.parse(fs.readFileSync(path.join(runA, runMod.TEMP_CONTEXT), "utf8"));
     const malformedRun = path.join(path.dirname(runA), "run-malformed999999");
     fs.mkdirSync(malformedRun);
     fs.writeFileSync(path.join(malformedRun, runMod.TEMP_CONTEXT), JSON.stringify({ version: 1, run: "run-malformed999999" }) + "\n");
+    const mismatchedRun = path.join(path.dirname(runA), "run-mismatch999999");
+    fs.mkdirSync(mismatchedRun);
+    fs.writeFileSync(path.join(mismatchedRun, runMod.TEMP_CONTEXT), JSON.stringify({ ...ctxA, run: "run-other999999" }) + "\n");
     const latestA = await runCliProc(["latest"], { tmp: tmpLink, cwd: sameA });
     if (latestA.code !== 0 || latestA.out.trim().split("\n")[0] !== `RUN=${runA}`) {
       return `latest with symlink TMPDIR failed: code=${latestA.code} out=${latestA.out} err=${latestA.err}`;
     }
     const listA = await runCliProc(["list"], { tmp: tmpLink, cwd: sameA });
-    if (listA.code !== 0 || !listA.out.includes(` | ${runA} | `) || listA.out.includes("run-malformed999999")) {
+    if (listA.code !== 0 || !listA.out.includes(` | ${runA} | `) || listA.out.includes("run-malformed999999")
+        || listA.out.includes("run-mismatch999999")) {
       return `list with symlink TMPDIR failed: code=${listA.code} out=${listA.out} err=${listA.err}`;
     }
 
