@@ -51,7 +51,7 @@ export function initProblem(init, kind, profile = "worker") {
     return `Claude Code reports the tools ${got.join(", ") || "none"}, not this run's ${want.join(", ")}`;
   return null;
 }
-// What bounds a run whose caller sized nothing, as a Codex agent's since 184bc339: silence and volume, and no wall
+// What bounds a run whose caller sized nothing, as a Codex agent's since a3cb20b2: silence and volume, and no wall
 // clock unless the caller declares one. Silence is the stream's: an event of the run, a subagent's, a partial
 // message's or a running tool's progress heartbeat included, is a sign of life. Claude Code writes that heartbeat every
 // 30 s while a tool runs in the main conversation and none for a tool inside a subagent, so a subagent's long tool

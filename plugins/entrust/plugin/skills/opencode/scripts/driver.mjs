@@ -24,7 +24,7 @@ import {
 } from "./contract.mjs";
 
 const POLL_MS = 900;
-// No wall clock unless the caller declares one, as a Codex and a Claude agent since 184bc339; silence and volume bound
+// No wall clock unless the caller declares one, as a Codex and a Claude agent since a3cb20b2; silence and volume bound
 // a run whose caller sized nothing. 600 s is this adapter's own idle default, kept: OpenCode reports busy sessions, so
 // its silence is measured against the server, not the stream alone.
 const DEFAULT_TIMEOUT_S = 0;
