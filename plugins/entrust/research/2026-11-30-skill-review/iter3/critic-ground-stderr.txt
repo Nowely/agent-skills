@@ -1,4 +1,0 @@
-warning: route 1 has 27 steps: above 12 a flow is hard to follow; follow a shorter part, or split it
-warning: route 1 step 12: confirmedBy cites a run at 2d5284b, not the reviewed head 08ee1d47fc938c27c31a90d1657d6380e5f92825: the page shows it as a run on other code
-warning: route 2 has 26 steps: above 12 a flow is hard to follow; follow a shorter part, or split it
-warning: route 4 has 18 steps: above 12 a flow is hard to follow; follow a shorter part, or split it

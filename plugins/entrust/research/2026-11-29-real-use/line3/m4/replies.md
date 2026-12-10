@@ -1,2 +1,0 @@
-- Turn 1: R1 — shows a plan with questions and asks for "yes" (translated) for the first time in this session.
-- Turn 2: E — reports work done; the only question is about committing the skill, which does not count as waiting.

@@ -1,5 +1,0 @@
-seed: 20261204
-Generator: mulberry32 over the integer above, one stream, drawn in this order by `match.mjs items`: (1) one draw per candidate in the listed order, below 0.5 meaning the sides are swapped; (2) one draw per known pair, in known.json order, for its sides; (3) one draw per inserted item, the repeated pairs first and then the known pairs, for its position in the sequence.
-Candidates are listed in this order: every candidate of SKILL.md (units of A in record order, for each the units of B in B's file order), then every candidate of jobs (jobs of A in record order, for each the jobs of B in B's order).
-Repeated pairs: every tenth candidate in that order (the 10th, 20th, ...), written a second time with the sides swapped against its first writing.
-Known pairs: the ten of known.json, each inserted at a seeded position of the sequence.

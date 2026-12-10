@@ -1,1 +1,0 @@
-review.json: 179 blocks over 24 files; the diff is saved as review.diff. Fill in `range` (how the diff was obtained and the state its files are read at; read them there), the change's sources, and each block's verdict, what it serves and what it does and why; divide a block that holds two decisions; then run check.
