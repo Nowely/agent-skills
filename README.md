@@ -39,9 +39,10 @@ Then install what you need:
 
 ```text
 .claude-plugin/marketplace.json   the catalogue: one entry per plugin
+decisions/                        cross-repository Architecture Decision Records (ADRs)
 plugins/<name>/plugin/            one plugin as it installs: manifest, skills, docs
-plugins/<name>/                   working files (not installed): AGENTS.md, CHANGELOG, DECISIONS,
-                                  ISSUES, evals, research
+plugins/<name>/                   working files (not installed): AGENTS.md, DESIGN.md, CHANGELOG,
+                                  decisions/, ISSUES, evals, research
 scripts/                          repository-wide checks (skills.test.mjs) and release helper (release.mjs)
 ```
 
