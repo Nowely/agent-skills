@@ -27,7 +27,7 @@ import path from "node:path";
 import readline from "node:readline";
 import { fileURLToPath } from "node:url";
 import { sampleItems } from "./fake-app-server.mjs";
-import { createTempContext, createTempDir } from "../plugin/skills/keeper/scripts/run.mjs";
+import { createTempContext, createTempDir } from "../plugin/modules/workspace/run.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FAKE = path.join(HERE, "fake-app-server.mjs");

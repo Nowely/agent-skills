@@ -5,7 +5,7 @@ import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { SKILLS_ROOT, adapters } from "./adapters.mjs";
 
-const SKILL_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const PLUGIN_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const MAX_OUTPUT = 1024 * 1024;
 const TIMEOUT_MS = 30000;
 
@@ -26,7 +26,7 @@ export function parseArgs(args, manifest = adapterRegistry()) {
 }
 
 function runProbe(entry, { timeoutMs = TIMEOUT_MS, maxOutputBytes = MAX_OUTPUT } = {}) {
-  const script = path.resolve(SKILL_DIR, entry.script);
+  const script = path.resolve(PLUGIN_ROOT, entry.script);
   if (!script.startsWith(SKILLS_ROOT + path.sep) || !fs.existsSync(script))
     return Promise.resolve({ status: "unchecked", error: "probe_script_unavailable" });
   return new Promise((resolve) => {

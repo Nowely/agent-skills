@@ -50,8 +50,7 @@ names this limit.
 
 Define independent units and a fixed return shape. A verdict describes the subject, not a broken
 input path. Keep a shared prerequisite's execution and a shared tool with one owner; return a tool's defect to
-it, never patch a copy. Supply the evidence to every dependent brief. The pilot covers each class of input. Announce the unit count and how it was derived. Use a bulk launcher only when its
-scale improves throughput or cost under the model-fit rule, and within actual host limits. A unanimous
+it, never patch a copy. Supply the evidence to every dependent brief. The pilot covers each class of input. Announce the unit count and how it was derived. A unanimous
 tally is read as the orchestrate page's [Verification](results.md#after-the-verifier) says.
 
 ## An experiment on these rules

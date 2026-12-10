@@ -56,7 +56,7 @@ with the host's means ([Claude](../../claude/SKILL.md#agent-calls)); a fresh age
 
 | The next piece of work | Thread |
 | --- | --- |
-| judges what the thread wrote, advised or judged (the plan critic's [second read](roles.md#its-second-read), verification); needs a reader without the earlier conversation; carries an approval given mid-run; must run without skills the thread read ([launch.md](launch.md#skills-per-invocation)) | fresh, always |
+| judges what the thread wrote, advised or judged (the plan critic's [second read](roles.md#its-second-read), verification); needs a reader without the earlier conversation; carries an approval given mid-run; must run without skills the thread read ([adapter module](../../../modules/adapter/README.md#skills-per-invocation)) | fresh, always |
 | corrects the thread's own work, once per failure; answers a question on its own addition ([roles.md](roles.md#its-second-read)); re-checks fixes to what it verified, two rounds; supplies missing return fields; finishes its own cut-off task; the standing advisor's next question; reads the final draft when [answer.md](answer.md#the-read) says | continue, whatever the thread's size or pause |
 | the next step of its own brief, or a new task on the same files | continue when the work needs most of what the thread read, is short and the thread is small or the host's adapter says it is still cheap to continue; otherwise fresh, with the earlier return's artifacts by path |
 | more units of a batch | fresh, side by side ([plan-cases.md](plan-cases.md#model-fit-and-estimates)) |

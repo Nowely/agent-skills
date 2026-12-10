@@ -11,7 +11,7 @@ license: MIT
 
 Independent retrospective and audit workflow for single runs and session corpora. Edits no skill or code files.
 `<skill-dir>` is the directory this `SKILL.md` was opened from; single-run artifacts (`answers.md`, `scorecard.md`,
-`process.json` when using `--out`) live inside the active `<run>` workspace ([run.md](../keeper/references/run.md)),
+`process.json` when using `--out`) live inside the active `<run>` workspace ([workspace](../../modules/workspace/README.md)),
 while `Corpus` stores its private run under `<state>/retro/<date>-<slug>/` (`<corpus>`).
 
 ## Choose the route

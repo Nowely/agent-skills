@@ -98,13 +98,13 @@ strictly inside that directory before the agent's directory even exists; it also
 under one of the
 driver's own subtrees there —
 `home/`, `locks/`, `answers/`, `jobs/`, `worktrees/` or `pasted/` — or under `<tmp>/entrust`, where every
-run's `$TMPDIR` is; `reports/<run>` and an orchestrate run directory are both fine, being neither. The
+run's `$TMPDIR` is; `reports/<run>` and an external run directory (`external/<project-slug>/<run>`) are both fine, being neither. The
 driver also refuses any writable root that is, or is an ancestor of, the state directory or `~/.codex` —
 the inverse of the ancestor walk [Only those are protected](#what-is-protected-and-what-is-not) already
 runs — so no sandbox the driver grants can reach in and write a decision itself. The launcher's `--new`
 makes `D` in one agent's directory, and the launcher starts one driver per directory, so each launch
 makes its own mailbox and no second driver writes into it. The mailbox's files and the rules below up to
-the deadline are the same in every adapter, one module, `orchestrate/scripts/mailbox.mjs`. A request the
+the deadline are the same in every adapter, one module, `modules/adapter/mailbox.mjs`. A request the
 mailbox itself cannot write — its file, or its entry in `pending` — is settled at once as expired,
 `why: "mailbox write failed: <error>"`, and an accept reaches the server only after that settlement record
 landed: one whose settlement cannot be written goes out as a decline. A request's own `settled` object then carries `decisionFile`, what the decision file held as it
@@ -267,7 +267,7 @@ does not say:
   `SIGKILL`), and a request still open at that moment is left `ORPHANED` in the mailbox, which `--pending`
   reports once the marker exists.
 - To stop an agent, stop its wrapper — Stop on the agent map or `TaskStop` — or `--stop` it through the launcher
-  ([Stop an agent](../../orchestrate/references/external.md#7-stop-an-agent): it checks the process is this run's
+  ([Stop an agent](../../../modules/adapter/external.md#7-stop-an-agent): it checks the process is this run's
   driver before it signals), or `kill -TERM` the pid on the
   driver's pid line in `DIR/err.txt`, `entrust: pid=<n> identity=… reportPath=…`; the driver then also sweeps
   the codex app-server's own process group and publishes the report as the bullet above says. A command the

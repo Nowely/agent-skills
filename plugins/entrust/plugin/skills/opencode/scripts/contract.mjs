@@ -7,15 +7,14 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { digest, splitModel } from "./config.mjs";
-import { checkSchemaSubset, validateOutput } from "../../orchestrate/scripts/json-schema.mjs";
-import { EXIT, canonical, flagValue, resolveModel, resolveRights, within } from "../../orchestrate/scripts/drivers.mjs";
-import { requestId } from "../../orchestrate/scripts/mailbox.mjs";
+import { checkSchemaSubset, validateOutput } from "../../../modules/adapter/json-schema.mjs";
+import { EXIT, canonical, flagValue, resolveModel, resolveRights, within } from "../../../modules/adapter/drivers.mjs";
+import { requestId } from "../../../modules/adapter/mailbox.mjs";
 
 export { EXIT, canonical, within };
 
-// The shared five-field answer schema lives with the other adapters; it is never duplicated here.
-// From scripts/ the path is skills/codex/schemas, i.e. two levels up, not one.
-export const FIVE_FIELDS_SCHEMA = fileURLToPath(new URL("../../orchestrate/schemas/five-fields.schema.json", import.meta.url));
+// The shared five-field answer schema lives in the shared adapter module; it is never duplicated here.
+export const FIVE_FIELDS_SCHEMA = fileURLToPath(new URL("../../../modules/adapter/five-fields.schema.json", import.meta.url));
 
 // Header keys the driver understands. RIGHTS must be first if present; every other uppercase
 // header is refused, and NETWORK/WEB_SEARCH are understood only to refuse them for the capability
@@ -137,7 +136,7 @@ export function parsePrompt(text, env = process.env, cwd = process.cwd()) {
   return out;
 }
 
-// The schema subset is orchestrate's; the driver and the suites import it from here.
+// The schema subset lives in modules/adapter/json-schema.mjs; the driver and the suites import it from here.
 export { checkSchemaSubset, validateOutput };
 
 export function extractJson(text) {

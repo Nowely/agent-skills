@@ -12,9 +12,9 @@ allowed-tools: Bash(node *codex/scripts/status.mjs*)
 
 # Delegating to Codex
 
-Under `orchestrate`, first read [orchestration.md](references/orchestration.md) whole before
-`--plan` or `--new`: it owns registration, schema, state and external lifecycle.
-Its `<codex-skill-dir>` is `${CLAUDE_SKILL_DIR}` and `<state>` is the driver's state directory, `<tmp>/entrust-state`
+Under a coordinated plan, first read [orchestration.md](references/orchestration.md) whole before
+`--plan` or `--new`: it adds Codex-specific multi-agent registration, polling and harvest rules.
+Its `<codex-skill-dir>` is `${CLAUDE_SKILL_DIR}`, `<plugin-root>` is `$(cd -P -- "${CLAUDE_SKILL_DIR}/../.." && pwd -P)`, and `<state>` is the driver's state directory, `<tmp>/entrust-state`
 (`ENTRUST_STATE_DIR` when set).
 
 The Codex this machine can run, asked of its server as this page loaded:
@@ -22,7 +22,7 @@ The Codex this machine can run, asked of its server as this page loaded:
 !`node "${CLAUDE_SKILL_DIR}/scripts/status.mjs"`
 
 `status.mjs --json` returns account limits only, with recent models unsupported; it does not identify
-the host or native subagents. The orchestration collector reads it without this page, and the active
+the host or native subagents. The shared status collector reads it without this page, and the active
 runtime supplies native model choices.
 
 ## Composition
@@ -38,8 +38,8 @@ Apply all six rules:
 5. Never add allow-rules on the user's behalf.
 6. Compose from the Codex status the codex page printed as it loaded: a `CODEX=` line and, when it reads
    `ready`, one `MODEL=` line per model the account lists.
-   - `ready`: every Codex agent's `MODEL:` resolves to a listed model. An unavailable selected model goes as
-     [orchestrate's plan reference](../orchestrate/references/plan.md#composition) says; nearest-model order alone
+   - `ready`: every Codex agent's `MODEL:` resolves to a listed model. An unavailable selected model follows
+     [shared adapter routing](../../modules/adapter/README.md#unavailability-tiers-and-effort); nearest-model order alone
      grants no authority.
    - `signed-out`, `missing`, or `MODEL=none`: zero Codex agents; the plan's first line says Codex is not
      signed in, not installed, or lists no model.
@@ -52,7 +52,7 @@ Apply all six rules:
 | What the user says | Composition |
 | --- | --- |
 | “no codex”, “just you” | zero Codex agents |
-| nothing | zero Codex agents; [orchestrate's model policy](../orchestrate/SKILL.md#capacity-and-models) composes the team |
+| nothing | zero Codex agents; [shared model routing](../../modules/adapter/README.md#provider-and-model-routing) keeps the team native |
 | “a codex agent”, “one of them codex” | exactly one |
 | “half codex” | half the agents, rounded up |
 | “mostly codex” | every agent except the coordinator |
@@ -104,9 +104,9 @@ at the first line that is not one; a non-field upper-case `NAME:` above it is ex
 | `WRITABLE:` | `<dir>`, repeatable | a write agent needs one more root than the directory it was given |
 | `RESUME:` | the earlier run's report path, as `REPORT=` printed it | this agent continues that run's thread, in its directory, with its rights: `RIGHTS:` names the same or is left out, and `WRITABLE:` is left out |
 | `EXPECT:` | `<regex>` | the answer is evidence only if a command matching it ran and succeeded; none is exit 5. Do not point it at a check whose failure IS the finding |
-| `OUTPUT_SCHEMA:` | `<path to a strict JSON Schema file>`; the five-field schema for orchestrated agents ships at `${CLAUDE_SKILL_DIR}/../orchestrate/schemas/five-fields.schema.json` | the answer must parse as one JSON object |
+| `OUTPUT_SCHEMA:` | `<path to a strict JSON Schema file>`; the shared five-field schema ships at `<plugin-root>/modules/adapter/five-fields.schema.json` | the answer must parse as one JSON object |
 | `MODEL:` | `astra`, `sol`, `terra`, `luna`, the newest listed model of that name, or a full slug | this agent needs a model other than the configured default; in prose the name is capitalised |
-| `EFFORT:` | `low`, `medium`, `high`, `xhigh`, `max`, and `ultra` where the model lists it; no line inherits `~/.codex/config.toml` | set for each launch and continuation under the [orchestration policy](../orchestrate/SKILL.md#capacity-and-models) |
+| `EFFORT:` | `low`, `medium`, `high`, `xhigh`, `max`, and `ultra` where the model lists it; no line inherits `~/.codex/config.toml` | set for each launch and continuation under [shared effort policy](../../modules/adapter/README.md#unavailability-tiers-and-effort) |
 | `WEB_SEARCH:` | `cached`, `indexed`, `live`: the provider's search tool, not the network | the user asked for the provider's web search; "the network is allowed" is not that ask |
 | `BRIEF:` | `yes` | a short answer is enough; omit it beside an output schema — it clips only the inline `answer` on a valid return and still asks the model for 20 lines |
 | `ALLOW_NO_COMMANDS:` | `yes` | the agent is recall-only and will run nothing |
@@ -142,9 +142,9 @@ run, never claim a test passed without the count — so do not repeat them.
 
 ## The call
 
-Make, run, read, continue and stop every Codex agent as the [shared call page](../orchestrate/references/external.md)
-says; read it whole before the first `--new`. On it, `<orchestrate>` is `${CLAUDE_SKILL_DIR}/../orchestrate`, the
-orchestrate skill installed beside this one. What Codex adds to it:
+Make, run, read, continue and stop every Codex agent as the [shared call page](../../modules/adapter/external.md)
+says; read it whole before the first `--new`. On it, `<plugin-root>` is `$(cd -P -- "${CLAUDE_SKILL_DIR}/../.." && pwd -P)`, the
+physical installed `entrust` plugin root. What Codex adds to it:
 
 - Without a plan, `--new` takes `--adapter codex`.
 - The Agent call's description is `Codex <short name> <id>: <task in a few words>`, the name on the `MODEL:` line
@@ -171,13 +171,13 @@ orchestrate skill installed beside this one. What Codex adds to it:
   `worktreeUntrackedPath`. `worktreePreserved` not null: the tree is the artifact, not a harvest
   ([Worktree ledger and destination](references/environment-and-internals.md#worktree-ledger-and-destination)).
 - After a waiting result no call holds the driver: Stop on the card reaches nothing, `--stop` does
-  ([Stop an agent](../orchestrate/references/external.md#7-stop-an-agent)), and so does the pid in `<DIR>/err.txt`
+  ([Stop an agent](../../modules/adapter/external.md#7-stop-an-agent)), and so does the pid in `<DIR>/err.txt`
   ([Bounding or stopping an agent](references/environment-and-internals.md#bounding-or-stopping-an-agent)). A
   `RUNNING=` result is the proxy's to call again; when it never does, the keeper cuts the run.
 
 ## What the user reads
 
-As the shared page's [What the user reads](../orchestrate/references/external.md#what-the-user-reads) says, with
+As the shared page's [What the user reads](../../modules/adapter/external.md#what-the-user-reads) says, with
 `Codex` kept on a Codex agent: the agent by name is the subject and what it does or did is the verb
 ("Codex Sol R1 reads the diff").
 

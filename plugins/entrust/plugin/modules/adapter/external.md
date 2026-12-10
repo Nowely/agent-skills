@@ -2,8 +2,8 @@
 
 An external agent is one run of another CLI (Codex, OpenCode or Claude) that entrust starts, watches and reports
 on for you. Every external agent is called the same way, from any host, with the steps on this page. What one
-adapter adds is on its own page: [codex](../../codex/SKILL.md), [opencode](../../opencode/SKILL.md),
-[claude](../../claude/references/external.md). Read the adapter's page for its models and its extra fields, and
+adapter adds is on its own page: [codex](../../skills/codex/SKILL.md), [opencode](../../skills/opencode/SKILL.md),
+[claude](../../skills/claude/references/external.md). Read the adapter's page for its models and its extra fields, and
 this page for everything else.
 
 First [what holds before the first call](#before-the-first-call); then the steps: [1. the prompt](#1-write-the-prompt), [2. `--new`](#2-make-the-agent---new), [3. the run](#3-run-it),
@@ -13,14 +13,14 @@ and [what the user reads](#what-the-user-reads).
 
 Two paths appear in the commands. Replace them before running anything:
 
-- `<orchestrate>` is the installed directory of the orchestrate skill: the directory that holds `SKILL.md`, one
-  level above the `references/` directory this page is in.
+- `<plugin-root>` is the physical installed directory of the `entrust` plugin: two levels above the `modules/adapter/`
+  directory this page is in (from any skill's directory `<skill-dir>`, `PLUGIN_ROOT="$(cd -P -- "<skill-dir>/../.." && pwd -P)"`).
 - `<state>` is the state directory: `$ENTRUST_STATE_DIR` when it is set, else `entrust-state` inside the system's
   temporary directory.
 
 ## Before the first call
 
-The adapter is the one the [orchestrate page's rule for other providers](../SKILL.md#other-providers) selects. A
+The adapter is the one [provider and model routing](README.md#provider-and-model-routing) selects. A
 model its status lists is a recent reference, not proof that it runs now; an absent or unsupported source stays
 `unknown` or `unsupported`. The adapter's launch validates the exact model and variant before it makes an agent: a
 refusal there stops the launch and amends the plan, and a model that passes is available, not approved.
@@ -33,10 +33,10 @@ authorizes no unrelated data, other route, write or publication.
 In Codex, run the launcher's `--plan`, `--new` and `--decide` without escalation: they need nothing outside the
 sandbox. Escalated, a `--new` goes to the reviewer of escalated commands (auto-review), which refused one on an
 approval inside a brief the user pasted and passed it on the user's own chat words naming the provider
-([measured](../../claude/references/incidents.md#an-approval-in-a-pasted-brief)). If the host refuses, report the
+([measured](../../skills/claude/references/incidents.md#an-approval-in-a-pasted-brief)). If the host refuses, report the
 action and its stated reason; do not infer a wording that will make it pass.
 
-The launcher's calls take no `ENTRUST_TEMP_CONTEXT`: external drivers and swarms establish and forward the
+The launcher's calls take no `ENTRUST_TEMP_CONTEXT`: external drivers establish and forward the
 temporary context themselves. A Codex agent's checks write under a `TMPDIR` its driver makes for that run alone; an
 OpenCode or Claude agent inherits yours, so give it its own temporary directory when its checks write.
 
@@ -49,8 +49,8 @@ A prompt is a few header lines, then `TASK:` and the task. Header lines come fir
 | --- | --- | --- |
 | `RIGHTS:` (first, when present) | `read [<dir>]`: no file-tool writes; optional path selects the working directory, not a read boundary; `write <dir>`: may change files under `<dir>`; `worktree <repo>`: may change files in a fresh copy of `<repo>` | the plan row's writes; without a plan, `read` in the directory you run `--new` in |
 | `MODEL:` | a model name from the adapter's models page | the plan row's model; without a plan, the CLI's default |
-| `EFFORT:` | the coordinator's effort, or the user's approved override, from the adapter's page | set it on every launch and continuation; the external CLI's default may differ from the coordinator's |
-| `OUTPUT_SCHEMA:` | the absolute path of a JSON Schema; workers use `<orchestrate>/schemas/five-fields.schema.json`; the main proxy uses `<orchestrate>/../proxy/schemas/proxy-reply.schema.json` | the adapter's default |
+| `EFFORT:` | the coordinator's effort, or the user's approved override, from the adapter's page | set it on every launch and continuation when the model supports effort or variants (the external CLI's default may differ from the coordinator's); omit only when the user left effort unspecified and the model advertises no variants |
+| `OUTPUT_SCHEMA:` | the absolute path of a JSON Schema; workers use `<plugin-root>/modules/adapter/five-fields.schema.json`; the main proxy uses `<plugin-root>/skills/proxy/schemas/proxy-reply.schema.json` | the adapter's default |
 | `RESUME:` | the `REPORT=` path of an earlier run of this agent | a new agent |
 | `ALLOW_NO_COMMANDS:` | `yes` | a turn that ran no command and read no file fails with exit 5 |
 
@@ -60,14 +60,14 @@ A yes-or-no line takes `yes`, `true` or `1`, or `no`, `false` or `0`. After the 
     CHECK: how the agent can tell it is right
     RETURN: exactly what to hand back
 
-Apply [skills per invocation](launch.md#skills-per-invocation) to this prompt, including each `RESUME:`.
+Apply [skills per invocation](README.md#skills-per-invocation) to this prompt, including each `RESUME:`.
 Write one deliverable per agent. Write the task in the user's language. Choose the smallest `RIGHTS` that lets
 the agent finish and check the work, and agree any write right with the user before launching.
 
 An OpenCode read agent's Bash is allowed without prompts and is not confined to `RIGHTS`; its read, list, glob and
 grep tools may also read outside the working directory without an external-directory prompt. A Claude read agent
 asks for commands outside Claude Code's read-only set. Read agents briefed to check with the shell asked 11 and 43
-times in one read-only task each under the former policy ([measured](../../claude/references/incidents.md#read-agents-and-the-shell)).
+times in one read-only task each under the former policy ([measured](../../skills/claude/references/incidents.md#read-agents-and-the-shell)).
 Keep OpenCode shell use within the task: read rights do not sandbox Bash. A mailbox-less agent still declines
 other permission requests or questions. Entrust `RIGHTS` paths set the working directory or writable roots, not
 read boundaries; host permissions may still deny a path.
@@ -87,16 +87,20 @@ and says what it needs: decide its request (step 5), or continue it with wider r
 
 Choose the report path, `<REPORT>`:
 
-- under a registered plan: `<run>/<id>/report.json`, where `<run>` is the run directory you registered with
-  `--plan` and `<id>` the agent's row;
+- under a registered plan: `<run>/<id>/report.json`, where `<run>` is `<state>/external/<project-slug>/<run>/`
+  (`<run>` unique, `<project-slug>` the working directory's absolute path with every non-alphanumeric character
+  replaced by `-`). Register rows `id | adapter | model | role | writes | tokens` (five-column rows work when
+  the model names its adapter) via `node "<plugin-root>/modules/adapter/agent-run.mjs" --plan [--amend] --run-dir "<RUN>"`
+  (`--help` defines each column; `--plan` refuses overlapping write trees, and `--new` refuses unlisted IDs).
+  An all-native plan needs no registration or external run directory;
 - without a plan: `<state>/reports/<a name used once>/report.json`.
 
 Run one shell command. Keep the quotes around `'PROMPT'`, so nothing inside the prompt is expanded:
 
-    node "<orchestrate>/scripts/agent-run.mjs" --new --report-file "<REPORT>" <<'PROMPT'
+    node "<plugin-root>/modules/adapter/agent-run.mjs" --new --report-file "<REPORT>" <<'PROMPT'
     RIGHTS: read /path/to/project
     MODEL: <model>
-    OUTPUT_SCHEMA: <orchestrate>/schemas/five-fields.schema.json
+    OUTPUT_SCHEMA: <plugin-root>/modules/adapter/five-fields.schema.json
     TASK: …
     PROMPT
 
@@ -126,7 +130,7 @@ start another proxy. After hand-back, reuse the native task for a clearly specif
 supports a follow-up turn, and verify that turn's command or receipt. Use a fresh task when the host cannot provide
 or verify that turn. Replaying the identical block after hand-back is a narrower risk: in headless Claude Code
 2.1.295, two of three proxies returned their earlier hand-back after the same block was resent
-([measured](../../claude/references/incidents.md#a-resent-block)). That does not establish the same failure for
+([measured](../../skills/claude/references/incidents.md#a-resent-block)). That does not establish the same failure for
 other hosts or changed follow-ups; on that exact path in that host, use a fresh context until reuse is checked.
 After a request decision, running the same command with the same `<REPORT>` resumes that external invocation.
 `RESUME:` with the next report path starts a new invocation in the prior external session; `--new` without
@@ -156,14 +160,14 @@ Make one call of the Agent tool, the tool that starts a Claude Code subagent:
 - `description`: the name above.
 - `run_in_background`: `false` for the one agent you wait for; `true` for agents that run side by side or while
   you work.
-- `prompt`: the block below, with `<DESCRIPTION>` replaced by the description above and `<orchestrate>` and
+- `prompt`: the block below, with `<DESCRIPTION>` replaced by the description above and `<plugin-root>` and
   `<REPORT>` by their paths, and nothing else changed.
 
 The block, copied whole:
 
     1. Run this command with the Bash tool, in the foreground, with timeout 600000, and description "<DESCRIPTION>". Write no text before it.
 
-    node "<orchestrate>/scripts/agent-run.mjs" --run --report-file "<REPORT>"
+    node "<plugin-root>/modules/adapter/agent-run.mjs" --run --report-file "<REPORT>"
 
     2. If its result ends with RUNNING=, or is the harness's notice that it moved the command to the background, run the very same command again at once, and again each time either comes back. Each run is safe: the command waits for the run it already started. Do not open, tail or wait on the output file that notice names, and write nothing in between. Any other result, an empty one included, goes to step 3 as it is.
 
@@ -178,7 +182,7 @@ agent's result. A background call also sends a task notification after it; give 
 ### In Codex or OpenCode
 
 Start one native subagent, an agent the host itself starts, on the host's smallest model at the effort of the
-relay row of its models page ([Codex](../../codex/references/models.md)); on another host, its smallest model.
+relay row of its models page ([Codex](../../skills/codex/references/models.md)); on another host, its smallest model.
 Give it the logical name above and the block above, copied whole with the same three replacements. On OpenCode,
 that is the whole brief: no task, rights or other page. In Codex, add only a short authorization context for its
 justification: quote the user's direct request and any separate approval or applicable standing authorization,
@@ -197,11 +201,11 @@ request) on the same report prints that result again when the message is not it.
 In Codex the command runs outside the sandbox: the driver starts the agent's CLI, which writes its own state under
 your home directory and reaches the model's provider, and the sandbox allows neither by default. A proxy given the
 block alone handed back an OpenCode server that had exited before its run began, where proxies that asked for
-escalated permissions started theirs ([measured](../../claude/references/incidents.md#a-proxy-in-the-sandbox)).
+escalated permissions started theirs ([measured](../../skills/claude/references/incidents.md#a-proxy-in-the-sandbox)).
 Codex's shell tool also comes back while a long command still runs, with a session id and no exit code, and the
 block's step 2 passes that empty result on: four of the first five proxies that ran in one Codex run handed back
 nothing, or step 4's line, while their agent went on working
-([measured](../../claude/references/incidents.md#a-proxy-that-handed-back-a-running-command)). So in Codex replace
+([measured](../../skills/claude/references/incidents.md#a-proxy-that-handed-back-a-running-command)). So in Codex replace
 the block's steps 1 and 2 with these two and leave out step 4, since the proxy's final message is its hand-back,
 `<DESCRIPTION>` replaced as before:
 
@@ -259,10 +263,10 @@ request and its outcome). The adapter's page lists the rest.
 | 13 | the answer does not fit `OUTPUT_SCHEMA:` | continue once asking for the fields |
 
 The proxy's message is a copy a small model made, and it has dropped the last line (`REPORT=`) in three hand-backs
-of one measured run ([measured](../../claude/references/incidents.md#a-hand-back-that-lost-its-last-line)). Before you act on one, have the launcher compare it with the run, in a quoted heredoc on
+of one measured run ([measured](../../skills/claude/references/incidents.md#a-hand-back-that-lost-its-last-line)). Before you act on one, have the launcher compare it with the run, in a quoted heredoc on
 a delimiter you make up that is no line of the message:
 
-    node "<orchestrate>/scripts/agent-run.mjs" --handback --report-file "<REPORT>" <<'<DELIMITER>'
+    node "<plugin-root>/modules/adapter/agent-run.mjs" --handback --report-file "<REPORT>" <<'<DELIMITER>'
     <the proxy's message, as it came>
     <DELIMITER>
 
@@ -304,7 +308,7 @@ Never use a fixed word or the token alone: a line of the request equal to the de
 and run the rest in your shell. The ID is digits, a hyphen and eight hex characters; quote it, and for anything
 else run `--pending --report-file "<REPORT>"` and take the request from there:
 
-    node "<orchestrate>/scripts/agent-run.mjs" --decide '<ID>' --accept --report-file "<REPORT>" <<'<DELIMITER>'
+    node "<plugin-root>/modules/adapter/agent-run.mjs" --decide '<ID>' --accept --report-file "<REPORT>" <<'<DELIMITER>'
     <the lines between the markers, exactly as printed>
     <DELIMITER>
 
@@ -351,10 +355,10 @@ command), the launcher forwards it to the driver: the turn is cut and the report
 A host may stop the proxy with no signal at all. On the Codex host measured on 2026-10-18, its native interrupt of
 a task left a plain 20-second command running to its end, with no Entrust in it; a click on the card was not
 observed, so the card's own Stop is not established either way
-([measured](../../claude/references/incidents.md#a-relay-stopped-without-a-signal)). When the host's own task state
+([measured](../../skills/claude/references/incidents.md#a-relay-stopped-without-a-signal)). When the host's own task state
 says the proxy ended interrupted, cancelled or closed and the run is not over:
 
-- Run `node "<orchestrate>/scripts/agent-run.mjs" --stop [--why "<why>"] --report-file "<REPORT>"`. It is the
+- Run `node "<plugin-root>/modules/adapter/agent-run.mjs" --stop [--why "<why>"] --report-file "<REPORT>"`. It is the
   explicit bridge, and the primary one. It signals the driver once, only after the process's whole command line
   proves to be the one the keeper spawned for this report, and prints the nine lines with `stopped=stop`. A driver
   spawned but not yet announced is waited for up to 10 s, so a Stop during startup is not lost; a run that is over

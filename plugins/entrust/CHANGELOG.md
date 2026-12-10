@@ -5,15 +5,19 @@ forensics remain in the repository references and release notes.
 
 ## Unreleased
 
+### Breaking
+
+- Remove the unused `swarm` skill and move multi-agent external run state directories from `<state>/orchestrate/<project-slug>/<run>/` to `<state>/external/<project-slug>/<run>/`, dropping legacy forwarder stubs under `skills/orchestrate/scripts/`.
+
 ### Added
 
 - Add model-invocable `analyst` (`top`-tier task analysis, real API/UX stress-testing, decision-tree grilling, and persistent `<run>/contract.md` output for `coordinate`, `design-to-code`, and `review`).
-- Add model-invocable `keeper` owning the shared run-workspace layer (`skills/keeper/scripts/run.mjs`, `capture-check.mjs`, and `references/run.md`) for zero-subagent checkpoints, `<run>/state.md` handoffs, and compaction recovery.
+- Add non-skill shared modules under `modules/adapter/` (cross-host model routing, external launcher, drivers, mailbox, five-field schema) and `modules/workspace/` (run workspaces, `capture-check.mjs`, checkpoint and recovery conventions).
 
 ### Changed
 
-- Wire `coordinate`, `design-to-code`, `review`, `rnd`, `retro`, and `cleanup` to `keeper`'s shared run workspace (`skills/keeper/scripts/run.mjs`), confirm with the user before `coordinate` launches `analyst`, and consume `<run>/contract.md` when present in `coordinate`, `design-to-code`, and `review`.
-- Teach `/entrust:cleanup` to surface inactive `<run>` workspaces for user-selected deletion (while auto-suggesting only empty scratch shells and never touching `.cleanup/` snapshots or active workspaces), move `proxy`'s script, reference, and schema into `skills/proxy/`, and isolate `latest`/`list` from scratch-only temp runs.
+- Rewire `codex`, `claude`, `opencode`, `proxy`, `advisor`, `coordinate`, `orchestrate`, `analyst`, `design-to-code`, `review`, `rnd`, `retro`, and `cleanup` to `modules/adapter/` and `modules/workspace/`; confirm with the user before `coordinate` launches `analyst`, and consume `<run>/contract.md` when present in `coordinate`, `design-to-code`, and `review`.
+- Teach `/entrust:cleanup` to surface inactive `<run>` workspaces for user-selected deletion (auto-suggesting only empty scratch shells and keeping `.cleanup/` snapshots and active workspaces), move `proxy`'s script, reference, and schema into `skills/proxy/`, and isolate `latest`/`list` from scratch-only temp runs.
 
 ## 0.59.0 — 2026-12-10
 

@@ -6,7 +6,7 @@
 //
 // Why a script: a return file is the authority and the hand-back a short pointer to it, so a file that
 // misses a field or breaks a cap should be found by its writer before it hands back, not by the coordinator
-// after. The labels come from five-label.mjs and the caps from schemas/five-fields.schema.json, checked by
+// after. The labels come from five-label.mjs and the caps from modules/adapter/five-fields.schema.json, checked by
 // json-schema.mjs: this script owns neither. It writes nothing, never reads ENTRUST_TEMP_CONTEXT (a shell
 // keeps no environment between calls) and takes the file by --file, refusing a path that is not under a run
 // directory. It prints no hand-back to copy: the hand-back is the agent's own text.
@@ -16,11 +16,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { underRun } from "./card.mjs";
 import { FIVE } from "./five-label.mjs";
-import { validateValue } from "./json-schema.mjs";
-import { TEMP_CONTEXT } from "./temp-dir.mjs";
+import { validateValue } from "../../../modules/adapter/json-schema.mjs";
+import { TEMP_CONTEXT } from "../../../modules/workspace/run.mjs";
 
 const FIELDS = ["status", "result", "evidence", "artifacts", "open"];
-const SCHEMA = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "schemas", "five-fields.schema.json");
+const SCHEMA = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "modules", "adapter", "five-fields.schema.json");
 
 const USAGE = `return — check an agent's return file against the five fields. For native agents only.
 
@@ -33,7 +33,7 @@ answer against the same schema; the launcher prints ANSWER=): this script is not
 FILE holds the five labelled blocks, each label at the start of a line: status:, result:, evidence:,
 artifacts:, open:. status is done, partial or blocked; result is text; the others are lists, one "- " item
 each (none, or no item, is an empty list). The labels are five-label.mjs's and the caps are
-schemas/five-fields.schema.json's, checked by json-schema.mjs.
+modules/adapter/five-fields.schema.json's, checked by json-schema.mjs.
 
 Prints one line per field:
   FIELD=<name>: ok | missing | invalid (<why>)

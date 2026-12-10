@@ -25,23 +25,26 @@ Enable a single session coordinator to plan multi-step work, delegate bounded ex
 
 ## Skill Map & Boundaries
 
-### Standalone Agent Tables & Shared Run Workspace
+### Shared Modules & Standalone Agent Tables
 
-Standalone multi-agent skills (`rnd`, `retro`, `coordinate`, `analyst`) keep their own domain `## Agents` table (`| Agent | Runs when | Start | Tier | Brief |`) mapped directly to the host adapters' tier tables (`claude/references/models.md`, `codex/references/models.md`: `bulk`, `cheap`, `strong`, `top`) rather than sharing a cross-skill central role registry or reloading `orchestrate`.
+Shared non-skill runtime modules live under `plugin/modules/` alongside `agents/` and `skills/`, each with a canonical `README.md` entry point and zero slash-command surface:
 
-Shared ephemeral workspace management inside `entrust` is owned directly by `keeper` (`skills/keeper/scripts/run.mjs` and `skills/keeper/references/run.md`, independent of retiring `orchestrate`) so all workflow skills share one deterministic `<tmp>/entrust/<project>/run-<hex>/` layout (`contract.md`, `state.md`, `plan.md`/`card.md`, `review.json`, `answers.md`, `scorecard.md`) without extra skill-loading hops.
+| Module | Entry point | Responsibility |
+| --- | --- | --- |
+| [`adapter`](plugin/modules/adapter/README.md) | `modules/adapter/README.md` + `external.md` | Cross-host provider/model routing, tier/effort/unavailability policy, per-invocation skills, adapter discovery (`adapters.mjs`, `adapter-status.mjs`), shared launcher (`agent-run.mjs`), driver primitives (`drivers.mjs`), approval mailbox (`mailbox.mjs`), and five-field schema (`json-schema.mjs`, `five-fields.schema.json`). |
+| [`workspace`](plugin/modules/workspace/README.md) | `modules/workspace/README.md` | Shared run-workspace lifecycle (`run.mjs`), command output capture (`capture-check.mjs`), `<run>/` file contract (`contract.md`, `state.md`, `plan.md`/`card.md`, `review.json`, `answers.md`, `scorecard.md`), and checkpoint/recovery conventions. |
+
+Standalone multi-agent skills (`rnd`, `retro`, `coordinate`, `analyst`) keep their own domain `## Agents` table (`| Agent | Runs when | Start | Tier | Brief |`) mapped directly to the host adapters' tier tables (`claude/references/models.md`, `codex/references/models.md`: `bulk`, `cheap`, `strong`, `top`) and cross-host routing in `modules/adapter/README.md` rather than loading `orchestrate`.
 
 ### Orchestration & Coordination
 
 | Skill | Responsibility | Boundary |
 | --- | --- | --- |
-| [`orchestrate`](plugin/skills/orchestrate/SKILL.md) | Full multi-agent lifecycle: plan approval, bounded fan-out, independent verification, attributed synthesis, and mechanical single-worker route. | Owns shared role definitions and approval policy; delegates host-specific dispatch to adapters. |
-| [`coordinate`](plugin/skills/coordinate/SKILL.md) | Lean host-native coordinator: keeps architecture and final synthesis in the main model while batching read/build/verify subagents and offering `analyst` (`top` tier) for owner confirmation before open discovery. | Lightweight alternative when full external-adapter setup and state cards are unnecessary. |
+| [`orchestrate`](plugin/skills/orchestrate/SKILL.md) | Full multi-agent lifecycle (retiring in favor of `coordinate`): plan approval, bounded fan-out, independent verification, attributed synthesis, and mechanical single-worker route. | Owns `orchestrate`-specific card/role/answer scripts; relies on `modules/adapter/` and `modules/workspace/` instead of owning shared runtime files. |
+| [`coordinate`](plugin/skills/coordinate/SKILL.md) | Lean host-native coordinator: keeps architecture and final synthesis in the main model while batching read/build/verify subagents, using `modules/adapter/README.md` for opt-in external providers, and offering `analyst` (`top` tier) for owner confirmation before open discovery. | Lightweight primary coordinator without `orchestrate` state cards; loads an external adapter skill only when the user names another provider. |
 | [`analyst`](plugin/skills/analyst/SKILL.md) | `top`-tier model-invocable task analysis (`Interactive` or `Delegated`): gathers verified facts, stress-tests consumer API ergonomics and responsive UI/UX flows, runs decision-tree grilling, and flushes settled requirements to `<run>/contract.md`. | Strictly read-only on repository files; produces no implementation plan or code diffs. |
-| [`keeper`](plugin/skills/keeper/SKILL.md) | Model-invocable zero-subagent persistence owning `skills/keeper/scripts/run.mjs`, `capture-check.mjs`, and `references/run.md` (`state.md`, `contract.md` when absent, `git` drift checks) for standalone pre-compaction checkpoints, cross-session handoffs, and run listing. | Read-only on tracked repo files; spawns no subagents and leaves `<tmp>/entrust-state/retro/` untouched. |
-| [`proxy`](plugin/skills/proxy/SKILL.md) | Explicit `/entrust:proxy` (Claude Code) or `$entrust:proxy` (Codex) handoff owning `scripts/main-proxy.mjs`, `references/main-proxy.md`, and `schemas/proxy-reply.schema.json` for Claude-only execution while relaying messages in the active session journal. | Executes only on Claude models after explicit confirmation; does not replace `orchestrate` multi-host planning. |
-| [`swarm`](plugin/skills/swarm/SKILL.md) | High-fan-out batch map-reduce (up to 50 uniform units) from an approved plan or explicit command. | Strictly homogeneous parallel unit processing; unsuitable for interdependent design tasks. |
-| [`advisor`](plugin/skills/advisor/SKILL.md) | Standing top-tier second-opinion thread consulted across all material decisions in scope without per-question approval. | Advisory only; mutates no files and manages no worker lifecycle. |
+| [`proxy`](plugin/skills/proxy/SKILL.md) | Explicit `/entrust:proxy` (Claude Code) or `$entrust:proxy` (Codex) handoff owning `scripts/main-proxy.mjs`, `references/main-proxy.md`, and `schemas/proxy-reply.schema.json` for Claude-only execution while relaying messages in the active session journal. | Executes only on Claude models after explicit confirmation via `modules/adapter/agent-run.mjs`; does not replace multi-host planning. |
+| [`advisor`](plugin/skills/advisor/SKILL.md) | Standing top-tier second-opinion thread consulted across all material decisions in scope without per-question approval, routing opt-in external providers through `modules/adapter/README.md`. | Advisory only; mutates no files and manages no worker lifecycle. |
 
 ### Review, UI & Skill Engineering
 
@@ -51,15 +54,15 @@ Shared ephemeral workspace management inside `entrust` is owned directly by `kee
 | [`rnd`](plugin/skills/rnd/SKILL.md) | Portable method for researching, evaluating, creating, or revising agent skills under pre-edit design lenses, structural checks, and fresh readers, delegating iteration checkpoints and step-8 audits to `retro`. | Repository-agnostic workflow; must not embed repo-specific storage paths inside its installed payload. |
 | [`design-to-code`](plugin/skills/design-to-code/SKILL.md) | Numeric layout/frame verification loop comparing live renders against design packs, overflow sweeps, and explicit deviation ledgers, reading settled flows/states from `<run>/contract.md` or invoking `analyst` when unframed. | Targets Figma/screenshot fidelity and CSS layout invariants; does not invent visual design. |
 | [`retro`](plugin/skills/retro/SKILL.md) | Autonomous, agent- and user-invocable skill for mid-run direction zoom-out checkpoints (`Checkpoint`), post-run audits (`Run`), single-session Claude Code telemetry (`Measure`), and user-confirmed multi-session retrospectives (`Corpus`: Claude Code transcripts + attached Codex worker rollouts) with independent privacy checks. | Standalone without `orchestrate`; edits no skill/code files; `Corpus`/`Measure` do not inspect standalone native Codex sessions; `Corpus` requires scope agreement and `"go"` before reading logs. |
-| [`cleanup`](plugin/skills/cleanup/SKILL.md) | Enumerates and removes stale `entrust` temp/state artifacts and user-selected inactive `<run>` workspaces on the local machine with user confirmation. | Local maintenance only; never alters git working trees, plugin installations, `.cleanup/` snapshots, or `<state>/retro/` corpora. |
+| [`cleanup`](plugin/skills/cleanup/SKILL.md) | Enumerates and removes stale `entrust` temp/state artifacts (`<state>/external/`, standalone reports, scratch leaves) and user-selected inactive `<run>` workspaces on the local machine with user confirmation. | Local maintenance only; never alters git working trees, plugin installations, `.cleanup/` snapshots, or `<state>/retro/` corpora. |
 
 ### Host Adapters
 
 | Adapter | Responsibility | Boundary |
 | --- | --- | --- |
-| [`claude`](plugin/skills/claude/SKILL.md) | Claude Code model-tier map, native subagent mechanics, and external `claude -p` execution plus shared skill lint rules. | Owns Claude-specific behavior and `check-skill.mjs`; never leaks Claude assumptions into `codex`/`opencode`. |
-| [`codex`](plugin/skills/codex/SKILL.md) | External Codex execution with isolated `CODEX_HOME`, explicit filesystem/network rights, git worktrees, and JSON receipts. | Direct CLI driver; intentionally independent of the official OpenAI Codex plugin. |
-| [`opencode`](plugin/skills/opencode/SKILL.md) | OpenCode V2 server lifecycle, catalogue-based model family resolution (newest release first), permissions, and question callbacks. | Talks exclusively to OpenCode V2 HTTP/OpenAPI surfaces; never scrapes desktop UI state. |
+| [`claude`](plugin/skills/claude/SKILL.md) | Claude Code model-tier map, native subagent mechanics, and external `claude -p` execution plus shared skill lint rules. | Owns Claude-specific behavior and `check-skill.mjs`; delegates shared external lifecycle to `modules/adapter/` and never leaks Claude assumptions into `codex`/`opencode`. |
+| [`codex`](plugin/skills/codex/SKILL.md) | External Codex execution with isolated `CODEX_HOME`, explicit filesystem/network rights, git worktrees, and JSON receipts. | Direct CLI driver using `modules/adapter/`; intentionally independent of the official OpenAI Codex plugin. |
+| [`opencode`](plugin/skills/opencode/SKILL.md) | OpenCode V2 server lifecycle, catalogue-based model family resolution (newest release first), permissions, and question callbacks. | Talks exclusively to OpenCode V2 HTTP/OpenAPI surfaces using `modules/adapter/`; never scrapes desktop UI state. |
 
 ## Where Decisions & Evidence Live
 

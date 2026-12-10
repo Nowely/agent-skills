@@ -7,7 +7,7 @@ When to read each section:
 - [Showing the card](#showing-the-card) and [at approval](#at-approval): at steps 2 and 3.
 - [Plan cases](plan-cases.md): larger teams and profiles, usage windows, model fit and estimates, a bulk row and an
   experiment on these rules, each when its case arises.
-- [Environment and worktrees](launch.md#environment-and-worktrees) and [skills per invocation](launch.md#skills-per-invocation): at launch.
+- [Environment and worktrees](launch.md#environment-and-worktrees) and [skills per invocation](../../../modules/adapter/README.md#skills-per-invocation): at launch.
 
 ## The card
 

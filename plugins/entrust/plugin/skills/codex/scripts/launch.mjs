@@ -1,4 +1,4 @@
-// What the shared launcher, orchestrate/scripts/agent-run.mjs, takes from the Codex adapter: its driver, the
+// What the shared launcher, modules/adapter/agent-run.mjs, takes from the Codex adapter: its driver, the
 // name a status line gives a Codex model, and the plan's pins an invocation records. Its requests are command
 // approvals, the launcher's own kind.
 import path from "node:path";

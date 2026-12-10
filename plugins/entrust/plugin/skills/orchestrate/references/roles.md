@@ -8,7 +8,7 @@ its row here reads that row, its section below when it has one, and [Checks](#ch
 agents write no tree file, but a native agent's return is its file ([the return's file](#the-returns-file)) and the short hand-back; a role that may write nothing still writes this one file under the run's scope.
 
 A proxy relays one `--run` of an external worker and hands back what it printed; it decides no request
-and reads no result ([external.md](external.md#3-run-it)), so the coordinator owns both. In the [main proxy mode](../../proxy/references/main-proxy.md),
+and reads no result ([external.md](../../../modules/adapter/external.md#3-run-it)), so the coordinator owns both. In the [main proxy mode](../../proxy/references/main-proxy.md),
 Claude owns those orchestration decisions and executes work with its own tools and agents; the current
 host transports user messages and Claude's replies.
 
@@ -99,8 +99,7 @@ says whether that run failed. It looks for nothing new there, and a doubt outsid
 ## Other roles
 
 Read a row when the card names its role. The orchestrate page's model and effort defaults apply to these
-roles, the advisor excepted (top tier, [its page](../../advisor/SKILL.md)); the proxy is transport and follows its adapter's relay settings. A swarm's own model restrictions apply
-when the user explicitly authorizes that allocation.
+roles, the advisor excepted (top tier, [its page](../../advisor/SKILL.md)); the proxy is transport and follows its adapter's relay settings.
 
 | Role | What it does | May write | Returns | Spawn it when |
 |---|---|---|---|--- |
@@ -115,8 +114,7 @@ when the user explicitly authorizes that allocation.
 | refuter | attacks one claim, or one cluster the dedup-and-rank made, keeping its origins, each refuter from a perspective of its own, never an identical brief; a shared prerequisite runs once, by one agent, and its receipt goes into every refuter's brief; `refuted` when its check ran and contradicted the claim | nothing | `upheld`, `refuted` or `unknown`, with evidence | on claims the coordinator or extractors produced, after the dedup-and-rank |
 | source reader | re-derives a claim by running commands or reading a source whole, from a brief that names the source, its revision, the decision the answer feeds and the evidence that ends the read; it stops at that evidence | nothing | findings with the commands run and their counts, a negative result told apart from an input it could not reach | a claim needs execution |
 | live prober | makes a behaviour happen for level-3 evidence: rights, a stop, a path; it takes its baseline capture before any write and never while a writer runs, and freezes it as a file with its sha256, the revision, the mode, the platform, the control it is compared with and the time; the brief of a write that depends on the capture names that file | its temporary directory; a target only under a settled write right | what happened, with the report fields, and per capture its file, sha256, revision, mode, platform and control | a claim about behaviour must be proven |
-| bulk agent | one unit: one claim, one address, a verbatim quote and a closed-set verdict about the subject, or one extraction part with a fixed answer schema; native agents side by side within the running bound or, when the user named Codex or OpenCode for the batch, a swarm, launched by one script under its own concurrency cap and stopped through the host or launcher | nothing | quote, verdict, open; a swarm's summary outside the run, a line per agent with its report path, for the swarm reducer | wide and shallow work within runtime capacity, after its pilot; a swarm on the user's "go" on a plan that proposes it with its count and cost, or on an explicit request for the swarm launcher, each in a run directory of its own |
-| swarm reducer | reads every report of a swarm that is the run's own, opens one return whole, tallies the verdicts by unit, names the units whose answer did not parse or whose report was not the run's | its tally in a temporary file | the tally and one return quoted | after a swarm's summary |
+| bulk agent | one unit: one claim, one address, a verbatim quote and a closed-set verdict about the subject, or one extraction part with a fixed answer schema; native agents side by side within the running bound | nothing | quote, verdict, open | wide and shallow work within runtime capacity, after its pilot |
 | blind proposer | candidates without seeing the others' | nothing | a candidate list | a design round, after the plan has named the criterion that selects the survivors; several at once |
 | judge | the final verdict by the criterion the plan named, which its brief quotes; reads the tree itself, not the returns | nothing | the verdict and a marked-up artifact, naming a missing check in `open` | the end of a design or verification round |
 | dedup-and-rank | merges a wave's returns into clusters of one claim each, keeps every origin on its cluster, ranks, and names the mechanical prerequisites (a build, a suite) the refuters share; the coordinator synthesises from it | its report in a temporary file | a ranked, attributed list of clusters | before the refutation of a wave's claims, and a wave wider than the coordinator can read whole |
@@ -144,7 +142,7 @@ at most 10 lines of findings and the file's path. The file's `result` cap is the
 ## Checks
 
 An agent that runs a check runs it when its result can change the next decision, through the runner its brief
-names by its resolved path: `node "<skill-dir>/scripts/capture-check.mjs" --label <question> --ledger <file> -- '<command>'`,
+names by its resolved path: `node "$(cd -P -- "<skill-dir>/../.." && pwd -P)/modules/workspace/capture-check.mjs" --label <question> --ledger <file> -- '<command>'`,
 with its ledger under the run's `<scope>/ledgers/`, which carries the run. The full log and the ledger go under the run's
 temporary directory, and the real exit status is reported even when a pipeline fails. Put the ledger under
 `<scope>/ledgers/`, an approved temporary root, and set `TMPDIR` to that root when the default temporary directory is outside the approved

@@ -470,5 +470,33 @@ test("installed Claude adapter enforces host rules and accepts an explicit insta
   return (before.code === 0 && hostBefore.code === 0 && genericMarked.code === 1 && /FAIL  12\./.test(genericMarked.out) && hostMarked.code === 1 && /FAIL  2\./.test(hostMarked.out) && !/FAIL  12\./.test(hostMarked.out) && unmarked.code === 1 && /FAIL  12\./.test(unmarked.out) && portable.code === 0 && host.code === 1 && /FAIL  2\./.test(host.out) && !/FAIL  12\./.test(host.out)) || `preservation ${before.code}: ${before.out}; unmarked ${unmarked.code}: ${unmarked.out}; common ${portable.code}: ${portable.out}; Claude ${host.code}: ${host.out}`;
 });
 
+test("nested module README.md is checked by Rule 5 via the public check-skill.mjs CLI while plugin-root README.md is skipped",
+  "shared modules live at modules/<name>/README.md and must be validated by the CLI (both auto-detected plugin layout and --installed) instead of skipped with the plugin root README",
+  async () => {
+    const adapter = path.join(DIR, "..", "claude", "scripts", "check-skill.mjs");
+    const run = async (...args) => (await spawnNode([adapter, ...args], { killAfterMs: 30000 }).done);
+    const makeFixture = (withManifest) => {
+      const top = path.join(TMP, String(++n)), plugin = path.join(top, "plugin");
+      const skill = path.join(plugin, "skills", "sample");
+      fs.mkdirSync(plugin, { recursive: true });
+      if (withManifest) {
+        fs.mkdirSync(path.join(plugin, ".claude-plugin"), { recursive: true });
+        fs.writeFileSync(path.join(plugin, ".claude-plugin", "plugin.json"), "{}");
+      }
+      fs.writeFileSync(path.join(plugin, "README.md"), "# Plugin\n" + "line\n".repeat(110) + "\n## Unindexed\n");
+      fs.mkdirSync(path.join(plugin, "modules", "shared"), { recursive: true });
+      fs.writeFileSync(path.join(plugin, "modules", "shared", "README.md"), "# Shared\n" + "line\n".repeat(110) + "\n## Late\n");
+      fs.mkdirSync(skill, { recursive: true });
+      fs.writeFileSync(path.join(skill, "SKILL.md"), page(`name: sample\n${DESC}`, "Read [plugin](../../README.md) and [shared](../../modules/shared/README.md).\n"));
+      return { plugin, skill };
+    };
+    const auto = makeFixture(true), explicit = makeFixture(false);
+    const rAuto = await run(auto.skill);
+    const rExplicit = await run(explicit.skill, "--installed", explicit.plugin);
+    const ok = (r) => r.code === 1 && /FAIL  5\./.test(r.out) && r.out.includes("modules/shared/README.md") && !/^\s+README\.md:/m.test(r.out);
+    return (ok(rAuto) && ok(rExplicit))
+      || `auto (${rAuto.code}): ${rAuto.out}; explicit (${rExplicit.code}): ${rExplicit.out}`;
+  });
+
 const failed = await runCases(CASES);
 process.exit(summarize(failed, CASES.length));

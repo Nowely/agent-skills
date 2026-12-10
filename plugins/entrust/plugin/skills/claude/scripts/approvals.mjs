@@ -16,8 +16,8 @@ import fs from "node:fs";
 import path from "node:path";
 import readline from "node:readline";
 import { fileURLToPath } from "node:url";
-import { canonical, guardedTarget, within } from "../../orchestrate/scripts/drivers.mjs";
-import { deadlineMs, openMailbox, requestId } from "../../orchestrate/scripts/mailbox.mjs";
+import { canonical, guardedTarget, within } from "../../../modules/adapter/drivers.mjs";
+import { deadlineMs, openMailbox, requestId } from "../../../modules/adapter/mailbox.mjs";
 import { sha256 } from "./launch.mjs";
 
 export const TOOL = "decide";

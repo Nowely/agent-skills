@@ -12,8 +12,8 @@ const { cases: CASES, test } = registry();
 test("skills requests apply to each invocation with their stated scope",
   "task-wide requests must reach continuations, while one-off requests must not carry forward",
   () => {
-    const policy = fs.readFileSync(path.join(ROOT, "skills/orchestrate/references/launch.md"), "utf8");
-    const external = fs.readFileSync(path.join(ROOT, "skills/orchestrate/references/external.md"), "utf8");
+    const policy = fs.readFileSync(path.join(ROOT, "modules/adapter/README.md"), "utf8");
+    const external = fs.readFileSync(path.join(ROOT, "modules/adapter/external.md"), "utf8");
     const claude = fs.readFileSync(path.join(ROOT, "skills/claude/SKILL.md"), "utf8");
     const codex = fs.readFileSync(path.join(ROOT, "skills/codex/references/models.md"), "utf8");
     return policy.includes("Do not use skills in this invocation")
@@ -23,7 +23,7 @@ test("skills requests apply to each invocation with their stated scope",
       && policy.includes("thread may still contain skills read earlier")
       && policy.includes("without inherited history") && policy.includes("omit `RESUME:`")
       && policy.includes("host's no-history fork") && codex.includes('fork_turns: "none"')
-      && external.includes("launch.md#skills-per-invocation") && claude.includes("orchestrate/references/launch.md#skills-per-invocation")
+      && external.includes("README.md#skills-per-invocation") && claude.includes("../../modules/adapter/README.md#skills-per-invocation")
       || "per-invocation skills policy or its entry points are missing";
   });
 
@@ -50,10 +50,14 @@ const run = (file, args, cwd, opts = {}) => spawnSync(process.execPath, [file, .
   { cwd, encoding: "utf8", timeout: 60000, ...opts });
 const nativeCopy = () => {
   const root = tempDir("native-orchestrate-");
-  const keeperScripts = path.join(root, "skills", "keeper", "scripts");
-  fs.mkdirSync(keeperScripts, { recursive: true });
-  fs.copyFileSync(path.join(ROOT, "skills", "keeper", "scripts", "run.mjs"), path.join(keeperScripts, "run.mjs"));
-  fs.copyFileSync(path.join(ROOT, "skills", "keeper", "scripts", "capture-check.mjs"), path.join(keeperScripts, "capture-check.mjs"));
+  const wsMod = path.join(root, "modules", "workspace");
+  fs.mkdirSync(wsMod, { recursive: true });
+  fs.copyFileSync(path.join(ROOT, "modules", "workspace", "run.mjs"), path.join(wsMod, "run.mjs"));
+  fs.copyFileSync(path.join(ROOT, "modules", "workspace", "capture-check.mjs"), path.join(wsMod, "capture-check.mjs"));
+  const adapterMod = path.join(root, "modules", "adapter");
+  fs.mkdirSync(adapterMod, { recursive: true });
+  fs.copyFileSync(path.join(ROOT, "modules", "adapter", "adapters.mjs"), path.join(adapterMod, "adapters.mjs"));
+  fs.copyFileSync(path.join(ROOT, "modules", "adapter", "five-fields.schema.json"), path.join(adapterMod, "five-fields.schema.json"));
   const to = path.join(root, "skills", "orchestrate");
   fs.cpSync(dir, to, { recursive: true });
   return to;
@@ -81,7 +85,11 @@ test("only the closed list joins the card with every or each",
 test("operational core has no host tool bindings or external-driver paths",
   "a native plan must not depend on a Claude tool name, skill interpolation or external Codex launch",
   () => {
-    const bad = core.filter((name) => hostBindings.test(outsideHostSections(fs.readFileSync(path.join(dir, name), "utf8"))));
+    const modulePages = ["modules/adapter/README.md", "modules/adapter/external.md", "modules/workspace/README.md"];
+    const bad = [
+      ...core.filter((name) => hostBindings.test(outsideHostSections(fs.readFileSync(path.join(dir, name), "utf8")))),
+      ...modulePages.filter((rel) => hostBindings.test(outsideHostSections(fs.readFileSync(path.join(ROOT, rel), "utf8")))),
+    ];
     return bad.length === 0 || `host binding in ${bad.join(", ")}`;
   });
 
@@ -114,11 +122,11 @@ test("every operational link resolves within an installed plugin",
     return bad.length === 0 || bad.join("; ");
   });
 
-test("the capture recipe works with only the orchestration skill installed",
+test("the capture recipe works with only the orchestration skill and shared modules installed",
   "native checks must not require the external adapter; the full output and true failure survive",
   () => {
     const cwd = nativeCopy(), ledger = path.join(cwd, "checks.jsonl");
-    const rel = /<skill-dir>\/(scripts\/capture-check\.mjs)/.exec(pageOf("launch.md"))?.[1];
+    const rel = /<skill-dir>\/(\.\.\/\.\.\/modules\/workspace\/capture-check\.mjs)/.exec(pageOf("launch.md"))?.[1];
     if (!rel) return "no capture recipe";
     const p = run(path.join(cwd, rel), ["--label", "failing check", "--ledger", ledger, "--", "printf 'one\\ntwo\\n'; exit 7"], cwd);
     const record = JSON.parse(fs.readFileSync(ledger, "utf8").trim());
@@ -130,7 +138,7 @@ test("an explicit temporary root contains the capture artifacts",
   "a user-restricted temporary scope must not leak logs into the default runtime folder",
   () => {
     const cwd = fs.realpathSync(nativeCopy()), ledger = path.join(cwd, "scoped.jsonl");
-    const p = run(path.join(cwd, "scripts/capture-check.mjs"),
+    const p = run(path.join(cwd, "../../modules/workspace/capture-check.mjs"),
       ["--label", "scoped", "--ledger", ledger, "--", "printf 'bounded\\n'"], cwd,
       { env: { ...process.env, TMPDIR: cwd } });
     const record = JSON.parse(fs.readFileSync(ledger, "utf8").trim());
@@ -142,7 +150,7 @@ test("a failed pipeline stays failed in a native check",
   "reading a short tail must not turn a failing stage into successful evidence",
   () => {
     const cwd = nativeCopy(), ledger = path.join(cwd, "pipeline.jsonl");
-    const p = run(path.join(cwd, "scripts/capture-check.mjs"), ["--label", "pipeline", "--ledger", ledger,
+    const p = run(path.join(cwd, "../../modules/workspace/capture-check.mjs"), ["--label", "pipeline", "--ledger", ledger,
       "--", "(printf 'bad\\n'; exit 9) | cat"], cwd);
     return p.status === 9 && /EXIT=9/.test(p.stdout) || `exit=${p.status}; ${p.stdout}`;
   });
@@ -170,7 +178,7 @@ test("native header leakage is caught without importing an integration's vocabul
 test("the shipped schema implements the shared return",
   "every external transport returns the common five fields through one installed contract",
   () => {
-    const schema = JSON.parse(fs.readFileSync(path.join(ROOT, "skills/orchestrate/schemas/five-fields.schema.json"), "utf8"));
+    const schema = JSON.parse(fs.readFileSync(path.join(ROOT, "modules/adapter/five-fields.schema.json"), "utf8"));
     const fields = [...pageOf("results.md").matchAll(/^ {4}(status|result|evidence|artifacts|open):/gm)].map((m) => m[1]);
     return JSON.stringify([...schema.required].sort()) === JSON.stringify(fields.sort())
       && schema.additionalProperties === false;
@@ -185,7 +193,7 @@ test("every entry point that runs an external adapter under Codex names the Luna
       if (!/Luna[^.]*`medium`/.test(text)) bad.push(`${rel} does not name the Luna relay at medium effort`);
       if (/signal that driver/.test(text)) bad.push(`${rel} offers a hand-made signal as the Stop`);
     }
-    const shared = fs.readFileSync(path.join(dir, "references/external.md"), "utf8");
+    const shared = fs.readFileSync(path.join(ROOT, "modules/adapter/external.md"), "utf8");
     if (!/never run it from your own shell/.test(shared)) bad.push("the shared page does not forbid a root --run");
     if (!shared.includes("--stop") || !shared.includes("--handback")) bad.push("the shared page lacks --stop or --handback");
     return bad.length === 0 || bad.join("; ");
@@ -263,7 +271,14 @@ test("the five tier words are one list: card.mjs TIERS, each host's models table
     const check = (r) => tierProblems(r, capacity);
     problems.push(...mutates(check, rows, (r) => ({ ...r, "claude/references/models.md": r["claude/references/models.md"].map((w) => (w === "strong" ? "mid" : w)) }), "strong renamed in the Claude models table"));
     problems.push(...mutates(check, rows, (r) => ({ ...r, "codex/references/models.md": r["codex/references/models.md"].slice(1) }), "a tier row dropped from the Codex models table"));
-    if (capacity) problems.push(...mutates((c) => tierProblems(rows, c), capacity, (t) => t.replace(/\bcheap tier\b/g, "economy tier"), "cheap renamed in Capacity and models"));
+    if (capacity) {
+      problems.push(...mutates((c) => tierProblems(rows, c), capacity, (t) => t.replace(/\bcheap tier\b/g, "economy tier"), "cheap renamed in Capacity and models"));
+      if (!/coordinator's effort/i.test(capacity)) problems.push("'Capacity and models' drops the coordinator's effort default");
+    }
+    const adapterReadme = fs.readFileSync(path.join(ROOT, "modules/adapter/README.md"), "utf8");
+    if (!/defaulting to the coordinator's effort/i.test(adapterReadme)) problems.push("modules/adapter/README.md drops the coordinator's effort default");
+    if (!/variants=none/i.test(adapterReadme) || !/omit `EFFORT:`\/`VARIANT:`/.test(adapterReadme))
+      problems.push("modules/adapter/README.md drops the no-variant omission exception");
     return problems.length === 0 || problems.join("; ");
   });
 

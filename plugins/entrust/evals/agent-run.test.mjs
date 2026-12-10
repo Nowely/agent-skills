@@ -1146,7 +1146,7 @@ test("--new makes the mailbox for every agent and says where; it takes <tmp>/ent
   });
 
 test("--run always hands the driver its mailbox, making one for a directory an older --new left without it; the launch-only form hands it none",
-  "no flag decides the arming: the wrapper's call is where a caller is waiting to answer, so its runs always have a mailbox, while the launch-only form swarm uses has nobody to answer and declines at once as before",
+  "no flag decides the arming: the wrapper's call is where a caller is waiting to answer, so its runs always have a mailbox, while the launch-only form has nobody to answer and declines at once as before",
   async () => {
     const problems = [];
     const { dir, state, report } = fresh();

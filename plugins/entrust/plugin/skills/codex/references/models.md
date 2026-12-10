@@ -1,10 +1,10 @@
 # Codex's models by tier
 
 This table names the Codex model for each tier, as a `MODEL:` line and a
-native Codex subagent take it, with indicative `EFFORT:` values for other uses. In orchestrate the
-[default model and effort](../../orchestrate/SKILL.md#capacity-and-models) take precedence. Its last row is no
+native Codex subagent take it, with indicative `EFFORT:` values for other uses. The active workflow's `## Agents`
+table or [shared adapter policy](../../../modules/adapter/README.md#unavailability-tiers-and-effort) takes precedence. Its last row is no
 tier: it is the host's smallest model, which relays an external agent's run, as the shared call page's
-[Run it](../../orchestrate/references/external.md#3-run-it) says.
+[Run it](../../../modules/adapter/external.md#3-run-it) says.
 
 | Tier | Model | `MODEL:` | `EFFORT:` |
 | --- | --- | --- | --- |

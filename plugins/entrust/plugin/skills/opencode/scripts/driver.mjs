@@ -14,9 +14,9 @@ import { Client } from "./client.mjs";
 import { splitModel, modelKey, digest, id, sleep, atomicJson, readJson } from "./config.mjs";
 import { startLocalServer } from "./local-server.mjs";
 import { startObserver, ownMessages } from "./observe.mjs";
-import { deadlineMs, mailboxProblem, openMailbox } from "../../orchestrate/scripts/mailbox.mjs";
-import { stateDirectory } from "../../keeper/scripts/run.mjs";
-import { git, guardedTarget, makeWorktree, passwdHome, rightsScope, scopeWithin, standingRules, worktreeFacts, writeRootProblem } from "../../orchestrate/scripts/drivers.mjs";
+import { deadlineMs, mailboxProblem, openMailbox } from "../../../modules/adapter/mailbox.mjs";
+import { stateDirectory } from "../../../modules/workspace/run.mjs";
+import { git, guardedTarget, makeWorktree, passwdHome, rightsScope, scopeWithin, standingRules, worktreeFacts, writeRootProblem } from "../../../modules/adapter/drivers.mjs";
 import {
   EXIT, parsePrompt, validateOutput, extractJson, envelope, decisionsOf, canonical, within,
   commandEvidence, expectation, READ_TOOLS,
@@ -295,7 +295,7 @@ function editScope(scope, payload, cwd, guard) {
 // ---------------------------------------------------------------------------------------------
 // Approval mailbox
 
-// Settles q, its record first (orchestrate/scripts/mailbox.mjs). Returns whether the record holds it; with no
+// Settles q, its record first (modules/adapter/mailbox.mjs). Returns whether the record holds it; with no
 // mailbox there is nothing to record.
 function settleRequestFile(ctx, q, settlement) {
   if (ctx.box) { const held = ctx.box.settle(q, settlement); noteWait(ctx); return held; }
@@ -648,7 +648,7 @@ async function awaitTurn(ctx, inputID) {
   }
 }
 
-// The shared standing rules (orchestrate/scripts/drivers.mjs) in OpenCode's terms. The shell tool is allowed without
+// The shared standing rules (modules/adapter/drivers.mjs) in OpenCode's terms. The shell tool is allowed without
 // approval and is not constrained by the edit/write tool rules or their roots.
 function runRules(ctx) {
   const roots = ctx.roots ?? [];

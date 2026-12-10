@@ -1,16 +1,14 @@
 #!/usr/bin/env node
-// Behavioral checks for the keeper-owned run workspace CLI/API (skills/keeper/scripts/run.mjs), the orchestrate
-// temp-dir compatibility forwarder, and structural contracts for the analyst and keeper skills.
+// Behavioral checks for the shared workspace module CLI/API (modules/workspace/run.mjs)
+// and structural contracts for analyst and the shared adapter/workspace modules.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import * as runMod from "../plugin/skills/keeper/scripts/run.mjs";
-import * as tempDirFwd from "../plugin/skills/orchestrate/scripts/temp-dir.mjs";
+import * as runMod from "../plugin/modules/workspace/run.mjs";
 import { ROOT, registry, runCases, spawnNode, summarize, tempDir } from "./lib/harness.mjs";
 
 const { cases: CASES, test } = registry();
-const RUN_CLI = path.join(ROOT, "skills/keeper/scripts/run.mjs");
-const TEMP_DIR_FWD = path.join(ROOT, "skills/orchestrate/scripts/temp-dir.mjs");
+const RUN_CLI = path.join(ROOT, "modules/workspace/run.mjs");
 const PLUGIN_VERSION = JSON.parse(fs.readFileSync(path.join(ROOT, ".claude-plugin/plugin.json"), "utf8")).version;
 
 const runCliProc = (args, { tmp, cwd, env = {}, unsetEnv = ["ENTRUST_TEMP_CONTEXT"] } = {}) =>
@@ -59,6 +57,7 @@ test("scripts/run.mjs init creates and reuses run workspace and validates --run"
     const agentScope = path.join(runPath, "agents", "agent-123");
     fs.mkdirSync(agentScope, { recursive: true });
     fs.writeFileSync(path.join(agentScope, runMod.TEMP_OWNER), JSON.stringify({ version: 1, kind: "agents", pid: process.pid }) + "\n");
+    fs.writeFileSync(path.join(runPath, "contract.md"), "# Saved contract\n");
     const rNarrow = await runCliProc(["init"], {
       tmp: agentScope,
       cwd: proj,
@@ -67,6 +66,26 @@ test("scripts/run.mjs init creates and reuses run workspace and validates --run"
     });
     if (rNarrow.code !== 0 || rNarrow.out.trim() !== fs.realpathSync(runPath)) {
       return `init returned narrowed agent scope instead of run dir: out=${rNarrow.out} err=${rNarrow.err}`;
+    }
+    for (const [label, childCtx] of [["parent-scope", ctx], ["agent-scope", { ...ctx, scope: fs.realpathSync(agentScope) }]]) {
+      const rNarrowLatest = await runCliProc(["latest"], {
+        tmp: agentScope,
+        cwd: proj,
+        unsetEnv: [],
+        env: { ENTRUST_TEMP_CONTEXT: JSON.stringify(childCtx) },
+      });
+      if (rNarrowLatest.code !== 0 || rNarrowLatest.out.trim() !== `RUN=${fs.realpathSync(runPath)}\nARTIFACTS=contract.md`) {
+        return `latest failed under narrowed TMPDIR (${label}): code=${rNarrowLatest.code} out=${JSON.stringify(rNarrowLatest.out)} err=${rNarrowLatest.err}`;
+      }
+      const rNarrowList = await runCliProc(["list"], {
+        tmp: agentScope,
+        cwd: proj,
+        unsetEnv: [],
+        env: { ENTRUST_TEMP_CONTEXT: JSON.stringify(childCtx) },
+      });
+      if (rNarrowList.code !== 0 || !rNarrowList.out.includes(` | ${fs.realpathSync(runPath)} | contract.md`)) {
+        return `list failed under narrowed TMPDIR (${label}): code=${rNarrowList.code} out=${JSON.stringify(rNarrowList.out)} err=${rNarrowList.err}`;
+      }
     }
 
     const otherProj = path.join(base, "other-proj");
@@ -79,6 +98,15 @@ test("scripts/run.mjs init creates and reuses run workspace and validates --run"
     });
     if (rForeignCtx.code !== 0 || rForeignCtx.out.trim() === fs.realpathSync(runPath)) {
       return `init reused foreign project context: out=${rForeignCtx.out}`;
+    }
+    const rForeignLatest = await runCliProc(["latest"], {
+      tmp: agentScope,
+      cwd: otherProj,
+      unsetEnv: [],
+      env: { ENTRUST_TEMP_CONTEXT: JSON.stringify({ ...ctx, scope: fs.realpathSync(agentScope) }) },
+    });
+    if (rForeignLatest.code !== 0 || rForeignLatest.out.trim() !== "RUN=none\nARTIFACTS=none") {
+      return `latest leaked foreign project under narrowed TMPDIR: out=${JSON.stringify(rForeignLatest.out)}`;
     }
 
     const deletedRun = (await runCliProc(["init"], { tmp, cwd: proj })).out.trim();
@@ -341,27 +369,8 @@ test("scripts/run.mjs JS API preserves context, findRunDir, and stateDirectory i
     }
   });
 
-test("orchestrate/scripts/temp-dir.mjs forwards all exports and CLI subcommands",
-  "retiring orchestrate scripts keep working through temp-dir.mjs until orchestrate is removed",
-  async () => {
-    const required = [
-      "TEMP_KINDS", "TEMP_OWNER", "TEMP_CONTEXT", "PATH_KEY", "KNOWN_ARTIFACTS", "STATE_DIR_NAME",
-      "stateDirectory", "findRunDir", "createTempContext", "initRun", "listRuns", "latestRun",
-      "createAgentTemp", "agentTempAncestor", "createTempDir", "runCli",
-    ];
-    for (const k of required) {
-      if (tempDirFwd[k] !== runMod[k]) return `temp-dir.mjs did not re-export exact ${k}`;
-    }
-    const { tmp, proj } = makeWorkspace();
-    const rRun = await spawnNode([TEMP_DIR_FWD, "run"], { cwd: proj, unsetEnv: ["ENTRUST_TEMP_CONTEXT"], env: { TMPDIR: tmp } }).done;
-    const rCln = await spawnNode([TEMP_DIR_FWD, "cleanup"], { cwd: proj, unsetEnv: ["ENTRUST_TEMP_CONTEXT"], env: { TMPDIR: tmp } }).done;
-    if (rRun.code !== 0 || JSON.parse(rRun.out).version !== 1) return `temp-dir.mjs run failed: ${rRun.err}`;
-    if (rCln.code !== 0 || !rCln.out.trim().endsWith("/listing.json")) return `temp-dir.mjs cleanup failed: ${rCln.err}`;
-    return true;
-  });
-
 test("analyst SKILL.md fulfills mode, agent, workspace, and contract interface invariants",
-  "analyst must remain model-invocable without agents/openai.yaml and link host model tables and keeper workspace contracts",
+  "analyst must remain model-invocable without agents/openai.yaml and link host model tables and shared workspace contracts",
   () => {
     const skillDir = path.join(ROOT, "skills/analyst");
     const text = fs.readFileSync(path.join(skillDir, "SKILL.md"), "utf8");
@@ -372,27 +381,27 @@ test("analyst SKILL.md fulfills mode, agent, workspace, and contract interface i
       [!fs.existsSync(path.join(skillDir, "agents/openai.yaml")), "analyst should not ship agents/openai.yaml"],
       [/^## Modes$/m.test(text) && text.includes("`Interactive`") && text.includes("`Delegated`"), "Interactive/Delegated modes missing"],
       [/^## Agents$/m.test(text) && text.includes("../claude/references/models.md") && text.includes("../codex/references/models.md"), "Agents tier links missing"],
-      [text.includes("../keeper/references/run.md#contractmd-schema") && text.includes("../keeper/scripts/run.mjs"), "keeper run workspace / contract schema link missing"],
+      [text.includes("../../modules/workspace/README.md#contractmd-schema") && text.includes('PLUGIN_ROOT="$(cd -P -- "<skill-dir>/../.." && pwd -P)"') && text.includes("$PLUGIN_ROOT/modules/workspace/run.mjs"), "workspace module / contract schema link missing"],
       [text.includes("`Status: gaps`") && text.includes("`Status: ready`") && text.includes("`Status: draft`"), "contract status markers missing"],
     ];
     const failed = checks.find(([ok]) => !ok);
     return failed ? failed[1] : true;
   });
 
-test("keeper SKILL.md fulfills zero-subagent, workspace, and boundary interface invariants",
-  "keeper must remain model-invocable without agents/openai.yaml, define Save/Restore/List, and link cleanup and run schema",
+test("shared adapter and workspace modules own their READMEs and removed keeper/swarm skills stay absent",
+  "shared runtime and workspace contracts must live under modules/ as non-skill modules without resurrecting removed skill wrappers",
   () => {
-    const skillDir = path.join(ROOT, "skills/keeper");
-    const text = fs.readFileSync(path.join(skillDir, "SKILL.md"), "utf8");
+    const wsReadme = fs.readFileSync(path.join(ROOT, "modules/workspace/README.md"), "utf8");
+    const adapterReadme = fs.readFileSync(path.join(ROOT, "modules/adapter/README.md"), "utf8");
     const checks = [
-      [/^name: keeper$/m.test(text), "name: keeper missing"],
-      [text.includes(`version: "${PLUGIN_VERSION}"`), `version "${PLUGIN_VERSION}" missing`],
-      [!/^disable-model-invocation:/m.test(text), "keeper must remain model-invocable"],
-      [!fs.existsSync(path.join(skillDir, "agents/openai.yaml")), "keeper should not ship agents/openai.yaml"],
-      [/^## Routes$/m.test(text) && /^## Save$/m.test(text) && /^## Restore$/m.test(text) && /^## List$/m.test(text), "Save/Restore/List sections missing"],
-      [text.includes("](references/run.md)") && text.includes("references/run.md#contractmd-schema") && text.includes("references/run.md#cleanup-and-retention"), "keeper run.md anchor links missing"],
-      [text.includes('"<skill-dir>/scripts/run.mjs"') && text.includes("../cleanup/SKILL.md"), "run.mjs CLI or cleanup link missing"],
-      [text.includes("state.md") && text.includes("contract.md") && text.includes("`Status: draft`") && text.includes("`VCS: none`") && text.includes("`RUNS=none`"), "state.md/contract.md/VCS/RUNS markers missing"],
+      [!fs.existsSync(path.join(ROOT, "skills/keeper")), "skills/keeper should be removed"],
+      [!fs.existsSync(path.join(ROOT, "skills/swarm")), "skills/swarm should be removed"],
+      [!fs.existsSync(path.join(ROOT, "skills/orchestrate/scripts/temp-dir.mjs")), "orchestrate temp-dir forwarder should be removed"],
+      [!fs.existsSync(path.join(ROOT, "skills/orchestrate/scripts/capture-check.mjs")), "orchestrate capture-check forwarder should be removed"],
+      [/^## Contract\.md schema$/im.test(wsReadme) && /^## Checkpoints and recovery$/m.test(wsReadme) && /^## Cleanup and retention$/m.test(wsReadme), "workspace README sections missing"],
+      [wsReadme.includes("`Status: draft`") && wsReadme.includes("`VCS: none`") && wsReadme.includes("`RUN=none`") && wsReadme.includes("`RUNS=none`") && wsReadme.includes("not assessed (no analyst pass)") && wsReadme.includes("../../skills/cleanup/SKILL.md"), "workspace README markers, anti-fabrication rule, or cleanup link missing"],
+      [/^## Provider and model routing$/m.test(adapterReadme) && /^## Unavailability, tiers, and effort$/m.test(adapterReadme) && /^## Skills per invocation$/m.test(adapterReadme), "adapter README sections missing"],
+      [!adapterReadme.includes("](external.md"), "adapter README must not markdown-link external.md (Rule 6)"],
     ];
     const failed = checks.find(([ok]) => !ok);
     return failed ? failed[1] : true;

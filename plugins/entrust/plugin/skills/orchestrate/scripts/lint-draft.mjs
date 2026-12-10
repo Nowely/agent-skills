@@ -13,7 +13,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
-import { adapters } from "./adapters.mjs";
+import { adapters } from "../../../modules/adapter/adapters.mjs";
 import { FIVE } from "./five-label.mjs";
 
 export const MAX_WORDS = 400;

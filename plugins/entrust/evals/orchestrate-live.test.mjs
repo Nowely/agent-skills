@@ -109,7 +109,7 @@ import {
   sharedOwnerProblems, skillCalls, splitAdmissionProblems, topRowAgents, workflowCalls,
 } from "./lib/gate-checks.mjs";
 import { parseReceipts } from "../plugin/skills/orchestrate/scripts/lint-draft.mjs";
-import { createTempDir } from "../plugin/skills/keeper/scripts/run.mjs";
+import { createTempDir } from "../plugin/modules/workspace/run.mjs";
 
 const { cases: CASES, test } = registry();
 
@@ -266,7 +266,7 @@ function untaggedAgentCalls(text) {
   return found;
 }
 
-// `<state>/orchestrate/<project-slug>/<run>/`, where the slug is the working directory's
+// `<state>/external/<project-slug>/<run>/`, where the slug is the working directory's
 // absolute path with every character that is not a letter or a digit replaced by `-`. Both spellings of
 // that path are tried: a macOS temp directory is reached through /var and resolves to /private/var, and
 // the session's own cwd decides which one the slug was built from.
@@ -283,7 +283,7 @@ const runDirs = (scratch) => {
   const out = [];
   for (const id of pluginDataDirs())
     for (const slug of slugs) {
-      const d = path.join(id, "orchestrate", slug);
+      const d = path.join(id, "external", slug);
       try { for (const n of fs.readdirSync(d)) out.push(path.join(d, n)); } catch {}
     }
   return out;
@@ -501,7 +501,7 @@ function planProblems({ s, scratch, head0, codexPlanned }) {
 
 // --------------------------------------------------------------- the run assertions
 
-const SCHEMA_FILE = path.join(ROOT, "skills", "orchestrate", "schemas", "five-fields.schema.json");
+const SCHEMA_FILE = path.join(ROOT, "modules", "adapter", "five-fields.schema.json");
 const readJsonFile = (f) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return null; } };
 
 // What a run left: each agent's prompt file and report under the run directories, keyed by the agent's
@@ -852,7 +852,7 @@ test("the full run under Opus: plan, go, run",
     if (!s2.msgs.length) return kept(dir, `turn 2 produced no stream (exit ${t2.code}${t2.killed ? ", killed at the timeout" : ""}): ${t2.err.trim().slice(-400)}`);
 
     const dirs = runDirs(scratch);
-    if (!dirs.length) problems.push("no `orchestrate/<project-slug>/<run>/` was created under any plugin data directory");
+    if (!dirs.length) problems.push("no `external/<project-slug>/<run>/` was created under any plugin data directory");
     problems.push(...runDirProblems(dirs));
     // Nothing to ignore any more, and that is the property: the run directory is outside the tree, so no
     // artifact of it can reach the scratch's `git status` and no ignore file has to keep it out.
