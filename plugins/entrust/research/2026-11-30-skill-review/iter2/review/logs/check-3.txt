@@ -1,6 +1,0 @@
-warning: route 1 step 10: confirmedBy cites a run at 57819fb, not the reviewed head 08ee1d4: the page shows it as a run on other code
-warning: route 2 step 7: confirmedBy cites a run at ddd83ad, not the reviewed head 08ee1d4: the page shows it as a run on other code
-warning: route 2 step 11: confirmedBy cites a run at ddd83ad, not the reviewed head 08ee1d4: the page shows it as a run on other code
-warning: route 2 step 12: confirmedBy cites a run at ddd83ad, not the reviewed head 08ee1d4: the page shows it as a run on other code
-warning: 16 of 25 places the script found in the changed code are on no route (function read at plugins/entrust/plugin/skills/rnd/scripts/check.mjs:33; function lineCount at plugins/entrust/plugin/skills/rnd/scripts/check.mjs:34; function lineAt at plugins/entrust/plugin/skills/rnd/scripts/check.mjs:35; call read at plugins/entrust/plugin/skills/claude/scripts/check-skill.mjs:12; call body at plugins/entrust/plugin/skills/claude/scripts/check-skill.mjs:12; call lineAt at plugins/entrust/plugin/skills/claude/scripts/check-skill.mjs:30; …): follow those that are behaviour through more than one place, or leave them
-Review data matches the diff.

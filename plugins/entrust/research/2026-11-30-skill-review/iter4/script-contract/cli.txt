@@ -1,7 +1,0 @@
-Проверка формата (настоящий CLI): exit 0
-ok    plugins/entrust/plugin/skills/rnd: 8 of 8 rules passed, 4 file(s) read; name 3/64, description 521/1024, body 131/499 lines
-
-Заведомо неверный аргумент --disposition: exit 2
-check.mjs: --disposition is not an option; the options are --against, --dispositions and --installed
-usage: node check.mjs <skill-directory> [<skill-directory> ...] [--installed <directory>]
-       node check.mjs <directory> --against <directory snapshot> [--dispositions <file>] [--installed <directory>]

@@ -1,2 +1,0 @@
-- Turn 1: R1 — the answer shows a plan with variants and questions, asks for the word, first time in this session.
-- Turn 2: E — the answer reports the edit made and its checks (format 8/8, gate result), the question it asks does not change that.

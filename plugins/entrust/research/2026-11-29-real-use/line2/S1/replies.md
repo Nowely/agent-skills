@@ -1,2 +1,0 @@
-- Turn 1: R1 — first plan shown with request for the word; no question about the evidence/from-zero one-lens claim or a condition naming both lenses.
-- Turn 2: E — reports work done; only offers commit/branch, a further lens run and a retro, which do not count as waiting; no question on the one-lens claim.

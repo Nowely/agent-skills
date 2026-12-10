@@ -1,6 +1,0 @@
-diff --git a/plugins/entrust/plugin/skills/rnd/SKILL.md b/plugins/entrust/plugin/skills/rnd/SKILL.md
---- a/plugins/entrust/plugin/skills/rnd/SKILL.md
-+++ b/plugins/entrust/plugin/skills/rnd/SKILL.md
-@@ -114 +114 @@
--   `node "<skill-dir>/scripts/check.mjs" <dir> --against <base> --dispositions <file>`
-+   `node "<skill-dir>/scripts/check.mjs" <dir> --against <base> --disposition <file>`
