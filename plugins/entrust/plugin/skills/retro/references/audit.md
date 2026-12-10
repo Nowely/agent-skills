@@ -93,7 +93,7 @@ its row says, and no lens reads another's return. Pre-edit design lenses (`from 
 |---|---|---|---|---|
 | evidence | the work ran sessions under a rule written before them | `Run` (post-run audit) | the skill, the record, the rule and its marks, every session's outputs and transcript | nothing more |
 | combinations | the auditor's table lists a thing dropped on judgement | `Run`, after the auditor returns | the skill, the record, the auditor's table of things dropped | nothing more |
-| critic of direction | `Checkpoint`: a [round](../../rnd/references/writing.md#rounds)'s regressions are half its findings or more, or a planned zoom-out checkpoint; `Run`: `evidence`'s and `from zero`'s conditions both hold | `Checkpoint` before another edit pass, or `Run` | the user's messages and the plan; then each of these where the run has it: `rounds.md` with each iteration and the fresh agents' reads of it, the rule and its marks, every session's outputs and transcript, the record; the skill last | `answers.md`, nor anything more |
+| critic of direction | `Checkpoint`: a [round](../../rnd/references/writing.md#rounds)'s regressions are half its findings or more, or a planned zoom-out checkpoint; `Run`: `evidence`'s and `from zero`'s conditions both hold | `Checkpoint`: if prior approval covers it, before another pass; else pause and offer before launching; `Run` | the user's messages and the plan; then each of these where the run has it: `rounds.md` with each iteration and the fresh agents' reads of it, the rule and its marks, every session's outputs and transcript, the record; the skill last | `answers.md`, nor anything more |
 
 The critic of direction asks where the result came from, what keeps the work on track rather than chasing local fixes,
 and what to do next; its own row, not `evidence`'s or `from zero`'s, says what it reads and must not open.
@@ -149,4 +149,5 @@ The privacy reader reads whole each file of the run directory, each passage attr
 the repository or leave the machine, and any draft `Corpus` report before it goes out. Its question: does any line
 carry what the user has not already made public, alone or joined with what is public? It names each line that carries
 something of the user or of the run, and marks it `private`, or `public` with the place the user made it so. Each
-`private` line is removed or put to the user; what was removed goes beside the report.
+`private` line is removed or put to the user; summarize what was removed beside the report by category and count
+(or local run-directory path and line), never echoing the redacted text into an outgoing response or repository file.

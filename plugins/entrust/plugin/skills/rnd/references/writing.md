@@ -81,5 +81,5 @@ round: `round | iteration | returns | findings | regressions`, where regressions
 it wrote or changed. The plan names where a run stops.
 
 When a round's regressions are half its findings or more—or at a planned zoom-out checkpoint between iterations—invoke
-[retro](../../retro/SKILL.md) in `Checkpoint` mode (`critic of direction`, `top` tier) and wait for the user's word
-before starting another edit pass.
+[retro](../../retro/SKILL.md) in `Checkpoint` mode (`critic of direction`, `top` tier): start it immediately if prior
+plan approval covers it, otherwise pause to offer it before launching, with no edit pass until the user answers.

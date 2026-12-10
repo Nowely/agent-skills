@@ -34,8 +34,8 @@ test("the page was read (every case below is sound)",
   "a page that shrank to a stub would pass every negative check; the floor says the file is the page",
   () => Buffer.byteLength(body) >= 2000 || `read ${Buffer.byteLength(body)} bytes of body out of ${PAGE}`);
 
-test("the frontmatter names the skill, allows model invocation, carries a version, decouples from orchestrate, and gates corpus scans on explicit user request",
-  "agents such as rnd invoke retro for checkpoints and post-run audits, while Corpus multi-session reads stay explicitly gated on user confirmation",
+test("the frontmatter names the skill, allows model invocation, carries a version, decouples from orchestrate, gates corpus scans before reading logs, avoids echoing redacted lines, and states the host boundary",
+  "agents such as rnd invoke retro for checkpoints and post-run audits, while Corpus multi-session reads agree scope and wait for go before calling corpus",
   () => {
     const problems = [];
     for (const re of [/^name: retro$/m, /^license: MIT$/m, /^metadata:$/m, /^  version: "\d+\.\d+\.\d+"$/m])
@@ -44,6 +44,17 @@ test("the frontmatter names the skill, allows model invocation, carries a versio
     if (text.includes("../orchestrate/SKILL.md")) problems.push("retro still requires loading orchestrate/SKILL.md");
     if (!/Corpus[\s\S]*only on explicit user request/i.test(text) || !/Run `Corpus` only when the user asks/i.test(text))
       problems.push("Corpus route is not explicitly gated on user request");
+    const corpusSection = text.split("## Reading a corpus")[1]?.split("## The report")[0] ?? "";
+    const goAt = corpusSection.indexOf('wait for `"go"` before running `corpus`');
+    const buildAt = corpusSection.indexOf('node "<skill-dir>/scripts/retro.mjs" <command>');
+    if (goAt < 0 || buildAt < 0 || goAt > buildAt)
+      problems.push("Reading a corpus does not wait for go before calling corpus");
+    if (!text.includes("never echoing the redacted text"))
+      problems.push("privacy reporting rule does not forbid echoing redacted text");
+    if (!/do not read\s+standalone native Codex sessions/.test(text))
+      problems.push("Corpus/Measure host boundary for standalone native Codex sessions is not stated");
+    if (!text.includes("If prior plan approval already covers `critic of direction`"))
+      problems.push("Checkpoint launch rule does not reconcile prior approval with offer confirmation");
     return problems.length === 0 || problems.join("; ");
   });
 
@@ -547,6 +558,56 @@ test("C6b historical prepare-feedback runs are also excluded from default corpor
     if (idx.sessions.map((s) => s.session).join(",") !== sUser) problems.push(`sessions ${JSON.stringify(idx.sessions.map((s) => s.session))}`);
     if (idx.selfRuns.map((s) => s.session).join(",") !== sLegacy) problems.push(`selfRuns ${JSON.stringify(idx.selfRuns.map((s) => s.session))}`);
     problems.push(...expect(r.out, { SESSIONS: "1 loaded=1 cache=1 checkout=0 refusals=0", SELF_RUNS: "1" }));
+    return problems.length === 0 || problems.join("; ");
+  });
+
+test("C6c working sessions that invoke retro after another skill stay in default and --all-sessions corpora while standalone retro stays SELF_RUNS",
+  "mandatory step-8 or checkpoint retro calls inside rnd must not hide working sessions from future retrospectives",
+  async () => {
+    const mixCfg = path.join(world, "config-mixed-self");
+    const mixProj = path.join(mixCfg, "projects", "-work-mixed");
+    const sRndOnly = uuid("b");
+    const sRndRetro = uuid("c");
+    const sStandalone = uuid("d");
+    transcript(path.join(mixProj, `${sRndOnly}.jsonl`), sRndOnly, "/work/mixed", [
+      ["2026-09-25T09:00:00.000Z", human("create a skill")],
+      ["2026-09-25T09:00:01.000Z", load(CACHE("entrust", "0.58.5", "rnd"))],
+    ]);
+    transcript(path.join(mixProj, `${sRndRetro}.jsonl`), sRndRetro, "/work/mixed", [
+      ["2026-09-25T10:00:00.000Z", human("change this skill")],
+      ["2026-09-25T10:00:01.000Z", load(CACHE("entrust", "0.58.5", "rnd"))],
+      ["2026-09-25T10:05:00.000Z", load(CACHE("entrust", "0.58.5", "retro"))],
+    ]);
+    transcript(path.join(mixProj, `${sStandalone}.jsonl`), sStandalone, "/work/mixed", [
+      ["2026-09-25T11:00:00.000Z", typed("<command-name>/entrust:retro</command-name>")],
+      ["2026-09-25T11:00:01.000Z", load(CACHE("entrust", "0.58.5", "retro"))],
+      ["2026-09-25T11:00:02.000Z", load(CACHE("entrust", "0.58.5", "codex"))],
+    ]);
+
+    const problems = [];
+    for (const [slug, args] of [["mixed-default", []], ["mixed-all", ["--all-sessions"]]]) {
+      const r = await run(["corpus", "--slug", slug, ...args], { CLAUDE_CONFIG_DIR: mixCfg });
+      if (r.code !== 0) { problems.push(`${slug} exit ${r.code}: ${r.err.slice(0, 200)}`); continue; }
+      const idx = JSON.parse(fs.readFileSync(path.join(value(r.out, "RUN"), "corpus", "index.json"), "utf8"));
+      const gotSessions = idx.sessions.map((s) => s.session).sort();
+      const wantSessions = [sRndOnly, sRndRetro].sort();
+      if (JSON.stringify(gotSessions) !== JSON.stringify(wantSessions))
+        problems.push(`${slug} sessions ${JSON.stringify(gotSessions)}, expected ${JSON.stringify(wantSessions)}`);
+      if (JSON.stringify(idx.selfRuns.map((s) => s.session)) !== JSON.stringify([sStandalone]))
+        problems.push(`${slug} selfRuns ${JSON.stringify(idx.selfRuns.map((s) => s.session))}`);
+      const mixedEntry = idx.sessions.find((s) => s.session === sRndRetro);
+      if (!mixedEntry || !mixedEntry.loads.some((l) => l.skill === "retro"))
+        problems.push(`${slug} dropped retro load from mixed working session`);
+      problems.push(...expect(r.out, { SESSIONS: "2 loaded=2 cache=2 checkout=0 refusals=0", SELF_RUNS: "1" }));
+    }
+
+    const byId = await run(["corpus", "--slug", "mixed-standalone", "--session", sStandalone], { CLAUDE_CONFIG_DIR: mixCfg });
+    if (byId.code !== 0) problems.push(`--session standalone exit ${byId.code}: ${byId.err.slice(0, 200)}`);
+    else {
+      const idx = JSON.parse(fs.readFileSync(path.join(value(byId.out, "RUN"), "corpus", "index.json"), "utf8"));
+      if (idx.sessions.length !== 1 || idx.sessions[0].session !== sStandalone || idx.sessions[0].self !== true)
+        problems.push(`--session standalone corpus ${JSON.stringify(idx.sessions)}`);
+    }
     return problems.length === 0 || problems.join("; ");
   });
 

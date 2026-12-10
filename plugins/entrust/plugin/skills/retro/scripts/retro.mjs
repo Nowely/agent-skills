@@ -142,12 +142,13 @@ const usage = () => `retro.mjs — the private folder of one /entrust:retro run,
                   its own transcript.
 
 Scope: corpus takes the sessions that loaded entrust or terse (--plugin: that one), or with --all-sessions every
-session with a human message, and never one that loaded this skill's page, the current one included; --version
+session with a human message, leaving out standalone runs of this skill (sessions whose first plugin load is retro or
+prepare-feedback; a working session that loaded another skill first and later called retro stays in scope); --version
 (repeatable; unknown matches a load from a checkout, whose path carries no version), --since and --until (UTC
 dates) and --project (that directory and every directory below it) narrow them. --session restricts the scope to
-the sessions it names and takes each one past every other option, this skill's runs included. Forks of one
+the sessions it names and takes each one past every other option, this skill's standalone runs included. Forks of one
 conversation, the same human messages at the same times, are one task. PLUGINS= and HUMAN_SESSIONS= count tasks
-before the scope, SELF_RUNS= the tasks that loaded this skill, which index.json lists; checkout= counts the
+before the scope, SELF_RUNS= the standalone tasks of this skill, which index.json lists; checkout= counts the
 tasks with a checkout load that every option but --version keeps and no cache load in the --version range keeps
 already, the ones a further --version unknown would add. CODEX_RUNS= counts a REPORT= line in a command's output,
 or a threadId there when the command does not read a file (cat, grep, sed, head, tail, jq and the like; reading a
@@ -388,8 +389,10 @@ function survey(file) {
         if (!b || b.type !== "text" || typeof b.text !== "string" || !b.text.startsWith(LOAD)) continue;
         const l = loadOf(b.text.slice(LOAD.length).split("\n")[0].trim());
         if (!l) continue;
-        if (l.plugin === "entrust" && SELF.has(l.skill)) s.self = true;
-        else s.loads.push({ line, ts, ...l });
+        if (l.plugin === "entrust" && SELF.has(l.skill)) {
+          if (s.self || s.loads.length === 0) s.self = true;
+          else s.loads.push({ line, ts, ...l });
+        } else s.loads.push({ line, ts, ...l });
       }
       continue;
     }
