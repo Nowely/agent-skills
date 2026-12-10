@@ -7,7 +7,7 @@ forensics remain in the repository references and release notes.
 
 ### Changed
 
-- Move default `terse` run directories from `<tmp>/terse-<uuid>-<slug>` to `<tmp>/terse/<project>/run-<slug>-<hex>/`, require `RUN_ROOT` to be absolute, and add `latest [--slug <slug>]` recovery that surfaces upstream `contract.md` and `purpose.md` files.
+- Move default `terse` run directories from `<tmp>/terse-<uuid>-<slug>` to `<tmp>/terse/<project>/run-<slug>-<hex>/`, require `RUN_ROOT` to be absolute, add `latest [--slug <slug>]` recovery surfacing upstream `contract.md` and `purpose.md`, and distinguish verified facts and owner decisions from unconfirmed `draft`/`gaps` proposals.
 
 ## 0.7.3 — 2026-12-10
 

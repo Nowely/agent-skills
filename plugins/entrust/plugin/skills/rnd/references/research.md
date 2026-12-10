@@ -162,9 +162,12 @@ For a confirmatory comparison, write its rule before the measured runs:
 ## The record
 
 The skill's record is where the repository's rules keep the research of the skill this run makes or changes, and on
-Research the skill it studies; `sources.md`, `rounds.md` and [scorecard.md](../../retro/references/audit.md#the-scorecard)
-enter it from the run directory after passing [the privacy reader](../../retro/references/audit.md#the-privacy-reader),
-and a later run reads them there. Where the repository keeps none, they stay in the run directory. On a Create, the
-sources go to `sources.md`, one row each: `source | version or date | read on | whole or in part | what it gives`. A run
-that reads a source again gives it a new row in its own `sources.md`, and `prior art`'s condition reads the latest row
-of each source.
+Research the skill it studies. During a run, `sources.md`, `rounds.md` and
+[scorecard.md](../../retro/references/audit.md#the-scorecard) live in the run directory. What enters the repository's
+record after passing [the privacy reader](../../retro/references/audit.md#the-privacy-reader) follows the repository's
+storage format: distill them into a single flat research note (preserving source rows and provenance that a later run
+reads) where the repository mandates distilled notes, or copy the named files where the repository keeps per-run files.
+Where the repository keeps no research record, they stay in the run directory. On a Create, record each source in the
+run's `sources.md`, one row each: `source | version or date | read on | whole or in part | what it gives`. A run that
+reads a source again gives it a new row, and `prior art`'s condition reads the latest row of each source from the saved
+record (or `sources.md`).

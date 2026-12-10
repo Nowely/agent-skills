@@ -66,7 +66,7 @@ Require every subagent to wait for all shell commands to complete and return **�
   scope.
 
 ### `verifier`
-- Inputs: raw user goal, settled contract, final tree path, required checks—no worker commentary.
+- Inputs: raw user goal, `<run>/contract.md` when present (preserving `Status` and provenance: only verified facts and verbatim owner-confirmed decisions are binding; never enforce open choices or analyst recommendations from a `draft`/`gaps` contract as required), final tree path, required checks—no worker commentary.
 - Run the applicable checks scoped in the brief (mark non-applicable items `N/A` with reason; never expand
   past the agreed check depth):
   1. Inventory of **tracked and untracked** changes (`git status --short` + diff against base).

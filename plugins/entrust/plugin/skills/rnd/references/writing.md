@@ -66,7 +66,7 @@ user accepts starts after the plan's word and before step 3, and no lens reads a
 | Lens | Its condition | It reads | It must not open |
 |---|---|---|---|
 | from zero | a rewrite of a whole skill | the user's messages and the repository as it was before the skill, then the skill | the skill and its record, until its own sketch is written |
-| prior art | a rewrite of a whole skill with a row of `sources.md` read in part; a Change made because a document, tool or study the skill rests on has no row in `sources.md`, a row read in part, or a newer version or date than its row | the skill and each such source, whole | nothing more |
+| prior art | a rewrite of a whole skill with a row of `sources.md` (or the saved research record's source table) read in part; a Change made because a document, tool or study the skill rests on has no row there, a row read in part, or a newer version or date than its row | the skill and each such source, whole | nothing more |
 
 Each lens returns at most five hypotheses, ranked, its own top two marked, each with: the change; the result it would
 move, with its evidence (`1` text says so, `2` independent reader agrees, `3` observed); why the skill as it stands misses

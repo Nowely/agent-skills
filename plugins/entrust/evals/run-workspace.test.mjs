@@ -407,4 +407,27 @@ test("shared adapter and workspace modules own their READMEs and removed keeper/
     return failed ? failed[1] : true;
   });
 
+test("contract.md handoff preserves Status and provenance across analyst, coordinate, design-to-code, and rnd record",
+  "consumers must separate owner-confirmed decisions and verified facts from unconfirmed draft/gaps proposals; analyst interactive mode needs a draft pause; coordinate must justify analyst in one sentence; rnd research records must defer format to repository rules",
+  () => {
+    const readRel = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8");
+    const wsReadme = readRel("modules/workspace/README.md");
+    const analyst = readRel("skills/analyst/SKILL.md");
+    const coordinate = readRel("skills/coordinate/SKILL.md");
+    const briefs = readRel("skills/coordinate/references/briefs.md");
+    const d2c = readRel("skills/design-to-code/SKILL.md");
+    const research = readRel("skills/rnd/references/research.md");
+    const checks = [
+      [wsReadme.includes("**Consumer handoff rule:**") && /never binding acceptance criteria/i.test(wsReadme), "workspace README missing consumer handoff provenance rule"],
+      [/pause at `Status: draft`/i.test(analyst) && /cheapest observation/i.test(analyst) && /never place unconfirmed proposals/i.test(analyst), "analyst SKILL.md missing interactive draft stopping point or proposal separation"],
+      [/state in one sentence the concrete open decision/i.test(coordinate), "coordinate SKILL.md missing 1-sentence justification before offering analyst"],
+      [/with its `Status` and provenance preserved/i.test(coordinate) && !/passing `<run>\/contract\.md` when present as the settled requirements baseline/i.test(coordinate), "coordinate Step 4 must not treat any contract.md as settled baseline"],
+      [/never enforce open choices or analyst recommendations/i.test(briefs), "coordinate briefs.md verifier checklist must not enforce draft/gaps proposals"],
+      [/Status: draft`\/`gaps` as unconfirmed inputs/i.test(d2c), "design-to-code SKILL.md missing draft/gaps unconfirmed distinction"],
+      [/follows the repository's\s+storage format/i.test(research) && /distill them into a single flat research note/i.test(research), "rnd research.md ## The record must defer record shape to repository storage rules"],
+    ];
+    const failed = checks.find(([ok]) => !ok);
+    return failed ? failed[1] : true;
+  });
+
 process.exit(summarize(await runCases(CASES), CASES.length));

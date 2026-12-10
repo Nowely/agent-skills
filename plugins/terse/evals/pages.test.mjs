@@ -258,6 +258,10 @@ test("the shared run recipe creates distinct absolute temporary and supplied dur
     const latestOsTmp = execFileSync(process.execPath, [path.join(ROOT, "scripts/run.mjs"), "latest", "--cwd", sameA],
       { cwd: sameA, env: withoutClaudePaths(os.tmpdir()), encoding: "utf8" });
     if (!latestOsTmp.includes("RUN=none")) problems.push(`os.tmpdir() latest failed: ${latestOsTmp}`);
+    const runDoc = fs.readFileSync(path.join(ROOT, "references/run.md"), "utf8");
+    if (!/Status: ready/.test(runDoc) || !/Status: draft/.test(runDoc) || !/Status: gaps/.test(runDoc)
+        || /read it as settled\s+requirements/i.test(runDoc))
+      problems.push("references/run.md must distinguish Status: ready / owner decisions from draft/gaps proposals");
     return problems.length === 0 || problems.join("; ");
   } catch (e) { return e.message; }
   finally { fs.rmSync(tmp, { recursive: true, force: true }); }
