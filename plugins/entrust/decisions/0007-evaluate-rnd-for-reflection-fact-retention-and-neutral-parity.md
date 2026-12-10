@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-04
 - **Scope:** rnd, scope
-- **Stands at:** [rnd SKILL.md](../plugin/skills/rnd/SKILL.md), [rnd reflection.md](../plugin/skills/rnd/references/reflection.md)
+- **Stands at:** [rnd SKILL.md](../plugin/skills/rnd/SKILL.md), [retro SKILL.md](../plugin/skills/retro/SKILL.md), [retro audit.md](../plugin/skills/retro/references/audit.md)
 
 ## Context & Motivation
 

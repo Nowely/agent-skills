@@ -1,6 +1,6 @@
 # Research: terse
 
-Distilled, privacy-verified empirical findings for `terse`. Raw traces, logs, fetched vendor dumps, and temporary run directories live in OS temp storage outside git per [root ADR-0004](../../../decisions/0004-store-per-plugin-design-adrs-and-distilled-research-only.md); validated by `node scripts/knowledge.test.mjs`.
+Distilled, privacy-verified empirical findings for `terse`. Raw traces, logs, fetched vendor dumps, and temporary run directories live in OS temp storage outside git per [root ADR-0004](../../../decisions/0004-store-per-plugin-design-adrs-and-distilled-research-only.md); validated by `node scripts/knowledge.test.mjs`. New empirical notes carry `- **Models & Host:** <observed model(s), effort, host>` so findings stay scoped to tested model generations rather than tier labels alone.
 
 Historical raw study folders (14 runs before consolidation) are preserved in git history at commit [`e9c9038`](https://github.com/Nowely/agent-skills/tree/e9c90386a8e051736c03fa0a21d8eb1a931e8e62/plugins/terse/research).
 

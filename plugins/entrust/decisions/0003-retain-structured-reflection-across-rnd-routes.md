@@ -1,9 +1,9 @@
 # ADR-0003: Retain structured reflection across rnd routes
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0015](0015-extract-autonomous-retro-skill.md)
 - **Date:** 2026-11-29
 - **Scope:** rnd, reflection
-- **Stands at:** [rnd SKILL.md](../plugin/skills/rnd/SKILL.md), [rnd reflection.md](../plugin/skills/rnd/references/reflection.md)
+- **Stands at:** [rnd SKILL.md](../plugin/skills/rnd/SKILL.md), [retro SKILL.md](../plugin/skills/retro/SKILL.md), [retro audit.md](../plugin/skills/retro/references/audit.md)
 
 ## Context & Motivation
 

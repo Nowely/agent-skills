@@ -3,6 +3,16 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## Unreleased
+
+### Breaking
+
+- Rename `prepare-feedback` to `retro` (removing the old skill name), move private corpus storage to `<state>/retro/`, and allow agents to invoke `retro` for in-session checkpoints and post-run audits while keeping multi-session corpus scans gated on explicit user approval.
+
+### Changed
+
+- Extract post-run reflection, direction critique, and privacy checks from `rnd` into standalone `retro` without loading `orchestrate`, unify `rnd` and `retro` agent tables around host adapter tiers (`cheap`, `top`), and require research reports to record observed models, effort, and host.
+
 ## 0.58.5 — 2026-12-10
 
 - Add `agents/openai.yaml` (`allow_implicit_invocation: false`) to the six explicit-only skills (`advisor`, `cleanup`, `coordinate`, `prepare-feedback`, `review`, `swarm`) so Codex matches `disable-model-invocation: true`.

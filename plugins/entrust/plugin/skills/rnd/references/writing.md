@@ -2,6 +2,10 @@
 
 How rnd writes and changes any skill, this one included.
 
+Contents: [What earns a line](#what-earns-a-line), [dense](#dense), [structured](#structured),
+[a concern beside the work](#a-concern-beside-the-work), [the fresh reader](#the-fresh-reader),
+[removing beats adding](#removing-beats-adding), [pre-edit lenses](#pre-edit-lenses), [rounds](#rounds).
+
 ## What earns a line
 
 - A failure a run showed without it, the user's words or a recorded defect they ask to fix, or, for a new skill, a
@@ -53,3 +57,29 @@ to add.
 
 - Remove a duplicate, then move or link, then reword; add last.
 - The format check owns the mechanical limits and prints each with what the skill uses; no page restates them.
+
+## Pre-edit lenses
+
+A pre-edit lens is offered in the plan when its condition holds or can come to hold, with what it could show. One the
+user accepts starts after the plan's word and before step 3, and no lens reads another's return.
+
+| Lens | Its condition | It reads | It must not open |
+|---|---|---|---|
+| from zero | a rewrite of a whole skill | the user's messages and the repository as it was before the skill, then the skill | the skill and its record, until its own sketch is written |
+| prior art | a rewrite of a whole skill with a row of `sources.md` read in part; a Change made because a document, tool or study the skill rests on has no row in `sources.md`, a row read in part, or a newer version or date than its row | the skill and each such source, whole | nothing more |
+
+Each lens returns at most five hypotheses, ranked, its own top two marked, each with: the change; the result it would
+move, with its evidence (`1` text says so, `2` independent reader agrees, `3` observed); why the skill as it stands misses
+it (file and line); partner change or `"none"`; cheapest refuting test; and cost. When both return, merge duplicates
+preserving every source and disagreement beside each lens's own top two. Show accepted changes as a revised plan.
+
+## Rounds
+
+A round is one iteration of a text and the fresh agents' reads of it; a pass is the edits that answer a round's
+findings and make the next iteration. A run with a second round keeps `rounds.md` in the run directory, one row per
+round: `round | iteration | returns | findings | regressions`, where regressions are findings on a line the pass before
+it wrote or changed. The plan names where a run stops.
+
+When a round's regressions are half its findings or more—or at a planned zoom-out checkpoint between iterations—invoke
+[retro](../../retro/SKILL.md) in `Checkpoint` mode (`critic of direction`, `top` tier) and wait for the user's word
+before starting another edit pass.

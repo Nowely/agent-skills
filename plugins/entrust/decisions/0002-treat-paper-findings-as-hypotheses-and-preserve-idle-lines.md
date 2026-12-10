@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-11-29
 - **Scope:** rnd, review
-- **Stands at:** [rnd writing.md](../plugin/skills/rnd/references/writing.md), [rnd reflection.md](../plugin/skills/rnd/references/reflection.md), [rnd research.md](../plugin/skills/rnd/references/research.md)
+- **Stands at:** [rnd writing.md](../plugin/skills/rnd/references/writing.md), [retro audit.md](../plugin/skills/retro/references/audit.md), [rnd research.md](../plugin/skills/rnd/references/research.md)
 
 ## Context & Motivation
 

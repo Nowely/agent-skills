@@ -25,6 +25,10 @@ Enable a single session coordinator to plan multi-step work, delegate bounded ex
 
 ## Skill Map & Boundaries
 
+### Standalone Agent Tables
+
+Standalone multi-agent skills (`rnd`, `retro`) keep their own domain `## Agents` table (`| Agent | Runs when | Start | Tier | Brief |`) mapped directly to the host adapters' tier tables (`claude/references/models.md`, `codex/references/models.md`: `bulk`, `cheap`, `strong`, `top`) rather than sharing a cross-skill central role registry or reloading `orchestrate`.
+
 ### Orchestration & Coordination
 
 | Skill | Responsibility | Boundary |
@@ -40,9 +44,9 @@ Enable a single session coordinator to plan multi-step work, delegate bounded ex
 | Skill | Responsibility | Boundary |
 | --- | --- | --- |
 | [`review`](plugin/skills/review/SKILL.md) | Evidence-grounded review across behavior, necessity, design, and tests (`multi` by default for unreviewed whole skills; single reviewer for code or continuation updates), with optional interactive HTML UI. | Evaluates changes and skill meanings without silently rewriting the author's branch. |
-| [`rnd`](plugin/skills/rnd/SKILL.md) | Portable method for researching, evaluating, retro-auditing, creating, or revising agent skills under structural checks, fresh readers, and post-run reflection audits. | Repository-agnostic workflow; must not embed repo-specific storage paths inside its installed payload. |
+| [`rnd`](plugin/skills/rnd/SKILL.md) | Portable method for researching, evaluating, creating, or revising agent skills under pre-edit design lenses, structural checks, and fresh readers, delegating iteration checkpoints and step-8 audits to `retro`. | Repository-agnostic workflow; must not embed repo-specific storage paths inside its installed payload. |
 | [`design-to-code`](plugin/skills/design-to-code/SKILL.md) | Numeric layout/frame verification loop comparing live renders against design packs, overflow sweeps, and explicit deviation ledgers. | Targets Figma/screenshot fidelity and CSS layout invariants; does not invent visual design. |
-| [`prepare-feedback`](plugin/skills/prepare-feedback/SKILL.md) | Extracts sanitized interaction episodes from local host session stores and runs an independent privacy check before report output. | Read-only extraction for retrospectives; leaves skill evaluation and edits to `rnd` and `AGENTS.md`. |
+| [`retro`](plugin/skills/retro/SKILL.md) | Autonomous, agent- and user-invocable skill for mid-run direction zoom-out checkpoints (`Checkpoint`), post-run audits (`Run`), single-session telemetry (`Measure`), and user-confirmed multi-session retrospectives (`Corpus`) with independent privacy checks. | Standalone without `orchestrate`; edits no skill/code files; runs `Corpus` scans only on explicit user request. |
 | [`cleanup`](plugin/skills/cleanup/SKILL.md) | Enumerates and removes stale `entrust` temp/state artifacts on the local machine with user confirmation. | Local maintenance only; never alters git working trees or plugin installations. |
 
 ### Host Adapters
