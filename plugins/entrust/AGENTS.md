@@ -1,11 +1,11 @@
 # entrust — plugin instructions
 
-Read alongside the root [`AGENTS.md`](../../AGENTS.md).
+Read alongside the root [`AGENTS.md`](../../AGENTS.md), [`DESIGN.md`](DESIGN.md), and [`decisions/README.md`](decisions/README.md).
 
 ## Rules
 
 - **Skill-check ownership:** Root `scripts/skills.test.mjs` imports the shared skill rules from `plugin/skills/rnd/scripts/check.mjs` and Claude-specific rules from `plugin/skills/claude/scripts/check-skill.mjs`. Changing either file changes repository-wide skill checks and ships with an `entrust` release.
-- **Research runs:** A run (of `rnd`, or any research under `orchestrate`) creates a folder under `plugins/entrust/research/<date>-<slug>/` only when it produces a record file ([`reflection.md#the-record`](plugin/skills/rnd/references/reflection.md#the-record)), writes it in the run's temporary directory, and moves it into the tree after the privacy read. Keep iterations as separate numbered files; where the owner has allowed commits, commit each round's evidence before the next round. Add the run's row to [`research/README.md`](research/README.md) in the same commit.
+- **Research runs:** Write temporary run files (prompts, transcripts, raw HTML/PNG outputs) strictly in OS temp storage outside the git tree ([ADR-0006](decisions/0006-isolate-temporary-run-dirs-and-record-distilled-outcomes.md)). Commit only a concise, privacy-verified distilled research note (`plugins/entrust/research/YYYY-MM-DD-<slug>.md`) after checking for home paths, session IDs/titles, and verbatim private owner quotes ([root ADR-0004](../../decisions/0004-store-per-plugin-design-adrs-and-distilled-research-only.md)), and update [`research/README.md`](research/README.md) when adding one.
 
 ## Checks
 

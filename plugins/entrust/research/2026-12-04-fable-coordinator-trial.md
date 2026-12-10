@@ -1,0 +1,19 @@
+# Fable Coordinator Trial (Stage 2 Status)
+
+- **Date:** 2026-12-04
+- **Scope:** `entrust:orchestrate` (`plugins/entrust/plugin` at `57be7c5` / `0.55.1`), coordinator model selection
+- **Status:** Stage 2 offline decision-point comparison complete; Stage 1 postponed; Stage 3 live run pending.
+
+## Design & Protocol
+
+Evaluated whether a **Fable** coordinator matches or outperforms an **Opus** coordinator on architectural/orchestration decisions using `orchestrate` unchanged. Stage 2 isolated **`11` frozen closed-choice decision points** in an external scratch bench (avoiding repo leakage of recorded answers).
+
+## Stage 2 Outcome
+
+- **Raw letter-keyed total (`8` scored points):** **Fable `8 / 8`** vs **Opus `5 / 8`**.
+- **Reason-adjusted delta:** Three scored points were keyed directly to historical coordinator recommendations accepted by the owner (matching by construction). Evaluating underlying rationales showed `DP5` had no practical distinction, narrowing the real model difference strictly to **`DP1` and `DP4`**.
+- **Limits:** Offline closed-choice decision points measure isolated single-turn judgment (`n = 1` setup), not multi-turn coordinator discipline, cost variance, or compaction recovery (`2026-12-03-coordinator-efficiency.md` noted `1` live Fable session required `5` owner corrections).
+
+## Next Step
+
+Run Stage 3 on a live `orchestrate` task under Fable coordination and inspect session metrics via [`prepare-feedback`](../plugin/skills/prepare-feedback/SKILL.md) before generalizing coordinator tier recommendations.

@@ -8,7 +8,7 @@ releases. Never move or recreate a published tag, and never publish from an uncl
 **A request to release is the go-ahead.** When the owner asks for a release, it starts at once and runs to the end.
 The request covers the push, the PR, the squash merge, the tag and the GitHub release: no further approval, no
 waiting on CI, and no rerun of the suites, which run throughout development
-([D7](DECISIONS.md#d7-a-release-starts-when-the-owner-asks-for-it-and-runs-to-the-end-without-waiting-on-ci-ci-on-main-never-holds-it)).
+([ADR-0003](decisions/0003-ship-releases-on-owner-request-without-waiting-on-ci.md)).
 The checks below take seconds. A CI result already known when the release starts, green or red, goes into the report;
 it does not hold the release. Token-spending or live checks (`fidelity.test.mjs --require-live`,
 `orchestrate-live.test.mjs`, `clarity` trigger runs, cross-plugin live probes) run only when the owner asks for them.
@@ -17,8 +17,8 @@ it does not hold the release. Token-spending or live checks (`fidelity.test.mjs 
 
 > **Release notes format:** Write `## Unreleased` for plugin users as short `- ` bullets (<= 400 chars each), optionally
 > under standard headings (`Breaking`, `Added`, `Changed`, `Fixed`, `Removed`, `Deprecated`, `Security`). Keep internal
-> checks/validation sections, `Known issues`, `research/` or `evals/` paths, and internal IDs (`E<n>`, `D<n>`) out of
-> release notes. `release.mjs bump`, `verify`, and `notes` enforce this automatically.
+> checks/validation sections, `Known issues`, `research/`, `evals/`, `decisions/`, or `DESIGN.md` paths, and internal
+> IDs (`E<n>`, `D<n>`, `ADR-<n>`) out of release notes. `release.mjs bump`, `verify`, and `notes` enforce this automatically.
 
 1. **Bump version and changelog** in one command (updates `plugin.json`, every `SKILL.md` `metadata.version`,
    entrust's `driver.mjs` `VERSION` when present, and promotes `## Unreleased` in `CHANGELOG.md`):

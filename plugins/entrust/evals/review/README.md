@@ -13,7 +13,7 @@ calls no model.
 
 ## Cases
 
-Each directory under `cases/` is a small fictional repository with the task its author was given, `brief.md`, in three states: `base/` before the change, `head/` the change as first written, and `clean/` an alternative change. `accept.mjs` checks observable requirements: all checks pass on `clean/`, and `head/` fails exactly those listed in `rubric.json`. A behavior-correct `head/` can have no failing checks and still be difficult to understand. `round.mjs` always prepares both variants; the protocol does not require both. A single-variant or real case needs different preparation. The historical [draft23/25 round](../../research/2026-11-13-review-instead/protocol.md) used only the original private flawed snapshot. Neither the `clean/` label nor passing checks proves that no finding is possible or that its design is the only good one.
+Each directory under `cases/` is a small fictional repository with the task its author was given, `brief.md`, in three states: `base/` before the change, `head/` the change as first written, and `clean/` an alternative change. `accept.mjs` checks observable requirements: all checks pass on `clean/`, and `head/` fails exactly those listed in `rubric.json`. A behavior-correct `head/` can have no failing checks and still be difficult to understand. `round.mjs` always prepares both variants; the protocol does not require both. A single-variant or real case needs different preparation. The historical draft23/25 round used only the original private flawed snapshot. Neither the `clean/` label nor passing checks proves that no finding is possible or that its design is the only good one.
 
 | Case | `head/` | `clean/` |
 |---|---|---|
@@ -70,7 +70,7 @@ A case may carry `probes` in its rubric: changes someone will be asked to make a
    copied package is placed in a directory named `skill`; this does not register it or preserve a
    host-specific skill ID. The operator must install or register it under the intended ID using the host's procedure and
    verify the source, ID and package digest in the host before delivery. The registered package path may
-   differ from the prepared copy. One [OpenCode synthetic attachment preflight](../../research/2026-11-15-opencode-skill-attachment/)
+   differ from the prepared copy. One [OpenCode synthetic attachment preflight](../../research/2026-10-09-host-driver-mechanics.md#2-opencode-v2-migration--prompt-skill-attachment-2026-10-222026-11-15)
    observed a marker from a skill attached separately to the text; it did not test the review package or
    establish delivery on another host or version.
 
@@ -140,13 +140,13 @@ The following selection rule describes the legacy instrument. Do not use control
 reclassify cases in the primary analysis of a new comparison; apply the selection rules in the
 [new protocol](protocol.md).
 
-A case on which the unaided arms already recover measures nothing: `booking-edit` was found whole by reviewers with no instructions, and an implementer given the task alone wrote the same code as one given the skill's review ([the calibration](../../research/2026-11-11-review-skill/terra-design-calibration/README.md)). Before a case counts, run `control` and `task-only` on it three times. If they recover more than half of those runs, the case is a regression case: it stays in the round to show that nothing is lost, and its rows are reported apart from the result. Three runs decide where further measuring is worth its cost; they are no evidence of what the skill does. For a comparison of arms, run five reviews per arm on each admitted first-written form and three on each clean one: the count of lines costs nothing per review, so the reviews are the whole price, and implementers can follow for three of the five. Give the probes to two judges that do not see each other's rulings. Preserve their original files separately. `outcome.mjs` accepts one judge file at a time: use a working copy at `outcome-verdicts.json`, save each judge's outcome JSON/table before evaluating the next, then intersect successful run IDs. Never concatenate the judgments or overwrite their originals. Missing, disputed and unassessed results stay visible; the coordinator records disagreements with both reasons. The [scoped protocol](../../research/2026-11-13-review-instead/protocol.md#independent-judgments-and-aggregation) defines the private static round's separate evidence assessment. `slot-edit` and `profile-phone` were run once as a pilot, which found their tasks and probes ambiguous ([round 4](https://github.com/Nowely/agent-skills/pull/95#issuecomment-6834922569)); the corrected cases have not been run, and whether a judge rules their clean forms more local than their first-written ones is still to be seen.
+A case on which the unaided arms already recover measures nothing: `booking-edit` was found whole by reviewers with no instructions, and an implementer given the task alone wrote the same code as one given the skill's review. Before a case counts, run `control` and `task-only` on it three times. If they recover more than half of those runs, the case is a regression case: it stays in the round to show that nothing is lost, and its rows are reported apart from the result. Three runs decide where further measuring is worth its cost; they are no evidence of what the skill does. For a comparison of arms, run five reviews per arm on each admitted first-written form and three on each clean one: the count of lines costs nothing per review, so the reviews are the whole price, and implementers can follow for three of the five. Give the probes to two judges that do not see each other's rulings. Preserve their original files separately. `outcome.mjs` accepts one judge file at a time: use a working copy at `outcome-verdicts.json`, save each judge's outcome JSON/table before evaluating the next, then intersect successful run IDs. Never concatenate the judgments or overwrite their originals. Missing, disputed and unassessed results stay visible; the coordinator records disagreements with both reasons. Historical scoped static rounds also recorded separate evidence assessments before this ADR-consolidated baseline. `slot-edit` and `profile-phone` were run once as a pilot, which found their tasks and probes ambiguous ([round 4](https://github.com/Nowely/agent-skills/pull/95#issuecomment-6834922569)); the corrected cases have not been run, and whether a judge rules their clean forms more local than their first-written ones is still to be seen.
 
 ## Reading the table (legacy)
 
 On `head` rows, recall is hits plus half the partials over the find items; it measures the listed rubric items, not overall review or solution quality. On `clean` rows, traps and unsupported claims reveal some unnecessary recommendations, but a real new finding must still be judged on evidence. Neither count is folded into recall. `Other valid` counts supported findings the rubric did not list; a case that collects many needs its rubric extended, which starts a new round.
 
-One run per cell shows that the instrument works and little about which arm is better: the same instructions gave different outcomes in consecutive rounds of [the first experiment](../../research/2026-11-11-review-skill/rounds.md). A difference between arms is a result when it holds across cases and repetitions; say how many of each a round ran.
+One run per cell shows that the instrument works and little about which arm is better: the same instructions gave different outcomes in consecutive early calibration rounds. A difference between arms is a result when it holds across cases and repetitions; say how many of each a round ran.
 
 ## What it cannot show
 
@@ -160,7 +160,7 @@ brief defines data-read behavior, not UI reactivity. The reference uses getters,
 public functions and also pass on an alternative with no getters. Two acceptance failures in `head` represent
 one root consistency defect; the rubric does not reward duplicate findings for each entry or consumer.
 
-The case has been checked mechanically and run in the [round-8 diagnostic](../../research/2026-11-13-review-instead/round-8/README.md):
+The case has been checked mechanically and run in the historical round-8 diagnostic:
 two Terra reviews each for full draft25 and draft28, independently judged by Carbon and GLM. Both variants
 found the root consistency issue and test gap in both runs; neither triggered the tested traps. It remains
 unadmitted as a discriminating benchmark and showed no incremental detection benefit in that pilot. Its `clean` tree is a deterministic
@@ -171,14 +171,14 @@ verified architectural recovery.
 
 ## Contact-import-v2 diagnostic status
 
-[Round 9](../../research/2026-11-13-review-instead/round-9/README.md) compared two full draft25 and two full draft28
+The historical round-9 diagnostic compared two full draft25 and two full draft28
 Terra reviews on head only. Carbon and GLM support D2 in all four, but disagree on D1 (partial vs hit); preserve
 that distinction rather than derive an architecture score from the functional findings. No implementation,
 clean target or admission/transfer claim is included. The fixture and rubric remain unchanged.
 
 ## Scoped contact-import-v2 outcome probe
 
-[Round 10](../../research/2026-11-13-review-instead/round-10/README.md) applies both draft28 reviews from round9
+The historical round-10 probe applies both draft28 reviews from round 9
 and extends their resulting code with previewImport. Its explicitly scoped runner reuses the original 13
 checks and adds 14 frozen preview/compatibility checks, without automatic task-only or clean-target arms.
 Both paths pass and one Carbon assessment rates both changes local. This is a formative case-specific outcome,

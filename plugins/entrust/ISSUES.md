@@ -268,14 +268,14 @@ arguments), or document that Windows needs Desktop or a native `opencode.exe`.
 **Evidence, level 3.** In 0.54.0 and 0.55.0 three changes added rules whose research did not show the rule doing better
 than the text before it:
 - #135 (review handoffs, orchestrate's delivered revision, design-to-code's behavioural reference):
-  [handoff rounds](research/2026-12-01-handoff/rounds.md), rounds 3 to 5 tied; the commit says «No general improvement
+  [workflow-interventions-null-results](research/2026-12-01-workflow-interventions-null-results.md), rounds 3 to 5 tied; the commit says «No general improvement
   in defect detection or production cost was established».
-- #138 (rnd's retro and the speedup bound): [outcome-first](research/2026-12-02-outcome-first/README.md) «did not
+- #138 (rnd's retro and the speedup bound): [workflow-interventions-null-results](research/2026-12-01-workflow-interventions-null-results.md) «did not
   demonstrate fewer returns or faster delivery» for the intervention it measured; the retro instruction was shown usable
   on one case only.
 - #134 (orchestrate's single-worker metadata route): two synthetic examples showed lower cost at equal quality, but the
   shipped wording is a later revision that was read, not measured
-  ([field-workflows](research/2026-12-01-field-workflows/README.md)).
+  ([workflow-interventions-null-results](research/2026-12-01-workflow-interventions-null-results.md)).
 
 **Check.** A paired comparison of the shipped wording against the text before it, on tasks the rule targets, with
 first-handoff quality and cost as outcomes.
@@ -456,10 +456,10 @@ opening and step 8 (`rnd/SKILL.md:103`, `:129`), and a round ends after step 3 h
 
 ## E194. Lines of rnd that two fresh readers stopped at, guessed at or read two ways on a retro request
 
-**Evidence, level 2: one reader each.** Two fresh readers (Fable) followed rnd on a retro request:
-- `research/2026-11-28-session-retro/retro/r1/fresh.md`, at the retro comparison's candidate: 38 marks;
-- `research/2026-11-28-session-retro/e192/fresh.md`, at the Retro route: 1 `stops`, 9 `guesses`, 5 `two readings`
-  and 17 `idle`.
+**Evidence, level 2: one reader each.** Two fresh readers (Fable) followed rnd on a retro request
+([`2026-12-04-rnd-and-skill-review-findings.md`](research/2026-12-04-rnd-and-skill-review-findings.md)):
+- First reader (retro comparison candidate): `38` marks (`2` stops, `13` guesses, `9` two readings, `14` idle), stopping on retro route selection and `prepare-feedback --session <id>` over an exported folder;
+- Second reader (at the `Retro` route): `1` `stops`, `9` `guesses`, `5` `two readings` and `17` `idle`, stopping on where retro `scorecard.md` enters when only an exported `repo/` copy is given.
 
 Their marks on the lines those changes wrote were fixed before the changes landed, and E192 took the retro's route
 and its prepare-feedback step. The rest bear on lines neither change wrote. Among them:
@@ -467,9 +467,7 @@ and its prepare-feedback step. The rest bear on lines neither change wrote. Amon
 - the evidence lens on a retro, whose "rule and its marks" have no named place in a session's folder;
 - the description's "Not for ... collecting feedback from sessions", which can be read to turn a retro away.
 
-**Issue text.** Two fresh readers of rnd on a retro request left marks on lines that no change has answered. Sort
-each `stops`, `guesses` and `two readings` mark in the two returns to a change by rnd's own steps, or record why it
-needs none, and rule on the `idle` marks by D11's standard (`DECISIONS.md` beside this file).
+**Issue text.** Two fresh readers of rnd on a retro request left marks on lines that no change has answered (stops on retro route/storage ambiguity, ambiguous `run directory` vs `repo/` `AGENTS.md` scope, exported folder vs host store `prepare-feedback` assumptions, missing "rule and its marks" location for the evidence lens, and description exclusion wording). Sort each `stops`, `guesses` and `two readings` mark to a change by rnd's own steps, or record why it needs none, and keep lines marked `idle` unless explicitly cut by the user per [ADR-0002](decisions/0002-treat-paper-findings-as-hypotheses-and-preserve-idle-lines.md).
 
 ## E188. A session given rnd from a copy still runs the repository's copy of its gate
 
@@ -1139,7 +1137,7 @@ repository was cloned. Use an isolated admissible fixture repository for this te
 ## E141. OpenCode offers no signal that its model catalogue is final, so a bounded wait can still end early
 
 **Evidence, level 3.** No route of OpenCode's V2 API says that a location's model list is final
-([opencode-catalogue](research/2026-12-03-opencode-catalogue/README.md)). The adapter now waits instead: `status`
+([opencode-catalogue](research/2026-12-03-opencode-catalogue.md)). The adapter now waits instead: `status`
 re-reads until the plugin inventory is not empty and the model list has held for 1.5 s, at most 5 s after the first answer, and
 says `CATALOGUE_SETTLED=no` when the cap ends first; a worker re-reads for up to 5 s after the first answer
 (`opencode/scripts/client.mjs`). On cold OpenCode 2.1.2, 2.4.3 and 2.4.4 servers the list settled within about 2 s of the
