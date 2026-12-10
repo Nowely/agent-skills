@@ -1,0 +1,60 @@
+# entrust — Design & Architectural Boundaries
+
+Subagent orchestration, independent verification, and skill engineering across Claude Code, Codex, and OpenCode.
+
+## Mission
+
+Enable a single session coordinator to plan multi-step work, delegate bounded execution to host-native or external agents, verify claims through fresh-context readers that did not author the work, and synthesize attributed results without silent guesswork or cross-host vendor lock-in.
+
+## Core Principles
+
+1. **Plan and team agreement before fan-out.** Agree the plan, agent roles, model tiers, and ceiling once before launching workers; re-ask only when adding unapproved capabilities, higher tiers, or irreversible actions.
+2. **Independent verification by default.** Authors never grade their own diffs or conclusions: code edits, document rewrites, and review artifacts pass through fresh-context verifiers or critics with explicit acceptance criteria.
+3. **Decision weight sets model strength.** Reserve top-tier models for architecture, judgment, adversarial review, and nuanced evaluation; keep mechanical exploration, relays, and deterministic checks on ordinary or cheap tiers unless the owner specifies otherwise.
+4. **Structural reliability over prose rules.** Enforce recurring invariants through scripts, bounded wrappers, and narrow single-question agent prompts rather than adding cautionary prose after every paper objection.
+5. **Host-neutral workflows, explicit host adapters.** Keep core workflows (`orchestrate`, `coordinate`, `review`, `rnd`) independent of any single harness; isolate CLI protocols, model resolution, sandboxing, and resume mechanics inside host adapters (`claude`, `codex`, `opencode`).
+6. **Empirical feedback loop.** Treat paper review notes and skill critiques as hypotheses; validate instructions against runnable eval fixtures, blind checks, and distilled session retros before baking rules in permanently.
+7. **Isolated scratch, clean repository.** Keep ephemeral run directories, prompts, and intermediate dumps in OS temp storage outside the repo; commit only privacy-verified artifacts, durable ADRs, and concise distilled findings.
+
+## Non-Goals
+
+- **Bundling external credentials or replacing host runtimes.** `entrust` drives installed CLIs (`claude`, `codex`, `opencode`); it does not embed vendor SDKs or wrap the official Codex plugin where external receipts and per-call rights require direct CLI control (see [why-not-the-plugin.md](plugin/skills/codex/references/why-not-the-plugin.md)).
+- **Auto-enforcing hard dollar or token caps.** Spend is controlled through planned agent counts, model tiers, and turn caps rather than brittle price cutoffs inside prompts.
+- **Writing or rewriting general user prose.** Prose clarity and document architecture belong to `terse`; `entrust` formats review reports and skill specs to serve verification and execution.
+- **Unbounded autonomous repository mutation.** Merges, tags, releases, default-branch pushes, and history rewrites always require explicit owner instruction.
+
+## Skill Map & Boundaries
+
+### Orchestration & Coordination
+
+| Skill | Responsibility | Boundary |
+| --- | --- | --- |
+| [`orchestrate`](plugin/skills/orchestrate/SKILL.md) | Full multi-agent lifecycle: plan approval, bounded fan-out, independent verification, attributed synthesis, and mechanical single-worker route. | Owns shared role definitions and approval policy; delegates host-specific dispatch to adapters. |
+| [`coordinate`](plugin/skills/coordinate/SKILL.md) | Lean host-native coordinator: keeps architecture and final synthesis in the main model while batching read/build/verify subagents. | Lightweight alternative when full external-adapter setup and state cards are unnecessary. |
+| [`proxy`](plugin/skills/proxy/SKILL.md) | Hands full Claude Code execution off on confirmation while relaying messages inside the existing session journal. | Claude host relay only; does not replace `orchestrate` multi-host planning. |
+| [`swarm`](plugin/skills/swarm/SKILL.md) | High-fan-out batch map-reduce (up to 50 uniform units) from an approved plan or explicit command. | Strictly homogeneous parallel unit processing; unsuitable for interdependent design tasks. |
+| [`advisor`](plugin/skills/advisor/SKILL.md) | One-shot top-tier second opinion on a single decision on the host's active models. | Advisory only; mutates no files and manages no worker lifecycle. |
+
+### Review, UI & Skill Engineering
+
+| Skill | Responsibility | Boundary |
+| --- | --- | --- |
+| [`review`](plugin/skills/review/SKILL.md) | Evidence-grounded review across behavior, necessity, design, and tests (`multi` by default for unreviewed whole skills; single reviewer for code or continuation updates), with optional interactive HTML UI. | Evaluates changes and skill meanings without silently rewriting the author's branch. |
+| [`rnd`](plugin/skills/rnd/SKILL.md) | Portable method for researching, evaluating, retro-auditing, creating, or revising agent skills under structural checks, fresh readers, and post-run reflection audits. | Repository-agnostic workflow; must not embed repo-specific storage paths inside its installed payload. |
+| [`design-to-code`](plugin/skills/design-to-code/SKILL.md) | Numeric layout/frame verification loop comparing live renders against design packs, overflow sweeps, and explicit deviation ledgers. | Targets Figma/screenshot fidelity and CSS layout invariants; does not invent visual design. |
+| [`prepare-feedback`](plugin/skills/prepare-feedback/SKILL.md) | Extracts sanitized interaction episodes from local host session stores for `entrust` and `terse` retrospectives. | Read/extract preparation only; leaves privacy filtering and skill edits to `rnd` and `AGENTS.md`. |
+| [`cleanup`](plugin/skills/cleanup/SKILL.md) | Enumerates and removes stale `entrust` temp/state artifacts on the local machine with user confirmation. | Local maintenance only; never alters git working trees or plugin installations. |
+
+### Host Adapters
+
+| Adapter | Responsibility | Boundary |
+| --- | --- | --- |
+| [`claude`](plugin/skills/claude/SKILL.md) | Claude Code model-tier map, native subagent mechanics, and external `claude -p` execution plus shared skill lint rules. | Owns Claude-specific behavior and `check-skill.mjs`; never leaks Claude assumptions into `codex`/`opencode`. |
+| [`codex`](plugin/skills/codex/SKILL.md) | External Codex execution with isolated `CODEX_HOME`, explicit filesystem/network rights, git worktrees, and JSON receipts. | Direct CLI driver; intentionally independent of the official OpenAI Codex plugin. |
+| [`opencode`](plugin/skills/opencode/SKILL.md) | OpenCode V2 server lifecycle, catalogue-based model family resolution (newest release first), permissions, and question callbacks. | Talks exclusively to OpenCode V2 HTTP/OpenAPI surfaces; never scrapes desktop UI state. |
+
+## Where Decisions & Evidence Live
+
+- **Workflow & architectural decisions:** [decisions/README.md](decisions/README.md) (ADR index with context, rejected alternatives, and revisit conditions).
+- **Empirical findings:** [research/README.md](research/README.md) (distilled notes from host probes, skill reviews, and coordinator trials).
+- **Plugin dev rules & open defects:** [AGENTS.md](AGENTS.md) and [ISSUES.md](ISSUES.md); install overview in [plugin/README.md](plugin/README.md).
