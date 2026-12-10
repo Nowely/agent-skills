@@ -161,10 +161,10 @@ export function validateReleaseNotes(body, { label = "release notes" } = {}) {
   const errors = [];
   if (!body || !body.trim()) return [`${label}: release notes are empty`];
 
-  if (/\b(?:research|evals)\//.test(body)) {
-    errors.push(`${label}: contains internal repository paths (research/ or evals/)`);
+  if (/\b(?:research|evals|decisions)\//.test(body) || /\bDESIGN\.md\b/.test(body)) {
+    errors.push(`${label}: contains internal repository paths (research/, evals/, decisions/, or DESIGN.md)`);
   }
-  const idMatches = [...new Set(body.match(/\b[ED]\d+\b/g) ?? [])];
+  const idMatches = [...new Set(body.match(/\b(?:[ED]\d+|ADR-\d+)\b/g) ?? [])];
   if (idMatches.length) {
     errors.push(`${label}: contains internal defect/decision IDs (${idMatches.join(", ")})`);
   }
