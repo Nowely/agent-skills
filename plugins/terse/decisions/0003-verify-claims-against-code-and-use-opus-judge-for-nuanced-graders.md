@@ -11,7 +11,7 @@ A regression autopsy across early `terse` runs showed that repair rounds routine
 
 ## Decision
 
-1. Ground document critiques and repairs in direct code/source verification plus executed post-repair structural metrics (`round.mjs` / word-count diff checks and `writing-rules.md` SHA integrity) rather than an unvalidated multi-rule static gate.
+1. Ground document critiques and repairs in direct code/source verification plus executed post-repair structural metrics (`sections.mjs`, formerly `round.mjs`, / word-count diff checks and `writing-rules.md` SHA integrity) rather than an unvalidated multi-rule static gate.
 2. Require `--judge-model opus` for nuanced content evaluation cases (`pr35`) in `evals/content.md`, and flag any grader that disagrees with blind review on two or more answers as an unmeasured instrument defect.
 
 ## Rejected Alternatives

@@ -11,7 +11,7 @@ Writing live run directories directly inside the git checkout exposed unvetted s
 
 ## Decision
 
-1. Store temporary run directories outside the repository in OS temp space; only privacy-checked empirical records (`research/YYYY-MM-DD-<slug>.md` or frozen run files where repo policy requires) enter the git tree. A routine `Create` or `Change` is not a research entry unless it produces durable empirical findings.
+1. Store temporary run directories outside the repository in OS temp space; only privacy-checked empirical records (flat `research/YYYY-MM-DD-<slug>.md` notes per [root ADR-0004](../../../decisions/0004-store-per-plugin-design-adrs-and-distilled-research-only.md)) enter the git tree. A routine `Create` or `Change` is not a research entry unless it produces durable empirical findings.
 2. Keep round bounds and regression-stop rules self-contained and portable inside `rnd`, leaving repository-specific archival rules strictly in `AGENTS.md`.
 
 ## Rejected Alternatives

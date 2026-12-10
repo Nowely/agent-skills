@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-04
 - **Scope:** rnd, models
-- **Stands at:** [rnd SKILL.md](../plugin/skills/rnd/SKILL.md)
+- **Stands at:** [rnd SKILL.md](../plugin/skills/rnd/SKILL.md), [retro SKILL.md](../plugin/skills/retro/SKILL.md)
 
 ## Context & Motivation
 
@@ -11,7 +11,7 @@ Placing every agent on the cheapest tier crippled quality critics (`7/21` valid 
 
 ## Decision
 
-Default to assigning stronger models to heavier architectural or judgment decisions and cheaper models to mechanical checks, unless the owner specifies a concrete role assignment—specifically retaining `rnd`'s privacy reader on the host's ordinary tier (`Sonnet`-class) and `rnd`'s evaluator on the strongest tier (`Opus`-class).
+Default to assigning stronger models to heavier architectural or judgment decisions and cheaper models to mechanical checks, unless the owner specifies a concrete role assignment—keeping `rnd`'s evaluator on the strongest (`top`) tier (originally `Opus`-class; mapped to `Fable` on Claude's `top` tier) and `rnd`'s privacy reader on the ordinary tier. Later, [ADR-0015](0015-extract-autonomous-retro-skill.md) extracted the privacy reader into standalone `retro` (`cheap` tier) while keeping evaluators and `critic of direction` on `top`.
 
 ## Rejected Alternatives
 

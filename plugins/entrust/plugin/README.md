@@ -34,9 +34,9 @@ Then invoke `$entrust:orchestrate`; it uses Codex's own subagents.
 | [coordinate](skills/coordinate/SKILL.md) | you: `/entrust:coordinate`, `$entrust:coordinate` | lean coordinator mode: keeps architecture, decisions, and synthesis in the main model while delegating exploration, batched execution, verification, and adversarial review to host-native subagents |
 | [proxy](skills/proxy/SKILL.md) | you: `/entrust:proxy <model>`, `$entrust:proxy <model>` | starts full Claude Code execution after confirmation; the host relays messages and replies, with tool activity in the existing journal |
 | [review](skills/review/SKILL.md) | you: `/entrust:review`, `$entrust:review` | proposes a plan for approval before reviewing behavior, necessity, design and tests, with evidence, questions and the smallest clean solution; one reviewer by default, or a coordinator that uses fresh-context helpers per direction and keeps the one map and report: on request, and by default for an agent skill reviewed whole with no previous record to continue, where one more helper reads the skill's meanings. Where its plan can continue a skill's previous whole record, one reviewer reads what changed since. A complete review has a structured report with a connected code map and mechanism costs; incomplete coverage is partial. On request, a complete review can have an interactive HTML view where you mark what to apply |
-| [cleanup](skills/cleanup/SKILL.md) | you: `/entrust:cleanup` | lists what entrust left on this machine and deletes the items you pick by number |
-| [advisor](skills/advisor/SKILL.md) | you: `/entrust:advisor` | a standing top-tier advisor for one run, on the host's own models unless you name another; an experiment |
-| [swarm](skills/swarm/SKILL.md) | you: `/entrust:swarm`, or an approved plan | up to fifty bulk agents over a file of units, reduced to one summary; an experiment |
+| [cleanup](skills/cleanup/SKILL.md) | you: `/entrust:cleanup`, `$entrust:cleanup` | lists what entrust left on this machine and deletes the items you pick by number |
+| [advisor](skills/advisor/SKILL.md) | you: `/entrust:advisor`, `$entrust:advisor` | a standing top-tier advisor for one run, on the host's own models unless you name another; an experiment |
+| [swarm](skills/swarm/SKILL.md) | you: `/entrust:swarm`, `$entrust:swarm`, or an approved plan | up to fifty bulk agents over a file of units, reduced to one summary; an experiment |
 | [retro](skills/retro/SKILL.md) | the assistant (e.g. `rnd` at a checkpoint or after a run); or you: `/entrust:retro`, `$entrust:retro` | audits a run (`Checkpoint`, `Run`) across hosts without loading `orchestrate`, measures an active Claude Code session (`Measure`), and on explicit user request before scanning reads Claude Code sessions plus attached Codex worker rollouts (`Corpus`, not standalone native Codex sessions) |
 | [rnd](skills/rnd/SKILL.md) | the assistant, when you ask to research, evaluate, create or change a skill; or you: `/entrust:rnd`, `$entrust:rnd` | researches or evaluates skills without requiring edits, and develops a skill: one plan you approve before any edit, naming each agent with its tier, values and disagreeing places left to your word, a script that holds the skill to the open format's limits after each edit and lists every line an edit lost, fresh readers of the text and of each answer to that list, and mid-run checkpoints plus post-run audits via `retro`; experimental |
 | [claude](skills/claude/SKILL.md) | orchestrate; a message that types `/entrust:orchestrate` as a command | in Claude Code, Claude's model tiers, Agent calls, waiting on agents, Workflow; from any host, external Claude agents through `claude -p` |
@@ -63,9 +63,10 @@ subagent on the host's smallest model elsewhere, a fresh one for each run of the
 ## Where things live
 
 In the system's temporary directory `<tmp>`, Node's `os.tmpdir()`: scratch under `<tmp>/entrust/` and what
-outlives one command (reports, mailboxes, write locks, the worktree ledger, the isolated Codex home, retro
-runs) under `<tmp>/entrust-state/`, both made 0700 and refused when they are someone else's or a link. They
-stay until the system clears its temporary directory or `/entrust:cleanup` removes what you pick.
+outlives one command (reports, mailboxes, write locks, the worktree ledger, the isolated Codex home) under
+`<tmp>/entrust-state/`, both made 0700 and refused when they are someone else's or a link. They stay until the
+system clears its temporary directory or `/entrust:cleanup` removes what you pick. Private `retro` runs live under
+`<tmp>/entrust-state/retro/`, and `/entrust:cleanup` neither lists nor removes them.
 `ENTRUST_STATE_DIR`, an absolute path, moves the state elsewhere. An earlier version kept the state in
 `~/.claude/plugins/data/entrust-nowely/`; nothing reads it any more, and the cleanup lists it and leaves its
 removal to you.
@@ -94,7 +95,7 @@ git clone https://github.com/Nowely/agent-skills.git && cd agent-skills
 node plugins/entrust/evals/run-all.mjs
 ```
 
-Releases, the Codex upgrade recipe and the live gates are in
+Releases, local plugin update commands, and the live-gate policy are in
 [RELEASING.md](https://github.com/Nowely/agent-skills/blob/main/RELEASING.md). Changes are in the
 [changelog](https://github.com/Nowely/agent-skills/blob/main/plugins/entrust/CHANGELOG.md) and open defects in
 [ISSUES.md](https://github.com/Nowely/agent-skills/blob/main/plugins/entrust/ISSUES.md). MIT — see

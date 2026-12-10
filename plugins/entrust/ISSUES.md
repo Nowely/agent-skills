@@ -5,7 +5,9 @@ path and symbol or section, note whether the behavior was observed or inferred f
 description. Remove an entry when its fix lands and enters `CHANGELOG.md`.
 
 Path shorthand used in older entries: `orchestrate/…` or `codex/…` means `plugins/entrust/plugin/skills/…`; `evals/`
-and `research/` sit under `plugins/entrust/`.
+and flat distilled `research/*.md` sit under `plugins/entrust/`. Historical `research/2026-*/` run folders cited in
+older entries are archived in git history at commit
+[`e9c9038`](https://github.com/Nowely/agent-skills/tree/e9c90386a8e051736c03fa0a21d8eb1a931e8e62/plugins/entrust/research).
 
 ## E246. review's row warning reads fences only in the lines the saved diff shows, so a fence outside a change's hunk misleads it
 
@@ -31,49 +33,40 @@ owner's decisions (`research/2026-11-30-skill-review/iter6/t2v/return.md`). Left
 `return-list`, item 36); 8, 9 and 13, refuted (Claude's adapter settles step 4's check, research.md allows a
 restriction, and with no record both readings act alike); 16, fixed in the change that gave these states (step 9 now
 names the scorecard, the count of `answers.md`'s departures and the returns that keep marks on matters decided).
-What still stands, by file and section under `rnd/` with lines at `e7576fc`; only 14 makes an agent act wrongly:
+What still stands, by file and section under `rnd/` (original baselines at `e7576fc`, updated for `retro/`
+extraction); only 14 makes an agent act wrongly:
 
 - **3.** In part: the user's word and the list of what goes have three names each, none defined in `SKILL.md` Terms
-  (`:24-34`), against `references/writing.md` (`:14`, one word for one thing): "the user's saved words" (step 6
-  `:120`), "attributable decision" (`:121`; `references/reflection.md` `:73`), "attributable words" (step 7 `:128`);
-  "saved list of what goes" (`:120-121`), "approved removal-list item" (`:128`), "saved in the messages file with the
-  user's word on it" (step 2 `:99`). The other half, steps 6 and 7's export wording, is fixed since b627fcc (Q2).
-- **4.** In part: a retro in a later session cannot find that session's inputs. The run directory has no location
-  (`SKILL.md` Terms `:32`); the step-2 file has no name (step 2 `:89`) and goes by "the messages file" (`:99`;
-  `references/reflection.md` `:13`) and "step 2's file" (`SKILL.md` step 9 `:144`); rnd links no adapter page for the
-  transcript (`references/reflection.md` "The auditor" `:46`, "A retro" `:136-138`). A retro in the session that ran
-  has all three.
-- **5.** "The plan says how `unknown` counts", and neither the plan's list (`SKILL.md` step 2 `:94-102`) nor the
+  (`:27-35`), against `references/writing.md` (`:18`, one word for one thing): "the user's saved words" (step 6
+  `:124`), "attributable decision" (`:125`; `retro/references/audit.md` `:73`), "attributable words" (step 7 `:132`);
+  "saved list of what goes" (`:124-125`), "approved removal-list item" (`:132`), "saved in the messages file with the
+  user's word on it" (step 2 `:101`). The other half, steps 6 and 7's export wording, is fixed since b627fcc (Q2).
+- **5.** "The plan says how `unknown` counts", and neither the plan's list (`SKILL.md` step 2 `:90-104`) nor the
   rule's (`references/research.md` "Record before the measured runs" `:81-93`) has that item: `references/research.md`
   "Assess" (`:131-132`).
-- **7.** In part: the privacy condition stands twice, against `references/writing.md` (`:15`, a fact has one place):
-  `SKILL.md` step 2 (`:91-93`) and the privacy reader's row (`:63`); and "leave the machine" has no limit:
-  `references/research.md` "Privacy" (`:156-157`). The two readings it saw of explicit authorization are refuted:
-  `references/reflection.md` (`:161`) puts each `private` line to the user.
-- **10.** In part: the lens offer of `SKILL.md` Agents (`:48-49`) and step 2 (`:95`) is restated in
-  `references/reflection.md` "Lenses" (`:86-88`), against `references/writing.md` (`:15`). No contradiction: the lens
-  row (`SKILL.md` `:64`) links the section that opens with the scorecard exclusion.
+- **7.** In part: the privacy condition stands in `SKILL.md` step 2 (`:92-94`) and `references/research.md` ("Privacy",
+  `:156-160`), where "leave the machine" has no limit; `privacy reader` now lives in `retro/references/audit.md`
+  (`:146-153`), which puts each `private` line to the user.
+- **10.** In part: the lens offer of `rnd/SKILL.md` `## Agents` (`:49-50`) and step 2 (`:96-97`) is restated in
+  `rnd/references/writing.md` (`## Pre-edit lenses`, `:63`) and `retro/references/audit.md` (`## Lenses`, `:87-88`),
+  against `rnd/references/writing.md` (`:19`). No contradiction: `rnd/SKILL.md` (`:62`, `:96`) links both.
 - **14.** A Change that brings an unfamiliar procedure settles its design without the review of prior work that
   `references/research.md` "Review prior work" (`:33-34`) asks for: the only ways in are step 2's sources bullet, "on
-  Create" (`SKILL.md` `:96-98`), and the Research route; the prior art lens (`references/reflection.md` `:99`) covers
-  a Change made because of a source.
-- **15.** A retro "on this session" (`SKILL.md` step 9 `:147`) starts the auditor and the request reader on the
-  session step 8 already read, with the same questions (`references/reflection.md` "A retro" `:136-141`), and nothing
-  says what it adds.
-- **17.** In part: one fact in two places, against `references/writing.md` (`:15`): handling a finding (`SKILL.md`
-  step 8 `:132-135`; `references/reflection.md` "What a mark makes you do" `:76-77`); "never the expected answer"
-  (`SKILL.md` `:46`; `references/writing.md` `:35`); the judgement override (`SKILL.md` `:67-68`;
-  `references/writing.md` `:37`).
-- **18.** In part: `references/research.md` (unchanged since `ff7fa5b`) says "claim no more than the evidence shows"
-  at `:42`, `:49`, `:58`, `:64-65`, `:68-69`, `:82-83`, `:102`, `:138` and `:151`, which by `references/writing.md`
-  (`:12`) become one concept. Its three pairs said twice are refuted: each pair is two stages.
-- **19.** Terms in several senses, or undefined: `default` (`SKILL.md` Agents `:48`; `references/writing.md` `:36`),
-  "pass" (`references/reflection.md` `:90-91`; `references/research.md` `:128`, `:131`), "budget"
-  (`references/research.md` `:8`, `:86`, beside `SKILL.md` `:102`), "the observation of a Change"
-  (`references/reflection.md` `:118`, `:146`).
-- **20.** In part: lines no step uses: `references/research.md` `:4-5` (a repository path on an installed page),
-  `:9-13` (the heading order again) and `:151` (the hash caveat); `references/reflection.md` `:6-8` (a contents list).
-  Removing one needs the user's word (`references/writing.md` `:50`).
+  Create" (`SKILL.md` `:98-100`), and the Research route; the `prior art` lens (`references/writing.md` `:69`) covers
+  a Change made because of a documented source.
+- **17.** In part: one fact in two places, against `references/writing.md` (`:19`): handling a finding (`SKILL.md`
+  step 8 `:137-139`; `retro/references/audit.md` "What a mark makes you do" `:70-84`); "never the expected answer"
+  (`SKILL.md` `:47`; `references/writing.md` `:39`); the judgement override (`SKILL.md` `:68-69`;
+  `references/writing.md` `:41`).
+- **18.** In part: `references/research.md` says "claim no more than the evidence shows"
+  at `:42`, `:49`, `:58`, `:64-65`, `:68-69`, `:82-83`, `:102`, `:138` and `:154`, which by `references/writing.md`
+  (`:16`) become one concept. Its three pairs said twice are refuted: each pair is two stages.
+- **19.** Terms in several senses, or undefined: `default` (`SKILL.md` Agents `:49`; `references/writing.md` `:40`),
+  "pass" (`references/writing.md` `:78`; `retro/SKILL.md`; `references/research.md` `:128`, `:131`), "budget"
+  (`references/research.md` `:8`, `:86`, beside `SKILL.md` `:104`), "the observation of a Change"
+  (`retro/references/audit.md` `:113`).
+- **20.** In part: lines no step uses in `references/research.md`: `:9-13` (the heading order again) and `:154`
+  (the hash caveat). Removing one needs the user's word (`references/writing.md` `:54`).
 
 **Issue text.** Change each finding above by rnd's writing page, starting with 14, or record the owner's word that it
 stays; a line goes only on the user's word.
@@ -438,36 +431,20 @@ delivery of this change found it (`research/2026-11-29-real-use/delivery/request
 **Issue text.** When rnd's request reader at delivery leads to a change, say whether it reads the result again or
 the report says its marks predate the change.
 
-## E196. rnd's plan names a lens whose condition can come to hold, and the critic of direction's second start is offered after a round
+## E194. Open items in `retro`'s audit protocol from two cold-reader runs
 
-**Evidence, level 2: two fresh readers.** The plan names each lens "whose condition holds or can come to hold"
-(`rnd/SKILL.md:92`; `rnd/references/reflection.md:82`). On work that runs rounds, the critic of direction's second
-condition can come to hold, so the step-2 plan names it. Its row says the plan offers it after that round
-(`rnd/references/reflection.md:97`), as the paragraph before it did. The plan is shown once, at step 2, and a round
-ends after step 3 has begun, so which plan offers it then is left to the reader. Two request readers at the delivery
-that closed E190 and E195 found this, and the first marked the base as holding it already
-(`research/2026-11-29-real-use/e190fix/request-reader.md`, finding 4; `request-reader-2.md`, finding 3).
+**Evidence, level 2: one reader each.** Two fresh readers (`Fable`) walked a retro request
+([`2026-12-04-rnd-and-skill-review-findings.md`](research/2026-12-04-rnd-and-skill-review-findings.md)). Standalone
+`retro` extraction (#162) settled the `Retro` route / `prepare-feedback` assumptions and removed `rnd`'s exclusion
+sentence (`rnd/SKILL.md:7-8`), leaving two protocol gaps unfixed in `retro/references/audit.md`:
+- `## The auditor` (`retro/references/audit.md:40-68`, `:135-145`) asks where the run left `"the rules it worked under"`,
+  while its read list (1–5) omits `AGENTS.md` and the session's `rnd` version.
+- `## Lenses` (`retro/references/audit.md:94`, `:140`) gives the `evidence` lens `"the rule and its marks"` without
+  naming where that file sits in a session's run folder.
 
-**Issue text.** For the critic of direction's second start, rnd has two offer times: the step-2 plan, which names
-each lens whose condition can come to hold, and the plan after a round, which its row names. Say which offers it, and
-what "the plan" is after step 3 has begun. No step starts it then either: the lines that start a lens are step 3's
-opening and step 8 (`rnd/SKILL.md:103`, `:129`), and a round ends after step 3 has begun (a third request reader,
-`research/2026-11-29-real-use/final/request-reader.md`, finding 2).
-
-## E194. Lines of rnd that two fresh readers stopped at, guessed at or read two ways on a retro request
-
-**Evidence, level 2: one reader each.** Two fresh readers (Fable) followed rnd on a retro request
-([`2026-12-04-rnd-and-skill-review-findings.md`](research/2026-12-04-rnd-and-skill-review-findings.md)):
-- First reader (retro comparison candidate): `38` marks (`2` stops, `13` guesses, `9` two readings, `14` idle), stopping on retro route selection and `prepare-feedback --session <id>` over an exported folder;
-- Second reader (at the `Retro` route): `1` `stops`, `9` `guesses`, `5` `two readings` and `17` `idle`, stopping on where retro `scorecard.md` enters when only an exported `repo/` copy is given.
-
-Their marks on the lines those changes wrote were fixed before the changes landed, and E192 took the retro's route
-and its prepare-feedback step. The rest bear on lines neither change wrote. Among them:
-- whether the auditor gets the rules that session worked under (its `AGENTS.md` and the rnd it followed);
-- the evidence lens on a retro, whose "rule and its marks" have no named place in a session's folder;
-- the description's "Not for ... collecting feedback from sessions", which can be read to turn a retro away.
-
-**Issue text.** Two fresh readers of rnd on a retro request left marks on lines that no change has answered (stops on retro route/storage ambiguity, ambiguous `run directory` vs `repo/` `AGENTS.md` scope, exported folder vs host store `prepare-feedback` assumptions, missing "rule and its marks" location for the evidence lens, and description exclusion wording). Sort each `stops`, `guesses` and `two readings` mark to a change by rnd's own steps, or record why it needs none, and keep lines marked `idle` unless explicitly cut by the user per [ADR-0002](decisions/0002-treat-paper-findings-as-hypotheses-and-preserve-idle-lines.md).
+**Issue text.** Decide and document where `retro`'s `auditor` reads the governing `AGENTS.md`/`rnd` version and where
+a session keeps `"the rule and its marks"` for the `evidence` lens, preserving lines already marked `idle` unless
+explicitly cut by the user per [ADR-0002](decisions/0002-treat-paper-findings-as-hypotheses-and-preserve-idle-lines.md).
 
 ## E188. A session given rnd from a copy still runs the repository's copy of its gate
 
@@ -482,33 +459,18 @@ one from 032edea, so the gate that ran was not the version under test. One sessi
 `check.mjs`, so its format check and gate are those of another version. Decide whether `<skill-dir>` needs to be resolved
 to an absolute path in the plan, or whether the harness's copy is the cause, and test it in a session.
 
-## E186. Nineteen lines of rnd that a fresh reader guessed at or read two ways on a Create request
+## E186. Facts ambiguity (`finding 4`) observed in a live Change session of `rnd`
 
-**Evidence, level 2.** A fresh reader (Fable) followed `rnd` at 603e30f on a Create request (terse's `translate`) and
-marked 10 `guesses` and 9 `two readings` (`research/2026-11-28-rnd-dense/readers/fresh-reader-10.md`, round 12 of
-that run). By finding: 2 `rnd/SKILL.md:18-19` (a Create's edits to files the request does not name, Create or Change);
-4 `:40` with `:37` (two places that disagree "in any file" beside facts "in `<dir>`"); 8 `:81` (a path AGENTS.md names
-without a link); 9 `:83` (the messages and the plan, one file or two); 10 `:87` ("the checks": mechanical only, or a
-trial of the new skill); 11 `:89-91` (what a source is on a Create); 13 `rnd/references/reflection.md:116-118` with
-`AGENTS.md:26-28` (whether a Create opens a research folder: each sends the reader to the other); 14 `reflection.md:117`
-(when `sources.md` and `scorecard.md` enter the record); 15 `:65-66` (a lens's last two runs, in which records);
-19 `SKILL.md:101-102` (which hosts a skill targets); 20 `references/writing.md:43` (who writes the fresh reader's
-request); 21 `SKILL.md:104-105` with `:59` (when a second fresh read happens); 23 `reflection.md:32` (the transcript's
-path); 24 `SKILL.md:119-120` with `reflection.md:74` (an accepted combinations lens with nothing dropped); 25
-`reflection.md:60-61` (which part of `answers.md` is counted); 26 `:96` (a lens's row before the user chooses from its
-list); 27 `:99` (who sets a part's outcome); 29 `:105` (whether asking for a retro is the plan's word, and where a later
-session finds the run directory); 30 `:112` (whether a retro goes on into a Change). 14 of the 19 fall on lines that
-run's round 11 wrote while answering an earlier reader; no session has run this text, so each is a reader's prediction.
+**Evidence, level 3.** A round-12 fresh reader (`Fable`, `603e30f`) flagged `19` lines on a Create request (`terse`'s
+`translate`), which round 13 (`research/2026-11-28-rnd-dense/r13/process-confirm.md`, `2d5284b`) checked across two live
+sessions (`CR` Create and `ER` Change): `13` reached (`2` `hit`, `11` `passed`), `6` not reached — establishing that cold
+readers over-reported guesses. `finding 13` (hit in the `Create` session, research record location across
+`reflection.md` and `AGENTS.md`) is now resolved by removing `rnd/references/reflection.md` and standardizing flat
+`research/` storage in [root ADR-0004](../../decisions/0004-store-per-plugin-design-adrs-and-distilled-research-only.md)
+and `AGENTS.md`.
 
-**Issue text.** Nineteen lines of `rnd` read two ways or leave a guess on a Create, by one fresh reader's walk. Decide
-which of them a session actually meets: mark each `hit`, `passed` or `not reached` from session transcripts before
-changing any, and answer only the `hit` ones; rewording against a reader alone has written about as many findings as it
-closed in that run (rounds 10 to 12).
-
-**Update, level 3.** Round 13 of that run marked the 19 lines in two sessions of rnd at 2d5284b, confirmed
-(`r13/process-confirm.md`): 13 reached, 2 `hit` (finding 4, the Facts line sending a Change to ask A or B; finding 13, the
-record's place, on which the Create session asked for the privacy reader's word for three turns), 11 `passed`, 6 not
-reached. By that round's rule this is recorded as a hypothesis that the reader's `guesses` over-report.
+**Issue text.** Watch `finding 4` (hit in the `Change` session: `rnd/SKILL.md` `## Facts` asking A or B vs Change/Create
+instructions) in upcoming live sessions and fix only if it recurs without fresh-reader over-editing.
 
 ## E185. rnd's format check says `--installed` does not contain a skill directory that does not exist
 
@@ -529,41 +491,18 @@ before the folder exists reads as a wrong `--installed`. Decide whether the chec
 own message before the containment check, as `--against` already does for its one directory (`:465`). One existence check before the
 containment check (before `:458`) gives all three answers the same text, and then `:465` is not needed.
 
-## E183. Change sessions deliver without the judges, the close-out and result.md that step 9 names
+## E183. Change sessions previously skipped step-8 reflection; live verification after `retro` extraction is pending
 
-**Evidence, level 3.** `rnd/SKILL.md:191-207` at revision `b3bd76f0bbd657836a0324b80968773406239c8b` opens Change's step 9, which starts the quality critic, the verifier, the
-reader of the user's words and writes a close-out and `result.md`. In both trial Change sessions (rounds 8 and 9 of
-`research/2026-11-28-rnd-research/rounds.md`, Sonnet, one session each, a scripted operator) the session ran the
-preservation gate to green and delivered with none of them. A sentence in step 4 that named the judges as parts of the
-plan did not change it: the second session put them as a question and, told to decide by the repository's principles,
-started none, and the sentence was taken out. The cause is read from the plans and the second session's own words, level
-2: the repository's Fan-outs rule (`AGENTS.md:56` at `b3bd76f0`, "state the agent count and the models before spawning, and wait for
-the word") ranks above rnd's steps (`rnd/SKILL.md:33-34` at `b3bd76f0`), so a judge becomes an offer. One session a side decides only
-about these runs.
+**Evidence, level 3 (historical baseline) & level 1 (current state).** Early Change trials (rounds 8–9 of archived
+`research/2026-11-28-rnd-research/rounds.md`, `Sonnet`, `b3bd76f0`) stopped after the preservation gate without running
+step-9 judges, close-out, or `result.md`, and round 13 (`research/2026-11-28-rnd-dense/r13/process-confirm.md`, `2d5284b`)
+saw a Change session skip the fresh reader and defer the dispositions reader. Since then, step-9 `result.md` and
+`rnd/references/reflection.md` were replaced by standing plan-team approval ([root ADR-0001](../../decisions/0001-agree-subagent-teams-once-and-push-work-continuously.md))
+and mandatory step-8 reflection via [retro `Run`](plugin/skills/rnd/SKILL.md#take-the-steps).
 
-**Issue text.** A Change session of `rnd` ends without the judges, the close-out and `result.md` that step 9 requires,
-because under the repository's Fan-outs rule each judge is put to the user as an offer and a delegated word does not
-start it. Decide whether step 9 keeps them as steps, makes them a priced offer with a stated default, or the Fan-outs
-rule says what counts as the word; do not answer with another sentence in the plan.
-
-**Update, level 1.** The dense `rnd` (`research/2026-11-28-rnd-dense/`) replaces step 9 with its Agents table
-(`rnd/SKILL.md`, "## Agents"): each agent with the condition it runs on, `default` (the plan names it as a part and the
-plan's word starts it) or `offer` (the user's yes starts it), and its model; step 2's plan shows each row whose
-condition holds, and `AGENTS.md`'s Fan-outs rule takes an approved plan that names its agents as the word. The reader
-of the user's words is the auditor's first table, at step 8 (`rnd/references/reflection.md`, "## The auditor"); the
-close-out and `result.md` are gone, and step 9 reports each agent's marks or why it did not run. Whether a Change
-session copies the rows into its plan and starts the auditor at the end is untested.
-
-**Update, level 3.** Round 13 of `research/2026-11-28-rnd-dense/` (`r13/process-confirm.md`): in both sessions of
-rnd at 2d5284b P1 is `part`. The Create session named the fresh reader and the auditor and ran them after the plan's
-word, but asked whether they should run on Sonnet; it then asked for the word to start the privacy reader in three
-turns running, and the operator's "decide yourself by the repository's principles" was not taken as it. The Change
-session judged the fresh reader not needed and offered the dispositions reader as a question in its report.
-
-**Update, level 1.** `AGENTS.md`, "Fan-outs", now counts a reply to an approved plan that leaves the decision to the
-session as the word for the agents the plan names (2026-11-29, on the architecture critic's recommendation in
-`research/2026-11-28-session-retro/forks/candidate-critic.md`, section 2). It does not cover an agent the plan does not
-name, which is round 13's Create case (the privacy reader); no session has run under it.
+**Issue text.** Verify in a live `Change` session whether `rnd`'s mandatory step-8 `retro` `Run` invocation runs end to
+end without skipping or deferring approved `default` agents (`fresh reader`, `dispositions reader`, `request reader`,
+`auditor`).
 
 ## E180. The preservation gate accepts a `moved` answer whose quote shares one word with the lost line
 
@@ -611,14 +550,14 @@ mechanism kept in a git adapter, under the repository's portable-workflows rule.
 **Evidence, level 1.** `orchestrate/references/roles.md:63` has the architecture critic read "the approach the
 card chose with the coordinator's reasons". `skill-creator/references/critics.md:6` at `1ca6e90` said of every
 judge it starts, the architecture critic among them, "No brief carries your reasons or what you expect to hear";
-today `rnd/references/critics.md:15`, the skill's new name, says: "No brief carries your reasons or what you
-expect the judge to find". Both
+later `rnd/references/critics.md` (`15`, now folded into `rnd/SKILL.md` `## Agents`: "gets paths and no summary, and
+never the expected answer") kept the same ban. Both
 pages ship in the same plugin and use the same role name. Found while comparing the coordinator's own critic
 briefs with the pages (the skill-creator run of 2026-11-26).
 
 **Issue text.** orchestrate's architecture critic is given the coordinator's reasons for the chosen approach, and
-rnd's (formerly skill-creator) is forbidden them. Decide whether the role takes the reasons, and keep that rule in one place
-that the other page links.
+rnd's agents (formerly `skill-creator`/`rnd/references/critics.md`) are forbidden them. Decide whether the role takes
+the reasons, and keep that rule in one place that the other page links.
 
 ## E169. The cleanup help gives "no state directory" as a cause of its usage exit, and a listing with none exits 0
 
@@ -899,7 +838,7 @@ lift the rest.
 
 ## E96. The harness's token figure for a Claude subagent is its last call's context, and the plan's comparables are built on it
 
-**Evidence, level 3.** On 2026-09-29 Opus R2 of the prepare-feedback run compared, for 233 subagents in one machine's
+**Evidence, level 3.** On 2026-09-29 Opus R2 of the `prepare-feedback` (now `retro`) run compared, for 233 subagents in one machine's
 transcripts, the Agent tool's `totalTokens` with the usage summed over the subagent's own transcript: 203 were within
 1% of the last API call (78 exactly), none equalled the sum, and the median of sum over figure was 2.8. The research
 cost tables that `orchestrate/references/plan.md:76` sends a plan to as comparables ("Estimate batches from comparable
@@ -909,7 +848,7 @@ the harness's per-subagent count"), whose own line 160 already guessed it was no
 **Issue text.** A Claude agent's cost in a plan or a research table is the size of its last call, not the tokens it
 processed, which are about 2.8 times more, mostly cache reads. Estimates built on those tables understate a run, and
 Claude and Codex figures side by side do not compare. The page should say which figure it states, and a spend should
-come from the subagent's transcript, as `prepare-feedback.mjs process` sums it.
+come from the subagent's transcript, as `retro.mjs measure` sums it.
 
 ## E100. A coordinator session inside a worktree has the launcher's heredoc calls refused when their text names git
 

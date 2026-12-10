@@ -3,6 +3,12 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## Unreleased
+
+### Changed
+
+- Remove orphaned `references/benchmark.md` and the unedited `references/practices-full.md` survey dump (~335 KB) from the installed payload, and update historical provenance citations to point to git history.
+
 ## 0.7.2 — 2026-12-10
 
 ### Changed

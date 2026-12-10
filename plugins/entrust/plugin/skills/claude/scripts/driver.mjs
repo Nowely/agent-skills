@@ -31,7 +31,7 @@ const HEADERS = new Set(["RIGHTS", "MODEL", "EFFORT", "OUTPUT_SCHEMA", "RESUME",
 const PROTECTED = [{ dir: path.join(passwdHome(), ".claude"), label: "~/.claude", holds: "the settings, hooks and plugins every Claude Code session loads" }];
 const READ_TOOLS = ["Read", "Grep", "Glob", "Bash", "Skill"];
 const WRITE_TOOLS = [...READ_TOOLS, "Edit", "Write"];
-// What init must report for the rights asked for, measured on 2.1.295 (research/2026-10-09-step5-measurements):
+// What init must report for the rights asked for, measured on 2.1.295 (archived at commit e9c9038: research/2026-10-09-step5-measurements/01-results-here.md):
 // `--permission-mode manual` comes back as `default`, and the tools are exactly the ones `--tools` names, beside
 // StructuredOutput, which `--json-schema` adds; MCP tools are the user's servers' and are named in `context`.
 const MODES = { read: ["default", "manual"], write: ["acceptEdits"] };
