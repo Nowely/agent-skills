@@ -7,7 +7,7 @@
 
 ## Context & Motivation
 
-Session-imposed landing gates ("ship only if delta > X and cost < \$Y") repeatedly misfired—failing a run over a `\$0.004` noise margin within one tool call or stalling useful candidates—while arbitrary sample targets (`20` selection runs) inflated evaluation cost without proportional signal when `n=1` exploratory runs were confused with generalizable benchmarks.
+Session-imposed landing gates ("ship only if delta > X and cost < $Y") repeatedly misfired—failing a run over a `$0.004` noise margin within one tool call or stalling useful candidates—while arbitrary sample targets (`20` selection runs) inflated evaluation cost without proportional signal when `n=1` exploratory runs were confused with generalizable benchmarks.
 
 ## Decision
 

@@ -12,7 +12,7 @@ Earlier versions of the `review` HTML report named the changed-lines tab `Code`/
 ## Decision
 
 1. Name the changed-lines tab `Diff` across languages (`g` then `f` shortcut) and drop legacy `#code` / `g c` aliases for a single unambiguous identifier.
-2. Open the review summary on an interactive **phase graph** for phased routes (`Граф явно лучше`), exposing the full step list on drill-down through each phase.
+2. Open the review summary on an interactive **phase graph** for phased routes, exposing the full step list on drill-down through each phase.
 
 ## Rejected Alternatives
 
