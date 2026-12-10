@@ -7,7 +7,7 @@ description: >-
   user agreed the shape. It never proposes wording; `rewrite` does that.
 disable-model-invocation: true
 metadata:
-  version: "0.7.1"
+  version: "0.7.2"
 license: MIT
 ---
 

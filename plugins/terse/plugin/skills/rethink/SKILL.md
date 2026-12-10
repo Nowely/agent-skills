@@ -6,7 +6,7 @@ description: >-
   stops; `rewrite` writes from it. Use when you want to agree the shape first.
 disable-model-invocation: true
 metadata:
-  version: "0.7.1"
+  version: "0.7.2"
 license: MIT
 ---
 
