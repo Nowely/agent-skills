@@ -106,15 +106,6 @@ more often takes one real word for a misspelling of another.
 three letters or fewer fixed as a Change. A fix must neither let a changed value through on a route no reader reads
 nor lower the four-letter threshold.
 
-## E242. `orchestrate/references/external.md` (33.7k) stays on the orchestrate page, not with the adapters
-
-**Evidence, level 2 (read).** The approved phase B plan moved `external.md` to the adapters. It stays in
-`orchestrate/references/`, with no reason given at the time. Three adapter pages (`codex`, `claude`, `opencode`) link
-it, so a move touches all three and the evals that pin its sections.
-
-**Issue text.** Move it as its own change: choose which adapter owns it, update the three adapters' links and the
-pins, and check the bytes a coordinator reads at the step that needs it. Deferred by the owner's choice; not decided.
-
 ## E241. The phase B plan gave each role its own file; `orchestrate/references/roles.md` stays one file
 
 **Evidence, level 2 (read).** `roles.md` holds every role. The agents read it, not the coordinator, so a per-role split
@@ -812,30 +803,6 @@ command is invisible to the count. The plan critic now returns objections, not a
 compare a brief against are the approved card's; the gate should compare each brief with them, and count a shell
 write that names the shared file among the writers.
 
-## E90. The swarm, the bulk row's batch route, is called an experiment, holds fifty units at most, and reports no tokens
-
-**Evidence, level 1 for the lines, level 3 for the refused registration.**
-
-- `plugins/entrust/plugin/README.md:35` ends the swarm's row with "an experiment".
-- `swarm/scripts/swarm.mjs:29` `const MAX = 50;` and `:90` refuses a longer unit file: "a swarm is ${MAX} at most".
-  A batch wider than fifty units takes several swarms.
-- `swarm.mjs:112-116` and `:149-150`: the summary holds per agent its number, unit, report path, the launcher's
-  status lines and times, and no tokens, which the plan's stop line reads, an agent's tokens per unit against the
-  pilot's median per unit (`orchestrate/references/plan.md:76-81`); each report has to be opened for them.
-- A swarm's agent ids are `001` to `050` (`swarm.mjs:113`), and the plan registration takes only ids that start with
-  a letter (`orchestrate/scripts/agent-run.mjs:468`). 2026-09-29: the row `001 | luna | bulk verifier | nothing | unknown`
-  through `--plan` printed `ERROR=invalid agent id: 001`, exit 2, and `--new` for `<run>/001/report.json` in a run
-  with a registered plan printed `ERROR=001 is not in the approved plan …`, exit 2.
-
-**Check.** `grep -n 'experiment' plugins/entrust/plugin/README.md`, `grep -n 'MAX' .../swarm/scripts/swarm.mjs`, and
-the two launcher calls above against a scratch run directory.
-
-**Issue text.** An orchestrate plan may propose a swarm for a bulk batch, and the swarm still carries such a batch
-with limits the plan has to work around: the README calls it an experiment, a swarm holds fifty units, its summary
-carries no tokens for the plan's stop line, and its agents cannot be registered in the orchestrate
-run's plan, so each swarm needs a run directory of its own. Decide which of these stay limits the plan states, and
-lift the rest.
-
 ## E96. The harness's token figure for a Claude subagent is its last call's context, and the plan's comparables are built on it
 
 **Evidence, level 3.** On 2026-09-29 Opus R2 of the `prepare-feedback` (now `retro`) run compared, for 233 subagents in one machine's
@@ -1029,34 +996,6 @@ only the failed checks: "the driver had no child to signal", and a recycled pid 
 with exit 10. Whether the cause is timing, a limit the sandbox puts on signals or process ids, or something else is
 not known, so a suite run from a Codex agent cannot yet tell these two failures from real ones. Find the cause,
 then either make the two cases pass there or have the suite say that they cannot run under that sandbox.
-
-## E117. The bulk row's unit, derived count and pilot are written twice, on orchestrate's plan reference and on the swarm page
-
-**Evidence, level 1.** `plugins/entrust/plugin/skills/orchestrate/references/plan.md:91-97` ("A bulk row") states
-the unit ("Define independent units and a fixed return shape. A verdict describes the subject, not a broken input
-path") and the count ("Announce the unit count and how it was derived"), and `:71-72` the pilot ("define the
-acceptance rule and pilot representative work. Compare the same inputs with a stronger reference");
-`plugins/entrust/plugin/skills/orchestrate/SKILL.md:103-104` states the tally ("Open one complete return before
-trusting a unanimous tally of verifiers"), which the bulk row links.
-`plugins/entrust/plugin/skills/swarm/SKILL.md:24` states all three again in its own words: "A unit is one claim, one
-address, a verbatim quote, and a verdict from a closed set that describes the subject and never the brief, or one part
-of the material for extraction, with a fixed answer schema the brief states", "Announce the count, derived from the
-units with the plan saying why that many, before the launch", and "Pilot first: a stronger model marks the pilot's
-units, the swarm's model runs the same units, and recall, false positives and tokens against that marking decide the
-brief's fixes and its effort", and `:34` the tally: "Read one return whole yourself before trusting the tally". No suite pins either copy, and nothing compares them. Both copies were on main before
-2026-09-30, the first on `orchestrate/SKILL.md:67-69` at `ae80ffb`; that day's cut of the page moved it into the
-reference word for word and kept both copies, because the swarm page describes a swarm and a bulk batch may also run
-as ordinary agents, which it cannot own; the reference has since been cut to the shorter wording above. Found by Fable F1.
-
-**Check.** `grep -n 'describes the subject\|unit count\|derived from the units\|pilot\|unanimous\|one return whole' plugins/entrust/plugin/skills/orchestrate/references/plan.md plugins/entrust/plugin/skills/orchestrate/SKILL.md plugins/entrust/plugin/skills/swarm/SKILL.md`
-prints the lines in each file.
-
-**Issue text.** The rules for a bulk fan-out's unit, its derived count and its pilot are written twice: once in
-orchestrate's plan reference, for every bulk batch, and once on the swarm page, for a swarm, in different words.
-A change to one is a drift from the other unless both are edited by hand, and a
-coordinator who reads both meets two phrasings of one rule. The swarm page cannot simply own the rule, since a bulk
-batch the plan gives no swarm runs as ordinary agents. Decide which page owns these rules and have the other
-link them, or hold one wording and pin it on both pages as `evals/fragments.mjs` pins the run directory.
 
 ## E140. The agent-run D6 fixture fails when the checkout is inside ~/.codex
 

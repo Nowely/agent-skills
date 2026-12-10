@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-10
 - **Scope:** analyst, keeper, coordinate, run-workspace
-- **Stands at:** [DESIGN.md](../DESIGN.md), [run.md](../plugin/skills/keeper/references/run.md), [analyst SKILL.md](../plugin/skills/analyst/SKILL.md), [keeper SKILL.md](../plugin/skills/keeper/SKILL.md), [coordinate SKILL.md](../plugin/skills/coordinate/SKILL.md)
+- **Stands at:** [DESIGN.md](../DESIGN.md), [workspace README](../plugin/modules/workspace/README.md), [analyst SKILL.md](../plugin/skills/analyst/SKILL.md), [coordinate SKILL.md](../plugin/skills/coordinate/SKILL.md), [ADR-0017](0017-extract-shared-adapter-and-workspace-modules.md)
 
 ## Context & Motivation
 
@@ -11,9 +11,9 @@ Shared temporary run directory management lived inside `skills/orchestrate/scrip
 
 ## Decision
 
-1. Make `entrust:keeper` the single owner of `entrust`'s shared run-workspace layer (`skills/keeper/scripts/run.mjs` + `skills/keeper/references/run.md`, decoupled from retiring `orchestrate` with a thin compatibility forwarder at `skills/orchestrate/scripts/temp-dir.mjs`), adding `init`, `latest`, and `list` commands and a standardized `<run>/` file layout (`contract.md`, `state.md`, `plan.md`/`card.md`, `review.json`, `answers.md`, `scorecard.md`). Keep a compact standalone `scripts/run.mjs` in `terse` supporting `--root <entrust-run>` nesting while `terse` remains a separate plugin.
+1. *(Superseded in part by [ADR-0017](0017-extract-shared-adapter-and-workspace-modules.md): the run-workspace layer moved out of `skills/keeper/` into non-skill `modules/workspace/` and the `temp-dir.mjs` forwarder was deleted.)* Originally made `entrust:keeper` the single owner of `entrust`'s shared run-workspace layer (`run.mjs` + `run.md`), adding `init`, `latest`, and `list` commands and a standardized `<run>/` file layout (`contract.md`, `state.md`, `plan.md`/`card.md`, `review.json`, `answers.md`, `scorecard.md`). Keep a compact standalone `scripts/run.mjs` in `terse` supporting `--root <entrust-run>` nesting while `terse` remains a separate plugin.
 2. Add model-invocable `entrust:analyst` (`top` tier by default, with optional `cheap` lookup helpers) supporting both `Interactive` (main session) and `Delegated` (`coordinate` Step 1 `offer` subagent, confirmed with the owner unless already authorized) modes to stress-test consumer APIs and adaptive UI/UX flows, run decision-tree grilling, and flush settled decisions into `<run>/contract.md` after every round so `coordinate`, `design-to-code`, `verifier`, and `review` share one grounded contract.
-3. Add model-invocable, zero-subagent `entrust:keeper` for standalone checkpoints (`state.md` and `contract.md` when missing), cross-session handoffs, and compaction recovery without loading `coordinate`, while keeping direct sibling skill calls pointed at `keeper`'s `scripts/run.mjs` / `references/run.md` to avoid extra skill-invocation hops.
+3. *(Superseded by [ADR-0017](0017-extract-shared-adapter-and-workspace-modules.md): removed the `skills/keeper/` skill wrapper and folded checkpoint/recovery guidance into `modules/workspace/README.md`.)* Originally added model-invocable, zero-subagent `entrust:keeper` for standalone checkpoints (`state.md` and `contract.md` when missing), cross-session handoffs, and compaction recovery without loading `coordinate`, while keeping direct sibling skill calls pointed at `run.mjs` to avoid extra skill-invocation hops.
 
 ## Rejected Alternatives
 
