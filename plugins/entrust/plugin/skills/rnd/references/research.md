@@ -59,7 +59,7 @@ change the choice. A narrow local change whose precedent is already known needs 
 - Add no evaluation finding or grading criterion to a participant's inputs unless it is the intervention studied. A
   genuine task that names the issue keeps it, and the exposure is recorded.
 - When real traces are scarce or a rare failure needs stress-testing, bootstrap synthetic cases from explicit failure
-  hypotheses rather than open-ended prompt generation: choose at least three failure-relevant dimensions, generate
+  hypotheses rather than open-ended prompt generation: choose the failure-relevant dimensions, generate
   structured tuples (cross-product then filter when most combinations are valid; direct generation when most are
   invalid), review and prune duplicates and unrealistic tuples with the user (or a domain expert), convert each tuple
   into a natural-language user input only (never synthetic expected AI answers, which inherit generator bias), review

@@ -78,10 +78,12 @@ the first upstream failure with its address. It returns no verdict.
 - Open each finding at its place. When editing a skill under `rnd`, a finding that stands is fixed by
   [what earns a line](../../rnd/references/writing.md#what-earns-a-line), and `rnd`'s format check and gate run again
   where the route takes them, or the finding goes to the user in the report.
-- For pre-existing out-of-scope findings surfaced because a reader inspected the whole skill folder, verify each
-  candidate at its place before sealing `answers.md`; when invoked by an editing caller such as `rnd` whose repository
-  rules keep a defect log (such as `ISSUES.md`), record confirmed out-of-scope defects there and cite that entry in the
-  report (standalone `retro` reports the verified candidate for the user to log without editing repository files).
+- For pre-existing out-of-scope findings surfaced because a reader inspected the whole skill folder, verify candidates
+  raised before sealing `answers.md` at their place first; verify findings surfaced after sealing (such as from
+  `auditor`) or during past-session retro at their place without modifying any sealed `answers.md`. When invoked by an
+  editing caller (such as `rnd` on `Create`/`Change`) whose repository rules keep a defect log (such as `ISSUES.md`),
+  record confirmed out-of-scope defects there and cite that entry in the report (standalone `retro` and non-editing
+  routes such as `rnd` `Research` report the verified candidate for the user to log without editing repository files).
 - A finding that touches a result: recount the result from its rule and marks.
 - Every `missing`, `part`, `left open`, `lost`, `differs` and `does not hold` goes into the report as the auditor
   wrote it, except as the first bullet says.
