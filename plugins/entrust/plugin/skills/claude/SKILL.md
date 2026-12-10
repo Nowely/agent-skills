@@ -6,7 +6,7 @@ description: >-
   Also when a message types `/entrust:orchestrate` as a command, anywhere in it, though never as a quote or a path:
   read the orchestrate page by path.
 metadata:
-  version: "0.59.0"
+  version: "0.60.0"
 license: MIT
 ---
 
