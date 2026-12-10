@@ -407,8 +407,8 @@ test("shared adapter and workspace modules own their READMEs and removed keeper/
     return failed ? failed[1] : true;
   });
 
-test("contract.md handoff preserves Status and provenance across analyst, coordinate, design-to-code, and rnd record",
-  "consumers must separate owner-confirmed decisions and verified facts from unconfirmed draft/gaps proposals; analyst interactive mode needs a draft pause; coordinate must justify analyst in one sentence; rnd research records must defer format to repository rules",
+test("contract.md handoff preserves Status and provenance across consumers and rnd/retro research records",
+  "consumers must separate owner-confirmed decisions and verified facts from unconfirmed draft/gaps proposals; analyst interactive mode needs a draft pause; coordinate must justify analyst in one sentence and still offer/resume it for draft/gaps; rnd and retro records must defer format to repository rules",
   () => {
     const readRel = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8");
     const wsReadme = readRel("modules/workspace/README.md");
@@ -416,15 +416,29 @@ test("contract.md handoff preserves Status and provenance across analyst, coordi
     const coordinate = readRel("skills/coordinate/SKILL.md");
     const briefs = readRel("skills/coordinate/references/briefs.md");
     const d2c = readRel("skills/design-to-code/SKILL.md");
+    const review = readRel("skills/review/SKILL.md");
     const research = readRel("skills/rnd/references/research.md");
+    const writing = readRel("skills/rnd/references/writing.md");
+    const audit = readRel("skills/retro/references/audit.md");
     const checks = [
-      [wsReadme.includes("**Consumer handoff rule:**") && /never binding acceptance criteria/i.test(wsReadme), "workspace README missing consumer handoff provenance rule"],
-      [/pause at `Status: draft`/i.test(analyst) && /cheapest observation/i.test(analyst) && /never place unconfirmed proposals/i.test(analyst), "analyst SKILL.md missing interactive draft stopping point or proposal separation"],
-      [/state in one sentence the concrete open decision/i.test(coordinate), "coordinate SKILL.md missing 1-sentence justification before offering analyst"],
-      [/with its `Status` and provenance preserved/i.test(coordinate) && !/passing `<run>\/contract\.md` when present as the settled requirements baseline/i.test(coordinate), "coordinate Step 4 must not treat any contract.md as settled baseline"],
-      [/never enforce open choices or analyst recommendations/i.test(briefs), "coordinate briefs.md verifier checklist must not enforce draft/gaps proposals"],
-      [/Status: draft`\/`gaps` as unconfirmed inputs/i.test(d2c), "design-to-code SKILL.md missing draft/gaps unconfirmed distinction"],
-      [/follows the repository's\s+storage format/i.test(research) && /distill them into a single flat research note/i.test(research), "rnd research.md ## The record must defer record shape to repository storage rules"],
+      [!/Settled contract\b/i.test(wsReadme) && /never binding acceptance criteria/i.test(wsReadme) && /`Status: ready`[^\n]+approval/i.test(wsReadme),
+        "workspace README must define consumer provenance handoff and keep implementation approval separate from Status: ready"],
+      [/Status: draft/i.test(analyst) && /cheapest/i.test(analyst) && /never place unconfirmed proposals/i.test(analyst),
+        "analyst SKILL.md missing interactive draft stopping point or proposal separation"],
+      [/When no `Status: ready` contract exists/i.test(coordinate) && /one sentence/i.test(coordinate) && /`ready` contract[^\n]+approval/i.test(coordinate),
+        "coordinate Step 1 must cover draft/gaps analyst offers, 1-sentence justification, and Step 2 approval"],
+      [/draft`\/`gaps`[^\n]+non-binding/i.test(coordinate) && !/contract\.md`?\s+when present as the settled/i.test(coordinate),
+        "coordinate Step 4 must keep draft/gaps entries non-binding"],
+      [/draft`\/`gaps`[^\n]+as required/i.test(briefs) && /verified facts[^\n]+owner-confirmed decisions/i.test(briefs),
+        "coordinate briefs.md verifier checklist must separate factual baseline, owner decisions, and non-binding draft/gaps proposals"],
+      [/owner-confirmed decisions/i.test(d2c) && /draft`\/`gaps`[^\n]+unconfirmed/i.test(d2c),
+        "design-to-code SKILL.md must distinguish confirmed decisions from draft/gaps proposals"],
+      [/verbatim owner-confirmed decisions in `<run>\/contract\.md`/i.test(review) && /Status: draft`\/`gaps`[^\n]+`author`\/`assumption`/i.test(review),
+        "review SKILL.md must keep verbatim owner-confirmed decisions established while keeping draft/gaps proposals to confirm"],
+      [/storage format/i.test(research) && /flat research note/i.test(research) && /saved research record/i.test(writing),
+        "rnd research.md and writing.md must defer repository record shape to repository storage rules"],
+      [/storage format/i.test(audit) && /flat research note/i.test(audit),
+        "retro audit.md ## The scorecard must align with repository storage format"],
     ];
     const failed = checks.find(([ok]) => !ok);
     return failed ? failed[1] : true;

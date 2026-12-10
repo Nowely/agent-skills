@@ -22,7 +22,7 @@ In bash commands below, `<workspace-dir>` is `<plugin-root>/modules/workspace`, 
 
 | File / dir | Owner | Role |
 | --- | --- | --- |
-| `contract.md` | `analyst` (or checkpoint) | Settled contract (`Status: draft \| gaps \| ready` and six standard sections below) |
+| `contract.md` | `analyst` (or checkpoint) | Task contract (`Status: draft \| gaps \| ready` and six standard sections below) |
 | `state.md` | workflow checkpoint | Handoff snapshot across compactions or sessions (VCS state, completed/remaining, next step, artifact paths) |
 | `plan.md` / `card.md` | `coordinate` / `orchestrate` | Active execution plan, stage state, and worker launch tracking |
 | `extracts/`, `brief-*.md`, `attempt-*.diff` | `analyst`, `coordinate` | Raw discovery dumps, delegated briefs, and versioned diffs |
