@@ -10,7 +10,7 @@ Create a new numbered ADR (`NNNN-short-imperative-slug.md`) only when all three 
 2. **Real alternatives & trade-offs:** At least two plausible options existed and a future contributor could plausibly re-propose the rejected option without knowing the rationale.
 3. **Explicit trigger to revisit:** There is a concrete condition under which the decision should be reconsidered rather than treated as dogma.
 
-Use sequential four-digit IDs (`0001`, `0002`, ...) with `Status`, `Date`, `Scope`, and `Stands at` metadata and these five `##` sections: `Context & Motivation`, `Decision`, `Rejected Alternatives`, `Evidence`, and `Revisit When`. Never link temporary local directories or verbose raw logs.
+Use sequential four-digit IDs (`0001`, `0002`, ...) with `Status`, `Date`, `Scope`, and `Stands at` metadata and these five `##` sections: `Context & Motivation`, `Decision`, `Rejected Alternatives`, `Evidence`, and `Revisit When`. When a decision depends on model capabilities, record the concrete tested models, effort, and host in `Evidence` and set `Revisit When` to new model generations arriving in that tier. Never link temporary local directories or verbose raw logs.
 
 ## Index
 

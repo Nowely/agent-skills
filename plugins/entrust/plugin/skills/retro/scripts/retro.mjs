@@ -1,15 +1,15 @@
 #!/usr/bin/env node
-// prepare-feedback.mjs — the private folder of one /entrust:prepare-feedback run, under the state directory.
+// retro.mjs — the private folder of one /entrust:retro run, under the state directory.
 //
-//   node prepare-feedback.mjs corpus   --slug <slug> [--plugin entrust|terse] [--version <v>|<v>..<v>|unknown]…
-//                                      [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--project <cwd>]…
-//                                      [--session <session-id>]… [--all-sessions]
-//   node prepare-feedback.mjs timeline --run <run>
-//   node prepare-feedback.mjs process  --run <run> [--card <card.md>]
-//   node prepare-feedback.mjs quotes   --run <run> --episodes <jsonl>
-//   node prepare-feedback.mjs measure  [--session <id>] --out <run dir> [--card <card.md>]
+//   node retro.mjs corpus   --slug <slug> [--plugin entrust|terse] [--version <v>|<v>..<v>|unknown]…
+//                           [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--project <cwd>]…
+//                           [--session <session-id>]… [--all-sessions]
+//   node retro.mjs timeline --run <run>
+//   node retro.mjs process  --run <run> [--card <card.md>]
+//   node retro.mjs quotes   --run <run> --episodes <jsonl>
+//   node retro.mjs measure  [--session <id>] --out <run dir> [--card <card.md>]
 //
-// A run is <state>/prepare-feedback/<date>-<slug>/ with corpus/index.json, corpus/turns.jsonl,
+// A run is <state>/retro/<date>-<slug>/ with corpus/index.json, corpus/turns.jsonl,
 // corpus/timeline.jsonl, measures/ and ledger/. The transcripts stay where Claude Code keeps them: the index maps
 // each task to its files (T3, its forks T3.f1, its subagents T3.s2, its Codex runs T3.c1), and turns.jsonl holds
 // the text of their turns, each addressed by a task and a line of its JSONL (T3:282). The index also holds each
@@ -19,7 +19,7 @@
 //
 // Environment: ENTRUST_STATE_DIR (absolute), else <tmp>/entrust-state; transcripts under
 // $CLAUDE_CONFIG_DIR/projects, else ~/.claude/projects; Codex rollouts under $CODEX_HOME/sessions, else
-// ~/.codex/sessions. The runs root <state>/prepare-feedback must be a real directory, never a symbolic link.
+// ~/.codex/sessions. The runs root <state>/retro must be a real directory, never a symbolic link.
 // Exit: 0 done; 2 usage, or no usable state directory, or a path that is not what the command needs; 10
 // refused — a run or a file that already exists, or a step before the one it needs; 1 a write failed.
 
@@ -32,7 +32,7 @@ import { parse as parseCard } from "../../orchestrate/scripts/card.mjs";
 
 const EXIT = { OK: 0, FAILED: 1, USAGE: 2, REFUSED: 10 };
 const PLUGINS = ["entrust", "terse"];
-const SELF = "prepare-feedback";
+const SELF = new Set(["retro", "prepare-feedback"]);
 const NEAR = 0.6, NEAR_WORDS = 300, NEAR_CANDIDATES = 20;
 const GAP_MS = 600000, CARRY_MS = 5000, TOP = 10, REPEAT_ADDRESSES = 10;
 // The context counts: a size in tokens is its characters over CHARS_PER_TOKEN, an estimate; the context of a call
@@ -99,11 +99,11 @@ const THREAD = new RegExp(`\\bthreadId["']?\\s*[:=]\\s*["']?(${UUID})`, "g");
 const RECEIPT = /\breceiptPath["']?\s*[:=]\s*["']?([^"'\s,]+\.jsonl)/g;
 const ROLLOUT = new RegExp(`^rollout-.*-(${UUID})\\.jsonl$`);
 
-const usage = () => `prepare-feedback.mjs — the private folder of one /entrust:prepare-feedback run, under the state directory
+const usage = () => `retro.mjs — the private folder of one /entrust:retro run, under the state directory
 
   corpus   --slug <slug> [--plugin entrust|terse] [--version <v>|<v>..<v>|unknown]... [--since YYYY-MM-DD]
            [--until YYYY-MM-DD] [--project <cwd>]... [--session <session-id>]... [--all-sessions]
-                  make <state>/prepare-feedback/<date>-<slug>/ with corpus/index.json and corpus/turns.jsonl;
+                  make <state>/retro/<date>-<slug>/ with corpus/index.json and corpus/turns.jsonl;
                   prints PROJECT= lines, then the counts, then RUN=
   quotes   --run <run> --episodes <jsonl>
                   lines {"quote": ..., "id": ...}, other fields passed through; exact (the same words, whitespace
@@ -142,12 +142,13 @@ const usage = () => `prepare-feedback.mjs — the private folder of one /entrust
                   its own transcript.
 
 Scope: corpus takes the sessions that loaded entrust or terse (--plugin: that one), or with --all-sessions every
-session with a human message, and never one that loaded this skill's page, the current one included; --version
+session with a human message, leaving out standalone runs of this skill (sessions whose first plugin load is retro or
+prepare-feedback; a working session that loaded another skill first and later called retro stays in scope); --version
 (repeatable; unknown matches a load from a checkout, whose path carries no version), --since and --until (UTC
 dates) and --project (that directory and every directory below it) narrow them. --session restricts the scope to
-the sessions it names and takes each one past every other option, this skill's runs included. Forks of one
+the sessions it names and takes each one past every other option, this skill's standalone runs included. Forks of one
 conversation, the same human messages at the same times, are one task. PLUGINS= and HUMAN_SESSIONS= count tasks
-before the scope, SELF_RUNS= the tasks that loaded this skill, which index.json lists; checkout= counts the
+before the scope, SELF_RUNS= the standalone tasks of this skill, which index.json lists; checkout= counts the
 tasks with a checkout load that every option but --version keeps and no cache load in the --version range keeps
 already, the ones a further --version unknown would add. CODEX_RUNS= counts a REPORT= line in a command's output,
 or a threadId there when the command does not read a file (cat, grep, sed, head, tail, jq and the like; reading a
@@ -202,7 +203,7 @@ Exit: 0 done; 2 usage, no usable state directory, or a wrong kind of path; 10 re
 exists, or a command before the one it needs); 1 a write failed.
 `;
 
-function fail(code, msg) { process.stderr.write(`prepare-feedback: ${msg}\n`); process.exit(code); }
+function fail(code, msg) { process.stderr.write(`retro: ${msg}\n`); process.exit(code); }
 const say = (lines) => process.stdout.write(lines.map((l) => `${l}\n`).join(""));
 const cmpStr = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const sha256 = (s) => crypto.createHash("sha256").update(s).digest("hex");
@@ -244,7 +245,7 @@ function stateDir() {
 // The runs root is a real directory directly under the state directory; a symbolic link there would let a run
 // land anywhere, so it is refused rather than followed.
 function root(state) {
-  const r = path.join(state, "prepare-feedback");
+  const r = path.join(state, "retro");
   let st = null;
   try { st = fs.lstatSync(r); } catch {}
   if (st && st.isSymbolicLink()) fail(EXIT.USAGE, `the runs root is a symbolic link, which this script never follows: ${r}`);
@@ -388,8 +389,10 @@ function survey(file) {
         if (!b || b.type !== "text" || typeof b.text !== "string" || !b.text.startsWith(LOAD)) continue;
         const l = loadOf(b.text.slice(LOAD.length).split("\n")[0].trim());
         if (!l) continue;
-        if (l.plugin === "entrust" && l.skill === SELF) s.self = true;
-        else s.loads.push({ line, ts, ...l });
+        if (l.plugin === "entrust" && SELF.has(l.skill)) {
+          if (s.self || s.loads.length === 0) s.self = true;
+          else s.loads.push({ line, ts, ...l });
+        } else s.loads.push({ line, ts, ...l });
       }
       continue;
     }

@@ -5,7 +5,7 @@ description: >-
   making one from a workflow or a session and fixing one after feedback or a failed run. Also researches skills:
   whether one works, meets its requirements or beats another, and why it failed. Not for reviewing code, a pull request or a
   change to a skill's text, explaining how a skill works, running existing evals with no question to decide,
-  collecting feedback from sessions, or improving a text written for people.
+  collecting multi-session feedback corpora, or improving a text written for people.
 metadata:
   version: "0.58.5"
 license: MIT
@@ -19,7 +19,8 @@ license: MIT
 | Change | an instruction added, removed, moved or reworded; a script's behaviour changed; an edit the request does not name | all |
 | Repair | an edit the request names that alters no instruction and no script's behaviour: a typo, a link | 1, 3, 4, 6, 9; a line the gate lists makes it a Change: return to step 2 |
 | Research | a question about a skill: whether it works, meets its requirements or beats another, or why it failed; changes no file of the skill | 1, 2, the work by [the research method](references/research.md), 8, 9 |
-| Retro | a retro of a use of rnd; edits no skill | 1, 2, the work by [a retro](references/reflection.md#a-retro), 9 |
+
+Standalone retrospectives, session-feedback corpora, and mid-run zoom-out checkpoints live in [retro](../retro/SKILL.md).
 
 ## Terms
 
@@ -45,27 +46,27 @@ A fact is a value, a row, a case or a condition in `<dir>`.
 
 Each is fresh: it wrote none of the work, gets paths and no summary, and never the expected answer.
 
-- `default`: the plan names it as a part, with its condition and model, and the plan's word starts it. `offer`: the
+- `default`: the plan names it as a part, with its condition and tier, and the plan's word starts it. `offer`: the
   plan names it as an option, with what it could show, and the user's yes starts it.
-- The weightier the decision, the stronger the model: a fixed question against files takes the host's ordinary
-  model, its cheap tier; a read of a whole text or design, or of what will be published, takes its strongest, its top
-  tier ([Claude](../claude/references/models.md), [Codex](../codex/references/models.md)). A model the user names
-  replaces either. When orchestrate is loaded too, this table rules its own rows and orchestrate's defaults the other roles.
+- Map `Tier` through the active host's adapter ([Claude](../claude/references/models.md),
+  [Codex](../codex/references/models.md)): a fixed question against files takes `cheap`; a read of a whole text or
+  design, or of what will be published, takes `top`. A model the user names replaces either. When `orchestrate` is
+  loaded too, this table rules its own rows and `orchestrate`'s defaults the other roles.
 
-| Agent | Runs when | Start | Model | Brief |
+| Agent | Runs when | Start | Tier | Brief |
 |---|---|---|---|---|
-| fresh reader | Create; a Change that adds a step, a route or a file | default | strongest | [writing.md](references/writing.md#the-fresh-reader) |
-| dispositions reader | the gate reports a disposition answered that no dispositions reader has read | default | ordinary | step 7 |
-| critic of the rule | the work runs a confirmatory comparison | default | strongest | [research.md](references/research.md#record-before-the-measured-runs) |
-| evaluator, then confirmer | the work runs sessions whose outcomes are marked | default | strongest | [research.md](references/research.md#assess) |
-| auditor | every route but Repair; the user asks | default | ordinary | [reflection.md](references/reflection.md#the-auditor) |
-| request reader | Create; Change; a retro | default | strongest | [reflection.md](references/reflection.md#the-request-reader) |
-| privacy reader | a file of the run directory, or a passage attributed to the user, is to enter the repository or leave the machine | default | ordinary | [reflection.md](references/reflection.md#the-record) |
-| a lens | its row in [reflection.md](references/reflection.md#lenses) holds | offer | strongest | [reflection.md](references/reflection.md#lenses) |
-| skill reviewer | Change: after step 7 | offer | strongest | [review](../review/SKILL.md) of the whole skill at `<dir>`: the skill by meaning and flow, with findings and questions on a page the user answers. Where review can continue the whole record of its last review, as [the next revision](../review/references/report-data.md#the-next-revision) allows, a continuation: one reviewer and its checking agents read what changed since, not yet timed; otherwise several agents, about an hour |
+| fresh reader | Create; a Change that adds a step, a route or a file | default | top | [writing.md](references/writing.md#the-fresh-reader) |
+| dispositions reader | the gate reports a disposition answered that no dispositions reader has read | default | cheap | step 7 |
+| critic of the rule | the work runs a confirmatory comparison | default | top | [research.md](references/research.md#record-before-the-measured-runs) |
+| evaluator, then confirmer | the work runs sessions whose outcomes are marked | default | top | [research.md](references/research.md#assess) |
+| pre-edit lens | its row in [writing.md](references/writing.md#pre-edit-lenses) holds | offer | top | [writing.md](references/writing.md#pre-edit-lenses) |
+| skill reviewer | Change: after step 7 | offer | top | [review](../review/SKILL.md) of the whole skill at `<dir>`: the skill by meaning and flow, with findings and questions on a page the user answers. Where review can continue the whole record of its last review, as [the next revision](../review/references/report-data.md#the-next-revision) allows, a continuation: one reviewer and its checking agents read what changed since, not yet timed; otherwise several agents, about an hour |
 
-- Act on each mark as its brief says, or put it to the user as
-  [reflection.md](references/reflection.md#what-a-mark-makes-you-do) allows; your judgement overrides none.
+Mid-run zoom-out (`critic of direction`), step-8 reflection (`request reader`, `auditor`, post-run lenses), and
+`privacy reader` run through [retro](../retro/SKILL.md#agents).
+
+- Act on each mark as its brief or [retro's mark rules](../retro/references/audit.md#what-a-mark-makes-you-do) allow;
+  your judgement overrides none.
 
 ## With no user
 
@@ -89,29 +90,32 @@ else the user's.
 2. **Plan, then wait.** Save the user's messages, and the plan you show them, in a file in the run directory, each as
    it comes. Add to it each thing you promise or start that the plan does not name, one line when you say it; mark
    each part of the plan and each such line when it is done, and drop one only on the user's words. The run
-   directory is private: before anything of it enters the repository or leaves the machine, start the privacy reader
-   on it and wait for its marks. Say what you will do and why, and show a short plan with its questions:
+   directory is private: before anything of it enters the repository or leaves the machine, run [retro](../retro/SKILL.md)'s
+   `privacy reader` on it and wait for its marks. Say what you will do and why, and show a short plan with its questions:
    - the checks;
-   - each agent whose condition holds or can come to hold in the planned work, as its row starts it, with its model;
+   - each agent from `rnd` and [retro](../retro/SKILL.md#agents) whose condition holds or can come to hold in the
+     planned work, as its row starts it, with its tier or model;
    - on Create, each source read before the plan and what it gives, by
      [the research method](references/research.md#review-prior-work), saved to `sources.md` as
-     [the record](references/reflection.md#the-record) says;
+     [the record](references/research.md#the-record) says;
    - on a rewrite, each section and page that goes, by heading, saved in the messages file with the user's word on it;
-   - on work that runs [rounds](references/reflection.md#lenses), the round after which the run stops; the user's
+   - on work that runs [rounds](references/writing.md#rounds), the round after which the run stops; the user's
      number replaces yours;
    - a rough estimate: how many agents and sessions, and about how long; no price and no token limit.
 
    Wait for the user's word; an approval that already covers the plan stands, and the request to do the work is not
    one.
-3. **Copy, then edit.** First start each lens the user accepted whose row starts it before step 3, and act on its
-   return as [its section](references/reflection.md#lenses) says. For a skill that exists, copy `<dir>` to `<base>`
-   before the first edit. Write by [writing.md](references/writing.md).
+3. **Copy, then edit.** First start each pre-edit lens the user accepted whose row starts it before step 3, and act on
+   its return as [writing.md](references/writing.md#pre-edit-lenses) says. For a skill that exists, copy `<dir>` to
+   `<base>` before the first edit. Write by [writing.md](references/writing.md).
 4. **Check the format** after each edit inside `<skills>`, until it exits 0:
    `node "<skill-dir>/scripts/check.mjs" <skills>`, or, in its place, the check of each host the skill targets whose
    adapter names one ([Claude's](../claude/references/external.md#checking-a-claude-target-skill)).
    When the skill sits in a plugin, add `--installed <plugin-root>` to this command and step 6's.
 5. **Have the text read fresh** when the fresh reader's row holds: start it as
-   [its brief](references/writing.md#the-fresh-reader) says.
+   [its brief](references/writing.md#the-fresh-reader) says. When working in [rounds](references/writing.md#rounds)
+   and regressions reach half a round's findings (or at a planned zoom-out checkpoint), invoke [retro](../retro/SKILL.md)
+   in `Checkpoint` mode before another edit pass.
 6. **Run the gate** after the last edit, until it exits 0:
 
    `node "<skill-dir>/scripts/check.mjs" <dir> --against <base> --dispositions <file>`
@@ -128,15 +132,13 @@ else the user's.
    attributable words or approved removal-list item as step 6 says cover its removal? It marks each disposition
    `holds` or `does not hold`. Restore each `does not hold`, or put it to the user as a
    question. Rerun step 6; it, not a second reader, checks what you restored.
-8. **Reflect**: when the request reader's row holds, start it on this session as
-   [its brief](references/reflection.md#the-request-reader) says. Open each finding it returns at its place, and
-   answer each that stands, and each `part`, `not met` and `unknown` row, with a change, after which steps 4 and 6
-   run again where the route takes them, or name it in the report. Then, when the auditor's row holds, write
-   `answers.md` as [reflection.md](references/reflection.md#the-answers) says, then start the auditor; start each lens
-   the user accepted whose row starts it at step 8; then add the run's rows to
-   [the scorecard](references/reflection.md#the-scorecard).
+8. **Reflect**: on every route except `Repair` (`Create`, `Change`, and `Research`), invoke [retro](../retro/SKILL.md)
+   in `Run` mode on this session, passing the run directory, messages file, plan, diff, `<dir>`, and any accepted
+   post-run lenses. Open each finding and `part`, `not met` or `unknown` row it returns: fix what stands by
+   [writing.md](references/writing.md#what-earns-a-line) and re-run steps 4 and 6 where the route takes them, or carry
+   it into the report, then record `scorecard.md`.
 9. **Report**:
-   - for Research, the answer and the evidence it rests on;
+   - for Research, the answer and the evidence it rests on (recording observed model(s), effort, and host);
    - what changed;
    - what was checked, and how it came out;
    - each agent's marks, or why it did not run;
@@ -146,4 +148,4 @@ else the user's.
    - what was promised or started and is left open, and, where step 2's file exists, each part of the plan and each
      thing promised or started outside it that the file does not mark done;
    - what did not run;
-   - on Create and Change, that [a retro](references/reflection.md#a-retro) on this session can follow.
+   - on Create and Change, that a standalone [retro](../retro/SKILL.md) on past sessions can follow.

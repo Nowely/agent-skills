@@ -5,7 +5,7 @@
 Lint the draft
 with `node "<skill-dir>/scripts/lint-draft.mjs" --agents "<Model> <id>, …" --receipts <ledger> <draft>`, the
 workers' and the verifier's ledgers as receipts (`--help` defines them).
-Before the answer, where the host's adapter says how to measure a run ([Claude's](../../claude/SKILL.md): `prepare-feedback`'s `measure`), run that
+Before the answer, where the host's adapter says how to measure a run ([Claude's](../../claude/SKILL.md): `retro`'s `measure`), run that
 measurement with `--card <scope>/card.md` and report its context figures; where it says none, the answer says the
 run was not measured.
 Measure before the final read, so the reader reads the figures; the final reader's own launch falls outside them, and the

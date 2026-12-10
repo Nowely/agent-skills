@@ -10,7 +10,7 @@ needs, sessions included when authorized, and record their scope and cost. The w
 [frame the question](#frame-the-question), [review prior work](#review-prior-work),
 [choose the material](#choose-the-material), [choose the controls](#choose-the-controls),
 [record before the measured runs](#record-before-the-measured-runs), [set up the runs](#set-up-the-runs),
-[run](#run), [assess](#assess) and [report](#report), inside the bounds of [privacy](#privacy).
+[run](#run), [assess](#assess), [report](#report) and [the record](#the-record), inside the bounds of [privacy](#privacy).
 
 ## Frame the question
 
@@ -143,6 +143,9 @@ For a confirmatory comparison, write its rule before the measured runs:
 
 - Report the observations with their provenance, the alternatives considered, the sample and missing data, the
   uncertainties, the interventions and the material deviations.
+- Bind each conclusion and recommendation to the observed model(s), effort and host: a pass or failure on one model
+  does not establish a permanent property of a tier (`bulk`, `cheap`, `strong` or `top`); when a newer model generation
+  arrives in that tier, re-test before keeping the conclusion.
 - Report quality and harm apart from time, resource counters and price; infer no price, and add no incompatible
   counters.
 - A small pilot shows that a particular event occurred, not a stable comparative effect.
@@ -154,4 +157,14 @@ For a confirmatory comparison, write its rule before the measured runs:
 
 - Preserve raw inputs, transcripts and artifacts only where authorized.
 - Publish no private project material, and send none to an external service, without explicit authorization and
-  [the privacy reader](reflection.md#the-record); disclose no secret.
+  [the privacy reader](../../retro/references/audit.md#the-privacy-reader); disclose no secret.
+
+## The record
+
+The skill's record is where the repository's rules keep the research of the skill this run makes or changes, and on
+Research the skill it studies; `sources.md`, `rounds.md` and [scorecard.md](../../retro/references/audit.md#the-scorecard)
+enter it from the run directory after passing [the privacy reader](../../retro/references/audit.md#the-privacy-reader),
+and a later run reads them there. Where the repository keeps none, they stay in the run directory. On a Create, the
+sources go to `sources.md`, one row each: `source | version or date | read on | whole or in part | what it gives`. A run
+that reads a source again gives it a new row in its own `sources.md`, and `prior art`'s condition reads the latest row
+of each source.

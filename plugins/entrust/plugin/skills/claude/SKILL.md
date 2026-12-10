@@ -53,7 +53,7 @@ continuations as well as external agents.
   here: a thread idle more than a few minutes is re-read at the write price, not from cache (measured in one run, the repository's research `research/2026-12-03-coordinator-efficiency/`: warm at 4
   minutes, cold at 9; the records label the write five minutes), so after a pause continue only what the table
   says to continue always.
-- To measure this run's context, tiers and launches, run [prepare-feedback](../prepare-feedback/SKILL.md)'s
+- To measure this run's context, tiers and launches, run [retro](../retro/SKILL.md)'s
   `measure --out <scope> --card <scope>/card.md` (it reads the session `CLAUDE_CODE_SESSION_ID` names, the id Claude
   Code sets; where it is unset the run is not measured; it writes `<scope>/process.json` and refuses to rewrite).
 

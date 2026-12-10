@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// Does skills/prepare-feedback/SKILL.md carry the interface its script was agreed to have, and does
-// skills/prepare-feedback/scripts/prepare-feedback.mjs build the private folder it promises?
+// Does skills/retro/SKILL.md carry the interface its script was agreed to have, and does
+// skills/retro/scripts/retro.mjs build the private folder it promises?
 //
-//   node evals/prepare-feedback.test.mjs
+//   node evals/retro.test.mjs
 //
 // The page cases pin only what the page and the script share: the frontmatter, the script's command line, the
-// four commands, the private folder's form and the page's budget; none of its prose. The
+// five commands, the private folder's form and the page's budget; none of its prose. The
 // script cases run it in a synthetic world under one harness temp directory: transcripts under
 // CLAUDE_CONFIG_DIR, Codex rollouts under CODEX_HOME, reports beside them, and ENTRUST_STATE_DIR pointing at a
 // scratch state, so nothing reaches the machine's own data or transcripts. Every
@@ -20,8 +20,8 @@ import { ROOT, registry, runCases, skip, spawnNode, summarize, tempDir } from ".
 
 const { cases: CASES, test } = registry();
 
-const PAGE = "skills/prepare-feedback/SKILL.md";
-const SCRIPT = path.join(ROOT, "skills", "prepare-feedback", "scripts", "prepare-feedback.mjs");
+const PAGE = "skills/retro/SKILL.md";
+const SCRIPT = path.join(ROOT, "skills", "retro", "scripts", "retro.mjs");
 const COMMANDS = ["corpus", "quotes", "process", "timeline", "measure"];
 let text = "";
 try { text = fs.readFileSync(path.join(ROOT, PAGE), "utf8"); } catch {}
@@ -34,17 +34,32 @@ test("the page was read (every case below is sound)",
   "a page that shrank to a stub would pass every negative check; the floor says the file is the page",
   () => Buffer.byteLength(body) >= 2000 || `read ${Buffer.byteLength(body)} bytes of body out of ${PAGE}`);
 
-test("the frontmatter names the skill, forbids model invocation, and carries a version",
-  "the skill reads the user's sessions and is started only by the user's typed command; the version is what the package suite compares with plugin.json",
+test("the frontmatter names the skill, allows model invocation, carries a version, decouples from orchestrate, gates corpus scans before reading logs, avoids echoing redacted lines, and states the host boundary",
+  "agents such as rnd invoke retro for checkpoints and post-run audits, while Corpus multi-session reads agree scope and wait for go before calling corpus",
   () => {
     const problems = [];
-    for (const re of [/^name: prepare-feedback$/m, /^disable-model-invocation: true$/m, /^license: MIT$/m, /^metadata:$/m, /^  version: "\d+\.\d+\.\d+"$/m])
+    for (const re of [/^name: retro$/m, /^license: MIT$/m, /^metadata:$/m, /^  version: "\d+\.\d+\.\d+"$/m])
       if (!re.test(front)) problems.push(`frontmatter lacks ${re}`);
+    if (/^disable-model-invocation:/m.test(front)) problems.push("frontmatter unexpectedly sets disable-model-invocation");
+    if (text.includes("../orchestrate/SKILL.md")) problems.push("retro still requires loading orchestrate/SKILL.md");
+    if (!/Corpus[\s\S]*only on explicit user request/i.test(text) || !/Run `Corpus` only when the user asks/i.test(text))
+      problems.push("Corpus route is not explicitly gated on user request");
+    const corpusSection = text.split("## Reading a corpus")[1]?.split("## The report")[0] ?? "";
+    const goAt = corpusSection.indexOf('wait for `"go"` before running `corpus`');
+    const buildAt = corpusSection.indexOf('node "<skill-dir>/scripts/retro.mjs" <command>');
+    if (goAt < 0 || buildAt < 0 || goAt > buildAt)
+      problems.push("Reading a corpus does not wait for go before calling corpus");
+    if (!text.includes("never echoing the redacted text"))
+      problems.push("privacy reporting rule does not forbid echoing redacted text");
+    if (!/do not read\s+standalone native Codex sessions/.test(text))
+      problems.push("Corpus/Measure host boundary for standalone native Codex sessions is not stated");
+    if (!text.includes("If prior plan approval already covers `critic of direction`"))
+      problems.push("Checkpoint launch rule does not reconcile prior approval with offer confirmation");
     return problems.length === 0 || problems.join("; ");
   });
 
 test("the page stays inside its budget: a body of 20,000 bytes at most and two heading levels",
-  "the page is loaded on top of the orchestrate page it reads; 20,000 bytes is about the 5,000 tokens the design allows it, at an estimated four bytes a token",
+  "retro stays within the compaction retention budget of 20,000 bytes and keeps a flat section hierarchy",
   () => {
     const problems = [];
     if (Buffer.byteLength(body) > 20000) problems.push(`the body is ${Buffer.byteLength(body)} bytes`);
@@ -54,8 +69,8 @@ test("the page stays inside its budget: a body of 20,000 bytes at most and two h
 
 test("the page calls the script in one indented line",
   "the coordinator copies the line as it stands; the script resolves its state directory itself",
-  () => /^ {7}node "<skill-dir>\/scripts\/prepare-feedback\.mjs" <command>/m.test(text)
-    || "no line reads `       node \"<skill-dir>/scripts/prepare-feedback.mjs\" <command> …`");
+  () => /^ {7}node "<skill-dir>\/scripts\/retro\.mjs" <command>/m.test(text)
+    || "no line reads `       node \"<skill-dir>/scripts/retro.mjs\" <command> …`");
 
 test("the page names each of the script's commands",
   "a command the page never names is one the coordinator never runs, and the step it serves is done by hand",
@@ -66,11 +81,11 @@ test("the page names each of the script's commands",
 
 test("the page names the private folder in its agreed form",
   "the script writes it and the report's readers are pointed at it",
-  () => text.includes("<state>/prepare-feedback/<date>-<slug>/") || "the page does not carry <state>/prepare-feedback/<date>-<slug>/");
+  () => text.includes("<state>/retro/<date>-<slug>/") || "the page does not carry <state>/retro/<date>-<slug>/");
 
 // ------------------------------------------------------------------ the synthetic world
 
-const world = tempDir("entrust-prepare-feedback-");
+const world = tempDir("entrust-retro-");
 const state = path.join(world, "state");
 const config = path.join(world, "config");
 const codexHome = path.join(world, "codex");
@@ -237,9 +252,9 @@ const CHECKOUT_S = transcript(path.join(config, "projects", "-work-alpha--claude
 
 // A run of this skill, which also loaded codex: excluded all the same, counted apart, back only through --session.
 transcript(path.join(alpha, `${S.self}.jsonl`), S.self, "/work/alpha", [
-  ["2026-09-25T10:00:00.000Z", typed("<command-name>/entrust:prepare-feedback</command-name>")],
-  ["2026-09-25T10:00:01.000Z", load(CACHE("entrust", "0.22.0", "prepare-feedback"))],
-  ["2026-09-25T10:00:02.000Z", said("Preparing the feedback.")],
+  ["2026-09-25T10:00:00.000Z", typed("<command-name>/entrust:retro</command-name>")],
+  ["2026-09-25T10:00:01.000Z", load(CACHE("entrust", "0.22.0", "retro"))],
+  ["2026-09-25T10:00:02.000Z", said("Preparing the retro.")],
   ["2026-09-25T10:00:03.000Z", load(CACHE("entrust", "0.22.0", "codex"))],
 ]);
 
@@ -415,19 +430,19 @@ test("S3 without ENTRUST_STATE_DIR the private folder is under <tmp>/entrust-sta
     const r = await run(["corpus", "--slug", "nostate"], { ENTRUST_STATE_DIR: undefined, TMPDIR: tmp });
     if (r.code !== 0) return `exit ${r.code}: ${r.err.slice(0, 160)}`;
     const at = value(r.out, "RUN");
-    if (!at || !at.startsWith(path.join(tmp, "entrust-state", "prepare-feedback") + path.sep)) return `RUN= is not under <tmp>/entrust-state: ${at}`;
+    if (!at || !at.startsWith(path.join(tmp, "entrust-state", "retro") + path.sep)) return `RUN= is not under <tmp>/entrust-state: ${at}`;
     const rel = await run(["corpus", "--slug", "relative"], { ENTRUST_STATE_DIR: "state" });
     if (rel.code !== 2) return `a relative ENTRUST_STATE_DIR: exit ${rel.code}`;
     return !fs.readdirSync(state).some((n) => n.includes("relative")) || "a relative value wrote under the scratch state";
   });
 
-test("C1 corpus makes <state>/prepare-feedback/<date>-<slug>/ at mode 0700 and prints the plan's numbers, the PROJECT= lines first and RUN= last",
+test("C1 corpus makes <state>/retro/<date>-<slug>/ at mode 0700 and prints the plan's numbers, the PROJECT= lines first and RUN= last",
   "the plan shows where the corpus came from and how many sessions and launches it holds; the page sends the command through the runner, whose tail keeps the last fifteen lines, and every later command needs RUN=",
   async () => {
     const r = await corpus("default");
     if (r.code !== 0) return `exit ${r.code}: ${r.err.slice(0, 200)}`;
     const problems = [];
-    const want = path.join(fs.realpathSync(state), "prepare-feedback", `${today}-default`);
+    const want = path.join(fs.realpathSync(state), "retro", `${today}-default`);
     if (runs.default !== want) problems.push(`RUN=${runs.default}, expected ${want}`);
     else if (process.platform !== "win32" && (fs.statSync(want).mode & 0o777) !== 0o700) problems.push(`run mode ${(fs.statSync(want).mode & 0o777).toString(8)}`);
     problems.push(...expect(r.out, {
@@ -516,7 +531,83 @@ test("C6 the skill's own session is excluded and listed, comes back through --se
     }
     const bad = await run(["corpus", "--slug", "nobody", "--session", "no-such-session"]);
     if (bad.code !== 2) problems.push(`unknown --session exit ${bad.code}`);
-    if (fs.existsSync(path.join(state, "prepare-feedback", `${today}-nobody`))) problems.push("an unknown --session made a run");
+    if (fs.existsSync(path.join(state, "retro", `${today}-nobody`))) problems.push("an unknown --session made a run");
+    return problems.length === 0 || problems.join("; ");
+  });
+
+test("C6b historical prepare-feedback runs are also excluded from default corpora and counted in SELF_RUNS",
+  "after renaming prepare-feedback to retro, prior sessions that loaded prepare-feedback must still be treated as self runs",
+  async () => {
+    const legacyCfg = path.join(world, "config-legacy-self");
+    const legacyProj = path.join(legacyCfg, "projects", "-work-legacy");
+    const sLegacy = uuid(9);
+    const sUser = uuid("a");
+    transcript(path.join(legacyProj, `${sLegacy}.jsonl`), sLegacy, "/work/legacy", [
+      ["2026-09-25T10:00:00.000Z", typed("<command-name>/entrust:prepare-feedback</command-name>")],
+      ["2026-09-25T10:00:01.000Z", load(CACHE("entrust", "0.58.5", "prepare-feedback"))],
+    ]);
+    transcript(path.join(legacyProj, `${sUser}.jsonl`), sUser, "/work/legacy", [
+      ["2026-09-25T11:00:00.000Z", human("review")],
+      ["2026-09-25T11:00:01.000Z", load(CACHE("entrust", "0.58.5", "codex"))],
+    ]);
+    const r = await run(["corpus", "--slug", "legacy-self"], { CLAUDE_CONFIG_DIR: legacyCfg });
+    if (r.code !== 0) return `exit ${r.code}: ${r.err.slice(0, 200)}`;
+    const runAt = value(r.out, "RUN");
+    const idx = JSON.parse(fs.readFileSync(path.join(runAt, "corpus", "index.json"), "utf8"));
+    const problems = [];
+    if (idx.sessions.map((s) => s.session).join(",") !== sUser) problems.push(`sessions ${JSON.stringify(idx.sessions.map((s) => s.session))}`);
+    if (idx.selfRuns.map((s) => s.session).join(",") !== sLegacy) problems.push(`selfRuns ${JSON.stringify(idx.selfRuns.map((s) => s.session))}`);
+    problems.push(...expect(r.out, { SESSIONS: "1 loaded=1 cache=1 checkout=0 refusals=0", SELF_RUNS: "1" }));
+    return problems.length === 0 || problems.join("; ");
+  });
+
+test("C6c working sessions that invoke retro after another skill stay in default and --all-sessions corpora while standalone retro stays SELF_RUNS",
+  "mandatory step-8 or checkpoint retro calls inside rnd must not hide working sessions from future retrospectives",
+  async () => {
+    const mixCfg = path.join(world, "config-mixed-self");
+    const mixProj = path.join(mixCfg, "projects", "-work-mixed");
+    const sRndOnly = uuid("b");
+    const sRndRetro = uuid("c");
+    const sStandalone = uuid("d");
+    transcript(path.join(mixProj, `${sRndOnly}.jsonl`), sRndOnly, "/work/mixed", [
+      ["2026-09-25T09:00:00.000Z", human("create a skill")],
+      ["2026-09-25T09:00:01.000Z", load(CACHE("entrust", "0.58.5", "rnd"))],
+    ]);
+    transcript(path.join(mixProj, `${sRndRetro}.jsonl`), sRndRetro, "/work/mixed", [
+      ["2026-09-25T10:00:00.000Z", human("change this skill")],
+      ["2026-09-25T10:00:01.000Z", load(CACHE("entrust", "0.58.5", "rnd"))],
+      ["2026-09-25T10:05:00.000Z", load(CACHE("entrust", "0.58.5", "retro"))],
+    ]);
+    transcript(path.join(mixProj, `${sStandalone}.jsonl`), sStandalone, "/work/mixed", [
+      ["2026-09-25T11:00:00.000Z", typed("<command-name>/entrust:retro</command-name>")],
+      ["2026-09-25T11:00:01.000Z", load(CACHE("entrust", "0.58.5", "retro"))],
+      ["2026-09-25T11:00:02.000Z", load(CACHE("entrust", "0.58.5", "codex"))],
+    ]);
+
+    const problems = [];
+    for (const [slug, args] of [["mixed-default", []], ["mixed-all", ["--all-sessions"]]]) {
+      const r = await run(["corpus", "--slug", slug, ...args], { CLAUDE_CONFIG_DIR: mixCfg });
+      if (r.code !== 0) { problems.push(`${slug} exit ${r.code}: ${r.err.slice(0, 200)}`); continue; }
+      const idx = JSON.parse(fs.readFileSync(path.join(value(r.out, "RUN"), "corpus", "index.json"), "utf8"));
+      const gotSessions = idx.sessions.map((s) => s.session).sort();
+      const wantSessions = [sRndOnly, sRndRetro].sort();
+      if (JSON.stringify(gotSessions) !== JSON.stringify(wantSessions))
+        problems.push(`${slug} sessions ${JSON.stringify(gotSessions)}, expected ${JSON.stringify(wantSessions)}`);
+      if (JSON.stringify(idx.selfRuns.map((s) => s.session)) !== JSON.stringify([sStandalone]))
+        problems.push(`${slug} selfRuns ${JSON.stringify(idx.selfRuns.map((s) => s.session))}`);
+      const mixedEntry = idx.sessions.find((s) => s.session === sRndRetro);
+      if (!mixedEntry || !mixedEntry.loads.some((l) => l.skill === "retro"))
+        problems.push(`${slug} dropped retro load from mixed working session`);
+      problems.push(...expect(r.out, { SESSIONS: "2 loaded=2 cache=2 checkout=0 refusals=0", SELF_RUNS: "1" }));
+    }
+
+    const byId = await run(["corpus", "--slug", "mixed-standalone", "--session", sStandalone], { CLAUDE_CONFIG_DIR: mixCfg });
+    if (byId.code !== 0) problems.push(`--session standalone exit ${byId.code}: ${byId.err.slice(0, 200)}`);
+    else {
+      const idx = JSON.parse(fs.readFileSync(path.join(value(byId.out, "RUN"), "corpus", "index.json"), "utf8"));
+      if (idx.sessions.length !== 1 || idx.sessions[0].session !== sStandalone || idx.sessions[0].self !== true)
+        problems.push(`--session standalone corpus ${JSON.stringify(idx.sessions)}`);
+    }
     return problems.length === 0 || problems.join("; ");
   });
 
@@ -755,7 +846,7 @@ test("R1 process writes measures/process.json with a row per task, a row per age
     if (leaks.length) problems.push(`process.json carries text, a path or a thread id: ${JSON.stringify(leaks.slice(0, 3))}`);
     const again = await run(["process", "--run", runs.default]);
     if (again.code !== 10) problems.push(`a second process exit ${again.code}`);
-    const hollow = path.join(fs.realpathSync(state), "prepare-feedback", `${today}-hollow`);
+    const hollow = path.join(fs.realpathSync(state), "retro", `${today}-hollow`);
     fs.mkdirSync(hollow);
     const early = await run(["process", "--run", hollow]);
     if (early.code !== 10 || fs.readdirSync(hollow).length !== 0) problems.push(`process before corpus: exit ${early.code}`);
@@ -827,7 +918,7 @@ test("TL3 timeline refuses a second run and a run with no corpus with exit 10",
     const problems = [];
     const again = await run(["timeline", "--run", tl.run], { CLAUDE_CONFIG_DIR: config3 });
     if (again.code !== 10) problems.push(`a second timeline exit ${again.code}`);
-    const hollow = path.join(fs.realpathSync(state), "prepare-feedback", `${today}-hollow`);
+    const hollow = path.join(fs.realpathSync(state), "retro", `${today}-hollow`);
     if (!fs.existsSync(hollow)) fs.mkdirSync(hollow);
     const early = await run(["timeline", "--run", hollow]);
     if (early.code !== 10 || fs.readdirSync(hollow).length !== 0) problems.push(`timeline before corpus: exit ${early.code}`);

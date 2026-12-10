@@ -2,6 +2,7 @@
 
 - **Date:** 2026-12-04
 - **Scope:** `entrust:orchestrate` (`plugins/entrust/plugin` at `57be7c5` / `0.55.1`), coordinator model selection
+- **Models & Host:** Fable vs Opus (Claude Code)
 - **Status:** Stage 2 offline decision-point comparison complete; Stage 1 postponed; Stage 3 live run pending.
 
 ## Design & Protocol
@@ -16,4 +17,4 @@ Evaluated whether a **Fable** coordinator matches or outperforms an **Opus** coo
 
 ## Next Step
 
-Run Stage 3 on a live `orchestrate` task under Fable coordination and inspect session metrics via [`prepare-feedback`](../plugin/skills/prepare-feedback/SKILL.md) before generalizing coordinator tier recommendations.
+Run Stage 3 on a live `orchestrate` task under Fable coordination and inspect session metrics via [`retro`](../plugin/skills/retro/SKILL.md) before generalizing coordinator tier recommendations.

@@ -1,0 +1,110 @@
+---
+name: retro
+description: >-
+  Audits runs and host sessions without changing skill or project files: mid-run direction zoom-out checkpoints,
+  post-run audits of user requests, plans, and sealed assumptions, single-session Claude Code telemetry, and
+  explicitly requested multi-session retrospectives across Claude Code sessions (plus linked Codex worker rollouts).
+metadata:
+  version: "0.58.5"
+license: MIT
+---
+
+Independent retrospective and audit workflow for single runs and session corpora. Edits no skill or code files.
+`<skill-dir>` is the directory this `SKILL.md` was opened from.
+
+## Choose the route
+
+| Route | When | Steps |
+|---|---|---|
+| Checkpoint | mid-run zoom-out after a round (regressions half of findings or more, or a planned checkpoint) to pause local tweaks and assess direction | confirm `critic of direction` (or reuse prior approval), read `rounds.md`, plan, rule/marks, and skill; return ranked hypotheses and wait before another pass |
+| Run | post-run audit of the active session (e.g. from `rnd` step 8), or a past session the user named | active session: run `request reader`, write `answers.md`, run `auditor` and accepted lenses, `scorecard.md`, `privacy reader`; past session: [audit.md](references/audit.md#past-session-retro) |
+| Corpus | multi-session feedback across local Claude Code sessions (attaching linked Codex worker rollouts, not standalone native Codex sessions); runs only on explicit user request, never unprompted by an agent | agree scope and wait for `"go"`, build corpus, run `timeline`/`process`, `source reader` batches, `refuter`, `quotes`, `privacy reader`, return report |
+| Measure | process telemetry (`process.json`) of one in-progress Claude Code session without building a corpus | `retro.mjs measure [--session <id>] --out <run dir> [--card <card.md>]` |
+
+## Agents
+
+Start each agent fresh in the host's native delegation: it wrote none of the work, gets only the paths it needs (no
+coordinator summary, never the expected answer), and runs no edits or external mutations.
+
+- `default`: the route starts it when its condition holds. `offer`: proposed in the plan or checkpoint and started
+  only on the user's confirmation.
+- Map `Tier` through the active host's adapter ([Claude](../claude/references/models.md),
+  [Codex](../codex/references/models.md)). A model the user names replaces the tier. When `orchestrate` is already
+  loaded in the session, this table governs its own rows.
+- In `Corpus`, run `source reader` in batches of at most 6 sessions at a time.
+
+| Agent | Runs when | Start | Tier | Brief |
+|---|---|---|---|---|
+| `request reader` | `Run` (active or past session) | default | top | [audit.md](references/audit.md#the-request-reader) |
+| `auditor` | `Run` (active or past session) | default | cheap | [audit.md](references/audit.md#the-auditor) |
+| `evidence` | `Run`: the work ran sessions under a pre-registered rule | offer | top | [audit.md](references/audit.md#lenses) |
+| `combinations` | `Run`: the auditor's table lists a thing dropped on judgement | offer | top | [audit.md](references/audit.md#lenses) |
+| `critic of direction` | `Checkpoint`: regressions >= 50% of a round's findings or planned zoom-out; `Run`: `evidence` and `from zero` conditions both hold | offer | top | [audit.md](references/audit.md#lenses) |
+| `source reader` | `Corpus`: one per session (or per task in a long one), batches <= 6 | default | cheap | [Reading a corpus](#reading-a-corpus) |
+| `refuter` | `Corpus`: one per cluster of findings | default | top | [The report](#the-report) |
+| `privacy reader` | any run-directory artifact, user passage, or `Corpus` report leaves the run directory or enters a repository | default | cheap | [audit.md](references/audit.md#the-privacy-reader) |
+
+Act on marks as [what a mark makes you do](references/audit.md#what-a-mark-makes-you-do) requires; your judgement
+overrides none.
+
+## Checkpoint and Run audit
+
+- **Checkpoint:** If prior plan approval already covers `critic of direction`, start it (`top` tier) now; otherwise
+  pause the edit loop before launching it, show the round's regression counts from `rounds.md`, and offer
+  `critic of direction` (`top` tier) for confirmation first. Give it `rounds.md`, each iteration diff and fresh-reader
+  output, the user's messages, the plan, any rule and marks, and finally the skill text (never `answers.md`). Present
+  its ranked hypotheses to the user and wait before starting another edit pass.
+- **Run (active session):** Start `request reader` first and apply or record its findings (re-running format/gate checks
+  if edits are made). After the last change, write `answers.md` in the run directory from memory without opening files;
+  then start `auditor` (without sharing `request reader`'s return) and any accepted post-run lenses, recount any
+  touched results, update `scorecard.md`, and run `privacy reader` on any file moving into a repository record.
+- **Run (past session):** Follow [past-session retro](references/audit.md#past-session-retro) (no `answers.md` written
+  by the retro session; audit that session's transcript, run directory, diff, and prior `answers.md`).
+
+## Reading a corpus
+
+Run `Corpus` only when the user asks to inspect historical sessions. Never invoke `corpus` autonomously on a `Run` or
+`Checkpoint` call. `retro.mjs corpus` and `retro.mjs measure` read Claude Code transcripts under
+`$CLAUDE_CONFIG_DIR/projects` and attach linked Codex worker rollouts under `$CODEX_HOME/sessions`; they do not read
+standalone native Codex sessions (whereas `Checkpoint` and `Run` work across Claude Code and Codex from passed
+session/run paths).
+
+1. Agree on the question and scope **before** reading any session logs. With no question, ask: where did the skill
+   fail or limit the work, what worked, and what would improve it. Agree on the filters (`--plugin entrust|terse`,
+   `--project <dir>`, `--since`/`--until` UTC dates, `--version <v>`, `--all-sessions`, or explicit `--session <id>`
+   list; note that Claude Code deletes transcripts after 30 days unless `cleanupPeriodDays` changes it) and the planned
+   readers (`source reader` batches <= 6, `refuter`, `privacy reader`), then wait for `"go"` before running `corpus`.
+2. After `"go"`, build the private corpus using the script:
+
+       node "<skill-dir>/scripts/retro.mjs" <command> …
+
+   Run `corpus` with `--slug <slug>` and the agreed scope flags. By default the corpus picks every session that loaded
+   the plugin; standalone runs of `retro` and historical `prepare-feedback` (sessions whose first plugin load is `retro`
+   or `prepare-feedback`) are excluded and counted (`SELF_RUNS=`), while working sessions that loaded another skill
+   first (such as `rnd`) and later invoked `retro` stay in scope. Show the returned counts (`PROJECT=`, `SESSIONS=`,
+   `OLDEST=`, `SELF_RUNS=`, and `RUN=` at `<state>/retro/<date>-<slug>/`); if the scope needs narrowing before reading
+   sessions, confirm and re-run `corpus` under a new `--slug`.
+3. Run `timeline` once with `--run <run>` so `corpus/timeline.jsonl` indexes every task, owner turn, typed skill, skill
+   load, plugin read, draft, subagent, and fork by transcript address (`T3:282`, `T3.s2:198`, `T3.f1:40`, `run:T3.c1`).
+   When the question concerns time, tokens, or coordinator context, run `process` with `--run <run>` (add `--card <card.md>`
+   if auditing an `orchestrate` card) to write `measures/process.json`. To measure an active Claude Code session
+   directly without a corpus, run `measure` with `[--session <id>] --out <run dir>` (`CLAUDE_CODE_SESSION_ID` when
+   `--session` is omitted; opens only that session and writes `process.json` without touching other sessions).
+4. Give each `source reader` the question, its timeline slice, and its transcript paths from `corpus/index.json` (in
+   batches of at most 6). Require findings with exact addresses, kind (`skill text`, `script`, `environment`), and
+   evidence level (`1` line resolves, `2` independent reader agrees, `3` behavior observed/reproduced). A transcript
+   event or counter is a fact; a model's explanation of why it acted is a hypothesis and marked as one.
+
+## The report
+
+- For `Corpus`, run one `refuter` per cluster of findings against its transcript addresses, and run `quotes` with
+  `--run <run> --episodes <jsonl>` to verify every quoted line (`exact`, `near`, or `missing`).
+- Open with a title line, then: headline findings; each finding with what happened, addresses, the skill line or script
+  line it bears on, kind, evidence level, and refuter verdict; what worked; proposals naming the finding each answers;
+  and `scope and method` recording the sessions, readers, exclusions, and **observed models, effort, and host** for both
+  the analyzed runs and the retro agents.
+- Run [the privacy reader](references/audit.md#the-privacy-reader) on every passage before output; summarize redactions
+  beside the report by category and count (or local run-directory file and line), never echoing the redacted text.
+- Output the report as the title on its own line followed by one fenced block whose outer fence is longer than any
+  fence inside it. This skill publishes nothing; `<state>/retro/` keeps the private corpus, timeline, and telemetry,
+  and `cleanup` neither lists nor removes it.

@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-11-29
 - **Scope:** rnd, repo-hygiene
-- **Stands at:** [AGENTS.md](../../../AGENTS.md#repository-rules), [entrust AGENTS.md](../AGENTS.md), [rnd SKILL.md](../plugin/skills/rnd/SKILL.md), [rnd reflection.md](../plugin/skills/rnd/references/reflection.md)
+- **Stands at:** [AGENTS.md](../../../AGENTS.md#repository-rules), [entrust AGENTS.md](../AGENTS.md), [rnd SKILL.md](../plugin/skills/rnd/SKILL.md), [rnd writing.md](../plugin/skills/rnd/references/writing.md), [retro audit.md](../plugin/skills/retro/references/audit.md)
 
 ## Context & Motivation
 
