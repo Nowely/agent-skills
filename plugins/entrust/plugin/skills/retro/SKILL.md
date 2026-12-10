@@ -11,7 +11,8 @@ license: MIT
 
 Independent retrospective and audit workflow for single runs and session corpora. Edits no skill or code files.
 `<skill-dir>` is the directory this `SKILL.md` was opened from; single-run artifacts (`answers.md`, `scorecard.md`,
-`process.json` when using `--out`) live inside the active `<run>` workspace ([run.md](../keeper/references/run.md)).
+`process.json` when using `--out`) live inside the active `<run>` workspace ([run.md](../keeper/references/run.md)),
+while `Corpus` stores its private run under `<state>/retro/<date>-<slug>/` (`<corpus>`).
 
 ## Choose the route
 
@@ -83,11 +84,11 @@ session/run paths).
    the plugin; standalone runs of `retro` and historical `prepare-feedback` (sessions whose first plugin load is `retro`
    or `prepare-feedback`) are excluded and counted (`SELF_RUNS=`), while working sessions that loaded another skill
    first (such as `rnd`) and later invoked `retro` stay in scope. Show the returned counts (`PROJECT=`, `SESSIONS=`,
-   `OLDEST=`, `SELF_RUNS=`, and `RUN=` at `<state>/retro/<date>-<slug>/`); if the scope needs narrowing before reading
+   `OLDEST=`, `SELF_RUNS=`, and `RUN=` for `<corpus>` at `<state>/retro/<date>-<slug>/`); if the scope needs narrowing before reading
    sessions, confirm and re-run `corpus` under a new `--slug`.
-3. Run `timeline` once with `--run <run>` so `corpus/timeline.jsonl` indexes every task, owner turn, typed skill, skill
+3. Run `timeline` once with `--run <corpus>` so `corpus/timeline.jsonl` indexes every task, owner turn, typed skill, skill
    load, plugin read, draft, subagent, and fork by transcript address (`T3:282`, `T3.s2:198`, `T3.f1:40`, `run:T3.c1`).
-   When the question concerns time, tokens, or coordinator context, run `process` with `--run <run>` (add `--card <card.md>`
+   When the question concerns time, tokens, or coordinator context, run `process` with `--run <corpus>` (add `--card <card.md>`
    if auditing an `orchestrate` card) to write `measures/process.json`. To measure an active Claude Code session
    directly without a corpus, run `measure` with `[--session <id>] --out <run dir>` (`CLAUDE_CODE_SESSION_ID` when
    `--session` is omitted; opens only that session and writes `process.json` without touching other sessions).
@@ -99,7 +100,7 @@ session/run paths).
 ## The report
 
 - For `Corpus`, run one `refuter` per cluster of findings against its transcript addresses, and run `quotes` with
-  `--run <run> --episodes <jsonl>` to verify every quoted line (`exact`, `near`, or `missing`).
+  `--run <corpus> --episodes <jsonl>` to verify every quoted line (`exact`, `near`, or `missing`).
 - Open with a title line, then: headline findings; each finding with what happened, addresses, the skill line or script
   line it bears on, kind, evidence level, and refuter verdict; what worked; proposals naming the finding each answers;
   and `scope and method` recording the sessions, readers, exclusions, and **observed models, effort, and host** for both

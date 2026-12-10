@@ -25,9 +25,14 @@ In bash commands below, `<keeper-dir>` is `skills/keeper/` inside the installed 
 | `contract.md` | `analyst` (or `keeper`) | Settled contract (`Status: draft \| gaps \| ready` and six standard sections below) |
 | `state.md` | `keeper` | Checkpoint / handoff snapshot across compactions or standalone sessions (`git` state, completed/remaining, next step) |
 | `plan.md` / `card.md` | `coordinate` / `orchestrate` | Active execution plan, stage state, and worker launch tracking |
-| `extracts/`, `brief-*.md`, `attempt-*.diff`, `checks/` | `analyst`, `coordinate` | Raw discovery dumps, delegated briefs, versioned diffs, captured check logs |
+| `extracts/`, `brief-*.md`, `attempt-*.diff` | `analyst`, `coordinate` | Raw discovery dumps, delegated briefs, and versioned diffs |
+| `checks/`, `ledgers/` | `capture-check`, drivers, `coordinate` | Captured check output logs and compact check receipts |
 | `review.json` / `review.html` | `review` | Structured review record and optional rendered HTML view |
 | `answers.md`, `scorecard.md` | `retro` | Sealed run answers and post-run audit scorecard (written at step 8 / `Run`) |
+
+## Capturing command checks
+
+Run noisy builds or test suites via `node "<keeper-dir>/scripts/capture-check.mjs" --label <question> --ledger <run>/ledgers/<id>.jsonl -- '<command>'` so full output stays in `<run>/checks/` and only a bounded receipt prints back.
 
 ## contract.md schema
 
@@ -42,4 +47,4 @@ Canonical header status: `Status: draft` (initial framing or chat fallback), `St
 
 ## Cleanup and retention
 
-Standalone checkpoints and cross-session handoffs without `coordinate` run through [keeper](../SKILL.md). `/entrust:cleanup` lists and removes scratch subdirectories (`checks/`, `swarm/`, `evals/`, `agents/`) and legacy state (while keeping `.cleanup/` snapshots); whole `<run>` workspaces and their markdown/JSON artifacts stay until the OS purges temporary storage or you remove them manually (`rm -rf <run>`). Multi-session `retro` corpora stay separate under `<state>/retro/` (`ENTRUST_STATE_DIR` or `<tmp>/entrust-state/retro/`), which `/entrust:cleanup` neither lists nor removes.
+Standalone checkpoints and cross-session handoffs without `coordinate` run through [keeper](../SKILL.md). `/entrust:cleanup` proposes finished scratch leaves (`checks/`, `swarm/`, `evals/`, `agents/`), empty scratch shells, and legacy state while listing inactive `<run>` workspaces of this project as selectable by number (never auto-suggested, and keeping `.cleanup/` snapshots and any live workspace); otherwise `<run>` workspaces stay until OS purge or `rm -rf <run>`. Multi-session `retro` corpora stay separate under `<state>/retro/` (`ENTRUST_STATE_DIR` or `<tmp>/entrust-state/retro/`), which `/entrust:cleanup` neither lists nor removes.

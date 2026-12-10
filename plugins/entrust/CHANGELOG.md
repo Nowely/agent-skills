@@ -8,11 +8,12 @@ forensics remain in the repository references and release notes.
 ### Added
 
 - Add model-invocable `analyst` (`top`-tier task analysis, real API/UX stress-testing, decision-tree grilling, and persistent `<run>/contract.md` output for `coordinate`, `design-to-code`, and `review`).
-- Add model-invocable `keeper` owning the shared run-workspace layer (`skills/keeper/scripts/run.mjs` and `references/run.md`) for zero-subagent checkpoints, `<run>/state.md` handoffs, and compaction recovery.
+- Add model-invocable `keeper` owning the shared run-workspace layer (`skills/keeper/scripts/run.mjs`, `capture-check.mjs`, and `references/run.md`) for zero-subagent checkpoints, `<run>/state.md` handoffs, and compaction recovery.
 
 ### Changed
 
-- Wire `coordinate`, `design-to-code`, `review`, `rnd`, `retro`, and `cleanup` to `keeper`'s shared run workspace (`skills/keeper/scripts/run.mjs`), and wire `coordinate`, `design-to-code`, and `review` to consume `<run>/contract.md` when present.
+- Wire `coordinate`, `design-to-code`, `review`, `rnd`, `retro`, and `cleanup` to `keeper`'s shared run workspace (`skills/keeper/scripts/run.mjs`), confirm with the user before `coordinate` launches `analyst`, and consume `<run>/contract.md` when present in `coordinate`, `design-to-code`, and `review`.
+- Teach `/entrust:cleanup` to surface inactive `<run>` workspaces for user-selected deletion (while auto-suggesting only empty scratch shells and never touching `.cleanup/` snapshots or active workspaces), make `proxy` self-contained under `skills/proxy/`, and isolate `latest`/`list` from scratch-only temp runs.
 
 ## 0.59.0 — 2026-12-10
 

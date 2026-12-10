@@ -7,7 +7,7 @@ forensics remain in the repository references and release notes.
 
 ### Changed
 
-- Replace the inline bash workspace snippet in `references/run.md` with `scripts/run.mjs` (`init` and `latest` under `<tmp>/terse/<project>/`), supporting nested `--root` runs and reading existing `contract.md` or `purpose.md` files.
+- Move default `terse` run directories from `<tmp>/terse-<uuid>-<slug>` to `<tmp>/terse/<project>/run-<slug>-<hex>/`, require `RUN_ROOT` to be absolute, and add `latest [--slug <slug>]` recovery that surfaces upstream `contract.md` and `purpose.md` files.
 
 ## 0.7.3 — 2026-12-10
 

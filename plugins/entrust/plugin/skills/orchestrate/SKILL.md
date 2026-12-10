@@ -88,7 +88,7 @@ the user's or project's instructions (CLAUDE.md, AGENTS.md). Each named model th
 model through the adapter that lists it; for OpenCode, "lists it" means `status.mjs --catalogue --family <name>`
 of the opencode adapter, run only when OpenCode is a candidate route (Desktop's stored list is display only). Then follow [external.md](references/external.md) and that adapter's page.
 Nothing proposes another provider unprompted, a cross-family second opinion included. The
-[main proxy mode](references/main-proxy.md) is the proxy skill's.
+[main proxy mode](../proxy/references/main-proxy.md) is the proxy skill's.
 
 ## Capacity and models
 

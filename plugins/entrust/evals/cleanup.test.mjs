@@ -2558,6 +2558,74 @@ test("61 · an OpenCode or Claude agent's worktree is listed by its repository a
     return m.done();
   });
 
+test("62 · run workspaces of this project are selectable, empty scratch shells are suggested, and live or foreign workspaces stay kept",
+  "published keeper workspaces hold state across sessions and are removed only when picked by number, while empty scratch shells go by suggestion and live children protect the workspace",
+  async () => {
+    const w = makeWorld("run-workspaces"), m = misses();
+    const runScript = path.join(ROOT, "skills", "keeper", "scripts", "run.mjs");
+    const initWs = (cwd) => {
+      const r = spawnSync(process.execPath, [runScript, "init", "--cwd", cwd], {
+        cwd, encoding: "utf8", env: { ...process.env, TMPDIR: w.tmp, ENTRUST_TEMP_CONTEXT: "" },
+      });
+      if (r.status !== 0) throw new Error(r.stderr || r.stdout);
+      return fs.realpathSync(r.stdout.trim());
+    };
+
+    const doneWs = initWs(w.project);
+    fs.writeFileSync(path.join(doneWs, "contract.md"), "# Settled contract\n");
+    const doneLeaf = plantArtifact(w, "checks", "check-done", { pid: DEAD_PID }, [path.basename(w.project), path.basename(doneWs), "checks"]);
+
+    const liveWs = initWs(w.project);
+    fs.writeFileSync(path.join(liveWs, "state.md"), "# Active state\n");
+    const liveLeaf = plantArtifact(w, "checks", "check-live", { pid: process.pid, identity: processIdentity(process.pid) },
+      [path.basename(w.project), path.basename(liveWs), "checks"]);
+
+    const unmarkedWs = initWs(w.project);
+    fs.writeFileSync(path.join(unmarkedWs, "state.md"), "# Unmarked\n");
+    plantArtifact(w, "checks", "check-unmarked", null, [path.basename(w.project), path.basename(unmarkedWs), "checks"]);
+
+    const foreignProj = path.join(w.root, "foreign-repo");
+    fs.mkdirSync(foreignProj, { recursive: true });
+    const foreignWs = initWs(foreignProj);
+    fs.writeFileSync(path.join(foreignWs, "contract.md"), "# Foreign\n");
+
+    const scratchJson = spawnSync(process.execPath, [runScript, "run"], {
+      cwd: w.project, encoding: "utf8", env: { ...process.env, TMPDIR: w.tmp, ENTRUST_TEMP_CONTEXT: "" },
+    });
+    if (scratchJson.status !== 0) throw new Error(scratchJson.stderr || scratchJson.stdout);
+    const emptyScratch = fs.realpathSync(JSON.parse(scratchJson.stdout).scope);
+    fs.mkdirSync(path.join(emptyScratch, "evals"), { recursive: true });
+
+    const s = await snapshot(w);
+    const bad = need(w, s); if (bad) return bad;
+
+    const doneRow = rowAt(s.j, doneWs), leafRow = rowAt(s.j, doneLeaf);
+    const liveRow = rowAt(s.j, liveWs), unmarkedRow = rowAt(s.j, unmarkedWs);
+    const foreignRow = rowAt(s.j, foreignWs), scratchRow = rowAt(s.j, emptyScratch);
+
+    m.ok(doneRow?.kind === "workspace" && doneRow.selectable && !doneRow.proposed, `finished workspace row wrong: ${JSON.stringify(doneRow)}`);
+    m.ok(leafRow?.kind === "artifact" && leafRow.proposed, `finished check leaf wrong: ${JSON.stringify(leafRow)}`);
+    m.ok(liveRow?.kind === "workspace" && !liveRow.selectable && liveRow.status === "kept", `live workspace exposed: ${JSON.stringify(liveRow)}`);
+    m.ok(unmarkedRow?.kind === "workspace" && !unmarkedRow.selectable && unmarkedRow.status === "kept", `unmarked child workspace exposed: ${JSON.stringify(unmarkedRow)}`);
+    m.ok(foreignRow?.kind === "workspace" && !foreignRow.selectable && !foreignRow.proposed && /another project/.test(foreignRow.name), `foreign workspace exposed: ${JSON.stringify(foreignRow)}`);
+    m.ok(scratchRow?.kind === "workspace" && scratchRow.proposed && scratchRow.selectable, `empty scratch shell not suggested: ${JSON.stringify(scratchRow)}`);
+    m.ok(!fs.existsSync(liveLeaf) === false, "liveLeaf missing");
+
+    if (doneRow && leafRow && scratchRow) {
+      const d = await pick(w, s.file, [doneRow.n, leafRow.n, scratchRow.n]);
+      m.eq(d.code, EXIT.SUCCESS, `workspace reverse deletion failed (${d.code}): ${(d.err || d.out).trim().slice(0, 240)}`);
+      m.ok(!fs.existsSync(doneWs), "selected finished workspace survived");
+      m.ok(!fs.existsSync(emptyScratch), "empty scratch shell survived");
+      for (const p of [liveWs, unmarkedWs, foreignWs]) m.ok(fs.existsSync(p), `protected workspace went: ${p}`);
+    }
+    if (liveRow && foreignRow) {
+      const ref = await pick(w, s.file, [liveRow.n, foreignRow.n]);
+      m.eq(ref.code, REFUSED, `picking kept workspaces exited ${ref.code}`);
+      for (const p of [liveWs, foreignWs]) m.ok(fs.existsSync(p), `refused workspace went: ${p}`);
+    }
+    return m.done();
+  });
+
 const failed = await runCases(CASES);
 for (const c of kids) { try { c.kill("SIGKILL"); } catch { /* already gone */ } }
 process.exit(summarize(failed, CASES.length));

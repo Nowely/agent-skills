@@ -25,7 +25,7 @@ PATH CLI is present (where it looks: [parity](references/parity.md#where-desktop
 A request to make a model the coordinator (“Прокси на <model>”) starts nothing here: the explicit proxy skill,
 `/entrust:proxy` (`$entrust:proxy` in Codex), owns that switch and its one confirmation, and it activates Claude
 sessions only, since the direct proxy transport is implemented for Claude
-([main proxy mode](../orchestrate/references/main-proxy.md)). An ordinary request such as “Позови <model>: проверь diff”
+([main proxy mode](../proxy/references/main-proxy.md)). An ordinary request such as “Позови <model>: проверь diff”
 delegates one worker and follows the launch steps below.
 
 When the user asks to call, use or include a named model outside Codex and Claude in an agent pool, route

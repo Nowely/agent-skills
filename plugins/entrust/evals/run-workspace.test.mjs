@@ -56,18 +56,48 @@ test("scripts/run.mjs init creates and reuses run workspace and validates --run"
       return `init did not inherit ENTRUST_TEMP_CONTEXT: out=${rInherited.out} err=${rInherited.err}`;
     }
 
+    const agentScope = path.join(runPath, "agents", "agent-123");
+    fs.mkdirSync(agentScope, { recursive: true });
+    fs.writeFileSync(path.join(agentScope, runMod.TEMP_OWNER), JSON.stringify({ version: 1, kind: "agents", pid: process.pid }) + "\n");
+    const rNarrow = await runCliProc(["init"], {
+      tmp: agentScope,
+      cwd: proj,
+      unsetEnv: [],
+      env: { ENTRUST_TEMP_CONTEXT: JSON.stringify(ctx) },
+    });
+    if (rNarrow.code !== 0 || rNarrow.out.trim() !== fs.realpathSync(runPath)) {
+      return `init returned narrowed agent scope instead of run dir: out=${rNarrow.out} err=${rNarrow.err}`;
+    }
+
+    const otherProj = path.join(base, "other-proj");
+    fs.mkdirSync(otherProj);
+    const rForeignCtx = await runCliProc(["init"], {
+      tmp,
+      cwd: otherProj,
+      unsetEnv: [],
+      env: { ENTRUST_TEMP_CONTEXT: JSON.stringify(ctx) },
+    });
+    if (rForeignCtx.code !== 0 || rForeignCtx.out.trim() === fs.realpathSync(runPath)) {
+      return `init reused foreign project context: out=${rForeignCtx.out}`;
+    }
+
     const linkPath = path.join(base, "link-run");
     fs.symlinkSync(runPath, linkPath);
     const badVersionDir = path.join(base, "bad-version-run");
     fs.mkdirSync(badVersionDir);
     fs.writeFileSync(path.join(badVersionDir, runMod.TEMP_CONTEXT), JSON.stringify({ version: 2 }) + "\n");
+    const foreignCtxDir = path.join(base, "foreign-run");
+    fs.mkdirSync(foreignCtxDir);
+    fs.writeFileSync(path.join(foreignCtxDir, runMod.TEMP_CONTEXT), JSON.stringify({ ...ctx, run: "run-elsewhere" }) + "\n");
     const badRuns = [
       ["init", "--run", "relative/dir"],
       ["init", "--run", path.join(base, "does-not-exist")],
       ["init", "--run", proj],
       ["init", "--run", badVersionDir],
+      ["init", "--run", foreignCtxDir],
       ["init", "--run", linkPath],
       ["init", "--run", `${linkPath}/`],
+      ["init", "--run", runPath, "--run", runPath],
     ];
     for (const args of badRuns) {
       const bad = await runCliProc(args, { tmp, cwd: proj });
@@ -154,15 +184,29 @@ test("scripts/run.mjs latest reports none then ordered artifacts and list honors
     fs.utimesSync(path.join(run2, "contract.md"), newTime, newTime);
     fs.utimesSync(path.join(run2, "state.md"), newTime, newTime);
 
+    const scratchJson = await runCliProc(["run"], { tmp, cwd: proj });
+    const scratchDir = JSON.parse(scratchJson.out).scope;
+    const checkLeaf = path.join(scratchDir, "checks", "check-1");
+    fs.mkdirSync(checkLeaf, { recursive: true });
+    fs.writeFileSync(path.join(checkLeaf, runMod.TEMP_OWNER), JSON.stringify({ version: 1, kind: "checks", pid: process.pid }) + "\n");
+
     const latest = await runCliProc(["latest"], { tmp, cwd: proj });
     const latestLines = latest.out.trim().split("\n");
     if (latest.code !== 0 || latestLines[0] !== `RUN=${run2}` || latestLines[1] !== "ARTIFACTS=contract.md,state.md") {
-      return `unexpected latest: code=${latest.code} out=${JSON.stringify(latest.out)}`;
+      return `unexpected latest (scratch leak?): code=${latest.code} out=${JSON.stringify(latest.out)}`;
     }
+
+    const cardRunDir = JSON.parse((await runCliProc(["run"], { tmp, cwd: proj })).out).scope;
+    fs.writeFileSync(path.join(cardRunDir, "card.md"), "# card\n");
+    const withCardLatest = await runCliProc(["latest"], { tmp, cwd: proj });
+    if (withCardLatest.code !== 0 || !withCardLatest.out.includes(`RUN=${cardRunDir}`)) {
+      return `artifact-bearing run missing from latest: ${withCardLatest.out}`;
+    }
+    fs.rmSync(cardRunDir, { recursive: true, force: true });
 
     const listAll = await runCliProc(["list"], { tmp, cwd: proj });
     const rows = listAll.out.trim().split("\n");
-    if (listAll.code !== 0 || rows.length !== 2 || !rows[0].includes(` | ${run2} | contract.md,state.md`) || !rows[1].includes(` | ${run1} | contract.md`)) {
+    if (listAll.code !== 0 || rows.length !== 2 || listAll.out.includes(scratchDir) || !rows[0].includes(` | ${run2} | contract.md,state.md`) || !rows[1].includes(` | ${run1} | contract.md`)) {
       return `unexpected list output: ${JSON.stringify(listAll.out)}`;
     }
 
@@ -172,9 +216,11 @@ test("scripts/run.mjs latest reports none then ordered artifacts and list honors
       return `unexpected --limit 1 output: ${JSON.stringify(listLimited.out)}`;
     }
 
-    const badLimit = await runCliProc(["list", "--limit", "0"], { tmp, cwd: proj });
-    if (badLimit.code !== 2 || !badLimit.err.startsWith("entrust: ")) {
-      return `expected exit 2 for --limit 0, got code=${badLimit.code} err=${JSON.stringify(badLimit.err)}`;
+    for (const badArgs of [["list", "--limit", "0"], ["list", "--limit", "1", "--limit", "2"]]) {
+      const bad = await runCliProc(badArgs, { tmp, cwd: proj });
+      if (bad.code !== 2 || !bad.err.startsWith("entrust: ")) {
+        return `expected exit 2 for ${badArgs.join(" ")}, got code=${bad.code} err=${JSON.stringify(bad.err)}`;
+      }
     }
     return true;
   });

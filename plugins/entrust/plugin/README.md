@@ -68,8 +68,8 @@ In the system's temporary directory `<tmp>`, Node's `os.tmpdir()`: shared run wo
 (`<tmp>/entrust/<project>/run-<hex>/`, holding `contract.md`, `state.md`, `plan.md`/`card.md`, `review.json`, and
 `checks/`) sit under `<tmp>/entrust/`, and what outlives one command (reports, mailboxes, write locks, the worktree
 ledger, the isolated Codex home) sits under `<tmp>/entrust-state/`, both made 0700 and refused when they are someone
-else's or a link. `/entrust:cleanup` lists and removes scratch leaves (`checks/`, `swarm/`, `evals/`, `agents/`)
-and legacy state you pick (keeping `.cleanup/` snapshots); `<run>` workspace directories and their markdown/JSON artifacts stay until the OS clears its temporary directory or you remove them manually. Private `retro` runs live under `<tmp>/entrust-state/retro/`, and `/entrust:cleanup` neither lists nor removes them.
+else's or a link. `/entrust:cleanup` proposes finished scratch leaves (`checks/`, `swarm/`, `evals/`, `agents/`),
+empty scratch shells, and legacy state, while listing inactive `<run>` workspaces of this project as selectable by number (never auto-suggested, keeping `.cleanup/` snapshots and any active workspace). Private `retro` runs live under `<tmp>/entrust-state/retro/`, and `/entrust:cleanup` neither lists nor removes them.
 `ENTRUST_STATE_DIR`, an absolute path, moves the state elsewhere. An earlier version kept the state in
 `~/.claude/plugins/data/entrust-nowely/`; nothing reads it any more, and the cleanup lists it and leaves its
 removal to you.

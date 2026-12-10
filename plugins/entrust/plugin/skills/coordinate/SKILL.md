@@ -39,10 +39,11 @@ Use host-native subagents by default.
   delegation is unavailable, explicitly report that independent verification/critique did not run.
 - `default`: started when its step condition holds under the workflow below (Step 4 skips `verifier` and `critic` on
   trivial edits and scopes them for settled approved follow-ups).
+- `offer`: propose to the owner and start after a brief confirmation unless already authorized in the request or approved plan.
 
 | Agent | Runs when | Start | Tier | Brief |
 | --- | --- | --- | --- | --- |
-| `analyst` | Step 1 when requirements, consumer API ergonomics, adaptive UI/UX flows, or cross-domain interactions are open or underspecified | default | `top` (`high`) | [analyst/SKILL.md](../analyst/SKILL.md) (`Delegated` mode): writes `<run>/contract.md`, returns `<= 3–4 KB` + numbered owner questions |
+| `analyst` | Step 1 when requirements, consumer API ergonomics, adaptive UI/UX flows, or cross-domain interactions are open or underspecified | offer | `top` (`high`) | [analyst/SKILL.md](../analyst/SKILL.md) (`Delegated` mode): writes `<run>/contract.md`, returns `<= 3–4 KB` + numbered owner questions |
 | `scout` | Step 1 narrow mechanical lookups when requirements are already clear (or step up only for one isolated contract check) | default | `cheap` (step up: `strong`, `high`) | [briefs.md](references/briefs.md#scout): read-only discovery returning ≤ 3–4 KB facts + `path:line` |
 | `worker` | Step 3 execution after plan approval (verbatim edits, pure file moves, configs/docs, git/arc; step up for non-trivial production code, refactors, and tests) | default | `cheap` (step up: `strong`, `high`) | [briefs.md](references/briefs.md#worker): execution and scoped regression checks (Step 3) |
 | `verifier` | Step 4 independent checks on non-trivial changes (step up only when checking intricate contract invariants) | default | fresh `cheap` (step up: `strong`) | [briefs.md](references/briefs.md#verifier): final tree (`git status` + `git diff`), default-call test, coverage delta |
@@ -57,7 +58,7 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
 
 ### 1. Discover (`analyst` / `scout`)
 - If `<run>/contract.md` already holds a settled contract (`Status: ready`), read it and skip re-discovery except for new deltas.
-- Otherwise, when requirements, consumer API ergonomics, adaptive UI/UX flows, or cross-domain interactions are open or underspecified, start `analyst` (`Delegated` mode: point the brief to the absolute path of [analyst/SKILL.md](../analyst/SKILL.md), passing `<run>` path and raw user goal—no parent hypotheses). Present any numbered questions + recommendations from `analyst` to the user before planning, and relay the owner's answers back into that `analyst` thread (or a fresh `analyst` with `--run <run>` after compaction) until `<run>/contract.md` reaches `Status: ready`.
+- Otherwise, when requirements, consumer API ergonomics, adaptive UI/UX flows, or cross-domain interactions are open or underspecified, **propose starting `analyst` (`top`, `high`) and wait for brief owner confirmation** before launching it (unless launching `analyst` was already authorized in the request or approved plan). Point the `analyst` brief (`Delegated` mode) to the absolute path of [analyst/SKILL.md](../analyst/SKILL.md), passing `<run>` path and raw user goal—no parent hypotheses. Present any numbered questions + recommendations from `analyst` to the user before planning, and relay the owner's answers back into that `analyst` thread (or a fresh `analyst` with `--run <run>` after compaction) until `<run>/contract.md` reaches `Status: ready`.
 - When requirements are already clear and settled, use `scout` for targeted lookups with the raw user goal and target sources—no parent hypotheses.
 - Require structured returns within **~3–4 KB** (facts, exact `path:line`, counts, SHAs); save long dumps to `<run>/extracts/` and return paths + summary.
 - Batch small related checks into one subagent run. Parallelize only genuinely heavy independent tasks; when an intermediate background result arrives, acknowledge in one short line without recapping.

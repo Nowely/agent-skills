@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Does skills/orchestrate/scripts/capture-check.mjs keep a check's output out of the context and its exit
+// Does skills/keeper/scripts/capture-check.mjs keep a check's output out of the context and its exit
 // status true?
 //
 //   node evals/capture-check.test.mjs
@@ -16,7 +16,8 @@ import { spawnSync } from "node:child_process";
 import { ROOT, registry, runCases, skip, spawnNode, summarize, tempDir } from "./lib/harness.mjs";
 
 const { cases: CASES, test } = registry();
-const RUNNER = path.join(ROOT, "skills", "orchestrate", "scripts", "capture-check.mjs");
+const RUNNER = path.join(ROOT, "skills", "keeper", "scripts", "capture-check.mjs");
+const FORWARDER = path.join(ROOT, "skills", "orchestrate", "scripts", "capture-check.mjs");
 const TMP = tempDir("capture-check-test-");
 
 const runner = (args, { env = {}, cwd, killAfterMs = 60_000 } = {}) =>
@@ -126,7 +127,7 @@ test("a linked namespace, linked category or regular-file namespace refuses the 
       if (shape === "namespace-file") fs.writeFileSync(base, "file");
       else if (shape === "namespace-link") fs.symlinkSync(outside, base);
       else {
-        const ctx = spawnSync(process.execPath, [path.join(path.dirname(RUNNER), "temp-dir.mjs"), "run"],
+        const ctx = spawnSync(process.execPath, [path.join(path.dirname(RUNNER), "run.mjs"), "run"],
           { encoding: "utf8", env: { ...process.env, TMPDIR: root, ENTRUST_TEMP_CONTEXT: "" } });
         const context = ctx.stdout.trim();
         fs.symlinkSync(outside, path.join(JSON.parse(context).scope, "checks"));
@@ -212,7 +213,7 @@ test("--help is the canonical reference: it names the output lines, pipefail, th
   });
 
 const contextFor = (root, cwd) => {
-  const r = spawnSync(process.execPath, [path.join(path.dirname(RUNNER), "temp-dir.mjs"), "run"],
+  const r = spawnSync(process.execPath, [path.join(path.dirname(RUNNER), "run.mjs"), "run"],
     { cwd, encoding: "utf8", env: { ...process.env, TMPDIR: root, ENTRUST_TEMP_CONTEXT: "" } });
   if (r.status !== 0) throw new Error(r.stderr);
   return r.stdout.trim();
@@ -320,6 +321,20 @@ test("a ledger under a run outside the temporary root does not take the log ther
         && viaVar.code === 0 && path.dirname(path.dirname(path.dirname(viaVar.field("LOG")))) === inRoot.scope)
         || `a log left the root: ${none.out} | ${viaVar.out}`;
     } finally { fs.rmSync(elsewhere, { recursive: true, force: true }); }
+  });
+
+test("orchestrate/scripts/capture-check.mjs forwards CLI and exports from keeper/scripts/capture-check.mjs",
+  "retiring orchestrate capture callers keep working through the forwarder until orchestrate is deleted",
+  async () => {
+    const ledger = path.join(TMP, "fwd-ledger.jsonl");
+    const r = await spawnNode([FORWARDER, "--label", "fwd", "--ledger", ledger, "--", "echo ok"], {
+      env: { TMPDIR: TMP },
+    }).done;
+    const modFwd = await import(`file://${FORWARDER}`);
+    const modKeeper = await import(`file://${RUNNER}`);
+    return (r.code === 0 && r.out.includes("LABEL=fwd") && r.out.includes("EXIT=0")
+      && modFwd.readLedger === modKeeper.readLedger && modFwd.MAX_LINES === modKeeper.MAX_LINES)
+      || `forwarder failed: code=${r.code} out=${r.out} err=${r.err}`;
   });
 
 const failed = await runCases(CASES);
