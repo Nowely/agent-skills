@@ -18,7 +18,7 @@ import { EXIT, canonical, flagValue, makeWorktree, passwdHome, resolveModel, res
 import { mailboxProblem } from "../../orchestrate/scripts/mailbox.mjs";
 import { stateDirectory } from "../../keeper/scripts/run.mjs";
 import { checkSchemaSubset, validateOutput } from "../../orchestrate/scripts/json-schema.mjs";
-import { admitRound } from "../../orchestrate/scripts/main-proxy.mjs";
+import { admitRound } from "../../proxy/scripts/main-proxy.mjs";
 import { TOOL } from "./approvals.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));

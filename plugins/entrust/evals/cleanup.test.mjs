@@ -2558,6 +2558,211 @@ test("61 · an OpenCode or Claude agent's worktree is listed by its repository a
     return m.done();
   });
 
+test("62 · run workspaces of this project are selectable, empty scratch shells are suggested, and live or foreign workspaces stay kept",
+  "published keeper workspaces hold state across sessions and are removed only when picked by number, while empty scratch shells go by suggestion and live children protect the workspace",
+  async () => {
+    const w = makeWorld("run-workspaces"), m = misses();
+    const runScript = path.join(ROOT, "skills", "keeper", "scripts", "run.mjs");
+    const initWs = (cwd) => {
+      const r = spawnSync(process.execPath, [runScript, "init", "--cwd", cwd], {
+        cwd, encoding: "utf8", env: { ...process.env, TMPDIR: w.tmp, ENTRUST_TEMP_CONTEXT: "" },
+      });
+      if (r.status !== 0) throw new Error(r.stderr || r.stdout);
+      return fs.realpathSync(r.stdout.trim());
+    };
+
+    const doneWs = initWs(w.project);
+    fs.writeFileSync(path.join(doneWs, "contract.md"), "# Settled contract\n");
+    const doneLeaf = plantArtifact(w, "checks", "check-done", { pid: DEAD_PID }, [path.basename(w.project), path.basename(doneWs), "checks"]);
+
+    const liveWs = initWs(w.project);
+    fs.writeFileSync(path.join(liveWs, "state.md"), "# Active state\n");
+    const liveLeaf = plantArtifact(w, "checks", "check-live", { pid: process.pid, identity: processIdentity(process.pid) },
+      [path.basename(w.project), path.basename(liveWs), "checks"]);
+
+    const unmarkedWs = initWs(w.project);
+    fs.writeFileSync(path.join(unmarkedWs, "state.md"), "# Unmarked\n");
+    plantArtifact(w, "checks", "check-unmarked", null, [path.basename(w.project), path.basename(unmarkedWs), "checks"]);
+
+    const foreignProj = path.join(w.root, "foreign-repo");
+    fs.mkdirSync(foreignProj, { recursive: true });
+    const foreignWs = initWs(foreignProj);
+    fs.writeFileSync(path.join(foreignWs, "contract.md"), "# Foreign\n");
+    const foreignLeaf = plantArtifact(w, "checks", "check-foreign", { pid: DEAD_PID },
+      [path.basename(foreignProj), path.basename(foreignWs), "checks"]);
+
+    const scratchJson = spawnSync(process.execPath, [runScript, "run"], {
+      cwd: w.project, encoding: "utf8", env: { ...process.env, TMPDIR: w.tmp, ENTRUST_TEMP_CONTEXT: "" },
+    });
+    if (scratchJson.status !== 0) throw new Error(scratchJson.stderr || scratchJson.stdout);
+    const emptyScratch = fs.realpathSync(JSON.parse(scratchJson.stdout).scope);
+    fs.mkdirSync(path.join(emptyScratch, "evals"), { recursive: true });
+
+    const s = await snapshot(w);
+    const bad = need(w, s); if (bad) return bad;
+
+    const doneRow = rowAt(s.j, doneWs), leafRow = rowAt(s.j, doneLeaf);
+    const liveRow = rowAt(s.j, liveWs), unmarkedRow = rowAt(s.j, unmarkedWs);
+    const foreignRow = rowAt(s.j, foreignWs), foreignLeafRow = rowAt(s.j, foreignLeaf), scratchRow = rowAt(s.j, emptyScratch);
+
+    m.ok(doneRow?.kind === "workspace" && doneRow.selectable && !doneRow.proposed
+      && !/state directory/i.test(doneRow.reason), `finished workspace row wrong: ${JSON.stringify(doneRow)}`);
+    m.ok(leafRow?.kind === "artifact" && leafRow.proposed, `finished check leaf wrong: ${JSON.stringify(leafRow)}`);
+    m.ok(liveRow?.kind === "workspace" && !liveRow.selectable && liveRow.status === "kept", `live workspace exposed: ${JSON.stringify(liveRow)}`);
+    m.ok(unmarkedRow?.kind === "workspace" && !unmarkedRow.selectable && unmarkedRow.status === "kept", `unmarked child workspace exposed: ${JSON.stringify(unmarkedRow)}`);
+    m.ok(foreignRow?.kind === "workspace" && !foreignRow.selectable && !foreignRow.proposed && /another project/.test(foreignRow.name), `foreign workspace exposed: ${JSON.stringify(foreignRow)}`);
+    m.ok(foreignLeafRow?.kind === "artifact" && !foreignLeafRow.selectable && !foreignLeafRow.proposed
+      && /another project/.test(foreignLeafRow.reason), `foreign artifact exposed: ${JSON.stringify(foreignLeafRow)}`);
+    m.ok(scratchRow?.kind === "workspace" && scratchRow.proposed && scratchRow.selectable, `empty scratch shell not suggested: ${JSON.stringify(scratchRow)}`);
+
+    if (doneRow && leafRow && scratchRow) {
+      const d = await pick(w, s.file, [doneRow.n, leafRow.n, scratchRow.n]);
+      m.eq(d.code, EXIT.SUCCESS, `workspace reverse deletion failed (${d.code}): ${(d.err || d.out).trim().slice(0, 240)}`);
+      m.ok(!fs.existsSync(doneWs), "selected finished workspace survived");
+      m.ok(!fs.existsSync(emptyScratch), "empty scratch shell survived");
+      m.ok(fs.existsSync(liveLeaf), "liveLeaf missing after pick");
+      for (const p of [liveWs, unmarkedWs, foreignWs, foreignLeaf]) m.ok(fs.existsSync(p), `protected workspace/artifact went: ${p}`);
+    }
+    if (liveRow && foreignRow && foreignLeafRow) {
+      const ref = await pick(w, s.file, [liveRow.n, foreignRow.n, foreignLeafRow.n]);
+      m.eq(ref.code, REFUSED, `picking kept workspaces/foreign artifacts exited ${ref.code}`);
+      for (const p of [liveWs, foreignWs, foreignLeaf]) m.ok(fs.existsSync(p), `refused workspace/artifact went: ${p}`);
+    }
+    return m.done();
+  });
+
+test("63 · run workspaces reject parent-cwd ownership, protect state-backed/symlinks/malformed/stray-file/suite-held workspaces, and guard empty-shell TOCTOU",
+  "running cleanup above a repo must not treat child repos as ours, bad metadata/links stay safe, and an empty shell populated before removal refuses deletion",
+  async () => {
+    const w = makeWorld("workspace-hardening"), m = misses();
+    const runScript = path.join(ROOT, "skills", "keeper", "scripts", "run.mjs");
+    const runEnv = { ...process.env, TMPDIR: w.tmp, ENTRUST_TEMP_CONTEXT: "" };
+
+    const initWs = (cwd) => {
+      const r = spawnSync(process.execPath, [runScript, "init", "--cwd", cwd], { cwd, encoding: "utf8", env: runEnv });
+      if (r.status !== 0) throw new Error(r.stderr || r.stdout);
+      return fs.realpathSync(r.stdout.trim());
+    };
+    const scratchWs = (cwd) => {
+      const r = spawnSync(process.execPath, [runScript, "run"], { cwd, encoding: "utf8", env: runEnv });
+      if (r.status !== 0) throw new Error(r.stderr || r.stdout);
+      return fs.realpathSync(JSON.parse(r.stdout).scope);
+    };
+
+    // Empty init workspace must be selectable by number only, never auto-suggested.
+    const emptyInit = initWs(w.project);
+    // Scratch run with a file inside is no longer an empty shell (selectable only, not suggested).
+    const nonEmptyScratch = scratchWs(w.project);
+    fs.writeFileSync(path.join(nonEmptyScratch, "notes.txt"), "keep\n");
+    // Empty scratch shell will later test TOCTOU protection before pick().
+    const toctouShell = scratchWs(w.project);
+
+    // State-backed workspace (`runPath` exists -> kept; once removed -> selectable with gone-state reason).
+    const stateDirPresent = path.join(w.state, "orchestrate", w.slug, "run-present");
+    fs.mkdirSync(stateDirPresent, { recursive: true });
+    const statePresentWs = scratchWs(w.project);
+    {
+      const p = path.join(statePresentWs, TEMP_CONTEXT);
+      const ctx = JSON.parse(fs.readFileSync(p, "utf8"));
+      fs.writeFileSync(p, JSON.stringify({ ...ctx, kind: "workspace", runPath: stateDirPresent }) + "\n");
+    }
+    const stateGonePath = path.join(w.state, "orchestrate", w.slug, "run-gone");
+    const stateGoneWs = scratchWs(w.project);
+    {
+      const p = path.join(stateGoneWs, TEMP_CONTEXT);
+      const ctx = JSON.parse(fs.readFileSync(p, "utf8"));
+      fs.writeFileSync(p, JSON.stringify({ ...ctx, kind: "workspace", runPath: stateGonePath }) + "\n");
+    }
+
+    // Active agent pointing directly at a workspace keeps it.
+    const agentHeldWs = initWs(w.project);
+    const worker = liveChild();
+    plantAgent(w, "codex-agent.Ws000001", { pid: worker.pid, identity: processIdentity(worker.pid), reportPath: path.join(agentHeldWs, "report.json") });
+
+    // Eval workspace held by an active suite in ps listing.
+    const suiteWs = initWs(w.project);
+    fs.mkdirSync(path.join(suiteWs, "evals", "run-1"), { recursive: true });
+    fs.writeFileSync(path.join(suiteWs, "evals", "run-1", TEMP_OWNER), JSON.stringify({ version: 1, kind: "evals", pid: DEAD_PID }));
+    fs.writeFileSync(w.ps, "99999 node evals/cli.test.mjs\n");
+
+    // Malformed non-string runPath and stray file inside checks/ stay kept with "no owner record".
+    const badRunPathWs = initWs(w.project);
+    {
+      const p = path.join(badRunPathWs, TEMP_CONTEXT);
+      const ctx = JSON.parse(fs.readFileSync(p, "utf8"));
+      fs.writeFileSync(p, JSON.stringify({ ...ctx, runPath: 123 }) + "\n");
+    }
+    const strayFileWs = initWs(w.project);
+    fs.mkdirSync(path.join(strayFileWs, "checks"), { recursive: true });
+    fs.writeFileSync(path.join(strayFileWs, "checks", "lint.log"), "stray file\n");
+
+    // Symlinked run dir and mismatched .entrust-run.json under project dir must be ignored.
+    const projBucket = path.dirname(emptyInit);
+    const linkTarget = path.join(w.outside, "symlinked-ws");
+    fs.mkdirSync(linkTarget, { recursive: true });
+    fs.writeFileSync(path.join(linkTarget, TEMP_CONTEXT), JSON.stringify({
+      version: 1, root: fs.realpathSync(w.tmp), project: path.basename(w.project),
+      projectRoot: fs.realpathSync(w.project), run: "run-linked", kind: "workspace",
+    }) + "\n");
+    const symRun = path.join(projBucket, "run-linked");
+    fs.symlinkSync(linkTarget, symRun);
+    const badMetaRun = path.join(projBucket, "run-badmeta");
+    fs.mkdirSync(badMetaRun);
+    fs.writeFileSync(path.join(badMetaRun, TEMP_CONTEXT), JSON.stringify({
+      version: 1, root: fs.realpathSync(w.tmp), project: "other-proj",
+      projectRoot: fs.realpathSync(w.project), run: "run-badmeta", kind: "workspace",
+    }) + "\n");
+
+    // 1. Parent-cwd check (running cleanup from w.root must NOT treat child w.project workspaces as ours).
+    const parentSnap = await snapshot(w, { cwd: w.root });
+    const badParent = need(w, parentSnap); if (badParent) return badParent;
+    for (const p of [emptyInit, nonEmptyScratch, toctouShell, stateGoneWs]) {
+      const row = rowAt(parentSnap.j, p);
+      m.ok(row?.kind === "workspace" && !row.selectable && !row.proposed && /another project/.test(row.name),
+        `parent cwd leaked child repo workspace ${p}: ${JSON.stringify(row)}`);
+    }
+
+    // 2. Repo-cwd listing checks while suite is active.
+    const suiteSnap = await snapshot(w);
+    const badSuite = need(w, suiteSnap); if (badSuite) return badSuite;
+    m.eq(rowAt(suiteSnap.j, suiteWs)?.status, "kept", "active suite did not keep eval workspace");
+    fs.writeFileSync(w.ps, "");
+
+    const s = await snapshot(w);
+    const bad = need(w, s); if (bad) return bad;
+
+    const rEmptyInit = rowAt(s.j, emptyInit);
+    const rNonEmpty = rowAt(s.j, nonEmptyScratch);
+    const rToctou = rowAt(s.j, toctouShell);
+    const rStatePres = rowAt(s.j, statePresentWs);
+    const rStateGone = rowAt(s.j, stateGoneWs);
+    const rAgentHeld = rowAt(s.j, agentHeldWs);
+    const rBadRunPath = rowAt(s.j, badRunPathWs);
+    const rStrayFile = rowAt(s.j, strayFileWs);
+
+    m.ok(rEmptyInit?.kind === "workspace" && rEmptyInit.selectable && !rEmptyInit.proposed, `empty init wrong: ${JSON.stringify(rEmptyInit)}`);
+    m.ok(rNonEmpty?.kind === "workspace" && rNonEmpty.selectable && !rNonEmpty.proposed, `non-empty scratch wrong: ${JSON.stringify(rNonEmpty)}`);
+    m.ok(rToctou?.kind === "workspace" && rToctou.proposed && rToctou.selectable, `toctou shell wrong: ${JSON.stringify(rToctou)}`);
+    m.ok(rStatePres?.status === "kept" && !rStatePres.selectable && /state run directory still exists/i.test(rStatePres.reason), `state-backed kept wrong: ${JSON.stringify(rStatePres)}`);
+    m.ok(rStateGone?.selectable && !rStateGone.proposed && /state directory is gone/i.test(rStateGone.reason), `gone-state reason wrong: ${JSON.stringify(rStateGone)}`);
+    m.ok(rAgentHeld?.status === "kept" && !rAgentHeld.selectable, `agent-held workspace exposed: ${JSON.stringify(rAgentHeld)}`);
+    m.ok(rBadRunPath?.status === "kept" && !rBadRunPath.selectable && /no owner record/i.test(rBadRunPath.reason), `bad runPath wrong: ${JSON.stringify(rBadRunPath)}`);
+    m.ok(rStrayFile?.status === "kept" && !rStrayFile.selectable && /no owner record/i.test(rStrayFile.reason), `stray file wrong: ${JSON.stringify(rStrayFile)}`);
+    m.ok(!rowAt(s.j, linkTarget) && !rowAt(s.j, symRun), "symlinked workspace leaked into listing");
+    m.ok(!rowAt(s.j, badMetaRun), "mismatched metadata workspace leaked into listing");
+
+    // 3. TOCTOU: promote/write into the empty shell after snapshot before deletion.
+    fs.writeFileSync(path.join(toctouShell, "contract.md"), "# Racing contract\n");
+    if (rToctou) {
+      const ref = await pick(w, s.file, [rToctou.n]);
+      m.eq(ref.code, REFUSED, `TOCTOU shell deletion exited ${ref.code}`);
+      m.ok(fs.existsSync(toctouShell) && fs.existsSync(path.join(toctouShell, "contract.md")), "TOCTOU shell was deleted after becoming non-empty");
+    }
+
+    await stopChild(worker);
+    return m.done();
+  });
+
 const failed = await runCases(CASES);
 for (const c of kids) { try { c.kill("SIGKILL"); } catch { /* already gone */ } }
 process.exit(summarize(failed, CASES.length));

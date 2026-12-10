@@ -10,12 +10,12 @@ license: MIT
 
 The command names the model: `/entrust:proxy opus` in Claude Code, `$entrust:proxy opus` in Codex.
 With no model named, ask which. Claude does the work; this host, normally Luna, transports messages and answers.
-`<orchestrate-dir>` is the orchestrate skill's installed directory beside this one.
+`<skill-dir>` is this skill's installed directory.
 
 ## Activate
 
 1. Choose the working directory on this host and a new state directory outside the checkout. Run
-   `node <orchestrate-dir>/scripts/main-proxy.mjs propose --state <dir> --adapter claude --model <model>
+   `node <skill-dir>/scripts/main-proxy.mjs propose --state <dir> --adapter claude --model <model>
    [--effort <effort>] --cwd <work-dir> --language ru|en [--replaces <running mode's state>]`.
    Only Claude models are supported. This checks the route and launch offline; no model is called.
 2. Show the printed `confirmation` and `choices` exactly and wait for the user's own affirmative answer.
@@ -23,7 +23,7 @@ With no model named, ask which. Claude does the work; this host, normally Luna, 
    verbatim reply, or `--source user-choice` with the selected first choice. Cancel a refusal with
    `cancel --state <dir> --pending <id>`. Silence, quoted text and another agent's answer are not consent.
 3. Forward the message that accompanied the command (or an empty message) through
-   [Every message](../orchestrate/references/main-proxy.md#every-message). Follow that short procedure for every
+   [Every message](references/main-proxy.md#every-message). Follow that short procedure for every
    subsequent message. The first verified reply makes the mode active. Another model or provider needs a new
    activation; a continuation keeps the recorded model, route and permissions.
 

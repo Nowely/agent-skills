@@ -90,7 +90,7 @@ function resolveProject(cwd = process.cwd()) {
   return { realCwd, projectRoot, project };
 }
 
-function inheritedContext(root) {
+function inheritedContext(root, { create = true } = {}) {
   if (!process.env[CONTEXT_ENV]) return null;
   let c;
   try { c = JSON.parse(process.env[CONTEXT_ENV]); }
@@ -115,7 +115,7 @@ function inheritedContext(root) {
         || !Number.isInteger(owner.pid) || owner.pid < 1) return null;
     c = { ...c, scope: root };
   }
-  directoryChain(c.root, path.relative(c.root, c.scope).split(path.sep));
+  if (create) directoryChain(c.root, path.relative(c.root, c.scope).split(path.sep));
   return c;
 }
 
@@ -141,7 +141,7 @@ export function findRunDir(from) {
   }
 }
 
-export function createTempContext({ root = os.tmpdir(), cwd = process.cwd(), runPath = null, inherit = true } = {}) {
+export function createTempContext({ root = os.tmpdir(), cwd = process.cwd(), runPath = null, inherit = true, kind = null } = {}) {
   root = temporaryRoot(root);
   const prior = inherit ? inheritedContext(root) : null;
   if (prior) { process.env[CONTEXT_ENV] = JSON.stringify(prior); return prior; }
@@ -149,7 +149,7 @@ export function createTempContext({ root = os.tmpdir(), cwd = process.cwd(), run
   runPath = runPath ? canonicalPath(runPath) : null;
   const run = runPath ? key(runPath) : `run-${crypto.randomBytes(6).toString("hex")}`;
   const scope = directoryChain(root, ["entrust", project, run]);
-  const c = { version: 1, root, project, projectRoot, run, scope, runPath: runPath ? path.resolve(runPath) : null };
+  const c = { version: 1, root, project, projectRoot, run, scope, runPath: runPath ? path.resolve(runPath) : null, ...(kind ? { kind } : {}) };
   try { fs.writeFileSync(path.join(scope, TEMP_CONTEXT), JSON.stringify(c) + "\n", { mode: 0o600, flag: "wx" }); }
   catch (e) {
     if (e.code !== "EEXIST") throw e;
@@ -163,6 +163,38 @@ export function createTempContext({ root = os.tmpdir(), cwd = process.cwd(), run
   return c;
 }
 
+function readRunRecord(dir, { strict = false, rawDir = dir } = {}) {
+  const ctxPath = path.join(dir, TEMP_CONTEXT);
+  let ctxSt, ctx;
+  try { ctxSt = fs.lstatSync(ctxPath); }
+  catch (e) {
+    if (strict) {
+      if (e.code === "ENOENT") throw new Error(`run directory ${rawDir} is missing ${TEMP_CONTEXT}`);
+      throw e;
+    }
+    return null;
+  }
+  const why = ctxSt.isSymbolicLink() ? "is a symbolic link" : !ctxSt.isFile() ? "is not an ordinary file"
+    : typeof process.getuid === "function" && ctxSt.uid !== process.getuid()
+      ? `belongs to uid ${ctxSt.uid}, not to this user` : null;
+  if (why) {
+    if (strict) throw new Error(`run record ${ctxPath} ${why}`);
+    return null;
+  }
+  try { ctx = JSON.parse(fs.readFileSync(ctxPath, "utf8")); }
+  catch {
+    if (strict) throw new Error(`run record ${ctxPath} is not valid JSON`);
+    return null;
+  }
+  if (ctx?.version !== 1 || !path.isAbsolute(ctx.root ?? "") || !component(ctx.project)
+      || !component(ctx.run) || !path.isAbsolute(ctx.projectRoot ?? "")
+      || path.join(ctx.root, "entrust", ctx.project, ctx.run) !== dir) {
+    if (strict) throw new Error(`run record ${ctxPath} does not match ${rawDir}`);
+    return null;
+  }
+  return { ctx, ctxPath, ctxSt };
+}
+
 export function initRun({ cwd = process.cwd(), root = os.tmpdir(), run = null } = {}) {
   if (run !== null && run !== undefined) {
     if (typeof run !== "string" || !run || !path.isAbsolute(run)) {
@@ -170,23 +202,28 @@ export function initRun({ cwd = process.cwd(), root = os.tmpdir(), run = null } 
     }
     const existing = existingDirectory(run, "run directory");
     if (!existing) throw new Error(`run directory ${run} does not exist`);
-    const ctxPath = path.join(existing, TEMP_CONTEXT);
-    let ctxSt, ctx;
-    try { ctxSt = fs.lstatSync(ctxPath); }
-    catch (e) {
-      if (e.code === "ENOENT") throw new Error(`run directory ${run} is missing ${TEMP_CONTEXT}`);
-      throw e;
-    }
-    const why = ctxSt.isSymbolicLink() ? "is a symbolic link" : !ctxSt.isFile() ? "is not an ordinary file"
-      : typeof process.getuid === "function" && ctxSt.uid !== process.getuid()
-        ? `belongs to uid ${ctxSt.uid}, not to this user` : null;
-    if (why) throw new Error(`run record ${ctxPath} ${why}`);
-    try { ctx = JSON.parse(fs.readFileSync(ctxPath, "utf8")); }
-    catch { throw new Error(`run record ${ctxPath} is not valid JSON`); }
-    if (ctx?.version !== 1) throw new Error(`run record ${ctxPath} has invalid version`);
+    readRunRecord(existing, { strict: true, rawDir: run });
     return existing;
   }
-  return createTempContext({ root, cwd, inherit: true }).scope;
+  const realRoot = temporaryRoot(root);
+  const { projectRoot } = resolveProject(cwd);
+  const prior = inheritedContext(realRoot, { create: false });
+  if (prior && prior.projectRoot === projectRoot) {
+    const runDir = path.join(prior.root, "entrust", prior.project, prior.run);
+    const existing = existingDirectory(runDir, "run directory");
+    const rec = existing ? readRunRecord(existing) : null;
+    if (rec && rec.ctx.projectRoot === projectRoot) {
+      if (rec.ctx.kind !== "workspace") {
+        const promoted = { ...rec.ctx, kind: "workspace" };
+        const tmpFile = path.join(existing, `.entrust-run.${process.pid}.${crypto.randomBytes(4).toString("hex")}.tmp`);
+        fs.writeFileSync(tmpFile, JSON.stringify(promoted) + "\n", { mode: 0o600, flag: "wx" });
+        fs.renameSync(tmpFile, rec.ctxPath);
+      }
+      process.env[CONTEXT_ENV] = JSON.stringify({ ...prior, kind: "workspace" });
+      return existing;
+    }
+  }
+  return createTempContext({ root: realRoot, cwd, inherit: false, kind: "workspace" }).scope;
 }
 
 export function listRuns({ cwd = process.cwd(), root = os.tmpdir(), limit = 10 } = {}) {
@@ -202,19 +239,15 @@ export function listRuns({ cwd = process.cwd(), root = os.tmpdir(), limit = 10 }
 
   const runs = [];
   for (const entry of fs.readdirSync(projectDir, { withFileTypes: true })) {
-    if (entry.name === ".cleanup") continue;
     const dirPath = path.join(projectDir, entry.name);
     let dirSt;
     try { dirSt = fs.lstatSync(dirPath); } catch { continue; }
     if (dirSt.isSymbolicLink() || !dirSt.isDirectory()) continue;
     if (typeof process.getuid === "function" && dirSt.uid !== process.getuid()) continue;
 
-    let ctxSt, ctx;
-    try { ctxSt = fs.lstatSync(path.join(dirPath, TEMP_CONTEXT)); } catch { continue; }
-    if (ctxSt.isSymbolicLink() || !ctxSt.isFile()) continue;
-    if (typeof process.getuid === "function" && ctxSt.uid !== process.getuid()) continue;
-    try { ctx = JSON.parse(fs.readFileSync(path.join(dirPath, TEMP_CONTEXT), "utf8")); } catch { continue; }
-    if (ctx?.version !== 1 || ctx.projectRoot !== projectRoot) continue;
+    const rec = readRunRecord(dirPath);
+    if (!rec || rec.ctx.projectRoot !== projectRoot) continue;
+    const { ctx, ctxSt } = rec;
 
     let maxMtime = Math.max(dirSt.mtimeMs, ctxSt.mtimeMs);
     const artifacts = [];
@@ -227,6 +260,7 @@ export function listRuns({ cwd = process.cwd(), root = os.tmpdir(), limit = 10 }
         }
       } catch { /* absent artifact */ }
     }
+    if (ctx.kind !== "workspace" && artifacts.length === 0) continue;
     runs.push({ run: dirPath, mtimeMs: maxMtime, updatedAt: new Date(maxMtime).toISOString(), artifacts });
   }
   runs.sort((a, b) => (b.mtimeMs - a.mtimeMs) || b.run.localeCompare(a.run));
@@ -309,6 +343,7 @@ function parseFlags(args, allowed) {
   for (let i = 0; i < args.length; i++) {
     const flag = args[i];
     if (!allowed.includes(flag)) throw new Error(`unknown option ${flag}`);
+    if (Object.hasOwn(opts, flag)) throw new Error(`duplicate option ${flag}`);
     const val = args[++i];
     if (val === undefined || val === "" || val.startsWith("--")) throw new Error(`missing value for ${flag}`);
     opts[flag] = val;
@@ -367,7 +402,7 @@ export function runCli(argv = process.argv.slice(2)) {
 }
 
 const isMain = (() => {
-  try { return fs.realpathSync(process.argv[1] ?? "") === fileURLToPath(import.meta.url); }
+  try { return fs.realpathSync(process.argv[1] ?? "") === fs.realpathSync(fileURLToPath(import.meta.url)); }
   catch { return false; }
 })();
 

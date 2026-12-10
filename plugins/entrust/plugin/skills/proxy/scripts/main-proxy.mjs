@@ -5,11 +5,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { adapters } from "./adapters.mjs";
-import { canonical } from "./drivers.mjs";
+import { adapters } from "../../orchestrate/scripts/adapters.mjs";
+import { canonical } from "../../orchestrate/scripts/drivers.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const ENTRY = path.join(HERE, "agent-run.mjs");
+const ENTRY = path.join(HERE, "../../orchestrate/scripts/agent-run.mjs");
 const REPLY_SCHEMA = path.join(HERE, "../schemas/proxy-reply.schema.json");
 const SCHEMA_VERSION = 3;
 const hash = (s) => crypto.createHash("sha256").update(s).digest("hex");
@@ -415,6 +415,10 @@ export async function main(argv = process.argv.slice(2)) {
   } finally { release?.(); }
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+const isMain = (() => {
+  try { return fs.realpathSync(process.argv[1] ?? "") === fs.realpathSync(fileURLToPath(import.meta.url)); }
+  catch { return false; }
+})();
+if (isMain) {
   main().catch((e) => { process.stderr.write(`${e.message}\n`); process.exitCode = 2; });
 }

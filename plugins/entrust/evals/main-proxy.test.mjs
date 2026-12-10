@@ -11,7 +11,7 @@ import { pathToFileURL } from "node:url";
 import { ROOT, EVALS, registry, runCases, spawnNode, summarize, tempDir } from "./lib/harness.mjs";
 const { cases, test: register } = registry();
 const test = (name, fn) => register(name, name, async () => { await fn(); return true; });
-const HELPER = path.join(ROOT, "skills/orchestrate/scripts/main-proxy.mjs"), ENTRY = path.join(ROOT, "skills/orchestrate/scripts/agent-run.mjs");
+const HELPER = path.join(ROOT, "skills/proxy/scripts/main-proxy.mjs"), ENTRY = path.join(ROOT, "skills/orchestrate/scripts/agent-run.mjs");
 const sha = (b) => crypto.createHash("sha256").update(b).digest("hex");
 const YES = "Подтвердить переключение";
 // The host session every helper call of a case runs in, and nothing of this machine's own sessions or routes.

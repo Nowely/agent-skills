@@ -8,7 +8,7 @@ its row here reads that row, its section below when it has one, and [Checks](#ch
 agents write no tree file, but a native agent's return is its file ([the return's file](#the-returns-file)) and the short hand-back; a role that may write nothing still writes this one file under the run's scope.
 
 A proxy relays one `--run` of an external worker and hands back what it printed; it decides no request
-and reads no result ([external.md](external.md#3-run-it)), so the coordinator owns both. In the [main proxy mode](main-proxy.md),
+and reads no result ([external.md](external.md#3-run-it)), so the coordinator owns both. In the [main proxy mode](../../proxy/references/main-proxy.md),
 Claude owns those orchestration decisions and executes work with its own tools and agents; the current
 host transports user messages and Claude's replies.
 

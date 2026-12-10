@@ -21,7 +21,7 @@ Luna subagent at `medium` effort, never a `--run` from the coordinator's own she
 
 A request to make a model the coordinator starts nothing here: answer it with the explicit proxy skill's command,
 `/entrust:proxy <model>` (`$entrust:proxy <model>` in Codex), whose one final confirmation is the only consent
-([main proxy mode](../orchestrate/references/main-proxy.md)).
+([main proxy mode](../proxy/references/main-proxy.md)).
 
 For a request naming a Claude model but no route, if native Claude and Claude CLI are unavailable, check
 [OpenCode](../opencode/SKILL.md) for the requested model before reporting failure. A request naming Claude Code,

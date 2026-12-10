@@ -53,6 +53,7 @@ const nativeCopy = () => {
   const keeperScripts = path.join(root, "skills", "keeper", "scripts");
   fs.mkdirSync(keeperScripts, { recursive: true });
   fs.copyFileSync(path.join(ROOT, "skills", "keeper", "scripts", "run.mjs"), path.join(keeperScripts, "run.mjs"));
+  fs.copyFileSync(path.join(ROOT, "skills", "keeper", "scripts", "capture-check.mjs"), path.join(keeperScripts, "capture-check.mjs"));
   const to = path.join(root, "skills", "orchestrate");
   fs.cpSync(dir, to, { recursive: true });
   return to;

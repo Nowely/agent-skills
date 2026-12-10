@@ -71,7 +71,7 @@ Require every subagent to wait for all shell commands to complete and return **â
   past the agreed check depth):
   1. Inventory of **tracked and untracked** changes (`git status --short` + diff against base).
   2. For executable changes, the **default unflagged call** first, asserting behavior and key invariants/counts.
-  3. Required test/typecheck/lint/read-back suite.
+  3. Required test/typecheck/lint/read-back suite (pass the resolved `keeper/scripts/capture-check.mjs` path and `--ledger <run>/ledgers/<id>.jsonl` per [run.md](../../keeper/references/run.md#capturing-command-checks) so verbose output lands in `<run>/checks/`).
   4. Test-coverage delta: explicitly list any permanent test or assertion deleted, trimmed, or replaced with a
      temporary mock.
 

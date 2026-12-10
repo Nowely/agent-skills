@@ -105,8 +105,9 @@ function scanArtifacts(dir) {
   return { artifacts, maxMtime };
 }
 
-export function latestRun({ root = null, cwd = process.cwd(), tmp = os.tmpdir() } = {}) {
+export function latestRun({ root = null, cwd = process.cwd(), tmp = os.tmpdir(), slug = null } = {}) {
   if (!path.isAbsolute(root ?? tmp)) throw new Error("root must be an absolute path");
+  if (slug !== null && !component(slug)) throw new Error(`slug must be a single path component, got ${JSON.stringify(slug)}`);
   const { projectRoot, project } = root ? { projectRoot: null, project: null } : resolveProject(cwd);
   const container = root
     ? existingRoot(root, "run root")
@@ -117,7 +118,7 @@ export function latestRun({ root = null, cwd = process.cwd(), tmp = os.tmpdir() 
       })();
   if (!container) return { run: null, artifacts: [], rootArtifacts: [] };
 
-  const prefix = root ? "terse-" : "run-";
+  const prefix = `${root ? "terse-" : "run-"}${slug ? `${slug}-` : ""}`;
   let best = null;
   for (const entry of fs.readdirSync(container, { withFileTypes: true })) {
     if (!entry.name.startsWith(prefix)) continue;
@@ -130,7 +131,7 @@ export function latestRun({ root = null, cwd = process.cwd(), tmp = os.tmpdir() 
     if (ctxSt.isSymbolicLink() || !ctxSt.isFile()) continue;
     if (typeof process.getuid === "function" && ctxSt.uid !== process.getuid()) continue;
     try { meta = JSON.parse(fs.readFileSync(path.join(dirPath, RUN_MARKER), "utf8")); } catch { continue; }
-    if (meta?.version !== 1 || (!root && meta.projectRoot !== projectRoot)) continue;
+    if (meta?.version !== 1 || (!root && meta.projectRoot !== projectRoot) || (slug !== null && meta.slug !== slug)) continue;
 
     const scanned = scanArtifacts(dirPath);
     const mtimeMs = Math.max(dirSt.mtimeMs, ctxSt.mtimeMs, scanned.maxMtime);
@@ -146,8 +147,8 @@ export function latestRun({ root = null, cwd = process.cwd(), tmp = os.tmpdir() 
 const USAGE = `usage: node run.mjs <init|latest> [options]
 
 Commands:
-  init [--root <dir>] [--cwd <dir>] <slug>    create a private terse run directory; prints absolute path
-  latest [--root <dir>] [--cwd <dir>]         print RUN=<path|none>, ARTIFACTS=<csv|none>, and optional ROOT_ARTIFACTS=<csv>
+  init [--root <dir>] [--cwd <dir>] <slug>             create a private terse run directory; prints absolute path
+  latest [--root <dir>] [--cwd <dir>] [--slug <slug>]  print RUN=<path|none>, ARTIFACTS=<csv|none>, and optional ROOT_ARTIFACTS=<csv>
 `;
 
 function parseArgs(args) {
@@ -155,7 +156,8 @@ function parseArgs(args) {
   const pos = [];
   for (let i = 0; i < args.length; i++) {
     const a = args[i];
-    if (a === "--root" || a === "--cwd") {
+    if (a === "--root" || a === "--cwd" || a === "--slug") {
+      if (Object.hasOwn(opts, a)) throw new Error(`duplicate option ${a}`);
       const val = args[++i];
       if (val === undefined || val === "" || val.startsWith("--")) throw new Error(`missing value for ${a}`);
       opts[a] = val;
@@ -178,13 +180,13 @@ export function runCli(argv = process.argv.slice(2)) {
     if (!cmd) throw new Error("usage: node run.mjs <init|latest>");
     const { opts, pos } = parseArgs(rest);
     if (cmd === "init") {
-      if (pos.length !== 1) throw new Error("usage: node run.mjs init [--root <dir>] [--cwd <dir>] <slug>");
+      if (opts["--slug"] !== undefined || pos.length !== 1) throw new Error("usage: node run.mjs init [--root <dir>] [--cwd <dir>] <slug>");
       console.log(initRun({ slug: pos[0], root: opts["--root"] ?? null, cwd: opts["--cwd"] ?? process.cwd() }));
       return;
     }
     if (cmd === "latest") {
-      if (pos.length !== 0) throw new Error("usage: node run.mjs latest [--root <dir>] [--cwd <dir>]");
-      const info = latestRun({ root: opts["--root"] ?? null, cwd: opts["--cwd"] ?? process.cwd() });
+      if (pos.length !== 0) throw new Error("usage: node run.mjs latest [--root <dir>] [--cwd <dir>] [--slug <slug>]");
+      const info = latestRun({ root: opts["--root"] ?? null, cwd: opts["--cwd"] ?? process.cwd(), slug: opts["--slug"] ?? null });
       console.log(`RUN=${info.run ?? "none"}`);
       console.log(`ARTIFACTS=${info.artifacts.length ? info.artifacts.join(",") : "none"}`);
       if (info.rootArtifacts.length) console.log(`ROOT_ARTIFACTS=${info.rootArtifacts.join(",")}`);
@@ -198,7 +200,7 @@ export function runCli(argv = process.argv.slice(2)) {
 }
 
 const isMain = (() => {
-  try { return fs.realpathSync(process.argv[1] ?? "") === fileURLToPath(import.meta.url); }
+  try { return fs.realpathSync(process.argv[1] ?? "") === fs.realpathSync(fileURLToPath(import.meta.url)); }
   catch { return false; }
 })();
 

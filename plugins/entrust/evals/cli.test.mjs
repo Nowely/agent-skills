@@ -839,7 +839,7 @@ flow("agents share a project/run parent, reports in different state directories 
 flow("an agent's child check stays under the agent's exclusive TMPDIR without another entrust namespace",
   "context rebasing must preserve the declared grant when a child command uses the same capture helper",
   async () => {
-    const runner = path.join(ROOT, "skills", "orchestrate", "scripts", "capture-check.mjs");
+    const runner = path.join(ROOT, "skills", "keeper", "scripts", "capture-check.mjs");
     const command = `node '${runner}' -- 'echo scoped' > "$TMPDIR/receipt.txt"`;
     const r = await run({ scenario: "happy", env: { FAKE_AGENT_SH: command } });
     if (r.code !== EXIT.SUCCESS) return `exit ${r.code}: ${r.err}`;

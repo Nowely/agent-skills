@@ -13,7 +13,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "plugin");
@@ -213,6 +213,16 @@ test("the shared run recipe creates distinct absolute temporary and supplied dur
     if (!realArtifactsOut.includes("ARTIFACTS=audit.md,01-draft.md")) {
       problems.push(`terse latest missed real artifacts: ${realArtifactsOut}`);
     }
+    const durableAlpha = execFileSync(process.execPath, [path.join(ROOT, "scripts/run.mjs"), "init", "--root", durableRoot, "--cwd", tmp, "alpha"],
+      { cwd: tmp, env: withoutClaudePaths(tmp), encoding: "utf8" }).trim();
+    const durableAlphaRethink = execFileSync(process.execPath, [path.join(ROOT, "scripts/run.mjs"), "init", "--root", durableRoot, "--cwd", tmp, "alpha-rethink"],
+      { cwd: tmp, env: withoutClaudePaths(tmp), encoding: "utf8" }).trim();
+    fs.writeFileSync(path.join(durableAlphaRethink, "audit.md"), "# Newer rethink\n");
+    const durableLatestAlpha = execFileSync(process.execPath, [path.join(ROOT, "scripts/run.mjs"), "latest", "--root", durableRoot, "--cwd", tmp, "--slug", "alpha"],
+      { cwd: tmp, env: withoutClaudePaths(tmp), encoding: "utf8" });
+    if (!durableLatestAlpha.includes(`RUN=${durableAlpha}`) || durableLatestAlpha.includes("alpha-rethink")) {
+      problems.push(`--root latest --slug alpha matched prefix collision: ${durableLatestAlpha}`);
+    }
     const tmpLink = path.join(tmp, "tmp-link");
     const linkedTarget = path.join(tmp, "tmp-target");
     fs.mkdirSync(linkedTarget, { recursive: true });
@@ -220,14 +230,28 @@ test("the shared run recipe creates distinct absolute temporary and supplied dur
     const sameA = path.join(tmp, "a", "same"), sameB = path.join(tmp, "b", "same");
     fs.mkdirSync(sameA, { recursive: true });
     fs.mkdirSync(sameB, { recursive: true });
-    const runViaLink = execFileSync(process.execPath, [path.join(ROOT, "scripts/run.mjs"), "init", "--cwd", sameA, "s"],
+    const runAlpha = execFileSync(process.execPath, [path.join(ROOT, "scripts/run.mjs"), "init", "--cwd", sameA, "alpha"],
       { cwd: sameA, env: withoutClaudePaths(tmpLink), encoding: "utf8" }).trim();
-    const malformedRun = path.join(path.dirname(runViaLink), "run-malformed-999999999999");
+    const runAlphaRethink = execFileSync(process.execPath, [path.join(ROOT, "scripts/run.mjs"), "init", "--cwd", sameA, "alpha-rethink"],
+      { cwd: sameA, env: withoutClaudePaths(tmpLink), encoding: "utf8" }).trim();
+    fs.writeFileSync(path.join(runAlphaRethink, "audit.md"), "# Newer rethink\n");
+    const runBeta = execFileSync(process.execPath, [path.join(ROOT, "scripts/run.mjs"), "init", "--cwd", sameA, "beta"],
+      { cwd: sameA, env: withoutClaudePaths(tmpLink), encoding: "utf8" }).trim();
+    const malformedRun = path.join(path.dirname(runBeta), "run-malformed-999999999999");
     fs.mkdirSync(malformedRun);
     fs.writeFileSync(path.join(malformedRun, ".terse-run.json"), JSON.stringify({ version: 1, run: "run-malformed-999999999999" }) + "\n");
+    const latestAlpha = execFileSync(process.execPath, [path.join(ROOT, "scripts/run.mjs"), "latest", "--cwd", sameA, "--slug", "alpha"],
+      { cwd: sameA, env: withoutClaudePaths(tmpLink), encoding: "utf8" });
+    if (!latestAlpha.includes(`RUN=${runAlpha}`) || latestAlpha.includes("alpha-rethink")) problems.push(`latest --slug alpha missed exact slug: ${latestAlpha}`);
     const latestViaLink = execFileSync(process.execPath, [path.join(ROOT, "scripts/run.mjs"), "latest", "--cwd", sameA],
       { cwd: sameA, env: withoutClaudePaths(tmpLink), encoding: "utf8" });
-    if (!latestViaLink.includes(`RUN=${runViaLink}`)) problems.push(`symlinked TMPDIR latest failed: ${latestViaLink}`);
+    if (!latestViaLink.includes(`RUN=${runBeta}`)) problems.push(`symlinked TMPDIR latest failed: ${latestViaLink}`);
+    const dupRes = spawnSync(process.execPath, [path.join(ROOT, "scripts/run.mjs"), "latest", "--cwd", sameA, "--cwd", sameA],
+      { cwd: sameA, env: withoutClaudePaths(tmpLink), encoding: "utf8" });
+    if (dupRes.status !== 2) problems.push(`duplicate flag did not exit 2: ${dupRes.status}`);
+    const initSlugRes = spawnSync(process.execPath, [path.join(ROOT, "scripts/run.mjs"), "init", "--slug", "x", "foo"],
+      { cwd: sameA, env: withoutClaudePaths(tmpLink), encoding: "utf8" });
+    if (initSlugRes.status !== 2) problems.push(`init --slug did not exit 2: ${initSlugRes.status}`);
     const latestSameB = execFileSync(process.execPath, [path.join(ROOT, "scripts/run.mjs"), "latest", "--cwd", sameB],
       { cwd: sameB, env: withoutClaudePaths(tmpLink), encoding: "utf8" });
     if (!latestSameB.includes("RUN=none")) problems.push(`same-basename collision leaked A into B: ${latestSameB}`);

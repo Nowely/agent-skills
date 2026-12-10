@@ -55,7 +55,7 @@ exactly as the command printed it.
    "apply it" or "да" is exactly the numbers in `proposed`. Digits are those
    numbers; an affirmative with digits adds them to the suggestion; "only" or
    "instead" restricts to the digits alone. "All" or "everything": ask "Do you
-   mean the items I suggested, or the runs, standalone reports, saved
+   mean the items I suggested, or the runs, run workspaces, standalone reports, saved
    conversations and abandoned locks as well?" and wait. "No": "I'll leave the listed items in
    place." A question: answer
    it, delete nothing. Silence: wait. A number that is not in `selectable` is
