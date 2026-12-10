@@ -10,7 +10,8 @@ license: MIT
 ---
 
 Independent retrospective and audit workflow for single runs and session corpora. Edits no skill or code files.
-`<skill-dir>` is the directory this `SKILL.md` was opened from.
+`<skill-dir>` is the directory this `SKILL.md` was opened from; single-run artifacts (`answers.md`, `scorecard.md`,
+`process.json` when using `--out`) live inside the active `<run>` workspace ([run.md](../../references/run.md)).
 
 ## Choose the route
 

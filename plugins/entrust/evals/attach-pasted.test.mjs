@@ -54,14 +54,14 @@ function transcript(name, lines) {
 // A driver shim: records argv, exits with whatever RC says.
 const shimDir = tempDir("codex-attach-shim-");
 const argvLog = path.join(shimDir, "argv.json");
-// The front-end resolves the driver as its own sibling and the state directory through orchestrate's
-// temp-dir.mjs, so each copy sits in the installed layout: skills/codex/scripts beside skills/orchestrate/scripts.
+// The front-end resolves the driver as its own sibling and the state directory through plugin-root
+// scripts/run.mjs, so each copy sits in the installed layout: skills/codex/scripts beside scripts/run.mjs.
 const placeFront = (dir) => {
   const scripts = path.join(dir, "skills", "codex", "scripts");
   fs.mkdirSync(scripts, { recursive: true });
-  fs.mkdirSync(path.join(dir, "skills", "orchestrate", "scripts"), { recursive: true });
-  fs.copyFileSync(path.join(ROOT, "skills", "orchestrate", "scripts", "temp-dir.mjs"),
-    path.join(dir, "skills", "orchestrate", "scripts", "temp-dir.mjs"));
+  fs.mkdirSync(path.join(dir, "scripts"), { recursive: true });
+  fs.copyFileSync(path.join(ROOT, "scripts", "run.mjs"),
+    path.join(dir, "scripts", "run.mjs"));
   fs.copyFileSync(FRONT, path.join(scripts, "attach-pasted.mjs"));
   return path.join(scripts, "attach-pasted.mjs");
 };

@@ -34,7 +34,7 @@ import { EXIT, ROOT, SCRIPTS, registry, runCases, skip, spawnNode, summarize,
 // one it stops exporting would fail at load and report nothing at all rather than failing case by case.
 import * as driver from "../plugin/skills/codex/scripts/driver.mjs";
 import { SESSION_MARKS } from "../plugin/skills/cleanup/scripts/cleanup.mjs";
-import { TEMP_OWNER, TEMP_CONTEXT } from "../plugin/skills/orchestrate/scripts/temp-dir.mjs";
+import { TEMP_OWNER, TEMP_CONTEXT } from "../plugin/scripts/run.mjs";
 
 const CLEANUP = path.join(ROOT, "skills", "cleanup", "scripts", "cleanup.mjs");
 const CLEANUP_PAGE = path.join(ROOT, "skills", "cleanup", "SKILL.md");
@@ -2090,7 +2090,7 @@ export default { ...real,
   let text = fs.readFileSync(CLEANUP, "utf8");
   for (const [from, to] of [[`import fs from "node:fs";`, `import fs from ${JSON.stringify(pathToFileURL(shim).href)};`],
                             [`from "../../codex/scripts/driver.mjs"`, `from ${JSON.stringify(pathToFileURL(path.join(SCRIPTS, "driver.mjs")).href)}`],
-                            [`from "../../orchestrate/scripts/temp-dir.mjs"`, `from ${JSON.stringify(pathToFileURL(path.join(ROOT, "skills/orchestrate/scripts/temp-dir.mjs")).href)}`]]) {
+                            [`from "../../../scripts/run.mjs"`, `from ${JSON.stringify(pathToFileURL(path.join(ROOT, "scripts/run.mjs")).href)}`]]) {
     if (text.split(from).length !== 2) throw new Error(`cleanup.mjs does not carry ${from} exactly once, so it cannot be instrumented`);
     text = text.replace(from, to);
   }

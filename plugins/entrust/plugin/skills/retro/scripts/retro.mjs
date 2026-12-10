@@ -27,7 +27,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { stateDirectory } from "../../orchestrate/scripts/temp-dir.mjs";
+import { stateDirectory } from "../../../scripts/run.mjs";
 import { parse as parseCard } from "../../orchestrate/scripts/card.mjs";
 
 const EXIT = { OK: 0, FAILED: 1, USAGE: 2, REFUSED: 10 };

@@ -109,7 +109,7 @@ import {
   sharedOwnerProblems, skillCalls, splitAdmissionProblems, topRowAgents, workflowCalls,
 } from "./lib/gate-checks.mjs";
 import { parseReceipts } from "../plugin/skills/orchestrate/scripts/lint-draft.mjs";
-import { createTempDir } from "../plugin/skills/orchestrate/scripts/temp-dir.mjs";
+import { createTempDir } from "../plugin/scripts/run.mjs";
 
 const { cases: CASES, test } = registry();
 

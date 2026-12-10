@@ -16,7 +16,7 @@ import readline from "node:readline";
 import { fileURLToPath } from "node:url";
 import { EXIT, canonical, flagValue, makeWorktree, passwdHome, resolveModel, resolveRights, rightsScope, standingRules, worktreeFacts, writeRootProblem } from "../../orchestrate/scripts/drivers.mjs";
 import { mailboxProblem } from "../../orchestrate/scripts/mailbox.mjs";
-import { stateDirectory } from "../../orchestrate/scripts/temp-dir.mjs";
+import { stateDirectory } from "../../../scripts/run.mjs";
 import { checkSchemaSubset, validateOutput } from "../../orchestrate/scripts/json-schema.mjs";
 import { admitRound } from "../../orchestrate/scripts/main-proxy.mjs";
 import { TOOL } from "./approvals.mjs";

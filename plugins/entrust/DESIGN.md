@@ -25,16 +25,20 @@ Enable a single session coordinator to plan multi-step work, delegate bounded ex
 
 ## Skill Map & Boundaries
 
-### Standalone Agent Tables
+### Standalone Agent Tables & Shared Run Workspace
 
-Standalone multi-agent skills (`rnd`, `retro`, `coordinate`) keep their own domain `## Agents` table (`| Agent | Runs when | Start | Tier | Brief |`) mapped directly to the host adapters' tier tables (`claude/references/models.md`, `codex/references/models.md`: `bulk`, `cheap`, `strong`, `top`) rather than sharing a cross-skill central role registry or reloading `orchestrate`.
+Standalone multi-agent skills (`rnd`, `retro`, `coordinate`, `recon`) keep their own domain `## Agents` table (`| Agent | Runs when | Start | Tier | Brief |`) mapped directly to the host adapters' tier tables (`claude/references/models.md`, `codex/references/models.md`: `bulk`, `cheap`, `strong`, `top`) rather than sharing a cross-skill central role registry or reloading `orchestrate`.
+
+Shared ephemeral workspace management lives at the plugin root (`plugin/scripts/run.mjs` and `plugin/references/run.md`, independent of retiring `orchestrate`) so all workflow skills share one deterministic `<tmp>/entrust/<project>/run-<hex>/` layout (`contract.md`, `state.md`, `plan.md`/`card.md`, `review.json`, `answers.md`, `scorecard.md`) without extra skill-loading hops.
 
 ### Orchestration & Coordination
 
 | Skill | Responsibility | Boundary |
 | --- | --- | --- |
 | [`orchestrate`](plugin/skills/orchestrate/SKILL.md) | Full multi-agent lifecycle: plan approval, bounded fan-out, independent verification, attributed synthesis, and mechanical single-worker route. | Owns shared role definitions and approval policy; delegates host-specific dispatch to adapters. |
-| [`coordinate`](plugin/skills/coordinate/SKILL.md) | Lean host-native coordinator: keeps architecture and final synthesis in the main model while batching read/build/verify subagents. | Lightweight alternative when full external-adapter setup and state cards are unnecessary. |
+| [`coordinate`](plugin/skills/coordinate/SKILL.md) | Lean host-native coordinator: keeps architecture and final synthesis in the main model while batching read/build/verify subagents and delegating open discovery to `recon`. | Lightweight alternative when full external-adapter setup and state cards are unnecessary. |
+| [`recon`](plugin/skills/recon/SKILL.md) | `top`-tier model-invocable task reconnaissance (`Interactive` or `Delegated`): gathers verified facts, stress-tests consumer API ergonomics and responsive UI/UX flows, runs decision-tree grilling, and flushes settled requirements to `<run>/contract.md`. | Strictly read-only on repository files; produces no implementation plan or code diffs. |
+| [`keeper`](plugin/skills/keeper/SKILL.md) | Model-invocable zero-subagent persistence over `<run>` (`state.md`, `contract.md` when absent, `git` drift checks) for standalone pre-compaction checkpoints, cross-session handoffs, and run listing. | Read-only on tracked repo files; spawns no subagents and leaves `<tmp>/entrust-state/retro/` untouched. |
 | [`proxy`](plugin/skills/proxy/SKILL.md) | Explicit `/entrust:proxy` (Claude Code) or `$entrust:proxy` (Codex) handoff for Claude-only execution while relaying messages in the active session journal. | Executes only on Claude models after explicit confirmation; does not replace `orchestrate` multi-host planning. |
 | [`swarm`](plugin/skills/swarm/SKILL.md) | High-fan-out batch map-reduce (up to 50 uniform units) from an approved plan or explicit command. | Strictly homogeneous parallel unit processing; unsuitable for interdependent design tasks. |
 | [`advisor`](plugin/skills/advisor/SKILL.md) | Standing top-tier second-opinion thread consulted across all material decisions in scope without per-question approval. | Advisory only; mutates no files and manages no worker lifecycle. |
@@ -43,9 +47,9 @@ Standalone multi-agent skills (`rnd`, `retro`, `coordinate`) keep their own doma
 
 | Skill | Responsibility | Boundary |
 | --- | --- | --- |
-| [`review`](plugin/skills/review/SKILL.md) | Evidence-grounded review across behavior, necessity, design, and tests (`multi` by default for unreviewed whole skills; single reviewer for code or continuation updates), with optional interactive HTML UI. | Evaluates changes and skill meanings without silently rewriting the author's branch. |
+| [`review`](plugin/skills/review/SKILL.md) | Evidence-grounded review across behavior, necessity, design, and tests (`multi` by default for unreviewed whole skills; single reviewer for code or continuation updates), consuming `<run>/contract.md` when present, with optional interactive HTML UI. | Evaluates changes and skill meanings without silently rewriting the author's branch. |
 | [`rnd`](plugin/skills/rnd/SKILL.md) | Portable method for researching, evaluating, creating, or revising agent skills under pre-edit design lenses, structural checks, and fresh readers, delegating iteration checkpoints and step-8 audits to `retro`. | Repository-agnostic workflow; must not embed repo-specific storage paths inside its installed payload. |
-| [`design-to-code`](plugin/skills/design-to-code/SKILL.md) | Numeric layout/frame verification loop comparing live renders against design packs, overflow sweeps, and explicit deviation ledgers. | Targets Figma/screenshot fidelity and CSS layout invariants; does not invent visual design. |
+| [`design-to-code`](plugin/skills/design-to-code/SKILL.md) | Numeric layout/frame verification loop comparing live renders against design packs, overflow sweeps, and explicit deviation ledgers, reading settled flows/states from `<run>/contract.md` or invoking `recon` when unframed. | Targets Figma/screenshot fidelity and CSS layout invariants; does not invent visual design. |
 | [`retro`](plugin/skills/retro/SKILL.md) | Autonomous, agent- and user-invocable skill for mid-run direction zoom-out checkpoints (`Checkpoint`), post-run audits (`Run`), single-session Claude Code telemetry (`Measure`), and user-confirmed multi-session retrospectives (`Corpus`: Claude Code transcripts + attached Codex worker rollouts) with independent privacy checks. | Standalone without `orchestrate`; edits no skill/code files; `Corpus`/`Measure` do not inspect standalone native Codex sessions; `Corpus` requires scope agreement and `"go"` before reading logs. |
 | [`cleanup`](plugin/skills/cleanup/SKILL.md) | Enumerates and removes stale `entrust` temp/state artifacts on the local machine with user confirmation. | Local maintenance only; never alters git working trees or plugin installations. |
 

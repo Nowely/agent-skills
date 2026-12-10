@@ -17,6 +17,7 @@ pack](references/pack.md#reviewing-an-implementation).
 
 ## Before building
 
+- **The contract and run workspace.** Open or reuse `<run>` per [run.md](../../references/run.md) and read `<run>/contract.md` when present for settled data bounds, adaptive behavior, UI states, and explicit non-goals. When cross-screen flows, responsive rules, or missing states are still unframed, invoke [recon](../recon/SKILL.md) before designing or coding.
 - **The references.** List each with its role in [`review.md`](references/review.md): a target frame, a detail of
   one, or context.
 - **The product.** Find the closest working UI (its kit components, tokens, assets) and who calls what you change.

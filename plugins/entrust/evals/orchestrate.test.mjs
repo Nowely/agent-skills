@@ -49,7 +49,9 @@ const outsideHostSections = (text) => {
 const run = (file, args, cwd, opts = {}) => spawnSync(process.execPath, [file, ...args],
   { cwd, encoding: "utf8", timeout: 60000, ...opts });
 const nativeCopy = () => {
-  const to = tempDir("native-orchestrate-");
+  const root = tempDir("native-orchestrate-");
+  fs.cpSync(path.join(ROOT, "scripts"), path.join(root, "scripts"), { recursive: true });
+  const to = path.join(root, "skills", "orchestrate");
   fs.cpSync(dir, to, { recursive: true });
   return to;
 };

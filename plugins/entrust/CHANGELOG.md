@@ -3,6 +3,17 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## Unreleased
+
+### Added
+
+- Add model-invocable `recon` (`top`-tier task discovery, real API/UX stress-testing, decision-tree grilling, and persistent `<run>/contract.md` output for `coordinate`, `design-to-code`, and `review`).
+- Add model-invocable `keeper` (zero-subagent checkpoints, `<run>/state.md` handoffs, and compaction recovery) alongside the plugin-root workspace layer (`scripts/run.mjs` and `references/run.md`).
+
+### Changed
+
+- Wire `coordinate`, `design-to-code`, `review`, `rnd`, `retro`, and `cleanup` to the shared plugin-root run workspace (`scripts/run.mjs`) and consume `<run>/contract.md` during planning, UI builds, verification, and review.
+
 ## 0.59.0 — 2026-12-10
 
 ### Breaking

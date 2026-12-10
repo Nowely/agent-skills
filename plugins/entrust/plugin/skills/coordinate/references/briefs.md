@@ -4,7 +4,7 @@
 
 ## Brief structure
 
-Write non-trivial briefs to `<tmp>/brief-<role>-<n>.md` and send a short launch prompt pointing to that file.
+Write non-trivial briefs to `<run>/brief-<role>-<n>.md` and send a short launch prompt pointing to that file.
 Separate every implementation or review brief into four labeled blocksâ€”never blend coordinator speculation
 into the user's request block:
 
@@ -46,7 +46,7 @@ Require every subagent to wait for all shell commands to complete and return **â
 - **Result:** 1-sentence conclusion + concise factual bullets with exact `path:line`, SHAs, and counts.
 - **Checks / Delta:** commands run with exit codes, env/parameter differences from the target scenario, and
   any permanent assertions removed or demoted.
-- **Artifacts:** paths to saved full outputs/diffs under `<tmp>/` (filter/aggregate large logs before
+- **Artifacts:** paths to saved full outputs/diffs under `<run>/` (filter/aggregate large logs before
   printing).
 - **Open:** unverified gaps, risks, or blockers.
 
@@ -54,7 +54,7 @@ Require every subagent to wait for all shell commands to complete and return **â
 
 ### `scout`
 - Inputs: raw goal, paths/sources, exact questionsâ€”no coordinator hypotheses.
-- Output: verified facts, `path:line` citations, sibling conventions, and saved raw extracts under `<tmp>/`.
+- Output: verified facts, `path:line` citations, sibling conventions, and saved raw extracts under `<run>/`.
   For a public API, trace a real caller from input to its use of the result. Include a contrasting caller or
   failure only when it changes a design decision.
 
@@ -109,7 +109,7 @@ Require every subagent to wait for all shell commands to complete and return **â
 
 ## Compaction checkpoint
 
-Keep `<tmp>/plan.md` short and update it at stage boundaries:
+Keep `<run>/plan.md` short and update it at stage boundaries:
 
 ```markdown
 # Plan â€” <task>

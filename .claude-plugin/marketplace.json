@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "entrust",
-      "description": "Orchestrate or coordinate subagents in Claude Code or Codex: agree a plan, delegate scoped tasks, verify independently and synthesise attributable results. Adapters run external Codex agents with per-call rights, evidence gates and receipts, external Claude agents through `claude -p`, OpenCode workers, and Claude-hosted `proxy` sessions; helpers cover code/skill review, UI design-to-code, skill R&D, session retrospectives (`retro`), advisor, swarms, and cleanup.",
+      "description": "Orchestrate or coordinate subagents in Claude Code or Codex: agree a plan, delegate scoped tasks, verify independently and synthesise attributable results. Adapters run external Codex agents with per-call rights, evidence gates and receipts, external Claude agents through `claude -p`, OpenCode workers, and Claude-hosted `proxy` sessions; helpers cover task reconnaissance and contract framing (`recon`), persistent run checkpoints (`keeper`), code/skill review, UI design-to-code, skill R&D, session retrospectives (`retro`), advisor, swarms, and cleanup.",
       "author": {
         "name": "Nowely"
       },

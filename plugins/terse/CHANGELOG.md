@@ -3,6 +3,12 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## Unreleased
+
+### Changed
+
+- Replace the inline bash workspace snippet in `references/run.md` with `scripts/run.mjs` (`init` and `latest` under `<tmp>/terse/<project>/`), supporting nested `--root` runs and reading existing `contract.md` or `purpose.md` files.
+
 ## 0.7.3 — 2026-12-10
 
 ### Changed
