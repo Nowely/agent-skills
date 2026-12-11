@@ -411,7 +411,7 @@ test("the five tier words stay consistent across host models tables, coordinate,
     if (!effortSec.includes("[models.md](models.md)") || /^\| /m.test(effortSec))
       problems.push("codex/references/parity.md should link models.md under ### Effort without duplicating an effort table");
     for (const rel of ["skills/proxy/SKILL.md", "skills/proxy/references/main-proxy.md"]) {
-      if (/\b(?:Luna|Astra|Sol|Terra)\b/.test(fs.readFileSync(path.join(ROOT, rel), "utf8")))
+      if (/\b(?:Luna|Astra|Sol|Terra)\b/i.test(fs.readFileSync(path.join(ROOT, rel), "utf8")))
         problems.push(`${rel} names a Codex model on a shared proxy page`);
     }
     return problems.length === 0 || problems.join("; ");
