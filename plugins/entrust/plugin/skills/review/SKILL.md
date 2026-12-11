@@ -6,7 +6,7 @@ description: >-
   a verifier), alone or with direction helpers, here or in a subagent.
 disable-model-invocation: true
 metadata:
-  version: "0.60.1"
+  version: "0.61.0"
 license: MIT
 ---
 

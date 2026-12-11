@@ -5,7 +5,7 @@ description: >-
   post-run audits of user requests, plans, and sealed assumptions, single-session Claude Code telemetry, and
   explicitly requested multi-session retrospectives across Claude Code sessions (plus linked Codex worker rollouts).
 metadata:
-  version: "0.60.1"
+  version: "0.61.0"
 license: MIT
 ---
 
