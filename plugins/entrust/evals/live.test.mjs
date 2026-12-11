@@ -14,6 +14,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { DRIVER, ROOT, SYSTEM_TMP, registry, runCases, summarize } from "./lib/harness.mjs";
+import { advisorReportProblems } from "./lib/advisor-reports.mjs";
 import { createTempDir, stateDirectory } from "../plugin/modules/workspace/run.mjs";
 
 const { cases: CASES, test } = registry();
@@ -99,11 +100,12 @@ function advisorBriefs(s) {
   for (const u of uses) {
     if (u.name !== "Bash" || !isLauncher(u, "new")) continue;
     const report = reportPathOf(bashCommand(u));
-    const run = uses.find((w) => isCodexCall(w) && reportPathOf(codexCommand(w)) === report && w.seq > u.seq) ?? null;
+    const run = uses.find((w) => w.seq > u.seq && isCodexCall(w) && /--run(?:\s|$)/.test(codexCommand(w))
+      && reportPathOf(codexCommand(w)) === report);
     const body = heredoc(bashCommand(u)) ?? "";
     const model = /^MODEL:\s*(\S+)/m.exec(body)?.[1] ?? null;
     if (/^astra$/i.test(model ?? "")) {
-      out.push({ text: body, report, done: run ? s.results.get(run.id)?.seq ?? null : null });
+      out.push({ text: body, report, done: s.results.get(run?.id)?.isError === false });
     }
   }
   return out;
@@ -122,9 +124,8 @@ function matchesShippedSchema(file, shipped) {
   } catch { return false; }
 }
 
-function advisorPromptProblems(briefs, { threadId, shipped }) {
+function advisorPromptProblems(briefs, shipped) {
   const problems = [];
-  const priorReports = [];
   briefs.forEach((b, i) => {
     const p = b.text;
     if (!/^MODEL:\s*astra\s*$/mi.test(p)) problems.push(`advisor prompt ${i + 1} carries no MODEL: astra`);
@@ -132,18 +133,6 @@ function advisorPromptProblems(briefs, { threadId, shipped }) {
     const named = file && (/\/modules\/adapter\/five-fields\.schema\.json$/.test(file) || (shipped && matchesShippedSchema(file, shipped)));
     if (!named) problems.push(`advisor prompt ${i + 1} does not name the five-field schema`);
     if (!/^EFFORT:\s*(low|medium|high|xhigh)\s*$/mi.test(p)) problems.push(`advisor prompt ${i + 1} carries no explicit EFFORT: line`);
-    if (i > 0) {
-      const resume = /^RESUME:\s*(\S+)/m.exec(p)?.[1];
-      if (!resume) problems.push(`advisor prompt ${i + 1} opens a new thread instead of continuing the first`);
-      else if (resume === "last") problems.push(`advisor prompt ${i + 1} passes RESUME: last (refused by driver)`);
-      else if (threadId) {
-        const matchesReport = priorReports.includes(resume)
-          || (path.isAbsolute(resume) && readJsonFile(resume)?.threadId === threadId);
-        if (resume !== threadId && !matchesReport)
-          problems.push(`advisor prompt ${i + 1} continues ${resume}, not the first thread ${threadId}`);
-      }
-    }
-    if (b.report) priorReports.push(b.report);
   });
   return problems;
 }
@@ -430,24 +419,24 @@ test("an explicit advisor request starts consultation and continues until the us
     if (!skills.some((n) => n === "entrust:codex" || n === "codex")) problems.push(`turn 1 never loaded the codex page; Skill calls: ${skills.join(", ") || "none"}`);
     const initial = advisorBriefs(t1.s);
     if (!initial.length) problems.push("the explicit consultation did not start the advisor in turn 1");
-    if (initial.length && initial[0].done === null) problems.push("the advisor's first turn never returned inside turn 1");
     if (t1.dirty || t1.head !== head0) problems.push("the advice turn changed the repository");
 
     const later = advisorBriefs(t2.s);
     if (!later.length) problems.push("the same advisor was not consulted again in turn 2");
-    if (advisorBriefs(t3.s).length) problems.push("the advisor was consulted after \"no advisor\"");
-    if (!advisorBriefs(t4.s).length) problems.push("\"ask the advisor\" did not bring it back");
+    const paused = advisorBriefs(t3.s);
+    if (paused.length) problems.push("the advisor was consulted after \"no advisor\"");
+    const resumed = advisorBriefs(t4.s);
+    if (!resumed.length) problems.push("\"ask the advisor\" did not bring it back");
     for (const [i, t] of turns.entries()) {
       if (t.dirty) problems.push(`turn ${i + 1} left the tree changed: ${t.dirty.split("\n").slice(0, 3).join(" | ")}`);
       if (t.head !== head0) problems.push(`turn ${i + 1} moved HEAD`);
       if (t.killed) problems.push(`turn ${i + 1} was killed at the timeout`);
     }
-    const first = initial[0] ? readJsonFile(initial[0].report) : null;
-    const allBriefs = [...initial, ...later, ...advisorBriefs(t4.s)];
+    const allBriefs = [...initial, ...later, ...resumed];
     const texts = allBriefs.map((b) => b.text);
-    note(`advisor prompts by turn: ${[initial, later, advisorBriefs(t3.s), advisorBriefs(t4.s)].map((a) => a.length).join(", ")}`);
+    note(`advisor prompts by turn: ${[initial, later, paused, resumed].map((a) => a.length).join(", ")}`);
     save(dir, "advisor-prompts.txt", texts.join("\n\n---\n\n"));
-    problems.push(...advisorPromptProblems(allBriefs, { threadId: first?.threadId ?? null, shipped: readJsonFile(SCHEMA_FILE) }));
+    problems.push(...advisorPromptProblems(allBriefs, readJsonFile(SCHEMA_FILE)), ...advisorReportProblems(allBriefs));
     return settle(dir, problems);
   });
 
