@@ -89,8 +89,8 @@ Choose the report path, `<REPORT>`:
 
 - under a registered plan: `<run>/<id>/report.json`, where `<run>` is `<state>/external/<project-slug>/<run>/`
   (`<run>` unique, `<project-slug>` the working directory's absolute path with every non-alphanumeric character
-  replaced by `-`). Register rows `id | adapter | model | role | writes | tokens` (five-column rows work when
-  the model names its adapter) via `node "<plugin-root>/modules/adapter/agent-run.mjs" --plan [--amend] --run-dir "<RUN>"`
+  replaced by `-`). Register six-column rows `id | adapter | model | role | writes | tokens` (where `adapter`
+  is `native` or an installed adapter id) via `node "<plugin-root>/modules/adapter/agent-run.mjs" --plan [--amend] --run-dir "<RUN>"`
   (`--help` defines each column; `--plan` refuses overlapping write trees, and `--new` refuses unlisted IDs).
   An all-native plan needs no registration or external run directory;
 - without a plan: `<state>/reports/<a name used once>/report.json`.

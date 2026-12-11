@@ -406,6 +406,14 @@ test("the five tier words stay consistent across host models tables, coordinate,
     if (!/defaulting to the coordinator's effort/i.test(adapterReadme)) problems.push("modules/adapter/README.md drops the coordinator's effort default");
     if (!/variants=none/i.test(adapterReadme) || !/omit `EFFORT:`\/`VARIANT:`/.test(adapterReadme))
       problems.push("modules/adapter/README.md drops the no-variant omission exception");
+    const codexParity = fs.readFileSync(path.join(ROOT, "skills/codex/references/parity.md"), "utf8");
+    const effortSec = codexParity.split(/^### /m).find((s) => s.startsWith("Effort")) ?? "";
+    if (!effortSec.includes("[models.md](models.md)") || /^\| /m.test(effortSec))
+      problems.push("codex/references/parity.md should link models.md under ### Effort without duplicating an effort table");
+    for (const rel of ["skills/proxy/SKILL.md", "skills/proxy/references/main-proxy.md"]) {
+      if (/\b(?:Luna|Astra|Sol|Terra)\b/.test(fs.readFileSync(path.join(ROOT, rel), "utf8")))
+        problems.push(`${rel} names a Codex model on a shared proxy page`);
+    }
     return problems.length === 0 || problems.join("; ");
   });
 

@@ -12,7 +12,7 @@ It needs the `claude` CLI at 2.1.259 or later, signed in. `node <skill-dir>/scri
 ## The plan row and the prompt
 
 A plan row whose adapter column is `claude` is an external run: `<id> | claude | <opus|sonnet|haiku|fable> |
-<role> | <writes> | <tokens>`. A five-column row naming a Claude model stays a native agent of the host. The row
+<role> | <writes> | <tokens>`. Use `native` in the adapter column for a host-native subagent (Claude or Codex). The row
 pins the model and the writes: a prompt that names neither runs on the row's, one that names others is refused.
 
 | Field | Values | Effect |

@@ -14,8 +14,9 @@ comparison](#skill-comparison) for a skill revision.
 1. Obtain the diff for the agreed scope, including new files where requested. At the start of the analysis,
    `node "<skill-dir>/scripts/report.mjs" scaffold <diff-file> <out>/review.json` saves a copy beside the record
    (`review.diff`) with its digest and creates one block per declaration-sized run of changed lines: in code a run
-   ends at a declaration, in Markdown at a heading. The input is a two-sided text patch with `diff --git` file
-   headers and unified hunks, without renames or quoted paths; a refusal names the file and the way out, and what
+   ends at a declaration, in Markdown at a heading. The input is a two-sided text patch in the standard `diff --git`
+   format (`diff --git a/<path> b/<path>` headers and unified hunks, without renames or quoted paths — e.g. from Git,
+   `jj diff --git`, `hg diff --git`, or the equivalent for other VCSes); a refusal names the file and the way out, and what
    is left out gets separate review. `range` says how the diff was obtained and the state its files are read at,
    such as the command with its two commits; the reviewer reads the files at that state and checks whether the diff
    includes the agreed changes. The saved diff does not establish either completeness or that a working tree stayed unchanged.
@@ -175,9 +176,9 @@ reviewer is it, stage by stage — staged self-review — and keeps each stage's
 
     node "<skill-dir>/scripts/report.mjs" comparisons <out>/review.json <base-root> <head-root> > <out>/comparisons.json
 
-The two roots contain the paths from the diff at their respective revisions. With git, take the base from its commit
+The two roots contain the paths from the diff at their respective revisions. E.g. with Git, take the base from its commit
 without touching the checkout — `git -C <repo> worktree add --detach <out>/base <base>`, or
-`git -C <repo> archive <base> | tar -x -C <out>/base` — and give the checkout at the reviewed head as the head root. The command checks the patch lines against those files and reads installed TypeScript and PostCSS SCSS parsers when available. Use only trusted, in-scope toolchains. Without source trees, omit both roots to index two-sided replacements in the patch. Read `limits` for unsupported formats, missing sources and unindexed files. Add the evidenced comparisons the automated views miss, including one-sided changes with an unchanged peer or a consumer elsewhere. Freeze the resulting inventory before the reader sees it.
+`git -C <repo> archive <base> | tar -x -C <out>/base` (or the equivalent base export for other VCSes) — and give the checkout at the reviewed head as the head root. The command checks the patch lines against those files and reads installed TypeScript and PostCSS SCSS parsers when available. Use only trusted, in-scope toolchains. Without source trees, omit both roots to index two-sided replacements in the patch. Read `limits` for unsupported formats, missing sources and unindexed files. Add the evidenced comparisons the automated views miss, including one-sided changes with an unchanged peer or a consumer elsewhere. Freeze the resulting inventory before the reader sees it.
 
 Each comparison has a unique `key`, a stage (`structure` or `paths`), a default `file`, the `property` being compared, and `left` and `right` witnesses. Each witness specifies `side` (`base` or `head`), one-based `line`, the observed `value` and optionally its own `file`. A `contrast` records additional facts measured by the parser. Use source addresses to read full expressions, context and contracts. A block description can help locate a decision; the pair's evidence comes from the sources.
 
@@ -557,8 +558,8 @@ only when its `record_sha256` is the sha256 of that `review.json`; otherwise ask
 record does not hold is left out, and the response says so. A short review applies the same rules in its response.
 On a digest mismatch stop before mapping any response, even when the same key occurs in both records.
 
-- Read what changed since the previous head first — `git diff <previous head>..<head>` when the base stayed,
-  `git range-diff <previous base>..<previous head> <base>..<head>` when it moved, the previous saved diff against
+- Read what changed since the previous head first — e.g. `git diff <previous head>..<head>` when the base stayed,
+  `git range-diff <previous base>..<previous head> <base>..<head>` when it moved (or the equivalent for other VCSes), the previous saved diff against
   this one when the old commits are gone — then the whole diff, and say in `coverage` how the change since was read.
   The record covers the whole diff, as any record does.
 - **A continuation** reads only what changed. The plan offers it when the previous review was whole, the base stayed

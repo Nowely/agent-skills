@@ -204,43 +204,6 @@ and mandatory step-8 reflection via [retro `Run`](plugin/skills/rnd/SKILL.md#tak
 end without skipping or deferring approved `default` agents (`fresh reader`, `dispositions reader`, `request reader`,
 `auditor`).
 
-## E178. review's diff parser accepts only `diff --git` headers
-
-**Evidence, level 1.** `review/scripts/diff.mjs:2` says it reads "a two-sided patch with `diff --git` headers", `:20`
-matches `^diff --git a\/(.*) b\/\1$`, and `:52` refuses a diff with no such header. This is an input format, not a call
-to the git executable. The observation is static: no diff from another version-control system was fed to it, and
-whether one can be converted is untested.
-
-Deferred: it lies outside rnd, and is part of the portability change that
-`research/2026-11-26-skill-creator/13-next.md` names.
-
-**Issue text.** review's parser requires Git-style `diff --git` headers. Decide whether the shared page names that
-format as a requirement of the input, or the capability needed (a two-sided patch with addressable lines), with the
-conversion from another system left to its adapter.
-
-## E177. Shared worktree driver assumes git
-
-**Evidence, level 1.** `modules/adapter/drivers.mjs` runs `git` directly, and `makeWorktree` fails with "is not a git repository" when `git rev-parse HEAD` fails and otherwise runs
-`git worktree add --detach`. The observation is static: no run was made in a repository of another version-control
-system.
-
-Deferred: it lies outside rnd, and is part of the portability change that
-`research/2026-11-26-skill-creator/13-next.md` names.
-
-**Issue text.** The shared external worktree driver requires a git
-repository. Decide whether the isolated working copy is a capability that stays git-fast-path or needs another VCS adapter under [root ADR-0006](../../decisions/0006-keep-workflows-vcs-neutral-with-git-fast-path.md).
-
-## E169. The cleanup help gives "no state directory" as a cause of its usage exit, and a listing with none exits 0
-
-**Evidence, level 3.** `cleanup/scripts/cleanup.mjs:121`, in the `--help` text, lists "no state directory" among
-the causes of `EXIT.USAGE` (2). At `5b9efa4`, `--list` with `ENTRUST_STATE_DIR` naming a directory that does not
-exist and an empty `TMPDIR` printed "Nothing this cleanup covers is on this machine." and exited 0. No `die()` in
-the file names a missing state directory; `:249` and `:254` reject only a relative `TMPDIR` or state path.
-
-**Issue text.** The cleanup help says a missing state directory exits 2, while `--list` without one reports an empty
-machine and exits 0. Decide which is meant: drop the clause from the help, or make a missing state directory a
-usage exit.
-
 ## E165. The card bench blocks two clean builds on a type finding
 
 **Evidence, level 3.** On macOS 26.7.2 with Playwright 1.65.1 and Chromium 159.0.8154.6, the card bench at
@@ -268,40 +231,6 @@ rounded value 16. The same failure occurs on the baseline. Investigate the sourc
 `real-run.mjs setup` for P. The produced fixture has no `.design/returns.md`; `evals/design-to-code/harness/real-run.mjs:779`
 marks it missing and setup exits 1. The owner allowed this P to run without inventing returns; the setup warning and
 its impact are recorded in `research/2026-11-20-design-to-code/42-collect-and-terra-p.md`.
-
-## E154. Only the claude adapter declares its agents native, so a five-column plan row with a Codex model under a Codex host resolves to the external Codex adapter
-
-**Evidence, level 2.** `claude/adapter.json:6` is the one adapter manifest whose `plan` carries `"native": true`;
-`codex/adapter.json:6` lists `["astra", "sol", "terra", "luna"]` and no `native`. `modules/adapter/agent-run.mjs`
-gives a row with no adapter column the adapter that lists its model, and `native` only when that adapter's plan says
-so (`lister?.plan.native ? "native" : lister?.id`). On 2026-11-22 the row `W1 | sol | worker | nothing | unknown`
-registered through `--plan` (`AGENT=W1 sol nothing`, exit 0); the launcher prints no adapter for it, and no `--new`
-under it was run, so which adapter it resolved to is read from the code, not observed. `codex/references/orchestration.md:31`
-("An all-native plan needs no driver registration or state directory") keeps an all-native Codex plan clear of it; a
-mixed plan under a Codex host is not. Found by Fable F12.
-
-**Check.** Under a Codex host, register that row with `agent-run.mjs --plan --run-dir <run>` and run `--new` for `W1`
-without `--adapter`: by the code above the agent is made for the `codex` adapter, an external run, not a native subagent.
-
-**Issue text.** Under a Codex host, a plan row that names a Codex model and no adapter column resolves to the external
-Codex adapter, because only the claude adapter marks its agents native. A mixed plan in Codex therefore cannot register
-a native Codex subagent in the ordinary five-column form. Decide whether a row's nativeness should follow the host that
-runs the plan rather than the adapter manifest that lists the model.
-
-## E155. Two shared pages call the host "normally Luna", though the shared skills name no model
-
-**Evidence, level 1.** `proxy/SKILL.md:12`: "this host, normally Luna, transports messages and answers".
-`proxy/references/main-proxy.md:4`: "The host (normally Luna) relays messages and replies." The entry "The shared skills name no
-model (most of E122)" in `plugins/entrust/CHANGELOG.md`, under `## 0.26.0 — 2026-10-08`, moved model names to each
-adapter's `references/models.md`. `claude/SKILL.md:18` names Luna too; it is an adapter page, where a model name
-belongs. Found by Fable F12.
-
-**Check.** `grep -n 'Luna' plugins/entrust/plugin/skills/proxy/SKILL.md plugins/entrust/plugin/skills/proxy/references/main-proxy.md`
-prints both lines.
-
-**Issue text.** The proxy skill and its main-proxy reference, both shared pages, call the transporting host
-"normally Luna", against the rule since 0.26.0 that the shared skills name no model and each adapter's models page maps
-tiers to models. Say "the host", or its tier, and leave Luna to the Codex adapter's models page.
 
 ## E153. The design-to-code review pass has not run where it counts
 
@@ -489,25 +418,6 @@ cancels the page before the model sees it. The status is advice for the composit
 fixes weighed on 2026-09-29 were rejected by the owner as not good enough: an allow rule every `dontAsk` operator adds leaves
 the page dead until someone reads the README, and an explicit first step in place of the substitution adds a visible Bash call
 to every load and a step the model can skip.
-
-## E104. A role's effort over the default is stated twice, in codex's parity reference and its model table, and the two differ on refutation
-
-**Evidence, level 1.** The shared default is the coordinator's effort (`plugins/entrust/plugin/modules/adapter/README.md`, Unavailability, tiers, and effort); a role's effort overrides it
-locally, and that override is stated twice. `plugins/entrust/plugin/skills/codex/references/parity.md:85-92`, the
-effort table: `low` fact lookup, `medium` ordinary review, `high`/`xhigh` refutation, competing designs and a second
-implementation, `max`/`ultra` the hardest problems. `plugins/entrust/plugin/skills/codex/references/models.md`, the
-tier table's `EFFORT:` column: `high` for the bulk row's extraction, classification and verification, `medium` for
-review, refutation and judgement, `low` for mechanical work only. A refuter gets `high` or `xhigh` by the first and
-`medium` by the second. Earlier homes of the second statement: `codex/references/orchestration.md:90` until
-2026-10-07, `orchestrate/references/plan.md:35` before that. Found by Fable F1; re-checked 2026-10-07.
-
-**Check.** `sed -n '85,92p' plugins/entrust/plugin/skills/codex/references/parity.md` and
-`grep -n 'refutation' plugins/entrust/plugin/skills/codex/references/models.md` print the two statements.
-
-**Issue text.** Two pages each carry the rule for which effort a role gets over the default, in their own words, and
-they already differ: a refuter gets `high` or `xhigh` by the parity table and `medium` by the model table. A later
-change to one is a drift from the other unless both are edited by hand. Decide which effort a refuter gets, then keep
-the rule in the model table and have the parity reference link it.
 
 ## E111. The pages keep Luna out of judgement, and on one run Luna at high effort was the strongest dissenting critic (research)
 

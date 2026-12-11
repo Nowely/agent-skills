@@ -7,8 +7,8 @@ This page gives only what differs from a review of code. Read the skill's Markdo
 
 ## Diff, task and blocks
 
-- **Whole skill:** diff the skill's folder against the empty tree; with git,
-  `git diff $(git hash-object -t tree /dev/null) <head> -- <skill-folder>`. `range` names the command, and
+- **Whole skill:** diff the skill's folder against the empty tree; e.g. with Git,
+  `git diff $(git hash-object -t tree /dev/null) <head> -- <skill-folder>`, or the equivalent `diff --git` export for other VCSes. `range` names the command, and
   `passport.base` the empty tree.
 - **Change or rewrite of a skill:** use the ordinary base..head diff (and `previous` for a continuation). For a skill
   reviewed whole, after an [rnd](../../rnd/SKILL.md) Change too, the base stays that review's, the empty tree, and a

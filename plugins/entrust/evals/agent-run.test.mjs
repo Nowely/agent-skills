@@ -758,8 +758,8 @@ const newAgent = (report, body = PROMPT, { env: e = { ENTRUST_STATE_DIR: newStat
   return h.done;
 };
 
-test("D6 --plan registers rows, --new refuses an unlisted id, and an explicit amendment admits it",
-  "the plan stop binds Codex launches before a prompt file can appear",
+test("D6 --plan registers six-column rows, --new refuses an unlisted id, and an explicit amendment admits it",
+  "the plan stop binds launches with explicit adapters before a prompt file can appear",
   async () => {
     const runDir = runUnderState("plan.");
     const plan = (rows, amend = false) => {
@@ -768,31 +768,45 @@ test("D6 --plan registers rows, --new refuses an unlisted id, and an explicit am
       h.child.stdin.end(rows);
       return h.done;
     };
-    const first = await plan("id | model | role | writes | tokens\nA | sol | writer | worktree | 1000\n");
-    const expected = `PLAN=${path.join(runDir, "plan.txt")}\nAGENT=A sol worktree\n`;
+    const fiveCol = await plan("id | model | role | writes | tokens\nA | sol | writer | worktree | 1000\n");
+    if (fiveCol.code !== 2 || !fiveCol.out.startsWith("ERROR=expected id | adapter | model | role | writes | tokens:"))
+      return `five-column row accepted: exit ${fiveCol.code}, ${JSON.stringify(fiveCol.out)}`;
+    const first = await plan("id | adapter | model | role | writes | tokens\nA | codex | sol | writer | worktree | 1000\n");
+    const expected = `PLAN=${path.join(runDir, "plan.txt")}\nAGENT=A codex sol worktree\n`;
     if (first.code !== 0 || first.out !== expected) return `registration: exit ${first.code}, ${JSON.stringify(first.out)}`;
     const outsider = path.join(runDir, "B", "report.json");
     const refused = await newAgent(outsider);
     const reason = `ERROR=B is not in the approved plan at ${path.join(runDir, "plan.txt")}; amend it with --plan --amend and show the amendment\n`;
     if (refused.code !== 2 || refused.out !== reason || fs.existsSync(path.join(runDir, "B", "agent", "prompt.txt")))
       return `unlisted: exit ${refused.code}, ${JSON.stringify(refused.out)}`;
-    const amendment = await plan("B | luna | verifier | nothing | 400\n", true);
-    if (amendment.code !== 0 || amendment.out !== `AMENDED=${path.join(runDir, "plan.txt")}\nAGENT=B luna nothing\n`
+    const amendment = await plan("B | codex | luna | verifier | nothing | 400\n", true);
+    if (amendment.code !== 0 || amendment.out !== `AMENDED=${path.join(runDir, "plan.txt")}\nAGENT=B codex luna nothing\n`
       || !/# amended \d{4}-\d\d-\d\dT/.test(read(path.join(runDir, "plan.txt")) ?? ""))
       return `amendment: exit ${amendment.code}, ${JSON.stringify(amendment.out)}`;
     const admitted = await newAgent(outsider);
     if (admitted.code !== 0 || !fs.existsSync(path.join(runDir, "B", "agent", "prompt.txt")))
       return `amended agent: exit ${admitted.code}, ${JSON.stringify(admitted.out)}`;
-    const bad = await plan("C | alien | writer | worktree | 100\n", true);
+    const bad = await plan("C | codex | alien | writer | worktree | 100\n", true);
     if (bad.code !== 2 || !bad.out.startsWith("ERROR=invalid model")) return `bad model: exit ${bad.code}, ${JSON.stringify(bad.out)}`;
-    for (const row of ["C | codex | opus | writer | worktree | 100", "C | native | sol | writer | worktree | 100"]) {
+    const badAdapter = await plan("C | unknown | sol | writer | worktree | 100\n", true);
+    if (badAdapter.code !== 2 || badAdapter.out !== "ERROR=invalid adapter for C: unknown\n")
+      return `bad adapter: exit ${badAdapter.code}, ${JSON.stringify(badAdapter.out)}`;
+    for (const row of ["C | codex | opus | writer | worktree | 100", "C | claude | sol | writer | worktree | 100", "C | native | alien | writer | worktree | 100"]) {
       const foreign = await plan(`${row}\n`, true);
       if (foreign.code !== 2 || foreign.out !== "ERROR=invalid model for C: " + row.split(" | ")[2] + "\n")
         return `another adapter's model: ${row}: exit ${foreign.code}, ${JSON.stringify(foreign.out)}`;
     }
-    const duplicate = await plan("A | sol | writer | worktree | 100\n", true);
+    const nativeBoth = await plan("NS | native | sol | scout | nothing | 100\nNO | native | opus | critic | nothing | 100\n", true);
+    if (nativeBoth.code !== 0 || nativeBoth.out !== `AMENDED=${path.join(runDir, "plan.txt")}\nAGENT=NS native sol nothing\nAGENT=NO native opus nothing\n`)
+      return `native both hosts: exit ${nativeBoth.code}, ${JSON.stringify(nativeBoth.out)}`;
+    for (const id of ["NS", "NO"]) {
+      const nr = await newAgent(path.join(runDir, id, "report.json"));
+      if (nr.code !== 2 || !nr.out.includes(`${id} is a native agent in the plan`))
+        return `native row ${id} not refused at --new: exit ${nr.code}, ${JSON.stringify(nr.out)}`;
+    }
+    const duplicate = await plan("A | codex | sol | writer | worktree | 100\n", true);
     if (duplicate.code !== 2 || !duplicate.out.startsWith("ERROR=duplicate agent id")) return `duplicate: exit ${duplicate.code}, ${JSON.stringify(duplicate.out)}`;
-    const scope = await plan("C | sol | writer | everywhere | 100\n", true);
+    const scope = await plan("C | codex | sol | writer | everywhere | 100\n", true);
     return scope.code === 2 && scope.out.startsWith("ERROR=invalid writes") || `bad scope: exit ${scope.code}, ${JSON.stringify(scope.out)}`;
   });
 
@@ -808,19 +822,19 @@ test("two rows of a plan never write one tree: --plan refuses overlapping write 
       return h.done;
     };
     const problems = [];
-    const nested = await plan(`A | sol | writer | write ${tree} | 1\nB | sol | writer | write ${inner} | 1\n`);
+    const nested = await plan(`A | codex | sol | writer | write ${tree} | 1\nB | codex | sol | writer | write ${inner} | 1\n`);
     if (nested.code !== 2 || !nested.out.startsWith(`ERROR=A and B write overlapping trees, ${tree} and ${inner}`)) problems.push(`nested: exit ${nested.code}, ${nested.out}`);
     // A link to the tree is the same tree.
     const link = path.join(tempDir("agent-run-link."), "alias");
     fs.symlinkSync(tree, link);
-    const aliased = await plan(`A | sol | writer | write ${tree} | 1\nB | sol | writer | write ${link} | 1\n`);
+    const aliased = await plan(`A | codex | sol | writer | write ${tree} | 1\nB | codex | sol | writer | write ${link} | 1\n`);
     if (aliased.code !== 2 || !aliased.out.includes("write overlapping trees")) problems.push(`aliased: exit ${aliased.code}, ${aliased.out}`);
-    const twoLive = await plan("A | sol | writer | live tree | 1\nB | sol | fixer | live tree | 1\n");
+    const twoLive = await plan("A | codex | sol | writer | live tree | 1\nB | codex | sol | fixer | live tree | 1\n");
     if (twoLive.code !== 2 || !twoLive.out.startsWith("ERROR=A and B both write the tree --new runs in")) problems.push(`two live trees: exit ${twoLive.code}, ${twoLive.out}`);
     if (fs.existsSync(path.join(runDir, "plan.txt"))) problems.push("a refused plan was registered");
-    const ok = await plan(`A | sol | writer | write ${inner} | 1\nB | sol | writer | live tree | 1\nC | sol | reviewer | nothing | 1\nD | sol | writer | worktree | 1\n`);
+    const ok = await plan(`A | codex | sol | writer | write ${inner} | 1\nB | codex | sol | writer | live tree | 1\nC | codex | sol | reviewer | nothing | 1\nD | codex | sol | writer | worktree | 1\n`);
     if (ok.code !== 0) problems.push(`disjoint rows: exit ${ok.code}, ${ok.out}`);
-    const amended = await plan(`E | sol | writer | write ${tree} | 1\n`, true);
+    const amended = await plan(`E | codex | sol | writer | write ${tree} | 1\n`, true);
     if (amended.code !== 2 || !amended.out.includes("A and E write overlapping trees")) problems.push(`an amendment over a registered row: exit ${amended.code}, ${amended.out}`);
     // B's live tree is the directory its --new runs in: the tree holding A's is refused, a disjoint one admitted.
     const made = (cwd) => {
@@ -917,7 +931,7 @@ test("D6 a Codex row binds its prompt's model and writes: an absent one is the r
   async () => {
     const runDir = runUnderState("pins.");
     const h = spawnNode([LAUNCHER, "--plan", "--run-dir", runDir], { stdio: ["pipe", "pipe", "pipe"], killAfterMs: 10000 });
-    h.child.stdin.end("P | sol | reviewer | nothing | unknown\n");
+    h.child.stdin.end("P | codex | sol | reviewer | nothing | unknown\n");
     const planned = await h.done;
     if (planned.code !== 0) return `plan: exit ${planned.code}, ${planned.out}`;
     const report = path.join(runDir, "P", "report.json");
@@ -939,8 +953,8 @@ test("D6 a Codex row binds its prompt's model and writes: an absent one is the r
       || `the run: exit ${run.code}, model ${r?.model}, level ${r?.level}: ${run.out.slice(0, 300)}`;
   });
 
-test("D6 plan continuations, Claude rows, report shape, case, roles and unknown tokens",
-  "a plan approves one agent through sequential links and a Codex launch cannot occupy a Claude row or escape the report form",
+test("D6 plan continuations, native rows, report shape, case, roles and unknown tokens",
+  "a plan approves one agent through sequential links and an external launch cannot occupy a native row or escape the report form",
   async () => {
     const runDir = runUnderState("links.");
     const plan = (body, amend = false) => {
@@ -949,7 +963,7 @@ test("D6 plan continuations, Claude rows, report shape, case, roles and unknown 
       h.child.stdin.end(body);
       return h.done;
     };
-    const rows = "id | model | role | writes | tokens\nSol-W3 | sol | writer | worktree | unknown\nOpus-R3 | opus | reviewer | nothing | 300\n";
+    const rows = "id | adapter | model | role | writes | tokens\nSol-W3 | codex | sol | writer | worktree | unknown\nOpus-R3 | native | opus | reviewer | nothing | 300\n";
     const first = await plan(rows);
     if (first.code !== 0 || /^(WORKERS|CHECKING)=/m.test(first.out)) return `plan exit=${first.code}: ${first.out}`;
     const registered = [{ id: "Sol-W3", model: "sol" }, { id: "Opus-R3", model: "opus" }];
@@ -968,21 +982,21 @@ test("D6 plan continuations, Claude rows, report shape, case, roles and unknown 
       const r = await launch(name);
       if (r.code !== 2 || !r.out.includes("not in the approved plan")) return `bad suffix ${name}: ${r.code} ${r.out}`;
     }
-    const claude = await launch("Opus-R3");
-    if (claude.code !== 2 || !claude.out.includes("is a native agent")) return `Claude row: ${claude.code} ${claude.out}`;
+    const native = await launch("Opus-R3");
+    if (native.code !== 2 || !native.out.includes("is a native agent")) return `native row: ${native.code} ${native.out}`;
     const wrong = await launch("B", "other.json");
     const deep = await newAgent(path.join(runDir, "C", "x", "report.json"));
     if (wrong.code !== 2 || deep.code !== 2 || !wrong.out.includes("/<row id or continuation>/report.json")
       || !deep.out.includes("/<row id or continuation>/report.json")) return `report form: ${wrong.out} ${deep.out}`;
-    const duplicate = await plan("sol-w3 | sol | writer | nothing | 1\n", true);
-    const reserved = await plan("A-2 | sol | writer | nothing | 1\n", true);
+    const duplicate = await plan("sol-w3 | codex | sol | writer | nothing | 1\n", true);
+    const reserved = await plan("A-2 | codex | sol | writer | nothing | 1\n", true);
     // E89: the role is the coordinator's word, and the roles reference is open; a word list refused 12 of its
     // 22 rows, the architect, the foreman and the area scout among them (2026-09-29).
-    const roles = await plan("X | sol | architect | nothing | 1\nY | opus | foreman | nothing | unknown\nZ | luna | area scout | nothing | 1\n", true);
-    const noRole = await plan("E | sol |  | nothing | 1\n", true);
+    const roles = await plan("X | codex | sol | architect | nothing | 1\nY | native | opus | foreman | nothing | unknown\nZ | codex | luna | area scout | nothing | 1\n", true);
+    const noRole = await plan("E | codex | sol |  | nothing | 1\n", true);
     return duplicate.code === 2 && reserved.code === 2 && roles.code === 0 && noRole.code === 2
       && duplicate.out.includes("duplicate agent id") && reserved.out.includes("form names a continuation")
-      && roles.out.endsWith("\nAGENT=X sol nothing\nAGENT=Y opus nothing\nAGENT=Z luna nothing\n")
+      && roles.out.endsWith("\nAGENT=X codex sol nothing\nAGENT=Y native opus nothing\nAGENT=Z codex luna nothing\n")
       && noRole.out.includes("missing role for E")
       || `plan refusals: ${duplicate.out} ${reserved.out}; roles: exit ${roles.code}, ${roles.out}; no role: exit ${noRole.code}, ${noRole.out}`;
   });

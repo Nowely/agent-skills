@@ -9,7 +9,7 @@ tier: it is the host's smallest model, which relays an external agent's run, as 
 | Tier | Model | `MODEL:` | `EFFORT:` |
 | --- | --- | --- | --- |
 | top | Astra | `astra` | `xhigh` for consequential critique when warranted |
-| strong | Sol | `sol` | `medium` for review, refutation and judgement |
+| strong | Sol | `sol` | `high` for review, refutation and judgement |
 | cheap | Terra | `terra` | `medium`; `low` for mechanical work only |
 | bulk | Luna | `luna` | `high` for extraction, classification and verification |
 | relay | Luna | — | `medium`; the native subagent that relays one external agent's run when Codex is the host |

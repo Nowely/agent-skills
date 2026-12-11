@@ -83,12 +83,7 @@ requested one, which no response field reports; where such a policy exists the d
 
 ### Effort
 
-| Effort | Use |
-| --- | --- |
-| `low` | fact lookup |
-| `medium` | ordinary review |
-| `high`, `xhigh` | refutation, competing designs, a second implementation |
-| `max`, `ultra` | the hardest problems; delegating to its own subagent threads is the model's choice at any effort, measured on 0.153.4 |
+Role and tier effort defaults live in [models.md](models.md) (overridden by the active workflow's `## Agents` table or [shared adapter policy](../../../modules/adapter/README.md#unavailability-tiers-and-effort)). Codex also accepts `max` and `ultra` for the hardest problems; delegating to its own subagent threads is the model's choice at any effort (measured on 0.153.4).
 
 ### Attachments and pasted images
 
