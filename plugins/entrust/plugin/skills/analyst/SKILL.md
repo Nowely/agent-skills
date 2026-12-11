@@ -7,7 +7,7 @@ description: >-
   lookups, codebase explanations, settled UI builds (design-to-code), coding or implementation planning, reviewing
   diffs (review), audits (retro), or skill engineering (rnd).
 metadata:
-  version: "0.60.0"
+  version: "0.60.1"
 license: MIT
 ---
 
