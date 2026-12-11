@@ -7,7 +7,7 @@ forensics remain in the repository references and release notes.
 
 ### Changed
 
-- State structural skill-page rules qualitatively in `references/genres/skill-page.md` without hardcoded checker numbers or dated host measurements, deferring exact numeric caps to vendor documentation, the open specification, and repository skill checkers.
+- Remove hardcoded numeric limits, dated host measurements, and cross-plugin paths from `references/genres/skill-page.md`, stating structural skill-page rules qualitatively and deferring exact caps to vendor documentation and the Agent Skills open specification.
 
 ## 0.7.4 — 2026-12-10
 
