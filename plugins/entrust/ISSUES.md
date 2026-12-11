@@ -9,6 +9,31 @@ and flat distilled `research/*.md` sit under `plugins/entrust/`. Historical `res
 older entries are archived in git history at commit
 [`e9c9038`](https://github.com/Nowely/agent-skills/tree/e9c90386a8e051736c03fa0a21d8eb1a931e8e62/plugins/entrust/research).
 
+## E248. `retro.mjs quotes` matches only the first turn in `corpus/turns.jsonl` and ignores `at` and `role`
+
+**Observed (CLI check on synthetic corpus) and confirmed in code.** `retro/scripts/retro.mjs:1197-1213` (`quotes`) matches
+each episode with `flat.findIndex((t) => t.includes(q))` across all turns in `corpus/turns.jsonl`, returning the first
+matching turn's `at` while spreading caller fields (`...e`)—including an unverified `role`—unchanged into the output.
+Two consequences: (1) a quote attributed to `role: user` whose text appears only in an `assistant` turn returns `EXACT=1`
+with `role: user` still attached; (2) when the same phrase appears in an earlier turn or session, `quotes` returns the
+earlier `at` instead of checking the cited turn. `retro/SKILL.md` mitigates both in prose by requiring verification of
+`at` and `role` against `corpus/turns.jsonl`, but the CLI itself performs neither check.
+
+**Issue text.** When an episode supplies `at` and/or `role`, check the cited turn (or filter candidates by `role`) and
+report mismatches instead of silently passing caller `role` through or stopping at an earlier duplicate turn; add unit
+tests in `evals/retro.test.mjs`.
+
+## E247. `retro` `refuter` brief lacks a focused question, input boundary, closed verdict set, and action rule
+
+**Inferred from reading (confirmed against `retro/SKILL.md` and `retro/references/audit.md`).** `retro/SKILL.md:47`
+links `refuter`'s brief to `#the-report` (`:134-145`), and `:50` forbids coordinator judgement from overriding marks.
+Neither `#the-report` nor `retro/references/audit.md#what-a-mark-makes-you-do` specifies `refuter`'s input boundary
+(whether it opens skill text, `timeline.jsonl`, or `source reader` notes), its closed set of `refuter verdict` values,
+or what a refutation requires the run to do.
+
+**Issue text.** Add a concise `refuter` brief (focused question, allowed inputs, closed verdict set, and action rule in
+`what a mark makes you do`) in `retro/references/audit.md` and link `retro/SKILL.md:47` to it.
+
 ## E246. review's row warning reads fences only in the lines the saved diff shows, so a fence outside a change's hunk misleads it
 
 **Observed for the first case, inferred from reading for the second.** `review/scripts/skill-comparison.mjs`,

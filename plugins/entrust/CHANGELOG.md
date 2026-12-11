@@ -3,6 +3,13 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## Unreleased
+
+### Changed
+
+- Upgrade `retro` corpus and run audits with open-to-axial coding, first-upstream-failure attribution, optional `recoder` (`present`/`absent`/`not applicable`/`unknown`) and step-transition tables, `specification` vs. `generalization` triage, post-edit gating before sealing `answers.md`, and accurate `timeline`/`quotes` scope notes.
+- Expand `rnd` research, writing, and reflection steps with synthetic `dimensions -> tuples -> inputs` cases, minimal agentic repros, criteria-drift caution, `dev`/`held-out` LLM-judge `TPR`/`TNR` validation (keeping `unknown` in denominators and min class support), out-of-scope defect triage, and flat-note record mapping.
+
 ## 0.60.0 — 2026-12-10
 
 ### Breaking

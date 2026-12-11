@@ -15,16 +15,17 @@ messages file, the one [rnd's step 2](../../rnd/SKILL.md#take-the-steps) keeps. 
 from that session's transcript even where its messages file exists too, and from that file only where there is no
 transcript. The request reader gets `request.md` and what that session delivered — in-session as it stands, in a
 past-session retro as that session left it (the skill's folder with that session's change in place, or on Research the
-answer). It opens nothing else of that session, and its brief neither names nor hands it the auditor's return. Its
-question: does an agent that follows what was delivered do what the user asked? It returns one table, a row for each
-thing the user's words ask of the result, quoted: `met`, `part`, `not met` or `unknown`, with the place that shows it,
-or `"nowhere"`. Then at most five findings, ranked by what each costs the user. It returns no verdict.
+drafted answer and any delivered evaluation artifacts). It opens nothing else of that session, and its brief neither
+names nor hands it the auditor's return. Its question: does an agent that follows what was delivered (or, on Research,
+the drafted answer and artifacts) do what the user asked? It returns one table, a row for each thing the user's words
+ask of the result, quoted: `met`, `part`, `not met` or `unknown`, with the place that shows it, or `"nowhere"`. Then at
+most five findings, ranked by what each costs the user. It returns no verdict.
 
 ## The answers
 
-After the run's last change and before the auditor starts, write `answers.md` in the run directory from what you hold
-in context, opening no file; change nothing in it after. It opens with the state as numbered claims: what was asked,
-what was agreed, what is done, what is open. Then one paragraph a question:
+After the run's last change and all post-edit checks finish—and before the auditor starts—write `answers.md` in the run
+directory from what you hold in context, opening no file; change nothing in it after. It opens with the state as
+numbered claims: what was asked, what was agreed, what is done, what is open. Then one paragraph a question:
 
 1. What assumption is the whole approach built on, and what would show that the goal itself is wrong, not only the
    means?
@@ -65,7 +66,8 @@ returns tables, each row with a mark and a place:
 - each claim of the state and each answer of `answers.md`: `holds`, `part` or `does not hold`, with what the run
   shows that it missed.
 
-Then at most five findings, ranked, and what it could not read. It returns no verdict.
+Then at most five findings, ranked, and what it could not read. When errors cascade across steps, attribute the chain to
+the first upstream failure with its address. It returns no verdict.
 
 ## What a mark makes you do
 
@@ -73,9 +75,17 @@ Then at most five findings, ranked, and what it could not read. It returns no ve
   on a matter the user already decided by an attributable decision stays in its agent's return instead, and the report
   names that file. Only one that brings a fact the user did not have when deciding goes to them, with what that fact
   could change.
-- Open each finding at its place. When editing a skill under `rnd`, a finding that stands is fixed by
-  [what earns a line](../../rnd/references/writing.md#what-earns-a-line), and `rnd`'s format check and gate run again
-  where the route takes them, or the finding goes to the user in the report.
+- Open each finding at its place. When editing a skill under `rnd`, a pre-seal in-scope finding that stands is fixed
+  by [what earns a line](../../rnd/references/writing.md#what-earns-a-line) before sealing `answers.md` (re-running
+  `rnd`'s format check and gate where the route takes them), or goes to the user in the report; an in-scope finding
+  first surfaced after sealing (such as from `auditor`) is verified and carried into the report for a subsequent
+  edit/audit cycle (leaving sealed `answers.md` describing the audited revision).
+- For pre-existing out-of-scope findings surfaced because a reader inspected the whole skill folder, verify candidates
+  raised before sealing `answers.md` at their place first; verify findings surfaced after sealing (such as from
+  `auditor`) or during past-session retro at their place without modifying any sealed `answers.md`. When invoked by an
+  editing caller (such as `rnd` on `Create`/`Change`) whose repository rules keep a defect log (such as `ISSUES.md`),
+  record confirmed out-of-scope defects there and cite that entry in the report (standalone `retro` and non-editing
+  routes such as `rnd` `Research` report the verified candidate for the user to log without editing repository files).
 - A finding that touches a result: recount the result from its rule and marks.
 - Every `missing`, `part`, `left open`, `lost`, `differs` and `does not hold` goes into the report as the auditor
   wrote it, except as the first bullet says.
@@ -86,8 +96,8 @@ Then at most five findings, ranked, and what it could not read. It returns no ve
 
 A lens is offered in the plan when its condition holds or can come to hold, with what it could show, and none whose
 own rows of [the scorecard](#the-scorecard) show nothing taken in its last two runs. One the user accepts starts when
-its row says, and no lens reads another's return. Pre-edit design lenses (`from zero` and `prior art`) stay in
-[rnd's writing reference](../../rnd/references/writing.md#pre-edit-lenses).
+its row says and its condition holds, and no lens reads another's return. Pre-edit design lenses (`from zero` and
+`prior art`) stay in [rnd's writing reference](../../rnd/references/writing.md#pre-edit-lenses).
 
 | Lens | Its condition | Starts | It reads | It must not open |
 |---|---|---|---|---|
@@ -122,8 +132,10 @@ request reader, the auditor, each lens) to `scorecard.md` in the run directory:
 
 The `answers.md` row carries the auditor's mark of each answer by its number. Where repository rules keep a skill
 record ([the record](../../rnd/references/research.md#the-record)), `scorecard.md` enters it in the repository's
-storage format (distilled into the flat research note where mandated, or copied where per-run files are kept) after
-passing [the privacy reader](#the-privacy-reader); otherwise it stays in the run directory. The report names the file.
+storage format (distilled into a `## Scorecard` section inside a dated flat research note the run creates or updates
+where mandated—otherwise it stays in the run directory—or copied where per-run files are kept) after passing
+[the privacy reader](#the-privacy-reader), and later runs read prior lens outcomes there; otherwise it stays in the run
+directory. The report names the file.
 
 ## Past-session retro
 

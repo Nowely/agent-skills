@@ -14,6 +14,9 @@ Contents: [What earns a line](#what-earns-a-line), [dense](#dense), [structured]
   only with the run that showed the failure or the user's words beside it; without either it goes to the report as an
   open objection, and no line is written for it.
 - Three lines on one concern become the concept that names them, or one agent's question.
+- Distinguish specification from generalization failures: fix missing, ambiguous, or contradictory instructions first;
+  when runs still break an already clear instruction, move the rule into a structural carrier (script gate, table, or
+  fresh agent in [a concern beside the work](#a-concern-beside-the-work)) rather than appending prose caveats.
 - Trust the model: leave out what it does unprompted, and name a concept it knows instead of explaining it.
 - Define only the skill's own terms, once, before their first use; one word for one thing.
 - A fact has one place; every other place links it.
@@ -45,12 +48,16 @@ The writer of a text cannot see what it leaves unsaid, the curse of knowledge; t
 
 ## The fresh reader
 
-It gets the skill's folder with the files its links reach, and one request the skill should serve, nothing else. Its
-question: following only these files on this request, at which line do you stop, guess or see two readings, and which
-line did you never need? It marks each line it names `stops`, `guesses`, `two readings` or `idle`, and returns no rule
-to add.
+It gets the skill's folder with the files its links reach, and one request the skill should serve, nothing else.
+Pick a request that stresses a realistic edge or multi-condition path the change touches rather than a trivial happy
+path. Its question: following only these files on this request, at which line do you stop, guess or see two readings,
+and which line did you never need? It marks each line it names `stops`, `guesses`, `two readings` or `idle`, and
+returns no rule to add.
 
 - `stops`, `guesses`, `two readings`: change the line by [what earns a line](#what-earns-a-line).
+- pre-existing out-of-scope findings on untouched lines: verify at their place before sealing `answers.md`; if
+  confirmed out of scope and repository rules keep a defect log (such as `ISSUES.md`), record them there and cite the
+  entry in the report rather than editing out of scope or leaving them unverified.
 - `idle`: the report names it as a line to remove on the user's word.
 
 ## Removing beats adding
@@ -66,7 +73,7 @@ user accepts starts after the plan's word and before step 3, and no lens reads a
 | Lens | Its condition | It reads | It must not open |
 |---|---|---|---|
 | from zero | a rewrite of a whole skill | the user's messages and the repository as it was before the skill, then the skill | the skill and its record, until its own sketch is written |
-| prior art | a rewrite of a whole skill with a row of `sources.md` (or the saved research record's source table) read in part; a Change made because a document, tool or study the skill rests on has no row there, a row read in part, or a newer version or date than its row | the skill and each such source, whole | nothing more |
+| prior art | a rewrite of a whole skill with a row of `sources.md` (or the saved research record's source table) read in part; a Change made because a document, tool or study the skill rests on has no row there, a row read in part (excluding multi-page living sites already read on all cited sections), or a newer version or date than its row | the skill and each such source whole (or all cited pages/sections for multi-page living references) | nothing more |
 
 Each lens returns at most five hypotheses, ranked, its own top two marked, each with: the change; the result it would
 move, with its evidence (`1` text says so, `2` independent reader agrees, `3` observed); why the skill as it stands misses
