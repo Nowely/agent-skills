@@ -134,8 +134,9 @@ session/run paths).
   addresses, and run `quotes` with `--run <corpus> --episodes <jsonl>` passing its cited address (`at`) and `role`
   (`"owner"` for owner quotes so `T<n>.s<k>` subagent briefs are flagged as `mismatch`, else `"user"` for subagent
   briefs, `"assistant"`, or `"tool_error"`) to verify every quoted line in `corpus/turns.jsonl` (`exact`, `near`,
-  `missing`, or `mismatch`); reject or correct any `mismatch` (label a `T<n>.s<k>` subagent brief as a coordinator
-  brief or cite the verified owner turn) or `missing` attribution before emitting the report.
+  `missing`, or `mismatch`). For `near`, even at score 1, reread the cited turn and quote its exact words or omit
+  the quote. Reject or correct any `mismatch` (label a `T<n>.s<k>` subagent brief as a coordinator brief or cite
+  the verified owner turn) or `missing` attribution before emitting the report.
 - Open with a title line, then: headline findings; each finding with what happened, addresses, the skill line or script
   line it bears on (or `unknown` when historical skill text is unavailable), kind, evidence level, and refuter verdict;
   what worked; proposals naming the finding each answers; and `scope and method` recording the sessions, readers,

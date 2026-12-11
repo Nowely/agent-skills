@@ -101,9 +101,9 @@ const usage = () => `retro.mjs — the private folder of one /entrust:retro run,
                   prints PROJECT= lines, then the counts, then RUN=
   quotes   --run <run> --episodes <jsonl>
                   lines {"quote": ..., "id": ..., "at": ..., "role": ...}, other fields passed through; exact (the same
-                  words, whitespace aside), near (at least 60 percent of the quote's words in order, with the closest
-                  text), missing, or mismatch (when supplied at or role disagrees with the matched turn; role "owner"
-                  requires a main/fork user turn, rejecting subagent briefs T<n>.s<k>); records matched at, role, and
+                  words, whitespace aside) takes precedence over near (at least 60 percent of the quote's words
+                  in order). Missing if neither matches, mismatch if at or role disagrees with the match. Role "owner"
+                  requires a main/fork user turn, rejecting subagent briefs T<n>.s<k>. Records matched at, role, and
                   transcript_kind (main, fork, subagent) and writes ledger/quotes-<name>.json
   process  --run <run>
                   sum the process counts corpus recorded into measures/process.json: a row per task, a row per
@@ -447,7 +447,6 @@ function redirectTargets(command, cwd) {
   }
   return out;
 }
-const RUN_SUBCMDS = new Set(["init", "latest", "list", "run"]);
 const RUN_PATH_RE = /(?:^|[\s"'=:])(\/[^\s"'`<>|;]+?\/entrust\/[^/\s"'`<>|;]+\/run-[0-9a-f]{12})(?=[/\s"'`<>|;]|$)/g;
 
 function addRunDir(out, d) {
@@ -507,38 +506,24 @@ function runScriptCalls(command) {
   return calls;
 }
 
-// Workspace run directories named in a Bash command: run.mjs <init|latest|list|run> --run <dir>,
-// capture-check.mjs --ledger <run>/ledgers/..., or a canonical <tmp>/entrust/<project>/run-<12hex> path.
-function workspaceRunDirs(command) {
-  const out = [];
-  for (const call of runScriptCalls(command)) {
-    if (!RUN_SUBCMDS.has(call.subcmd)) continue;
-    call.args.forEach((w, i) => {
-      const v = w === "--run" ? call.args[i + 1] : w.startsWith("--run=") ? w.slice(6) : null;
-      if (v) addRunDir(out, v);
-    });
-  }
-  for (const words of segments(command)) {
-    words.forEach((w, i) => {
-      const ledger = w === "--ledger" ? words[i + 1] : w.startsWith("--ledger=") ? w.slice(9) : null;
-      if (ledger && path.isAbsolute(ledger)) {
-        const resolved = path.resolve(ledger);
-        if (path.basename(path.dirname(resolved)) === "ledgers") addRunDir(out, path.dirname(path.dirname(resolved)));
-      }
-    });
-  }
-  for (const m of String(command ?? "").matchAll(RUN_PATH_RE)) addRunDir(out, m[1]);
-  return out;
-}
-
-// Workspace run directories printed by run.mjs (init, latest, run, list); cleanup prints listing.json and is excluded.
-function runResultDirs(command, text) {
-  const calls = runScriptCalls(command).filter((c) => RUN_SUBCMDS.has(c.subcmd));
-  if (!calls.length) return [];
-  const subcmds = new Set(calls.map((c) => c.subcmd));
+// Read the successful result with its command. An attempted --run may have failed validation, and a
+// ledger can live anywhere: capture-check's LOG says which workspace actually received the check.
+function workspaceRunDirs(command, text) {
   const out = [];
   const s = String(text ?? "").trim();
-  if (!s) return out;
+  const parts = segments(command);
+  for (const words of parts) {
+    const x = execOf(words);
+    if (x?.script === "capture-check.mjs" || x?.exe === "capture-check.mjs") {
+      const log = /^LABEL=.*\r?\nLOG=(\/.+)\/checks\/check-[^/\r\n]+\/[^/\r\n]+\.log\r?$/m.exec(s);
+      if (log) addRunDir(out, log[1]);
+    } else if (x?.script !== "run.mjs" && x?.exe !== "run.mjs" && !words.some((w) => /^--ledger(?:=|$)/.test(w))) {
+      // Other commands may use an existing canonical run path directly.
+      for (const m of words.join(" ").matchAll(RUN_PATH_RE)) addRunDir(out, m[1]);
+    }
+  }
+  const calls = runScriptCalls(command);
+  const subcmds = new Set(calls.map((c) => c.subcmd));
   if (subcmds.has("run") && s.startsWith("{")) {
     try { const j = JSON.parse(s); if (typeof j?.scope === "string") addRunDir(out, j.scope); } catch {}
   }
@@ -548,11 +533,21 @@ function runResultDirs(command, text) {
   if (subcmds.has("list")) {
     for (const m of s.matchAll(/\| (\/[^|\r\n]+?) \|/g)) addRunDir(out, m[1].trim());
   }
-  if (subcmds.has("init")) {
-    const lines = s.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-    if (lines.length === 1 && lines[0].startsWith("/") && !lines[0].endsWith(".json")) addRunDir(out, lines[0]);
+  if (calls.length === 1 && subcmds.has("init")) {
+    // init prints a bare path. In RUN="$(...)" && pwd the only output belongs to pwd.
+    const direct = parts.length === 1 && execOf(parts[0]);
+    const assignment = /^([A-Za-z_]\w*)=("?)\$\([^()|;&\n]+\)\2(\s*&&\s*echo\s+"?\$\1"?)?$/.exec(command.trim());
+    if (direct?.script === "run.mjs" || direct?.exe === "run.mjs" || assignment?.[3]) {
+      if (!/[\r\n]/.test(s)) addRunDir(out, s);
+    } else if (assignment) {
+      // A standalone assignment inherits the exit status of the init --run validation.
+      const args = calls[0].args, i = args.indexOf("--run");
+      if (i >= 0) addRunDir(out, args[i + 1]);
+    } else {
+      // In a chain, only the canonical path shape distinguishes init output from other commands.
+      for (const m of s.matchAll(RUN_PATH_RE)) addRunDir(out, m[1]);
+    }
   }
-  for (const m of s.matchAll(RUN_PATH_RE)) addRunDir(out, m[1]);
   return out;
 }
 
@@ -687,7 +682,6 @@ function scan(file, sub) {
         }
         if (b.name === "Bash" && typeof b.input?.command === "string") {
           redirectTargets(b.input.command, r.cwd).forEach((p, k) => found.writes.push({ id: `${b.id}#${k}`, line, tool: "Bash", sha256: sha256(p), path: p }));
-          for (const d of workspaceRunDirs(b.input.command)) if (!found.runDirs.includes(d)) found.runDirs.push(d);
         }
         if (b.name === "SubagentHandback" && typeof b.input?.message === "string") found.handback = b.input.message;
       }
@@ -716,7 +710,7 @@ function scan(file, sub) {
       const background = !!u && typeof u === "object" && (u.isAsync === true || u.status === "async_launched" || typeof u.backgroundTaskId === "string");
       found.results.push({ id: b.tool_use_id, ms, background, task: background ? (u.agentId ?? u.backgroundTaskId ?? null) : null });
       if (tool?.name === "Bash" && !b.is_error) {
-        for (const d of runResultDirs(tool.command, text)) if (!found.runDirs.includes(d)) found.runDirs.push(d);
+        for (const d of workspaceRunDirs(tool.command, text)) if (!found.runDirs.includes(d)) found.runDirs.push(d);
       }
       if (tool && LAUNCHERS.has(tool.name) && /REPORT=|threadId|receiptPath/.test(text)) {
         const read = readsFile(tool.command);
@@ -1283,23 +1277,21 @@ function quotes(opt, state) {
   const counts = { exact: 0, near: 0, missing: 0, mismatch: 0 };
   const results = episodes.map((e) => {
     const q = collapse(e.quote);
-    const findIn = (allow) => {
-      const i = flat.findIndex((t, idx) => (!allow || allow(turns[idx], idx)) && t.includes(q));
-      if (i >= 0) return { text_verdict: "exact", turn: turns[i] };
-      const n = near(e.quote, allow);
-      return n ? { text_verdict: "near", turn: turns[n.turn], match: n.match, score: n.score } : null;
-    };
     const wantAt = e.at?.trim() || null;
     const wantRole = e.role?.trim() || null;
+    // Address and speaker break ties within each match quality. A near match can omit a negation.
+    const scopes = [];
+    if (wantAt) scopes.push((t) => addr(t) === wantAt);
+    if (wantRole) scopes.push((t) => roleMatches(wantRole, t));
+    scopes.push(null);
     let hit = null;
-    if (wantAt) {
-      hit = findIn((t) => addr(t) === wantAt)
-        ?? (wantRole ? findIn((t) => roleMatches(wantRole, t)) : null)
-        ?? findIn(null);
-    } else if (wantRole) {
-      hit = findIn((t) => roleMatches(wantRole, t)) ?? findIn(null);
-    } else {
-      hit = findIn(null);
+    for (const allow of scopes) {
+      const i = flat.findIndex((t, idx) => (!allow || allow(turns[idx])) && t.includes(q));
+      if (i >= 0) { hit = { text_verdict: "exact", turn: turns[i] }; break; }
+    }
+    if (!hit) for (const allow of scopes) {
+      const n = near(e.quote, allow);
+      if (n) { hit = { text_verdict: "near", turn: turns[n.turn], match: n.match, score: n.score }; break; }
     }
     let v;
     if (!hit) {
