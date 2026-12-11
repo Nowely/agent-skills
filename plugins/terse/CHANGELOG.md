@@ -3,6 +3,12 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## Unreleased
+
+### Changed
+
+- Remove hardcoded numeric limits, dated host measurements, and cross-plugin paths from `references/genres/skill-page.md`, stating structural skill-page rules qualitatively and deferring exact caps to vendor documentation and the Agent Skills open specification.
+
 ## 0.7.4 — 2026-12-10
 
 ### Changed
