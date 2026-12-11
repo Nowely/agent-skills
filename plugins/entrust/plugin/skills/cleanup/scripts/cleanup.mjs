@@ -123,7 +123,7 @@ else Node's os.tmpdir(); CLAUDE_CONFIG_DIR or ~/.claude. \`ps\` decides whether 
 test suite is running, with a ${SPAWN_TIMEOUT_MS / 1000}s bound; without it every test row is kept.
 
 Exit codes: 0 everything asked for was removed; ${EXIT_FAILED} a removal was attempted and failed;
-${EXIT.USAGE} bad arguments, an unreadable or stale snapshot, or no state directory; ${EXIT.BUSY} something
+${EXIT.USAGE} bad arguments, or an unreadable or stale snapshot; ${EXIT.BUSY} something
 was refused and nothing about it was touched. ${EXIT.BUSY} outranks ${EXIT_FAILED}, which outranks 0.
 `;
 

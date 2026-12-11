@@ -39,7 +39,7 @@ import { TEMP_OWNER, TEMP_CONTEXT } from "../plugin/modules/workspace/run.mjs";
 const CLEANUP = path.join(ROOT, "skills", "cleanup", "scripts", "cleanup.mjs");
 const CLEANUP_PAGE = path.join(ROOT, "skills", "cleanup", "SKILL.md");
 // The ladder the contract names: 0 everything went, 10 something was refused and untouched, 1 a removal
-// was attempted and failed, 2 bad arguments or no state directory.
+// was attempted and failed, 2 bad arguments or an unreadable or stale snapshot.
 const REFUSED = EXIT.BUSY, FAILED = EXIT.MODEL, USAGE = EXIT.USAGE;
 // A pid that is legal, in range, and not in use. The lock suite uses the same one.
 const DEAD_PID = 2147483646;
@@ -1252,6 +1252,7 @@ test("21 · the roots it must have, and the arguments it refuses",
     const help = await runCleanup(w, ["--help"]);
     m.eq(help.code, EXIT.SUCCESS, `--help exited ${help.code}`);
     for (const flag of ["--list", "--delete", "--from", "--json"]) m.has(help.out, flag, "--help");
+    m.ok(!/no state directory/.test(help.out), "--help still claims no state directory is a usage exit");
     return m.done();
   });
 
@@ -1885,7 +1886,7 @@ test("D6 · a plan manifest is recognised as a run file, without inventing proje
   async () => {
     const w = makeWorld("plan-manifest");
     const dir = plantRun(w, w.slug, "run-plan", {});
-    fs.writeFileSync(path.join(dir, "plan.txt"), "id | model | role | writes | tokens\nA | sol | writer | worktree | 1000\n");
+    fs.writeFileSync(path.join(dir, "plan.txt"), "id | adapter | model | role | writes | tokens\nA | codex | sol | writer | worktree | 1000\n");
     const s = await snapshot(w);
     const bad = need(w, s); if (bad) return bad;
     const row = rowAt(s.j, dir);
@@ -1898,7 +1899,7 @@ test("D6 · a finished owned run with a plan stays selectable",
   async () => {
     const w = makeWorld("plan-finished");
     const dir = plantRun(w, w.slug, "run-plan-finished", { A: report(w.project) });
-    fs.writeFileSync(path.join(dir, "plan.txt"), "id | model | role | writes | tokens\nA | sol | writer | worktree | unknown\n");
+    fs.writeFileSync(path.join(dir, "plan.txt"), "id | adapter | model | role | writes | tokens\nA | codex | sol | writer | worktree | unknown\n");
     const s = await snapshot(w);
     const bad = need(w, s); if (bad) return bad;
     const row = rowAt(s.j, dir);

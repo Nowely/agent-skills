@@ -89,9 +89,8 @@ const DECLARED = adapters();
 const HOOKS = new Map();
 for (const a of DECLARED.filter((x) => x.launch)) HOOKS.set(a.id, await import(pathToFileURL(a.launch).href));
 const PLANNED = DECLARED.filter((a) => a.plan);
-// The adapters a plan row may name: native, the host's own agents, or a planned adapter with a launcher. A
-// native adapter with a launcher, such as claude, is both: its five-column rows are native, and a row whose
-// adapter column names it is an external run.
+// The adapters a plan row may name: native (host-native subagents for any host adapter declaring native: true),
+// or a planned external adapter with a launcher. Every plan row states its adapter column explicitly.
 const ROW_ADAPTERS = new Set(["native", ...PLANNED.filter((a) => HOOKS.has(a.id)).map((a) => a.id)]);
 // The entry point this process was started through, run again for the keeper, and the adapter it stands
 // for where a directory records none: main() sets both.
@@ -163,15 +162,15 @@ const USAGE = `agent-run — make, run or read one external agent for its proxy.
 modules/adapter/external.md; this is each mode's contract.
 
   node agent-run.mjs --plan [--amend] --run-dir RUN < rows
-      Registers rows "id | adapter | model | role | writes | tokens" in RUN/plan.txt at 0600 (RUN 0700).
+      Registers six-column rows "id | adapter | model | role | writes | tokens" in RUN/plan.txt at 0600 (RUN 0700).
       The adapter is native or an installed one (${[...ROW_ADAPTERS].filter((id) => id !== "native").join(", ") || "none"}), and the model one its
-      adapter.json declares (${PLANNED.map((a) => a.plan.models?.join(", ") ?? `${a.id}: ${a.plan.modelRule ?? a.plan.model}`).join("; ") || "none declared"});
-      five-column rows still work, the model naming its adapter. Writes: nothing, worktree, live tree,
+      adapter.json declares (${PLANNED.map((a) => a.plan.models?.join(", ") ?? `${a.id}: ${a.plan.modelRule ?? a.plan.model}`).join("; ") || "none declared"}).
+      Writes: nothing, worktree, live tree,
       or write <absolute dir>; no two rows write one tree (dirs that overlap by inode, two live trees, and
       at --new a live tree over another row's are refused). An id starts with a letter, then letters,
       digits, _ or -, is unique ignoring case and does not end in -<digits>;
       the role is any non-empty text; tokens a nonnegative integer or unknown. --amend appends rows: show the amendment and wait for approval before launching them.
-      Prints PLAN= (or AMENDED=) and an AGENT= line per row added.
+      Prints PLAN= (or AMENDED=) and an AGENT=<id> <adapter> <model> <writes> line per row added.
   node agent-run.mjs --new [--adapter ID] --report-file REPORT < prompt
       Checks the prompt with the adapter's driver --check-prompt-file and, on a pass, makes agent/
       beside REPORT at 0700 with prompt.txt (0600) and the mailbox approvals/, and prints PROMPT=<path>
@@ -518,14 +517,11 @@ function launch(dir, report, { onExit, onRefuse, mailbox = false }) {
 const oneLine = (s) => String(s).replace(/\s*\n\s*/g, " / ");
 
 // What a plan row may name, from its own adapter's declaration: a model it lists, or one its pattern admits;
-// a native row, a model a native adapter lists. A row with no adapter column takes the adapter that lists its
-// model, and a native adapter's agents are the host's own.
+// a native row, a model any host adapter declaring native: true lists.
 const lists = (a, model) => a.plan.models?.some((m) => m.toLowerCase() === model.toLowerCase());
-const listedBy = (model) => PLANNED.find((a) => lists(a, model)) ?? null;
 const admits = (adapter, model) => PLANNED.some((a) => (adapter === "native" ? a.plan.native : a.id === adapter)
   && (a.plan.model ? new RegExp(a.plan.model).test(model) : lists(a, model)));
-const PLAN_HEADER = "id | model | role | writes | tokens";
-const ADAPTER_PLAN_HEADER = "id | adapter | model | role | writes | tokens";
+const PLAN_HEADER = "id | adapter | model | role | writes | tokens";
 const planError = (why) => { process.stdout.write(`ERROR=${why}\n`); process.exit(2); };
 // Return the registered row and the preceding link for a launch, or null for an unlisted name.
 // A gate may use the row without probing the marker; the launcher requires it before creating a prompt.
@@ -542,18 +538,14 @@ export function planRowOf(name, rows, runDir) {
 }
 const planRows = (body) => {
   const lines = body.split(/\r?\n/).map((s) => s.trim()).filter((s) => s && !s.startsWith("#"));
-  if ([PLAN_HEADER, ADAPTER_PLAN_HEADER].includes(lines[0])) lines.shift();
+  if (lines[0] === PLAN_HEADER) lines.shift();
   if (!lines.length) planError("the plan has no agent rows");
   const rows = lines.map((line) => {
     const fields = line.split("|").map((s) => s.trim());
-    if (![5, 6].includes(fields.length)) planError(`expected ${PLAN_HEADER} or ${ADAPTER_PLAN_HEADER}: ${line}`);
-    const extended = fields.length === 6;
-    const [id, declaredAdapter, model, role, writes, tokens] = extended ? fields : [fields[0], null, ...fields.slice(1)];
-    const lister = declaredAdapter === null ? listedBy(model) : null;
-    const adapter = declaredAdapter ?? (lister?.plan.native ? "native" : lister?.id ?? null);
+    if (fields.length !== 6) planError(`expected ${PLAN_HEADER}: ${line}`);
+    const [id, adapter, model, role, writes, tokens] = fields;
     if (!/^[A-Za-z][A-Za-z0-9_-]*$/.test(id)) planError(`invalid agent id: ${id}`);
     if (/-\d+$/.test(id)) planError(`invalid agent id ${id}: the -<n> form names a continuation`);
-    if (adapter === null) planError(`invalid model for ${id}: ${model}`);
     if (!ROW_ADAPTERS.has(adapter)) planError(`invalid adapter for ${id}: ${adapter}`);
     const spec = PLANNED.find((a) => a.id === adapter)?.plan;
     if (!admits(adapter, model))
@@ -561,7 +553,7 @@ const planRows = (body) => {
     if (!role) planError(`missing role for ${id}`);
     if (!/^(nothing|worktree|live tree|write \/\S.*)$/.test(writes)) planError(`invalid writes for ${id}: ${writes}`);
     if (!/^(unknown|0|[1-9]\d*)$/.test(tokens)) planError(`invalid tokens for ${id}: ${tokens}`);
-    return { id, adapter, model, role, writes, tokens, extended };
+    return { id, adapter, model, role, writes, tokens };
   });
   if (new Set(rows.map((r) => r.id.toLowerCase())).size !== rows.length) planError("duplicate agent id");
   return rows;
@@ -601,10 +593,10 @@ function registerPlan(runDir, amend) {
   const overlapping = overlappingRows([...prior, ...rows]);
   if (overlapping) planError(overlapping);
   fs.mkdirSync(runDir, { recursive: true, mode: 0o700 });
-  const serialized = rows.map((r) => (r.extended ? [r.id, r.adapter, r.model, r.role, r.writes, r.tokens] : [r.id, r.model, r.role, r.writes, r.tokens]).join(" | ")).join("\n");
+  const serialized = rows.map((r) => [r.id, r.adapter, r.model, r.role, r.writes, r.tokens].join(" | ")).join("\n");
   if (amend) fs.appendFileSync(file, `# amended ${new Date().toISOString()}\n${serialized}\n`);
   else fs.writeFileSync(file, `${PLAN_HEADER}\n${serialized}\n`, { mode: 0o600, flag: "wx" });
-  return `${amend ? "AMENDED" : "PLAN"}=${file}\n${rows.map((r) => `AGENT=${r.id} ${r.model} ${r.writes}`).join("\n")}\n`;
+  return `${amend ? "AMENDED" : "PLAN"}=${file}\n${rows.map((r) => `AGENT=${r.id} ${r.adapter} ${r.model} ${r.writes}`).join("\n")}\n`;
 }
 
 // The name a status line gives a model: its adapter's short name, or the model as the report wrote it.

@@ -3,6 +3,6 @@
   "status": { "script": "scripts/status.mjs", "args": ["--json"] },
   "launcher": "scripts/agent-run.mjs",
   "launch": "scripts/launch.mjs",
-  "plan": { "models": ["astra", "sol", "terra", "luna"] },
+  "plan": { "models": ["astra", "sol", "terra", "luna"], "native": true },
   "modelSlug": "\\bgpt-\\d"
 }

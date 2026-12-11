@@ -2,7 +2,7 @@
 
 Plugin marketplace `nowely` for Codex and Claude Code. Each plugin lives under `plugins/<name>/`:
 
-- `plugins/<name>/plugin/` — the installed payload (`plugin.json`, `skills/`, `README.md`, `LICENSE`, `package.json`).
+- `plugins/<name>/plugin/` — the installed payload (`.claude-plugin/plugin.json`, `skills/`, optional shared non-skill resources such as `modules/`, `agents/`, `references/`, `scripts/`, plus `README.md`, `LICENSE`, `package.json`).
 - `plugins/<name>/` — working files kept out of installs (`AGENTS.md`, `DESIGN.md`, `CHANGELOG.md`, `decisions/`, `ISSUES.md`, `evals/`, `research/`).
 
 Release tags use `<name>@X.Y.Z`.
@@ -11,8 +11,8 @@ Release tags use `<name>@X.Y.Z`.
 
 | Topic | File |
 | --- | --- |
-| Plugin-specific rules | `plugins/<name>/AGENTS.md` (read when working on that plugin) |
-| Plugin design, principles, and skill boundaries | `plugins/<name>/DESIGN.md` (read before changing or reviewing skills) |
+| Plugin-specific rules | [`plugins/entrust/AGENTS.md`](plugins/entrust/AGENTS.md), [`plugins/terse/AGENTS.md`](plugins/terse/AGENTS.md) (read when working on that plugin) |
+| Plugin design, principles, and skill boundaries | [`plugins/entrust/DESIGN.md`](plugins/entrust/DESIGN.md), [`plugins/terse/DESIGN.md`](plugins/terse/DESIGN.md) (read before creating, changing, or reviewing skills) |
 | Skill research, evaluation, or development | [`entrust:rnd`](plugins/entrust/plugin/skills/rnd/SKILL.md) |
 | Earlier research and what it settled | `plugins/<name>/research/README.md` (the index of distilled notes; search it before a study or design) |
 | Known open defects | `plugins/<name>/ISSUES.md`; read `CHANGELOG.md` by release heading, never whole |
