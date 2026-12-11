@@ -63,10 +63,10 @@ overrides none.
   `auditor`; pause for user word before applying any departure from an agreed plan, or leave it unapplied and carry it
   into the report). Only after the last change and all post-edit checks finish, write `answers.md` in the run directory
   from memory without opening files; then start `auditor` (without sharing `request reader`'s return) and any accepted
-  `Run` lenses that start alongside it. After `auditor` finishes, start any accepted post-auditor lens whose row says
-  `after the auditor returns` (`combinations`), or offer it if not pre-accepted and its condition holds; recount any
-  touched results, update `scorecard.md` after all lenses finish, and run `privacy reader` on any material entering a
-  repository record (in the repository's storage format).
+  `Run` lenses that start alongside it. After `auditor` finishes, for any post-auditor lens whose row says
+  `after the auditor returns` (`combinations`) and whose condition holds, start it if pre-accepted or offer it if not
+  declined; recount any touched results, update `scorecard.md` after all lenses finish, and run `privacy reader` on
+  any material entering a repository record (in the repository's storage format).
 - **Run (past session):** Follow [past-session retro](references/audit.md#past-session-retro) (no `answers.md` written
   by the retro session; audit that session's transcript, run directory, diff, and prior `answers.md`).
 
@@ -107,13 +107,13 @@ session/run paths).
    snapshot, or verified git revision—never an unverified working-checkout file where `version` is `unknown`; in batches
    of at most 6). Record user-visible problems and surprises first (open coding) before diagnosing root cause, marking
    the first upstream failure in each trace (tag additional independent failures separately) and, for multi-step skills,
-   recording `last successful step` -> `first failed step` (`start -> step 1` if step 1 failed; `none` on clean runs).
-   Require findings with exact addresses, kind (`skill text (specification)` when the loaded instructions are missing,
-   ambiguous, or contradictory; `skill text (generalization)` when clear loaded instructions are still broken by the
-   model; `skill text (unknown)` when no verified historical skill text is available—keeping the observed behavior;
-   `script`; `environment`), and evidence level (`1` line resolves, `2` independent reader agrees, `3` behavior
-   observed/reproduced). A transcript event or counter is a fact; a model's explanation of why it acted is a hypothesis
-   and marked as one.
+   recording `last successful step` -> `first failed step` (`start -> step 1` if step 1 failed; `none` on clean runs;
+   `unknown` on truncated/incomplete traces or unverified step numbering). Require findings with exact addresses, kind
+   (`skill text (specification)` when the loaded instructions are missing, ambiguous, or contradictory;
+   `skill text (generalization)` when clear loaded instructions are still broken by the model; `skill text (unknown)`
+   when no verified historical skill text is available—keeping the observed behavior; `script`; `environment`), and
+   evidence level (`1` line resolves, `2` independent reader agrees, `3` behavior observed/reproduced). A transcript event
+   or counter is a fact; a model's explanation of why it acted is a hypothesis and marked as one.
 5. Synthesize `source reader` notes into a small set of binary failure modes with distinct, non-overlapping definitions
    (multiple modes may fire in one session) grounded strictly in those notes without inventing categories (axial coding;
    confirm boundaries with the user when ambiguous or exceeding five modes). When `recoder`'s condition holds, start it
@@ -122,12 +122,12 @@ session/run paths).
    failure-mode definitions, its timeline slice, its transcript paths, and the version-matched skill and script files
    from step 4 when available (never `source reader` notes) to mark each mode `present` (with exact address), `absent`,
    `not applicable` (step/scope never arose), or `unknown` (missing or truncated evidence), and independently record
-   that unit's per-skill step transition (`last successful step` -> `first failed step`). Reconcile disagreements
-   against the cited transcript address (or pass them to `refuter`) and count full-corpus `k / N` incidence per
-   applicable scope or skill on a single consistent unit (sessions or tasks, never mixing both in one denominator—when
-   reporting per session, roll task-split long sessions up as `present` if any task is `present`, else `unknown` if any
-   is `unknown`, else `absent` if any task is `absent`, else `not applicable`; `N` = units marked `present` or `absent`;
-   report `unknown` counts separately).
+   that unit's per-skill step transition (`last successful step` -> `first failed step`, `none`, or `unknown`).
+   Reconcile disagreements against the cited transcript address (or pass them to `refuter`) and count full-corpus
+   `k / N` incidence per applicable scope or skill on a single consistent unit (sessions or tasks, never mixing both in
+   one denominator—when reporting per session, roll task-split long sessions up as `present` if any task is `present`,
+   else `unknown` if any is `unknown`, else `absent` if any task is `absent`, else `not applicable`; `N` = units marked
+   `present` or `absent`; report `unknown` counts separately).
 
 ## The report
 
@@ -135,7 +135,9 @@ session/run paths).
   `--run <corpus> --episodes <jsonl>` to verify every quoted `user`, `assistant`, or `tool_error` line in
   `corpus/turns.jsonl` (`exact`, `near`, or `missing`); for each match, confirm the returned `at` address and its `role`
   in `corpus/turns.jsonl` match the cited turn (if `quotes` matched an earlier occurrence, verify the cited turn
-  directly at its address in `corpus/turns.jsonl`) before accepting the attribution.
+  directly at its address in `corpus/turns.jsonl`), and when attributing a `user` quote to the owner confirm it comes
+  from a main or fork transcript (`T<n>` or `T<n>.f<k>`—label a subagent brief `T<n>.s<k>` as a coordinator brief, or
+  cite the separately verified owner turn) before accepting the attribution.
 - Open with a title line, then: headline findings; each finding with what happened, addresses, the skill line or script
   line it bears on (or `unknown` when historical skill text is unavailable), kind, evidence level, and refuter verdict;
   what worked; proposals naming the finding each answers; and `scope and method` recording the sessions, readers,
@@ -144,9 +146,10 @@ session/run paths).
 - Include the binary failure-mode counts: when `recoder` ran, report `k / N` over `present` + `absent` per applicable
   skill or scope with `unknown` reported separately; when `recoder` did not run (open-coding mentions only), report
   `k` mentions out of `M` applicable sessions or tasks and state that non-mentions are unchecked rather than verified
-  `absent`. Include any per-skill transition failure table for multi-step skills. Route `skill text (specification)`
-  findings to text edits first; route `skill text (generalization)` findings to structural carriers (script gate, table,
-  or narrow fresh agent) or automated evals rather than prose caveats.
+  `absent`. Include any per-skill transition failure table for multi-step skills (reporting `unknown` transition counts
+  separately). Route `skill text (specification)` findings to text edits first; route `skill text (generalization)`
+  findings to structural carriers (script gate, table, or narrow fresh agent) or automated evals rather than prose
+  caveats.
 - Run [the privacy reader](references/audit.md#the-privacy-reader) on every passage before output; summarize redactions
   beside the report by category and count (or local run-directory file and line), never echoing the redacted text.
 - Output the report as the title on its own line followed by one fenced block whose outer fence is longer than any

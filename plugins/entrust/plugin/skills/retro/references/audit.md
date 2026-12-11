@@ -75,9 +75,11 @@ the first upstream failure with its address. It returns no verdict.
   on a matter the user already decided by an attributable decision stays in its agent's return instead, and the report
   names that file. Only one that brings a fact the user did not have when deciding goes to them, with what that fact
   could change.
-- Open each finding at its place. When editing a skill under `rnd`, a finding that stands is fixed by
-  [what earns a line](../../rnd/references/writing.md#what-earns-a-line), and `rnd`'s format check and gate run again
-  where the route takes them, or the finding goes to the user in the report.
+- Open each finding at its place. When editing a skill under `rnd`, a pre-seal in-scope finding that stands is fixed
+  by [what earns a line](../../rnd/references/writing.md#what-earns-a-line) before sealing `answers.md` (re-running
+  `rnd`'s format check and gate where the route takes them), or goes to the user in the report; an in-scope finding
+  first surfaced after sealing (such as from `auditor`) is verified and carried into the report for a subsequent
+  edit/audit cycle (leaving sealed `answers.md` describing the audited revision).
 - For pre-existing out-of-scope findings surfaced because a reader inspected the whole skill folder, verify candidates
   raised before sealing `answers.md` at their place first; verify findings surfaced after sealing (such as from
   `auditor`) or during past-session retro at their place without modifying any sealed `answers.md`. When invoked by an
@@ -94,8 +96,8 @@ the first upstream failure with its address. It returns no verdict.
 
 A lens is offered in the plan when its condition holds or can come to hold, with what it could show, and none whose
 own rows of [the scorecard](#the-scorecard) show nothing taken in its last two runs. One the user accepts starts when
-its row says, and no lens reads another's return. Pre-edit design lenses (`from zero` and `prior art`) stay in
-[rnd's writing reference](../../rnd/references/writing.md#pre-edit-lenses).
+its row says and its condition holds, and no lens reads another's return. Pre-edit design lenses (`from zero` and
+`prior art`) stay in [rnd's writing reference](../../rnd/references/writing.md#pre-edit-lenses).
 
 | Lens | Its condition | Starts | It reads | It must not open |
 |---|---|---|---|---|

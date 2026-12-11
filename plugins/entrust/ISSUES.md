@@ -26,7 +26,7 @@ tests in `evals/retro.test.mjs`.
 ## E247. `retro` `refuter` brief lacks a focused question, input boundary, closed verdict set, and action rule
 
 **Inferred from reading (confirmed against `retro/SKILL.md` and `retro/references/audit.md`).** `retro/SKILL.md:47`
-links `refuter`'s brief to `#the-report` (`:134-143`), and `:50` forbids coordinator judgement from overriding marks.
+links `refuter`'s brief to `#the-report` (`:134-145`), and `:50` forbids coordinator judgement from overriding marks.
 Neither `#the-report` nor `retro/references/audit.md#what-a-mark-makes-you-do` specifies `refuter`'s input boundary
 (whether it opens skill text, `timeline.jsonl`, or `source reader` notes), its closed set of `refuter verdict` values,
 or what a refutation requires the run to do.
