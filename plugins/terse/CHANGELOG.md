@@ -3,6 +3,12 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## Unreleased
+
+### Changed
+
+- State structural skill-page rules qualitatively in `references/genres/skill-page.md` without hardcoded checker numbers or dated host measurements, deferring exact numeric caps to vendor documentation, the open specification, and repository skill checkers.
+
 ## 0.7.4 — 2026-12-10
 
 ### Changed
