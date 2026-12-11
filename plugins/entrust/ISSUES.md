@@ -163,22 +163,6 @@ first-handoff quality and cost as outcomes.
 **Issue text.** Run that comparison for each rule, then keep it with its evidence or retire it. Until then each rule
 stays as shipped (the owner's decision in the release review).
 
-## E202. rnd counts an empty YAML description as text
-
-**Observed, level 3.** In `plugin/skills/rnd/scripts/check.mjs:94–103`, `scalar` returns the plain text of
-`description: null` and `description: # note`. On an otherwise valid sample skill the format check exits 0
-and reports description lengths 4 and 6. Both forms leave the YAML field without a text value.
-
-**Issue text.** Document these limits of the frontmatter subset or reject both forms while preserving quoted text.
-
-## E201. rnd misses a broken Markdown link with a title
-
-**Observed, level 3.** In `plugin/skills/rnd/scripts/check.mjs:141–144`, `links` skips targets containing
-whitespace. A sample skill containing `[gone](references/gone.md "Gone")` passes all eight checks with exit 0
-even when the target is missing.
-
-**Issue text.** Document the unsupported title syntax or check the path independently of the optional title.
-
 ## E188. A session given rnd from a copy still runs the repository's copy of its gate
 
 **Evidence, level 3.** `rnd/SKILL.md` names the format check and the gate as `node "<skill-dir>/scripts/check.mjs"`,

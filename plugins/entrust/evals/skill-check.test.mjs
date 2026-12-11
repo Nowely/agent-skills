@@ -70,6 +70,28 @@ test("a skill that breaks no rule fails none, and each planted violation fails i
     expect("a description the reader cannot count", plant({ "SKILL.md": page("name: sample\ndescription: Does a thing\n  on two lines.") }), [1, 2, 9, 10]),
   ));
 
+test("a link title neither hides a missing target nor becomes part of the path or anchor",
+  "titled links must participate in the same file walk and anchor checks as untitled links",
+  () => {
+    const linked = (body) => plant({ "SKILL.md": page(`name: sample\n${DESC}`, body) });
+    return all(
+      expect("missing file", linked('Read [table](references/table.md) and [gone](references/gone.md "Gone").'), [8]),
+      expect("missing anchor", linked("Read [table](references/table.md#missing 'Table of values')."), [8]),
+      expect("existing anchor", linked('Read [table](references/table.md#the-table "Table of values").'), []),
+      expect("parenthesized title", linked("Read [table](references/table.md (Table of values))."), []),
+    );
+  });
+
+test("a null or comment-only description fails rule 10 while quoted and folded text stays literal",
+  "the description length must come from the value of the field",
+  () => {
+    const described = (value) => plant({ "SKILL.md": page(`name: sample\ndescription: ${value}`) });
+    return all(
+      ...["null", "Null", "NULL", "~", "# note"].map((v) => expect(v, described(v), [10])),
+      ...['"null"', "'# note'", ">-\n  null", "null handling"].map((v) => expect(v, described(v), [])),
+    );
+  });
+
 test("the command line prints the failed rule, exits 1 on a violation, 0 on none and 2 on a bad call, and importing the file runs nothing",
   "the page tells a writer to run it after each edit and read the exit status; the repository's suite imports it, and an import that ran the command line would exit the suite",
   async () => {
@@ -145,6 +167,7 @@ test("a corrected word and a corrected link list no line, and a word changed int
   () => all(
     lostIn("a typo fixed", edited({ "references/effort.md": EFFORT.replace("recieve", "receive") }), []),
     lostIn("a link fixed", edited({ "references/effort.md": EFFORT.replace("(models.md)", "(../references/models.md)") }), []),
+    lostIn("a titled link fixed", edited({ "references/effort.md": EFFORT.replace("(models.md)", '(../references/models.md "Models")') }), []),
     lostIn("a value one letter away", edited({ "references/effort.md": EFFORT.replace("`high`, `xhigh`", "`high`, `high`") }), ["references/effort.md:9"]),
     lostIn("a word replaced", edited({ "references/effort.md": EFFORT.replace("fact lookup", "fact checks") }), [LOW]),
   ));
