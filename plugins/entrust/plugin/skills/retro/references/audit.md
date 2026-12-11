@@ -1,11 +1,11 @@
 # Retro audit protocol
 
-Audit and reflection rules for `Checkpoint`, `Run`, and past-session retrospectives. Authors never grade their own
-work; fresh agents read the record and transcripts.
+Audit and reflection rules for `Checkpoint`, `Run`, past-session, and `Corpus` retrospectives. Authors never grade their
+own work; fresh agents read the record and transcripts.
 
 Contents: [The request reader](#the-request-reader), [the answers](#the-answers), [the auditor](#the-auditor),
 [what a mark makes you do](#what-a-mark-makes-you-do), [lenses](#lenses), [the scorecard](#the-scorecard),
-[past-session retro](#past-session-retro), [the privacy reader](#the-privacy-reader).
+[past-session retro](#past-session-retro), [the privacy reader](#the-privacy-reader), [the refuter](#the-refuter).
 
 ## The request reader
 
@@ -77,9 +77,9 @@ the first upstream failure with its address. It returns no verdict.
   could change.
 - Open each finding at its place. When editing a skill under `rnd`, a pre-seal in-scope finding that stands is fixed
   by [what earns a line](../../rnd/references/writing.md#what-earns-a-line) before sealing `answers.md` (re-running
-  `rnd`'s format check and gate where the route takes them), or goes to the user in the report; an in-scope finding
-  first surfaced after sealing (such as from `auditor`) is verified and carried into the report for a subsequent
-  edit/audit cycle (leaving sealed `answers.md` describing the audited revision).
+  `rnd`'s post-edit checks—format, gate, and post-edit readers—where the route takes them), or goes to the user in the
+  report; an in-scope finding first surfaced after sealing (such as from `auditor`) is verified and carried into the
+  report for a subsequent edit/audit cycle (leaving sealed `answers.md` describing the audited revision).
 - For pre-existing out-of-scope findings surfaced because a reader inspected the whole skill folder, verify candidates
   raised before sealing `answers.md` at their place first; verify findings surfaced after sealing (such as from
   `auditor`) or during past-session retro at their place without modifying any sealed `answers.md`. When invoked by an
@@ -91,6 +91,10 @@ the first upstream failure with its address. It returns no verdict.
   wrote it, except as the first bullet says.
 - Of the places where `answers.md` says the run left the user's words, its plan, its promises or its rules, count
   those the auditor's tables already hold; the report gives that count beside the findings.
+- In `Corpus`, act on each [refuter](#the-refuter) verdict before emitting the report: `refuted` removes the claim from
+  headline findings and proposals (recording the contradicting address if kept in the findings list); `weakened` narrows
+  the claim to what the evidence supports; `unknown` keeps the finding marked `unknown` with what was missing; only
+  `stands` enters headline findings and proposals unchanged.
 
 ## Lenses
 
@@ -163,3 +167,14 @@ carry what the user has not already made public, alone or joined with what is pu
 something of the user or of the run, and marks it `private`, or `public` with the place the user made it so. Each
 `private` line is removed or put to the user; summarize what was removed beside the report by category and count
 (or local run-directory path and line), never echoing the redacted text into an outgoing response or repository file.
+
+## The refuter
+
+In `Corpus`, run one refuter (`top` tier) per cluster of findings. Give it only the cluster's findings with their cited
+addresses, the corresponding transcript paths from `corpus/index.json` (plus `corpus/timeline.jsonl`,
+`corpus/turns.jsonl`, and `measures/process.json` when cited), and the version-matched skill and script files from
+[step 4](../SKILL.md#reading-a-corpus) when available; never another cluster's findings or final proposals.
+
+Its question: for each finding in this cluster, does the cited evidence actually establish the claimed behavior and
+cause, or does the transcript contradict, narrow, or fail to support it? It marks each finding `stands`, `weakened`,
+`refuted`, or `unknown` with the contradicting or supporting transcript address.

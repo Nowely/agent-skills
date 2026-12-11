@@ -498,5 +498,60 @@ test("nested module README.md is checked by Rule 5 via the public check-skill.mj
       || `auto (${rAuto.code}): ${rAuto.out}; explicit (${rExplicit.code}): ${rExplicit.out}`;
   });
 
+test("gate refuses retired self-quotes, fails summary on unparsed lines with nothing lost, rejects missing dirs before --installed, and enforces exact window and 499/500 boundaries",
+  "E185, E205, E206: missing dirs must not report --installed containment failure, unparsed dispositions must print FAIL with exit 1, retired must reject base/dispositions files, and quote window/body limits must hold at their edges",
+  async () => {
+    const run = async (...args) => {
+      const r = await spawnNode([CHECK, ...args], { killAfterMs: 30_000 }).done;
+      return `${r.code} ${r.out}${r.err}`;
+    };
+    // E205: unchanged skill + one unparsed line prints FAIL and exits 1.
+    const unchanged = edited({}, { "d.md": "not a valid disposition line\n" });
+    const badOnly = await run(unchanged.dir, "--against", unchanged.base, "--dispositions", path.join(unchanged.run, "d.md"));
+    // E206: retired pointing into <base> or the dispositions file itself is refused.
+    const tBase = edited(noLow, { "d.md": "" });
+    const relBase = path.relative(tBase.run, path.join(tBase.base, "references", "effort.md")).split(path.sep).join("/");
+    fs.writeFileSync(path.join(tBase.run, "d.md"), `retired | ${LOW} | ${relBase}:7 | | \`low\` | fact lookup |\n`);
+    const selfQuote = `retired | ${LOW} | d.md:1 | retired | ${LOW} | d.md:1 |\n`;
+    const tSelf = edited(noLow, { "d.md": selfQuote });
+    const resBase = preserved(tBase.dir, tBase.base, path.join(tBase.run, "d.md"));
+    const resSelf = preserved(tSelf.dir, tSelf.base, path.join(tSelf.run, "d.md"));
+    // E185: missing dir reports "does not exist" (exit 2) both with and without --installed.
+    const pluginRoot = path.join(TMP, String(++n), "plug");
+    fs.mkdirSync(pluginRoot, { recursive: true });
+    const missingDir = path.join(pluginRoot, "skills", "nonexistent");
+    const missWith = await run(missingDir, "--installed", pluginRoot);
+    const missBare = await run(missingDir);
+    // Quote window: named line through +4 passes; -1 and +5 fail with clear direction message.
+    const pad = BEFORE["references/models.md"] + "\nline four\nline five\nline six\nline seven\nLooking a fact up needs no more than `low`.\n";
+    const winN4 = edited({ "references/effort.md": EFFORT.replace("| `low` | fact lookup |\n", ""), "references/models.md": pad },
+      { "d.md": `moved | ${LOW} | references/models.md:5 | Looking a fact up needs no more than \`low\`.\n` });
+    const winN5 = edited({ "references/effort.md": EFFORT.replace("| `low` | fact lookup |\n", ""), "references/models.md": pad },
+      { "d.md": `moved | ${LOW} | references/models.md:4 | Looking a fact up needs no more than \`low\`.\n` });
+    const winAbove = edited({ "references/effort.md": EFFORT.replace("| `low` | fact lookup |\n", ""), "references/models.md": pad },
+      { "d.md": `moved | ${LOW} | references/models.md:10 | Looking a fact up needs no more than \`low\`.\n` });
+    const resN5 = preserved(winN5.dir, winN5.base, path.join(winN5.run, "d.md"));
+    const resAbove = preserved(winAbove.dir, winAbove.base, path.join(winAbove.run, "d.md"));
+    // Exact 499-line body passes rule 3; exact 500-line body fails rule 3 (first body line is blank after frontmatter).
+    const body499 = plant({ "SKILL.md": page(`name: sample\n${DESC}`, "Read [the table](references/table.md).\n" + "line\n".repeat(497)) });
+    const body500 = plant({ "SKILL.md": page(`name: sample\n${DESC}`, "Read [the table](references/table.md).\n" + "line\n".repeat(498)) });
+    return all(
+      /^1 /.test(badOnly) && /\nFAIL  /.test(badOnly) && !/\nok    /.test(badOnly) || `E205: ${badOnly}`,
+      resBase.lost.map((c) => c.id).includes(LOW) && resBase.problems.some((p) => p.includes("before-edit copy or the dispositions file"))
+        || `E206 base: ${JSON.stringify(resBase)}`,
+      resSelf.lost.map((c) => c.id).includes(LOW) && resSelf.problems.some((p) => p.includes("before-edit copy or the dispositions file"))
+        || `E206 self: ${JSON.stringify(resSelf)}`,
+      /^2 /.test(missWith) && missWith.includes("does not exist") && !missWith.includes("does not contain") || `E185 --installed: ${missWith}`,
+      /^2 /.test(missBare) && missBare.includes("does not exist") || `E185 bare: ${missBare}`,
+      lostIn("quote at N+4 passes", winN4, [], "d.md"),
+      resN5.lost.map((c) => c.id).includes(LOW) && resN5.problems.some((p) => p.includes("from the named line or the four after it"))
+        || `window N+5: ${JSON.stringify(resN5)}`,
+      resAbove.lost.map((c) => c.id).includes(LOW) && resAbove.problems.some((p) => p.includes("from the named line or the four after it"))
+        || `window above: ${JSON.stringify(resAbove)}`,
+      expect("499 lines of body passes", body499, []),
+      expect("500 lines of body fails", body500, [3]),
+    );
+  });
+
 const failed = await runCases(CASES);
 process.exit(summarize(failed, CASES.length));

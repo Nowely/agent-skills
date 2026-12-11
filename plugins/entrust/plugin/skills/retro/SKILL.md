@@ -44,7 +44,7 @@ coordinator summary, never the expected answer), and runs no edits or external m
 | `critic of direction` | `Checkpoint`: regressions >= 50% of a round's findings or planned zoom-out; `Run`: `evidence` and `from zero` conditions both hold | offer | top | [audit.md](references/audit.md#lenses) |
 | `source reader` | `Corpus`: one per session (or per task in a long one), batches <= 6 | default | cheap | [Reading a corpus](#reading-a-corpus) |
 | `recoder` | `Corpus`: one per session (or per task in a long one), batches <= 6, when corpus has > 1 unit (session or task) and axial coding surfaces cross-unit modes not checked across every unit | offer | cheap | [Reading a corpus](#reading-a-corpus) |
-| `refuter` | `Corpus`: one per cluster of findings | default | top | [The report](#the-report) |
+| `refuter` | `Corpus`: one per cluster of findings | default | top | [audit.md](references/audit.md#the-refuter) |
 | `privacy reader` | any run-directory artifact, user passage, or `Corpus` report leaves the run directory or enters a repository | default | cheap | [audit.md](references/audit.md#the-privacy-reader) |
 
 Act on marks as [what a mark makes you do](references/audit.md#what-a-mark-makes-you-do) requires; your judgement
@@ -59,14 +59,14 @@ overrides none.
   its ranked hypotheses to the user and wait before starting another edit pass.
 - **Run (active session):** Start `request reader` first and record its findings (when an editing caller such as `rnd`
   applies edits, it re-runs its format/gate checks, `dispositions reader` if new dispositions appear, targeted
-  `fresh reader` when edits add or alter a rule or trigger, and repo checks before sealing—never in parallel with
-  `auditor`; pause for user word before applying any departure from an agreed plan, or leave it unapplied and carry it
-  into the report). Only after the last change and all post-edit checks finish, write `answers.md` in the run directory
-  from memory without opening files; then start `auditor` (without sharing `request reader`'s return) and any accepted
-  `Run` lenses that start alongside it. After `auditor` finishes, for any post-auditor lens whose row says
-  `after the auditor returns` (`combinations`) and whose condition holds, start it if pre-accepted or offer it if not
-  declined; recount any touched results, update `scorecard.md` after all lenses finish, and run `privacy reader` on
-  any material entering a repository record (in the repository's storage format).
+  `fresh reader` when edits add or alter a rule or trigger, repo checks, and `request reader` on the updated delivery
+  before sealing—never in parallel with `auditor`; pause for user word before applying any departure from an agreed
+  plan, or leave it unapplied and carry it into the report). Only after the last change and all post-edit checks finish,
+  write `answers.md` in the run directory from memory without opening files; then start `auditor` (without sharing
+  `request reader`'s return) and any accepted `Run` lenses that start alongside it. After `auditor` finishes, for any
+  post-auditor lens whose row says `after the auditor returns` (`combinations`) and whose condition holds, start it if
+  pre-accepted or offer it if not declined; recount any touched results, update `scorecard.md` after all lenses finish,
+  and run `privacy reader` on any material entering a repository record (in the repository's storage format).
 - **Run (past session):** Follow [past-session retro](references/audit.md#past-session-retro) (no `answers.md` written
   by the retro session; audit that session's transcript, run directory, diff, and prior `answers.md`).
 
@@ -131,13 +131,12 @@ session/run paths).
 
 ## The report
 
-- For `Corpus`, run one `refuter` per cluster of findings against its transcript addresses, and run `quotes` with
-  `--run <corpus> --episodes <jsonl>` to verify every quoted `user`, `assistant`, or `tool_error` line in
-  `corpus/turns.jsonl` (`exact`, `near`, or `missing`); for each match, confirm the returned `at` address and its `role`
-  in `corpus/turns.jsonl` match the cited turn (if `quotes` matched an earlier occurrence, verify the cited turn
-  directly at its address in `corpus/turns.jsonl`), and when attributing a `user` quote to the owner confirm it comes
-  from a main or fork transcript (`T<n>` or `T<n>.f<k>`—label a subagent brief `T<n>.s<k>` as a coordinator brief, or
-  cite the separately verified owner turn) before accepting the attribution.
+- For `Corpus`, run one [refuter](references/audit.md#the-refuter) per cluster of findings against its transcript
+  addresses, and run `quotes` with `--run <corpus> --episodes <jsonl>` passing its cited address (`at`) and `role`
+  (`"owner"` for owner quotes so `T<n>.s<k>` subagent briefs are flagged as `mismatch`, else `"user"` for subagent
+  briefs, `"assistant"`, or `"tool_error"`) to verify every quoted line in `corpus/turns.jsonl` (`exact`, `near`,
+  `missing`, or `mismatch`); reject or correct any `mismatch` (label a `T<n>.s<k>` subagent brief as a coordinator
+  brief or cite the verified owner turn) or `missing` attribution before emitting the report.
 - Open with a title line, then: headline findings; each finding with what happened, addresses, the skill line or script
   line it bears on (or `unknown` when historical skill text is unavailable), kind, evidence level, and refuter verdict;
   what worked; proposals naming the finding each answers; and `scope and method` recording the sessions, readers,
