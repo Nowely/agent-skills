@@ -139,11 +139,11 @@ else the user's.
    [audit.md](../retro/references/audit.md#what-a-mark-makes-you-do); for pre-seal in-scope fixes by
    [writing.md](references/writing.md#what-earns-a-line), pause for user word before applying any departure from an
    agreed plan (or leave it unapplied and carry it into the report), re-run steps 4 and 6 where the route takes them
-   plus step 7 whenever new dispositions appear and a targeted step-5 `fresh reader` when a step-8 edit adds or alters a
-   rule or trigger, and finish all post-edit checks before sealing `answers.md` and starting `auditor` (any in-scope
-   finding first surfaced by `auditor` after sealing is verified and carried into the report for a subsequent cycle per
-   [audit.md](../retro/references/audit.md#what-a-mark-makes-you-do)). Record `scorecard.md` after `auditor` and all
-   accepted lenses finish.
+   plus step 7 whenever new dispositions appear, a targeted step-5 `fresh reader` when a step-8 edit adds or alters a
+   rule or trigger, and `request reader` on the updated delivery, finishing all post-edit checks before sealing
+   `answers.md` and starting `auditor` (any in-scope finding first surfaced by `auditor` after sealing is verified and
+   carried into the report for a subsequent cycle per [audit.md](../retro/references/audit.md#what-a-mark-makes-you-do)).
+   Record `scorecard.md` after `auditor` and all accepted lenses finish.
 9. **Report**:
    - for Research, the answer and the evidence it rests on (recording observed model(s), effort, and host);
    - what changed;

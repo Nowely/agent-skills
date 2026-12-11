@@ -758,6 +758,66 @@ test("Q1 quotes finds an exact quote, a near one with the closest text and its a
     return problems.length === 0 || problems.join("; ");
   });
 
+test("Q2 quotes checks supplied at and role, rejects subagent briefs as owner quotes, and targets cited turns past earlier duplicates",
+  "E248: attributing assistant text or a T1.s2 subagent brief to the owner must not pass as verified, and an earlier duplicate turn must not shadow a later cited turn",
+  async () => {
+    if (!runs.default) return "C1 made no run";
+    const problems = [];
+    const turns = fs.readFileSync(path.join(runs.default, "corpus", "turns.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
+    const slowAt = `T1:${lineOf(MAIN, saysText("the codex step was slow"))}`;
+    const forkAt = `T1.f1:${lineOf(FORK, saysText("the fork goes on from here"))}`;
+    const briefTurn = turns.find((t) => t.text === "Count the tests.");
+    const briefAt = `${briefTurn.t}:${briefTurn.line}`;
+    const asstAt = `T1.s1:${lineOf(A1, saysText("The plugin reads well."))}`;
+    const ep1 = draft("episodes-q2.jsonl", [
+      { id: "owner-main", quote: "the codex step was slow", at: slowAt, role: "owner" },
+      { id: "owner-fork", quote: "the fork goes on from here", at: forkAt, role: "owner" },
+      { id: "brief-as-owner", quote: "Count the tests.", at: briefAt, role: "owner" },
+      { id: "brief-as-user", quote: "Count the tests.", at: briefAt, role: "user" },
+      { id: "wrong-role-at", quote: "The plugin reads well.", at: slowAt, role: "user" },
+    ].map((e) => JSON.stringify(e)).join("\n"));
+    const r1 = await run(["quotes", "--run", runs.default, "--episodes", ep1]);
+    if (r1.code !== 0) return `exit ${r1.code}: ${r1.err.slice(0, 200)}`;
+    if (r1.out.trim() !== "QUOTES=5 EXACT=3 NEAR=0 MISSING=0 MISMATCH=2") problems.push(`printed ${r1.out.trim()}`);
+    const saved = JSON.parse(fs.readFileSync(path.join(runs.default, "ledger", "quotes-episodes-q2.json"), "utf8")).results;
+    const byId = Object.fromEntries(saved.map((x) => [x.id, x]));
+    if (byId["owner-main"].verdict !== "exact" || byId["owner-main"].transcript_kind !== "main" || byId["owner-main"].role !== "user")
+      problems.push(`owner-main: ${JSON.stringify(byId["owner-main"])}`);
+    if (byId["owner-fork"].verdict !== "exact" || byId["owner-fork"].transcript_kind !== "fork")
+      problems.push(`owner-fork: ${JSON.stringify(byId["owner-fork"])}`);
+    if (byId["brief-as-owner"].verdict !== "mismatch" || JSON.stringify(byId["brief-as-owner"].mismatch) !== '["role"]'
+      || byId["brief-as-owner"].expected_role !== "owner" || byId["brief-as-owner"].role !== "user" || byId["brief-as-owner"].transcript_kind !== "subagent")
+      problems.push(`brief-as-owner: ${JSON.stringify(byId["brief-as-owner"])}`);
+    if (byId["brief-as-user"].verdict !== "exact" || byId["brief-as-user"].transcript_kind !== "subagent")
+      problems.push(`brief-as-user: ${JSON.stringify(byId["brief-as-user"])}`);
+    if (byId["wrong-role-at"].verdict !== "mismatch" || JSON.stringify(byId["wrong-role-at"].mismatch) !== '["at","role"]'
+      || byId["wrong-role-at"].expected_at !== slowAt || byId["wrong-role-at"].at !== asstAt
+      || byId["wrong-role-at"].expected_role !== "user" || byId["wrong-role-at"].role !== "assistant")
+      problems.push(`wrong-role-at: ${JSON.stringify(byId["wrong-role-at"])}`);
+    // Duplicate phrase in an earlier assistant turn must not shadow a later cited owner turn.
+    const dupRun = path.join(fs.realpathSync(state), "retro", "2026-12-11-dup-quotes");
+    write(path.join(dupRun, "corpus", "turns.jsonl"), [
+      JSON.stringify({ t: "T1", line: 2, role: "assistant", text: "ship the fix today" }),
+      JSON.stringify({ t: "T2", line: 5, role: "user", text: "ship the fix today" }),
+    ]);
+    const epDup = draft("episodes-q2-dup.jsonl", [
+      { id: "later-owner", quote: "ship the fix today", at: "T2:5", role: "owner" },
+      { id: "role-only-owner", quote: "ship the fix today", role: "owner" },
+      { id: "role-mismatch-only", quote: "ship the fix today", role: "tool_error" },
+    ].map((e) => JSON.stringify(e)).join("\n"));
+    const rDup = await run(["quotes", "--run", dupRun, "--episodes", epDup]);
+    if (rDup.code !== 0) return `dup exit ${rDup.code}: ${rDup.err.slice(0, 200)}`;
+    if (rDup.out.trim() !== "QUOTES=3 EXACT=2 NEAR=0 MISSING=0 MISMATCH=1") problems.push(`dup printed ${rDup.out.trim()}`);
+    const dupRes = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(dupRun, "ledger", "quotes-episodes-q2-dup.json"), "utf8")).results.map((x) => [x.id, x]));
+    if (dupRes["later-owner"].verdict !== "exact" || dupRes["later-owner"].at !== "T2:5" || dupRes["later-owner"].role !== "user")
+      problems.push(`later-owner: ${JSON.stringify(dupRes["later-owner"])}`);
+    if (dupRes["role-only-owner"].verdict !== "exact" || dupRes["role-only-owner"].at !== "T2:5")
+      problems.push(`role-only-owner: ${JSON.stringify(dupRes["role-only-owner"])}`);
+    if (dupRes["role-mismatch-only"].verdict !== "mismatch" || JSON.stringify(dupRes["role-mismatch-only"].mismatch) !== '["role"]' || dupRes["role-mismatch-only"].role !== "assistant")
+      problems.push(`role-mismatch-only: ${JSON.stringify(dupRes["role-mismatch-only"])}`);
+    return problems.length === 0 || problems.join("; ");
+  });
+
 const lineIn = (entries, predicate) => `T1:${lineOf(entries, predicate)}`;
 const isCall = (command) => (r) => r.message?.content?.[0]?.input?.command === command;
 const inT3 = (predicate) => `T3:${lineOf(CHECKOUT_S, predicate)}`;
