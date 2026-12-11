@@ -106,9 +106,11 @@ const usage = () => `retro.mjs — the private folder of one /entrust:retro run,
                   make <state>/retro/<date>-<slug>/ with corpus/index.json and corpus/turns.jsonl;
                   prints PROJECT= lines, then the counts, then RUN=
   quotes   --run <run> --episodes <jsonl>
-                  lines {"quote": ..., "id": ...}, other fields passed through; exact (the same words, whitespace
-                  aside), near (at least 60 percent of the quote's words in order, with the closest text) or missing,
-                  each with its turn as t:line; writes ledger/quotes-<name>.json
+                  lines {"quote": ..., "id": ..., "at": ..., "role": ...}, other fields passed through; exact (the same
+                  words, whitespace aside), near (at least 60 percent of the quote's words in order, with the closest
+                  text), missing, or mismatch (when supplied at or role disagrees with the matched turn; role "owner"
+                  requires a main/fork user turn, rejecting subagent briefs T<n>.s<k>); records matched at, role, and
+                  transcript_kind (main, fork, subagent) and writes ledger/quotes-<name>.json
   process  --run <run> [--card <card.md>]
                   sum the process counts corpus recorded into measures/process.json: a row per task, a row per
                   agent (T3.s2, or run:T3.c1 for a Codex run) and the totals, counts and addresses only;
@@ -1154,7 +1156,7 @@ function nearFinder(turns) {
   let index = null;
   const tokens = new Map();
   const tokensOf = (i) => { if (!tokens.has(i)) tokens.set(i, tokenize(turns[i].text)); return tokens.get(i); };
-  return (quote) => {
+  return (quote, allow = null) => {
     const q = tokenize(quote).words.slice(0, NEAR_WORDS).map((x) => x.w);
     if (!q.length) return null;
     if (!index) {
@@ -1165,7 +1167,7 @@ function nearFinder(turns) {
     }
     const distinct = [...new Set(q)];
     const hits = new Map();
-    for (const x of distinct) for (const i of index.get(x) ?? []) hits.set(i, (hits.get(i) ?? 0) + 1);
+    for (const x of distinct) for (const i of index.get(x) ?? []) if (!allow || allow(turns[i], i)) hits.set(i, (hits.get(i) ?? 0) + 1);
     const need = Math.max(Math.min(2, distinct.length), Math.ceil(distinct.length * NEAR));
     const candidates = [...hits].filter(([, n]) => n >= need).sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, NEAR_CANDIDATES);
     let best = null;
@@ -1180,6 +1182,11 @@ function nearFinder(turns) {
   };
 }
 
+const transcriptKind = (t) => /\.s\d+$/.test(t) ? "subagent" : /\.f\d+$/.test(t) ? "fork" : "main";
+const roleMatches = (want, turn) => want === "owner"
+  ? turn.role === "user" && transcriptKind(turn.t) !== "subagent"
+  : turn.role === want;
+
 function quotes(opt, state) {
   const dir = runDir(opt, state);
   const episodes = [];
@@ -1189,6 +1196,8 @@ function quotes(opt, state) {
     try { e = JSON.parse(l); } catch { fail(EXIT.USAGE, `--episodes line ${i + 1} is not JSON`); }
     if (!e || typeof e !== "object" || Array.isArray(e) || typeof e.quote !== "string" || !e.quote.trim()) fail(EXIT.USAGE, `--episodes line ${i + 1} has no "quote" string`);
     if (e.id !== undefined && typeof e.id !== "string" && typeof e.id !== "number") fail(EXIT.USAGE, `--episodes line ${i + 1}: "id" is a string or a number`);
+    if (e.at !== undefined && (typeof e.at !== "string" || !e.at.trim())) fail(EXIT.USAGE, `--episodes line ${i + 1}: "at" must be a non-empty string`);
+    if (e.role !== undefined && (typeof e.role !== "string" || !e.role.trim())) fail(EXIT.USAGE, `--episodes line ${i + 1}: "role" must be a non-empty string`);
     episodes.push(e);
   });
   if (!episodes.length) fail(EXIT.USAGE, "--episodes holds no episode");
@@ -1198,22 +1207,58 @@ function quotes(opt, state) {
   const collapse = (s) => s.replace(/\s+/g, " ").trim();
   const flat = turns.map((t) => collapse(t.text));
   const near = nearFinder(turns);
-  const counts = { exact: 0, near: 0, missing: 0 };
+  const counts = { exact: 0, near: 0, missing: 0, mismatch: 0 };
   const results = episodes.map((e) => {
     const q = collapse(e.quote);
-    const i = flat.findIndex((t) => t.includes(q));
+    const findIn = (allow) => {
+      const i = flat.findIndex((t, idx) => (!allow || allow(turns[idx], idx)) && t.includes(q));
+      if (i >= 0) return { text_verdict: "exact", turn: turns[i] };
+      const n = near(e.quote, allow);
+      return n ? { text_verdict: "near", turn: turns[n.turn], match: n.match, score: n.score } : null;
+    };
+    const wantAt = e.at?.trim() || null;
+    const wantRole = e.role?.trim() || null;
+    let hit = null;
+    if (wantAt) {
+      hit = findIn((t) => addr(t) === wantAt)
+        ?? (wantRole ? findIn((t) => roleMatches(wantRole, t)) : null)
+        ?? findIn(null);
+    } else if (wantRole) {
+      hit = findIn((t) => roleMatches(wantRole, t)) ?? findIn(null);
+    } else {
+      hit = findIn(null);
+    }
     let v;
-    if (i >= 0) v = { verdict: "exact", at: addr(turns[i]) };
-    else {
-      const n = near(e.quote);
-      v = n ? { verdict: "near", at: addr(turns[n.turn]), match: n.match, score: n.score } : { verdict: "missing" };
+    if (!hit) {
+      v = { verdict: "missing" };
+    } else {
+      const turn = hit.turn, at = addr(turn), kind = transcriptKind(turn.t);
+      const mismatch = [];
+      if (wantAt && at !== wantAt) mismatch.push("at");
+      if (wantRole && !roleMatches(wantRole, turn)) mismatch.push("role");
+      const extra = hit.match !== undefined ? { match: hit.match, score: hit.score } : {};
+      if (mismatch.length) {
+        v = {
+          verdict: "mismatch",
+          text_verdict: hit.text_verdict,
+          mismatch,
+          ...(wantAt && at !== wantAt ? { expected_at: wantAt } : {}),
+          ...(wantRole && !roleMatches(wantRole, turn) ? { expected_role: wantRole } : {}),
+          at,
+          role: turn.role,
+          transcript_kind: kind,
+          ...extra,
+        };
+      } else {
+        v = { verdict: hit.text_verdict, at, role: turn.role, transcript_kind: kind, ...extra };
+      }
     }
     counts[v.verdict]++;
     return { ...e, ...v };
   });
   makeDir(path.dirname(dst));
   place(dst, `${JSON.stringify({ episodes: path.basename(opt.episodes), results }, null, 2)}\n`);
-  say([`QUOTES=${results.length} EXACT=${counts.exact} NEAR=${counts.near} MISSING=${counts.missing}`]);
+  say([`QUOTES=${results.length} EXACT=${counts.exact} NEAR=${counts.near} MISSING=${counts.missing}${counts.mismatch ? ` MISMATCH=${counts.mismatch}` : ""}`]);
 }
 
 // Where a run's time and tokens went, from the counts corpus recorded: no transcript text, no path and no

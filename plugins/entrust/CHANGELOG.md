@@ -3,6 +3,17 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## Unreleased
+
+### Changed
+
+- Add a dedicated `refuter` brief (`stands`/`weakened`/`refuted`/`unknown` verdicts and mark-handling rules) in `retro`, and require re-running `request reader` on the updated delivery after step-8 edits before sealing `answers.md`.
+
+### Fixed
+
+- Check supplied `at` addresses, speaker `role` (including `"owner"` rejecting `T<n>.s<k>` subagent briefs), and `transcript_kind` in `retro.mjs quotes`, flagging attribution mismatches and preventing earlier duplicate phrases from shadowing cited turns.
+- Fix `rnd`'s `check.mjs` gate to refuse `retired` citations pointing into the before-edit copy or dispositions file, print `FAIL` on unparsed dispositions even with zero lost lines, report missing skill directories before `--installed` containment checks, and clarify the quote line-window direction.
+
 ## 0.60.1 — 2026-12-11
 
 ### Changed
