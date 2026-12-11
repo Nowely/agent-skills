@@ -322,5 +322,37 @@ test("a ledger under a run outside the temporary root does not take the log ther
     } finally { fs.rmSync(elsewhere, { recursive: true, force: true }); }
   });
 
+test("standalone modules/workspace copy preserves failing exit, TMPDIR containment, and failed pipelines without external adapters",
+  "native checks must not depend on external adapters; a failing command, TMPDIR scope, and failing stage before a pipe must all stay accurate",
+  () => {
+    const root = tempDir("native-workspace-");
+    const wsMod = path.join(root, "modules", "workspace");
+    fs.mkdirSync(wsMod, { recursive: true });
+    fs.copyFileSync(path.join(path.dirname(RUNNER), "run.mjs"), path.join(wsMod, "run.mjs"));
+    fs.copyFileSync(RUNNER, path.join(wsMod, "capture-check.mjs"));
+    const script = path.join(wsMod, "capture-check.mjs");
+    const exec = (args, env = {}) => spawnSync(process.execPath, [script, ...args],
+      { cwd: root, encoding: "utf8", timeout: 60000, env: { ...process.env, ENTRUST_TEMP_CONTEXT: "", ...env } });
+
+    const ledger1 = path.join(root, "checks.jsonl");
+    const p1 = exec(["--label", "failing check", "--ledger", ledger1, "--", "printf 'one\\ntwo\\n'; exit 7"]);
+    const rec1 = JSON.parse(fs.readFileSync(ledger1, "utf8").trim());
+    if (p1.status !== 7 || !/EXIT=7/.test(p1.stdout) || Number(rec1.exit) !== 7 || !fs.existsSync(rec1.log))
+      return `failing check failed: exit=${p1.status}; record=${JSON.stringify(rec1)}; ${p1.stderr}`;
+
+    const scopedRoot = fs.realpathSync(root);
+    const ledger2 = path.join(scopedRoot, "scoped.jsonl");
+    const p2 = exec(["--label", "scoped", "--ledger", ledger2, "--", "printf 'bounded\\n'"], { TMPDIR: scopedRoot });
+    const rec2 = JSON.parse(fs.readFileSync(ledger2, "utf8").trim());
+    if (p2.status !== 0 || !rec2.log.startsWith(scopedRoot + path.sep) || !fs.existsSync(rec2.log))
+      return `TMPDIR containment failed: exit=${p2.status}; log=${rec2.log}`;
+
+    const ledger3 = path.join(root, "pipeline.jsonl");
+    const p3 = exec(["--label", "pipeline", "--ledger", ledger3, "--", "(printf 'bad\\n'; exit 9) | cat"]);
+    if (p3.status !== 9 || !/EXIT=9/.test(p3.stdout))
+      return `pipeline failed to propagate exit 9: exit=${p3.status}; ${p3.stdout}`;
+    return true;
+  });
+
 const failed = await runCases(CASES);
 process.exit(summarize(failed, CASES.length));

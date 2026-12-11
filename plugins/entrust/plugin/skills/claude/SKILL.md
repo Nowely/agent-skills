@@ -3,8 +3,6 @@ name: claude
 description: >-
   Run external Claude agents, native Claude delegation and entrust plans selecting Claude. A request to make
   Claude/Opus/Sonnet/Fable the main coordinator (“Прокси на Opus”) is answered with the explicit proxy command.
-  Also when a message types `/entrust:orchestrate` as a command, anywhere in it, though never as a quote or a path:
-  read the orchestrate page by path.
 metadata:
   version: "0.60.1"
 license: MIT
@@ -13,7 +11,7 @@ license: MIT
 # Claude Code
 
 The rules for delegating to Claude subagents from a Claude Code session. The active workflow (`coordinate`,
-`orchestrate`, `rnd`, `retro`) owns the plan, roles, verification and return; [shared adapter routing](../../modules/adapter/README.md)
+`rnd`, `retro`) owns the plan, roles, verification and return; [shared adapter routing](../../modules/adapter/README.md)
 owns cross-provider routing and effort/fallback policy; this page owns how Claude Code runs Claude agents. Models for each tier:
 [models.md](references/models.md). The measurements behind these rules:
 [incidents.md](references/incidents.md). A Claude agent the host cannot run natively, or one that must run
@@ -40,9 +38,9 @@ continuations as well as external agents.
   few words>", the id the plan gave it.
 - A subagent spawns subagents only where the session gives it the Agent tool, and a cloud session's subagent
   had none ([measured](references/incidents.md#a-subagent-without-the-agent-tool)): tell a subagent that must
-  launch agents, such as a foreman, to say so and stop when it has no Agent tool, and keep its role yourself.
+  launch agents to say so and stop when it has no Agent tool, and keep its role yourself.
   A top-tier agent never spawns another top-tier one.
-  Only you, or a foreman you launched, launch top-tier agents.
+  Only you launch top-tier agents.
 - A subagent's final text is its return value, not a message to a human: say so in the brief.
 - A Claude agent starts with the user's and the project's CLAUDE.md and the memory index in its context,
   whatever its brief says, so a blind or independent Claude role still sees them; an external run with
@@ -55,7 +53,7 @@ continuations as well as external agents.
   minutes, cold at 9; the records label the write five minutes), so after a pause continue only threads the workflow
   says to continue always.
 - To measure this run's context, tiers and launches, run [retro](../retro/SKILL.md)'s
-  `measure --out <scope> --card <scope>/card.md` (it reads the session `CLAUDE_CODE_SESSION_ID` names, the id Claude
+  `measure --out <scope>` (it reads the session `CLAUDE_CODE_SESSION_ID` names, the id Claude
   Code sets; where it is unset the run is not measured; it writes `<scope>/process.json` and refuses to rewrite).
 
 ## Waiting
@@ -79,15 +77,6 @@ such as refute then judge. A Workflow reports nothing until its last agent retur
 ends early stays invisible behind its siblings. Load the `workflow-authoring` skill before writing the
 script when the session lists it. Under an approved plan, a Workflow uses the approved effort allocation; otherwise,
 `effort: 'low'` is for mechanical cheap-tier stages only.
-
-## The foreman
-
-A Claude foreman is a `general-purpose` Agent on the model the approved plan names. An explicit-only skill loads only in
-a turn whose user message typed its command, and nobody types one to a subagent: pass it the active workflow's
-pages and the adapters' pages it needs as files to read. Its workers run in the foreground, parallel
-calls for independent workers of similar length. An approval relayed mid-run is quoted exactly, and an
-approved external action is run by a fresh worker whose first brief carries it and the concrete
-command.
 
 ## Skills
 

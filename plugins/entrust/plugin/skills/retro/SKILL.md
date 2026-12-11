@@ -21,7 +21,7 @@ while `Corpus` stores its private run under `<state>/retro/<date>-<slug>/` (`<co
 | Checkpoint | mid-run zoom-out after a round (regressions half of findings or more, or a planned checkpoint) to pause local tweaks and assess direction | confirm `critic of direction` (or reuse prior approval), read `rounds.md`, plan, rule/marks, and skill; return ranked hypotheses and wait before another pass |
 | Run | post-run audit of the active session (e.g. from `rnd` step 8), or a past session the user named | active session: run `request reader`, write `answers.md`, run `auditor` and accepted lenses, `scorecard.md`, `privacy reader`; past session: [audit.md](references/audit.md#past-session-retro) |
 | Corpus | multi-session feedback across local Claude Code sessions (attaching linked Codex worker rollouts, not standalone native Codex sessions); runs only on explicit user request, never unprompted by an agent | agree scope and wait for `"go"`, build corpus, run `timeline`/`process`, `source reader` batches (open coding), axial coding, optional `recoder`, `refuter`, `quotes`, `privacy reader`, return report |
-| Measure | process telemetry (`process.json`) of one in-progress Claude Code session without building a corpus | `retro.mjs measure [--session <id>] --out <run dir> [--card <card.md>]` |
+| Measure | process telemetry (`process.json`) of one in-progress Claude Code session without building a corpus | `retro.mjs measure [--session <id>] --out <run dir>` |
 
 ## Agents
 
@@ -31,8 +31,7 @@ coordinator summary, never the expected answer), and runs no edits or external m
 - `default`: the route starts it when its condition holds. `offer`: proposed in the plan or checkpoint and started
   only on the user's confirmation.
 - Map `Tier` through the active host's adapter ([Claude](../claude/references/models.md),
-  [Codex](../codex/references/models.md)). A model the user names replaces the tier. When `orchestrate` is already
-  loaded in the session, this table governs its own rows.
+  [Codex](../codex/references/models.md)). A model the user names replaces the tier.
 - In `Corpus`, run `source reader` and `recoder` in batches of at most 6 sessions at a time.
 
 | Agent | Runs when | Start | Tier | Brief |
@@ -98,7 +97,7 @@ session/run paths).
    skill load (`Skill` tool call), plugin read, draft, subagent, and fork by transcript address (`T3:282`, `T3.s2:198`,
    `T3.f1:40`; meta skill loads and linked Codex runs `run:T3.c1` stay indexed in `corpus/index.json` and
    `measures/process.json`). When the question concerns time, tokens, or coordinator context, run `process` with
-   `--run <corpus>` (add `--card <card.md>` if auditing an `orchestrate` card) to write `measures/process.json`. To
+   `--run <corpus>` to write `measures/process.json`. To
    measure an active Claude Code session directly without a corpus, run `measure` with `[--session <id>] --out <run dir>`
    (`CLAUDE_CODE_SESSION_ID` when `--session` is omitted; opens only that session and writes `process.json` without
    touching other sessions).

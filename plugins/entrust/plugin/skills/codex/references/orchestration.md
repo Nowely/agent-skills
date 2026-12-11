@@ -1,8 +1,8 @@
 # External Codex in a coordinated Claude session
 
 Read this only when a coordinated plan uses this adapter. Native Codex agents use the
-host's delegation facilities and do not use these commands. The active workflow skill (`coordinate` or
-`orchestrate`) owns the plan, roles, verification and synthesis; [shared adapter routing](../../../modules/adapter/README.md)
+host's delegation facilities and do not use these commands. The active workflow skill (`coordinate`)
+owns the plan, roles, verification and synthesis; [shared adapter routing](../../../modules/adapter/README.md)
 and [external.md](../../../modules/adapter/external.md) own the common transport; this page owns Codex-specific
 multi-agent rules.
 
@@ -14,7 +14,7 @@ Dynamic skill variables are not expanded when a reference is read as a plain fil
 
 - [Composition](#composition), [registering the plan](#registering-the-plan), [state](#state-and-artifacts)
 - [Models](#model-tiers), [bounds](#bounds), [Workflow](#a-workflow), [mechanism](#mechanism)
-- [Foreman](#the-foreman), [completion](#done-running-and-the-next-report-path), [result](#the-result)
+- [Completion](#done-running-and-the-next-report-path), [result](#the-result)
 - [Harvest](#a-worktree-agents-harvest), [collisions](#writers-collided), [request](#deciding-a-request), [rule](#the-rule), [synthesis](#the-synthesis)
 
 ## Composition
@@ -79,13 +79,6 @@ A Codex agent is one Agent call, as the shared call page's [Run it](../../../mod
 Wait for background agents as the [claude adapter](../../claude/SKILL.md#waiting) says. For the Codex agents in the background, also launch one poll as a background Bash task over every alive one's `exit` and `approvals/pending` markers, one wake per event: `while :; do for d in <DIR>...; do [ -s "$d/exit" ] && { echo "DONE=<id>"; exit 0; }; [ -s "$d/approvals/pending" ] && { echo "ASK=<id>"; exit 0; }; done; sleep 5; done` — one task for the whole batch, not one per agent, and it exits the moment it prints either marker rather than looping on. Its line arrives as a notification beside the wrappers' hand-backs. `DONE=<id>` is that agent's own exit marker: read its report as [the result](#the-result) says, which also holds the next report path, a failed result and a harvest. `ASK=<id>` is that agent's own request waiting on your decision, as a wrapper's hand-back may be: decide it as [the rule](#the-rule) says. In a headless session launch each agent in the foreground, as the [claude adapter](../../claude/SKILL.md#waiting) says; its hand-back arrives inside the same turn.
 Never launch an agent under another state directory while an armed agent is alive: containment is the driver's own inode check against its one state directory, and a peer under another one is outside what that check can see.
 
-
-## The foreman
-
-A foreman is launched as the [claude adapter](../../claude/SKILL.md#the-foreman) says. Give it the
-approved plan and quoted user authority, the generic foreman role and this adapter's paths and rules; it
-keeps the coordinator's user conversation out of its return. Its `entrust:relay` wrappers run in the
-foreground like its Claude workers.
 
 ## DONE, RUNNING and the next report path
 

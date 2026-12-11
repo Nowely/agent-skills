@@ -13,7 +13,7 @@ waiting on CI, and no rerun of the suites, which run throughout development
 ([ADR-0003](decisions/0003-ship-releases-on-owner-request-without-waiting-on-ci.md)).
 The checks below take seconds. A CI result already known when the release starts, green or red, goes into the report;
 it does not hold the release. Token-spending or live checks (`fidelity.test.mjs --require-live`,
-`orchestrate-live.test.mjs`, `clarity` trigger runs, cross-plugin live probes) run only when the owner asks for them.
+`live.test.mjs`, `clarity` trigger runs, cross-plugin live probes) run only when the owner asks for them.
 
 ## 1. Prepare on the PR branch
 

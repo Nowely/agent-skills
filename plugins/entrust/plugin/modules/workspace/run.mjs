@@ -10,7 +10,7 @@ export const TEMP_KINDS = ["checks", "cleanup", "evals", "agents"];
 export const TEMP_OWNER = ".entrust-owner.json";
 export const TEMP_CONTEXT = ".entrust-run.json";
 export const PATH_KEY = /^[a-zA-Z0-9._-]+-[a-f0-9]{12}$/;
-export const KNOWN_ARTIFACTS = ["contract.md", "state.md", "plan.md", "card.md", "review.json", "answers.md", "scorecard.md"];
+export const KNOWN_ARTIFACTS = ["contract.md", "state.md", "plan.md", "review.json", "answers.md", "scorecard.md"];
 const CONTEXT_ENV = "ENTRUST_TEMP_CONTEXT";
 const component = (s) => typeof s === "string" && s.length > 0 && !s.includes("\0")
   && path.basename(s) === s && s !== "." && s !== "..";

@@ -42,7 +42,7 @@ into the user's request block:
 
 Require every subagent to wait for all shell commands to complete and return **â‰¤ 3â€“4 KB** in plain Markdown:
 
-- **Status:** `done` | `partial` | `blocked` (never mark an early-stopped run without a full check `done`).
+- **Status:** `done` | `partial` | `blocked` (never mark an early-stopped run without a full check `done`; an unexecuted decisive check is `unknown`, not refutation).
 - **Result:** 1-sentence conclusion + concise factual bullets with exact `path:line`, SHAs, and counts.
 - **Checks / Delta:** commands run with exit codes, env/parameter differences from the target scenario, and
   any permanent assertions removed or demoted.
@@ -62,6 +62,9 @@ Require every subagent to wait for all shell commands to complete and return **â
 - Follow [Step 3](../SKILL.md#3-execute-worker) for the brief, diff, checks, and authorized commit/push.
 - Rules: prefer `read`/`edit` over brittle regex/sed scripts; fix own shell/PATH mistakes silently; stop and
   report only on real target discrepancies (missing file/anchor, dirty VCS, unexpected SHA, failing test).
+- When sharing a checkout with parallel writers, never run checkout-wide VCS mutations (branch/revision switch,
+  stash, revert); if assigned an isolated checkout/worktree, report its path and leave landing and temporary
+  worktree cleanup to the coordinator.
 - Save `attempt-<n>.diff` (including new untracked files) and report both incremental and cumulative diff
   scope.
 
@@ -69,7 +72,7 @@ Require every subagent to wait for all shell commands to complete and return **â
 - Inputs: raw user goal, `<run>/contract.md` when present (preserving `Status` and provenance: verified facts may inform checks of existing behavior and verbatim owner-confirmed decisions are binding; never enforce open choices or analyst recommendations from a `draft`/`gaps` contract as required), final tree path, required checksâ€”no worker commentary.
 - Run the applicable checks scoped in the brief (mark non-applicable items `N/A` with reason; never expand
   past the agreed check depth):
-  1. Inventory of **tracked and untracked** changes (`git status --short` + diff against base).
+  1. Inventory of **tracked and untracked** changes (VCS status and diff against base, e.g. `git status --short` + `git diff`).
   2. For executable changes, the **default unflagged call** first, asserting behavior and key invariants/counts.
   3. Required test/typecheck/lint/read-back suite (pass the resolved `modules/workspace/capture-check.mjs` path and `--ledger <run>/ledgers/<id>.jsonl` per [workspace](../../../modules/workspace/README.md#capturing-command-checks) so verbose output lands in `<run>/checks/`).
   4. Test-coverage delta: explicitly list any permanent test or assertion deleted, trimmed, or replaced with a

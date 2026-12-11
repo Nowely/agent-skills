@@ -1,9 +1,9 @@
 # ADR-0012: Route mechanical single-worker edits by property and reserve executor term
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0018](0018-retire-orchestrate-skill.md)
 - **Date:** 2026-12-03
 - **Scope:** orchestrate
-- **Stands at:** [orchestrate SKILL.md](../plugin/skills/orchestrate/SKILL.md), [orchestrate roles.md](../plugin/skills/orchestrate/references/roles.md)
+- **Stands at:** no rule (retired with `orchestrate`; see [ADR-0018](0018-retire-orchestrate-skill.md))
 
 ## Context & Motivation
 

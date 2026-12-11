@@ -33,7 +33,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 // 4-core Linux run (protocol 131 s, opencode 105 s, agent-run 103 s, lock 84 s, worktree 66 s,
 // conformance 61 s, cli 43 s, review-page-browser 36 s, claude 15 s, cleanup 14 s, the rest a few seconds). The list is checked against the
 // directory, because a suite file nobody listed here would otherwise never run.
-const SUITES = ["protocol", "opencode", "opencode-owner", "agent-run", "lock", "worktree", "conformance", "cli", "review-page-browser", "claude", "main-proxy", "cleanup", "retro", "capture-check", "fidelity", "package", "agent-contract", "orchestrate", "attach-pasted", "status", "adapter-status", "advisor", "lint-draft", "card", "return", "run-lock", "run-workspace", "skill-check", "gate-checks", "review-eval", "review-report", "review-decisions", "review-page", "design-to-code", "orchestrate-live"];
+const SUITES = ["protocol", "opencode", "opencode-owner", "agent-run", "lock", "worktree", "conformance", "cli", "review-page-browser", "claude", "main-proxy", "cleanup", "retro", "capture-check", "fidelity", "package", "agent-contract", "coordinate", "attach-pasted", "status", "adapter-status", "advisor", "run-lock", "run-workspace", "skill-check", "review-eval", "review-report", "review-decisions", "review-page", "design-to-code", "live"];
 const onDisk = fs.readdirSync(HERE).filter((f) => f.endsWith(".test.mjs")).map((f) => f.slice(0, -".test.mjs".length));
 const unlisted = onDisk.filter((n) => !SUITES.includes(n)), missing = SUITES.filter((n) => !onDisk.includes(n));
 if (unlisted.length || missing.length) {

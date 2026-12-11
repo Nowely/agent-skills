@@ -14,4 +14,4 @@ Run suites covering what you changed from `plugins/entrust/` (each suite's heade
 - After changing the Codex driver, protocol fixture, or conformance suite: `node evals/conformance.test.mjs` (uses local Codex CLI; skipped in CI).
 - Full offline matrix: `node evals/run-all.mjs --skip-conformance`. PR CI runs it on Ubuntu; use it on a local
   Mac to verify macOS. CI on `main` and manual runs cover both OSes.
-- Live/token-spending gates (`fidelity.test.mjs --require-live`, `orchestrate-live.test.mjs`) run only on explicit request.
+- Live/token-spending gates (`fidelity.test.mjs --require-live`, `live.test.mjs`) run only on explicit request.

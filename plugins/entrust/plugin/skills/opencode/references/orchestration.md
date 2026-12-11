@@ -1,6 +1,6 @@
 # OpenCode workers in a plan
 
-Keep the workflow plan, roles and verification in the active workflow skill (`coordinate` or `orchestrate`), and
+Keep the workflow plan, roles and verification in the active workflow skill (`coordinate`), and
 model/provider policy in [shared adapter routing](../../../modules/adapter/README.md). Load this adapter only
 for an external OpenCode worker. The host proxy relays each `--run`; use its explicit follow-up mechanism
 when it can continue the native task, and use a fresh context only as the shared procedure requires.

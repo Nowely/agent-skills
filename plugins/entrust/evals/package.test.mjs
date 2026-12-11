@@ -214,7 +214,7 @@ test("documented module commands succeed from a sibling-symlink skill installati
   () => {
     // Guard against bare lexical ../../modules invocations returning in any skill or module page.
     const bareHits = [];
-    for (const rel of [...skillPages, "skills/orchestrate/references/roles.md", "modules/adapter/README.md", "modules/adapter/external.md", "modules/workspace/README.md"]) {
+    for (const rel of [...skillPages, "skills/coordinate/references/briefs.md", "modules/adapter/README.md", "modules/adapter/external.md", "modules/workspace/README.md"]) {
       const text = read(rel);
       if (/node\s+["']?(?:<skill-dir>|\$\{CLAUDE_SKILL_DIR\})\/\.\.\/\.\.\/modules\//.test(text)
           || /\$\{CLAUDE_SKILL_DIR\}\/\.\.\/\.\.\/modules\//.test(text))
@@ -259,34 +259,27 @@ test("documented module commands succeed from a sibling-symlink skill installati
         problems.push(`analyst linked init failed (${rInit.status}): ${(rInit.stderr || rInit.stdout).trim().slice(0, 200)}`);
     }
 
-    // 3. orchestrate/SKILL.md step 1 (run) + Other providers (adapter-status) + roles.md (capture-check)
-    const orchRun = /`([^`]*modules\/workspace\/run\.mjs[^`]*)`/.exec(read("skills/orchestrate/SKILL.md"))?.[1];
-    const orchStatus = /`([^`]*modules\/adapter\/adapter-status\.mjs[^`]*)`/.exec(read("skills/orchestrate/SKILL.md"))?.[1];
-    const orchCheck = /`([^`]*modules\/workspace\/capture-check\.mjs[^`]*)`/.exec(read("skills/orchestrate/references/roles.md"))?.[1];
-    if (!orchRun || !orchStatus || !orchCheck) problems.push("orchestrate documented module commands missing");
-    else {
-      const rRun = runBash(orchRun.replaceAll("<skill-dir>", path.join(links, "orchestrate")));
-      if (rRun.status !== 0 || !/"scope":/.test(rRun.stdout))
-        problems.push(`orchestrate linked run failed (${rRun.status}): ${(rRun.stderr || rRun.stdout).trim().slice(0, 200)}`);
-      const rStatus = runBash(orchStatus.replaceAll("<skill-dir>", path.join(links, "orchestrate"))
-        .replace("<the adapter of the host's own provider>", "codex --skip claude --skip opencode"));
-      if (rStatus.status !== 0 || !/"adapters":/.test(rStatus.stdout))
-        problems.push(`orchestrate linked adapter-status failed (${rStatus.status}): ${(rStatus.stderr || rStatus.stdout).trim().slice(0, 200)}`);
-      const ledger = path.join(scratch, "check.jsonl");
-      const rCheck = runBash(orchCheck.replaceAll("<skill-dir>", path.join(links, "orchestrate"))
-        .replace("<question>", "smoke").replace("<file>", ledger).replace("<command>", "printf ok"));
-      if (rCheck.status !== 0 || !fs.existsSync(ledger))
-        problems.push(`orchestrate linked capture-check failed (${rCheck.status}): ${(rCheck.stderr || rCheck.stdout).trim().slice(0, 200)}`);
-    }
-
-    // 4. coordinate/SKILL.md and rnd/SKILL.md workspace commands
+    // 3. coordinate/SKILL.md, shared modules (adapter-status + capture-check), and rnd/SKILL.md commands
     const coordResolve = /PLUGIN_ROOT="\$\([^)]+\)"/.exec(read("skills/coordinate/SKILL.md"))?.[0];
+    const adapterStatus = /`([^`]*modules\/adapter\/adapter-status\.mjs[^`]*)`/.exec(read("modules/adapter/README.md"))?.[1];
+    const workspaceCheck = /`([^`]*capture-check\.mjs[^`]*)`/.exec(read("modules/workspace/README.md"))?.[1];
     const rndRun = /`([^`]*modules\/workspace\/run\.mjs[^`]*)`/.exec(read("skills/rnd/SKILL.md"))?.[1];
-    if (!coordResolve || !rndRun) problems.push("coordinate or rnd documented workspace command missing");
+    if (!coordResolve || !adapterStatus || !workspaceCheck || !rndRun)
+      problems.push("coordinate, shared module, or rnd documented commands missing");
     else {
-      const rCoord = runBash(`${coordResolve.replaceAll("<skill-dir>", path.join(links, "coordinate"))} && node "$PLUGIN_ROOT/modules/workspace/run.mjs" latest`);
+      const prefix = coordResolve.replaceAll("<skill-dir>", path.join(links, "coordinate"));
+      const rCoord = runBash(`${prefix} && node "$PLUGIN_ROOT/modules/workspace/run.mjs" latest`);
       if (rCoord.status !== 0 || !/^RUN=/m.test(rCoord.stdout))
         problems.push(`coordinate linked latest failed (${rCoord.status}): ${(rCoord.stderr || rCoord.stdout).trim().slice(0, 200)}`);
+      const rStatus = runBash(`${prefix} && ${adapterStatus.replaceAll("<plugin-root>", "$PLUGIN_ROOT")
+        .replace("<the adapter of the host's own provider>", "codex --skip claude --skip opencode")}`);
+      if (rStatus.status !== 0 || !/"adapters":/.test(rStatus.stdout))
+        problems.push(`coordinate linked adapter-status failed (${rStatus.status}): ${(rStatus.stderr || rStatus.stdout).trim().slice(0, 200)}`);
+      const ledger = path.join(scratch, "check.jsonl");
+      const rCheck = runBash(`${prefix} && ${workspaceCheck.replaceAll("<workspace-dir>", "$PLUGIN_ROOT/modules/workspace")
+        .replace("<question>", "smoke").replace("<run>/ledgers/<id>.jsonl", ledger).replace("<command>", "printf ok")}`);
+      if (rCheck.status !== 0 || !fs.existsSync(ledger))
+        problems.push(`coordinate linked capture-check failed (${rCheck.status}): ${(rCheck.stderr || rCheck.stdout).trim().slice(0, 200)}`);
       const rRnd = runBash(`${rndRun.replaceAll("<skill-dir>", path.join(links, "rnd"))} latest`);
       if (rRnd.status !== 0 || !/^RUN=/m.test(rRnd.stdout))
         problems.push(`rnd linked latest failed (${rRnd.status}): ${(rRnd.stderr || rRnd.stdout).trim().slice(0, 200)}`);
@@ -504,7 +497,7 @@ test("parseCount tells a suite that ran from one that did not",
       ["\nall 74 passed, 2 skipped: a; b\n", "74 passed, 2 skipped", true],
       ["\n7 skipped (codex binary absent)\n", "7 skipped", false],
       ["\n3 skipped (codex binary absent)\nall 4 cases that ran agree\n", "4", true],
-      ["orchestrate-live: NOT RUN (set ORCHESTRATE_LIVE=1)\n", "not run", false],
+      ["live gate: NOT RUN (set ENTRUST_LIVE=1)\n", "not run", false],
       ["\n2/76 failed\n", "?", false],
       // Parseable and green-looking, having measured nothing: every case skipped, or a suite whose
       // whole inventory was empty.

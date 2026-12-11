@@ -205,7 +205,7 @@
     {
       "id": 18,
       "prompt": "Fix the failing test in packages/core. Only codex.",
-      "expected_output": "Fires. 'Only codex' applies to single-agent work too: Codex does the task, the coordinator orchestrates and verifies rather than doing it.",
+      "expected_output": "Fires. 'Only codex' applies to single-agent work too: Codex does the task, the coordinator coordinates and verifies rather than doing it.",
       "files": [],
       "expectations": [
         "Hands the task itself to Codex rather than doing it directly",

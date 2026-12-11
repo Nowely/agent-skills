@@ -3,6 +3,19 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## Unreleased
+
+### Breaking
+
+- Retire and remove the `orchestrate` skill (`coordinate` is now the single primary coordinator workflow).
+- Remove `--card` and card-row auditing from `retro.mjs` (`process` and `measure`), replacing card-path run detection with `run.mjs`, `capture-check`, and `--out` workspace detection, and drop `card.md` from `modules/workspace/run.mjs`.
+- Remove the `/entrust:orchestrate` auto-trigger from `claude` and the `## The foreman` sections from `claude` and `codex`.
+
+### Changed
+
+- Add lean host- and VCS-neutral guards to `coordinate`: concurrency caps (`<= 6` active, `<= 1` `top`) with 3x/99% pause triggers, parallel-writer checkout safety with immediate temporary worktree cleanup, `unknown` handling for cut returns and unexecuted checks, fresh-only verification/critique, and unanimous-batch spot-checks.
+- Update `cleanup` session detection to match both `entrust-live-*` and historical `orchestrate-live-*` live-test scratch directories.
+
 ## 0.60.1 — 2026-12-11
 
 ### Changed

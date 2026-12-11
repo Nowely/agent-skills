@@ -2,8 +2,8 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-04
-- **Scope:** review, orchestrate
-- **Stands at:** [review SKILL.md](../plugin/skills/review/SKILL.md), [review plan.md](../plugin/skills/review/references/plan.md), [review skill.md](../plugin/skills/review/references/skill.md), [review agents.md](../plugin/skills/review/references/agents.md), [orchestrate roles.md](../plugin/skills/orchestrate/references/roles.md)
+- **Scope:** review
+- **Stands at:** [review SKILL.md](../plugin/skills/review/SKILL.md), [review plan.md](../plugin/skills/review/references/plan.md), [review skill.md](../plugin/skills/review/references/skill.md), [review agents.md](../plugin/skills/review/references/agents.md)
 
 ## Context & Motivation
 

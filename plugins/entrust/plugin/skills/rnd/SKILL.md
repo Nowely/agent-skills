@@ -50,8 +50,7 @@ Each is fresh: it wrote none of the work, gets paths and no summary, and never t
   plan names it as an option, with what it could show, and the user's yes starts it.
 - Map `Tier` through the active host's adapter ([Claude](../claude/references/models.md),
   [Codex](../codex/references/models.md)): a fixed question against files takes `cheap`; a read of a whole text or
-  design, or of what will be published, takes `top`. A model the user names replaces either. When `orchestrate` is
-  loaded too, this table rules its own rows and `orchestrate`'s defaults the other roles.
+  design, or of what will be published, takes `top`. A model the user names replaces either.
 
 | Agent | Runs when | Start | Tier | Brief |
 |---|---|---|---|---|
