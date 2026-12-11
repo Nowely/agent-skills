@@ -388,12 +388,23 @@ test("analyst SKILL.md fulfills mode, agent, workspace, and contract interface i
     return failed ? failed[1] : true;
   });
 
-test("shared adapter and workspace modules own their READMEs and removed skills stay absent",
-  "shared runtime and workspace contracts must live under modules/ as non-skill modules without resurrecting removed skill wrappers",
+test("shared modules own their READMEs, stay indexed in README/DESIGN, and removed skills stay absent",
+  "every non-skill module under modules/ must have a README.md linked from plugin/README.md and DESIGN.md (in checkout), without resurrecting removed skill wrappers",
   () => {
+    const modulesDir = path.join(ROOT, "modules");
+    const moduleNames = fs.readdirSync(modulesDir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort();
+    const pluginReadme = fs.readFileSync(path.join(ROOT, "README.md"), "utf8");
+    const designPath = path.resolve(ROOT, "..", "DESIGN.md");
+    const designDoc = fs.existsSync(designPath) ? fs.readFileSync(designPath, "utf8") : null;
     const wsReadme = fs.readFileSync(path.join(ROOT, "modules/workspace/README.md"), "utf8");
     const adapterReadme = fs.readFileSync(path.join(ROOT, "modules/adapter/README.md"), "utf8");
     const checks = [
+      [moduleNames.includes("adapter") && moduleNames.includes("workspace"), `expected adapter and workspace modules, found: ${moduleNames.join(", ")}`],
+      ...moduleNames.flatMap((name) => [
+        [fs.existsSync(path.join(modulesDir, name, "README.md")), `modules/${name}/README.md is missing`],
+        [pluginReadme.includes(`modules/${name}/README.md`), `plugin/README.md does not link modules/${name}/README.md`],
+        ...(designDoc !== null ? [[designDoc.includes(`plugin/modules/${name}/README.md`), `DESIGN.md does not document plugin/modules/${name}/README.md`]] : []),
+      ]),
       [!fs.existsSync(path.join(ROOT, "skills/keeper")), "skills/keeper should be removed"],
       [!fs.existsSync(path.join(ROOT, "skills/swarm")), "skills/swarm should be removed"],
       [!fs.existsSync(path.join(ROOT, "skills/orchestrate")), "skills/orchestrate should be removed"],
