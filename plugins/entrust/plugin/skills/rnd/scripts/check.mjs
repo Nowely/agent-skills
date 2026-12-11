@@ -92,6 +92,8 @@ export function frontmatter(file) {
 }
 
 function scalar(raw, line) {
+  // A plain null or a comment in place of a value leaves the field without text.
+  if (raw.startsWith("#") || /^(?:~|null|Null|NULL)$/.test(raw)) return null;
   if (raw.startsWith('"')) {
     try { return JSON.parse(raw); } catch { throw new Error(`line ${line}: unsupported double-quoted scalar`); }
   }
@@ -137,11 +139,14 @@ export function targets(file) {
   return found;
 }
 
+// Capture only the destination. A quoted or parenthesized title belongs to the link, outside its path and anchor.
+const LINK_DESTINATION = /\]\(([^)\s]*)(?:[ \t]+(?:"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|\((?:[^()\\\n]|\\.)*\)))?[ \t]*\)/g;
+
 // Every inline link that is not a URL: its target as written, its line, and the path it names.
 export function links(file) {
   const text = prose(read(file));
-  return [...text.matchAll(/\]\(([^)\s]+)\)/g)]
-    .filter(([, target]) => !/^[a-z][a-z0-9+.-]*:/i.test(target))
+  return [...text.matchAll(LINK_DESTINATION)]
+    .filter(([, target]) => target && !/^[a-z][a-z0-9+.-]*:/i.test(target))
     .map((m) => {
       const [path_, anchor] = m[1].split("#");
       let dest = file;
@@ -302,7 +307,7 @@ export function rules(skills, rel = (p) => p) {
 // and changed values are verified by the dispositions reader of step 7. The script cannot tell whether a quote still
 // says what the lost line said, whether two facts inside one part both went somewhere, nor whether the messages file
 // is the user's.
-const collapse = (s) => s.replace(/\]\([^)\s]*\)/g, "]").replace(/[\s`*|]+/g, " ").trim().toLowerCase();
+const collapse = (s) => s.replace(LINK_DESTINATION, "]").replace(/[\s`*|]+/g, " ").trim().toLowerCase();
 const onlyLinks = (line) => !/[\p{L}\p{N}]/u.test(line.replace(/\[[^\]]*\]\([^)]*\)/g, ""));
 const WORD = /[\p{L}][\p{L}'’-]*/gu;
 const longWords = (s) => new Set((collapse(s).match(WORD) ?? []).filter((w) => w.length >= 4));

@@ -38,9 +38,10 @@ Use host-native subagents by default. When the user explicitly names a non-nativ
   `strong`/`top` tasks (`analyst`, code `worker`, deep `scout`, `critic`), and inherit coordinator effort or at least `medium`
   for `cheap` roles—never let subagents silently default to `low`.
 - **Team bounds & escalation:** Agree the team, tiers/models, and concurrency cap (`<= 6` active agents, `<= 1` `top`
-  at a time) once at plan approval rather than per launch; confirm with the owner before stepping above the agreed
-  cheapest tier (`strong`/`top`), exceeding the cap, or switching providers. Pause and check with the owner if a batch
-  grows to ~3× expected scope or a host quota nears ~99%.
+  at a time) with the owner once before the first launch, including discovery and any pre-plan `critic`. Reuse
+  existing approval within its scope. Confirm any higher tier, increase in the cap, or provider switch before launch.
+  Step 2 still requires approval of the implementation plan. Pause and check with the owner if a batch grows to
+  ~3× expected scope or a host quota nears ~99%.
 - Never silently substitute an unavailable model the user explicitly requested (ask with alternatives). If subagent
   delegation is unavailable, explicitly report that independent verification/critique did not run.
 - `default`: started when its step condition holds under the workflow below (Step 4 skips `verifier` and `critic` on

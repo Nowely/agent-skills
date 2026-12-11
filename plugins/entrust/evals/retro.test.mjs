@@ -799,15 +799,20 @@ test("Q2 quotes checks supplied at and role, rejects subagent briefs as owner qu
     write(path.join(dupRun, "corpus", "turns.jsonl"), [
       JSON.stringify({ t: "T1", line: 2, role: "assistant", text: "ship the fix today" }),
       JSON.stringify({ t: "T2", line: 5, role: "user", text: "ship the fix today" }),
+      JSON.stringify({ t: "T3", line: 1, role: "assistant", text: "We should publish the draft now" }),
+      JSON.stringify({ t: "T3", line: 2, role: "user", text: "We should not publish the draft now" }),
     ]);
     const epDup = draft("episodes-q2-dup.jsonl", [
       { id: "later-owner", quote: "ship the fix today", at: "T2:5", role: "owner" },
       { id: "role-only-owner", quote: "ship the fix today", role: "owner" },
       { id: "role-mismatch-only", quote: "ship the fix today", role: "tool_error" },
+      { id: "negated", quote: "We should publish the draft now", at: "T3:2", role: "owner" },
+      { id: "negated-role", quote: "We should publish the draft now", role: "owner" },
+      { id: "near-only", quote: "We should not publish this draft now", at: "T3:2", role: "owner" },
     ].map((e) => JSON.stringify(e)).join("\n"));
     const rDup = await run(["quotes", "--run", dupRun, "--episodes", epDup]);
     if (rDup.code !== 0) return `dup exit ${rDup.code}: ${rDup.err.slice(0, 200)}`;
-    if (rDup.out.trim() !== "QUOTES=3 EXACT=2 NEAR=0 MISSING=0 MISMATCH=1") problems.push(`dup printed ${rDup.out.trim()}`);
+    if (rDup.out.trim() !== "QUOTES=6 EXACT=2 NEAR=1 MISSING=0 MISMATCH=3") problems.push(`dup printed ${rDup.out.trim()}`);
     const dupRes = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(dupRun, "ledger", "quotes-episodes-q2-dup.json"), "utf8")).results.map((x) => [x.id, x]));
     if (dupRes["later-owner"].verdict !== "exact" || dupRes["later-owner"].at !== "T2:5" || dupRes["later-owner"].role !== "user")
       problems.push(`later-owner: ${JSON.stringify(dupRes["later-owner"])}`);
@@ -815,6 +820,13 @@ test("Q2 quotes checks supplied at and role, rejects subagent briefs as owner qu
       problems.push(`role-only-owner: ${JSON.stringify(dupRes["role-only-owner"])}`);
     if (dupRes["role-mismatch-only"].verdict !== "mismatch" || JSON.stringify(dupRes["role-mismatch-only"].mismatch) !== '["role"]' || dupRes["role-mismatch-only"].role !== "assistant")
       problems.push(`role-mismatch-only: ${JSON.stringify(dupRes["role-mismatch-only"])}`);
+    for (const id of ["negated", "negated-role"]) {
+      const hit = dupRes[id];
+      if (hit.verdict !== "mismatch" || hit.text_verdict !== "exact" || hit.at !== "T3:1" || hit.role !== "assistant"
+          || hit.mismatch.join(",") !== (id === "negated" ? "at,role" : "role")) problems.push(`${id}: ${JSON.stringify(hit)}`);
+    }
+    if (dupRes["near-only"].verdict !== "near" || dupRes["near-only"].at !== "T3:2")
+      problems.push(`near-only: ${JSON.stringify(dupRes["near-only"])}`);
     return problems.length === 0 || problems.join("; ");
   });
 
@@ -1568,8 +1580,8 @@ test("run-dir detection covers non-canonical run.mjs subcommands, $(...) --run a
       const o = p.json.totals.audits.contract.outsideWrites;
       if (expect === "unavailable") {
         if (!o.unavailable || o.count !== null) problems.push(`${tag}: expected unavailable, got ${JSON.stringify(o)}`);
-      } else if (o.count !== expect) {
-        problems.push(`${tag}: expected outsideWrites=${expect}, got ${JSON.stringify(o)}`);
+      } else if (o.count !== expect || o.at[0] !== `T1:${rows.length - 1}`) {
+        problems.push(`${tag}: expected ${expect} outside write at the last Write, got ${JSON.stringify(o)}`);
       }
     };
     const cases = [
@@ -1578,7 +1590,9 @@ test("run-dir detection covers non-canonical run.mjs subcommands, $(...) --run a
       ["3", ['node "$PLUGIN_ROOT/modules/workspace/run.mjs" list', "| Run | Artifacts |\n| --- | --- |\n| /custom/ws-list | plan.md |\n"], "/custom/ws-list/plan.md"],
       ["4", ['node "$PLUGIN_ROOT/modules/workspace/run.mjs" run', '{"scope":"/custom/ws-run","artifacts":[]}\n'], "/custom/ws-run/plan.md"],
       ["5", ['RUN="$(node "$PLUGIN_ROOT/modules/workspace/run.mjs" init --run /custom/ws-arg)"', ""], "/custom/ws-arg/plan.md"],
-      ["6", ['node /p/capture-check.mjs --ledger /custom/ws-ledger/./ledgers/W1.jsonl -- ls', "ok\n"], "/custom/ws-ledger/plan.md"],
+      ["6", ['node /p/capture-check.mjs --ledger /custom/ws-ledger/./ledgers/W1.jsonl -- ls',
+        "LABEL=ls\nLOG=/custom/ws-ledger/checks/check-Ab12Cd/check-ls.12345678.log\nLINES=0\nBYTES=0\nEXIT=0\n"], "/custom/ws-ledger/plan.md"],
+      ["7", [`cat ${RUN7}/plan.md`, "the plan"], `${RUN7}/state.md`],
     ];
     for (const [id, trigger, insideFile] of cases) {
       await checkSession(`pos${id}`, [
@@ -1592,8 +1606,20 @@ test("run-dir detection covers non-canonical run.mjs subcommands, $(...) --run a
       ['git diff plugins/entrust/plugin/modules/workspace/run.mjs', "RUN=/custom/fake\n"],
       ["echo 'RUN=\"$(node \"$PLUGIN_ROOT/modules/workspace/run.mjs\" init)\"'", "/custom/fake\n"],
       ['node "$PLUGIN_ROOT/modules/workspace/run.mjs" init', "/custom/fake\n", { error: true }],
+      ['node /p/run.mjs init --run /project', "missing run record", { error: true }],
+      ['RUN="$(node /p/run.mjs init)" && pwd', "/project\n"],
+      ['RUN="$(node /p/run.mjs init --run /project || pwd)" && echo "$RUN"', "/project\n"],
+      ['echo --ledger /project/ledgers/check.jsonl', "--ledger /project/ledgers/check.jsonl"],
+      ['node /p/capture-check.mjs --summary --ledger /project/ledgers/check.jsonl', "CHECKS=0"],
       [{ tool: "Write", input: { file_path: "/project/outside.md", content: "x" } }],
     ], "unavailable");
+    // The ledger is external. Only the receipt tells us where capture-check actually stored its log.
+    await checkSession("receipt8", [
+      ['node /p/capture-check.mjs --ledger /project/ledgers/check.jsonl -- ls',
+        "LABEL=ls\nLOG=/custom/actual/checks/check-Ab12Cd/check-ls.12345678.log\nLINES=0\nBYTES=0\nEXIT=0\n"],
+      [{ tool: "Write", input: { file_path: "/custom/actual/plan.md", content: "x" } }],
+      [{ tool: "Write", input: { file_path: "/project/outside.md", content: "x" } }],
+    ], 1);
     return problems.length === 0 || problems.join("; ");
   });
 
