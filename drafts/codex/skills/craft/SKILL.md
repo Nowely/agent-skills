@@ -1,72 +1,100 @@
 ---
 name: craft
 description: >-
-  Architectural design, implementation, testing, and diff self-review for codebase changes. Use when adding
-  features, fixing bugs, changing contracts, or refactoring code. Not for pure Q&A, read-only explanations,
-  prose/documentation-only rewrites, or standalone code reviews.
+  Architectural design, implementation, testing, and diff verification for codebase changes. Use when adding
+  features, fixing bugs, changing contracts, or refactoring code. Not for pure Q&A, prose/documentation-only
+  rewrites, or standalone code reviews.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 license: MIT
 ---
 
-Optimize for **minimum system complexity after the change**, not minimum lines in the current diff. A small local patch that routes around a broken boundary, duplicates truth, or drags state through intermediate layers is technical debt—escalate the architectural boundary instead of silently coding around it.
+## Mode gate
+
+Select the matching mode before starting so orchestration never collides with workflow skills:
+
+- **Coordinator inside `$entrust:coordinate`:** Apply **Design standard** and Step 2 architectural tension / Stop & Escalate checks during planning. Let `$entrust:coordinate` govern discovery, subagent delegation, verification, and critique (skip Steps 1, 3, 4, and 5 here).
+- **Delegated coding worker** (spawned by `$entrust:coordinate` or an ad-hoc parent): Apply **Design standard**, **Step 3 (Implement)**, **Step 4 (Tests)**, and **Step 5.1 (Cumulative diff & deletion pass)** strictly within your brief's scope. Do not run extra discovery, emit `Design Sketch` or `Apply?`, spawn subagents, or change your brief's return contract; if a Step 2 Stop & Escalate trigger fires inside your brief, report it to the coordinator/parent as a finding or blocker instead of routing around it.
+- **Solo mode** (coding directly with the user outside `$entrust:coordinate`): Follow **Design standard** and **Steps 1–5**.
+
+## Design standard
+
+Cleanest means the lowest ongoing cost to read and change—minimal change amplification, cognitive load, and unknown unknowns—each rule owned once, every concept earning its place. It does **not** mean the smallest diff or fewest files/functions.
+
+1. **One owner per rule:** avoid shotgun surgery; do not merge look-alike code serving different rules that change apart.
+2. **One reason to change per unit:** avoid mode parameters switching a unit between unrelated contracts; ordered rules reading only their own inputs may stay together.
+3. **Rules do not talk through shared state:** avoid later assignments overwriting earlier ones or flags one rule sets and another tests (ordered guards with early returns are fine).
+4. **Decisions apart from effects:** separate pure decision logic from writes, requests, counters, or timers when reading or testing it would require faking effects.
+5. **A boundary hides a decision:** prefer deep modules (a likely change stays inside without changing callers) over shallow forwarding wrappers; keep simple rules inline.
+6. **Interfaces hide internals:** callers must not inspect partial flags or private formats; units must not unexpectedly mutate caller arguments or shared objects.
+7. **Phases own their knowledge:** split read/parse/decide/write only when each phase reads only the prior result—not two phases sharing format secrets.
+8. **Fewest concepts:** weigh every mechanism, layer, and state field against what existing code, inputs, and contracts already provide.
+9. **No speculative generality:** options, modes, registries, or configs require a concrete need in the task or code (one caller alone is not a defect).
+10. **Trust the contract; check at the boundary:** validate at untrusted boundaries; skip runtime paranoia inside guaranteed static/type boundaries.
+11. **Dependencies point one way:** no cycles, no lower layer knowing a higher one, no caller depending on callee internals.
+12. **Names say what:** a unit that is hard to name or needs "and" usually holds two jobs.
 
 ## 1. Orient before designing
 
-Input: user request and repository. Output: owning boundary, caller/variant map, and 1–2 precedent files.
+Input: user request and repository. Output: owning boundary, caller/variant/sibling map, and 1–2 precedent files.
 
 1. **Find the natural owner:** Locate the module, layer, or contract that owns the data or invariant—not merely the nearest call site where a patch would compile.
-2. **Enumerate callers and variants:** Identify the required behavior and its source. Check sibling variants/modes of the same entity in the data contract and handle every variant that can carry the data—or list excluded variants explicitly in the plan—unless the source restricts scope. Before claiming a capability already works or finalizing a `Change Plan`, search for every caller, screen, and consumer of the affected API, data, or component within the feature boundary; never extrapolate from one path or prompt example to its siblings.
-3. **Anchor on precedent and reuse:** Trace data flow and read 1–2 closest well-structured sibling files to match the repository's abstraction level, placement, and conventions—follow sound precedent, or flag local debt in the proposal instead of cloning legacy monoliths or deeply nested helpers hoisted after `return`. Before proposing a new file, mechanism, or interface change, check existing counterparts and standard/native primitives; reuse or extend them unless you can name the required behavior they cannot express.
+2. **Enumerate callers, variants, and sibling defects:** Search all **direct callers** and **all callers of any shared helper or contract you may touch**, plus sibling variants/modes of the entity in the data contract. Handle every variant that can carry the data—or list excluded variants explicitly—unless the source restricts scope. If a discovered pre-existing defect breaks the same requested capability on a sibling screen, caller, or flow, surface the user-visible gap now for an explicit scope decision instead of burying it later.
+3. **Anchor on precedent and reuse:** Trace data flow and read 1–2 closest well-structured sibling files to match abstraction level, placement, and local conventions—flag local debt in the proposal instead of cloning legacy monoliths or helpers hoisted after `return`. Before proposing a new file, mechanism, or interface change, search existing counterparts and native/platform primitives; reuse or extend them unless you can name the required behavior they cannot express.
 
 ## 2. Design Sketch & Stop-and-Escalate Triggers
 
-Input: Step 1 facts. Output: a compact Design Sketch placed before the file list in `Change Plan`, or an architectural escalation before writing code.
+Input: Step 1 facts. Output: a compact Design Sketch before the file list in `Change Plan`, or an architectural escalation before writing code.
 
-Write a short **Design Sketch** (10 lines max):
-- **Owner & flow:** the owning boundary and end-to-end data flow in 3–5 steps (`Input → Transform → Output`).
-- **Reused vs. new:** existing helpers/primitives reused, plus the exact required behavior existing code cannot express for any new file or interface.
-- **`Not built`:** inferred or unrequested mechanisms (fallbacks, retries, compatibility flags, future-proofing, extra options) excluded unless backed by a requirement or a verified failure.
-- **`Architectural tension`:** mandatory line (write `none` only after checking). Name any existing contract, shared helper, or layer boundary that the cleanest implementation collides with.
+- **Generalize to the owning contract:** Derive behavior from the owning contract/invariant rather than hardcoding around a single prompt example, without adding requirements outside the contract.
+- **Design Sketch (1 concise line per item):**
+  - `Owner & flow:` owning boundary and end-to-end data flow in 3–5 steps (`Input → Transform → Output`).
+  - `Reused vs. new:` reused counterparts, and the exact required behavior existing code cannot express for any new file or interface.
+  - `Not built:` inferred mechanisms (fallbacks, retries, compatibility flags, future-proofing) excluded unless backed by a requirement or verified failure.
+  - `Architectural tension:` mandatory line (`none` only after checking)—name any existing contract, shared helper, or layer boundary the cleanest design collides with.
 
-**Stop & Escalate Triggers (override narrow-scope compliance):** Never silently modify an unrelated shared contract or adjacent domain, **but** if staying inside a narrow local scope triggers any row below, stop before coding and present two options — *(A) clean change at the owning layer* vs *(B) local workaround and its concrete cost* — with a recommendation:
+**Stop & Escalate Triggers:** Never silently modify an adjacent domain or a **shared helper/contract used by existing callers** without listing its callers and getting explicit approval (surface pre-existing shared-helper defects instead of silently altering their behavior). Conversely, if staying inside a narrow local scope triggers any row below, **stop before coding** and present two concrete options — *(A) clean change at the owning layer* vs *(B) local workaround and its concrete cost* — with a recommendation:
 
 | Trigger | Observable symptom | Escalate before coding |
 | --- | --- | --- |
-| **Pass-through plumbing** | An argument, flag, or context travels through `>= 2` intermediate layers that do not use it | Propose where this data/contract should live so middle layers stay unaware of it |
-| **Routing around a neighbor** | New code re-parses, wraps, adapts, or duplicates state solely because an upstream/sibling interface is awkward | Compare fixing the upstream contract vs. keeping a local adapter |
+| **Interface-widening plumbing** | Intermediate layers must forward or widen interfaces for state outside their responsibility (except thin wrappers matching sound local precedent) | Propose where the state/contract should live so middle layers stay unaware |
+| **Routing around a neighbor** | New code re-parses, wraps, adapts, or duplicates state solely because an upstream/sibling contract or shared helper is awkward | Compare fixing the owning contract/helper (with its callers) vs. a local adapter |
 | **Glue outweighs logic** | Wrappers, mappers, intermediate types, or defensive guards exceed the actual domain logic | Re-examine the entry point or data representation |
-| **Unbacked requirement** | A branch, fallback, retry, compatibility flag, or abstraction has no direct trace to the request, contract, or a verified failure | Move to `Not built` unless the owner explicitly selects it |
-| **Broken narrative** | The end-to-end data flow cannot be stated cleanly in 3–5 steps without special-case caveats | Escalate which boundary or state model needs simplification first |
+| **Unbacked requirement** | A branch, fallback, retry, compatibility flag, or abstraction has no trace to the request, contract, or a verified failure | Move to `Not built` unless the owner explicitly selects it |
+| **Broken narrative** | End-to-end data flow cannot be stated cleanly in 3–5 steps without special-case caveats | Simplify the boundary or state model before coding |
 
-**Granular justifiability test:** Inspect every independently omittable surface, file, hunk, parameter, or setup step: *"Which approved requirement, integration, or verification fails without it?"* Treat the rest as optional or out of scope—never bundle optional hardening or preferences into required steps. Whenever a plan pivots entry point, consumer, or scope (e.g., modifying an existing endpoint → adding a new one), re-justify every carried-over parameter, compatibility branch, and new file from scratch; the default unflagged call must directly achieve the primary goal. When asked why an item is included, state first whether it is required for the goal.
+- **Escalation vs. `Change Plan`:** An escalation replaces `Change Plan` and ends with `Next:` until the owner selects A or B. If an option is compact enough to approve in one word, include its concrete target files, affected shared-helper callers, verification criteria, exclusions, and blast-radius flag inline under that option; choosing an option without full inline targets proceeds to `Change Plan` → `Apply?`.
+- **Plan pivots:** Whenever entry point, consumer, or scope pivots (e.g., modifying an existing endpoint → adding a new one), re-justify every carried-over parameter, compatibility branch, and new file from scratch; the default unflagged call must directly achieve the primary goal.
 
 ## 3. Implement for the human reader
 
 Input: approved plan and Design Sketch. Output: clear, minimal-complexity code.
 
-1. **Direct first implementation & root cause:** Deliver the clearest direct implementation of the agreed behavior and constraints. Fix the underlying defect; never apply speculative patches or defensive workarounds to mask unknown behavior. Present optional mechanisms separately (naming the consumer input or contract case, evidence of expected benefit, and added complexity) and include them only when approved. If a dependency forces a workaround, call out the constraint and the change that would remove it before committing to that design.
-2. **Conceptual simplicity ≠ fewer lines:** Never use dense one-liners, shortened names, or minified formatting as substitutes for simplicity. Split new or changed logic by responsibility, lifecycle, or reason to change—never by arbitrary line count. Keep entry points readable top-to-bottom in ~30 seconds as a short pipeline of pure, module-private helpers; prefer one per-item state object over parallel index arrays, and avoid side-effect `.map()` loops or multi-level nested closures.
-3. **Trust contracts, skip type gymnastics:** Model types and state for a human reader, not a proof assistant. Trust surrounding TypeScript/language contracts instead of scattering runtime paranoia guards, prefer native primitives (e.g., `Promise.allSettled`, inferred types) over custom Result wrappers or chains of intermediate local types, and trade clever type gymnastics (like `?: never`) for readability unless strict mutual exclusion is required. Verify input assumptions against the producer or contract; derive fallbacks and defaults from the requirement.
-4. **Minimal interface surface:** Prefer caller-side composition over pushing single-caller flags or redundant presence booleans (when data already governs behavior) into shared interfaces. Reuse authoritative shared rules, keeping independent enforcement only at required boundaries. Never invoke adapters or helpers with dummy inputs solely for side effects.
-5. **Intentional comments:** Comment only what code cannot convey (external contracts, non-obvious invariants or reasons)—never narrate what the code does.
-6. **Scope vs. sibling defects:** Never silently refactor, reformat, or fix truly unrelated pre-existing issues; flag them and non-blocking ideas in the closing summary. **Pre-existing does not mean unrelated:** if a discovered defect breaks the same requested capability on a sibling screen, caller, or flow, do not bury it as a footnote—surface the user-visible gap and ask for an explicit scope decision before reporting ready.
+1. **Direct root-cause implementation & anti-ratchet:** Deliver the clearest direct implementation of the agreed behavior. Fix the underlying defect; never apply speculative patches or defensive workarounds to mask unknown behavior. When a review or test finds a bug in new code, check first whether deleting or simplifying the construction that caused it is cleaner than stacking another patch and test. Present optional mechanisms separately (consumer input/contract case, evidence of benefit, added complexity). If a mid-edit dependency constraint forces a workaround, pause and escalate via Step 2 before committing to it.
+2. **Conceptual simplicity ≠ fewer lines:** Avoid code-golf, dense one-liners, shortened names, and arbitrary line-count splits. Keep entry points readable top-to-bottom in ~30 seconds as a short pipeline of cohesive, module-private helpers.
+3. **Concrete smells to avoid (unless needed and justified):**
+   - runtime paranoia guards inside trusted TypeScript/static boundaries (verify assumptions against the producer/contract instead; derive fallbacks/defaults from the requirement);
+   - custom Result wrappers, chains of intermediate local types, or `?: never` type gymnastics (use native primitives such as `Promise.allSettled` and inferred types unless strict mutual exclusion is required);
+   - parallel index arrays (prefer one per-item state object), side-effect `.map()` loops, multi-level nested closures, or helpers hoisted after `return`;
+   - single-caller flags or redundant presence booleans pushed into shared interfaces (prefer caller-side composition; reuse authoritative shared rules and keep independent enforcement only at required boundaries);
+   - never invoke adapters or helpers with dummy inputs solely for side effects.
+4. **Intentional comments:** Comment only what code cannot convey (external contracts, non-obvious invariants or reasons)—never narrate what the code does.
 
 ## 4. Tests
 
 Input: implemented change and requirement/contract. Output: compact, discriminating regression coverage.
 
-1. **Extend existing suites:** Search for existing test suites by target symbol/module and apply local conventions (naming, placement, reuse); extend existing suites unless a concrete constraint requires a new one. Keep tests compact and boundary-focused (parameterized cases / shared builders over copy-pasted mock boilerplate).
-2. **Independent & non-example assertions:** Derive expectations independently of the implementation (a reviewed fixed baseline counts when preserving behavior); every added or changed assertion must fail if its target regression occurs. Include at least one boundary or non-prompt input case so fixes are not hardcoded around the prompt's example. Assert exact calls, order, and payload fields where the requirement depends on them.
-3. **Trim & report coverage changes:** Before handoff, trim fixtures and repeated expectations that catch no additional regression. When deleting, trimming, or demoting permanent tests/assertions (including replacing them with temporary checks), explicitly report every assertion or behavior that lost permanent coverage instead of citing remaining pass counts.
+1. **Extend existing suites:** Search existing test suites by target symbol/module and apply local conventions (naming, placement, reuse); extend existing suites unless a concrete constraint requires a new one. Keep tests compact and boundary-focused (parameterized cases / shared builders over copy-pasted mock boilerplate).
+2. **Independent, discriminating assertions:** Derive expectations from the requirement/contract rather than mirroring the implementation (a reviewed fixed baseline counts when preserving behavior); every added or changed assertion must fail if its target regression occurs. Cover contract boundaries beyond the single prompt example, and assert exact calls, order, and payload fields where required.
+3. **Trim & report coverage loss:** Trim fixtures and repeated assertions that catch no additional regression. Explicitly report every permanent test or assertion deleted, trimmed, or demoted (including replacement by temporary checks) instead of citing remaining pass counts.
 
-## 5. Deletion-first cumulative self-review
+## 5. Deletion-first cumulative check & fresh critic gate
 
-Input: full cumulative branch diff against base (tracked and untracked files). Output: pruned diff and compact verification trace.
+Input: full cumulative branch diff against base (tracked and untracked files). Output: pruned diff, optional fresh-critic offer (solo mode), and compact trace.
 
-1. **Audit against base:** Review the cumulative branch diff against base: verify the default unflagged call directly achieves the primary goal, every new file and placement matches sibling precedents, every changed file and surface maps to an approved requirement, and every changed surface has valid delta verification.
-2. **Run the deletion pass:** Prune leftover flags, parameters, wrapper layers, or indirections superseded by later edits. When a review or test finds a bug in new code, check first whether deleting or simplifying the construction that caused it is cleaner than stacking another patch and test. Fix in-scope findings; route out-of-scope issues via approval rules.
-3. **Include a 3-line verification trace** in the handoff message:
-   - `Callers/variants:` searched boundary and any explicit exclusions.
-   - `Reused vs. new:` existing counterparts reused and justification for any new surface.
-   - `Cumulative diff:` net branch scope checked against base, plus any unverified gaps or non-blocking pre-existing issues.
+1. **Cumulative diff & deletion pass:** Audit the full branch diff against base: confirm the default unflagged call achieves the primary goal, every new file and placement matches sibling precedents, and every changed surface maps to an approved requirement. Prune leftover flags, parameters, wrapper layers, or indirections superseded by later edits, applying Step 3.1's anti-ratchet rule to bugs in new code. Fix in-scope findings; route the rest via `AGENTS.md` Sections 2 and 3.
+2. **Offer a fresh-context critic (Solo mode only):** On non-trivial changes (`>= 3` files, a new file/abstraction, a shared-helper/contract edit, or a 2nd+ fix round), launching a critic is an open workflow choice under `AGENTS.md` Section 2 (never auto-spawn under `Advance while authorized`). Complete verified edits and any delegated draft PR push first, then propose one concrete default in `Next:`: run **one** fresh read-only critic (`>= Sol` tier—prefer `Astra`/top, never weaker than the author), noting user-invoked `$entrust:review` (short mode) as an alternative. Give the critic only the raw user goal, cumulative diff, 1–2 precedent files, and this skill's Design standard, requiring a closed-set verdict (`approve` | `simplify` | `reject`) backed by code citations; resolve `simplify`/`reject` findings by fixing/simplifying in-scope issues or escalating unresolved material choices before closing. If a solo task enters a 2nd+ fix round with a growing diff or scope drift, offer a fresh read-only direction critic to zoom out before another edit pass.
+3. **Verification trace** (Solo mode, paired with `AGENTS.md` Section 1 delta proof):
+   - `Callers/variants:` searched boundary and explicit exclusions.
+   - `Reused vs. new:` reused counterparts and justification for any new surface.
+   - `Cumulative diff:` net branch scope verified against base and fresh-critic status (`ran` | `offered` | `declined` | `N/A`).
