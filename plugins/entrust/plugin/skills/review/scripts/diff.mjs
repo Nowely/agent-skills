@@ -1,7 +1,8 @@
 // The diff under review as data: its files, hunks and lines, and the address of each changed line.
-// Read a two-sided patch with `diff --git` headers and ordinary unified hunks. Input it cannot read is refused, never
-// dropped; each refusal names the file and what to do, since the reviewer has to make a diff it can read.
-const GIT = "for Git: git -c core.quotepath=off diff --no-color --no-ext-diff --no-renames --src-prefix=a/ --dst-prefix=b/ <base> <head>";
+// Read a two-sided text patch in the standard `diff --git` format (`diff --git a/<p> b/<p>` headers and unified
+// hunks, produced by Git, `jj diff --git`, `hg diff --git`, or equivalent VCS export). Input it cannot read is
+// refused, never dropped; each refusal names the file and what to do, since the reviewer has to make a diff it can read.
+const PATCH_HINT = "e.g. for Git: git -c core.quotepath=off diff --no-color --no-ext-diff --no-renames --src-prefix=a/ --dst-prefix=b/ <base> <head>; for other VCSes use their Git-format diff equivalent such as `jj diff --git` or `hg diff --git`";
 export function parseDiff(out) {
   const files = [];
   let file, hunk, oldHeader = false, newHeader = false, oldNull = false, newNull = false, oldNo = 0, newNo = 0, oldLeft = 0, newLeft = 0;
@@ -24,7 +25,7 @@ export function parseDiff(out) {
       hunk = undefined;
       oldHeader = newHeader = oldNull = newNull = false;
     }
-    else if (line.startsWith("diff --")) throw new Error(`Unsupported diff header "${line}": provide a two-sided patch with a/ and b/ prefixes, no renames and no quoted paths (${GIT})`);
+    else if (line.startsWith("diff --")) throw new Error(`Unsupported diff header "${line}": provide a two-sided patch with a/ and b/ prefixes, no renames and no quoted paths (${PATCH_HINT})`);
     else if (line.startsWith("--- ")) {
       if (!file || oldHeader || file.hunks.length || ![ `--- a/${file.path}`, "--- /dev/null" ].includes(fileHeader))
         throw new Error(`Unsupported or mismatched diff file header "${line}"${file ? ` for ${file.path}` : ""}`);
@@ -52,10 +53,10 @@ export function parseDiff(out) {
     else if (hunk && /^[ +\-]/.test(line)) throw new Error("Unexpected line outside a diff hunk");
   }
   if (oldLeft || newLeft) throw new Error("Incomplete diff hunk");
-  if (!files.length) throw new Error(`Diff has no \`diff --git\` file header; a colored or prefix-less diff has none (${GIT})`);
+  if (!files.length) throw new Error(`Diff has no \`diff --git\` file header; a colored or prefix-less diff has none (${PATCH_HINT})`);
   // Every file the blocks cannot hold, named at once, so one corrected diff is enough.
   const apart = files.filter((f) => f.mode || !f.hunks.length).map((f) => `${f.path} (${f.mode ? "a file mode change" : "no text lines: binary or empty"})`);
-  if (apart.length) throw new Error(`The blocks cannot hold ${apart.join(", ")}: give the diff without ${apart.length > 1 ? "these files" : "this file"} (for Git, a pathspec that excludes ${apart.length > 1 ? "them" : "it"}) and review ${apart.length > 1 ? "them" : "it"}, text changes included, separately`);
+  if (apart.length) throw new Error(`The blocks cannot hold ${apart.join(", ")}: give the diff without ${apart.length > 1 ? "these files" : "this file"} (e.g. for Git, a pathspec that excludes ${apart.length > 1 ? "them" : "it"}, or the equivalent for other VCSes) and review ${apart.length > 1 ? "them" : "it"}, text changes included, separately`);
   return files;
 }
 

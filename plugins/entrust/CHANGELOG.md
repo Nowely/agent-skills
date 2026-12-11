@@ -3,6 +3,22 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## Unreleased
+
+### Breaking
+
+- Require explicit six-column rows (`id | adapter | model | role | writes | tokens`) in `agent-run.mjs --plan`, declare Codex models native-capable alongside Claude so `native` works under both hosts, and include the adapter in `AGENT=` output lines.
+
+### Changed
+
+- Make `codex/references/models.md` the single source of truth for Codex effort defaults (setting `Sol` review, refutation, and judgement to `high` and replacing the duplicated table in `codex/references/parity.md` with a link).
+- Frame `review`'s `diff --git` patch requirement and diff/archive hints VCS-neutrally (`git`, `jj diff --git`, `hg diff --git`, or equivalent for other VCSes).
+
+### Fixed
+
+- Remove hardcoded Codex host model naming from the shared `proxy` skill and reference pages.
+- Remove the inaccurate "no state directory" exit-2 claim from `cleanup.mjs --help` (`--list` exits 0 when no state directory exists).
+
 ## 0.61.0 — 2026-12-11
 
 ### Breaking
