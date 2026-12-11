@@ -108,7 +108,7 @@ bytes, but not filesystem metadata or empty directories. In particular, file mod
 permissions are not identified by the digest and may affect execution; check and record them separately
 when relevant. Symbolic links and non-file entries in the package are rejected rather than followed.
 The digest identifies the copied package's paths and bytes, not host delivery.
-References outside the supplied directory, such as `../orchestrate`, are not copied or frozen. The operator
+References outside the supplied directory, such as `../coordinate`, are not copied or frozen. The operator
 must identify and separately provide and record any relevant external dependencies; do not assume they
 are available or freeze the neighboring environment automatically.
 

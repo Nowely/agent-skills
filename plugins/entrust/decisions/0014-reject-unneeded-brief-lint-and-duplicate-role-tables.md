@@ -1,9 +1,9 @@
 # ADR-0014: Reject unneeded brief lint and duplicate role tables
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0018](0018-retire-orchestrate-skill.md)
 - **Date:** 2026-12-04
 - **Scope:** orchestrate, adapters
-- **Stands at:** no rule (nothing shipped; prevents speculative duplication)
+- **Stands at:** no rule (retired with `orchestrate`; see [ADR-0018](0018-retire-orchestrate-skill.md))
 
 ## Context & Motivation
 

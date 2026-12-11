@@ -274,13 +274,13 @@ test("scripts/run.mjs latest reports none then ordered artifacts and list honors
       return `unexpected latest (scratch leak?): code=${latest.code} out=${JSON.stringify(latest.out)}`;
     }
 
-    const cardRunDir = JSON.parse((await runCliProc(["run"], { tmp, cwd: proj })).out).scope;
-    fs.writeFileSync(path.join(cardRunDir, "card.md"), "# card\n");
-    const withCardLatest = await runCliProc(["latest"], { tmp, cwd: proj });
-    if (withCardLatest.code !== 0 || !withCardLatest.out.includes(`RUN=${cardRunDir}`)) {
-      return `artifact-bearing run missing from latest: ${withCardLatest.out}`;
+    const planRunDir = JSON.parse((await runCliProc(["run"], { tmp, cwd: proj })).out).scope;
+    fs.writeFileSync(path.join(planRunDir, "plan.md"), "# plan\n");
+    const withPlanLatest = await runCliProc(["latest"], { tmp, cwd: proj });
+    if (withPlanLatest.code !== 0 || !withPlanLatest.out.includes(`RUN=${planRunDir}`)) {
+      return `artifact-bearing run missing from latest: ${withPlanLatest.out}`;
     }
-    fs.rmSync(cardRunDir, { recursive: true, force: true });
+    fs.rmSync(planRunDir, { recursive: true, force: true });
 
     const listAll = await runCliProc(["list"], { tmp, cwd: proj });
     const rows = listAll.out.trim().split("\n");
@@ -388,7 +388,7 @@ test("analyst SKILL.md fulfills mode, agent, workspace, and contract interface i
     return failed ? failed[1] : true;
   });
 
-test("shared adapter and workspace modules own their READMEs and removed keeper/swarm skills stay absent",
+test("shared adapter and workspace modules own their READMEs and removed skills stay absent",
   "shared runtime and workspace contracts must live under modules/ as non-skill modules without resurrecting removed skill wrappers",
   () => {
     const wsReadme = fs.readFileSync(path.join(ROOT, "modules/workspace/README.md"), "utf8");
@@ -396,8 +396,7 @@ test("shared adapter and workspace modules own their READMEs and removed keeper/
     const checks = [
       [!fs.existsSync(path.join(ROOT, "skills/keeper")), "skills/keeper should be removed"],
       [!fs.existsSync(path.join(ROOT, "skills/swarm")), "skills/swarm should be removed"],
-      [!fs.existsSync(path.join(ROOT, "skills/orchestrate/scripts/temp-dir.mjs")), "orchestrate temp-dir forwarder should be removed"],
-      [!fs.existsSync(path.join(ROOT, "skills/orchestrate/scripts/capture-check.mjs")), "orchestrate capture-check forwarder should be removed"],
+      [!fs.existsSync(path.join(ROOT, "skills/orchestrate")), "skills/orchestrate should be removed"],
       [/^## Contract\.md schema$/im.test(wsReadme) && /^## Checkpoints and recovery$/m.test(wsReadme) && /^## Cleanup and retention$/m.test(wsReadme), "workspace README sections missing"],
       [wsReadme.includes("`Status: draft`") && wsReadme.includes("`VCS: none`") && wsReadme.includes("`RUN=none`") && wsReadme.includes("`RUNS=none`") && wsReadme.includes("not assessed (no analyst pass)") && wsReadme.includes("../../skills/cleanup/SKILL.md"), "workspace README markers, anti-fabrication rule, or cleanup link missing"],
       [/^## Provider and model routing$/m.test(adapterReadme) && /^## Unavailability, tiers, and effort$/m.test(adapterReadme) && /^## Skills per invocation$/m.test(adapterReadme), "adapter README sections missing"],

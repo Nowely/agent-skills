@@ -2424,9 +2424,10 @@ test("55 · both grouped and legacy live-test conversation paths remain covered"
   async () => {
     const w = makeWorld("s"), m = misses();
     const old = plantSession(w, liveScratch("2026-09-28T10-20-30-123Z", "1-task"));
-    const grouped = plantSession(w, path.join("entrust", "evals", "orchestrate-live-2026-09-28T10-20-30-123Z-Ab12Cd", "1-task", "scratch"));
+    const legacyGrouped = plantSession(w, path.join("entrust", "evals", "orchestrate-live-2026-09-28T10-20-30-123Z-Ab12Cd", "1-task", "scratch"));
+    const grouped = plantSession(w, path.join("entrust", "evals", "entrust-live-2026-09-28T10-20-30-123Z-Ab12Cd", "1-task", "scratch"));
     const r = await list(w); const bad = need(w, r); if (bad) return bad;
-    for (const p of [old, grouped]) m.eq(rowAt(r.j, p)?.selectable, true, "saved test conversation");
+    for (const p of [old, legacyGrouped, grouped]) m.eq(rowAt(r.j, p)?.selectable, true, "saved test conversation");
     return m.done();
   });
 
@@ -2482,11 +2483,13 @@ test("57 · new agent scratch is kept by live descendants or report provenance, 
 test("58 · project-first live conversation slugs match only complete generated shapes",
   "saved conversation names may outlive their test scratch and must retain the new project/run grouping",
   () => {
-    const tail = "entrust-project-run-abcdef123456-evals-orchestrate-live-2026-09-28T10-20-30-123Z-Ab12Cd-1-task-scratch";
+    const legacy = "entrust-project-run-abcdef123456-evals-orchestrate-live-2026-09-28T10-20-30-123Z-Ab12Cd-1-task-scratch";
+    const current = "entrust-project-run-abcdef123456-evals-entrust-live-2026-09-28T10-20-30-123Z-Ab12Cd-1-task-scratch";
     const recognizes = (name) => SESSION_MARKS.some(([re]) => re.test(name));
-    return (recognizes(tail) && recognizes(tail.replace("entrust-project-", "entrust-project-123456789abc-"))
-      && !recognizes(tail.replace("abcdef123456", "unknown"))
-      && !recognizes(tail.replace("-evals-", "-notes-")) && !recognizes(tail + "-notes"))
+    return (recognizes(legacy) && recognizes(current)
+      && recognizes(current.replace("entrust-project-", "entrust-project-123456789abc-"))
+      && !recognizes(current.replace("abcdef123456", "unknown"))
+      && !recognizes(current.replace("-evals-", "-notes-")) && !recognizes(current + "-notes"))
       || "project-first conversation recognition was missing or too broad";
   });
 

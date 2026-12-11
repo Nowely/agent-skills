@@ -5,9 +5,9 @@
 //                           [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--project <cwd>]…
 //                           [--session <session-id>]… [--all-sessions]
 //   node retro.mjs timeline --run <run>
-//   node retro.mjs process  --run <run> [--card <card.md>]
+//   node retro.mjs process  --run <run>
 //   node retro.mjs quotes   --run <run> --episodes <jsonl>
-//   node retro.mjs measure  [--session <id>] --out <run dir> [--card <card.md>]
+//   node retro.mjs measure  [--session <id>] --out <run dir>
 //
 // A run is <state>/retro/<date>-<slug>/ with corpus/index.json, corpus/turns.jsonl,
 // corpus/timeline.jsonl, measures/ and ledger/. The transcripts stay where Claude Code keeps them: the index maps
@@ -28,7 +28,6 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { stateDirectory } from "../../../modules/workspace/run.mjs";
-import { parse as parseCard } from "../../orchestrate/scripts/card.mjs";
 
 const EXIT = { OK: 0, FAILED: 1, USAGE: 2, REFUSED: 10 };
 const PLUGINS = ["entrust", "terse"];
@@ -38,14 +37,12 @@ const GAP_MS = 600000, CARRY_MS = 5000, TOP = 10, REPEAT_ADDRESSES = 10;
 // The context counts: a size in tokens is its characters over CHARS_PER_TOKEN, an estimate; the context of a call
 // is measured. A shell output over BASH_LINES lines and a hand-back over HANDBACK_LINES lines are what the audits flag.
 const CHARS_PER_TOKEN = 3.4, BASH_LINES = 20;
-// What reaches the coordinator from an agent is its hand-back: the status, the one-sentence result, at most 10 lines
-// of findings and the file's path (orchestrate's references/roles.md, "The return's file"). The full return is a file
-// and is not measured here.
+// Threshold for concise subagent hand-backs (status, 1-sentence result, compact bullets, artifact path).
 const HANDBACK_LINES = 1 + 1 + 10 + 1;
 // A model's tier by its family name, as the Claude adapter's models page ties them (references/models.md).
 const TIER = { fable: "top", opus: "strong", sonnet: "cheap", haiku: "bulk" };
 const tierOf = (m) => (typeof m === "string" ? TIER[Object.keys(TIER).find((k) => m.toLowerCase().includes(k))] ?? null : null);
-// The corpus format: 2 holds spawns (with the card id and transcript of each), delivered returns, per-write run
+// The corpus format: 2 holds spawns (with transcript join), delivered returns, per-write run
 // checks and the input-side tokens of a Codex run. An index without it (format 1) has those fields absent, and
 // process reads them as unavailable, never as zero.
 const FORMAT = 2;
@@ -56,10 +53,7 @@ const CHECK_TOOLS = new Set(["pytest", "vitest", "jest"]);
 const ASSIGN = /^[A-Za-z_][A-Za-z0-9_]*=/;
 const READ_TOOLS = new Set(["Read", "Grep", "Glob"]);
 const AGENT_TOOLS = new Set(["Agent", "Task", "SendMessage", "TaskOutput"]);
-// What the coordinator said to the owner, for the card and approval counts. A message names the card when it links
-// card.md or lays out the card's sections; it asks for approval when it says so and asks, or is an AskUserQuestion call.
-const CARD_SECTIONS = /^\W*(?:Request|Standing words|Plan|Stages|Launches|Materials|Decisions)\b/gim;
-const namesCard = (t) => /card\.md/i.test(t) || (t.match(CARD_SECTIONS) ?? []).length >= 3;
+// What the coordinator said to the owner, for approval counts: asks for approval when it says so and asks, or is an AskUserQuestion call.
 const asksApproval = (t) => /\?/.test(t) && /\b(approv\w*|go-?ahead|permission|confirm)\b|одобр|разреш/i.test(t);
 const lineCount = (t) => (t.trim() ? t.replace(/\n+$/, "").split("\n").length : 0);
 // Claude Code's own agent types; any other, but the reported plugins' own, is written to process.json as custom.
@@ -69,8 +63,8 @@ const SEMVER = /^\d+\.\d+\.\d+$/;
 const OPTIONS = {
   corpus: { one: ["slug", "plugin", "since", "until"], many: ["version", "project", "session"], flags: ["all-sessions"] },
   quotes: { one: ["run", "episodes"] },
-  process: { one: ["run", "card"] },
-  measure: { one: ["session", "out", "card"] },
+  process: { one: ["run"] },
+  measure: { one: ["session", "out"] },
   timeline: { one: ["run"] },
 };
 const COMMANDS = Object.keys(OPTIONS);
@@ -111,7 +105,7 @@ const usage = () => `retro.mjs — the private folder of one /entrust:retro run,
                   text), missing, or mismatch (when supplied at or role disagrees with the matched turn; role "owner"
                   requires a main/fork user turn, rejecting subagent briefs T<n>.s<k>); records matched at, role, and
                   transcript_kind (main, fork, subagent) and writes ledger/quotes-<name>.json
-  process  --run <run> [--card <card.md>]
+  process  --run <run>
                   sum the process counts corpus recorded into measures/process.json: a row per task, a row per
                   agent (T3.s2, or run:T3.c1 for a Codex run) and the totals, counts and addresses only;
                   every token count is summed over API calls, a subagent's from its own transcript; each task row
@@ -122,12 +116,11 @@ const usage = () => `retro.mjs — the private folder of one /entrust:retro run,
                   input_share= the input side only (input, cache read, cache write; output left out), the Codex run's
                   input tokens from its report; a run is measured once, a second
                   process on it is refused: a session still going is measured with measure, not corpus
-  measure  [--session <id>] --out <run dir> [--card <card.md>]
+  measure  [--session <id>] --out <run dir>
                   the counters of one session still going (default: $CLAUDE_CODE_SESSION_ID), without a corpus: reads
                   <id>.jsonl, found by its name under the projects directory, and its subagents/, and no other session or file of the state directory;
                   writes process.json into --out (an existing directory, refused if it holds one) and prints what
-                  process prints, then FILE=process.json; --card is as for process, and its directory is taken as the
-                  run directory outside writes are compared with
+                  process prints, then FILE=process.json; --out is also taken as the run workspace directory outside writes are compared with
   timeline --run <run>
                   write corpus/timeline.jsonl, one event a line in time order per task, each with t (ISO time), at
                   (T3:282, T3.f1:40, T3.s2:198), kind and source "transcript": owner (text, queued: whether it was
@@ -172,10 +165,6 @@ the address of the one before); tools {name: uses}, repeats[] (Bash commands run
 count, up to ten addresses; never the command), outputs[] (the ten largest tool results: tool, bytes, address).
 Each Codex run (codex[], T3.c1) adds its report's model, effort (reasoningEffort, else effort), tokens, cached,
 wallMs, commandMs, modelMs, exitCode, turnStatus and commandsSucceeded, commandsFailed, commandsDeclined.
---card <card.md> (a card made by orchestrate's card.mjs, read with its parser) adds audits.card and its counts to
-AUDIT_OWNER=: the Launches rows against the transcript's launches, a row belonging to the agent whose description holds
-its id as a word: launches with no row (missingRows), rows with no launch (rowsWithoutLaunch, as row<n>) and rows whose
-tier word differs from the agent's tier (tierMismatches; a relay row is not compared); counts and addresses only.
 Context counts, per task (its main transcript; a fork's copy of it is not read again): context {calls, first, max,
 final, compactions, series [[context, tokens added before the call, token-calls of those], …], categories, tokensByModel}:
 a call's context is measured (input, cache read and cache write tokens); a compaction is one boundary record, or a
@@ -188,12 +177,10 @@ hand-back the coordinator received, else the agent's own last text), startContex
 written, never the path) and continuations (each message sent to it after its brief: pauseMs since its last
 record, and startContext, cacheWrite, cacheRead and calls of the call that took it up). A task adds spawns (each Agent
 call: requestedModel, fork, background), contract (writes outside the run's temporary scope <tmp>/entrust/<project>/
-<run>/, shell outputs over 20 lines, whole-file reads, check runs: each a count and up to ten addresses) and writes.
+<run>/ detected from run.mjs / capture-check / --out, shell outputs over 20 lines, whole-file reads, check runs: each a count and up to ten addresses) and writes.
 process turns these into audits: tiers (untagged launches, forks, a top-tier agent that ran commands), contract,
-returns (hand-backs over 13 lines: the status, the sentence, at most 10 lines of findings and the path), owner (the coordinator's turns that ask the owner for approval: an AskUserQuestion call or
-a message that says approve, go-ahead, permission or confirm, or the Russian stems одобр and разреш, and asks: text matches, so other wordings are missed, and the output labels the counts _text_match; and the messages that name or lay out the card
-beyond the three moments the orchestrate page lists: the first, one asking for approval, one answering an owner
-message that mentions the card), duplicates (a path written by more than one agent: addresses only) and continuations (cold:
+returns (hand-backs over 13 lines), owner (the coordinator's turns that ask the owner for approval: an AskUserQuestion call or
+a message that says approve, go-ahead, permission or confirm, or the Russian stems одобр and разреш, and asks: text matches, so other wordings are missed, and the output labels the count _text_match), duplicates (a path written by more than one agent: addresses only) and continuations (cold:
 cache read 0).
 process.json holds counts, addresses, basenames, Claude Code's own tool and agent-type names, the
 reported plugins' agent types, model names and two folded names: mcp for every MCP tool, custom for every other
@@ -441,8 +428,6 @@ function isCheckSegment(words) {
   return CHECK_TOOLS.has(x.exe);
 }
 const isCheck = (command) => segments(command).some(isCheckSegment);
-// The coordinator's own return check (return.mjs), which a judge runs as its brief says.
-const isReturnCall = (command) => segments(command).some((w) => execOf(w)?.script === "return.mjs");
 
 // The files a Bash command writes by a redirect (>, >>, N>, &>) or tee, resolved against the session's directory,
 // against the session's directory; a target with a variable in it is kept as written, so it is never inside a run.
@@ -462,13 +447,112 @@ function redirectTargets(command, cwd) {
   }
   return out;
 }
-// The directories of the cards a command names with --card: the run directories the coordinator used.
-function cardDirs(command) {
+const RUN_SUBCMDS = new Set(["init", "latest", "list", "run"]);
+const RUN_PATH_RE = /(?:^|[\s"'=:])(\/[^\s"'`<>|;]+?\/entrust\/[^/\s"'`<>|;]+\/run-[0-9a-f]{12})(?=[/\s"'`<>|;]|$)/g;
+
+function addRunDir(out, d) {
+  if (!d || !path.isAbsolute(d)) return;
+  const resolved = path.resolve(d);
+  if (!out.includes(resolved)) out.push(resolved);
+  try {
+    const real = fs.realpathSync(resolved);
+    if (!out.includes(real)) out.push(real);
+  } catch {}
+}
+
+// Direct invocations of modules/workspace/run.mjs (including inside unquoted or double-quoted $(...)),
+// excluding single-quoted literals and non-execution commands like git diff / echo / cat.
+function runScriptCalls(command) {
+  const s = String(command ?? "");
+  const chunks = [s];
+  let inSingle = false, inDouble = false;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (inSingle) { if (ch === "'") inSingle = false; continue; }
+    if (inDouble) {
+      if (ch === "\\" && i + 1 < s.length) { i++; continue; }
+      if (ch === '"') { inDouble = false; continue; }
+    } else {
+      if (ch === "'") { inSingle = true; continue; }
+      if (ch === '"') { inDouble = true; continue; }
+    }
+    if (ch === "$" && s[i + 1] === "(") {
+      let depth = 1, j = i + 2, q = null;
+      while (j < s.length && depth > 0) {
+        const c = s[j];
+        if (q === "'") { if (c === "'") q = null; }
+        else if (q === '"') { if (c === "\\" && j + 1 < s.length) j++; else if (c === '"') q = null; }
+        else if (c === "'" || c === '"') q = c;
+        else if (c === "(") depth++;
+        else if (c === ")") depth--;
+        j++;
+      }
+      if (depth === 0) chunks.push(s.slice(i + 2, j - 1));
+    }
+  }
+  const calls = [];
+  for (const chunk of chunks) {
+    for (const words of segments(chunk)) {
+      const x = execOf(words);
+      if (!x) continue;
+      const isNodeRun = x.exe === "node" && x.script === "run.mjs";
+      const isDirectRun = !isNodeRun && path.basename(x.exe) === "run.mjs";
+      if (!isNodeRun && !isDirectRun) continue;
+      const scriptIdx = isNodeRun ? x.args.findIndex((a) => !a.startsWith("-")) : -1;
+      const tail = isNodeRun ? (scriptIdx >= 0 ? x.args.slice(scriptIdx + 1) : []) : x.args;
+      const subcmd = tail[0] && !tail[0].startsWith("-") ? tail[0] : null;
+      calls.push({ subcmd, args: tail });
+    }
+  }
+  return calls;
+}
+
+// Workspace run directories named in a Bash command: run.mjs <init|latest|list|run> --run <dir>,
+// capture-check.mjs --ledger <run>/ledgers/..., or a canonical <tmp>/entrust/<project>/run-<12hex> path.
+function workspaceRunDirs(command) {
   const out = [];
-  for (const words of segments(command)) words.forEach((w, i) => {
-    const v = w === "--card" ? words[i + 1] : w.startsWith("--card=") ? w.slice(7) : null;
-    if (v && path.isAbsolute(v)) out.push(path.dirname(v));
-  });
+  for (const call of runScriptCalls(command)) {
+    if (!RUN_SUBCMDS.has(call.subcmd)) continue;
+    call.args.forEach((w, i) => {
+      const v = w === "--run" ? call.args[i + 1] : w.startsWith("--run=") ? w.slice(6) : null;
+      if (v) addRunDir(out, v);
+    });
+  }
+  for (const words of segments(command)) {
+    words.forEach((w, i) => {
+      const ledger = w === "--ledger" ? words[i + 1] : w.startsWith("--ledger=") ? w.slice(9) : null;
+      if (ledger && path.isAbsolute(ledger)) {
+        const resolved = path.resolve(ledger);
+        if (path.basename(path.dirname(resolved)) === "ledgers") addRunDir(out, path.dirname(path.dirname(resolved)));
+      }
+    });
+  }
+  for (const m of String(command ?? "").matchAll(RUN_PATH_RE)) addRunDir(out, m[1]);
+  return out;
+}
+
+// Workspace run directories printed by run.mjs (init, latest, run, list); cleanup prints listing.json and is excluded.
+function runResultDirs(command, text) {
+  const calls = runScriptCalls(command).filter((c) => RUN_SUBCMDS.has(c.subcmd));
+  if (!calls.length) return [];
+  const subcmds = new Set(calls.map((c) => c.subcmd));
+  const out = [];
+  const s = String(text ?? "").trim();
+  if (!s) return out;
+  if (subcmds.has("run") && s.startsWith("{")) {
+    try { const j = JSON.parse(s); if (typeof j?.scope === "string") addRunDir(out, j.scope); } catch {}
+  }
+  if (subcmds.has("latest")) {
+    for (const m of s.matchAll(/^RUN=(\/.+)$/gm)) addRunDir(out, m[1].trim());
+  }
+  if (subcmds.has("list")) {
+    for (const m of s.matchAll(/\| (\/[^|\r\n]+?) \|/g)) addRunDir(out, m[1].trim());
+  }
+  if (subcmds.has("init")) {
+    const lines = s.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    if (lines.length === 1 && lines[0].startsWith("/") && !lines[0].endsWith(".json")) addRunDir(out, lines[0]);
+  }
+  for (const m of s.matchAll(RUN_PATH_RE)) addRunDir(out, m[1]);
   return out;
 }
 
@@ -594,10 +678,8 @@ function scan(file, sub) {
         tools.set(b.id, { name: b.name, command: typeof b.input?.command === "string" ? b.input.command : "" });
         found.uses.push({ id: b.id, name: b.name, command: tools.get(b.id).command, line, whole: b.name === "Read" && b.input?.offset == null && b.input?.limit == null });
         found.calls.push({ id: b.id, ms });
-        // The card id is the second word of the description, "<Model> <id>: <task>", the form the adapter prescribes.
         if (b.name === "Agent" || b.name === "Task") found.spawns.push({ id: b.id, line, model: typeof b.input?.model === "string" ? b.input.model : null,
           type: typeof b.input?.subagent_type === "string" ? b.input.subagent_type : null,
-          cardId: /^\S+\s+([^\s:]+):/.exec(typeof b.input?.description === "string" ? b.input.description : "")?.[1] ?? null,
           fork: b.input?.fork === true || b.input?.subagent_type === "fork", background: b.input?.run_in_background === true });
         if (WRITERS.has(b.name)) {
           const p = b.input?.file_path ?? b.input?.notebook_path;
@@ -605,7 +687,7 @@ function scan(file, sub) {
         }
         if (b.name === "Bash" && typeof b.input?.command === "string") {
           redirectTargets(b.input.command, r.cwd).forEach((p, k) => found.writes.push({ id: `${b.id}#${k}`, line, tool: "Bash", sha256: sha256(p), path: p }));
-          for (const d of cardDirs(b.input.command)) if (!found.runDirs.includes(d)) found.runDirs.push(d);
+          for (const d of workspaceRunDirs(b.input.command)) if (!found.runDirs.includes(d)) found.runDirs.push(d);
         }
         if (b.name === "SubagentHandback" && typeof b.input?.message === "string") found.handback = b.input.message;
       }
@@ -633,6 +715,9 @@ function scan(file, sub) {
       found.outputs.push({ id: b.tool_use_id, tool: tool?.name ?? "unknown", bytes: Buffer.byteLength(text), lines: lineCount(text), line });
       const background = !!u && typeof u === "object" && (u.isAsync === true || u.status === "async_launched" || typeof u.backgroundTaskId === "string");
       found.results.push({ id: b.tool_use_id, ms, background, task: background ? (u.agentId ?? u.backgroundTaskId ?? null) : null });
+      if (tool?.name === "Bash" && !b.is_error) {
+        for (const d of runResultDirs(tool.command, text)) if (!found.runDirs.includes(d)) found.runDirs.push(d);
+      }
       if (tool && LAUNCHERS.has(tool.name) && /REPORT=|threadId|receiptPath/.test(text)) {
         const read = readsFile(tool.command);
         for (const l of launchesIn(text)) if (l.report || !read) found.launches.push({ line, ...l });
@@ -711,10 +796,8 @@ function metrics(parts) {
     else gaps.push({ ms: d, after: line[i - 1].kind, before: line[i].kind, at: line[i - 1].at });
   }
   const tools = {}, commands = new Map();
-  let returnCalls = 0;
   for (const u of uses.values()) {
     tools[u.name] = (tools[u.name] ?? 0) + 1;
-    if (u.name === "Bash" && isReturnCall(u.command)) returnCalls++;
     if (u.name !== "Bash" || !u.command.trim()) continue;
     const h = sha256(u.command);
     const x = commands.get(h) ?? { sha256: h, chars: u.command.length, count: 0, at: [] };
@@ -725,7 +808,7 @@ function metrics(parts) {
   return {
     apiCalls: calls.size, usage: calls.size ? usage : null, wallMs: line.length ? line.at(-1).ms - line[0].ms : 0, activeMs, userMs,
     gapCount: gaps.length, gaps: gaps.sort((a, b) => b.ms - a.ms).slice(0, TOP),
-    tools: Object.fromEntries(Object.entries(tools).sort((a, b) => b[1] - a[1] || cmpStr(a[0], b[0]))), returnCalls,
+    tools: Object.fromEntries(Object.entries(tools).sort((a, b) => b[1] - a[1] || cmpStr(a[0], b[0]))),
     repeats: [...commands.values()].filter((x) => x.count > 1).sort((a, b) => b.count - a.count || cmpStr(a.at[0], b.at[0])),
     outputs: [...outs.values()].sort((a, b) => b.bytes - a.bytes || cmpStr(a.at, b.at)).slice(0, TOP),
   };
@@ -776,7 +859,7 @@ function contractOf(parts, extraRunDirs = []) {
   const inRun = (p) => runDirs.some((d) => inside(p, d));
   const long = [...outs.values()].filter((o) => (o.tool === "Bash" || o.tool === "BashOutput") && o.lines > BASH_LINES);
   return {
-    // Against the run directories the coordinator named with --card; with none named, unavailable, not zero.
+    // Against the run workspace directories detected from run.mjs / capture-check / --out; with none known, unavailable, not zero.
     outsideWrites: runDirs.length ? list([...writes.values()].filter((w) => !inRun(w.path))) : { count: null, at: [], unavailable: true },
     longOutputs: { ...list(long), max: long.reduce((n, o) => Math.max(n, o.lines), 0) },
     wholeReads: list([...uses.values()].filter((u) => u.whole)),
@@ -784,25 +867,15 @@ function contractOf(parts, extraRunDirs = []) {
   };
 }
 
-// The coordinator's turns to the owner (a task's main transcript): those that ask for an approval, and those that name
-// or paste the card outside the three moments the page lists: shown in full once for approval, as changed rows when
-// the owner must approve a change, and when asked. The first message that names the card, one that asks for approval
-// and one that answers an owner's message naming the card are those moments; any other is counted.
+// The coordinator's turns to the owner (a task's main transcript): those that ask for an approval via
+// AskUserQuestion or approval wording.
 function ownerOf(found, id) {
   const asked = found.uses.filter((u) => u.name === "AskUserQuestion").map((u) => ({ line: u.line }));
-  const turns = found.turns.filter((x) => x.role === "user" || x.role === "assistant").sort((a, b) => a.line - b.line);
-  const approvals = [...asked], extra = [];
-  let shown = false, asking = false;
-  turns.forEach((x, k) => {
-    if (x.role !== "assistant") { asking = /\bcard\b|карт/i.test(x.text); return; }
-    const ask = asksApproval(x.text);
-    if (ask) approvals.push({ line: x.line });
-    if (namesCard(x.text) && !(shown === false || ask || (asking && turns[k - 1]?.role === "user"))) extra.push({ line: x.line });
-    if (namesCard(x.text)) shown = true;
-    asking = false;
-  });
+  const turns = found.turns.filter((x) => x.role === "assistant").sort((a, b) => a.line - b.line);
+  const approvals = [...asked];
+  for (const x of turns) if (asksApproval(x.text)) approvals.push({ line: x.line });
   const list = (xs) => ({ count: xs.length, at: xs.slice(0, TOP).map((x) => `${id}:${x.line}`) });
-  return { approvalAsks: list(approvals.sort((a, b) => a.line - b.line)), cardOutside: list(extra) };
+  return { approvalAsks: list(approvals.sort((a, b) => a.line - b.line)) };
 }
 
 // The paths a transcript wrote, as the hash of each (never the path), for the one written by several agents.
@@ -975,8 +1048,8 @@ function gather(files, id, rollouts, extraRunDirs = []) {
     for (const y of x.found.turns) turn(t, y);
     for (const l of x.found.launches) launches.push({ ...l, at: `${t}:${l.line}` });
   });
-  entry.spawns = [...spawns.values()].map(({ at, model, type, cardId, fork, background, transcript }) =>
-    ({ at, requestedModel: model, type, cardId, fork, background, transcript: transcript ?? null }));
+  entry.spawns = [...spawns.values()].map(({ at, model, type, fork, background, transcript }) =>
+    ({ at, requestedModel: model, type, fork, background, transcript: transcript ?? null }));
   entry.codex = resolveRuns(launches, rollouts, id);
   return { entry, turns };
 }
@@ -1273,7 +1346,7 @@ function processRun(opt, state) {
   if (!idx || !Array.isArray(idx.sessions)) fail(EXIT.USAGE, `corpus/index.json does not parse: ${indexFile}`);
   const dst = path.join(dir, "measures", "process.json");
   if (fs.existsSync(dst)) fail(EXIT.REFUSED, `already there, not rewritten: ${dst}`);
-  const { out, lines } = processIndex(idx, opt);
+  const { out, lines } = processIndex(idx);
   makeDir(path.dirname(dst));
   place(dst, `${JSON.stringify(out, null, 2)}\n`);
   say([...lines, "FILE=measures/process.json"]);
@@ -1281,7 +1354,7 @@ function processRun(opt, state) {
 
 // The counters of an index (a corpus's, or the one task measure builds in memory): the json written and the summary
 // lines. A field the index lacks (an older corpus) is unavailable, never zero.
-function processIndex(idx, opt) {
+function processIndex(idx) {
   const format = Number.isInteger(idx.format) ? idx.format : 1, old = format < FORMAT;
   const lacks = (k) => idx.sessions.some((e) => e[k] === undefined);
   const sum = (xs) => xs.reduce((n, x) => n + (typeof x === "number" ? x : 0), 0);
@@ -1309,7 +1382,7 @@ function processIndex(idx, opt) {
       tokens: s.usage ? sum(Object.values(s.usage)) : null, inputTokens: s.usage ? sum([s.usage.input, s.usage.cacheRead, s.usage.cacheWrite]) : null, durationMs: s.durationMs ?? s.wallMs ?? null, toolUses: s.toolUses ?? null, exit: null,
       repeats: (s.repeats ?? []).map(({ sha256: _hash, ...r }) => r),
       launchedAt: s.launchedAt ?? null, requestedModel: s.requestedModel ?? null, servedModel: s.servedModel ?? s.model ?? null, tier: s.tier ?? null,
-      fork: s.fork ?? false, commands: s.tools?.Bash ?? 0, returnCalls: s.returnCalls ?? 0, returnChars: s.returnChars ?? null, returnLines: s.returnLines ?? null,
+      fork: s.fork ?? false, commands: s.tools?.Bash ?? 0, returnChars: s.returnChars ?? null, returnLines: s.returnLines ?? null,
       returns: s.returns ?? null,
       startContext: s.startContext ?? null, continuations: s.continuations ?? [] })),
     ...(e.codex ?? []).map((c) => ({ id: `run:${c.id}`, task: e.id, model: c.model ?? null, type: "codex", tokens: c.tokens ?? null, inputTokens: c.inputTokens ?? null,
@@ -1344,7 +1417,7 @@ function processIndex(idx, opt) {
   const spawns = idx.sessions.flatMap((e) => (e.spawns ?? []).map((x) => ({ ...x, task: e.id })));
   // An untagged launch inherits the coordinator's model; the pinned relay is launched with no model on purpose.
   const untagged = spawns.filter((x) => x.requestedModel == null && x.type !== "entrust:relay");
-  const withBash = claude.filter((a) => a.tier === "top" && a.commands - a.returnCalls > 0);
+  const withBash = claude.filter((a) => a.tier === "top" && a.commands > 0);
   // Each delivered hand-back is one return, at its event; an agent with none recorded counts its last text once.
   const sized = claude.flatMap((a) => (a.returns?.length ? a.returns.map((r) => ({ id: a.id, at: r.at, returnChars: r.chars, returnLines: r.lines }))
     : typeof a.returnLines === "number" ? [{ id: a.id, at: null, returnChars: a.returnChars, returnLines: a.returnLines }] : []));
@@ -1355,7 +1428,7 @@ function processIndex(idx, opt) {
   const shared = [...writers.values()].filter((m) => m.size > 1).map((m) => [...m.values()].sort(cmpStr)).sort((a, b) => cmpStr(a[0], b[0]));
   const contracts = tasks.map((t) => t.contract).filter(Boolean);
   const csum = (k) => ({ count: sum(contracts.map((c) => c[k].count)), at: contracts.flatMap((c) => c[k].at).slice(0, TOP) });
-  // Outside writes are known only for tasks whose run directory the transcript names (a --card); the rest are unavailable.
+  // Outside writes are known only for tasks whose run workspace directory was identified; the rest are unavailable.
   const known = contracts.filter((c) => !c.outsideWrites.unavailable);
   const csumOutside = { count: known.length ? sum(known.map((c) => c.outsideWrites.count)) : null,
     at: known.flatMap((c) => c.outsideWrites.at).slice(0, TOP), unavailable: !known.length };
@@ -1383,38 +1456,10 @@ function processIndex(idx, opt) {
     continuations: { count: continued.length, cold: continued.filter((c) => c.cacheRead === 0 && c.startContext > 0).length,
       pausesOver300s: continued.filter((c) => c.pauseMs > 300000).length, at: continued.slice(0, TOP).map((c) => c.at) },
   };
-  // The card's Launches rows against the launch events (the Agent calls) of the transcript, one to one: a launch
-  // carries the id its description names, "<Model> <id>: <task>", and takes the first row of that id not taken. A
-  // launch with no saved transcript has no served model to compare, and a row no Agent call matches in a run that
-  // also launched external agents may be one of those: both are reported unavailable. Counts and addresses only.
-  if (opt.card) {
-    if (!isFile(opt.card)) fail(EXIT.USAGE, `--card is not a file: ${opt.card}`);
-    const rows = parseCard(fs.readFileSync(opt.card, "utf8")).launches;
-    const taken = new Map();
-    const missing = [], noTranscript = [], mismatch = [];
-    for (const x of spawns) {
-      const k = x.cardId ? rows.findIndex((r, j) => r.id === x.cardId && !taken.has(j)) : -1;
-      if (k < 0) { missing.push(x); continue; }
-      taken.set(k, x);
-      const a = x.transcript ? claude.find((y) => y.id === x.transcript) : null;
-      if (!a) noTranscript.push(x);
-      else if (a.tier && rows[k].tier && rows[k].tier !== "relay" && rows[k].tier !== a.tier) mismatch.push([a.id, k]);
-    }
-    const external = idx.sessions.some((e) => (e.codex ?? []).length);
-    const unmatched = rows.map((r, k) => k).filter((k) => !taken.has(k));
-    audits.card = lacks("spawns") ? { unavailable: true, rows: rows.length }
-      : { rows: rows.length, launches: spawns.length,
-        missingRows: { count: missing.length, at: missing.slice(0, TOP).map((x) => x.at) },
-        rowsWithoutLaunch: { count: external ? 0 : unmatched.length, at: external ? [] : unmatched.slice(0, TOP).map((k) => `row${k + 1}`) },
-        notJoined: { launchesWithoutTranscript: { count: noTranscript.length, at: noTranscript.slice(0, TOP).map((x) => x.at) },
-          rowsPossiblyExternal: { count: external ? unmatched.length : 0, at: external ? unmatched.slice(0, TOP).map((k) => `row${k + 1}`) : [] } },
-        tierMismatches: { count: mismatch.length, at: mismatch.slice(0, TOP).map(([id, k]) => `${id}~row${k + 1}`) } };
-  }
   const asks = tasks.map((t) => t.owner).filter(Boolean);
   // Text matches, not structure: an AskUserQuestion call is counted by its call, every other count by words.
   audits.owner = lacks("owner") ? { unavailable: true }
-    : { approvalAsks: { count: sum(asks.map((o) => o.approvalAsks.count)), at: asks.flatMap((o) => o.approvalAsks.at).slice(0, TOP) },
-      cardOutsideMoments: { count: sum(asks.map((o) => o.cardOutside.count)), at: asks.flatMap((o) => o.cardOutside.at).slice(0, TOP) } };
+    : { approvalAsks: { count: sum(asks.map((o) => o.approvalAsks.count)), at: asks.flatMap((o) => o.approvalAsks.at).slice(0, TOP) } };
   const totals = {
     tasks: tasks.length, wallMs: sum(tasks.map((t) => t.wallMs)), activeMs: sum(tasks.map((t) => t.activeMs)), userMs: sum(tasks.map((t) => t.userMs)),
     gaps: sum(tasks.map((t) => t.gapCount)), largestGap: gaps[0] ?? null, apiCalls: sum(tasks.map((t) => t.apiCalls)),
@@ -1451,10 +1496,7 @@ function processIndex(idx, opt) {
     audits.contract.unavailable ? "AUDIT_CONTRACT=unavailable"
       : `AUDIT_CONTRACT=outside_writes=${audits.contract.outsideWrites.count ?? "unavailable"} long_outputs=${audits.contract.longOutputs.count} whole_reads=${audits.contract.wholeReads.count} checks=${audits.contract.checkRuns.count} shared_paths=${shared.length}`,
     `AUDIT_RETURNS=${sized.length} over_${HANDBACK_LINES}_lines=${over.length} largest=${audits.returns.largest ? `${audits.returns.largest.chars}c/${audits.returns.largest.lines}l at ${audits.returns.largest.at ?? audits.returns.largest.id}` : "none"}`,
-    `AUDIT_OWNER=${audits.owner.unavailable ? "unavailable" : `approval_asks_text_match=${audits.owner.approvalAsks.count} card_outside_moments_text_match=${audits.owner.cardOutsideMoments.count}`}${audits.card
-      ? (audits.card.unavailable ? " card=unavailable"
-        : ` card_missing_rows=${audits.card.missingRows.count} card_rows_without_launch=${audits.card.rowsWithoutLaunch.count} card_tier_mismatches=${audits.card.tierMismatches.count}`
-        + ` card_unavailable=${audits.card.notJoined.launchesWithoutTranscript.count + audits.card.notJoined.rowsPossiblyExternal.count}`) : ""}`,
+    `AUDIT_OWNER=${audits.owner.unavailable ? "unavailable" : `approval_asks_text_match=${audits.owner.approvalAsks.count}`}`,
     `CONTINUATIONS=${continued.length} cold=${audits.continuations.cold} pause_over_300s=${audits.continuations.pausesOver300s}`,
   ];
   return { out, lines };
@@ -1479,9 +1521,10 @@ function measure(opt) {
   if (!file) fail(EXIT.USAGE, `no transcript named ${session}.jsonl under ${home}`);
   const dst = path.join(opt.out, "process.json");
   if (fs.existsSync(dst)) fail(EXIT.REFUSED, `already there, not rewritten: ${dst}`);
-  const card = opt.card ? path.resolve(opt.card) : null;
-  const g = gather([survey(file)], "T1", () => new Map(), card ? [path.dirname(card)] : []);
-  const { out, lines } = processIndex({ format: FORMAT, sessions: [g.entry] }, { card });
+  const outDirs = [];
+  addRunDir(outDirs, opt.out);
+  const g = gather([survey(file)], "T1", () => new Map(), outDirs);
+  const { out, lines } = processIndex({ format: FORMAT, sessions: [g.entry] });
   place(dst, `${JSON.stringify(out, null, 2)}\n`);
   say([...lines, "FILE=process.json"]);
 }

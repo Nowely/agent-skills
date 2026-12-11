@@ -11,7 +11,7 @@ In bash commands below, `<workspace-dir>` is `<plugin-root>/modules/workspace`, 
   ```bash
   node "<workspace-dir>/run.mjs" latest
   ```
-  Prints `RUN=<path|none>` and `ARTIFACTS=<csv|none>` (`list [--limit <n>]` prints `RUNS=none` or up to `n` recent runs as `updatedAt | <run> | artifacts`; use `list` when multiple tasks share the same project). `latest` already validates the directory and returns `RUN=<dir>`, so no follow-up `init --run` call is needed. Re-read `<run>/contract.md` and `<run>/state.md` or `<run>/plan.md` (or `card.md`) before resuming—do not re-ask settled requirements.
+  Prints `RUN=<path|none>` and `ARTIFACTS=<csv|none>` (`list [--limit <n>]` prints `RUNS=none` or up to `n` recent runs as `updatedAt | <run> | artifacts`; use `list` when multiple tasks share the same project). `latest` already validates the directory and returns `RUN=<dir>`, so no follow-up `init --run` call is needed. Re-read `<run>/contract.md` and `<run>/state.md` or `<run>/plan.md` before resuming—do not re-ask settled requirements.
 - **Start fresh or validate a parent-supplied path:**
   ```bash
   RUN="$(node "<workspace-dir>/run.mjs" init)"
@@ -24,7 +24,7 @@ In bash commands below, `<workspace-dir>` is `<plugin-root>/modules/workspace`, 
 | --- | --- | --- |
 | `contract.md` | `analyst` (or checkpoint) | Task contract (`Status: draft \| gaps \| ready` and six standard sections below) |
 | `state.md` | workflow checkpoint | Handoff snapshot across compactions or sessions (VCS state, completed/remaining, next step, artifact paths) |
-| `plan.md` / `card.md` | `coordinate` / `orchestrate` | Active execution plan, stage state, and worker launch tracking |
+| `plan.md` | `coordinate` | Active execution plan, stage state, and worker launch tracking |
 | `extracts/`, `brief-*.md`, `attempt-*.diff` | `analyst`, `coordinate` | Raw discovery dumps, delegated briefs, and versioned diffs |
 | `checks/`, `ledgers/` | `capture-check`, drivers, `coordinate` | Captured check output logs and compact check receipts |
 | `review.json` / `review.html` | `review` | Structured review record and optional rendered HTML view |
@@ -38,7 +38,7 @@ Run noisy builds or test suites via `node "<workspace-dir>/capture-check.mjs" --
 
 - **Saving `<run>/state.md`:** Capture current VCS state when the workspace is tracked by a VCS (for git: `git rev-parse --abbrev-ref HEAD`, `git rev-parse --short HEAD`, `git status --short`; use equivalent branch/revision/status commands for other VCSes, and record `VCS: none` only when no VCS tracks the workspace). If `<run>/plan.md` exists, reference it instead of duplicating stage progress; otherwise record verbatim user goal, settled decisions, completed vs remaining work, open blockers, exact absolute paths to active workspace files, concrete next step, and pending checks. Never write secrets or private host credentials.
 - **Writing `<run>/contract.md` from chat when absent:** If chat settled requirements without an `analyst` pass and `<run>/contract.md` does not exist, create it at `Status: draft` containing verbatim owner decisions only. Mark unverified analytical sections `not assessed (no analyst pass)` — never fabricate API or UX analysis. Set `Status: ready` only when all material decisions were explicitly confirmed by the owner with no open unknowns.
-- **Resuming after compaction or across sessions:** Run `latest` (or `list` if multiple tasks share the repo); if `latest` prints `RUN=none`, stop and report that no workspace exists for this project instead of inventing prior state. Otherwise verify the workspace matches the current task, read `<run>/contract.md`, `<run>/state.md`, and `<run>/plan.md` (or `card.md`) when present, and compare saved VCS state against current branch/revision/working tree to call out any drift before acting.
+- **Resuming after compaction or across sessions:** Run `latest` (or `list` if multiple tasks share the repo); if `latest` prints `RUN=none`, stop and report that no workspace exists for this project instead of inventing prior state. Otherwise verify the workspace matches the current task, read `<run>/contract.md`, `<run>/state.md`, and `<run>/plan.md` when present, and compare saved VCS state against current branch/revision/working tree to call out any drift before acting.
 
 ## contract.md schema
 

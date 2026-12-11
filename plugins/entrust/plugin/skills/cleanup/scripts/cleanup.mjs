@@ -55,10 +55,9 @@ const EVAL_KINDS = [["entrust-test-", "the delegation tests"],
 // where one component ends and the next begins is not recoverable from it; the shape is therefore
 // matched against the WHOLE tail below the temp root, which is what a suite's own naming determines
 // end to end.
-//   orchestrate-live-<ISO stamp>/<n>-<case>[/scratch] — plugins/entrust/evals/orchestrate-live.test.mjs:87 builds the
-//     artifact directory as `orchestrate-live-${new Date().toISOString().replace(/[:.]/g, "-")}`,
-//     :88-89 the case directory inside it as `${n}-${slug}`, and :167-168 the git clone inside THAT
-//     as `scratch`. All 43 of this machine's answer to this shape.
+//   (entrust|orchestrate)-live-<ISO stamp>/<n>-<case>[/scratch] — live.test.mjs (and historical
+//     orchestrate-live.test.mjs) builds the artifact directory via createTempDir("evals",
+//     "entrust-live-<ISO>-"), caseDir as `${n}-${slug}`, and the git clone inside that as `scratch`.
 //   cdx-permprobe-<suffix> — Claude Code's own permission probe, which nothing in this repository
 //     writes; the shape is pinned from what it has left here (`cdx-permprobe-r8K76l`): one bare word
 //     with no separator of its own.
@@ -67,12 +66,12 @@ const EVAL_KINDS = [["entrust-test-", "the delegation tests"],
 // named `my-orchestrate-live-notes` under the temp root has neither shape, which is what keeps the
 // collision closed, and nothing outside the temp root is read at all.
 const SESSION_MARKS = [
-  [/^entrust-[A-Za-z0-9-]+-(?:run-[a-f0-9]{12}|[A-Za-z0-9-]+-[a-f0-9]{12})-evals-orchestrate-live-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z-[A-Za-z0-9]{6}-\d+-[A-Za-z0-9-]+-scratch$/,
-   "the orchestration tests"],
-  [/^entrust-evals-orchestrate-live-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z-[A-Za-z0-9]{6}-\d+-[A-Za-z0-9-]+$/,
-   "the orchestration tests"],
-  [/^orchestrate-live-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z-\d+-[A-Za-z0-9-]+$/,
-   "the orchestration tests"],
+  [/^entrust-[A-Za-z0-9-]+-(?:run-[a-f0-9]{12}|[A-Za-z0-9-]+-[a-f0-9]{12})-evals-(?:entrust|orchestrate)-live-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z-[A-Za-z0-9]{6}-\d+-[A-Za-z0-9-]+-scratch$/,
+   "the live tests"],
+  [/^entrust-evals-(?:entrust|orchestrate)-live-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z-[A-Za-z0-9]{6}-\d+-[A-Za-z0-9-]+$/,
+   "the live tests"],
+  [/^(?:entrust|orchestrate)-live-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z-\d+-[A-Za-z0-9-]+$/,
+   "the live tests"],
   [/^cdx-permprobe-[A-Za-z0-9]+$/, "a permission check"]];
 const DATADIR_RE = /^entrust-.+$/;                  // <plugin>-<marketplace>, this plugin's ids
 // The same directory under the name this plugin carried before the rename. No agent of this plugin

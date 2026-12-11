@@ -57,15 +57,6 @@ more often takes one real word for a misspelling of another.
 three letters or fewer fixed as a Change. A fix must neither let a changed value through on a route no reader reads
 nor lower the four-letter threshold.
 
-## E241. The phase B plan gave each role its own file; `orchestrate/references/roles.md` stays one file
-
-**Evidence, level 2 (read).** `roles.md` holds every role. The agents read it, not the coordinator, so a per-role split
-lowers no coordinator load. It also needs the gate's checks (`lib/gate-checks.mjs` matches briefs by the
-`roles.md#the-<role>` anchors of four roles) and the eval edits first.
-
-**Issue text.** Split it only if a measured reader cost justifies it, after the gate's anchor checks and the evals
-accept per-role files. Deferred by the owner's choice; not decided.
-
 ## E240. Codex isolation caveats and a preflight before a blind or parallel fan-out are not on the page
 
 **Evidence, level 3 as reported by a user in one Codex session (about twenty turns on 0.55.0 to 0.56.0), not reproduced
@@ -79,29 +70,6 @@ earlier delegation messages; `--ephemeral` does not disable memories, `--disable
 preflight before a blind or parallel fan-out: free host slots, flags that parse together, and the isolation actually
 holding. Not decided whether the preflight is a page rule or a script. Verify each caveat in a Codex session first.
 
-## E228. A Sonnet coordinator skips the page rules of steps 6 and 7 even with one order to open the step pages
-
-**Evidence, level 3 (two pilots of two runs each, one task, one model: a Claude Code session on Sonnet coordinating
-`/entrust:orchestrate` from the branch's plugin in a scratch repository, the plan approved in the prompt, no one to
-answer, a prefix allow list; measured with `prepare-feedback`; n = 2 per arm, directional).** In the first pilot, on the
-split pages, both coordinators read `SKILL.md`, the claude adapter and `plan.md` only, never `launch.md`,
-`results.md` or `answer.md`, and skipped: the card check; hand-backs over the 13-line allowance (25 and 32 lines in
-one run, 24, 37 and 12 in the other: four of five over); reading a return file by range; the card path in the
-answer (named in both); the measurement and any word on it; the final reader. One command output over the contract's
-20 lines in each run. In the re-pilot, with one order at the head of "The run" and the must-do actions in steps 6 and
-7: both opened `plan.md` and `launch.md` (`roles.md` by range in one), still never `results.md` or `answer.md`;
-hand-backs were 5 and 13 lines in one run, 9 and 6 in the other; the return files were read in both (whole, not by
-range); no answer named the card path; the card check ran in one run only; the measurement ran in neither, but both
-answers say so; the lint and the final reader ran in neither (one answer says it skipped the check, the lint and the
-measure); one command output of 27 or 28 lines in each run and three or four whole reads. Under the pilot's prefix
-allow list a command with a variable (the measurement's `$CLAUDE_CODE_SESSION_ID`) is refused, which confounds the
-measurement count.
-
-**Issue text.** By the owner's choice the next step is a scripted gate at the answer (`lint-draft` or `card.mjs check`
-refusing a draft that lacks the checks and the reader's receipt). The plan's fallback, an order on each step line, is
-not applied: in the re-pilot the skipped actions were skipped with step 7's must-do line read, so placement is not the
-lever. The measurement command no longer carries a variable. Re-run the pilot to see whether the gate holds.
-
 ## E233. Stale-lock takeover has a window between the rename and the link-back
 
 **Evidence, level 2 (read from `evals/lib/run-lock.mjs` and its own comment).** A stale lock is now taken over by
@@ -114,27 +82,9 @@ window is in the driver's `takeReclaimMarker`.
 **Issue text.** The owner accepted the window, and the third-contender interleaving stays untested; the module says so.
 Reopen it when a third contender is seen in practice.
 
-## E198. The live gate drops extended launcher plan rows
-
-**Evidence, level 2.** `orchestrate/scripts/agent-run.mjs:543-551` accepts five- and six-field agent rows, and
-`:604-606` writes an extended row with six fields to the registered plan. `evals/lib/gate-checks.mjs:199-202`
-keeps only rows with five fields, so `planRecord` discards the extended row before the live gate reconciles agents.
-
-**Issue text.** Read both launcher plan formats in the live gate so registered agents in extended rows are included
-in the checks of the card and launches.
-
-## E218. The claude adapter's new trigger was shipped without a selection measurement
-
-**Evidence, level 1.** `claude/SKILL.md:3-8` now loads the adapter when a message types `/entrust:orchestrate` as a
-command, anywhere in it. No eval measures whether a host loads the page on that message, and not on a quote or a path.
-
-**Issue text.** The description change widens when the adapter loads; whether it fires on the typed command and stays
-quiet on quotes and paths is unmeasured. Run a selection measurement on a set of messages with the command typed,
-quoted, in a path and absent; revert or narrow the sentence if it misfires.
-
 ## E219. The Codex half of the no-fork rule is unprobed, and the default model of a native Codex subagent is unknown
 
-**Evidence, level 1.** `claude/SKILL.md:36-37` says that under orchestrate a Claude agent is never a `fork`, because
+**Evidence, level 1.** `claude/SKILL.md:34-35` says that in coordinated runs a Claude agent is never a `fork`, because
 a fork runs on the session's model. `codex/references/models.md:22-24` offers `fork_turns: "none"` for a native Codex
 worker but states no rule for a fork's model, and no probe has shown which model a native Codex subagent, forked or
 not, runs on when none is named.
@@ -143,19 +93,16 @@ not, runs on when none is named.
 model, so the coordinator cannot show the model at the launch check. Probe a native Codex subagent with and without a
 fork, record the model it reports, and write the rule once on the codex page.
 
-## E215. Older ambiguities in opencode's and orchestrate's model naming that the release review left
+## E215. Older ambiguities in opencode's model naming that the release review left
 
 **Evidence, level 3 (fresh readers of the release review's changes, on text this PR did not change).**
 - `opencode/SKILL.md`, «Select and launch» step 2: «Choose `MODEL: inherit` only when the user did not name a model
   family» permits rather than instructs, so a request such as «Задействуй модели OpenCode» with no family leaves open
-  whether to inherit, take a model or ask; that `inherit` is refused under orchestrate is said only in step 3 and
+  whether to inherit, take a model or ask; that `inherit` is refused in coordinated plans is said only in step 3 and
   `references/orchestration.md`.
-- `orchestrate/references/plan.md` (the card's agent lines) names a model by its display name, while
-  `opencode/references/orchestration.md` requires rows to carry a concrete `provider/model` ID.
 - `references/parity.md`'s Desktop-paths section repeats SKILL.md's sentence on when Desktop's CLI is preferred.
 
-**Issue text.** Say in step 2 what a request without a family does; carry `provider/model` on the card or say how the
-display name maps to it; keep one statement of each fact.
+**Issue text.** Say in step 2 what a request without a family does; keep one statement of each fact.
 
 ## E214. A phased route has no limit on its total steps
 
@@ -200,17 +147,15 @@ arguments), or document that Windows needs Desktop or a native `opencode.exe`.
 
 ## E210. Skill rules shipped without a comparative advantage in their own research
 
-**Evidence, level 3.** In 0.54.0 and 0.55.0 three changes added rules whose research did not show the rule doing better
-than the text before it:
-- #135 (review handoffs, orchestrate's delivered revision, design-to-code's behavioural reference):
+**Evidence, level 3.** In 0.54.0 and 0.55.0 two changes added rules whose research did not show the rule doing better
+than the text before it (a third, #134 for `orchestrate`'s single-worker metadata route, and `orchestrate`'s delivered
+revision in #135 were retired with `orchestrate`):
+- #135 (review handoffs, design-to-code's behavioural reference):
   [workflow-interventions-null-results](research/2026-12-01-workflow-interventions-null-results.md), rounds 3 to 5 tied; the commit says «No general improvement
   in defect detection or production cost was established».
 - #138 (rnd's retro and the speedup bound): [workflow-interventions-null-results](research/2026-12-01-workflow-interventions-null-results.md) «did not
   demonstrate fewer returns or faster delivery» for the intervention it measured; the retro instruction was shown usable
   on one case only.
-- #134 (orchestrate's single-worker metadata route): two synthetic examples showed lower cost at equal quality, but the
-  shipped wording is a later revision that was read, not measured
-  ([workflow-interventions-null-results](research/2026-12-01-workflow-interventions-null-results.md)).
 
 **Check.** A paired comparison of the shipped wording against the text before it, on tasks the rule targets, with
 first-handoff quality and cost as outcomes.
@@ -273,34 +218,17 @@ Deferred: it lies outside rnd, and is part of the portability change that
 format as a requirement of the input, or the capability needed (a two-sided patch with addressable lines), with the
 conversion from another system left to its adapter.
 
-## E177. orchestrate's shared page and worktree driver assume git
+## E177. Shared worktree driver assumes git
 
-**Evidence, level 1.** `orchestrate/SKILL.md:17-20` lists git commands the coordinator may run (`git status`,
-`git log`, `git diff --stat`). `orchestrate/scripts/drivers.mjs:196-199` runs `git` directly, and `:202-210`
-(`makeWorktree`) fails with "is not a git repository" when `git rev-parse HEAD` fails and otherwise runs
+**Evidence, level 1.** `modules/adapter/drivers.mjs` runs `git` directly, and `makeWorktree` fails with "is not a git repository" when `git rev-parse HEAD` fails and otherwise runs
 `git worktree add --detach`. The observation is static: no run was made in a repository of another version-control
 system.
 
 Deferred: it lies outside rnd, and is part of the portability change that
 `research/2026-11-26-skill-creator/13-next.md` names.
 
-**Issue text.** orchestrate's shared instructions name git commands and its worktree driver requires a git
-repository. Decide whether the isolated working copy is a capability that the page names neutrally, with the git
-mechanism kept in a git adapter, under the repository's portable-workflows rule.
-
-## E170. Two entrust pages brief an architecture critic in opposite ways on the coordinator's reasons
-
-**Evidence, level 1.** `orchestrate/references/roles.md:63` has the architecture critic read "the approach the
-card chose with the coordinator's reasons". `skill-creator/references/critics.md:6` at `1ca6e90` said of every
-judge it starts, the architecture critic among them, "No brief carries your reasons or what you expect to hear";
-later `rnd/references/critics.md` (`15`, now folded into `rnd/SKILL.md` `## Agents`: "gets paths and no summary, and
-never the expected answer") kept the same ban. Both
-pages ship in the same plugin and use the same role name. Found while comparing the coordinator's own critic
-briefs with the pages (the skill-creator run of 2026-11-26).
-
-**Issue text.** orchestrate's architecture critic is given the coordinator's reasons for the chosen approach, and
-rnd's agents (formerly `skill-creator`/`rnd/references/critics.md`) are forbidden them. Decide whether the role takes
-the reasons, and keep that rule in one place that the other page links.
+**Issue text.** The shared external worktree driver requires a git
+repository. Decide whether the isolated working copy is a capability that stays git-fast-path or needs another VCS adapter under [root ADR-0006](../../decisions/0006-keep-workflows-vcs-neutral-with-git-fast-path.md).
 
 ## E169. The cleanup help gives "no state directory" as a cause of its usage exit, and a listing with none exits 0
 
@@ -341,53 +269,10 @@ rounded value 16. The same failure occurs on the baseline. Investigate the sourc
 marks it missing and setup exits 1. The owner allowed this P to run without inventing returns; the setup warning and
 its impact are recorded in `research/2026-11-20-design-to-code/42-collect-and-terra-p.md`.
 
-## E157. The cleanup script cites three lines of the live gate for the directories the gate builds, and none of them holds that code
-
-**Evidence, level 1.** `cleanup/scripts/cleanup.mjs:54-56` says that `plugins/entrust/evals/orchestrate-live.test.mjs:87`
-"builds the artifact directory as `orchestrate-live-${new Date().toISOString().replace(/[:.]/g, "-")}`", `:88-89` "the
-case directory inside it as `${n}-${slug}`", and `:167-168` "the git clone inside THAT as `scratch`". Today
-`evals/orchestrate-live.test.mjs:87` is a bare `//` in the header comment, `:88-89` begin the header's account of case 4,
-and `:167-168` are comment lines of the process helper ("TERM before KILL, and to the GROUP"); the artifact directory is
-built at `:123`, the case directory at `:125` and the clone at `:196` and `:201`. The addresses were already stale at
-`5f69cd0` (`:87` the header's "Case 4 measures the agent", the builder at `:122`) and at `207100c`, the repository's
-first commit (the builder at `:122`, `caseDir` at `:123`). `plugins/entrust/CHANGELOG.md:3389-3390`, the 0.12.0 note,
-quotes the same three addresses; that release predates the repository's first commit, so whether they held then cannot
-be checked here. Found by an implementer of the orchestrate rework's minimum team, 2026-11-22.
-
-**Check.** `sed -n 54,56p plugins/entrust/plugin/skills/cleanup/scripts/cleanup.mjs` prints the three addresses;
-`sed -n '87p;167,168p' plugins/entrust/evals/orchestrate-live.test.mjs` prints comment lines, and
-`grep -n 'orchestrate-live-\${\|^const caseDir\|"clone", "--local"' plugins/entrust/evals/orchestrate-live.test.mjs`
-prints `123:`, `124:` and `201:`.
-
-**Issue text.** The comment in the cleanup script that explains which directory shapes a test suite writes under the
-temporary directory points at lines 87, 88-89 and 167-168 of the live orchestrate gate for the code that builds the
-artifact directory, the case directory and the scratch clone. Those lines hold header comments and a process helper;
-the code has sat about 30 lines lower since the repository's first commit. A reader who follows the addresses to check
-the shape the cleanup matches finds unrelated text. Name the code the comment means (the artifact directory's
-`createTempDir` call, `caseDir`, the scratch clone) instead of its line numbers, or correct the numbers.
-
-## E156. The gate's offline suite has no case for a worker briefed while the plan critic still runs, nor for a return that came after the synthesis started
-
-**Evidence, level 3.** `evals/lib/gate-checks.mjs:418` counts a worker's brief as early while the plan critic has not
-returned (`critic.done === null || w.seq < critic.done`); on 2026-11-22, replacing that with `w.seq < critic.seq`,
-which admits a worker briefed after the critic's brief and before its return, left `node evals/gate-checks.test.mjs`
-at 26 of 26. `gate-checks.mjs:679` names a Claude return that arrived after the synthesis started; deleting that
-line left the suite at 26 of 26 too. Both changes left the suite green at `5f69cd0` as well (24 of 24, at `:405` and
-`:629`), so the gaps predate the plan critic. The suite's early case (`evals/gate-checks.test.mjs:239`) briefs its
-worker before the critic is briefed at all, and no case returns an agent after the coordinator's last text. Found by
-an independent verifier of the orchestrate rework.
-
-**Check.** Make either change and run `node plugins/entrust/evals/gate-checks.test.mjs`: it still prints `all 26 passed`.
-
-**Issue text.** Two of the live gate's checks have no offline case that fails when they break: a worker briefed while
-the plan critic is still running, and a return that came in after the synthesis started. Each check can be weakened
-or removed with the suite still green, so a live run the gate should fail would pass it. Add a fixture for each: a
-worker's brief between the plan critic's brief and its return, and an agent's return after the coordinator's last text.
-
 ## E154. Only the claude adapter declares its agents native, so a five-column plan row with a Codex model under a Codex host resolves to the external Codex adapter
 
 **Evidence, level 2.** `claude/adapter.json:6` is the one adapter manifest whose `plan` carries `"native": true`;
-`codex/adapter.json:6` lists `["astra", "sol", "terra", "luna"]` and no `native`. `orchestrate/scripts/agent-run.mjs:552-553`
+`codex/adapter.json:6` lists `["astra", "sol", "terra", "luna"]` and no `native`. `modules/adapter/agent-run.mjs`
 gives a row with no adapter column the adapter that lists its model, and `native` only when that adapter's plan says
 so (`lister?.plan.native ? "native" : lister?.id`). On 2026-11-22 the row `W1 | sol | worker | nothing | unknown`
 registered through `--plan` (`AGENT=W1 sol nothing`, exit 0); the launcher prints no adapter for it, and no `--new`
@@ -414,7 +299,7 @@ belongs. Found by Fable F12.
 **Check.** `grep -n 'Luna' plugins/entrust/plugin/skills/proxy/SKILL.md plugins/entrust/plugin/skills/proxy/references/main-proxy.md`
 prints both lines.
 
-**Issue text.** The proxy skill and orchestrate's main-proxy reference, both shared pages, call the transporting host
+**Issue text.** The proxy skill and its main-proxy reference, both shared pages, call the transporting host
 "normally Luna", against the rule since 0.26.0 that the shared skills name no model and each adapter's models page maps
 tiers to models. Say "the host", or its tier, and leave Luna to the Codex adapter's models page.
 
@@ -525,57 +410,13 @@ accepted it and so runs outside the sandbox as the user, is still unmeasured: an
 long-running process the signal never reaches. The manual `pgrep` step before a second writer touches the same
 directory stays for this reason, and should stay until that case is measured too.
 
-## E110. E59's fix dropped the live gate's check of worker briefs against the split's owners, and a shell write of the shared file is invisible to it
-
-**Evidence, level 2.** `plugins/entrust/evals/lib/gate-checks.mjs` has no `parseSplit` or `ownsPath` function, and no
-test names "the corrected split is read: an interface it omits, one its owner's brief omits, and a file a brief
-takes from its owner are each red" (`grep -rn` over `evals/*.mjs` finds none). At `5f69cd0`, `splitAdmissionProblems`
-(`gate-checks.mjs:395-421`) only checked that the split critic named a file, that each worker brief named that
-file's path and that the file opened. Since the plan critic replaced the split critic, it returns objections and
-no split file, and the function (today `gate-checks.mjs:410-424`) keeps only the order of the briefs and the count of
-the shared file's writers, from `writesSeen` (`:330-343`), which reads only Write/Edit/NotebookEdit/MultiEdit calls
-and a Codex report's `filesTouched`; its own comment (`:329`) says "A write made through a shell command is not
-visible here." The orchestrate page asked the coordinator to check each brief against the file's owners until
-`4a9c243` ("before a worker launches you check the files and interfaces its brief touches against the file's
-owners"); today it says "Launch within the approved ownership and the runtime's limits" (`orchestrate/SKILL.md:47`),
-and the plan critic judges ownership and shared interfaces before any brief (`orchestrate/references/roles.md`, the
-plan critic), but no test stands behind a brief's files against their owners. Found by Fable H1.
-
-**Check.** `grep -n 'parseSplit\|ownsPath' plugins/entrust/evals/lib/gate-checks.mjs` finds nothing; reading
-`splitAdmissionProblems` (`:410-424`) shows no check of a brief's claimed files or interfaces against their owners.
-A worker whose write ran through `sed -i` leaves
-`filesTouched` and every Write/Edit call empty, so `writesSeen` returns no writer for it and
-`splitAdmissionProblems` reports "0 agents wrote lib/shared.mjs" on a correct run.
-
-**Issue text.** E59 replaced the free-text split and ownership readers, which misread a Codex critic's own report
-as the split and a quoted request as ownership, with a narrower check that only confirms a file exists and is
-named; it never restored a check of what each brief claims against what the split file says an owner should touch,
-and it counts a file's writers only from tool calls and `filesTouched`, so a worker that writes through a shell
-command is invisible to the count. The plan critic now returns objections, not a split file, so the owners to
-compare a brief against are the approved card's; the gate should compare each brief with them, and count a shell
-write that names the shared file among the writers.
-
-## E96. The harness's token figure for a Claude subagent is its last call's context, and the plan's comparables are built on it
-
-**Evidence, level 3.** On 2026-09-29 Opus R2 of the `prepare-feedback` (now `retro`) run compared, for 233 subagents in one machine's
-transcripts, the Agent tool's `totalTokens` with the usage summed over the subagent's own transcript: 203 were within
-1% of the last API call (78 exactly), none equalled the sum, and the median of sum over figure was 2.8. The research
-cost tables that `orchestrate/references/plan.md:76` sends a plan to as comparables ("Estimate batches from comparable
-runs") quote that figure, for instance `research/2026-09-27-field-audit-triage/README.md:157` ("Claude 1.5M by
-the harness's per-subagent count"), whose own line 160 already guessed it was not the cache-inclusive total.
-
-**Issue text.** A Claude agent's cost in a plan or a research table is the size of its last call, not the tokens it
-processed, which are about 2.8 times more, mostly cache reads. Estimates built on those tables understate a run, and
-Claude and Codex figures side by side do not compare. The page should say which figure it states, and a spend should
-come from the subagent's transcript, as `retro.mjs measure` sums it.
-
 ## E100. A coordinator session inside a worktree has the launcher's heredoc calls refused when their text names git
 
 **Evidence, level 3 for plan rows, level 2 for prompts.** `plugins/entrust/plugin/skills/codex/references/orchestration.md:27-28`
 has the coordinator register every agent with the launcher's `--plan --run-dir <run>`, which reads its rows on stdin
-(`orchestrate/scripts/agent-run.mjs:8`), and a write agent's row names its absolute directory (`write <absolute dir>`,
-`:161`). `plugins/entrust/plugin/skills/orchestrate/references/external.md:69-76` writes every external agent's prompt
-with `--new` from a quoted heredoc, and `:227-229` does the same for `--decide --accept`.
+(`modules/adapter/agent-run.mjs`), and a write agent's row names its absolute directory (`write <absolute dir>`).
+`plugins/entrust/plugin/modules/adapter/external.md` writes every external agent's prompt
+with `--new` from a quoted heredoc, and does the same for `--decide --accept`.
 On 2026-09-29 a coordinator session entered its worktree with EnterWorktree, in a repository whose path contains a
 directory named `Git`, and ran `--plan --amend` with the row `W2 | opus | implementer | write <worktree path> | unknown`
 in a quoted heredoc. Claude Code refused it before it ran: "This session is isolated in the worktree <path>, but this
@@ -587,25 +428,24 @@ that mentions git or the repository's path is inferred from the message, not mea
 row `write <that worktree>` in a quoted heredoc: Claude Code refuses it before the launcher starts.
 
 **Issue text.** When the coordinator's session works inside a worktree, Claude Code refuses a `node` call whose heredoc
-text names git, and the orchestrate and codex pages feed the launcher exactly that way: plan rows that name a write
+text names git, and the external adapter and codex pages feed the launcher exactly that way: plan rows that name a write
 agent's directory, and agent prompts that mention the repository. The refusal comes before the command runs and names no
 way around it, so the mode stops at registration unless the coordinator happens to write `live tree` instead. The pages
 should give a form measured to pass in a worktree session.
 
-## E102. A Codex agent can run as one background Bash task, as the swarm runs fifty, but the codex page offers only the Haiku proxy, for a reason the claude page contradicts
+## E102. A Codex agent can run as one background Bash task, but the codex page offers only the Haiku proxy, for a reason the claude page contradicts
 
-**Evidence, level 1 for the pages and scripts, level 3 for the task list.** `plugins/entrust/plugin/skills/codex/SKILL.md:148`
-sends every Codex agent through the shared call page, one Agent call per agent (`codex/references/orchestration.md:80`),
-and `:154-156` gives the reason: "The proxy gives a Codex agent what a Claude agent has, a card, Stop on it and one
+**Evidence, level 1 for the pages and scripts, level 3 for the task list.** `plugins/entrust/plugin/skills/codex/SKILL.md`
+sends every Codex agent through the shared call page, one Agent call per agent (`codex/references/orchestration.md`),
+and gives the reason: "The proxy gives a Codex agent what a Claude agent has, a card, Stop on it and one
 completion notification, where a Bash task has none", linking `codex/references/incidents.md:281-283`: "Measured
 2026-09-12 against the VS Code extension 2.1.269 … a Bash task, whatever its description says, is not on it, is not
-stopped from it and is not continued by a message". `plugins/entrust/plugin/skills/claude/SKILL.md:49-50` says the
-opposite of the same kind of task: a long-running script, such as a swarm, "runs as one background Bash task described
-by what it runs: the task is on the agent map, and Stop on it reaches everything it started". The swarm already runs
-Codex agents with no proxy: `swarm.mjs:134-139` calls the launcher's `--new`, its plain mode, which waits for the run
-with no early return, and `--status`; the launcher passes SIGTERM, SIGINT and SIGHUP to the driver
-(`orchestrate/scripts/agent-run.mjs:417`, and `:828-829` until its early return). The ten-minute ceiling and the
-`RUNNING=` rerun come from the proxy's own foreground Bash call (`orchestrate/scripts/agent-run.mjs:18-31`); a background
+stopped from it and is not continued by a message". `plugins/entrust/plugin/skills/claude/SKILL.md` says the
+opposite of the same kind of task: a long-running script "runs as one background Bash task described
+by what it runs: the task is on the agent map, and Stop on it reaches everything it started". The launcher's `--new`
+plain mode waits for the run with no early return and passes SIGTERM, SIGINT and SIGHUP to the driver
+(`modules/adapter/agent-run.mjs`). The ten-minute ceiling and the
+`RUNNING=` rerun come from the proxy's own foreground Bash call (`modules/adapter/agent-run.mjs`); a background
 task has no ceiling, and on 2026-09-29 one ran for 105 minutes. The proxy cannot move its call to the background,
 because a subagent ends with its turn: one that did returned at once and was counted as reported
 (`codex/references/incidents.md:65-71`, "The unverified wrapper"). On 2026-09-29 the VS Code extension listed a running
@@ -613,7 +453,7 @@ background Bash task under its description in its background task list. Whether 
 whether its Stop reaches the driver, is not measured.
 
 **Issue text.** A Codex agent needs its Haiku subagent only for a card on the agent map. The coordinator can run the
-launcher itself as one background Bash task, as the swarm does for up to fifty agents, with no proxy tokens, no relay
+launcher itself as one background Bash task with no proxy tokens, no relay
 that can paraphrase the status lines, and no ten-minute ceiling or `RUNNING=` reruns. The codex page names only the
 proxy, and its reason contradicts the claude page and may be out of date. The page should name the background task
 as a supported route, say what it shows and how it is stopped, and support it, after measuring the current extension's
@@ -626,7 +466,7 @@ task list and its Stop on such a task.
 `allowed-tools: Bash(node *codex/scripts/status.mjs*)`; at `5f69cd0` `plugins/entrust/plugin/skills/advisor/SKILL.md:12` resolved its
 advisor in Claude Code through "the codex adapter after its status check", that page (level 2: it no longer said to load
 the page first); today the advisor reaches an adapter only for a named model the host does not run natively (`:12`),
-and `plugins/entrust/plugin/skills/orchestrate/SKILL.md:71-78` loads an adapter's page only for a provider the user
+and `plugins/entrust/plugin/modules/adapter/README.md` loads an adapter's page only for a provider the user
 named. On 2026-09-29,
 Claude Code 2.1.280, a `claude plugin eval` case that loaded `entrust:codex` ran in `permissionMode: dontAsk`, and the Skill
 call's result was "Shell command permission check failed for pattern … Permission to use Bash has been denied because
@@ -635,7 +475,7 @@ Claude Code is running in don't ask mode": the model never received the page. Th
 `dontAsk` ignores; the permission-modes page lists reads, `permissions.allow` rules and PreToolUse hook approvals as what
 `dontAsk` runs, and no skill's `allowed-tools`. In headless `claude -p` sessions the codex page loaded in Manual
 (`default`) and auto mode with the grant and was cancelled in Manual mode without it. Before the status line the codex page
-loaded in `dontAsk` with no rule. The orchestrate page carries no status line and loads there; what an orchestrator does
+loaded in `dontAsk` with no rule. `coordinate` carries no status line and loads there; what a coordinator does
 when its plan has a Codex agent and the codex page it loads is cancelled was not measured.
 
 **Check.** Run `claude plugin eval` on a case whose prompt loads `entrust:codex` with the Skill tool, with
@@ -652,8 +492,7 @@ to every load and a step the model can skip.
 
 ## E104. A role's effort over the default is stated twice, in codex's parity reference and its model table, and the two differ on refutation
 
-**Evidence, level 1.** The default is orchestrate's "the host's highest supported effort, or a stronger configured
-setting" (`plugins/entrust/plugin/skills/orchestrate/SKILL.md`, Capacity and models); a role's effort overrides it
+**Evidence, level 1.** The shared default is the coordinator's effort (`plugins/entrust/plugin/modules/adapter/README.md`, Unavailability, tiers, and effort); a role's effort overrides it
 locally, and that override is stated twice. `plugins/entrust/plugin/skills/codex/references/parity.md:85-92`, the
 effort table: `low` fact lookup, `medium` ordinary review, `high`/`xhigh` refutation, competing designs and a second
 implementation, `max`/`ultra` the hardest problems. `plugins/entrust/plugin/skills/codex/references/models.md`, the
@@ -673,11 +512,9 @@ the rule in the model table and have the parity reference link it.
 ## E111. The pages keep Luna out of judgement, and on one run Luna at high effort was the strongest dissenting critic (research)
 
 **Evidence, level 1 for the pages, level 3 for the run's outcomes, level 2 for the generalisation.**
-`plugins/entrust/plugin/skills/orchestrate/SKILL.md:87-90` gives judgement to the top tier and the bulk tier
-"independent units after the candidate model meets the acceptance rule"; `codex/references/models.md:11-17` names Luna
+`codex/references/models.md:11-17` names Luna
 for the bulk tier at `high` "for extraction, classification and verification", Sol at `medium` "for review, refutation
-and judgement", and Luna "the first choice for scouting and independent units"; the quality profile
-(`orchestrate/references/plan.md:58`) admits bulk-tier reviewers beside a strong judge. On the ledger run of 2026-09-29/30,
+and judgement", and Luna "the first choice for scouting and independent units". On the ledger run of 2026-09-29/30,
 with no other Codex model available, Luna ran at `high` as the critic of each recommendation
 (`plugins/entrust/research/2026-09-29-ledger-options/rounds.md`, `02-options.md`; neither records the effort): it said
 E92's isolation belongs with the unit that knows the agent's directory (it named the launcher) — the judge kept the
@@ -685,8 +522,7 @@ driver's private directory, which shipped a regression, and the owner's rework n
 agent's report directory, in the driver; its E89 "delete the classifier" and its E52 objection were upheld by the
 judge, and its E75 objection was not (`02-options.md:19-20`); it corrected a Fable analyst's reading of "one place"
 for text; its refinement of the retro was the owner's pick. As a wide diff reviewer it was weak: nothing found in a
-1,763-line code diff, 3 minor findings in the page diff, at 576k and 821k tokens. The swarm runs the bulk or cheap
-row's model for verdict units (`plugins/entrust/plugin/skills/swarm/SKILL.md:24`). Raised by the owner, 2026-09-30.
+1,763-line code diff, 3 minor findings in the page diff, at 576k and 821k tokens. Raised by the owner, 2026-09-30.
 
 A second run, level 3 for its outcome: on 2026-09-30, at the owner's request, Luna at `high` ran in parallel as the
 dissenting critic of one recommendation, how the skill-page test (`scripts/skills.test.mjs`) and this ledger should
@@ -698,26 +534,25 @@ on 2026-09-30, and the commands.md sentence the entrust changelog kept; the thir
 known violations to ledger headings, which was removed later, when the owner chose to have the test fail on every
 violation.
 
-**Check.** `grep -n 'bulk' plugins/entrust/plugin/skills/orchestrate/SKILL.md plugins/entrust/plugin/skills/orchestrate/references/plan.md plugins/entrust/plugin/skills/codex/references/models.md`;
+**Check.** `grep -n 'bulk' plugins/entrust/plugin/skills/codex/references/models.md`;
 the verdict table in `rounds.md`.
 
 **Issue text.** The pages keep Luna, the bulk model, out of judgement, and one run suggests that at
 `high` effort it is a strong dissenting critic of a single recommendation while it stays weak on a wide review.
 Measure it: the same set of recommendations criticised by Luna at `high`, by Luna at `medium` and by a strong-row
-model, scored by which dissents the judge or the owner upheld; and, for the swarm, whether a verdict unit that asks
-Luna to dissent rather than to match adds catches. If the result holds, give Luna a critic role in the tier table and
+model, scored by which dissents the judge or the owner upheld. If the result holds, give Luna a critic role in the tier table and
 the effort rule that fits it.
 
 ## E113. Each level of the temporary directory chain is checked once, after it is made, and never for its mode
 
-**Evidence, level 2, from reading.** `plugins/entrust/plugin/skills/orchestrate/scripts/temp-dir.mjs:19-31`
+**Evidence, level 2, from reading.** `plugins/entrust/plugin/modules/workspace/run.mjs`
 (`privateDirectory`) makes a level if it is missing, then `lstat`s it and refuses a symbolic link, a non-directory or
-another uid's directory, and nothing else: it reads no mode bit. `directoryChain` (`:33-40`) calls it level by level,
+another uid's directory, and nothing else: it reads no mode bit. `directoryChain` calls it level by level,
 so a level swapped for a link after its own check and before the next level is made under it is followed, not caught.
 A group- or world-writable level of this user's own passes unchallenged. The Codex driver's run directory and the
-state directory are both made through it (`codex/scripts/driver.mjs` `runTmpDir`, `temp-dir.mjs` `stateDirectory`).
+state directory are both made through it (`codex/scripts/driver.mjs` `runTmpDir`, `modules/workspace/run.mjs` `stateDirectory`).
 
-**Check.** Read `privateDirectory` (`:19-31`): no `st.mode` term, and no re-check after the next level's `mkdirSync`.
+**Check.** Read `privateDirectory` in `modules/workspace/run.mjs`: no `st.mode` term, and no re-check after the next level's `mkdirSync`.
 
 **Issue text.** Each level of the temporary directory chain is checked once, after it is made, so a level swapped for
 a link before the next level is made under it decides where the run's files go, the same class of race E44 closed

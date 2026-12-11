@@ -17,12 +17,14 @@ the approved scope. Delegate discovery, implementation, and independent checks. 
 and use them to inform your decision.
 
 - **Stay sighted, stay lean:** Read 1–2 short stable interfaces or diffs directly (up to ~150–200 lines) and
-  run trivial read-only commands (`git status`, `git diff --stat`, `gh pr view`) yourself. Avoid repeatedly
+  run trivial read-only VCS/host commands (e.g. `git status`, `git diff --stat`, `gh pr view`, or the equivalent for
+  other VCSes) yourself. Avoid repeatedly
   re-reading evolving implementation or test files in the coordinator loop—let `verifier` and `critic` inspect
   them. Delegate wide search, large files, scripted log/DB/PR parsing, and multi-step execution.
 - **No solo edits without authority:** Present a concrete plan (and exact wording/diff for prompts, rules, or
   specs) before mutating tracked files or external state. Once approved, hand batched mechanical execution to
-  `worker`.
+  `worker`—or apply tiny, self-contained edits directly when spawning a subagent would add overhead without
+  hiding noisy output.
 - **Keep `<run>` workspace:** Recover or attach to `<run>` across turns via [workspace](../../modules/workspace/README.md): resolve `PLUGIN_ROOT="$(cd -P -- "<skill-dir>/../.." && pwd -P)"`, run `node "$PLUGIN_ROOT/modules/workspace/run.mjs" latest` first to pick up an active `/entrust:analyst` or checkpointed run (or after compaction), and run `RUN="$(node "$PLUGIN_ROOT/modules/workspace/run.mjs" init)"` only when no matching run exists (`ENTRUST_TEMP_CONTEXT` carries only inside spawned child process trees). Keep `<run>/plan.md` (Goal, Source-Attributed Decisions, Current Stage, Artifact Paths) beside `<run>/contract.md`, and keep briefs, diffs, and dumps inside `<run>`.
 
 ## Agents
@@ -35,6 +37,10 @@ Use host-native subagents by default. When the user explicitly names a non-nativ
 - **Explicitly pass reasoning effort** (taking precedence over indicative adapter defaults): pass `high` for
   `strong`/`top` tasks (`analyst`, code `worker`, deep `scout`, `critic`), and inherit coordinator effort or at least `medium`
   for `cheap` roles—never let subagents silently default to `low`.
+- **Team bounds & escalation:** Agree the team, tiers/models, and concurrency cap (`<= 6` active agents, `<= 1` `top`
+  at a time) once at plan approval rather than per launch; confirm with the owner before stepping above the agreed
+  cheapest tier (`strong`/`top`), exceeding the cap, or switching providers. Pause and check with the owner if a batch
+  grows to ~3× expected scope or a host quota nears ~99%.
 - Never silently substitute an unavailable model the user explicitly requested (ask with alternatives). If subagent
   delegation is unavailable, explicitly report that independent verification/critique did not run.
 - `default`: started when its step condition holds under the workflow below (Step 4 skips `verifier` and `critic` on
@@ -45,8 +51,8 @@ Use host-native subagents by default. When the user explicitly names a non-nativ
 | --- | --- | --- | --- | --- |
 | `analyst` | Step 1 when requirements, consumer API ergonomics, adaptive UI/UX flows, or cross-domain interactions are open or underspecified | offer | `top` (`high`) | [analyst/SKILL.md](../analyst/SKILL.md) (`Delegated` mode): writes `<run>/contract.md`, returns `<= 3–4 KB` + numbered owner questions |
 | `scout` | Step 1 narrow mechanical lookups when requirements are already clear (or step up only for one isolated contract check) | default | `cheap` (step up: `strong`, `high`) | [briefs.md](references/briefs.md#scout): read-only discovery returning ≤ 3–4 KB facts + `path:line` |
-| `worker` | Step 3 execution after plan approval (verbatim edits, pure file moves, configs/docs, git/arc; step up for non-trivial production code, refactors, and tests) | default | `cheap` (step up: `strong`, `high`) | [briefs.md](references/briefs.md#worker): execution and scoped regression checks (Step 3) |
-| `verifier` | Step 4 independent checks on non-trivial changes (step up only when checking intricate contract invariants) | default | fresh `cheap` (step up: `strong`) | [briefs.md](references/briefs.md#verifier): final tree (`git status` + `git diff`), default-call test, coverage delta |
+| `worker` | Step 3 execution after plan approval (verbatim edits, pure file moves, configs/docs, VCS ops; step up for non-trivial production code, refactors, and tests) | default | `cheap` (step up: `strong`, `high`) | [briefs.md](references/briefs.md#worker): execution and scoped regression checks (Step 3) |
+| `verifier` | Step 4 independent checks on non-trivial changes (step up only when checking intricate contract invariants) | default | fresh `cheap` (step up: `strong`) | [briefs.md](references/briefs.md#verifier): final tree (VCS status + diff), default-call test, coverage delta |
 | `critic` | Step 2 pre-code only for a genuinely new architectural risk or competing design; Step 4 post-code on non-trivial changes or open design/contract decisions | default | fresh `top` (`high`; cross-family `strong`/`top` when authorized) | [briefs.md](references/briefs.md#critic): read-only adversarial review (no builds/tests) |
 
 When the user authorizes a cross-family reviewer on the host, assign post-code `critic` to that model to break
@@ -91,13 +97,23 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
   workers. Quote the approved placement for the **implementation body** verbatim in the `worker` brief and
   any assigned `critic`’s brief—never soften it into "prefer" or allow extracting a separate file. Give the worker the
   behavior the design must preserve. Identify coordinator design suggestions as proposals the worker may improve.
+- **Parallel writers & isolated checkouts:** Never run concurrent writers on overlapping files. While parallel writers
+  share one checkout, forbid checkout-wide VCS mutations (switching branches/revisions, stashing, or reverting the
+  working tree). When an isolated checkout or temporary worktree is used for a writer, note that it starts from the
+  base revision (without uncommitted edits or host daemons), land changes only within approved authority, verify the
+  combined final tree, and immediately clean up the temporary worktree/isolated checkout once landed or dropped so
+  orphaned worktrees do not accumulate.
 - **Clean stop rule:** `worker` fixes its own shell syntax/PATH glitches silently and stops only on a real
   target discrepancy (missing file or anchor, dirty VCS, unexpected SHA, failing test/validator).
-- Require every subagent to wait for all its shell commands to finish before returning.
+- Require every subagent to wait for all its shell commands to finish before returning. Treat a missing, cut, or
+  timed-out return from a write worker as `unknown`—inspect the working tree and running processes before retrying.
+  Treat an unexecuted decisive check as `unknown`, never as refutation.
 - **Immutable handoffs:** Hand artifacts between agents **by path, verbatim**. Version diffs/plans per
   attempt (`attempt-1.diff`, `attempt-2.diff`) instead of overwriting in place.
-- Use the same worker for an approved follow-up on the same artifact. In Steps 3–4, start fresh for each new stage,
-  topic, or independent check, with at most two clarifications per thread on its loaded artifact.
+- **Continue vs. fresh:** Never resume a thread to judge or verify its own work—always start `verifier` and `critic`
+  fresh. Reuse the same `worker` only for an approved follow-up on the same artifact (at most two clarifications per
+  thread on its loaded artifact); start fresh for a new stage, plan change, or stale context, passing `<run>/plan.md`
+  and the latest `attempt-N.diff`.
 
 ### 4. Verify, critique, and report (`verifier` + `critic`)
 - **Approved follow-up:** Use one worker when the design is settled and the coordinator can name the observable
@@ -121,6 +137,9 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
        runtime paranoia over TypeScript contracts, `?: never` gymnastics, and unnecessary new files/branches.
     3. **Correctness & ratchet breaker:** verify the default unflagged call, real bugs, and permanent coverage;
        for any bug in new code, propose *deleting/simplifying* the construct before adding patches + tests.
+  - When a parallel verification or review batch returns unanimous `pass`/`approve`, open at least one complete return
+    artifact (or verify the underlying evidence of one full inline return when no artifact file was written) before
+    trusting the consensus.
 - **Hard completion gate & anti-ratchet:** Resolve a critic's rejection against the approved goal and the diff.
   Verify the fix, show evidence that disproves the finding, or take the unresolved choice to the owner.
   An open rejection or unapproved loss of permanent coverage blocks handoff even when tests pass

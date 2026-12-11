@@ -551,7 +551,7 @@ flow("--report-file publishes the whole report at 0600, byte for byte what stdou
   });
 
 flow("--report-file makes the directories its path needs, at 0700, however many levels are missing",
-  "the coordinator that names the path cannot make it: in a headless session a Write or a mkdir under the plugin's data directory is denied as a sensitive path with no prompt anyone can answer, while this process handed the same path as an argument is not — so a run directory only the driver ever creates is what the orchestrate page can promise",
+  "the coordinator that names the path cannot make it: in a headless session a Write or a mkdir under the plugin's data directory is denied as a sensitive path with no prompt anyone can answer, while this process handed the same path as an argument is not — so a run directory only the driver ever creates is what the shared external call page can promise",
   async () => {
     const problems = [];
     for (const [label, ...parts] of [["one level", "run", "agent", "report.json"],
