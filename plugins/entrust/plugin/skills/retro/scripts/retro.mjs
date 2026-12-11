@@ -445,45 +445,112 @@ function redirectTargets(command, cwd) {
   }
   return out;
 }
-const isRunScript = (command) => !readsFile(command)
-  && (segments(command).some((w) => execOf(w)?.script === "run.mjs") || /\bmodules\/workspace\/run\.mjs\b/.test(command));
+const RUN_SUBCMDS = new Set(["init", "latest", "list", "run"]);
 const RUN_PATH_RE = /(?:^|[\s"'=:])(\/[^\s"'`<>|;]+?\/entrust\/[^/\s"'`<>|;]+\/run-[0-9a-f]{12})(?=[/\s"'`<>|;]|$)/g;
-// Workspace run directories named in a Bash command: run.mjs --run <dir>, capture-check.mjs --ledger <run>/ledgers/...,
-// or a canonical <tmp>/entrust/<project>/run-<12hex> path.
+
+function addRunDir(out, d) {
+  if (!d || !path.isAbsolute(d)) return;
+  const resolved = path.resolve(d);
+  if (!out.includes(resolved)) out.push(resolved);
+  try {
+    const real = fs.realpathSync(resolved);
+    if (!out.includes(real)) out.push(real);
+  } catch {}
+}
+
+// Direct invocations of modules/workspace/run.mjs (including inside unquoted or double-quoted $(...)),
+// excluding single-quoted literals and non-execution commands like git diff / echo / cat.
+function runScriptCalls(command) {
+  const s = String(command ?? "");
+  const chunks = [s];
+  let inSingle = false, inDouble = false;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (inSingle) { if (ch === "'") inSingle = false; continue; }
+    if (inDouble) {
+      if (ch === "\\" && i + 1 < s.length) { i++; continue; }
+      if (ch === '"') { inDouble = false; continue; }
+    } else {
+      if (ch === "'") { inSingle = true; continue; }
+      if (ch === '"') { inDouble = true; continue; }
+    }
+    if (ch === "$" && s[i + 1] === "(") {
+      let depth = 1, j = i + 2, q = null;
+      while (j < s.length && depth > 0) {
+        const c = s[j];
+        if (q === "'") { if (c === "'") q = null; }
+        else if (q === '"') { if (c === "\\" && j + 1 < s.length) j++; else if (c === '"') q = null; }
+        else if (c === "'" || c === '"') q = c;
+        else if (c === "(") depth++;
+        else if (c === ")") depth--;
+        j++;
+      }
+      if (depth === 0) chunks.push(s.slice(i + 2, j - 1));
+    }
+  }
+  const calls = [];
+  for (const chunk of chunks) {
+    for (const words of segments(chunk)) {
+      const x = execOf(words);
+      if (!x) continue;
+      const isNodeRun = x.exe === "node" && x.script === "run.mjs";
+      const isDirectRun = !isNodeRun && path.basename(x.exe) === "run.mjs";
+      if (!isNodeRun && !isDirectRun) continue;
+      const scriptIdx = isNodeRun ? x.args.findIndex((a) => !a.startsWith("-")) : -1;
+      const tail = isNodeRun ? (scriptIdx >= 0 ? x.args.slice(scriptIdx + 1) : []) : x.args;
+      const subcmd = tail[0] && !tail[0].startsWith("-") ? tail[0] : null;
+      calls.push({ subcmd, args: tail });
+    }
+  }
+  return calls;
+}
+
+// Workspace run directories named in a Bash command: run.mjs <init|latest|list|run> --run <dir>,
+// capture-check.mjs --ledger <run>/ledgers/..., or a canonical <tmp>/entrust/<project>/run-<12hex> path.
 function workspaceRunDirs(command) {
   const out = [];
-  const add = (d) => { if (d && path.isAbsolute(d) && !out.includes(d)) out.push(d); };
+  for (const call of runScriptCalls(command)) {
+    if (!RUN_SUBCMDS.has(call.subcmd)) continue;
+    call.args.forEach((w, i) => {
+      const v = w === "--run" ? call.args[i + 1] : w.startsWith("--run=") ? w.slice(6) : null;
+      if (v) addRunDir(out, v);
+    });
+  }
   for (const words of segments(command)) {
-    const x = execOf(words);
     words.forEach((w, i) => {
-      if (x?.script === "run.mjs") {
-        const v = w === "--run" ? words[i + 1] : w.startsWith("--run=") ? w.slice(6) : null;
-        if (v && path.isAbsolute(v)) add(path.resolve(v));
-      }
       const ledger = w === "--ledger" ? words[i + 1] : w.startsWith("--ledger=") ? w.slice(9) : null;
-      if (ledger && path.isAbsolute(ledger) && path.basename(path.dirname(ledger)) === "ledgers") {
-        add(path.dirname(path.dirname(ledger)));
+      if (ledger && path.isAbsolute(ledger)) {
+        const resolved = path.resolve(ledger);
+        if (path.basename(path.dirname(resolved)) === "ledgers") addRunDir(out, path.dirname(path.dirname(resolved)));
       }
     });
   }
-  for (const m of String(command ?? "").matchAll(RUN_PATH_RE)) add(m[1]);
+  for (const m of String(command ?? "").matchAll(RUN_PATH_RE)) addRunDir(out, m[1]);
   return out;
 }
-// Workspace run directories printed by run.mjs (init, latest, run, list).
+
+// Workspace run directories printed by run.mjs (init, latest, run, list); cleanup prints listing.json and is excluded.
 function runResultDirs(command, text) {
-  if (!isRunScript(command)) return [];
+  const calls = runScriptCalls(command).filter((c) => RUN_SUBCMDS.has(c.subcmd));
+  if (!calls.length) return [];
+  const subcmds = new Set(calls.map((c) => c.subcmd));
   const out = [];
-  const add = (d) => { if (d && path.isAbsolute(d) && !out.includes(d)) out.push(d); };
   const s = String(text ?? "").trim();
   if (!s) return out;
-  if (s.startsWith("{")) {
-    try { const j = JSON.parse(s); if (typeof j?.scope === "string") add(j.scope); } catch {}
+  if (subcmds.has("run") && s.startsWith("{")) {
+    try { const j = JSON.parse(s); if (typeof j?.scope === "string") addRunDir(out, j.scope); } catch {}
   }
-  for (const m of s.matchAll(/^RUN=(\/\S+)$/gm)) add(m[1]);
-  for (const m of s.matchAll(/\| (\/\S+) \|/g)) add(m[1]);
-  const lines = s.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-  if (lines.length === 1 && lines[0].startsWith("/") && !/\s/.test(lines[0])) add(lines[0]);
-  for (const m of s.matchAll(RUN_PATH_RE)) add(m[1]);
+  if (subcmds.has("latest")) {
+    for (const m of s.matchAll(/^RUN=(\/.+)$/gm)) addRunDir(out, m[1].trim());
+  }
+  if (subcmds.has("list")) {
+    for (const m of s.matchAll(/\| (\/[^|\r\n]+?) \|/g)) addRunDir(out, m[1].trim());
+  }
+  if (subcmds.has("init")) {
+    const lines = s.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    if (lines.length === 1 && lines[0].startsWith("/") && !lines[0].endsWith(".json")) addRunDir(out, lines[0]);
+  }
+  for (const m of s.matchAll(RUN_PATH_RE)) addRunDir(out, m[1]);
   return out;
 }
 
@@ -646,7 +713,7 @@ function scan(file, sub) {
       found.outputs.push({ id: b.tool_use_id, tool: tool?.name ?? "unknown", bytes: Buffer.byteLength(text), lines: lineCount(text), line });
       const background = !!u && typeof u === "object" && (u.isAsync === true || u.status === "async_launched" || typeof u.backgroundTaskId === "string");
       found.results.push({ id: b.tool_use_id, ms, background, task: background ? (u.agentId ?? u.backgroundTaskId ?? null) : null });
-      if (tool?.name === "Bash") {
+      if (tool?.name === "Bash" && !b.is_error) {
         for (const d of runResultDirs(tool.command, text)) if (!found.runDirs.includes(d)) found.runDirs.push(d);
       }
       if (tool && LAUNCHERS.has(tool.name) && /REPORT=|threadId|receiptPath/.test(text)) {
@@ -1409,8 +1476,9 @@ function measure(opt) {
   if (!file) fail(EXIT.USAGE, `no transcript named ${session}.jsonl under ${home}`);
   const dst = path.join(opt.out, "process.json");
   if (fs.existsSync(dst)) fail(EXIT.REFUSED, `already there, not rewritten: ${dst}`);
-  const outDir = path.resolve(opt.out);
-  const g = gather([survey(file)], "T1", () => new Map(), [outDir]);
+  const outDirs = [];
+  addRunDir(outDirs, opt.out);
+  const g = gather([survey(file)], "T1", () => new Map(), outDirs);
   const { out, lines } = processIndex({ format: FORMAT, sessions: [g.entry] });
   place(dst, `${JSON.stringify(out, null, 2)}\n`);
   say([...lines, "FILE=process.json"]);

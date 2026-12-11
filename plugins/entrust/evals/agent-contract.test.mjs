@@ -20,13 +20,11 @@ import { ACCEPTED, PROMPT_WAIT_MS, TAKEN } from "../plugin/modules/adapter/agent
 const SKILL = path.join(ROOT, "skills", "codex", "SKILL.md");
 const EXTERNAL = path.join(ROOT, "modules", "adapter", "external.md");
 const RELAY_AGENT = path.join(ROOT, "agents", "relay.md");
-const ORCHESTRATE = path.join(ROOT, "skills", "codex", "references", "orchestration.md");
-// Codex coordination references; approvals.md holds its approval rule.
-const ORCHESTRATE_REFS = [ORCHESTRATE];
+const CODEX_ORCH = path.join(ROOT, "skills", "codex", "references", "orchestration.md");
 const APPROVALS_MD = path.join(ROOT, "skills", "codex", "references", "approvals.md");
 
 const skill = fs.readFileSync(SKILL, "utf8");
-const orchestrate = fs.readFileSync(ORCHESTRATE, "utf8");
+const codexOrch = fs.readFileSync(CODEX_ORCH, "utf8");
 const approvals = fs.readFileSync(APPROVALS_MD, "utf8");
 const external = fs.readFileSync(EXTERNAL, "utf8");
 const externalFlat = external.replace(/\s+/g, " ");
@@ -314,8 +312,7 @@ test("--help names the thirty-minute approval constant, and no page names a fiel
     const problems = [];
     if (!/for 30 minutes, after which it is declined as expired/.test(helpFlat))
       problems.push("--help no longer names the 30-minute constant");
-    const refs = ORCHESTRATE_REFS.map((f) => [`codex/references/${path.basename(f)}`, fs.readFileSync(f, "utf8").replace(/\s+/g, " ")]);
-    for (const [label, text] of [["SKILL.md", flat], ["modules/adapter/external.md", externalFlat], ["codex/references/orchestration.md", orchestrate.replace(/\s+/g, " ")], ...refs])
+    for (const [label, text] of [["SKILL.md", flat], ["modules/adapter/external.md", externalFlat], ["codex/references/orchestration.md", codexOrch.replace(/\s+/g, " ")]])
       for (const gone of ["sandboxWidened", "REPEAT_OF", "ACCESS=", "NETWORK=", "repeatOf", "a widening for named paths", "Prefer a widening", "state or cache", "permission features", "`policy`"])
         if (text.includes(gone)) problems.push(`${label} still names ${JSON.stringify(gone)}`);
     return problems.length === 0 || problems.join("; ");
@@ -383,8 +380,8 @@ test("every entry point that runs an external adapter under Codex names the Luna
     return bad.length === 0 || bad.join("; ");
   });
 
-test("the five tier words stay consistent across host models tables and shared adapter policy",
-  "a tier renamed or dropped in either host models table or shared adapter effort policy would desync cross-host tier resolution",
+test("the five tier words stay consistent across host models tables, coordinate, and shared adapter policy",
+  "a tier renamed or dropped in either host models table, coordinate, or shared adapter effort policy would desync cross-host tier resolution",
   () => {
     const TIERS = ["top", "strong", "cheap", "bulk", "relay"];
     const tierRows = (file) => [...fs.readFileSync(path.join(ROOT, "skills", file), "utf8")
@@ -401,6 +398,10 @@ test("the five tier words stay consistent across host models tables and shared a
     const problems = check(rows);
     problems.push(...mutates(check, rows, (r) => ({ ...r, "claude/references/models.md": r["claude/references/models.md"].map((w) => (w === "strong" ? "mid" : w)) }), "strong renamed in the Claude models table"));
     problems.push(...mutates(check, rows, (r) => ({ ...r, "codex/references/models.md": r["codex/references/models.md"].slice(1) }), "a tier row dropped from the Codex models table"));
+    const coordSkill = fs.readFileSync(path.join(ROOT, "skills/coordinate/SKILL.md"), "utf8");
+    for (const tier of ["top", "strong", "cheap"]) {
+      if (!coordSkill.includes(`\`${tier}\``)) problems.push(`coordinate/SKILL.md omits tier \`${tier}\``);
+    }
     const adapterReadme = fs.readFileSync(path.join(ROOT, "modules/adapter/README.md"), "utf8");
     if (!/defaulting to the coordinator's effort/i.test(adapterReadme)) problems.push("modules/adapter/README.md drops the coordinator's effort default");
     if (!/variants=none/i.test(adapterReadme) || !/omit `EFFORT:`\/`VARIANT:`/.test(adapterReadme))

@@ -221,17 +221,15 @@ arguments), or document that Windows needs Desktop or a native `opencode.exe`.
 
 ## E210. Skill rules shipped without a comparative advantage in their own research
 
-**Evidence, level 3.** In 0.54.0 and 0.55.0 three changes added rules whose research did not show the rule doing better
-than the text before it:
-- #135 (review handoffs, orchestrate's delivered revision, design-to-code's behavioural reference):
+**Evidence, level 3.** In 0.54.0 and 0.55.0 two changes added rules whose research did not show the rule doing better
+than the text before it (a third, #134 for `orchestrate`'s single-worker metadata route, and `orchestrate`'s delivered
+revision in #135 were retired with `orchestrate`):
+- #135 (review handoffs, design-to-code's behavioural reference):
   [workflow-interventions-null-results](research/2026-12-01-workflow-interventions-null-results.md), rounds 3 to 5 tied; the commit says «No general improvement
   in defect detection or production cost was established».
 - #138 (rnd's retro and the speedup bound): [workflow-interventions-null-results](research/2026-12-01-workflow-interventions-null-results.md) «did not
   demonstrate fewer returns or faster delivery» for the intervention it measured; the retro instruction was shown usable
   on one case only.
-- #134 (orchestrate's single-worker metadata route): two synthetic examples showed lower cost at equal quality, but the
-  shipped wording is a later revision that was read, not measured
-  ([workflow-interventions-null-results](research/2026-12-01-workflow-interventions-null-results.md)).
 
 **Check.** A paired comparison of the shipped wording against the text before it, on tasks the rule targets, with
 first-handoff quality and cost as outcomes.

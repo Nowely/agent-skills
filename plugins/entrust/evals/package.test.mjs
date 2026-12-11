@@ -193,7 +193,7 @@ test("every file the plugin needs to run is in the payload",
   });
 
 test("the shipped five-field schema is strict and carries the default size caps",
-  "an orchestrated return gets one installed contract, with local limits the driver can enforce",
+  "a coordinated return gets one installed contract, with local limits the driver can enforce",
   () => {
     const file = path.join(ROOT, "modules/adapter/five-fields.schema.json");
     const s = JSON.parse(fs.readFileSync(file, "utf8"));

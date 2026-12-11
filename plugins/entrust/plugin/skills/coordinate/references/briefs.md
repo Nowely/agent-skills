@@ -72,7 +72,7 @@ Require every subagent to wait for all shell commands to complete and return **â
 - Inputs: raw user goal, `<run>/contract.md` when present (preserving `Status` and provenance: verified facts may inform checks of existing behavior and verbatim owner-confirmed decisions are binding; never enforce open choices or analyst recommendations from a `draft`/`gaps` contract as required), final tree path, required checksâ€”no worker commentary.
 - Run the applicable checks scoped in the brief (mark non-applicable items `N/A` with reason; never expand
   past the agreed check depth):
-  1. Inventory of **tracked and untracked** changes (VCS status and diff against base, e.g. `git status --short` + `git diff`).
+  1. Inventory of **tracked and untracked** changes (VCS status and diff against base, e.g. `git status --short` + `git diff`, or the equivalent for other VCSes).
   2. For executable changes, the **default unflagged call** first, asserting behavior and key invariants/counts.
   3. Required test/typecheck/lint/read-back suite (pass the resolved `modules/workspace/capture-check.mjs` path and `--ledger <run>/ledgers/<id>.jsonl` per [workspace](../../../modules/workspace/README.md#capturing-command-checks) so verbose output lands in `<run>/checks/`).
   4. Test-coverage delta: explicitly list any permanent test or assertion deleted, trimmed, or replaced with a

@@ -1487,4 +1487,77 @@ test("measure takes the session from CLAUDE_CODE_SESSION_ID when --session is ab
     return problems.length === 0 || problems.join("; ");
   });
 
+test("run-dir detection covers non-canonical run.mjs subcommands, $(...) --run assignments, chained calls, and --ledger while ignoring cleanup and non-executions",
+  "non-canonical workspaces must be isolated from RUN_PATH_RE, and run.mjs cleanup or git diff / echo mentions must not fabricate a run directory",
+  async () => {
+    const problems = [];
+    const checkSession = async (tag, steps, expect) => {
+      const cfg = path.join(world, `cfg-${tag}`), sid = uuid(tag.slice(-1));
+      const rows = [[at17(0), human("go")]];
+      for (const [cmd, res, opt] of steps) {
+        if (cmd.tool === "Write") {
+          rows.push([at17(rows.length), api(OPUS, 1000, [cmd])], [at17(rows.length + 1), result("ok")]);
+        } else {
+          rows.push([at17(rows.length), api(OPUS, 1000, [{ tool: "Bash", input: { command: cmd } }])],
+            [at17(rows.length + 1), result(res ?? "ok", opt)]);
+        }
+      }
+      transcript(path.join(cfg, "projects", `-work-${tag}`, `${sid}.jsonl`), sid, `/work/${tag}`, rows);
+      const p = await processWorld(cfg, `proc-${tag}`);
+      if (p.error) { problems.push(`${tag}: ${p.error}`); return; }
+      const o = p.json.totals.audits.contract.outsideWrites;
+      if (expect === "unavailable") {
+        if (!o.unavailable || o.count !== null) problems.push(`${tag}: expected unavailable, got ${JSON.stringify(o)}`);
+      } else if (o.count !== expect) {
+        problems.push(`${tag}: expected outsideWrites=${expect}, got ${JSON.stringify(o)}`);
+      }
+    };
+    const cases = [
+      ["1", ['RUN="$(node "$PLUGIN_ROOT/modules/workspace/run.mjs" init)" && echo "$RUN"', "/custom/ws-init\n"], "/custom/ws-init/plan.md"],
+      ["2", ['ls && node "$PLUGIN_ROOT/modules/workspace/run.mjs" latest', "RUN=/custom/ws latest\nARTIFACT=plan.md\n"], "/custom/ws latest/plan.md"],
+      ["3", ['node "$PLUGIN_ROOT/modules/workspace/run.mjs" list', "| Run | Artifacts |\n| --- | --- |\n| /custom/ws-list | plan.md |\n"], "/custom/ws-list/plan.md"],
+      ["4", ['node "$PLUGIN_ROOT/modules/workspace/run.mjs" run', '{"scope":"/custom/ws-run","artifacts":[]}\n'], "/custom/ws-run/plan.md"],
+      ["5", ['RUN="$(node "$PLUGIN_ROOT/modules/workspace/run.mjs" init --run /custom/ws-arg)"', ""], "/custom/ws-arg/plan.md"],
+      ["6", ['node /p/capture-check.mjs --ledger /custom/ws-ledger/./ledgers/W1.jsonl -- ls', "ok\n"], "/custom/ws-ledger/plan.md"],
+    ];
+    for (const [id, trigger, insideFile] of cases) {
+      await checkSession(`pos${id}`, [
+        trigger,
+        [{ tool: "Write", input: { file_path: insideFile, content: "x" } }],
+        [{ tool: "Write", input: { file_path: "/project/outside.md", content: "x" } }],
+      ], 1);
+    }
+    await checkSession("neg9", [
+      ['node "$PLUGIN_ROOT/modules/workspace/run.mjs" cleanup', "/tmp/entrust/.cleanup/snapshot-123456/listing.json\n"],
+      ['git diff plugins/entrust/plugin/modules/workspace/run.mjs', "RUN=/custom/fake\n"],
+      ["echo 'RUN=\"$(node \"$PLUGIN_ROOT/modules/workspace/run.mjs\" init)\"'", "/custom/fake\n"],
+      ['node "$PLUGIN_ROOT/modules/workspace/run.mjs" init', "/custom/fake\n", { error: true }],
+      [{ tool: "Write", input: { file_path: "/project/outside.md", content: "x" } }],
+    ], "unavailable");
+    return problems.length === 0 || problems.join("; ");
+  });
+
+test("measure canonicalizes a symlinked --out run directory against writes targeting its real path",
+  "on systems where $TMPDIR traverses a symlink, writes to the canonical run path must not appear as outside writes",
+  async () => {
+    const realOut = path.join(world, "real-out12"), linkOut = path.join(world, "link-out12");
+    fs.mkdirSync(realOut);
+    fs.symlinkSync(realOut, linkOut);
+    const realCanon = fs.realpathSync(realOut);
+    const cfg = path.join(world, "config12"), sid = uuid("e");
+    const rows = [
+      [at17(0), human("measure symlink")],
+      [at17(1), api(OPUS, 1000, [{ tool: "Write", input: { file_path: path.join(realCanon, "plan.md"), content: "x" } }])],
+      [at17(2), result("ok")],
+      [at17(3), api(OPUS, 1000, [{ tool: "Write", input: { file_path: "/work/elsewhere.md", content: "x" } }])],
+      [at17(4), result("ok")],
+    ];
+    transcript(path.join(cfg, "projects", "-work-sym", `${sid}.jsonl`), sid, "/work/sym", rows);
+    const r = await run(["measure", "--session", sid, "--out", linkOut], { CLAUDE_CONFIG_DIR: cfg });
+    if (r.code !== 0) return `measure exit ${r.code}: ${r.err.slice(0, 200)}`;
+    const j = JSON.parse(fs.readFileSync(path.join(linkOut, "process.json"), "utf8"));
+    return j.totals.audits.contract.outsideWrites.count === 1
+      || `outsideWrites ${JSON.stringify(j.totals.audits.contract.outsideWrites)}`;
+  });
+
 process.exit(summarize(await runCases(CASES), CASES.length));

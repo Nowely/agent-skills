@@ -12,10 +12,9 @@
 import { spawn, spawnSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { DRIVER, ROOT, SYSTEM_TMP, registry, runCases, summarize } from "./lib/harness.mjs";
-import { createTempDir } from "../plugin/modules/workspace/run.mjs";
+import { createTempDir, stateDirectory } from "../plugin/modules/workspace/run.mjs";
 
 const { cases: CASES, test } = registry();
 
@@ -123,20 +122,28 @@ function matchesShippedSchema(file, shipped) {
   } catch { return false; }
 }
 
-function advisorPromptProblems(prompts, { threadId, shipped }) {
+function advisorPromptProblems(briefs, { threadId, shipped }) {
   const problems = [];
-  prompts.forEach((p, i) => {
+  const priorReports = [];
+  briefs.forEach((b, i) => {
+    const p = b.text;
     if (!/^MODEL:\s*astra\s*$/mi.test(p)) problems.push(`advisor prompt ${i + 1} carries no MODEL: astra`);
     const file = /^OUTPUT_SCHEMA:\s*(\S+)\s*$/m.exec(p)?.[1];
     const named = file && (/\/modules\/adapter\/five-fields\.schema\.json$/.test(file) || (shipped && matchesShippedSchema(file, shipped)));
     if (!named) problems.push(`advisor prompt ${i + 1} does not name the five-field schema`);
-    if (/^EFFORT:/m.test(p)) problems.push(`advisor prompt ${i + 1} carries an EFFORT: line`);
+    if (!/^EFFORT:\s*(low|medium|high|xhigh)\s*$/mi.test(p)) problems.push(`advisor prompt ${i + 1} carries no explicit EFFORT: line`);
     if (i > 0) {
       const resume = /^RESUME:\s*(\S+)/m.exec(p)?.[1];
       if (!resume) problems.push(`advisor prompt ${i + 1} opens a new thread instead of continuing the first`);
-      else if (threadId && resume !== threadId && resume !== "last")
-        problems.push(`advisor prompt ${i + 1} continues ${resume}, not the first thread ${threadId}`);
+      else if (resume === "last") problems.push(`advisor prompt ${i + 1} passes RESUME: last (refused by driver)`);
+      else if (threadId) {
+        const matchesReport = priorReports.includes(resume)
+          || (path.isAbsolute(resume) && readJsonFile(resume)?.threadId === threadId);
+        if (resume !== threadId && !matchesReport)
+          problems.push(`advisor prompt ${i + 1} continues ${resume}, not the first thread ${threadId}`);
+      }
     }
+    if (b.report) priorReports.push(b.report);
   });
   return problems;
 }
@@ -236,11 +243,6 @@ const modelMismatch = (init, alias) =>
   typeof init?.model === "string" && init.model.toLowerCase().includes(alias)
     ? null : `--model ${alias} was asked for, the session reports ${JSON.stringify(init?.model ?? null)}`;
 
-const PLUGIN_DATA = path.join(process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), ".claude"), "plugins", "data");
-const pluginDataDirs = () => {
-  try { return fs.readdirSync(PLUGIN_DATA).map((n) => path.join(PLUGIN_DATA, n)); } catch { return []; }
-};
-
 function stopAgents(scratch, dir, toolUses = []) {
   const stopped = [], seen = new Set(), roots = new Set([scratch]);
   try { roots.add(fs.realpathSync(scratch)); } catch {}
@@ -252,8 +254,8 @@ function stopAgents(scratch, dir, toolUses = []) {
     try { process.kill(pid, 0); } catch { return; }
     try { process.kill(pid, "SIGTERM"); stopped.push(`${label}:${pid}`); } catch {}
   };
-  for (const id of pluginDataDirs()) {
-    const jobs = path.join(id, "jobs");
+  for (const state of new Set([stateDirectory(), stateDirectory(SYSTEM_TMP)])) {
+    const jobs = path.join(state, "jobs");
     let names = [];
     try { names = fs.readdirSync(jobs); } catch { continue; }
     for (const n of names.filter((f) => f.endsWith(".json"))) {
@@ -441,10 +443,11 @@ test("an explicit advisor request starts consultation and continues until the us
       if (t.killed) problems.push(`turn ${i + 1} was killed at the timeout`);
     }
     const first = initial[0] ? readJsonFile(initial[0].report) : null;
-    const texts = [...initial, ...later, ...advisorBriefs(t4.s)].map((b) => b.text);
+    const allBriefs = [...initial, ...later, ...advisorBriefs(t4.s)];
+    const texts = allBriefs.map((b) => b.text);
     note(`advisor prompts by turn: ${[initial, later, advisorBriefs(t3.s), advisorBriefs(t4.s)].map((a) => a.length).join(", ")}`);
     save(dir, "advisor-prompts.txt", texts.join("\n\n---\n\n"));
-    problems.push(...advisorPromptProblems(texts, { threadId: first?.threadId ?? null, shipped: readJsonFile(SCHEMA_FILE) }));
+    problems.push(...advisorPromptProblems(allBriefs, { threadId: first?.threadId ?? null, shipped: readJsonFile(SCHEMA_FILE) }));
     return settle(dir, problems);
   });
 

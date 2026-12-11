@@ -17,7 +17,8 @@ the approved scope. Delegate discovery, implementation, and independent checks. 
 and use them to inform your decision.
 
 - **Stay sighted, stay lean:** Read 1–2 short stable interfaces or diffs directly (up to ~150–200 lines) and
-  run trivial read-only VCS/host commands (e.g. `git status`, `git diff --stat`, `gh pr view`) yourself. Avoid repeatedly
+  run trivial read-only VCS/host commands (e.g. `git status`, `git diff --stat`, `gh pr view`, or the equivalent for
+  other VCSes) yourself. Avoid repeatedly
   re-reading evolving implementation or test files in the coordinator loop—let `verifier` and `critic` inspect
   them. Delegate wide search, large files, scripted log/DB/PR parsing, and multi-step execution.
 - **No solo edits without authority:** Present a concrete plan (and exact wording/diff for prompts, rules, or
@@ -137,7 +138,8 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
     3. **Correctness & ratchet breaker:** verify the default unflagged call, real bugs, and permanent coverage;
        for any bug in new code, propose *deleting/simplifying* the construct before adding patches + tests.
   - When a parallel verification or review batch returns unanimous `pass`/`approve`, open at least one complete return
-    artifact before trusting the consensus.
+    artifact (or verify the underlying evidence of one full inline return when no artifact file was written) before
+    trusting the consensus.
 - **Hard completion gate & anti-ratchet:** Resolve a critic's rejection against the approved goal and the diff.
   Verify the fix, show evidence that disproves the finding, or take the unresolved choice to the owner.
   An open rejection or unapproved loss of permanent coverage blocks handoff even when tests pass
