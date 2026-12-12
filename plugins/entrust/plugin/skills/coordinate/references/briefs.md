@@ -10,8 +10,11 @@ into the user's request block:
 
 1. **Goal & verbatim decisions** — the actual user problem and source-attributed decisions (naming the target
    object each quote governs; omit relay boilerplate). For a short approval, cite the proposal and its author.
-   Deliver a material owner correction in their words to the affected worker or in the next affected brief.
-   Preserve its scope and put the observable result in Verification & return.
+   Deliver a material owner correction in their words to every affected role, including the worker, verifier
+   and critic. Pause affected active agents, update the contract and plan first, then update in-plan workers
+   directly or stop and replace them per Step 3 if the plan changed; include the correction in subsequent affected briefs.
+   Identify what it replaces, preserve its scope and put the observable result in Verification & return.
+   When passing on a restriction, name its source, who it binds and which action it limits. Apply it only to those roles and actions.
 2. **Contract & placement** — use two fields:
    - **Required:** Cite the owner decision or contract source for each requirement.
      When input or scope changes, recheck which cases the cited contract or owner decision covers. Keep
@@ -29,13 +32,14 @@ into the user's request block:
 3. **Check-only hypotheses** — open risks or questions explicitly tagged *observe and report only*: never put
    implementation instructions in this block, and never implement defensive fallbacks, retries, or isolation
    paths without a separate approved change.
-4. **Verification & return** — required checks, artifact paths to write (versioned per attempt, e.g.
-   `attempt-1.diff`), and the return budget below.
+4. **Verification & return** — required checks, paths under `<run>/` for temporary outputs and artifacts
+   (versioned per attempt, e.g. `attempt-1.diff`), and the return budget below.
    Ask the worker and any assigned critic to read the public entry point top to bottom. Before first handoff,
    read it yourself and trace one ordinary input through its helpers. Can a reviewer name the domain steps and
    see where external calls happen? If that takes tracing loops, promise states, or how rows match inputs,
    identify the mixed responsibilities and ask the worker for a clearer separation. Justify intermediate
    representations by the operations that need them.
+   Before sending the brief, trace each assigned outcome from its source to the action and observable result the check must verify. Preserve when the result must hold.
    After a correction, check the result against the owner's concern. Explain any work that moved or remains.
 
 ## Return contract
@@ -70,6 +74,7 @@ Require every subagent to wait for all shell commands to complete and return **�
 
 ### `verifier`
 - Inputs: raw user goal, `<run>/contract.md` when present (preserving `Status` and provenance: verified facts may inform checks of existing behavior and verbatim owner-confirmed decisions are binding; never enforce open choices or analyst recommendations from a `draft`/`gaps` contract as required), final tree path, required checks—no worker commentary.
+- Compare each check with the source decision. If it could pass while the required behaviour fails, identify the missed case. Check it within scope or return the gap as `unknown`.
 - Run the applicable checks scoped in the brief (mark non-applicable items `N/A` with reason; never expand
   past the agreed check depth):
   1. Inventory of **tracked and untracked** changes (VCS status and diff against base, e.g. `git status --short` + `git diff`, or the equivalent for other VCSes).
@@ -112,13 +117,19 @@ Require every subagent to wait for all shell commands to complete and return **�
 
 ## Compaction checkpoint
 
-Keep `<run>/plan.md` short and update it at stage boundaries:
+Keep one short current snapshot in `<run>/plan.md`. Replace affected entries at stage boundaries and before
+switching tasks. Keep prior attempts in separate artifacts. On resumption, recover the [workspace](../../../modules/workspace/README.md#checkpoints-and-recovery),
+reconcile the [team](../SKILL.md#agents) and check open outcomes against the latest owner decisions.
+Carry unaffected work forward. Reopen a check if a later change invalidated its evidence.
 
 ```markdown
 # Plan — <task>
 - **Goal:** <1 sentence>
-- **Decisions:** <bullet per approved decision + source>
+- **Decisions:** <bullet per approved decision + source, linking to contract.md when present>
+- **Team:** <approved model and effort per role, total launches used and allowed, concurrency cap>
+- **Active:** <role and handle per running agent, or none>
+- **Outcomes:** <per outcome that can fail separately: decision → action and expected result → assigned check or blocker → evidence and status>
 - **Stage:** discover | plan | execute | verify | done
 - **Artifacts:** <paths to attempt-N.diff, verifier/critic returns, dumps>
-- **Open:** <unresolved gaps>
+- **Open:** <unresolved gaps and decisions needed from the owner>
 ```

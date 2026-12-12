@@ -22,10 +22,10 @@ and use them to inform your decision.
   re-reading evolving implementation or test files in the coordinator loop—let `verifier` and `critic` inspect
   them. Delegate wide search, large files, scripted log/DB/PR parsing, and multi-step execution.
 - **No solo edits without authority:** Present a concrete plan (and exact wording/diff for prompts, rules, or
-  specs) before mutating tracked files or external state. Once approved, hand batched mechanical execution to
+  specs) before mutating tracked files or external state. Once approved, hand batched execution to
   `worker`—or apply tiny, self-contained edits directly when spawning a subagent would add overhead without
   hiding noisy output.
-- **Keep `<run>` workspace:** Recover or attach to `<run>` across turns via [workspace](../../modules/workspace/README.md): resolve `PLUGIN_ROOT="$(cd -P -- "<skill-dir>/../.." && pwd -P)"`, run `node "$PLUGIN_ROOT/modules/workspace/run.mjs" latest` first to pick up an active `/entrust:analyst` or checkpointed run (or after compaction), and run `RUN="$(node "$PLUGIN_ROOT/modules/workspace/run.mjs" init)"` only when no matching run exists (`ENTRUST_TEMP_CONTEXT` carries only inside spawned child process trees). Keep `<run>/plan.md` (Goal, Source-Attributed Decisions, Current Stage, Artifact Paths) beside `<run>/contract.md`, and keep briefs, diffs, and dumps inside `<run>`.
+- **Keep `<run>` workspace:** Recover or attach to `<run>` across turns via [workspace](../../modules/workspace/README.md): resolve `PLUGIN_ROOT="$(cd -P -- "<skill-dir>/../.." && pwd -P)"`, run `node "$PLUGIN_ROOT/modules/workspace/run.mjs" latest` first to pick up an active `/entrust:analyst` or checkpointed run (or after compaction), and run `RUN="$(node "$PLUGIN_ROOT/modules/workspace/run.mjs" init)"` only when no matching run exists (`ENTRUST_TEMP_CONTEXT` carries only inside spawned child process trees). Keep `<run>/plan.md` (per [the plan schema](references/briefs.md#compaction-checkpoint)) beside `<run>/contract.md`, and keep briefs, diffs, and dumps inside `<run>`.
 
 ## Agents
 
@@ -37,9 +37,17 @@ Use host-native subagents by default. When the user explicitly names a non-nativ
 - **Explicitly pass reasoning effort** (taking precedence over indicative adapter defaults): pass `high` for
   `strong`/`top` tasks (`analyst`, code `worker`, deep `scout`, `critic`), and inherit coordinator effort or at least `medium`
   for `cheap` roles—never let subagents silently default to `low`.
-- **Team bounds & escalation:** Agree the team, tiers/models, and concurrency cap (`<= 6` active agents, `<= 1` `top`
-  at a time) with the owner once before the first launch, including discovery and any pre-plan `critic`. Reuse
-  existing approval within its scope. Confirm any higher tier, increase in the cap, or provider switch before launch.
+- **Team bounds & escalation:** Before the first launch, including discovery and any pre-plan `critic`, show
+  the exact model and effort for each role, the total launch limit and the concurrency cap (`<= 6` active agents, `<= 1` `top`
+  at a time). Resolve tiers through the [host adapter](../../modules/adapter/README.md#unavailability-tiers-and-effort).
+  Where the host cannot expose a detail, mark it `unknown`.
+  Get the owner's confirmation once and save the assignments and limits in [the plan](references/briefs.md#compaction-checkpoint).
+  Reuse existing approval within its scope across launches and resumptions, even if the coordinator changes.
+  On resumption, reconcile launches and active agents against this task's host history before launching.
+  Query only this task's agents or status-only capacity data. If the allowance is unclear, resolve it first.
+  As each agent starts, save its role, handle and updated count in the plan **before the next launch**,
+  even when the agents will work in parallel.
+  Confirm only departures from the agreement before launch, including a higher tier, a provider switch or a raised limit.
   Step 2 still requires approval of the implementation plan. Pause and check with the owner if a batch grows to
   ~3× expected scope or a host quota nears ~99%.
 - Never silently substitute an unavailable model the user explicitly requested (ask with alternatives). If subagent
@@ -52,7 +60,7 @@ Use host-native subagents by default. When the user explicitly names a non-nativ
 | --- | --- | --- | --- | --- |
 | `analyst` | Step 1 when requirements, consumer API ergonomics, adaptive UI/UX flows, or cross-domain interactions are open or underspecified | offer | `top` (`high`) | [analyst/SKILL.md](../analyst/SKILL.md) (`Delegated` mode): writes `<run>/contract.md`, returns `<= 3–4 KB` + numbered owner questions |
 | `scout` | Step 1 narrow mechanical lookups when requirements are already clear (or step up only for one isolated contract check) | default | `cheap` (step up: `strong`, `high`) | [briefs.md](references/briefs.md#scout): read-only discovery returning ≤ 3–4 KB facts + `path:line` |
-| `worker` | Step 3 execution after plan approval (verbatim edits, pure file moves, configs/docs, VCS ops; step up for non-trivial production code, refactors, and tests) | default | `cheap` (step up: `strong`, `high`) | [briefs.md](references/briefs.md#worker): execution and scoped regression checks (Step 3) |
+| `worker` | Step 3 execution after plan approval | default | `top` (`high`) for writing code, refactoring or changing tests, even when the coordinator uses a lighter model. `cheap` for mechanical work (verbatim edits, pure file moves, configs/docs, VCS ops). | [briefs.md](references/briefs.md#worker): execution and scoped regression checks (Step 3) |
 | `verifier` | Step 4 independent checks on non-trivial changes (step up only when checking intricate contract invariants) | default | fresh `cheap` (step up: `strong`) | [briefs.md](references/briefs.md#verifier): final tree (VCS status + diff), default-call test, coverage delta |
 | `critic` | Step 2 pre-code only for a genuinely new architectural risk or competing design; Step 4 post-code on non-trivial changes or open design/contract decisions | default | fresh `top` (`high`; cross-family `strong`/`top` when authorized) | [briefs.md](references/briefs.md#critic): read-only adversarial review (no builds/tests) |
 
@@ -75,6 +83,9 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
 - Read the key interfaces and closest precedent yourself. When a mechanism depends on a particular input or
   failure, check that case at the consumer, producer, or contract. If it remains unverified, record the hypothesis.
   Show the direct design first. Present optional mechanisms and dependency workarounds with their costs.
+- Record each agreed outcome in the [plan checkpoint](references/briefs.md#compaction-checkpoint). Keep the owner's decision and its source distinct from your proposed implementation.
+- When the owner changes a decision, pause affected work. [Update the existing contract](../../modules/workspace/README.md#checkpoints-and-recovery)
+  and only the affected outcomes in the plan before the next handoff. Reopen any invalidated checks.
 - **Pre-code `critic` (conditional):** Run one fresh `critic` *before* proposing the plan only for a genuinely
   new architectural risk or competing design (not on every plan tweak, minor delta, or pure file relocation).
   Ask what is simpler and which inherited flags, layers, or new files can be cut.
@@ -112,9 +123,11 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
 - **Immutable handoffs:** Hand artifacts between agents **by path, verbatim**. Version diffs/plans per
   attempt (`attempt-1.diff`, `attempt-2.diff`) instead of overwriting in place.
 - **Continue vs. fresh:** Never resume a thread to judge or verify its own work—always start `verifier` and `critic`
-  fresh. Reuse the same `worker` only for an approved follow-up on the same artifact (at most two clarifications per
-  thread on its loaded artifact); start fresh for a new stage, plan change, or stale context, passing `<run>/plan.md`
-  and the latest `attempt-N.diff`.
+  fresh. Keep an active `worker` or resume it only for an approved correction or follow-up on the same loaded
+  artifact within the current stage and implementation plan (at most two clarifications per thread).
+  A corrected expected result alone stays within plan if the approved approach and edit boundaries still hold.
+  For a new stage, changed plan or stale context, stop the old worker before starting a fresh one with
+  `<run>/plan.md` and the latest `attempt-N.diff` when available.
 
 ### 4. Verify, critique, and report (`verifier` + `critic`)
 - **Approved follow-up:** Use one worker when the design is settled and the coordinator can name the observable
@@ -145,14 +158,20 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
   Verify the fix, show evidence that disproves the finding, or take the unresolved choice to the owner.
   An open rejection or unapproved loss of permanent coverage blocks handoff even when tests pass
   (at most two fix rounds before escalating). If a fix round grows the diff, touches an adjacent domain or
-  shared helper, or inflates tests, stop patching and zoom out to simplify the whole approach. Report the
-  initial `critic` verdict first, then its resolution state. Before handoff, adopt a material simplification
+  shared helper, or inflates tests, stop patching and zoom out to simplify the whole approach. Within the
+  review summary, report the initial `critic` verdict before its resolution. Before handoff, adopt a material simplification
   within scope or justify retaining the current design. Ask the owner only for an unresolved material choice.
   If the final path changes behavior the critic reviewed, or an assumption its verdict relied on, have it reassess that path.
+- **Before handoff:** Match each agreed outcome to evidence for the current result. Keep unverified outcomes open even after unanimous approval.
+  Run or assign the missing check within the agreed scope and permissions. If blocked, lead with what remains
+  unverified and why, before any approval or completed work. Report completed work separately.
 - **Match check depth to the decision:** For directional comparisons or readability reviews, evaluate diffs,
   key invariants, and confidence limits without escalating into custom harnesses or full test campaigns unless
   ordered.
 - **Honest synthesis:** Lead with the result—on a rejection or blocker, state the verdict and exact losses
   before any preserved properties or strengths. Preserve decision-changing caveats verbatim (env/parameter
-  differences, lost permanent tests, cumulative vs. incremental diff scope). End with one concrete `Next:`
-  proposal whenever the broader thread or shipping goal stays open, including after a read-only rejection.
+  differences, lost permanent tests, cumulative vs. incremental diff scope). When a later decision materially
+  diverges from a reviewer's or subagent's recommendation, retain that role, proposed alternative, and
+  verification limits alongside the superseding decision (omit when the recommendation was adopted).
+- **Open work:** If the thread or shipping goal remains open, end with one concrete `Next:` proposal,
+  including after a read-only rejection. For a blocked check, name what will unblock it and what to verify then.
