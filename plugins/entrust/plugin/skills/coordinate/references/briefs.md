@@ -11,7 +11,8 @@ into the user's request block:
 1. **Goal & verbatim decisions** — the actual user problem and source-attributed decisions (naming the target
    object each quote governs; omit relay boilerplate). For a short approval, cite the proposal and its author.
    Deliver a material owner correction in their words to every affected role, including the worker, verifier
-   and critic. Update active agents directly and include the correction in subsequent affected briefs.
+   and critic. Pause affected active agents, update the contract and plan first, then update in-plan workers
+   directly or stop and replace them per Step 3 if the plan changed; include the correction in subsequent affected briefs.
    Identify what it replaces, preserve its scope and put the observable result in Verification & return.
    When passing on a restriction, name its source, who it binds and which action it limits. Apply it only to those roles and actions.
 2. **Contract & placement** — use two fields:

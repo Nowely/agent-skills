@@ -22,10 +22,10 @@ and use them to inform your decision.
   re-reading evolving implementation or test files in the coordinator loop—let `verifier` and `critic` inspect
   them. Delegate wide search, large files, scripted log/DB/PR parsing, and multi-step execution.
 - **No solo edits without authority:** Present a concrete plan (and exact wording/diff for prompts, rules, or
-  specs) before mutating tracked files or external state. Once approved, hand batched mechanical execution to
+  specs) before mutating tracked files or external state. Once approved, hand batched execution to
   `worker`—or apply tiny, self-contained edits directly when spawning a subagent would add overhead without
   hiding noisy output.
-- **Keep `<run>` workspace:** Recover or attach to `<run>` across turns via [workspace](../../modules/workspace/README.md): resolve `PLUGIN_ROOT="$(cd -P -- "<skill-dir>/../.." && pwd -P)"`, run `node "$PLUGIN_ROOT/modules/workspace/run.mjs" latest` first to pick up an active `/entrust:analyst` or checkpointed run (or after compaction), and run `RUN="$(node "$PLUGIN_ROOT/modules/workspace/run.mjs" init)"` only when no matching run exists (`ENTRUST_TEMP_CONTEXT` carries only inside spawned child process trees). Keep `<run>/plan.md` (Goal, Source-Attributed Decisions, Current Stage, Artifact Paths) beside `<run>/contract.md`, and keep briefs, diffs, and dumps inside `<run>`.
+- **Keep `<run>` workspace:** Recover or attach to `<run>` across turns via [workspace](../../modules/workspace/README.md): resolve `PLUGIN_ROOT="$(cd -P -- "<skill-dir>/../.." && pwd -P)"`, run `node "$PLUGIN_ROOT/modules/workspace/run.mjs" latest` first to pick up an active `/entrust:analyst` or checkpointed run (or after compaction), and run `RUN="$(node "$PLUGIN_ROOT/modules/workspace/run.mjs" init)"` only when no matching run exists (`ENTRUST_TEMP_CONTEXT` carries only inside spawned child process trees). Keep `<run>/plan.md` (per [the plan schema](references/briefs.md#compaction-checkpoint)) beside `<run>/contract.md`, and keep briefs, diffs, and dumps inside `<run>`.
 
 ## Agents
 
@@ -170,6 +170,8 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
   ordered.
 - **Honest synthesis:** Lead with the result—on a rejection or blocker, state the verdict and exact losses
   before any preserved properties or strengths. Preserve decision-changing caveats verbatim (env/parameter
-  differences, lost permanent tests, cumulative vs. incremental diff scope).
+  differences, lost permanent tests, cumulative vs. incremental diff scope). When a later decision materially
+  diverges from a reviewer's or subagent's recommendation, retain that role, proposed alternative, and
+  verification limits alongside the superseding decision (omit when the recommendation was adopted).
 - **Open work:** If the thread or shipping goal remains open, end with one concrete `Next:` proposal,
   including after a read-only rejection. For a blocked check, name what will unblock it and what to verify then.

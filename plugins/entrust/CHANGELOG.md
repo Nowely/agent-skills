@@ -18,7 +18,7 @@ forensics remain in the repository references and release notes.
 
 ### Fixed
 
-- Owner corrections supersede earlier decisions in the shared contract. Affected agents receive the update, and handoffs lead with blocking gaps even after a positive review.
+- Owner corrections supersede earlier decisions in the shared contract. Affected agents receive the update, handoffs lead with blocking gaps even after a positive review, and syntheses retain a reviewer's alternative and verification limits when a later decision diverges.
 - `coordinate` keeps agreed outcomes and role restrictions across handoffs and task switches. It flags checks that can pass while the requested behaviour still fails.
 - `retro` now counts writes against confirmed workspaces. A failed `init --run`, an unrelated command's output, or an external ledger no longer makes the project itself a run directory.
 - `retro` checks all exact quote matches before considering approximate ones. Reviewers verify approximate matches against the original turn before quoting it.
