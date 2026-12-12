@@ -31,8 +31,8 @@ into the user's request block:
 3. **Check-only hypotheses** — open risks or questions explicitly tagged *observe and report only*: never put
    implementation instructions in this block, and never implement defensive fallbacks, retries, or isolation
    paths without a separate approved change.
-4. **Verification & return** — required checks, artifact paths to write (versioned per attempt, e.g.
-   `attempt-1.diff`), and the return budget below.
+4. **Verification & return** — required checks, paths under `<run>/` for temporary outputs and artifacts
+   (versioned per attempt, e.g. `attempt-1.diff`), and the return budget below.
    Ask the worker and any assigned critic to read the public entry point top to bottom. Before first handoff,
    read it yourself and trace one ordinary input through its helpers. Can a reviewer name the domain steps and
    see where external calls happen? If that takes tracing loops, promise states, or how rows match inputs,
@@ -116,13 +116,17 @@ Require every subagent to wait for all shell commands to complete and return **�
 
 ## Compaction checkpoint
 
-Keep `<run>/plan.md` short. Update affected entries at stage boundaries and before switching tasks. On resumption, recover the [workspace](../../../modules/workspace/README.md#checkpoints-and-recovery) and check open outcomes against the latest owner decisions. Carry unaffected work forward. Reopen a check if a later change invalidated its evidence.
+Keep one short current snapshot in `<run>/plan.md`. Replace affected entries at stage boundaries and before
+switching tasks. Keep prior attempts in separate artifacts. On resumption, recover the [workspace](../../../modules/workspace/README.md#checkpoints-and-recovery),
+reconcile the [team](../SKILL.md#agents) and check open outcomes against the latest owner decisions.
+Carry unaffected work forward. Reopen a check if a later change invalidated its evidence.
 
 ```markdown
 # Plan — <task>
 - **Goal:** <1 sentence>
 - **Decisions:** <bullet per approved decision + source, linking to contract.md when present>
 - **Team:** <approved model and effort per role, total launches used and allowed, concurrency cap>
+- **Active:** <role and handle per running agent, or none>
 - **Outcomes:** <per outcome that can fail separately: decision → action and expected result → assigned check or blocker → evidence and status>
 - **Stage:** discover | plan | execute | verify | done
 - **Artifacts:** <paths to attempt-N.diff, verifier/critic returns, dumps>

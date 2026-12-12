@@ -43,8 +43,10 @@ Use host-native subagents by default. When the user explicitly names a non-nativ
   Where the host cannot expose a detail, mark it `unknown`.
   Get the owner's confirmation once and save the assignments and limits in [the plan](references/briefs.md#compaction-checkpoint).
   Reuse existing approval within its scope across launches and resumptions, even if the coordinator changes.
-  Record each launch as it starts. On resumption, reconcile the launch count and active agents with the
-  host's run history before starting another agent. If the remaining allowance is unclear, resolve it first.
+  On resumption, reconcile launches and active agents against this task's host history before launching.
+  Query only this task's agents or status-only capacity data. If the allowance is unclear, resolve it first.
+  As each agent starts, save its role, handle and updated count in the plan **before the next launch**,
+  even when the agents will work in parallel.
   Confirm only departures from the agreement before launch, including a higher tier, a provider switch or a raised limit.
   Step 2 still requires approval of the implementation plan. Pause and check with the owner if a batch grows to
   ~3× expected scope or a host quota nears ~99%.
@@ -82,8 +84,8 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
   failure, check that case at the consumer, producer, or contract. If it remains unverified, record the hypothesis.
   Show the direct design first. Present optional mechanisms and dependency workarounds with their costs.
 - Record each agreed outcome in the [plan checkpoint](references/briefs.md#compaction-checkpoint). Keep the owner's decision and its source distinct from your proposed implementation.
-- When the owner changes a decision, [update the existing contract](../../modules/workspace/README.md#checkpoints-and-recovery)
-  before the next handoff. Update only affected outcomes in the plan and reopen any invalidated checks.
+- When the owner changes a decision, pause affected work. [Update the existing contract](../../modules/workspace/README.md#checkpoints-and-recovery)
+  and only the affected outcomes in the plan before the next handoff. Reopen any invalidated checks.
 - **Pre-code `critic` (conditional):** Run one fresh `critic` *before* proposing the plan only for a genuinely
   new architectural risk or competing design (not on every plan tweak, minor delta, or pure file relocation).
   Ask what is simpler and which inherited flags, layers, or new files can be cut.
@@ -121,9 +123,11 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
 - **Immutable handoffs:** Hand artifacts between agents **by path, verbatim**. Version diffs/plans per
   attempt (`attempt-1.diff`, `attempt-2.diff`) instead of overwriting in place.
 - **Continue vs. fresh:** Never resume a thread to judge or verify its own work—always start `verifier` and `critic`
-  fresh. Reuse the same `worker` only for an approved follow-up on the same artifact (at most two clarifications per
-  thread on its loaded artifact); start fresh for a new stage, plan change, or stale context, passing `<run>/plan.md`
-  and the latest `attempt-N.diff`.
+  fresh. Keep an active `worker` or resume it only for an approved correction or follow-up on the same loaded
+  artifact within the current stage and implementation plan (at most two clarifications per thread).
+  A corrected expected result alone stays within plan if the approved approach and edit boundaries still hold.
+  For a new stage, changed plan or stale context, stop the old worker before starting a fresh one with
+  `<run>/plan.md` and the latest `attempt-N.diff` when available.
 
 ### 4. Verify, critique, and report (`verifier` + `critic`)
 - **Approved follow-up:** Use one worker when the design is settled and the coordinator can name the observable
@@ -166,5 +170,6 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
   ordered.
 - **Honest synthesis:** Lead with the result—on a rejection or blocker, state the verdict and exact losses
   before any preserved properties or strengths. Preserve decision-changing caveats verbatim (env/parameter
-  differences, lost permanent tests, cumulative vs. incremental diff scope). End with one concrete `Next:`
-  proposal whenever the broader thread or shipping goal stays open, including after a read-only rejection.
+  differences, lost permanent tests, cumulative vs. incremental diff scope).
+- **Open work:** If the thread or shipping goal remains open, end with one concrete `Next:` proposal,
+  including after a read-only rejection. For a blocked check, name what will unblock it and what to verify then.

@@ -11,7 +11,7 @@ forensics remain in the repository references and release notes.
 
 ### Changed
 
-- `coordinate` confirms the model and effort for each role and the launch limits once, then reuses that agreement when work resumes.
+- `coordinate` confirms each role's model and effort and the launch limits once. It records each launch before starting the next and reconciles the current plan with task history on resumption.
 - `coordinate` now assigns code, refactoring and test changes to a top-tier model by default, even when the coordinator uses a lighter model. Mechanical work keeps its lower-cost default.
 - Make `codex/references/models.md` the single source of truth for Codex effort defaults (setting `Sol` review, refutation, and judgement to `high` and replacing the duplicated table in `codex/references/parity.md` with a link).
 - Frame `review`'s `diff --git` patch requirement and diff/archive hints VCS-neutrally (`git`, `jj diff --git`, `hg diff --git`, or equivalent for other VCSes).
