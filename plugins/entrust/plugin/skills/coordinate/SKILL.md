@@ -75,6 +75,7 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
 - Read the key interfaces and closest precedent yourself. When a mechanism depends on a particular input or
   failure, check that case at the consumer, producer, or contract. If it remains unverified, record the hypothesis.
   Show the direct design first. Present optional mechanisms and dependency workarounds with their costs.
+- Record each agreed outcome in the [plan checkpoint](references/briefs.md#compaction-checkpoint). Keep the owner's decision and its source distinct from your proposed implementation. Update only the affected outcomes when the owner changes a decision.
 - **Pre-code `critic` (conditional):** Run one fresh `critic` *before* proposing the plan only for a genuinely
   new architectural risk or competing design (not on every plan tweak, minor delta, or pure file relocation).
   Ask what is simpler and which inherited flags, layers, or new files can be cut.
@@ -149,6 +150,7 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
   initial `critic` verdict first, then its resolution state. Before handoff, adopt a material simplification
   within scope or justify retaining the current design. Ask the owner only for an unresolved material choice.
   If the final path changes behavior the critic reviewed, or an assumption its verdict relied on, have it reassess that path.
+- **Before handoff:** Match each agreed outcome to evidence for the current result. Keep unverified outcomes open even after unanimous approval. Run or assign the missing check within the agreed scope and permissions. If blocked, lead with what remains unverified and why. Report completed work separately.
 - **Match check depth to the decision:** For directional comparisons or readability reviews, evaluate diffs,
   key invariants, and confidence limits without escalating into custom harnesses or full test campaigns unless
   ordered.

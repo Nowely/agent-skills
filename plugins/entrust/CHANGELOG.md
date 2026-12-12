@@ -16,6 +16,7 @@ forensics remain in the repository references and release notes.
 
 ### Fixed
 
+- `coordinate` keeps agreed outcomes and role restrictions across handoffs and task switches. It flags checks that can pass while the requested behaviour still fails.
 - `retro` now counts writes against confirmed workspaces. A failed `init --run`, an unrelated command's output, or an external ledger no longer makes the project itself a run directory.
 - `retro` checks all exact quote matches before considering approximate ones. Reviewers verify approximate matches against the original turn before quoting it.
 - `coordinate` asks for team approval before the first agent starts, including a critic consulted before the implementation plan.
