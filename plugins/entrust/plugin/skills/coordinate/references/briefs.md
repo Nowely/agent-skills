@@ -10,8 +10,9 @@ into the user's request block:
 
 1. **Goal & verbatim decisions** — the actual user problem and source-attributed decisions (naming the target
    object each quote governs; omit relay boilerplate). For a short approval, cite the proposal and its author.
-   Deliver a material owner correction in their words to the affected worker or in the next affected brief.
-   Preserve its scope and put the observable result in Verification & return.
+   Deliver a material owner correction in their words to every affected role, including the worker, verifier
+   and critic. Update active agents directly and include the correction in subsequent affected briefs.
+   Identify what it replaces, preserve its scope and put the observable result in Verification & return.
    When passing on a restriction, name its source, who it binds and which action it limits. Apply it only to those roles and actions.
 2. **Contract & placement** — use two fields:
    - **Required:** Cite the owner decision or contract source for each requirement.
@@ -121,6 +122,7 @@ Keep `<run>/plan.md` short. Update affected entries at stage boundaries and befo
 # Plan — <task>
 - **Goal:** <1 sentence>
 - **Decisions:** <bullet per approved decision + source, linking to contract.md when present>
+- **Team:** <approved model and effort per role, total launches used and allowed, concurrency cap>
 - **Outcomes:** <per outcome that can fail separately: decision → action and expected result → assigned check or blocker → evidence and status>
 - **Stage:** discover | plan | execute | verify | done
 - **Artifacts:** <paths to attempt-N.diff, verifier/critic returns, dumps>

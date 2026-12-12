@@ -37,9 +37,15 @@ Use host-native subagents by default. When the user explicitly names a non-nativ
 - **Explicitly pass reasoning effort** (taking precedence over indicative adapter defaults): pass `high` for
   `strong`/`top` tasks (`analyst`, code `worker`, deep `scout`, `critic`), and inherit coordinator effort or at least `medium`
   for `cheap` roles—never let subagents silently default to `low`.
-- **Team bounds & escalation:** Agree the team, tiers/models, and concurrency cap (`<= 6` active agents, `<= 1` `top`
-  at a time) with the owner once before the first launch, including discovery and any pre-plan `critic`. Reuse
-  existing approval within its scope. Confirm any higher tier, increase in the cap, or provider switch before launch.
+- **Team bounds & escalation:** Before the first launch, including discovery and any pre-plan `critic`, show
+  the exact model and effort for each role, the total launch limit and the concurrency cap (`<= 6` active agents, `<= 1` `top`
+  at a time). Resolve tiers through the [host adapter](../../modules/adapter/README.md#unavailability-tiers-and-effort).
+  Where the host cannot expose a detail, mark it `unknown`.
+  Get the owner's confirmation once and save the assignments and limits in [the plan](references/briefs.md#compaction-checkpoint).
+  Reuse existing approval within its scope across launches and resumptions, even if the coordinator changes.
+  Record each launch as it starts. On resumption, reconcile the launch count and active agents with the
+  host's run history before starting another agent. If the remaining allowance is unclear, resolve it first.
+  Confirm only departures from the agreement before launch, including a higher tier, a provider switch or a raised limit.
   Step 2 still requires approval of the implementation plan. Pause and check with the owner if a batch grows to
   ~3× expected scope or a host quota nears ~99%.
 - Never silently substitute an unavailable model the user explicitly requested (ask with alternatives). If subagent
@@ -75,7 +81,9 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
 - Read the key interfaces and closest precedent yourself. When a mechanism depends on a particular input or
   failure, check that case at the consumer, producer, or contract. If it remains unverified, record the hypothesis.
   Show the direct design first. Present optional mechanisms and dependency workarounds with their costs.
-- Record each agreed outcome in the [plan checkpoint](references/briefs.md#compaction-checkpoint). Keep the owner's decision and its source distinct from your proposed implementation. Update only the affected outcomes when the owner changes a decision.
+- Record each agreed outcome in the [plan checkpoint](references/briefs.md#compaction-checkpoint). Keep the owner's decision and its source distinct from your proposed implementation.
+- When the owner changes a decision, [update the existing contract](../../modules/workspace/README.md#checkpoints-and-recovery)
+  before the next handoff. Update only affected outcomes in the plan and reopen any invalidated checks.
 - **Pre-code `critic` (conditional):** Run one fresh `critic` *before* proposing the plan only for a genuinely
   new architectural risk or competing design (not on every plan tweak, minor delta, or pure file relocation).
   Ask what is simpler and which inherited flags, layers, or new files can be cut.
@@ -146,11 +154,13 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
   Verify the fix, show evidence that disproves the finding, or take the unresolved choice to the owner.
   An open rejection or unapproved loss of permanent coverage blocks handoff even when tests pass
   (at most two fix rounds before escalating). If a fix round grows the diff, touches an adjacent domain or
-  shared helper, or inflates tests, stop patching and zoom out to simplify the whole approach. Report the
-  initial `critic` verdict first, then its resolution state. Before handoff, adopt a material simplification
+  shared helper, or inflates tests, stop patching and zoom out to simplify the whole approach. Within the
+  review summary, report the initial `critic` verdict before its resolution. Before handoff, adopt a material simplification
   within scope or justify retaining the current design. Ask the owner only for an unresolved material choice.
   If the final path changes behavior the critic reviewed, or an assumption its verdict relied on, have it reassess that path.
-- **Before handoff:** Match each agreed outcome to evidence for the current result. Keep unverified outcomes open even after unanimous approval. Run or assign the missing check within the agreed scope and permissions. If blocked, lead with what remains unverified and why. Report completed work separately.
+- **Before handoff:** Match each agreed outcome to evidence for the current result. Keep unverified outcomes open even after unanimous approval.
+  Run or assign the missing check within the agreed scope and permissions. If blocked, lead with what remains
+  unverified and why, before any approval or completed work. Report completed work separately.
 - **Match check depth to the decision:** For directional comparisons or readability reviews, evaluate diffs,
   key invariants, and confidence limits without escalating into custom harnesses or full test campaigns unless
   ordered.
