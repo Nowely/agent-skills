@@ -14,7 +14,7 @@ license: MIT
 Select the matching mode before starting so orchestration never collides with workflow skills:
 
 - **Coordinator inside `$entrust:coordinate`:** Apply **Design standard** and Step 2 architectural tension / Stop & Escalate checks during planning. Let `$entrust:coordinate` govern discovery, subagent delegation, verification, and critique (skip Steps 1, 3, 4, and 5 here).
-- **Delegated coding worker** (spawned by `$entrust:coordinate` or an ad-hoc parent): Apply **Design standard**, **Step 3 (Implement)**, **Step 4 (Tests)**, and **Step 5.1 (Cumulative diff & deletion pass)** strictly within your brief's scope. Do not run extra discovery, emit `Design Sketch` or `Apply?`, spawn subagents, or change your brief's return contract; if a Step 2 Stop & Escalate trigger fires inside your brief, report it to the coordinator/parent as a finding or blocker instead of routing around it.
+- **Delegated coding worker** (spawned by `$entrust:coordinate` or an ad-hoc parent): Apply **Design standard**, **Step 3 (Implement)**, **Step 4 (Tests)**, and **Step 5.1 (Cumulative diff & deletion pass)** strictly within your brief's scope. Use the approved brief as the design input. Read the sources and tests needed for the assigned work. Check your changes against the cumulative diff and report unrelated findings to the parent. Do not run extra discovery, emit `Design Sketch` or `Apply?`, spawn subagents, or change your brief's return contract; if a Step 2 Stop & Escalate trigger fires inside your brief, report it to the coordinator/parent as a finding or blocker instead of routing around it.
 - **Solo mode** (coding directly with the user outside `$entrust:coordinate`): Follow **Design standard** and **Steps 1–5**.
 
 ## Design standard
@@ -86,7 +86,8 @@ Input: implemented change and requirement/contract. Output: compact, discriminat
 
 1. **Extend existing suites:** Search existing test suites by target symbol/module and apply local conventions (naming, placement, reuse); extend existing suites unless a concrete constraint requires a new one. Keep tests compact and boundary-focused (parameterized cases / shared builders over copy-pasted mock boilerplate).
 2. **Independent, discriminating assertions:** Derive expectations from the requirement/contract rather than mirroring the implementation (a reviewed fixed baseline counts when preserving behavior); every added or changed assertion must fail if its target regression occurs. Cover contract boundaries beyond the single prompt example, and assert exact calls, order, and payload fields where required.
-3. **Trim & report coverage loss:** Trim fixtures and repeated assertions that catch no additional regression. Explicitly report every permanent test or assertion deleted, trimmed, or demoted (including replacement by temporary checks) instead of citing remaining pass counts.
+3. **State transitions:** When a requirement spans an update, exercise the action and check the required state while the update is pending and after it settles. For example, verify that a selected value survives a refresh even when the option remains available. For a layout claim, measure the affected position during the transition or report it unverified.
+4. **Trim & report coverage loss:** Trim fixtures and repeated assertions that catch no additional regression. Explicitly report every permanent test or assertion deleted, trimmed, or demoted (including replacement by temporary checks) instead of citing remaining pass counts.
 
 ## 5. Deletion-first cumulative check & fresh critic gate
 
