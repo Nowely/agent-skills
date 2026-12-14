@@ -37,13 +37,16 @@ Use host-native subagents by default. When the user explicitly names a non-nativ
 - **Explicitly pass reasoning effort** (taking precedence over indicative adapter defaults): pass `high` for
   `strong`/`top` tasks (`analyst`, code `worker`, deep `scout`, `critic`), and inherit coordinator effort or at least `medium`
   for `cheap` roles—never let subagents silently default to `low`.
-- **Team bounds & escalation:** Before the first launch, including discovery and any pre-plan `critic`, show
-  the exact model and effort for each role, the total launch limit and the concurrency cap (`<= 6` active agents, `<= 1` `top`
+- **Team bounds & escalation:** Team launch and concurrency limits apply to direct subagents.
+  Nested delegation follows the invoked skill's own limits. Explicit owner-wide limits take precedence.
+  Pass any such limit to delegates and count their launches against it. If capacity is unclear, they read directly.
+  Before the first launch, including discovery and any pre-plan `critic`, show
+  the exact model and effort for each direct role, the launch limit and the concurrency cap (`<= 6` active agents, `<= 1` `top`
   at a time), resolving tiers through the [host adapter](../../modules/adapter/README.md#unavailability-tiers-and-effort)
   (mark unexposed details `unknown`). Get the owner's confirmation once, save assignments and limits in
   [the plan](references/briefs.md#compaction-checkpoint), and follow [Team accounting](references/briefs.md#team-accounting)
-  for per-launch recording, resumptions, [external invocations](../../modules/adapter/external.md#3-run-it), and pre-budgeted nested helpers.
-  Confirm only departures from the agreement before launch (higher tier, provider switch, or raised limit).
+  for per-launch recording, resumptions and [external invocations](../../modules/adapter/external.md#3-run-it).
+  Confirm only departures from the agreement before launch, including a higher tier at any depth, a provider switch or a raised limit.
   Step 2 still requires approval of the implementation plan. Pause and check with the owner if a batch grows to
   ~3× expected scope or a host quota nears ~99%.
 - Never silently substitute an unavailable model the user explicitly requested (ask with alternatives). If subagent
@@ -68,8 +71,6 @@ same-family blind spots.
 Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or `<run>/plan.md`.
 
 ### 1. Discover (`analyst` / `scout`)
-- In the delegated analyst's brief, specify direct reading or authorize up to one `lookup helper` at the approved
-  model and effort, pre-budgeted per [Team accounting](references/briefs.md#team-accounting).
 - If `<run>/contract.md` already exists: at `Status: ready`, read it and skip re-discovery except for new deltas (a `ready` contract informs the plan; implementation still needs Step 2 approval); at `Status: draft` or `Status: gaps`, reuse its verified facts and explicitly confirmed owner decisions while treating open choices and analyst recommendations as unsettled.
 - When no `Status: ready` contract exists and requirements, consumer API ergonomics, adaptive UI/UX flows, or cross-domain interactions remain open or underspecified, **state in one sentence the concrete open decision that warrants the extra run, propose starting (or resuming) `analyst` (`top`, `high`), and wait for brief owner confirmation** before launching it (unless launching `analyst` was already authorized in the request or approved plan). Point the `analyst` brief (`Delegated` mode) to the absolute path of [analyst/SKILL.md](../analyst/SKILL.md), passing `<run>` path and raw user goal—no parent hypotheses. Present any numbered questions + recommendations from `analyst` to the user before planning, and relay the owner's answers back into that `analyst` thread (or a fresh `analyst` with `--run <run>` after compaction) until `<run>/contract.md` reaches `Status: ready`.
 - When requirements are already clear and settled, use `scout` for targeted lookups with the raw user goal and target sources—no parent hypotheses.

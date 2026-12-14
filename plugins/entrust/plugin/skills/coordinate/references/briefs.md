@@ -122,10 +122,9 @@ Require every subagent to wait for all shell commands to complete and return **�
 ## Team accounting
 
 - Reuse existing team approval within its scope across launches and resumptions, even if the coordinator changes.
-- On resumption, reconcile launches, active agents, and any pre-budgeted nested slots against this task's host history before launching. Query only this task's agents or status-only capacity data; if the allowance is unclear, resolve it first.
-- Save each agent's role, handle, and updated count in `<run>/plan.md` **before the next launch**, even when agents will work in parallel.
-- Apply total launch and concurrency limits across the whole delegation tree. For [external agents](../../../modules/adapter/external.md#3-run-it), account for each new invocation and any new relay; reattaching to the same invocation does not launch it again.
-- **Pre-budgeted nested helpers (`analyst`):** When authorizing up to one `lookup helper` in a delegated `analyst` brief, count `+1` toward the launch limit and concurrency cap in `<run>/plan.md` (`Reserved`) when `analyst` starts. When `analyst` returns, record the helper's handle if it ran or release the unused slot.
+- On resumption, reconcile launches and active agents within the [agreed scope](../SKILL.md#agents) against this task's host history. Query only this task's agents or status-only capacity data. Resolve any unclear allowance before launching.
+- Save each direct agent's role, handle and updated count in `<run>/plan.md` **before the next launch**, even when agents will work in parallel.
+- For [external agents](../../../modules/adapter/external.md#3-run-it), account for each new invocation and any new relay. Reattaching to the same invocation does not launch it again.
 
 ## Compaction checkpoint
 
@@ -138,9 +137,8 @@ Carry unaffected work forward. Reopen a check if a later change invalidated its 
 # Plan — <task>
 - **Goal:** <1 sentence>
 - **Decisions:** <bullet per approved decision + source, linking to contract.md when present>
-- **Team:** <approved model and effort per role, total launches used and allowed, concurrency cap>
-- **Reserved:** <pre-budgeted nested helper slot (role, model, effort, parent handle), or none>
-- **Active:** <role and handle per running agent, or none>
+- **Team:** <approved model and effort per direct role, direct launches used and allowed, concurrency cap, any explicit owner-wide limits>
+- **Active:** <role and handle per running direct agent, or none>
 - **Outcomes:** <per outcome that can fail separately: decision → action and expected result → assigned check or blocker → evidence and status>
 - **Stage:** discover | plan | execute | verify | done
 - **Artifacts:** <paths to attempt-N.diff, verifier/critic returns, dumps>
