@@ -11,8 +11,12 @@ into the user's request block:
 1. **Goal & verbatim decisions** — the actual user problem and source-attributed decisions (naming the target
    object each quote governs; omit relay boilerplate). For a short approval, cite the proposal and its author.
    Deliver a material owner correction in their words to every affected role, including the worker, verifier
-   and critic. Pause affected active agents, update the contract and plan first, then update in-plan workers
-   directly or stop and replace them per Step 3 if the plan changed; include the correction in subsequent affected briefs.
+   and critic. Pause affected active agents. If an external worker cannot receive a correction directly,
+   [stop it and verify it stopped](../../../modules/adapter/external.md#7-stop-an-agent). A relay acknowledgement
+   alone proves neither delivery nor termination. Update the contract and plan before the next handoff.
+   Update reachable agents directly. Stop and replace workers on a plan change per [Step 3](../SKILL.md#3-execute-worker).
+   Check partial changes before the next authorized [continuation](../../../modules/adapter/external.md#6-continue-an-agent) or replacement.
+   Include the correction in that invocation and all subsequent affected briefs.
    Identify what it replaces, preserve its scope and put the observable result in Verification & return.
    When passing on a restriction, name its source, who it binds and which action it limits. Apply it only to those roles and actions.
 2. **Contract & placement** — use two fields:
@@ -127,6 +131,7 @@ Carry unaffected work forward. Reopen a check if a later change invalidated its 
 - **Goal:** <1 sentence>
 - **Decisions:** <bullet per approved decision + source, linking to contract.md when present>
 - **Team:** <approved model and effort per role, total launches used and allowed, concurrency cap>
+- **Reserved:** <pending nested launch, approved model and effort, parent handle, or none>
 - **Active:** <role and handle per running agent, or none>
 - **Outcomes:** <per outcome that can fail separately: decision → action and expected result → assigned check or blocker → evidence and status>
 - **Stage:** discover | plan | execute | verify | done

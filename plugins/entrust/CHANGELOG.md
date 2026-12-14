@@ -11,13 +11,14 @@ forensics remain in the repository references and release notes.
 
 ### Changed
 
-- `coordinate` confirms each role's model and effort and the launch limits once. It records each launch before starting the next and reconciles the current plan with task history on resumption.
+- `coordinate` confirms each role's model and effort and the launch limits once. It counts nested helpers against the same limits, records each launch before starting the next and reconciles the plan with task history on resumption.
 - `coordinate` now assigns code, refactoring and test changes to a top-tier model by default, even when the coordinator uses a lighter model. Mechanical work keeps its lower-cost default.
 - Make `codex/references/models.md` the single source of truth for Codex effort defaults (setting `Sol` review, refutation, and judgement to `high` and replacing the duplicated table in `codex/references/parity.md` with a link).
 - Frame `review`'s `diff --git` patch requirement and diff/archive hints VCS-neutrally (`git`, `jj diff --git`, `hg diff --git`, or equivalent for other VCSes).
 
 ### Fixed
 
+- When a correction cannot reach an active external worker, `coordinate` verifies that it stopped and checks partial changes before passing the correction to the next authorized run.
 - Owner corrections supersede earlier decisions in the shared contract. Affected agents receive the update, handoffs lead with blocking gaps even after a positive review, and syntheses retain a reviewer's alternative and verification limits when a later decision diverges.
 - `coordinate` keeps agreed outcomes and role restrictions across handoffs and task switches. It flags checks that can pass while the requested behaviour still fails.
 - `retro` now counts writes against confirmed workspaces. A failed `init --run`, an unrelated command's output, or an external ledger no longer makes the project itself a run directory.

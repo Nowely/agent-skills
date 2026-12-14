@@ -29,6 +29,11 @@ is the directory this `SKILL.md` was opened from. Opens or reuses `<run>` per [w
 
 Use host-native read-only delegation only when wide scanning would bloat context or stall progress (`default` starts only when `Runs when` holds). Never let a delegated `analyst` agent spawn another `top`-tier agent, and cap returns at `<= 3–4 KB` (save long dumps to `<run>/extracts/`).
 
+In `Delegated` mode, request a [helper slot](../coordinate/SKILL.md#agents) only when the brief allows it,
+the lookup meets the conditions below and you can report the launch immediately. Otherwise read directly.
+Without a grant, read directly. Each grant covers one launch at the specified model and effort.
+Report the handle at launch and completion when done, or tell the coordinator the slot went unused.
+
 - Map `Tier` via [Claude](../claude/references/models.md) or [Codex](../codex/references/models.md) (on other hosts, `top` = strongest reasoning model and `cheap` = fast low-cost model); pass `high` reasoning effort for `top` and at least `medium` for `cheap` (never let subagents silently default to `low`), and honor an explicit user model choice.
 
 | Agent | Runs when | Start | Tier | Brief |

@@ -47,6 +47,12 @@ Use host-native subagents by default. When the user explicitly names a non-nativ
   Query only this task's agents or status-only capacity data. If the allowance is unclear, resolve it first.
   As each agent starts, save its role, handle and updated count in the plan **before the next launch**,
   even when the agents will work in parallel.
+  Apply both limits across the whole delegation tree, including the analyst's `lookup helper`.
+  For [external agents](../../modules/adapter/external.md#3-run-it), account for each new invocation and
+  any new relay in the team agreement. Reattaching to the same invocation does not launch it again.
+  Grant one nested launch only after recording the parent and reserving the approved role, model, effort
+  and capacity in the plan. Hold further launches until you record the child's handle and count or confirm
+  the reservation went unused. Reconcile unresolved reservations against host history on resumption.
   Confirm only departures from the agreement before launch, including a higher tier, a provider switch or a raised limit.
   Step 2 still requires approval of the implementation plan. Pause and check with the owner if a batch grows to
   ~3× expected scope or a host quota nears ~99%.
@@ -72,6 +78,8 @@ same-family blind spots.
 Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or `<run>/plan.md`.
 
 ### 1. Discover (`analyst` / `scout`)
+- In the delegated analyst's brief, specify direct reading or permission to request a [helper slot](#agents).
+  Use direct reading if no slot is approved or the analyst cannot report the launch at once.
 - If `<run>/contract.md` already exists: at `Status: ready`, read it and skip re-discovery except for new deltas (a `ready` contract informs the plan; implementation still needs Step 2 approval); at `Status: draft` or `Status: gaps`, reuse its verified facts and explicitly confirmed owner decisions while treating open choices and analyst recommendations as unsettled.
 - When no `Status: ready` contract exists and requirements, consumer API ergonomics, adaptive UI/UX flows, or cross-domain interactions remain open or underspecified, **state in one sentence the concrete open decision that warrants the extra run, propose starting (or resuming) `analyst` (`top`, `high`), and wait for brief owner confirmation** before launching it (unless launching `analyst` was already authorized in the request or approved plan). Point the `analyst` brief (`Delegated` mode) to the absolute path of [analyst/SKILL.md](../analyst/SKILL.md), passing `<run>` path and raw user goal—no parent hypotheses. Present any numbered questions + recommendations from `analyst` to the user before planning, and relay the owner's answers back into that `analyst` thread (or a fresh `analyst` with `--run <run>` after compaction) until `<run>/contract.md` reaches `Status: ready`.
 - When requirements are already clear and settled, use `scout` for targeted lookups with the raw user goal and target sources—no parent hypotheses.
