@@ -9,6 +9,17 @@ and flat distilled `research/*.md` sit under `plugins/entrust/`. Historical `res
 older entries are archived in git history at commit
 [`e9c9038`](https://github.com/Nowely/agent-skills/tree/e9c90386a8e051736c03fa0a21d8eb1a931e8e62/plugins/entrust/research).
 
+## E247. Read-profile writable roots differ between the fixture and Codex CLI 0.177.1
+
+**Observed on macOS.** On both main at `d6fb0f02` and the PR branch, `node evals/fidelity.test.mjs`
+reported three mismatches on the read profile. In the ordinary working directory, denied egress and
+misspelled network table cases, the server returned an empty `writableRoots` list. The fixture
+included the temporary directory. The difference persisted outside a Codex-managed checkout.
+
+**Check.** Compare the captured read profile and the effective grants with the response normalized by
+`evals/fidelity.test.mjs` and the read-profile handling in `evals/fake-app-server.mjs`. Establish whether
+the difference is in permission reporting or actual access before changing the fixture or the driver.
+
 ## E246. review's row warning reads fences only in the lines the saved diff shows, so a fence outside a change's hunk misleads it
 
 **Observed for the first case, inferred from reading for the second.** `review/scripts/skill-comparison.mjs`,

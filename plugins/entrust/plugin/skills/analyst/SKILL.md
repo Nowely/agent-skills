@@ -23,17 +23,21 @@ is the directory this `SKILL.md` was opened from. Opens or reuses `<run>` per [w
 | Mode | Trigger | Execution & user loop |
 | --- | --- | --- |
 | `Interactive` | Main session invoked directly (`/entrust:analyst`, `$entrust:analyst`, or open feature/design task) | Note once if running on a lighter model than `top` and proceed unless the user pauses. Inspect key interfaces yourself, use `lookup helper` when needed, interview the owner in rounds, and update `<run>/contract.md` after every round until `Status: ready` — or pause at `Status: draft` if the owner cannot yet choose, returning verified facts, the remaining decision, what depends on it, and the cheapest settling observation. |
-| `Delegated` | Subagent spawned by a coordinator (`coordinate` Step 1) | Runs on `top` with no direct user chat channel (spawn `lookup helper` per `## Agents` only if subagent delegation exists here, else read directly). Write `<run>/contract.md`, pause at `Status: gaps` returning `<= 3–4 KB` (`Status`, `<run>/contract.md` path, and numbered owner questions with labeled options and recommendations) so the coordinator relays answers back to this thread, and once no blocking questions remain finalize `Status: ready` returning Step 5's summary. |
+| `Delegated` | Subagent spawned by a coordinator (`coordinate` Step 1) | Runs on `top` with no direct user chat channel (see [Agents](#agents) for lookup limits). Write `<run>/contract.md`, pause at `Status: gaps` returning `<= 3–4 KB` (`Status`, `<run>/contract.md` path, and numbered owner questions with labeled options and recommendations) so the coordinator relays answers back to this thread, and once no blocking questions remain finalize `Status: ready` returning Step 5's summary. |
 
 ## Agents
 
 Use host-native read-only delegation only when wide scanning would bloat context or stall progress (`default` starts only when `Runs when` holds). Never let a delegated `analyst` agent spawn another `top`-tier agent, and cap returns at `<= 3–4 KB` (save long dumps to `<run>/extracts/`).
 
+A delegated analyst may use one `cheap`, read-only `lookup helper` for broad searches across the entire analysis,
+including resumptions. Forbid further delegation in the helper's brief. Read directly if the host or the
+[owner's limits](../coordinate/SKILL.md#agents) prevent delegation.
+
 - Map `Tier` via [Claude](../claude/references/models.md) or [Codex](../codex/references/models.md) (on other hosts, `top` = strongest reasoning model and `cheap` = fast low-cost model); pass `high` reasoning effort for `top` and at least `medium` for `cheap` (never let subagents silently default to `low`), and honor an explicit user model choice.
 
 | Agent | Runs when | Start | Tier | Brief |
 | --- | --- | --- | --- | --- |
-| `lookup helper` | Wide multi-module search, full caller/consumer census across large trees, or lengthy PR/log extraction (`Delegated`: only if host allows subagent spawning) | default | `cheap` | Read-only fact gathering without parent hypotheses; save raw dumps to `<run>/extracts/` and return `<= 3–4 KB` verified facts + exact `path:line` |
+| `lookup helper` | Wide multi-module search, full caller/consumer census across large trees, or lengthy PR/log extraction | default | `cheap` | Read-only fact gathering without parent hypotheses. Save raw dumps to `<run>/extracts/` and return `<= 3–4 KB` verified facts + exact `path:line` |
 
 ## Method
 
