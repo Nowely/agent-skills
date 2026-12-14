@@ -39,21 +39,11 @@ Use host-native subagents by default. When the user explicitly names a non-nativ
   for `cheap` roles—never let subagents silently default to `low`.
 - **Team bounds & escalation:** Before the first launch, including discovery and any pre-plan `critic`, show
   the exact model and effort for each role, the total launch limit and the concurrency cap (`<= 6` active agents, `<= 1` `top`
-  at a time). Resolve tiers through the [host adapter](../../modules/adapter/README.md#unavailability-tiers-and-effort).
-  Where the host cannot expose a detail, mark it `unknown`.
-  Get the owner's confirmation once and save the assignments and limits in [the plan](references/briefs.md#compaction-checkpoint).
-  Reuse existing approval within its scope across launches and resumptions, even if the coordinator changes.
-  On resumption, reconcile launches and active agents against this task's host history before launching.
-  Query only this task's agents or status-only capacity data. If the allowance is unclear, resolve it first.
-  As each agent starts, save its role, handle and updated count in the plan **before the next launch**,
-  even when the agents will work in parallel.
-  Apply both limits across the whole delegation tree, including the analyst's `lookup helper`.
-  For [external agents](../../modules/adapter/external.md#3-run-it), account for each new invocation and
-  any new relay in the team agreement. Reattaching to the same invocation does not launch it again.
-  Grant one nested launch only after recording the parent and reserving the approved role, model, effort
-  and capacity in the plan. Hold further launches until you record the child's handle and count or confirm
-  the reservation went unused. Reconcile unresolved reservations against host history on resumption.
-  Confirm only departures from the agreement before launch, including a higher tier, a provider switch or a raised limit.
+  at a time), resolving tiers through the [host adapter](../../modules/adapter/README.md#unavailability-tiers-and-effort)
+  (mark unexposed details `unknown`). Get the owner's confirmation once, save assignments and limits in
+  [the plan](references/briefs.md#compaction-checkpoint), and follow [Team accounting](references/briefs.md#team-accounting)
+  for per-launch recording, resumptions, [external invocations](../../modules/adapter/external.md#3-run-it), and pre-budgeted nested helpers.
+  Confirm only departures from the agreement before launch (higher tier, provider switch, or raised limit).
   Step 2 still requires approval of the implementation plan. Pause and check with the owner if a batch grows to
   ~3× expected scope or a host quota nears ~99%.
 - Never silently substitute an unavailable model the user explicitly requested (ask with alternatives). If subagent
@@ -78,8 +68,8 @@ same-family blind spots.
 Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or `<run>/plan.md`.
 
 ### 1. Discover (`analyst` / `scout`)
-- In the delegated analyst's brief, specify direct reading or permission to request a [helper slot](#agents).
-  Use direct reading if no slot is approved or the analyst cannot report the launch at once.
+- In the delegated analyst's brief, specify direct reading or authorize up to one `lookup helper` at the approved
+  model and effort, pre-budgeted per [Team accounting](references/briefs.md#team-accounting).
 - If `<run>/contract.md` already exists: at `Status: ready`, read it and skip re-discovery except for new deltas (a `ready` contract informs the plan; implementation still needs Step 2 approval); at `Status: draft` or `Status: gaps`, reuse its verified facts and explicitly confirmed owner decisions while treating open choices and analyst recommendations as unsettled.
 - When no `Status: ready` contract exists and requirements, consumer API ergonomics, adaptive UI/UX flows, or cross-domain interactions remain open or underspecified, **state in one sentence the concrete open decision that warrants the extra run, propose starting (or resuming) `analyst` (`top`, `high`), and wait for brief owner confirmation** before launching it (unless launching `analyst` was already authorized in the request or approved plan). Point the `analyst` brief (`Delegated` mode) to the absolute path of [analyst/SKILL.md](../analyst/SKILL.md), passing `<run>` path and raw user goal—no parent hypotheses. Present any numbered questions + recommendations from `analyst` to the user before planning, and relay the owner's answers back into that `analyst` thread (or a fresh `analyst` with `--run <run>` after compaction) until `<run>/contract.md` reaches `Status: ready`.
 - When requirements are already clear and settled, use `scout` for targeted lookups with the raw user goal and target sources—no parent hypotheses.
@@ -150,15 +140,9 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
     first, runs required checks, and reports pass/fail, env/parameter caveats, and any **permanent** test
     assertions deleted or demoted to temporary mocks. Combine smoke checks into `verifier` when checking the
     same snapshot instead of spawning an extra agent.
-  - `critic` runs a **Direction-First review** ([briefs.md](references/briefs.md#critic)) on the **raw user
-    goal + `<run>/contract.md` (when present, distinguishing owner decisions, verified facts, and unconfirmed proposals) + diff size + full tracked/untracked diff + 1–2 closest sibling files** for a named snapshot.
-    Include the consumer example for a public interface. Give the critic the owner’s decisions directly:
-    1. **Direction & blast radius (zoom out first):** challenge every touched adjacent domain/shared helper,
-       disproportionate test volume, and whether a much smaller approach exists using existing APIs as-is.
-    2. **Human readability & deletion:** cut chains of local wrapper types, custom Result/Promise wheels,
-       runtime paranoia over TypeScript contracts, `?: never` gymnastics, and unnecessary new files/branches.
-    3. **Correctness & ratchet breaker:** verify the default unflagged call, real bugs, and permanent coverage;
-       for any bug in new code, propose *deleting/simplifying* the construct before adding patches + tests.
+  - `critic` runs the two-step **Direction-First review** in [briefs.md](references/briefs.md#critic) (zoomed-out
+    direction, blast radius, and deletion before line-level correctness and ratchet breaking) on the **raw user
+    goal + `<run>/contract.md` (when present, distinguishing owner decisions, verified facts, and unconfirmed proposals) + diff size + full tracked/untracked diff + 1–2 closest sibling files** for a named snapshot, including a consumer example for any public interface and the owner's decisions directly.
   - When a parallel verification or review batch returns unanimous `pass`/`approve`, open at least one complete return
     artifact (or verify the underlying evidence of one full inline return when no artifact file was written) before
     trusting the consensus.
