@@ -51,5 +51,9 @@
 - **Branches & worktrees:** No tracker queue prefix, **35 chars max**.
 - **Codex chats:** `<number>.<brief task summary>` (no queue prefix).
 - **Codex sandbox:** Run authorized shell commands with `sandbox_permissions="require_escalated"` on the first `exec_command` unless an active skill requires sandboxed execution. Check for partial side effects before retrying. Never retry in the sandbox. If blocked or denied, report why, propose a minimal `allow` rule and continue unaffected work.
-- Copy user-authored prompts/rules/specs verbatim unless an exact diff is approved.
-- In main/coordinator sessions, commit and push verified approved edits to an open **draft** PR in the same turn (unless local-only, checks failed, or it would publish, open a new PR, or force-push).
+
+### Drafts & PRs
+- Create and update draft PRs, draft comments and replies freely within the approved scope.
+  Publishing, submitting for review or merging requires explicit approval.
+- Keep PR descriptions focused on what changed and why. Put detailed evidence,
+  before/after screenshots, benchmarks and investigation reports in comments.
