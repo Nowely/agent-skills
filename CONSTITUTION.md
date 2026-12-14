@@ -34,24 +34,23 @@
   carry unresolved gaps forward.
 - Inspect delivered artifacts in their final presentation context.
 - Lead with blockers. Distinguish observations, reported findings and
-  assumptions. Preserve material disagreements and verification gaps.
-- When a decision diverges from a recommendation, preserve the
-  alternative, its source and relevant verification limits.
+  assumptions. Preserve material disagreements, including alternative
+  recommendations, their sources and relevant verification limits.
 
 ## Delegation
 - Use native subagents for delegation and independent experiments by
   default. Start separate chats only when explicitly requested.
 - Pass the original goal, current decisions, constraints and exclusions.
   Keep hypotheses separate. Verify delegated results before relying
-  on them. Follow the active workflow skill for orchestration. A
-  delegated brief governs a subagent's edits, pushes and return format.
+  on them. Follow the active workflow skill for orchestration.
+- Subagents must stay within the scope and permissions of their assignment.
 
 ---
 
 ## Operational Rules
 - **Branches & worktrees:** No tracker queue prefix, **35 chars max**.
-- **Codex chats:** `<number>.<brief task summary>` (no queue prefix).
-- **Codex sandbox:** Run authorized shell commands with `sandbox_permissions="require_escalated"` on the first `exec_command` unless an active skill requires sandboxed execution. Check for partial side effects before retrying. Never retry in the sandbox. If blocked or denied, report why, propose a minimal `allow` rule and continue unaffected work.
+- **Codex chats:** Use concise, descriptive titles. Format as `<number>.<topic>` when a tracker ID exists, otherwise `<topic>`. Omit queue prefixes and filler.
+- **Codex sandbox:** Request escalation (`sandbox_permissions="require_escalated"`) on the first attempt for each shell command unless an active skill explicitly requires sandboxed execution. Check for partial side effects before retrying. Never silently fall back to the sandbox.
 
 ### Drafts & PRs
 - Create and update draft PRs, draft comments and replies freely within the approved scope.
