@@ -9,16 +9,6 @@ and flat distilled `research/*.md` sit under `plugins/entrust/`. Historical `res
 older entries are archived in git history at commit
 [`e9c9038`](https://github.com/Nowely/agent-skills/tree/e9c90386a8e051736c03fa0a21d8eb1a931e8e62/plugins/entrust/research).
 
-## E248. Codex escalation instructions conflict when the personal profile is active
-
-**Inferred from reading.** The optional root `CONSTITUTION.md` under Operational Rules requires escalation
-on the first shell call. In `plugin/modules/adapter/external.md` under Before the first call, Codex must run
-`--plan`, `--new` and `--decide` without escalation. The conflict affects external launches when both sets
-of instructions apply. The plugin does not install the personal profile.
-
-**Check.** Agree which policy governs those three commands, then verify the initial calls and refusal
-handling against both documents. Keep provider approval separate from shell permissions.
-
 ## E247. Read-profile writable roots differ between the fixture and Codex CLI 0.177.1
 
 **Observed on macOS.** On both main at `d6fb0f02` and the PR branch, `node evals/fidelity.test.mjs`

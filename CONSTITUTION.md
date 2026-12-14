@@ -13,7 +13,9 @@
 
 ## Engineering
 - Find the natural owner. Check existing solutions, affected callers,
-  sibling variants and actual data contracts.
+  sibling variants and actual data contracts. Flag unrelated issues
+  without editing them; escalate pre-existing defects that break the
+  requested capability on siblings.
 - Design for ordinary usage. The default call should achieve the goal
   without special knowledge from the caller.
 - Prefer the simplest design that satisfies the contract. Every added
@@ -26,7 +28,9 @@
 ## Verification
 - Verify each agreed outcome against the actual result, including
   relevant intermediate states. Use checks that distinguish success
-  from the original failure.
+  from the original failure. Label proxies (fixtures, unit tests,
+  alternate params) when they do not prove the live scenario, and
+  carry unresolved gaps forward.
 - Inspect delivered artifacts in their final presentation context.
 - Lead with blockers. Distinguish observations, reported findings and
   assumptions. Preserve material disagreements and verification gaps.
@@ -38,13 +42,14 @@
   default. Start separate chats only when explicitly requested.
 - Pass the original goal, current decisions, constraints and exclusions.
   Keep hypotheses separate. Verify delegated results before relying
-  on them. Follow the active workflow skill for orchestration.
+  on them. Follow the active workflow skill for orchestration. A
+  delegated brief governs a subagent's edits, pushes and return format.
 
 ---
 
 ## Operational Rules
 - **Branches & worktrees:** No tracker queue prefix, **35 chars max**.
 - **Codex chats:** `<number>.<brief task summary>` (no queue prefix).
-- **Codex sandbox:** Run authorized shell commands with `sandbox_permissions="require_escalated"` on the first `exec_command`. Check for partial side effects before retrying. Never retry in the sandbox. If blocked or denied, report why, propose a minimal `allow` rule and continue unaffected work.
+- **Codex sandbox:** Run authorized shell commands with `sandbox_permissions="require_escalated"` on the first `exec_command` unless an active skill requires sandboxed execution. Check for partial side effects before retrying. Never retry in the sandbox. If blocked or denied, report why, propose a minimal `allow` rule and continue unaffected work.
 - Copy user-authored prompts/rules/specs verbatim unless an exact diff is approved.
 - In main/coordinator sessions, commit and push verified approved edits to an open **draft** PR in the same turn (unless local-only, checks failed, or it would publish, open a new PR, or force-push).
