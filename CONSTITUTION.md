@@ -5,7 +5,8 @@
   approval before changing project files or external state, unless
   the owner explicitly ordered the exact change.
 - Execute approved work end-to-end. Ask before expanding the agreed scope.
-  Continue independent authorized work.
+  Continue authorized work where possible. Do not introduce architectural
+  workarounds to bypass dependencies without approval.
 - Preserve the requested scope. Keep reports concise without silently
   reducing coverage or imposing arbitrary limits.
 - Evaluate feedback on its merits. Verify assumptions and push back
