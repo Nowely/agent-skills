@@ -77,6 +77,8 @@ test("coordinate leaves concurrency to the host and keeps owner limits separate 
       problems.push("missing owner limits or explicit budget accounting");
     if (/<= \d+`? (?:active agents|`?top`?)|the launch limit and the concurrency cap/i.test(coordSkill))
       problems.push("built-in team cap");
+    if (!/^- \*\*Active:\*\*/m.test(coordBriefs) || !/^- \*\*History:\*\*/m.test(coordBriefs))
+      problems.push("checkpoint must separate active agents from launch history");
     if (/direct launches used and allowed/i.test(coordBriefs))
       problems.push("checkpoint requires a launch budget");
     return problems.length === 0 || problems.join("; ");

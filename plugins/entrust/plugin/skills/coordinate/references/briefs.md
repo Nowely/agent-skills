@@ -123,9 +123,11 @@ Require every subagent to wait for all shell commands to complete and return **�
 
 - Reuse existing team approval within its scope across launches, stages and resumptions, even if the coordinator changes.
 - Record each direct agent's role and handle in `<run>/plan.md` before the next launch, even in parallel.
-  Remove finished agents from **Active** to free their slots. Keep launch history for reporting.
+  Move finished agents from **Active** to **History** to free their slots and retain launch history for reporting.
   Only an explicit total budget is cumulative. Update its usage before the next launch.
-- On resumption, reconcile active agents and any explicit budget usage with this task's host history.
+- Nested delegation follows the invoked skill's own limits. Pass explicit owner-wide limits to delegates
+  and count their usage against each limit. If capacity is unclear, they read directly.
+- On resumption, reconcile **Active**, **History** and any explicit budget usage with this task's host history.
   Query only this task's agents or status-only capacity data. Resolve any unclear allowance before launching.
 - For [external agents](../../../modules/adapter/external.md#3-run-it), account for each new invocation and any new relay. Reattaching to the same invocation does not launch it again.
 
@@ -142,6 +144,7 @@ Carry unaffected work forward. Reopen a check if a later change invalidated its 
 - **Decisions:** <bullet per approved decision + source, linking to contract.md when present>
 - **Team:** <approved model and effort per direct role, explicit owner limits with scope and usage, if any>
 - **Active:** <role and handle per running direct agent, or none>
+- **History:** <role and handle per completed direct launch, or none>
 - **Outcomes:** <per outcome that can fail separately: decision → action and expected result → assigned check or blocker → evidence and status>
 - **Stage:** discover | plan | execute | verify | done
 - **Artifacts:** <paths to attempt-N.diff, verifier/critic returns, dumps>

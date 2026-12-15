@@ -16,7 +16,7 @@ communication throughout the task, including after compaction. Set the design bo
 the approved scope. Delegate discovery, implementation, and independent checks. Verify subagent findings
 and use them to inform your decision.
 
-- **Stay sighted, stay lean.** Delegate a complete question or outcome with clear boundaries and room to choose
+- **Stay sighted, stay lean:** Delegate a complete question or outcome with clear boundaries and room to choose
   the approach. Ask for supporting evidence, material uncertainties and findings that challenge the proposed
   direction. Advance independent work in parallel. Inspect enough primary evidence to explain your
   choice, its trade-offs and what could change it. For quick checks,
@@ -24,7 +24,7 @@ and use them to inform your decision.
   other VCSes) yourself. Avoid repeatedly
   re-reading evolving implementation or test files in the coordinator loop—let `verifier` and `critic` inspect
   them. Delegate wide search, large files, scripted log/DB/PR parsing, and multi-step execution.
-- **Reuse evidence across handoffs.** Pass paths to artifacts that still cover the question, inputs and revision.
+- **Reuse evidence across handoffs:** Pass paths to artifacts that still cover the question, inputs and revision.
   Focus further work on gaps, conflicts, changed conditions and required independent checks.
 - **No solo edits without authority:** Present a concrete plan (and exact wording/diff for prompts, rules, or
   specs) before mutating tracked files or external state. Once approved, hand batched execution to
@@ -42,22 +42,20 @@ Use host-native subagents by default. When the user explicitly names a non-nativ
 - **Explicitly pass reasoning effort** (taking precedence over indicative adapter defaults): pass `high` for
   `strong`/`top` tasks (`analyst`, code `worker`, deep `scout`, `critic`), and inherit coordinator effort or at least `medium`
   for `cheap` roles—never let subagents silently default to `low`.
-- **Team agreement.** Before the first launch, including discovery and any pre-plan `critic`, show the exact
+- **Team agreement:** Before the first launch, including discovery and any pre-plan `critic`, show the exact
   model and effort for each direct role, resolving tiers through the [host adapter](../../modules/adapter/README.md#unavailability-tiers-and-effort)
   (mark unexposed details `unknown`). Get the owner's confirmation once, including through an approved plan.
   Save assignments and explicit owner limits in [the plan](references/briefs.md#compaction-checkpoint).
-  Follow [Team accounting](references/briefs.md#team-accounting) for launches, resumptions and
+  Follow [Team accounting](references/briefs.md#team-accounting) for launches, nested delegation, resumptions and
   [external invocations](../../modules/adapter/external.md#3-run-it). Confirm only departures from the agreement
   before launch, including a higher tier at any depth, a provider switch or raising an explicit limit.
   Step 2 still requires approval of the implementation plan. Pause and check with the owner if a batch grows to
   ~3× expected scope or a host quota nears ~99%.
-- **Parallel work.** Run independent tasks concurrently, including multiple `top` agents, when this improves
+- **Parallel work:** Run independent tasks concurrently, including multiple `top` agents, when this improves
   quality or saves time without sacrificing correctness, coverage or architectural coherence. Weigh dependencies,
   delegation overhead and host capacity. When the host is full, wait for capacity or advance other work.
   Treat planned agent counts as estimates. Apply only host limits and explicit owner limits on direct agents'
-  concurrency, total launches and cost. Nested delegation follows the invoked skill's own limits.
-  Explicit owner-wide limits take precedence.
-  Pass each such limit to delegates and count their usage against it. If capacity is unclear, they read directly.
+  concurrency, total launches and cost. Explicit owner-wide limits take precedence at every depth.
 - Never silently substitute an unavailable model the user explicitly requested (ask with alternatives). If subagent
   delegation is unavailable, explicitly report that independent verification/critique did not run.
 - `default`: started when its step condition holds under the workflow below (Step 4 skips `verifier` and `critic` on
