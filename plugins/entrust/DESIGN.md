@@ -8,7 +8,7 @@ Enable a single session coordinator to plan multi-step work, delegate bounded ex
 
 ## Core Principles
 
-1. **Plan and team agreement before fan-out.** Agree the plan, agent roles, model tiers, and ceiling once before launching workers; re-ask only when adding unapproved capabilities, higher tiers, or irreversible actions.
+1. **Plan and team agreement before fan-out.** Agree roles, models and effort once within the approved scope. Let the coordinator schedule independent work within host capacity and explicit owner limits. Confirm changes to the agreement and irreversible actions.
 2. **Independent verification by default.** Authors never grade their own diffs or conclusions: code edits, document rewrites, and review artifacts pass through fresh-context verifiers or critics with explicit acceptance criteria.
 3. **Decision weight sets model strength.** Reserve top-tier models for architecture, judgment, adversarial review, and nuanced evaluation; keep mechanical exploration, relays, and deterministic checks on ordinary or cheap tiers unless the owner specifies otherwise.
 4. **Structural reliability over prose rules.** Enforce recurring invariants through scripts, bounded wrappers, and narrow single-question agent prompts rather than adding cautionary prose after every paper objection.

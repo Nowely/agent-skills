@@ -67,12 +67,27 @@ test("every operational link in coordinate resolves within an installed plugin",
     return bad.length === 0 || bad.join("; ");
   });
 
+test("coordinate leaves concurrency to the host and keeps owner limits separate from estimates",
+  "completed work must not exhaust the team or serialize independent top-tier tasks",
+  () => {
+    const problems = [];
+    if (!/host capacity/i.test(coordSkill) || !/agent counts as estimates/i.test(coordSkill))
+      problems.push("missing host capacity or distinction between estimates and limits");
+    if (!/explicit owner limits/i.test(coordBriefs) || !/explicit total budget/i.test(coordBriefs))
+      problems.push("missing owner limits or explicit budget accounting");
+    if (/<= \d+`? (?:active agents|`?top`?)|the launch limit and the concurrency cap/i.test(coordSkill))
+      problems.push("built-in team cap");
+    if (!/^- \*\*Active:\*\*/m.test(coordBriefs) || !/^- \*\*History:\*\*/m.test(coordBriefs))
+      problems.push("checkpoint must separate active agents from launch history");
+    if (/direct launches used and allowed/i.test(coordBriefs))
+      problems.push("checkpoint requires a launch budget");
+    return problems.length === 0 || problems.join("; ");
+  });
+
 test("coordinate preserves lean VCS-neutral and host-neutral guards without cache-TTL or compaction ceremony",
   "transplanted failure-mode guards must stay concise, VCS-neutral, clean up temporary worktrees immediately, and avoid brittle 5-minute TTL assumptions",
   () => {
     const problems = [];
-    if (!/<= 6`? active agents/i.test(coordSkill) || !/<= 1`? `?top`?/i.test(coordSkill))
-      problems.push("missing concurrency cap (<= 6 active, <= 1 top)");
     if (!/3×|3x/i.test(coordSkill) || !/99%/.test(coordSkill))
       problems.push("missing runaway batch (3x) or 99% quota pause rule");
     if (!/overlapping files/i.test(coordSkill) || !/checkout-wide VCS mutations/i.test(coordSkill))
