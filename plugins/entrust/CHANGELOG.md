@@ -11,7 +11,9 @@ forensics remain in the repository references and release notes.
 
 ### Changed
 
-- `coordinate` agrees models, effort and limits once for direct agents. A delegated analyst may use one inexpensive, read-only helper for broad searches outside that count. The helper cannot delegate further. Explicit limits on the whole team still apply.
+- `coordinate` agrees roles, models and effort once. Independent tasks can run in parallel, including multiple top-tier agents, within host capacity and explicit owner limits. Estimates no longer become launch budgets.
+- Coordinators delegate complete questions, reuse current evidence across handoffs and inspect the sources needed for their decisions without a reading quota.
+- A delegated analyst may use one inexpensive, read-only helper for broad searches outside the direct team. The helper cannot delegate further. Explicit limits on the whole team still apply.
 - `coordinate` now assigns code, refactoring and test changes to a top-tier model by default, even when the coordinator uses a lighter model. Mechanical work keeps its lower-cost default.
 - Make `codex/references/models.md` the single source of truth for Codex effort defaults (setting `Sol` review, refutation, and judgement to `high` and replacing the duplicated table in `codex/references/parity.md` with a link).
 - Frame `review`'s `diff --git` patch requirement and diff/archive hints VCS-neutrally (`git`, `jj diff --git`, `hg diff --git`, or equivalent for other VCSes).

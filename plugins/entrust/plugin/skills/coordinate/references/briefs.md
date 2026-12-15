@@ -121,9 +121,12 @@ Require every subagent to wait for all shell commands to complete and return **�
 
 ## Team accounting
 
-- Reuse existing team approval within its scope across launches and resumptions, even if the coordinator changes.
-- On resumption, reconcile launches and active agents within the [agreed scope](../SKILL.md#agents) against this task's host history. Query only this task's agents or status-only capacity data. Resolve any unclear allowance before launching.
-- Save each direct agent's role, handle and updated count in `<run>/plan.md` **before the next launch**, even when agents will work in parallel.
+- Reuse existing team approval within its scope across launches, stages and resumptions, even if the coordinator changes.
+- Record each direct agent's role and handle in `<run>/plan.md` before the next launch, even in parallel.
+  Remove finished agents from **Active** to free their slots. Keep launch history for reporting.
+  Only an explicit total budget is cumulative. Update its usage before the next launch.
+- On resumption, reconcile active agents and any explicit budget usage with this task's host history.
+  Query only this task's agents or status-only capacity data. Resolve any unclear allowance before launching.
 - For [external agents](../../../modules/adapter/external.md#3-run-it), account for each new invocation and any new relay. Reattaching to the same invocation does not launch it again.
 
 ## Compaction checkpoint
@@ -137,7 +140,7 @@ Carry unaffected work forward. Reopen a check if a later change invalidated its 
 # Plan — <task>
 - **Goal:** <1 sentence>
 - **Decisions:** <bullet per approved decision + source, linking to contract.md when present>
-- **Team:** <approved model and effort per direct role, direct launches used and allowed, concurrency cap, any explicit owner-wide limits>
+- **Team:** <approved model and effort per direct role, explicit owner limits with scope and usage, if any>
 - **Active:** <role and handle per running direct agent, or none>
 - **Outcomes:** <per outcome that can fail separately: decision → action and expected result → assigned check or blocker → evidence and status>
 - **Stage:** discover | plan | execute | verify | done
