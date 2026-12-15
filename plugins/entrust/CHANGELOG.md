@@ -3,6 +3,12 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## Unreleased
+
+### Changed
+
+- When a design choice needs review, `coordinate` asks the critic to question the assumption that could change it. The coordinator checks the evidence before handing off work and preserves each check’s conditions, action and expected result when revising a brief.
+
 ## 0.61.1 — 2026-12-15
 
 ### Breaking

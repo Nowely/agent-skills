@@ -22,10 +22,7 @@ into the user's request block:
 2. **Contract & placement** — use two fields:
    - **Required:** Cite the owner decision or contract source for each requirement.
      When input or scope changes, recheck which cases the cited contract or owner decision covers. Keep
-     the agreed outcome or call budget Required for those cases and raise any conflict. If covering an
-     additional case needs a new mechanism, keep the direct design for that case and the extension in
-     Proposed until the owner chooses it. Before implementation, show the owner both outcomes on an input
-     the affected caller can produce, or state that the benefit is hypothetical.
+     the agreed outcome or call budget Required for those cases and raise any conflict.
      Include the consumer,
      **default unflagged call** and expected call/perf budget, exact target files and approved placement
      (never downgrade it to an optional new file), verbatim edits where applicable, and explicit exclusions
@@ -33,6 +30,10 @@ into the user's request block:
      plan’s consumer example, including its expected observable result.
    - **Proposed:** Name the coordinator’s implementation choices. The worker may replace them while
      preserving the required behavior.
+     If covering an additional case needs a new mechanism, keep the direct design for that case. Mark the
+     extension as awaiting the owner’s decision, outside the worker’s authority. Before implementation,
+     show the owner both outcomes on an input the affected caller can produce, or state that the benefit
+     is hypothetical.
 3. **Check-only hypotheses** — open risks or questions explicitly tagged *observe and report only*: never put
    implementation instructions in this block, and never implement defensive fallbacks, retries, or isolation
    paths without a separate approved change.
@@ -43,7 +44,10 @@ into the user's request block:
    see where external calls happen? If that takes tracing loops, promise states, or how rows match inputs,
    identify the mixed responsibilities and ask the worker for a clearer separation. Justify intermediate
    representations by the operations that need them.
-   Before sending the brief, trace each assigned outcome from its source to the action and observable result the check must verify. Preserve when the result must hold.
+   Before sending the brief, trace each assigned outcome from its source to a check written as
+   **condition → action → expected observable result**. Preserve when the result must hold.
+   When revising a brief, replace the superseded instruction. Compare the outgoing brief with the approved
+   scope and the previous checks for lost outcomes or newly assigned work.
    After a correction, check the result against the owner's concern. Explain any work that moved or remains.
 
 ## Return contract
@@ -89,7 +93,9 @@ Require every subagent to wait for all shell commands to complete and return **�
 
 ### `critic`
 - Inputs: the user’s goal and decisions from their words or a separate source, independent of the worker brief.
-  Pre-code: proposed plan and 1–2 key interfaces. Post-code: a fixed full tracked/untracked diff, its size and
+  Pre-code: proposed plan, 1–2 key interfaces and any contested draft instruction. If an assumption could
+  change the design, lead with one concrete question about it and identify what would settle it.
+  Post-code: a fixed full tracked/untracked diff, its size and
   1–2 closest siblings. For a public interface, include an actual or proposed call at the real consumer.
   Give the critic the coordinator's material design assumptions and their cited sources separately from owner decisions.
   Challenge those assumptions. Omit worker rationalizations. Read the supplied material only; run no builds or tests. If any required input

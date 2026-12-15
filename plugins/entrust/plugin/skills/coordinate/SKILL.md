@@ -92,9 +92,11 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
 - Record each agreed outcome in the [plan checkpoint](references/briefs.md#compaction-checkpoint). Keep the owner's decision and its source distinct from your proposed implementation.
 - When the owner changes a decision, pause affected work. [Update the existing contract](../../modules/workspace/README.md#checkpoints-and-recovery)
   and only the affected outcomes in the plan before the next handoff. Reopen any invalidated checks.
-- **Pre-code `critic` (conditional):** Run one fresh `critic` *before* proposing the plan only for a genuinely
-  new architectural risk or competing design (not on every plan tweak, minor delta, or pure file relocation).
-  Ask what is simpler and which inherited flags, layers, or new files can be cut.
+- **Pre-code `critic` (conditional):** Only for a genuinely new architectural risk or competing design, run
+  one fresh [critic](references/briefs.md#critic) before proposing the plan. If the risk or alternative first
+  appears in the worker brief, run that review before sending it. Skip routine plan tweaks, minor deltas
+  and pure file relocations. Ask what is simpler and which inherited flags, layers, or new files can be cut.
+  Check the critic's question against the source. Keep a supported decision or revise it on the evidence.
 - When the entry point, consumer, scope, or public result changes, trace one ordinary input to the new result.
   Re-justify inherited identifiers, conversions, parameters, compatibility branches, and new files against that
   path. The default unflagged call must achieve the primary goal.
