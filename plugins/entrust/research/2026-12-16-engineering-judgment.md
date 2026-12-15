@@ -4,7 +4,7 @@
 - **Scope:** Agent Constitution V5 and Entrust 0.61.1, especially `coordinate`
 - **Models & Host:** Astra, high reasoning effort, Codex app-server
 
-**Decision so far.** Keep the current instructions. A short question helped an author revisit a draft. We still need to know whether the author will ask it at the right moment and act on the answer without prompting.
+**Decision so far.** Keep the current instructions. A reviewer can ask a useful question before handoff without waiting for the owner. The same mechanism also reintroduced a dependency the first draft had removed. Check the revised instruction against the original goal before passing it on.
 
 ## Rounds
 
@@ -42,9 +42,21 @@ All three gains and both losses concerned the same failure. For the other, autho
 
 A later probe selected two drafts that missed both checks. It held the drafts fixed and asked for additions only. An action-focused question recovered one check on both drafts. An open question recovered it on one. Two fresh attempts using the draft tool returned full rewrites despite the request for additions only. Preserve the draft outside the model if keeping it intact matters.
 
+## Questions from a reviewer
+
+Asking about the next action on a neighbouring part still missed the second failure in both selected drafts. In a separate design probe, asking who would lose something if an exception disappeared helped one author challenge a compatibility assumption. The same response also assigned work beyond the approved scope. Independent readers found contradictory instructions in all four design drafts when they read a correction as an addition to the original.
+
+A local prototype saved the two assignments as separate items in a draft. A reviewer read the saved draft and the original facts, then returned a question per item during the author's turn. The author could keep or replace each instruction. A comparison used a generic follow-up instead. All four authors saved a draft and returned replacements in the requested format. The prototype preserved the three unchanged items verbatim.
+
+- A reviewer asked what justified a claimed measurement. The author withdrew the claim, requested a measurement and made a check more precise. The author had already recommended a simpler design in the first draft.
+- Another reviewer challenged what a caller could know. The author moved a responsibility back across the boundary the first draft had respected.
+- Both generic follow-ups dropped an explicit expected result for one action inside a rewritten item. One also made another check more precise. Neither approach reliably caught the second failure.
+
+These were short plans on familiar inputs, one author per condition and packet. Independent readers agreed on the main changes but differed on some original checks and the scope of one instruction. No assignment was sent.
+
 ## Next comparison
 
-Try a question about the next action involving a neighbouring part of the system. Keep the original assignment and review the proposed addition separately. On unfamiliar material, measure recovery of real omissions, loss of prior checks and unnecessary escalation before considering a default.
+On unfamiliar material, compare the actual instruction before and after the question. Track unsupported claims corrected, previously covered behaviour lost and unnecessary escalation. Keep the original when a reviewer raises a concern the evidence already answers.
 
 ## Sources
 
