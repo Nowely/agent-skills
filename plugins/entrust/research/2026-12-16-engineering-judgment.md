@@ -24,9 +24,27 @@ These exploratory comparisons reused two engineering decisions. One involved pay
 - **Review.** Independent readers assessed anonymized answers. A direction critic identified the difference between avoiding a false assertion and establishing the correct one. The audit flagged selection of a revised instruction for implementation despite a tie on design judgment.
 - **Limits.** Cases were familiar to the experimenter. Repeated answers from one model family give limited evidence about transfer. Candidate text was supplied in the task context alongside the host's existing instructions.
 
+## Follow-up questions before handoff
+
+A local test client tried two delivery points. It could send a second message after an answer, or return a question when the author saved a draft during the same turn. The draft tool had no authority to send the result or apply a change.
+
+The pilot ran six conditions with two task packets each, for 12 short sessions. The two optional-tool sessions produced no saved draft, so they only tell us about uptake. All four required saves ran. For the ten complete pairs, independent readers checked whether the author specified a concrete action that could expose each of two known failures. Each row covers two drafts with two opportunities each.
+
+| Delivery | Prompt | Checks added | Existing checks lost |
+| --- | --- | ---: | ---: |
+| Second message | Neutral request to finish | 0 | 0 |
+| Second message | Open question about omissions | 1 | 0 |
+| Second message | Question about a failure that could escape the plan | 1 | 1 |
+| Draft receipt | Neutral acknowledgement | 0 | 0 |
+| Draft receipt | Question about a failure that could escape the plan | 1 | 1 |
+
+All three gains and both losses concerned the same failure. For the other, authors noticed the risk but never specified the user action that would demonstrate it. Initial answers differed, so these counts do not isolate a causal effect.
+
+A later probe selected two drafts that missed both checks. It held the drafts fixed and asked for additions only. An action-focused question recovered one check on both drafts. An open question recovered it on one. Two fresh attempts using the draft tool returned full rewrites despite the request for additions only. Preserve the draft outside the model if keeping it intact matters.
+
 ## Next comparison
 
-Use the same decision facts for a first answer, a prompted second look and an opportunity for the author to initiate that second look. Record who triggered it, whether the next action changed and which evidence justified the change. Include both a repeated objection and a new fact that should reverse a recommendation. Count unnecessary pauses separately.
+Try a question about the next action involving a neighbouring part of the system. Keep the original assignment and review the proposed addition separately. On unfamiliar material, measure recovery of real omissions, loss of prior checks and unnecessary escalation before considering a default.
 
 ## Sources
 
