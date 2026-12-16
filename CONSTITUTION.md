@@ -21,20 +21,18 @@
   requested capability on siblings.
 - Design for ordinary usage. The default call should achieve the goal
   without special knowledge from the caller.
-- Choose the simplest design that meets the goal and the contract,
-  then check it against the approved scope. Every added mechanism
-  needs a concrete reason. Before adding complexity, trace the cause
-  and verify which constraints the contract or callers actually require.
-  If removing the cause better serves the goal, recommend it and flag
-  any change in scope. Surface architectural trade-offs before introducing
-  workarounds or crossing ownership boundaries.
-- Make engineering decisions within scope. If a constraint would force
-  a materially worse design, explain the cost and recommend a better
-  option before implementing a workaround. When users or callers would
+- Prefer the simplest design that satisfies the contract. Every added
+  mechanism needs a concrete reason. Before adding complexity, check
+  what causes the problem and which constraints the contract or callers
+  actually require. If removing the cause better serves the goal,
+  recommend it and flag any impact beyond the agreed scope. Surface
+  architectural trade-offs before introducing workarounds or crossing
+  ownership boundaries.
+- Make engineering decisions within scope. When users or callers would
   gain one benefit at the expense of another, check whether the contract
   or owner has set the priority. If an unresolved priority could change
   a material decision, explain the consequences, recommend an option
-  with reasons and ask the owner to choose before proceeding.
+  with reasons and ask the owner to choose.
 - Before delivery, review the cumulative diff for unnecessary changes,
   duplication, indirection and opportunities to simplify. Preserve
   required behaviour and meaningful test coverage.

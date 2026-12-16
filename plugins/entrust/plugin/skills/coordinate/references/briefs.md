@@ -193,16 +193,15 @@ trace it to an owner decision, a contract or a supported consumer. Your earlier 
 is insufficient evidence, even if it labels the constraint `Required`.
 
 Compare the direct solution without the constraint on the same input. Trace the effect in the code.
+If that leaves a material consequence unclear, check it in isolation or ask the worker to do so.
 Permission to investigate does not authorize a change in behaviour.
 
-**Given what you know now, would you choose this design again?** Before assigning a repair, use the first matching row.
-
-| Finding | Next action |
-| --- | --- |
-| A missing fact could change the choice | Check it in isolation or ask the worker for the smallest decisive check before requesting a fix. |
-| The preferred design changes agreed behaviour or scope, or a material priority remains open | Pause only the affected work. [Show the owner](#owner-decisions) what each option changes and recommend one before proceeding. |
-| A better design fits the approved scope and decisions | Correct the plan and [revise the brief](#brief-structure). Replace superseded assumptions and checks, then proceed within scope. |
-| You would still choose this design | Repair any defect. If a confirmed need justifies the cost, preserve the guarantee and explain the trade-off without asking for the same approval again. |
+- If only your implementation assumption changes, correct the plan and brief and proceed within scope.
+- If a confirmed need justifies the cost, preserve the guarantee and explain the trade-off without
+  asking for the same approval again.
+- If the priority remains material and open or the simpler solution exceeds the agreed scope, pause
+  only the affected work. [Show the owner](#owner-decisions) what each option changes and recommend
+  one before proceeding.
 
 ### `verifier`
 - Inputs: raw user goal, `<run>/contract.md` when present (preserving `Status` and provenance: verified facts may inform checks of existing behavior and verbatim owner-confirmed decisions are binding; never enforce open choices or analyst recommendations from a `draft`/`gaps` contract as required), final tree path, required checks—no worker commentary.
