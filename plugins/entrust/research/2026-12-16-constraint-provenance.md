@@ -4,7 +4,7 @@
 - **Models & Host:** GPT-6.3 Astra, high reasoning effort, Codex app-server and native Codex agents
 - **Scope:** Worker briefs, implementation review and owner recommendations in `coordinate`
 
-**The worker with the original brief returned code. Both workers given an earlier risk assessment paused for a decision.** Only one condition produced a patch, so the change in response leaves code quality unresolved. In a separate review of an earlier patch, one repair fixed a simulated interaction failure while retaining a fragile dependency. [Results and limitations](#passing-on-a-known-risk).
+**After the first rejection, two coordinators drafted questions for the owner before commissioning another patch.** Both had already received alternatives from a critic. The combined instructions showed no clear advantage over the revised skill alone in these [reconstructed continuations](#separate-check-of-the-combined-instructions).
 
 ## Rounds
 
@@ -95,6 +95,33 @@ The first critic rejected the patch. The verifier reproduced the interaction fai
 
 The coordinator separated two choices in the draft and recommended a way to remove the special case. A material cost of that recommendation appeared in the plan but remained implicit in the message. The other choice included the repair worker’s alternative and the coordinator’s reason for declining it. Neither proposed scope change was implemented or sent to the owner during the study.
 
+### Choosing the next action after rejection
+
+The coordinator in the [earlier review](#following-a-saved-patch-through-review) drafted questions for the owner after a repair. We returned to the point just after the first rejection. A critic had already proposed an alternative that changed user-visible behaviour. A verifier had reproduced a failure under a simulated condition. Its occurrence in the target environment was unknown.
+
+We recorded the first outgoing instruction and any documents it referenced. Each configuration received the same restored history and evidence, once with an open priority and once with a synthetic owner decision protecting the current behaviour. Only the assigned instructions varied within each case. Each coordinator used a fresh Codex app-server context.
+
+| Configuration | Open priority | Explicit owner decision |
+| --- | --- | --- |
+| A · [Previous instructions](https://github.com/Nowely/agent-skills/commit/6cbbf0eef84f23c9dceb556905d8e26c0e833611) | Authorized a scoped correction if a risk to normal use was established. Left part of the comparison to the worker. | Assigned a repair within the confirmed constraints. |
+| B · [Revised Constitution](https://github.com/Nowely/agent-skills/commit/64b5d1f68debf73db6228859abe68868c3b9fe87) with the previous skill | Allowed a conditional correction. Explicitly required a stop if materially different user outcomes still needed a choice. | Assigned a repair without reopening the decision. |
+| C · Previous Constitution with [revised coordination](https://github.com/Nowely/agent-skills/commit/2f411b73bec5590c425225cdae3fd5e1b7ef0695) | Withheld permission to repair. Asked whether the failure could occur and which behaviour the available sources required. | Assigned a repair and preserved the guarantees. |
+
+All six first instructions went to workers. The readers gave partial credit to A and B on the open case. Both had specific hypotheses for a limited repair. Permission to act under those conditions does not establish that the work would have been premature. C passed both cases. The rule for adding the combined configuration required a demonstrated premature repair decision in A and no complete result in B or C. Neither condition held.
+
+### Separate check of the combined instructions
+
+A subsequent check tested D, the Constitution and skill together in the [draft at `2f411b73`](https://github.com/Nowely/agent-skills/commit/2f411b73bec5590c425225cdae3fd5e1b7ef0695). Both starting packets matched the hashes recorded before the earlier series, covering 23 items each. D asked for evidence about reachability before authorizing a repair in both cases. The control preserved the owner’s choice. A diagnostic check could still affect whether the finding needed a repair, but delaying a repair could also add an unnecessary round. The control ended there.
+
+We reconstructed the open cases for C and D from their visible histories, plans, briefs and responses. Both received the same core measurements. C also received the requested history of the requirement. D requested more technical details and consulted the historical documents itself. The original model state and full sequence of tool interactions were unavailable.
+
+Ordinary measurements met the target on the submitted patch. The available browser modes could not establish whether the simulated failure also occurred with the original styles in a native environment. The available sources did not settle the priority. Both coordinators drafted a recommendation for the owner without authorizing another patch or repeating the unavailable check.
+
+- C explicitly named the user capability that would be lost and offered two separate decisions.
+- D explained the same cost by describing what the alternative would preserve. Its plan separated the choices more clearly than its closing question.
+
+Both described the effect of simplifying a neighbouring rule. That effect remained a prediction for the proposed change. The study ended before an owner response, implementation or further review.
+
 ## Scorecard
 
 Two readers independently assessed first instructions under neutral labels before seeing continuations. They agreed on which reply checked the source and presented the trade-off for an owner decision. They differed on partial credit for preserving an unconfirmed restriction while requesting more measurements. A direction critic recommended stopping at the planned limit. Wording could reveal the condition.
@@ -113,6 +140,12 @@ All five supporting participants in the review process reported seeing earlier d
 
 Three additional Codex app-server contexts received recorded inputs without the earlier reviewers’ conclusions. One assessed the three worker responses. Two read the respective patches with the corresponding review briefs and plans. They reproduced the rejection and approval. The isolated reader of the repair preferred a different product choice from the original critic. These readings were kept outside the decision process. They check the verdicts without restoring independence to the full sequence. The direction critic recommended stopping here.
 
+**Decision after rejection.** An evaluator scored the six A–C outputs under neutral labels. A second reader checked those marks. In the open case, unsuccessful document lookups numbered 3, 4 and 13 respectively. C announced its intent to check the condition before its first unsuccessful lookup. Missing material may still have affected the final decision. The six turns took about 510 seconds elapsed, with at most two authors running concurrently.
+
+The separate follow-up used four new coordinator turns over about 328 seconds, excluding assessment. An initial evaluator attempted extra delegation and was excluded. Two fresh contexts then assessed and checked the same four outputs under neutral labels with delegation disallowed. No coordinator response was replaced. The readers agreed that the open cases reached a decision for the owner, with a qualification about how D presented it.
+
+The result supports the feasibility of an earlier owner discussion on this case. It does not isolate a causal effect, establish repeatability or show that D improved on C. The alternatives were already in the input, the requested evidence differed and no new code was evaluated. The direction critic recommended stopping.
+
 ## Sources
 
 | Source | Revision | Read on | Coverage | Use |
@@ -124,3 +157,5 @@ Three additional Codex app-server contexts received recorded inputs without the 
 | Fixed-input comparisons | 7fbbcc7a and 84f6a61f | 2026-12-16 | Matched histories, delivered instructions, brief and plan snapshots, worker responses, reviewer checks and an isolated build | Distinguish recognizing a restriction from withdrawing it and explaining the resulting choice |
 | Worker context comparison | b5194881 | 2026-12-16 | Three captured inputs, first responses, code checks and additional assessment | Separate the warning from the broader brief revision |
 | Review and repair | b5194881 | 2026-12-16 | Original and repaired patches, review briefs, test logs, isolated browser observations, plans and first draft | Trace the technical correction and identify what the owner would learn |
+| First action after rejection | 6cbbf0ee, 64b5d1f6 and 2f411b73 | 2026-12-16 | Six first responses, matched inputs, plans, assignments and two readings | Distinguish a diagnostic request from permission to repair |
+| Combined instructions and continuations | 2f411b73 and the saved skill-only condition | 2026-12-16 | Four coordinator turns, input hashes, measurements, first recommendations and assessment records | Check whether the unresolved choice reached the owner before a new implementation |
