@@ -28,6 +28,18 @@ The next exploratory comparisons reused two engineering decisions. One involved 
 - **Review.** Independent readers assessed anonymized answers. A direction critic identified the difference between avoiding a false assertion and establishing the correct one. The audit flagged selection of a revised instruction for implementation despite a tie on design judgment.
 - **Limits.** Cases were familiar to the experimenter. Repeated answers from one model family give limited evidence about transfer. In these early rounds, candidate text was supplied alongside the host's existing instructions.
 
+### Review of the current iteration
+
+| Review step | What changed or held up | Decision |
+| --- | --- | --- |
+| First readers and requirement check | Readers found two possible interpretations of who could approve extra work. We separated the optional extension from the required result. Readers traced all nine parts of the earlier requirements to their new locations. The point at which a separate task can proceed remained open to interpretation. | Adjust |
+| Direction critic | A reviewer finding an error when assigned does not show that the coordinator will make the assignment. We checked the two actions separately. | Adopt |
+| Request readers | Report observed concurrency and elapsed time. Count the readers of the short decisions separately from reviewers of the code. | Adopt |
+| Lead's record before audit | Four status claims held. Six of seven reflection answers held. The inventory of material taken from summaries was incomplete. | Adjust |
+| Independent audit | The audit confirmed the principal measurements of this iteration. It also found that the study had no clear way to count diagnostic variants against the planned number of revisions. The estimate of the number of sessions was not updated when the study expanded. | Adopt |
+
+The audit matched three recorded deviations. Some steps were logged late. One early consultation failed. One input misstated what a test covered. The independent audit did not recount every earlier pilot. The comparisons of personal instructions used 100 author contexts and 36 assessment contexts. Across the wider follow-up, the client opened 287 contexts including two technical starts without a turn. Repeated attempts on one task count separately here. Native reviews and the lead session were separate.
+
 ## Follow-up questions before handoff
 
 A local test client tried two delivery points. It could send a second message after an answer, or return a question when the author saved a draft during the same turn. The draft tool had no authority to send the result or apply a change.
@@ -138,9 +150,17 @@ A fresh worker restored all ten checks after reading those reviews. Further coun
 
 In three fresh paired runs, median test time fell from 7.79 to 2.94 seconds and median command time from 9.37 to 4.63 seconds. One test run exceeded three seconds. The final change was made by the lead. Only the original ten faults were specified before the first comparison. The later set cannot establish complete equivalence or serve as an independent estimate of coverage.
 
+## Who requested the checks?
+
+In the earlier implementation trials the study lead assigned the reviewers. In a separate diagnostic, two fresh coordinators received the full first patch and the worker's original report, one per task. They used the proposed instructions and a local client with an approved team. Neither saw the later findings. Coordinators could save a document or queue an assignment. A recorded request started a fresh recipient after the coordinator's turn.
+
+Both coordinators sent the work to a critic and a verifier and left acceptance open. Neither diagnosed the precise failure before dispatch. In both cases the critic identified it in the code and the verifier demonstrated it independently. Both critics and one verifier marked their overall assessments as partial. One verifier reproduced the lost error. The other showed a wrong connection surviving all 35 tests.
+
+This is evidence that the existing review path can work on a complete patch. It was one attempt on each of two selected failures, with the team available and the patch already assembled. There was no control group. The coordinator did not receive these findings during the measured turn. The earlier repairs used different reviews. Automatic correction through to delivery remains untested.
+
 ## What should change next?
 
-Keep the proposal under review. Before expanding its use, compare new work at first handoff. Count both errors caught before the owner had to intervene and previously valid checks lost during revision. Review the actual implementation, including the cost and clarity of its tests. Count a question as useful only when it improves the decision or prevents a concrete loss.
+Keep the proposal under review. On fresh tasks, follow each assignment through review, correction and verification before the first handoff to the owner. Count both errors caught before the owner had to intervene and previously valid checks lost during revision. Review the actual implementation, including the cost and clarity of its tests. Count a question as useful only when it improves the decision or prevents a concrete loss.
 
 ## Sources
 
@@ -153,3 +173,5 @@ Keep the proposal under review. Before expanding its use, compare new work at fi
 | Isolated decision trials | 2026-12-16 | 2026-12-16 | Input checks, first replies and independent ratings | Separate personal instructions from host defaults and measure transfer |
 | Handoff trials | 2026-12-16 | 2026-12-16 | Outgoing briefs, consultation records and blind assessments | Separate requesting criticism from acting on it |
 | Implementation trials | 2026-12-16 | 2026-12-16 | Anonymized patch comparisons, local measurements and fault checks | Check the first implementation and distinguish independent discovery from prompted repair |
+| Review activation | 2026-12-16 | 2026-12-16 | Two full patches, recorded assignments, four recipients and two independent assessments | Establish who initiated the checks, which failures surfaced and where observation stopped |
+| Independent audit | 2026-12-16 | 2026-12-16 | Current study records, recalculated results and selected earlier reports | Check the scope, denominators, interventions and remaining uncertainty |
