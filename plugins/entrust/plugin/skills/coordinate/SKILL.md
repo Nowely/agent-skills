@@ -81,7 +81,8 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
 ### 1. Discover (`analyst` / `scout`)
 - If `<run>/contract.md` already exists: at `Status: ready`, read it and skip re-discovery except for new deltas (a `ready` contract informs the plan; implementation still needs Step 2 approval); at `Status: draft` or `Status: gaps`, reuse its verified facts and explicitly confirmed owner decisions while treating open choices and analyst recommendations as unsettled.
 - When no `Status: ready` contract exists and requirements, consumer API ergonomics, adaptive UI/UX flows, or cross-domain interactions remain open or underspecified, **state in one sentence the concrete open decision that warrants the extra run, propose starting (or resuming) `analyst` (`top`, `high`), and wait for brief owner confirmation** before launching it (unless launching `analyst` was already authorized in the request or approved plan). Point the `analyst` brief (`Delegated` mode) to the absolute path of [analyst/SKILL.md](../analyst/SKILL.md), passing `<run>` path and raw user goal—no parent hypotheses.
-- Before relaying any analyst recommendation that depends on a design choice, compare the affected
+- Keep the analyst's options, consequences and sources in your working context.
+  Before relaying any analyst recommendation that depends on a design choice, compare the affected
   options in Step 2. Present the numbered questions and recommendations to the owner before finalizing
   the plan. Relay answers to the same analyst (or a fresh one with `--run <run>` after compaction)
   until `contract.md` reaches `Status: ready`. A proposed design cannot settle a requirement.
@@ -106,9 +107,11 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
 - When the entry point, consumer, scope, or public result changes, trace one ordinary input to the new result.
   Re-justify inherited identifiers, conversions, parameters, compatibility branches, and new files against that
   path. The default unflagged call must achieve the primary goal.
-- Show the direct design first. Present optional mechanisms and dependency workarounds with their costs.
-  Present the concrete plan (targets, sibling placement, verification criteria, exclusions) and stop for
-  approval. For a public interface, show its ordinary call and expected result using a real consumer’s data.
+- [Check what the owner needs to decide](references/briefs.md#owner-decisions) before recommending a
+  plan, with or without an architect. Show the direct design first. Present optional mechanisms and
+  dependency workarounds with their costs. Present the concrete plan (targets, sibling placement,
+  verification criteria, exclusions) and stop for approval. For a public interface, show its ordinary
+  call and expected result using a real consumer’s data.
   For a non-trivial operation, give the worker the intended domain steps as your design. Compare competing designs
   on that call. If a design, including one proposed during implementation, would add a guarantee or cross an
   approved boundary, show the owner what the direct alternative would give up and recommend a choice.

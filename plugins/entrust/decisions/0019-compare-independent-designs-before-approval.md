@@ -22,6 +22,11 @@ one extra exchange with the same architect. Share only verified findings and ope
 point so each participant can still design independently. Compare proposals before approval. Carry
 the grounds for the choice and a check that could disprove it into fresh review of the implementation.
 
+The coordinator keeps the analyst’s alternatives and weighs them alongside the independent designs.
+Before dropping a viable alternative with materially different outcomes, check what settles the
+priority. Record its source in the plan or bring the open choice to the owner with a recommendation.
+The coordinator decides between equivalent technical options within scope.
+
 ## Rejected Alternatives
 
 - A second design during implementation saves planning time but cannot inform the first recommendation.

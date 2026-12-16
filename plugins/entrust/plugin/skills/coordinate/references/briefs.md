@@ -1,6 +1,6 @@
 # Briefs, checklists, and checkpoint
 
-[`architect`](#architect) · [Design comparison](#design-comparison) · [`verifier`](#verifier) · [`critic`](#critic) · [Team accounting](#team-accounting) · [Compaction checkpoint](#compaction-checkpoint)
+[`architect`](#architect) · [Design comparison](#design-comparison) · [Owner decisions](#owner-decisions) · [`verifier`](#verifier) · [`critic`](#critic) · [Team accounting](#team-accounting) · [Compaction checkpoint](#compaction-checkpoint)
 
 ## Brief structure
 
@@ -87,6 +87,8 @@ From `contract.md` pass only those parts with their status and provenance. Withh
 coordinator's draft, worker commentary and diff. Read the pre-change base from an isolated snapshot or at
 the base revision, never from the worker's working tree. Change no repository files and run no builds or tests.
 
+Separate open questions from the analyst's proposed answers. Share those answers only after both
+designs are written. Preserve the owner's own options and constraints throughout.
 If the inputs cannot be isolated, return `partial` and state what was exposed.
 
 For each pass, put the [return contract](#return-contract) in the file. Reply only with its path
@@ -131,7 +133,8 @@ If it fails, reframe the problem. Flag remaining disagreements in your concise s
    Before opening `architect.md`, record your proposal in `plan.md` separately from approved decisions.
    Keep options conditional on unresolved premises. Once both drafts are written, send your proposed
    design and 1–2 key interfaces to the architect. Keep the initial drafts intact during the exchange.
-4. **Challenge each other.** Use the same real input and constraints for every option. Each participant
+4. **Challenge each other.** Include viable alternatives from the analyst and their consequences.
+   Use the same real input and constraints for every option. Each participant
    gives the strongest case for each alternative, a weakness of their own design and evidence that would
    change their recommendation. Weigh behaviour, ownership, consistency, compatibility, readability,
    cost of the next change and how failures will be detected.
@@ -141,13 +144,25 @@ If it fails, reframe the problem. Flag remaining disagreements in your concise s
    source or record it as open. Route requirement gaps through Step 1, reusing the analyst when engaged.
 6. **Decide.** The coordinator decides within scope. For each material objection, adopt the change,
    combine proposals or cite evidence that refutes it. A preference alone cannot settle the dispute.
-   If a decisive check is pending, name it and keep the choice open. Bring unresolved material trade-offs
-   and any scope change to the owner with a recommendation and the consequences of each option.
-   If preserving current behaviour adds material complexity, show the owner what it protects
-   and what the simpler option would change.
+   If a decisive check is pending, name it and keep the choice open. [Check who decides](#owner-decisions).
    Record the choice, decisive evidence, rejected alternative, remaining dissent, what would reopen it
    and a distinguishing acceptance check in `plan.md`. Keep proposals separate from owner decisions.
    Give the worker the agreed constraints and checks. Keep `architect.md` private from the worker.
+
+### Owner decisions
+
+For each material choice, compare your recommendation with the strongest viable alternative you
+would leave out. On one real input, what would a user or supported caller gain or lose?
+
+- If both preserve the agreed outcomes and differ only in implementation, choose the simpler design
+  within scope. Leave equivalent options out of the owner's decision.
+- When the outcomes differ, record in `plan.md` which requirement or owner decision sets the priority.
+  If none does and the priority could change your choice, mark it open even if the team agrees.
+  A side effect alone does not establish a requirement to prevent it.
+- Before sending the recommendation, match each open priority in the plan to a choice in the message.
+  Bring unresolved material trade-offs and any scope change to the owner with a recommendation,
+  its grounds and the consequences of each option. If preserving current behaviour adds material
+  complexity, show the owner what it protects and what the simpler option would change.
 
 ### `verifier`
 - Inputs: raw user goal, `<run>/contract.md` when present (preserving `Status` and provenance: verified facts may inform checks of existing behavior and verbatim owner-confirmed decisions are binding; never enforce open choices or analyst recommendations from a `draft`/`gaps` contract as required), final tree path, required checks—no worker commentary.
@@ -227,6 +242,7 @@ Carry unaffected work forward. Reopen a check if a later change invalidated its 
 - **Decisions:** <bullet per approved decision + source, linking to contract.md when present>
 - **Diagnosis:** <for design comparisons, outcome, possible cause, what would disprove it, shared assumptions checked and evidence>
 - **Design:** <when needed, proposal → choice and grounds, alternatives, dissent, revisit condition and check>
+- **Owner choices:** <for material differences, consequence → source settling the priority or open question>
 - **Team:** <approved model and effort per direct role, explicit owner limits with scope and usage, if any>
 - **Active:** <role and handle per running direct agent, or none>
 - **History:** <role and handle per completed direct launch, or none>
