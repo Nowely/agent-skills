@@ -52,10 +52,18 @@ into the user's request block:
    see where external calls happen? If that takes tracing loops, promise states, or how rows match inputs,
    identify the mixed responsibilities and ask the worker for a clearer separation. Justify intermediate
    representations by the operations that need them.
-   Before sending the brief, trace each assigned outcome from its source to a check written as
-   **condition → action → expected observable result**. Preserve when the result must hold.
-   When revising a brief, replace the superseded instruction. Compare the outgoing brief with the approved
-   scope and the previous checks for lost outcomes or newly assigned work.
+   Match checks to their purpose before dispatch.
+
+   - **Acceptance:** For each assigned outcome, trace its source in Required to **condition → action →
+     expected observable result**, including when it must hold. Check the reverse across the brief.
+     For each result that would trigger rework, which sourced requirement would it violate on that input?
+   - **Comparison:** If a precaution lacks that basis, replace the pass condition with **input → outcomes
+     to compare → consequence to report**. Require evidence. Do not authorize a behaviour change.
+   - **Revision:** Replace each superseded instruction in the plan and the next brief. In a delta, name
+     the old criterion, its scope and what replaces it. Explicitly withdraw checks that relied on it alone,
+     including those inherited by reference. Keep independently required checks. Compare the new brief
+     with the approved scope and previous checks for lost outcomes or newly assigned work.
+
    After a correction, check the result against the owner's concern. Explain any work that moved or remains.
 
 ## Return contract
@@ -168,10 +176,15 @@ would leave out. On one real input, what would a user or supported caller gain o
 - When the outcomes differ, record in `plan.md` which requirement or owner decision sets the priority.
   If none does and the priority could change your choice, mark it open even if the team agrees.
   A side effect alone does not establish a requirement to prevent it.
-- Before sending the recommendation, match each open priority in the plan to a choice in the message.
-  Bring unresolved material trade-offs and any scope change to the owner with a recommendation,
-  its grounds and the consequences of each option. If preserving current behaviour adds material
-  complexity, show the owner what it protects and what the simpler option would change.
+- Run available checks within scope before asking the owner. If every answer leads to the same
+  material outcome within scope, decide yourself.
+- Draft each unresolved material trade-off and proposed scope change under **Owner choices** in
+  `plan.md`. Use the draft in the message to the owner.
+  Show the consequences of each option, what benefit justifies the recommended option’s cost
+  and when the alternative would win. If keeping current behaviour adds material complexity, name
+  what it protects and what the simpler option changes. Distinguish observed effects from predictions.
+  Ask separately about independent scope changes. Check that the owner can settle each open priority
+  and tell what would change with their answer.
 
 ### Costly constraints
 
@@ -269,7 +282,8 @@ Carry unaffected work forward. Reopen a check if a later change invalidated its 
 - **Diagnosis:** <for design comparisons, outcome, possible cause, what would disprove it, shared assumptions checked and evidence>
 - **Design:** <when needed, proposal → choice and grounds, alternatives, dissent, revisit condition and check>
   - **Coordinator assumption:** <if any, precaution → what it protects → evidence that would reopen it>
-- **Owner choices:** <for material differences, consequence → source settling the priority or open question>
+- **Owner choices:** <material consequences → source settling the priority or draft for the owner>
+  - <if open, recommendation and why → cost vs. alternative → what the owner needs to decide>
 - **Team:** <approved model and effort per direct role, explicit owner limits with scope and usage, if any>
 - **Active:** <role and handle per running direct agent, or none>
 - **History:** <role and handle per completed direct launch, or none>
