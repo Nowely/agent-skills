@@ -81,6 +81,7 @@ Require every subagent to wait for all shell commands to complete and return **�
 
 ### `target`
 - Inputs: raw user goal, verbatim owner decisions (`<run>/contract.md` when present, preserving `Status` and provenance), project instructions, and the **pre-change base codebase only**—never the worker's diff, coordinator implementation proposals, or worker commentary.
+- Read the base from an isolated snapshot (a separate checkout or reads at the base revision), never from the worker's working tree.
 - Strictly read-only on repository files; run no builds or tests.
 - Sketch the cleanest solution to this task in `<= 2–3 KB`, written to `<run>/target.md` (return only the path):
   1. Natural owner units, what each owns and reuses from existing code or contracts (one owner per rule, boundaries hiding decisions, fewest concepts, no speculative generality).

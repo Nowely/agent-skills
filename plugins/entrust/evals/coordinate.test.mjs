@@ -130,7 +130,8 @@ test("coordinate enforces failure probes, coverage checks, blind target isolatio
     const problems = [];
     if (!/Failure probes/i.test(coordBriefs) || !/Coverage check when tests are removed/i.test(coordBriefs))
       problems.push("verifier checklist missing failure probes or test-reduction coverage check");
-    if (!/^### `target`$/m.test(coordBriefs) || !/pre-change base codebase only[\s\S]*never the worker's diff/i.test(coordBriefs))
+    if (!/^### `target`$/m.test(coordBriefs) || !/pre-change base codebase only[\s\S]*never the worker's diff/i.test(coordBriefs)
+      || !/isolated snapshot[\s\S]*never from the worker's working tree/i.test(coordBriefs))
       problems.push("target checklist missing blind pre-change base isolation");
     if (!/target\.md/i.test(coordSkill) || !/independent alternative, not a specification/i.test(coordBriefs))
       problems.push("critic or coordinate missing non-anchoring target.md alternative comparison");
