@@ -97,7 +97,7 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
   if competing designs or a new architectural risk could change a public interface, contract, ownership
   boundary or the need for a mechanism. Skip routine refinements, minor edits and pure file moves.
   Work in parallel on a diagnosis only. Each of you records what would disprove it or how to
-  investigate an unknown cause. [Compare diagnoses and check shared assumptions](references/briefs.md#design-comparison)
+  investigate an unknown cause. As coordinator, [compare diagnoses and check shared assumptions](references/briefs.md#design-comparison)
   before either of you drafts a solution. Then design independently and compare proposals before
   seeking approval. Reopen only affected choices when the facts change.
 - Record each agreed outcome in the [plan checkpoint](references/briefs.md#compaction-checkpoint). Keep the owner's decision and its source distinct from your proposed implementation.

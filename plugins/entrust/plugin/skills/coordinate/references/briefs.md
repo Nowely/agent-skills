@@ -97,8 +97,10 @@ required outcome and what might prevent it. Trace the behaviour or constraint to
 requirements from assumptions. Name an observation that would disprove your explanation or a check
 for an unknown cause. Stop before proposing solutions.
 
-**Design.** When the coordinator returns with verified facts and open questions, write a concise
-sketch (`<= 2–3 KB`) to `<run>/architect.md` using the following criteria.
+**Design.** When the coordinator returns, compare the explanations in their questions with your
+diagnosis before sketching. Check any material shared premise against the sources yourself.
+If it fails, reframe the problem. Flag remaining disagreements in your concise sketch
+(`<= 2–3 KB`) in `<run>/architect.md`.
 
 - Explore three distinct directions where possible. Consider reusing existing mechanisms with minimal
   change, giving each rule one natural owner, and changing a boundary or questioning an assumption.
@@ -123,11 +125,12 @@ sketch (`<= 2–3 KB`) to `<run>/architect.md` using the following criteria.
    against a contract, a caller or an observation. Distinguish current behaviour from a requirement
    to preserve it. If the premise fails, reframe the problem and revisit any inherited options. If it
    remains open, name the smallest check or owner decision that would settle it.
-3. **Design independently.** Give the same architect only verified findings with sources and open
-   questions. Withhold your explanation and preferred solution. Draft in parallel. Before opening `architect.md`,
-   record your proposal in `plan.md` separately from approved decisions. Keep options conditional on
-   unresolved premises. Once both drafts are written, send your proposed design and 1–2 key interfaces
-   to the architect. Keep the initial drafts intact during the exchange.
+3. **Design independently.** After your check, send the same architect verified facts with sources.
+   Frame each explanation and any shared premise as open questions. Withhold your preference and
+   solution. Draft your proposal while the architect checks the evidence and drafts theirs.
+   Before opening `architect.md`, record your proposal in `plan.md` separately from approved decisions.
+   Keep options conditional on unresolved premises. Once both drafts are written, send your proposed
+   design and 1–2 key interfaces to the architect. Keep the initial drafts intact during the exchange.
 4. **Challenge each other.** Use the same real input and constraints for every option. Each participant
    gives the strongest case for each alternative, a weakness of their own design and evidence that would
    change their recommendation. Weigh behaviour, ownership, consistency, compatibility, readability,
