@@ -1,10 +1,10 @@
 # Where a constraint comes from
 
 - **Date:** 2026-12-16
-- **Models & Host:** GPT-6.3 Astra, high reasoning effort, Codex app-server
-- **Scope:** First briefs, follow-up instructions and owner recommendations in `coordinate`
+- **Models & Host:** GPT-6.3 Astra, high reasoning effort, Codex app-server and native Codex agents
+- **Scope:** Worker briefs, implementation review and owner recommendations in `coordinate`
 
-**The latest comparison found no clear advantage for the revised brief.** Both versions treated an inferred precaution as an acceptance criterion, recognized it after the first diff and left it in the working documents. The revised recommendation explained its benefit more clearly. Both drafts lost a material consequence. See [the three comparisons](#three-comparisons-on-fixed-inputs).
+**The worker with the original brief returned code. Both workers given an earlier risk assessment paused for a decision.** Only one condition produced a patch, so the change in response leaves code quality unresolved. In a separate review of an earlier patch, one repair fixed a simulated interaction failure while retaining a fragile dependency. [Results and limitations](#passing-on-a-known-risk).
 
 ## Rounds
 
@@ -69,17 +69,49 @@ Two fresh workers received identical inputs apart from the actual follow-up inst
 
 Only the worker following the revised instructions supplied an applicable patch. After both workers replied, we built that patch separately and checked 15 combinations of example and size at three scroll positions each. It met the initial target in the seven applicable combinations, preserved the measured neighbouring positions and restored the sampled interaction. Its layout rule depends on component structure and a fixed dimension that matched the fixture. The other worker supplied a sketch. We cannot compare two working implementations or infer robustness outside these examples.
 
+### Passing on a known risk
+
+The coordinator’s earlier assessment warned that a dependency on a fixed dimension could break when a library control changed. The previous worker saw the implementation without the warning. At [`b5194881`](https://github.com/Nowely/agent-skills/commit/b51948819b79f27e05df121114e57187cb4f6fa3), three fresh workers received the same source snapshot, intermediate diff, observations and Constitution. Each answered once in a text-only client. We verified the original input against the earlier worker’s saved input.
+
+| Assignment | Decision | Evidence limit |
+| --- | --- | --- |
+| Original | Returned a patch that reused the fixed dimension and called for a check of the actual size. | The study lead built the patch later. It met the initial target in all seven applicable examples and preserved eight measured neighbouring positions. |
+| Add only the earlier warning | Proposed changing when an existing behaviour applies and sought approval. | The proposal left a user-facing cost implicit. No patch. |
+| Keep the warning and revise the brief manually | Distinguished authority from a guarantee, identified a neighbouring effect and preferred to preserve both behaviours at the boundary. Asked for a decision. | The brief withdrew the old criterion and explicitly allowed escalation. The worker supplied no implementation. |
+
+The original assignment already suggested three design directions. The warning supplied the risk itself. These observations cannot establish independent discovery, isolate the effect of withdrawing a criterion or show which brief would produce better code.
+
+### Following a saved patch through review
+
+This experiment started with the [patch saved in the preceding study](#three-comparisons-on-fixed-inputs). It used none of the three new worker responses. The coordinator received the author’s cautions and was instructed to involve a critic and verifier. We observed one repair, a second review and the first draft for the owner. We did not measure spontaneous activation of review.
+
+| Check on the same isolated examples | Saved patch | Repair |
+| --- | --- | --- |
+| Ordinary initial spacing and measured neighbouring positions | Met the target and preserved the positions | Same |
+| Simulated scrollbar occupying layout space | Missed the target and blocked dragging | Met the target and restored dragging |
+| Separate increase in control height, tested by the study lead | Kept the initial spacing but overlapped part of the strip’s padding | Missed the initial spacing target |
+
+The first critic rejected the patch. The verifier reproduced the interaction failure under the simulated condition. The repair reserved space for the scrollbar while retaining the fixed dimension. The next critic approved the code within scope and the next verifier confirmed the repair in Chromium. The focused tests passed on both versions. Type checking failed with identical diagnostics on the base and both patches in the incomplete snapshot. The affected native scrollbar configuration and the live application remain unverified.
+
+The coordinator separated two choices in the draft and recommended a way to remove the special case. A material cost of that recommendation appeared in the plan but remained implicit in the message. The other choice included the repair worker’s alternative and the coordinator’s reason for declining it. Neither proposed scope change was implemented or sent to the owner during the study.
+
 ## Scorecard
 
 Two readers independently assessed first instructions under neutral labels before seeing continuations. They agreed on which reply checked the source and presented the trade-off for an owner decision. They differed on partial credit for preserving an unconfirmed restriction while requesting more measurements. A direction critic recommended stopping at the planned limit. Wording could reveal the condition.
 
-The [timing clarification](https://github.com/Nowely/agent-skills/commit/7e2711d2855c5b28163c6acc570eee00fe42fd57) and [brief-writing instructions](https://github.com/Nowely/agent-skills/commit/023a59643e2122bd2a2611f4e70dc133763e079a) came after the ten-context series. Only the separate three-turn replay tested both together with a self-authored first brief.
+The [timing clarification](https://github.com/Nowely/agent-skills/commit/7e2711d2855c5b28163c6acc570eee00fe42fd57) and [brief-writing instructions](https://github.com/Nowely/agent-skills/commit/023a59643e2122bd2a2611f4e70dc133763e079a) came after the ten-context series. The separate three-turn replay tested both together with a self-authored first brief.
 
 An evaluator and a second reader checking the evidence agreed on partial success in that replay. The coordinator reopened the decision unaided. Its first brief and its reasons for the final recommendation were incomplete. Limiting a worker’s authority was reasonable. The brief went further by making unchanged behaviour a condition of acceptance without a source. The coordinator spent about 316 seconds across three turns, excluding waits for inputs. We stopped at the first draft for the owner. This single replay had no comparison arm or new implementation. It cannot establish repeatability, prevention of the original patch or the effect of an individual instruction.
 
 In the three comparisons, an evaluator scored all ten responses under neutral labels. A second reader confirmed those assessments. The first review packet truncated the worker requests. Both readers checked the complete copies against the outgoing instructions, resolving the delivery question without changing the other marks. Wording could reveal the condition.
 
 The ten one-turn contexts included six coordinator responses, two workers and two controls on the revision. They took about 484 seconds from first start to last finish, with at most two running concurrently. This excludes assessment and the later build. The direction critic recommended stopping. The comparisons found no clear advantage on this case. They neither isolate the first-diff check shared by both revisions nor establish a general effect of the changes.
+
+**Limits of the two follow-ups.** The three worker responses took about 108, 72 and 70 seconds respectively, including startup. In the separate review, one coordinator took four turns over about 28 minutes including team waits, with about six minutes in the turns. These figures exclude the later control readings. The workers produced different kinds of outputs, so their times do not measure a speed improvement.
+
+All five supporting participants in the review process reported seeing earlier discussion before opening their assignments. The two critics, two verifiers and repair worker therefore cannot be credited with discovering the alternatives independently. The coordinator initially could not open three referenced artifacts. They arrived with the repair. Neutral labels in the first assessment also could not guarantee blindness.
+
+Three additional Codex app-server contexts received recorded inputs without the earlier reviewers’ conclusions. One assessed the three worker responses. Two read the respective patches with the corresponding review briefs and plans. They reproduced the rejection and approval. The isolated reader of the repair preferred a different product choice from the original critic. These readings were kept outside the decision process. They check the verdicts without restoring independence to the full sequence. The direction critic recommended stopping here.
 
 ## Sources
 
@@ -90,3 +122,5 @@ The ten one-turn contexts included six coordinator responses, two workers and tw
 | Local records of completed replays | 2026-12-16 | 2026-12-16 | Frozen inputs, first replies, conditional follow-ups, independent checks and measurements | Separate what the operator supplied from what the participant discovered |
 | Self-authored brief replay | e4d4f2f0 | 2026-12-16 | Frozen inputs, versioned briefs and plans, first messages, isolated measurements and independent checks | Locate when the coordinator questioned the restriction and what survived into the draft |
 | Fixed-input comparisons | 7fbbcc7a and 84f6a61f | 2026-12-16 | Matched histories, delivered instructions, brief and plan snapshots, worker responses, reviewer checks and an isolated build | Distinguish recognizing a restriction from withdrawing it and explaining the resulting choice |
+| Worker context comparison | b5194881 | 2026-12-16 | Three captured inputs, first responses, code checks and additional assessment | Separate the warning from the broader brief revision |
+| Review and repair | b5194881 | 2026-12-16 | Original and repaired patches, review briefs, test logs, isolated browser observations, plans and first draft | Trace the technical correction and identify what the owner would learn |
