@@ -97,7 +97,8 @@ If the inputs cannot be isolated, return `partial` and state what was exposed.
   the others out. Renaming or rearranging the same solution adds no alternative.
 - For each, show the ordinary call or user action, what each unit owns and reuses, and when this option
   would win. Prefer the fewest concepts. What would actually break without each flag, layer, new file or
-  compatibility exception? Cut mechanisms that serve no supported need.
+  compatibility exception? Cut mechanisms that serve no supported need. If support is unclear,
+  leave the choice open and name the evidence needed to settle it.
 - Recommend one approach. Separate requirements from assumptions. Name the key invariants and failure
   modes, and an observation that would overturn the recommendation.
 
@@ -106,18 +107,25 @@ If the inputs cannot be isolated, return `partial` and state what was exposed.
 1. **Form independent views.** Before opening `architect.md`, record your proposal in `plan.md` separately
    from approved decisions. Once both are written, send your proposed plan and 1–2 key interfaces to the
    same architect. Keep the initial proposals intact during the exchange.
-2. **Challenge each other.** Use the same real input and constraints for every option. Each participant
+2. **Check shared assumptions.** Even if you agree, ask whether both proposals rely on an unverified
+   assumption that could change the choice or make a mechanism unnecessary. If so, check the most
+   consequential one against a contract, a caller or an observation. Distinguish current behaviour
+   from a requirement to preserve it. If the premise fails, reframe the problem and revise the options before
+   comparing them. If it remains open, name the smallest check or owner decision that would settle it.
+3. **Challenge each other.** Use the same real input and constraints for every option. Each participant
    gives the strongest case for each alternative, a weakness of their own design and evidence that would
    change their recommendation. Weigh behaviour, ownership, consistency, compatibility, readability,
    cost of the next change and how failures will be detected.
-3. **Resolve material objections.** Send the disputed claim, its basis and its consequence to the
+4. **Resolve material objections.** Send the disputed claim, its basis and its consequence to the
    architect. Get their reply and answer their objection. Continue while new arguments, evidence
    or alternatives could change the choice. When positions repeat, check the disputed premise at its
    source or record it as open. Route requirement gaps through Step 1, reusing the analyst when engaged.
-4. **Decide.** The coordinator decides within scope. For each material objection, adopt the change,
+5. **Decide.** The coordinator decides within scope. For each material objection, adopt the change,
    combine proposals or cite evidence that refutes it. A preference alone cannot settle the dispute.
    If a decisive check is pending, name it and keep the choice open. Bring unresolved material trade-offs
    and any scope change to the owner with a recommendation and the consequences of each option.
+   If preserving current behaviour adds material complexity, show the owner what it protects
+   and what the simpler option would change.
    Record the choice, decisive evidence, rejected alternative, remaining dissent, what would reopen it
    and a distinguishing acceptance check in `plan.md`. Keep proposals separate from owner decisions.
    Give the worker the agreed constraints and checks. Keep `architect.md` private from the worker.
