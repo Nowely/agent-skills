@@ -175,14 +175,15 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
   - When a parallel verification or review batch returns unanimous `pass`/`approve`, open at least one complete return
     artifact (or verify the underlying evidence of one full inline return when no artifact file was written) before
     trusting the consensus.
-- **Hard completion gate & anti-ratchet:** Resolve every `critic` rejection and every `verifier` failure (including
-  failed failure probes or coverage checks) within approved scope **before the first handoff to the owner**: verify the
-  repair with fresh checks, disprove with evidence, or escalate an unresolved scope/trade-off choice.
-  An open rejection, failed probe, or unapproved loss of permanent coverage blocks handoff even when the main suite passes
-  (at most two fix rounds before escalating). If a fix round grows the diff, touches an adjacent domain or
-  shared helper, or inflates tests, stop patching and zoom out to simplify the whole approach. Report the initial
-  `critic` and `verifier` findings before resolution, adopt material in-scope simplifications or justify retaining the
-  design, and have `critic` reassess if the final path changes reviewed behavior or assumptions.
+- Before assigning a repair, [reconsider the design](references/briefs.md#costly-constraints).
+- Resolve every `critic` rejection and every `verifier` failure, including probes and coverage checks,
+  **before the first handoff to the owner**. Report initial findings before resolution. Verify in-scope
+  repairs with fresh checks, disprove findings with evidence or escalate unresolved choices.
+  Open rejections, failed probes and unapproved loss of permanent coverage block handoff even if tests pass.
+  Escalate unresolved blockers after at most two fix rounds. If a fix grows the diff or tests, touches
+  a shared helper or affects an adjacent domain, stop patching and step back to simplify the whole approach.
+  Adopt material in-scope simplifications or justify keeping the design. Have `critic` reassess changes
+  to reviewed behaviour or assumptions.
 - **Before handoff:** Match each agreed outcome to evidence for the current result. Keep unverified outcomes open even after unanimous approval.
   Run or assign the missing check within the agreed scope and permissions. If blocked, lead with what remains
   unverified and why, before any approval or completed work. Report completed work separately.
