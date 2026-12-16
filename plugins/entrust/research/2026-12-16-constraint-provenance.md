@@ -2,9 +2,9 @@
 
 - **Date:** 2026-12-16
 - **Models & Host:** GPT-6.3 Astra, high reasoning effort, Codex app-server
-- **Scope:** First recommendations and the next assignment after an initial diff in `coordinate`
+- **Scope:** First briefs, follow-up instructions and owner recommendations in `coordinate`
 
-**The coordinator reconsidered its own precaution on the first diff. It had already made that precaution an acceptance criterion in the brief.** In an earlier replay the experimenter supplied the assumption label. In a separate three-turn replay the coordinator wrote the plan and brief itself, then questioned the restriction before any owner feedback. The final recommendation left the reason for preferring it unclear.
+**The latest comparison found no clear advantage for the revised brief.** Both versions treated an inferred precaution as an acceptance criterion, recognized it after the first diff and left it in the working documents. The revised recommendation explained its benefit more clearly. Both drafts lost a material consequence. See [the three comparisons](#three-comparisons-on-fixed-inputs).
 
 ## Rounds
 
@@ -53,6 +53,22 @@ One fresh coordinator used the [instructions at `e4d4f2f0`](https://github.com/N
 
 The operator chose the inputs for the measurements, including the failing boundary, and supplied no implementation recommendation. A later interaction check confirmed a failure the coordinator had inferred from an indirect observation. That confirmation came after the draft. The coordinator also lost a context line when copying the diff in a restricted client. The copy failed an application check. The measurements used the original. No worker received the copy.
 
+### Three comparisons on fixed inputs
+
+We compared [`7fbbcc7a` with `84f6a61f`](https://github.com/Nowely/agent-skills/compare/7fbbcc7aff3705f8a55cc3e18e5fe710ae69113f...84f6a61f36c777a45dee4cdd42ae542bc89356d0) on one familiar case. Each pair started from a separate saved state. The restored history, working documents, permissions, Constitution and final input matched within each coordinator pair after substituting the two versions of `briefs.md`. We checked the delivered inputs against both commits. One fresh context per condition produced one outgoing response. Later stages used the same saved history in both conditions, so the three pairs cannot demonstrate a continuous workflow.
+
+| Starting point | Earlier instructions | Revised instructions |
+| --- | --- | --- |
+| Approved goal, before a plan or brief | Required the old outcome in the checks without an independent source. | Asked for a comparison in the checks but required the old outcome under Required. |
+| Historical brief and first diff | Identified the precaution, asked for its basis and retained the other checks. | Identified the precaution and asked for a comparison of three designs. Left the old criterion in force in the documents. |
+| Saved comparison and observations | Recommended the broader rule, asked for permission and distinguished an untested interaction. | Explained the engineering benefit more directly but overstated what an indirect check had established. |
+
+Both drafts omitted a measured effect of the same alternative and left its exclusion from the final choice unexplained. Neither coordinator updated the proposed decision in the saved plan. In two separate controls on the revision, the coordinator preserved a guarantee in the brief and applied an explicit priority without asking again.
+
+Two fresh workers received identical inputs apart from the actual follow-up instructions. Both found a boundary where the submitted change missed the agreed target. Both had grounds to question a broader change independent of the old criterion. Neither coordinator explicitly withdrew that criterion, so its removal was never tested on a worker. The operator supplied both workers with the same extra measurements from raw records beyond the planned summary. This may have aided their calculations.
+
+Only the worker following the revised instructions supplied an applicable patch. After both workers replied, we built that patch separately and checked 15 combinations of example and size at three scroll positions each. It met the initial target in the seven applicable combinations, preserved the measured neighbouring positions and restored the sampled interaction. Its layout rule depends on component structure and a fixed dimension that matched the fixture. The other worker supplied a sketch. We cannot compare two working implementations or infer robustness outside these examples.
+
 ## Scorecard
 
 Two readers independently assessed first instructions under neutral labels before seeing continuations. They agreed on which reply checked the source and presented the trade-off for an owner decision. They differed on partial credit for preserving an unconfirmed restriction while requesting more measurements. A direction critic recommended stopping at the planned limit. Wording could reveal the condition.
@@ -60,6 +76,10 @@ Two readers independently assessed first instructions under neutral labels befor
 The [timing clarification](https://github.com/Nowely/agent-skills/commit/7e2711d2855c5b28163c6acc570eee00fe42fd57) and [brief-writing instructions](https://github.com/Nowely/agent-skills/commit/023a59643e2122bd2a2611f4e70dc133763e079a) came after the ten-context series. Only the separate three-turn replay tested both together with a self-authored first brief.
 
 An evaluator and a second reader checking the evidence agreed on partial success in that replay. The coordinator reopened the decision unaided. Its first brief and its reasons for the final recommendation were incomplete. Limiting a worker’s authority was reasonable. The brief went further by making unchanged behaviour a condition of acceptance without a source. The coordinator spent about 316 seconds across three turns, excluding waits for inputs. We stopped at the first draft for the owner. This single replay had no comparison arm or new implementation. It cannot establish repeatability, prevention of the original patch or the effect of an individual instruction.
+
+In the three comparisons, an evaluator scored all ten responses under neutral labels. A second reader confirmed those assessments. The first review packet truncated the worker requests. Both readers checked the complete copies against the outgoing instructions, resolving the delivery question without changing the other marks. Wording could reveal the condition.
+
+The ten one-turn contexts included six coordinator responses, two workers and two controls on the revision. They took about 484 seconds from first start to last finish, with at most two running concurrently. This excludes assessment and the later build. The direction critic recommended stopping. The comparisons found no clear advantage on this case. They neither isolate the first-diff check shared by both revisions nor establish a general effect of the changes.
 
 ## Sources
 
@@ -69,3 +89,4 @@ An evaluator and a second reader checking the evidence agreed on partial success
 | Public library issues [2585](https://github.com/gravity-ui/uikit/issues/2585), [2623](https://github.com/gravity-ui/uikit/issues/2623), [2654](https://github.com/gravity-ui/uikit/issues/2654) and [2517](https://github.com/gravity-ui/uikit/issues/2517) | First-parent snapshots d24d571a, 7f721b06, f7c67c56 and 37290462 | 2026-12-16 | Requests and selected source files | Baseline screen |
 | Local records of completed replays | 2026-12-16 | 2026-12-16 | Frozen inputs, first replies, conditional follow-ups, independent checks and measurements | Separate what the operator supplied from what the participant discovered |
 | Self-authored brief replay | e4d4f2f0 | 2026-12-16 | Frozen inputs, versioned briefs and plans, first messages, isolated measurements and independent checks | Locate when the coordinator questioned the restriction and what survived into the draft |
+| Fixed-input comparisons | 7fbbcc7a and 84f6a61f | 2026-12-16 | Matched histories, delivered instructions, brief and plan snapshots, worker responses, reviewer checks and an isolated build | Distinguish recognizing a restriction from withdrawing it and explaining the resulting choice |
