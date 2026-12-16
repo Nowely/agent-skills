@@ -129,6 +129,8 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
   behavior the design must preserve. Identify coordinator design suggestions as proposals the worker may improve.
   If a material choice first appears in the brief, return to Step 2 before dispatch. If implementation
   invalidates the design, pause affected work and reopen that choice.
+- When a diff or review reveals a costly constraint, [recheck its source](references/briefs.md#costly-constraints)
+  before accepting the change or assigning a fix. Carry the result into the next brief.
 - **Parallel writers & isolated checkouts:** Never run concurrent writers on overlapping files. While parallel writers
   share one checkout, forbid checkout-wide VCS mutations (switching branches/revisions, stashing, or reverting the
   working tree). When an isolated checkout or temporary worktree is used for a writer, note that it starts from the

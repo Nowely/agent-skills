@@ -1,6 +1,6 @@
 # Briefs, checklists, and checkpoint
 
-[`architect`](#architect) · [Design comparison](#design-comparison) · [Owner decisions](#owner-decisions) · [`verifier`](#verifier) · [`critic`](#critic) · [Team accounting](#team-accounting) · [Compaction checkpoint](#compaction-checkpoint)
+[`architect`](#architect) · [Design comparison](#design-comparison) · [Owner decisions](#owner-decisions) · [Costly constraints](#costly-constraints) · [`verifier`](#verifier) · [`critic`](#critic) · [Team accounting](#team-accounting) · [Compaction checkpoint](#compaction-checkpoint)
 
 ## Brief structure
 
@@ -163,6 +163,23 @@ would leave out. On one real input, what would a user or supported caller gain o
   Bring unresolved material trade-offs and any scope change to the owner with a recommendation,
   its grounds and the consequences of each option. If preserving current behaviour adds material
   complexity, show the owner what it protects and what the simpler option would change.
+
+### Costly constraints
+
+When a constraint adds complexity or puts usability, consistency or supported behaviour at risk,
+trace it to an owner decision, a contract or a supported consumer. Your earlier plan or brief alone
+is insufficient evidence, even if it labels the constraint `Required`.
+
+Compare the direct solution without the constraint on the same input. Trace the effect in the code.
+If that leaves a material consequence unclear, check it in isolation or ask the worker to do so.
+Permission to investigate does not authorize a change in behaviour.
+
+- If only your implementation assumption changes, correct the plan and brief and proceed within scope.
+- If a confirmed need justifies the cost, preserve the guarantee and explain the trade-off without
+  asking for the same approval again.
+- If the priority remains material and open or the simpler solution exceeds the agreed scope, pause
+  only the affected work. [Show the owner](#owner-decisions) what each option changes and recommend
+  one before proceeding.
 
 ### `verifier`
 - Inputs: raw user goal, `<run>/contract.md` when present (preserving `Status` and provenance: verified facts may inform checks of existing behavior and verbatim owner-confirmed decisions are binding; never enforce open choices or analyst recommendations from a `draft`/`gaps` contract as required), final tree path, required checks—no worker commentary.
