@@ -19,23 +19,19 @@
   requested capability on siblings.
 - Design for ordinary usage. The default call should achieve the goal
   without special knowledge from the caller.
-- Prefer the simplest design that satisfies the contract. Justify
-  each added mechanism. Before adding or keeping an exception, ask
-  what would break without it. Check actual use and public promises.
-  Weigh that loss against the complexity and recommend the better
-  design, even if it needs wider approval. Surface architectural
-  trade-offs before workarounds or crossing ownership boundaries.
+- Prefer the simplest design that satisfies the contract. Every added
+  mechanism needs a concrete reason. Surface architectural trade-offs
+  before introducing workarounds or crossing ownership boundaries.
 - Before delivery, review the cumulative diff for unnecessary changes,
   duplication, indirection and opportunities to simplify. Preserve
   required behaviour and meaningful test coverage.
 
 ## Verification
 - Verify each agreed outcome against the actual result, including
-  relevant intermediate states. Derive the expected result from the
-  requirement or contract. Exercise the action under conditions that
-  expose the original failure and check its observable effect.
-  Label proxies (fixtures, unit tests, alternate params) when they
-  do not prove the live scenario, and carry unresolved gaps forward.
+  relevant intermediate states. Use checks that distinguish success
+  from the original failure. Label proxies (fixtures, unit tests,
+  alternate params) when they do not prove the live scenario, and
+  carry unresolved gaps forward.
 - Inspect delivered artifacts in their final presentation context.
 - Lead with blockers. Distinguish observations, reported findings and
   assumptions. Preserve material disagreements, including alternative

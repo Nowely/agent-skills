@@ -4,7 +4,7 @@
 - **Scope:** Agent Constitution V5, Entrust 0.61.1 and the proposed revisions to both
 - **Models & Host:** Astra, high reasoning effort, Codex app-server
 
-**Current iteration.** The [Constitution change](https://github.com/Nowely/agent-skills/commit/6be9c5c4) makes the cost of an exception explicit. The [coordination change](https://github.com/Nowely/agent-skills/commit/875018ea) asks the existing conditional critic to question a key assumption. The coordinator checks the evidence before handing off work. The draft-saving tool below was a local prototype. The trial results do not establish that the revised workflow is more reliable.
+**Verdict (null result on pre-handoff prose; strong signal on post-code executable review).** Across ~423 contexts testing the [Constitution draft](https://github.com/Nowely/agent-skills/commit/6be9c5c4) and [pre-code critic expansion](https://github.com/Nowely/agent-skills/commit/875018ea) (plus a local draft-saving prototype), neither outperformed host defaults (`10/12` checks vs `9/12` V5 vs `8/12` draft; `0/4` pre-assignment trade-offs despite `4/4` critic calls). Both prose revisions were rejected. The clear positive signal came from independent post-code review on executable patches: static `critic` (`2/3`, `2/2`) and executable/mutation `verifier` (`3/3`, `1/1`, `2/2`) caught real defects that all three first patches missed.
 
 ## Rounds
 

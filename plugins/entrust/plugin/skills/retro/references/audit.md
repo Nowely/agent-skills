@@ -107,10 +107,15 @@ its row says and its condition holds, and no lens reads another's return. Pre-ed
 |---|---|---|---|---|
 | evidence | the work ran sessions under a rule written before them | `Run` (post-run audit) | the skill, the record, the rule and its marks, every session's outputs and transcript | nothing more |
 | combinations | the auditor's table lists a thing dropped on judgement | `Run`, after the auditor returns | the skill, the record, the auditor's table of things dropped | nothing more |
-| critic of direction | `Checkpoint`: a [round](../../rnd/references/writing.md#rounds)'s regressions are half its findings or more, or a planned zoom-out checkpoint; `Run`: `evidence`'s and `from zero`'s conditions both hold | `Checkpoint`: if prior approval covers it, before another pass; else pause and offer before launching; `Run` | the user's messages and the plan; then each of these where the run has it: `rounds.md` with each iteration and the fresh agents' reads of it, the rule and its marks, every session's outputs and transcript, the record; the skill last | `answers.md`, nor anything more |
+| critic of direction | `Checkpoint`: a [round](../../rnd/references/writing.md#rounds)'s regressions are `>= 50%` of its findings, two consecutive rounds yield no clear gain, the baseline is at ceiling, the context/run budget is reached, or a planned zoom-out checkpoint; `Run`: `evidence`'s and `from zero`'s conditions both hold | `Checkpoint`: if prior approval covers it, before another pass; else pause and offer before launching; `Run` | the user's messages and the plan; then each of these where the run has it: `rounds.md` with each iteration and the fresh agents' reads of it, the rule and its marks, every session's outputs and transcript, the record; the skill last | `answers.md`, nor anything more |
 
 The critic of direction asks where the result came from, what keeps the work on track rather than chasing local fixes,
-and what to do next; its own row, not `evidence`'s or `from zero`'s, says what it reads and must not open.
+and what to do next; its own row, not `evidence`'s or `from zero`'s, says what it reads and must not open. In
+`Checkpoint` mode it answers five fixed questions before any next round can start: (1) which decision would the next run
+change (if none, `stop`), (2) is the baseline below ceiling and can the planned `n` detect the smallest effect worth
+acting on, (3) has prior research already settled this intervention class, (4) what would the owner send back in the
+actual deliverable, and (5) what has been spent against the budget and what is the cheapest next observation or pivot—then
+returns a single gate verdict (`continue` | `narrow` | `stop`) with a one-line reason alongside its ranked hypotheses.
 
 A lens returns at most five hypotheses, ranked, its own top two marked, each with:
 

@@ -7,7 +7,7 @@ results counts as obtained under this one.
 
 On the Research route, follow it within the permissions and budget that actually apply: choose the work the question
 needs, sessions included when authorized, and record their scope and cost. The work goes in this order:
-[frame the question](#frame-the-question), [review prior work](#review-prior-work),
+[frame the question](#frame-the-question), [keep studies lean](#keep-studies-lean), [review prior work](#review-prior-work),
 [choose the material](#choose-the-material), [choose the controls](#choose-the-controls),
 [record before the measured runs](#record-before-the-measured-runs), [set up the runs](#set-up-the-runs),
 [run](#run), [assess](#assess), [report](#report) and [the record](#the-record), inside the bounds of [privacy](#privacy).
@@ -27,6 +27,14 @@ needs, sessions included when authorized, and record their scope and cost. The w
 
 - An exploratory investigation may change direction as evidence appears. Keep its starting question, sources,
   discoveries and changes of interpretation, and never present the final question as fixed in advance.
+
+## Keep studies lean
+
+- **Check settled null results first:** Search earlier study records before designing a trial so previously settled negative results are not repeated under minor wording tweaks.
+- **Structural changes before prose tuning:** When a failure persists on a capable model, prefer a structural intervention (changed stage boundary, fresh blind context, executable or mutation check, concrete artifact wiring) over rewording prompt prose. Stop tuning prose after one null or regressive pilot.
+- **Verify the benchmark can discriminate (no ceiling):** Before comparing variants, confirm the baseline actually fails on the targeted defect across the selected pilot cases (target `>= 50%` baseline failure rate on the failure mode under test). If the baseline is already at ceiling, select harder real-world failure traces instead of measuring noise.
+- **Measure the delivered artifact end to end:** When delivered code or final artifacts are the goal, measure the result the user actually receives—after the workflow's own review and repair loop—rather than spending sessions grading isolated intermediate text drafts.
+- **Pilot first with an explicit budget and kill switch:** Before running a broad grid, start with a small pilot (`3–4` real failure cases, `<= 2` runs per arm) with a declared session/context budget and early-stop rule. If a candidate shows no clear gain across two rounds, breaks a previously passing check, hits a ceiling baseline, or reaches the budget, stop and run [retro](../../retro/SKILL.md#choose-the-route) `Checkpoint` (`continue` / `narrow` / `stop`); never expand scope, spin up ad-hoc micro-variants, or launch a large confirmatory matrix without explicit owner approval.
 
 ## Review prior work
 
