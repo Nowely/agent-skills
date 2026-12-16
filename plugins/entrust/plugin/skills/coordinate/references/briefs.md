@@ -1,6 +1,6 @@
 # Briefs, checklists, and checkpoint
 
-[`target`](#target) · [`verifier`](#verifier) · [`critic`](#critic) · [Team accounting](#team-accounting) · [Compaction checkpoint](#compaction-checkpoint)
+[`architect`](#architect) · [Design comparison](#design-comparison) · [`verifier`](#verifier) · [`critic`](#critic) · [Team accounting](#team-accounting) · [Compaction checkpoint](#compaction-checkpoint)
 
 ## Brief structure
 
@@ -10,8 +10,8 @@ into the user's request block:
 
 1. **Goal & verbatim decisions** — the actual user problem and source-attributed decisions (naming the target
    object each quote governs; omit relay boilerplate). For a short approval, cite the proposal and its author.
-   Deliver a material owner correction in their words to every affected role, including the worker, verifier
-   and critic. Pause affected active agents. If an external worker cannot receive a correction directly,
+   Deliver a material owner correction in their words to every affected role, including the architect,
+   worker, verifier and critic. Pause affected active agents. If an external worker cannot receive a correction directly,
    [stop it and verify it stopped](../../../modules/adapter/external.md#7-stop-an-agent). A relay acknowledgement
    alone proves neither delivery nor termination. Update the contract and plan before the next handoff.
    Update reachable agents directly. Stop and replace workers on a plan change per [Step 3](../SKILL.md#3-execute-worker).
@@ -79,15 +79,48 @@ Require every subagent to wait for all shell commands to complete and return **�
 - Save `attempt-<n>.diff` (including new untracked files) and report both incremental and cumulative diff
   scope.
 
-### `target`
-- Inputs: raw user goal, verbatim owner decisions (`<run>/contract.md` when present, preserving `Status` and provenance), project instructions, and the **pre-change base codebase only**—never the worker's diff, coordinator implementation proposals, or worker commentary.
-- Read the base from an isolated snapshot (a separate checkout or reads at the base revision), never from the worker's working tree.
-- Strictly read-only on repository files; run no builds or tests.
-- Sketch the cleanest solution to this task in `<= 2–3 KB`, written to `<run>/target.md` (return only the path):
-  1. Natural owner units, what each owns and reuses from existing code or contracts (one owner per rule, boundaries hiding decisions, fewest concepts, no speculative generality).
-  2. Minimal mechanisms required and what existing APIs or contracts already supply—plus what would actually break without any kept compatibility exception.
-  3. Key invariants and failure modes the implementation must preserve.
-  4. Requirements read from the task vs assumed.
+### `architect`
+
+**Independent pass.** Use this brief instead of the implementation brief. Start without inherited discussion.
+Give the raw goal, verbatim owner decisions, project instructions, verified facts with sources and open questions.
+From `contract.md` pass only those parts with their status and provenance. Withhold recommendations, the
+coordinator's draft, worker commentary and diff. Read the pre-change base from an isolated snapshot or at
+the base revision, never from the worker's working tree. Change no repository files and run no builds or tests.
+
+Write a concise sketch (`<= 2–3 KB`) to `<run>/architect.md` and return only the path for the first pass.
+If the inputs cannot be isolated, return `partial` and state what was exposed.
+
+- Explore three distinct directions where possible. Consider reusing existing mechanisms with minimal
+  change, giving each rule one natural owner, and changing a boundary or questioning an assumption.
+  Respect confirmed requirements throughout.
+- Present at least two viable designs when a real choice exists. If only one survives, show what ruled
+  the others out. Renaming or rearranging the same solution adds no alternative.
+- For each, show the ordinary call or user action, what each unit owns and reuses, and when this option
+  would win. Prefer the fewest concepts. What would actually break without each flag, layer, new file or
+  compatibility exception? Cut mechanisms that serve no supported need.
+- Recommend one approach. Separate requirements from assumptions. Name the key invariants and failure
+  modes, and an observation that would overturn the recommendation.
+
+### Design comparison
+
+1. **Form independent views.** Before opening `architect.md`, record your proposal in `plan.md` separately
+   from approved decisions. Once both are written, send your proposed plan and 1–2 key interfaces to the
+   same architect. Keep the initial proposals intact during the exchange.
+2. **Challenge each other.** Use the same real input and constraints for every option. Each participant
+   gives the strongest case for each alternative, a weakness of their own design and evidence that would
+   change their recommendation. Weigh behaviour, ownership, consistency, compatibility, readability,
+   cost of the next change and how failures will be detected.
+3. **Resolve material objections.** Send the disputed claim, its basis and its consequence to the
+   architect. Get their reply and answer their objection. Continue while new arguments, evidence
+   or alternatives could change the choice. When positions repeat, check the disputed premise at its
+   source or record it as open. Route requirement gaps through Step 1, reusing the analyst when engaged.
+4. **Decide.** The coordinator decides within scope. For each material objection, adopt the change,
+   combine proposals or cite evidence that refutes it. A preference alone cannot settle the dispute.
+   If a decisive check is pending, name it and keep the choice open. Bring unresolved material trade-offs
+   and any scope change to the owner with a recommendation and the consequences of each option.
+   Record the choice, decisive evidence, rejected alternative, remaining dissent, what would reopen it
+   and a distinguishing acceptance check in `plan.md`. Keep proposals separate from owner decisions.
+   Give the worker the agreed constraints and checks. Keep `architect.md` private from the worker.
 
 ### `verifier`
 - Inputs: raw user goal, `<run>/contract.md` when present (preserving `Status` and provenance: verified facts may inform checks of existing behavior and verbatim owner-confirmed decisions are binding; never enforce open choices or analyst recommendations from a `draft`/`gaps` contract as required), final tree path, required checks—no worker commentary.
@@ -104,14 +137,22 @@ Require every subagent to wait for all shell commands to complete and return **�
 
 ### `critic`
 - Inputs: the user’s goal and decisions from their words or a separate source, independent of the worker brief.
-  Pre-code: proposed plan and 1–2 key interfaces.
-  Post-code: a fixed full tracked/untracked diff, its size, 1–2 closest siblings, and `<run>/target.md` when produced in Step 3. For a public interface, include an actual or proposed call at the real consumer.
+  Supply a fixed full tracked/untracked diff, its size and 1–2 closest siblings. For a public interface,
+  include an actual or proposed call at the real consumer.
+  Include the decision, acceptance check and conditions for revisiting it from `plan.md`.
   Give the critic the coordinator's material design assumptions and their cited sources separately from owner decisions.
   Challenge those assumptions. Omit worker rationalizations. Read the supplied material only; run no builds or tests. If any required input
   is missing or truncated, return `partial` naming what was skipped—never `approve`. Otherwise review in
   **two steps—zoom out BEFORE reading line-by-line**—and state a verdict (`approve` | `simplify` | `reject`):
   - **Step 1 — Direction & Human Review (zoomed out):**
-    1. **Diff budget, blast radius & independent alternative:** When `<run>/target.md` is provided, treat it as one independent alternative, not a specification. For each mechanism, layer, ownership split, or exception the diff adds beyond it, name the supported caller, contract, or owner decision that needs it. Report those without such a source as `simplify` findings; do not report a divergence that a cited need justifies. Why is every file outside the target domain or any shared helper touched?
+    1. **Architecture and blast radius:** First trace the agreed scenario through the actual change.
+       Which unit owns each rule? What breaks if a mechanism is removed? Where would the next change land?
+       Which counterexample would invalidate the approved design? Reopen that decision if the evidence warrants it.
+       Then read the current `<run>/architect.md` when provided. Its alternatives are proposals.
+       Judge the implementation against the agreed behaviour and the evidence behind the decision.
+       For each added mechanism, layer, ownership split or exception, identify the supported caller,
+       contract or owner decision that needs it. Report unsupported complexity as `simplify`. Accept
+       justified differences. Why is every file outside the target domain or any shared helper touched?
        Can adjacent-domain/shared edits be reverted and solved locally? If the implementation or tests seem
        disproportionate to the task, identify the most significant such section before returning `approve`.
        State what can be removed while preserving behavior, or which specific behavior or test coverage
@@ -157,11 +198,12 @@ Carry unaffected work forward. Reopen a check if a later change invalidated its 
 # Plan — <task>
 - **Goal:** <1 sentence>
 - **Decisions:** <bullet per approved decision + source, linking to contract.md when present>
+- **Design:** <when needed, proposal → choice and grounds, alternatives, dissent, revisit condition and check>
 - **Team:** <approved model and effort per direct role, explicit owner limits with scope and usage, if any>
 - **Active:** <role and handle per running direct agent, or none>
 - **History:** <role and handle per completed direct launch, or none>
 - **Outcomes:** <per outcome that can fail separately: decision → action and expected result → assigned check or blocker → evidence and status>
 - **Stage:** discover | plan | execute | verify | done
-- **Artifacts:** <paths to attempt-N.diff, target.md, verifier/critic returns, dumps>
+- **Artifacts:** <paths to attempt-N.diff, architect.md when used, verifier/critic returns, dumps>
 - **Open:** <unresolved gaps and decisions needed from the owner>
 ```

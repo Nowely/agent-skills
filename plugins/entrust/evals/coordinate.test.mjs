@@ -124,17 +124,37 @@ test("retired orchestrate skill and foreman sections stay absent",
     return problems.length === 0 || problems.join("; ");
   });
 
-test("coordinate enforces failure probes, coverage checks, blind target isolation, and closed-loop repair before handoff",
-  "post-code verification must run contract-derived failure probes and test-reduction coverage checks, treat target as an independent alternative, and resolve blockers before first handoff",
+test("coordinate compares independent designs before approval and uses a fresh critic after implementation",
+  "discovering an alternative only after implementation misses the decision the owner is asked to approve",
+  () => {
+    const problems = [];
+    const step = (n) => coordSkill.split(`### ${n}. `)[1]?.split("\n### ")[0] ?? "";
+    const plan = step(2), execute = step(3), review = step(4);
+    const section = (title) => coordBriefs.split(`### ${title}\n`)[1]?.split(/\n#{2,3} /)[0] ?? "";
+    const architect = section("`architect`"), comparison = section("Design comparison"), critic = section("`critic`");
+    if (!/^\| `architect` \| Step 2 /m.test(coordSkill) ||
+        !/\[architect\]\(references\/briefs\.md#architect\)[\s\S]*#design-comparison[\s\S]*approval/.test(plan))
+      problems.push("missing architect and comparison before plan approval");
+    if (/\[(architect|target)\]/.test(execute) || /\[critic\]/.test(plan) || !/^\| `critic` \| Step 4 /m.test(coordSkill))
+      problems.push("competing design roles or a design pass at execution");
+    if (!architect.includes("isolated snapshot") || !architect.includes("never from the worker's working tree") ||
+        !architect.includes("<run>/architect.md") || !architect.includes("without inherited discussion"))
+      problems.push("missing independent input boundary or sketch");
+    if (!/Before opening `architect\.md`[\s\S]*`plan\.md`/.test(comparison) ||
+        !comparison.includes("same architect") || !comparison.includes("acceptance check"))
+      problems.push("missing independent proposal, exchange or acceptance check");
+    if (!review.includes("architect.md") || !critic.includes("architect.md") || !critic.includes("plan.md") ||
+        !critic.includes("alternatives are proposals"))
+      problems.push("missing independent comparison at acceptance");
+    return problems.length === 0 || problems.join("; ");
+  });
+
+test("coordinate checks failures and coverage and resolves blockers before handoff",
+  "the verifier probes contract failures and checks for lost coverage when tests move or shrink",
   () => {
     const problems = [];
     if (!/Failure probes/i.test(coordBriefs) || !/Coverage check when tests are removed/i.test(coordBriefs))
       problems.push("verifier checklist missing failure probes or test-reduction coverage check");
-    if (!/^### `target`$/m.test(coordBriefs) || !/pre-change base codebase only[\s\S]*never the worker's diff/i.test(coordBriefs)
-      || !/isolated snapshot[\s\S]*never from the worker's working tree/i.test(coordBriefs))
-      problems.push("target checklist missing blind pre-change base isolation");
-    if (!/target\.md/i.test(coordSkill) || !/independent alternative, not a specification/i.test(coordBriefs))
-      problems.push("critic or coordinate missing non-anchoring target.md alternative comparison");
     if (!/Resolve every `critic` rejection and every `verifier` failure[\s\S]*before the first handoff/i.test(coordSkill))
       problems.push("step 4 missing closed-loop repair gate for both critic and verifier before first handoff");
     return problems.length === 0 || problems.join("; ");

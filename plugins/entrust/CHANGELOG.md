@@ -7,7 +7,8 @@ forensics remain in the repository references and release notes.
 
 ### Changed
 
-- `coordinate` adds contract-derived failure probes and test-reduction coverage checks to `verifier`, runs a parallel blind `target` sketch as an independent alternative for `critic` on interface/boundary/new-mechanism changes, and resolves both `critic` and `verifier` blockers before first handoff.
+- For material design choices, `coordinate` compares independent proposals with an `architect` before recommending a plan. The coordinator records the trade-offs and acceptance checks for fresh review after implementation.
+- `verifier` probes contract failures and checks for lost coverage when tests are reduced or replaced. `coordinate` resolves both `critic` and `verifier` blockers before the first handoff.
 - `rnd` adds lean study guardrails: check prior null results first, favor structural changes over prose tuning, keep candidate wording task-neutral, verify baselines fail before comparing variants, measure delivered artifacts end to end, and pre-approve `critic of direction` for auto-triggered Checkpoints.
 - `retro` extends `Checkpoint` (`critic of direction`) to trigger on consecutive null rounds, ceiling baselines, or budget limits and return an explicit `continue` / `narrow` / `stop` gate verdict.
 

@@ -25,7 +25,9 @@ In bash commands below, `<workspace-dir>` is `<plugin-root>/modules/workspace`, 
 | `contract.md` | `analyst` (or checkpoint) | Task contract (`Status: draft \| gaps \| ready` and six standard sections below) |
 | `state.md` | workflow checkpoint | Handoff snapshot across compactions or sessions (VCS state, completed/remaining, next step, artifact paths) |
 | `plan.md` | `coordinate` | Active execution plan, stage state, and team launch and outcome tracking |
-| `extracts/`, `brief-*.md`, `attempt-*.diff`, `target.md` | `analyst`, `coordinate`, `review` | Raw discovery dumps, delegated briefs, versioned diffs, and blind target sketches |
+| `extracts/`, `brief-*.md`, `attempt-*.diff` | `analyst`, `coordinate`, `review` | Raw discovery dumps, delegated briefs and versioned diffs |
+| `architect.md` | `coordinate` | Independent design options for comparison before plan approval. Record the decision in `plan.md`. |
+| `target.md` | `review` | Independent sketch for the standalone review |
 | `checks/`, `ledgers/` | `capture-check`, drivers, `coordinate` | Captured check output logs and compact check receipts |
 | `review.json` / `review.html` | `review` | Structured review record and optional rendered HTML view |
 | `answers.md`, `scorecard.md` | `retro` | Sealed run answers and post-run audit scorecard (written at step 8 / `Run`) |
