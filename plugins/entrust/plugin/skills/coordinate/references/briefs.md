@@ -102,7 +102,7 @@ for an unknown cause. Stop before proposing solutions.
 **Design.** When the coordinator returns, compare the explanations in their questions with your
 diagnosis before sketching. Check any material shared premise against the sources yourself.
 If it fails, reframe the problem. Flag remaining disagreements in your concise sketch
-(`<= 2–3 KB`) in `<run>/architect.md`.
+(at most 3 KB) in `<run>/architect.md`.
 
 - Explore three distinct directions where possible. Consider reusing existing mechanisms with minimal
   change, giving each rule one natural owner, and changing a boundary or questioning an assumption.
@@ -139,9 +139,9 @@ If it fails, reframe the problem. Flag remaining disagreements in your concise s
    change their recommendation. Weigh behaviour, ownership, consistency, compatibility, readability,
    cost of the next change and how failures will be detected.
 5. **Resolve material objections.** Send the disputed claim, its basis and its consequence to the
-   architect. Get their reply and answer their objection. Continue while new arguments, evidence
-   or alternatives could change the choice. When positions repeat, check the disputed premise at its
-   source or record it as open. Route requirement gaps through Step 1, reusing the analyst when engaged.
+   architect. Get their reply and answer their objection. Allow at most two exchanges, fewer when
+   positions repeat. Then check the disputed premise at its source or record it as open with the check
+   or owner decision that would settle it. Route requirement gaps through Step 1, reusing the analyst when engaged.
 6. **Decide.** The coordinator decides within scope. For each material objection, adopt the change,
    combine proposals or cite evidence that refutes it. A preference alone cannot settle the dispute.
    If a decisive check is pending, name it and keep the choice open. [Check who decides](#owner-decisions).

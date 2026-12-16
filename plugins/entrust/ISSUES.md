@@ -9,12 +9,6 @@ and flat distilled `research/*.md` sit under `plugins/entrust/`. Historical `res
 older entries are archived in git history at commit
 [`e9c9038`](https://github.com/Nowely/agent-skills/tree/e9c90386a8e051736c03fa0a21d8eb1a931e8e62/plugins/entrust/research).
 
-## E249. The architect sketch has two possible size limits
-
-**Inferred from reading.** In `plugin/skills/coordinate/references/briefs.md`, the `architect` brief
-says `<= 2–3 KB`. A 2.5 KB sketch passes one reading and fails the other. Decide whether this is a
-target range or a hard ceiling, then check the same sketch against the clarified instruction.
-
 ## E248. Two read-profile typo cases expect a handshake when the CLI rejects the configuration
 
 **Observed on macOS with a prerelease Codex CLI.** The same four of 15 cases in `evals/fidelity.test.mjs`

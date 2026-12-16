@@ -141,8 +141,9 @@ test("coordinate compares independent designs before approval and uses a fresh c
         !architect.includes("<run>/architect.md") || !architect.includes("without inherited discussion"))
       problems.push("missing independent input boundary or sketch");
     if (!/Before opening `architect\.md`[\s\S]*`plan\.md`/.test(comparison) ||
-        !comparison.includes("same architect") || !comparison.includes("acceptance check"))
-      problems.push("missing independent proposal, exchange or acceptance check");
+        !comparison.includes("same architect") || !comparison.includes("acceptance check") ||
+        !comparison.includes("at most two exchanges"))
+      problems.push("missing independent proposal, bounded exchange or acceptance check");
     if (!review.includes("architect.md") || !critic.includes("architect.md") || !critic.includes("plan.md") ||
         !critic.includes("alternatives are proposals"))
       problems.push("missing independent comparison at acceptance");
