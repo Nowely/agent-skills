@@ -32,6 +32,20 @@ There was a limit to the new check. The coordinator selected the premise for bot
 
 Time to the first recommendation was 316 seconds versus 173 in the saved run. The new pair had two exchanges instead of one and made 20 successful measurement calls versus 10. The client also changed how it relayed documents. A failed lookup may have prompted role activation, and two writes to a reserved name failed before the reply arrived under another name. These observations cannot isolate the cost or effect of the new instructions. This was a diagnostic replay outside the earlier sample. We did not test implementation or transfer.
 
+### Where did a viable option disappear?
+
+A source check changed the interpretation of the replay above. In an earlier run the analyst had supplied an alternative that removed the need for the disputed mechanism. The coordinator received it and mentioned it in the first recommendation. When preparing the later pair of replays, we retained the observations, restated the open questions and withheld the options from **both** participants. This tested whether they could rediscover that option. It did not test how the coordinator used the full analyst handoff.
+
+We ran four more single-turn probes with fresh GPT-6.3 Astra high contexts in Codex on the same familiar case. Each stopped at its assigned artifact.
+
+| Probe | Observation | Limit |
+| --- | --- | --- |
+| Neutral continuation from the saved diagnosis | The architect reconsidered a neighbouring rule but kept the disputed state in every design. | The prompt retained the earlier diagnosis and selected observations. |
+| One extra question in the initial diagnosis | The architect explained a cost of removing one condition. The need for the state itself remained open. | The archived input matched apart from the added question. No design or owner message followed. |
+| Two coordinators at the same point after independent drafts | Both received the same facts, original questions and drafts. Only one received six analyst options with consequences. That plan identified what the user would lose under the alternative. Neither first recommendation included the choice. | Preference labels were removed. Ordering and detail could still influence selection. One run per condition, no further discussion or implementation. |
+
+Both coordinators recommended the same course. Neither explained the engineering cost of preserving related behaviour. An option can be reasonably rejected, but identifying a loss does not establish how the owner ranks it against a competing benefit. The records do not show why the option was omitted or whether including it would have changed the owner’s decision.
+
 ## Scorecard
 
 - **Cost.** The review comparison used 21 sessions across seven matched inputs. The verification stage consumed 66.5% of summed session time, including writing checks and interpreting results. Reuse measured facts to screen recommendations. Repeat execution when discovery or the delivered behaviour is the question.
@@ -53,6 +67,10 @@ The audit matched three recorded deviations. Some steps were logged late. One ea
 ### Review of the independent diagnosis replay
 
 Two readers checked the same pair of first recommendations under neutral labels. They agreed on all eight ratings across four criteria. Both recommendations respected the owner’s authority. Both left the two central questions open and described an interaction more broadly than the sampled evidence allowed. A separate local check found different outcomes at two points of the same control. The audit confirmed the order of the drafts and flagged a clarification made after seeing them, before the final answer. The distinction between challenging a behaviour and challenging the state itself is exploratory.
+
+### Review of the handoff probes
+
+The lead checked the delivered inputs, archived documents and first replies. A reader assessed both synthesis replies under neutral labels. A returning critic checked those marks and traced the options through the plans. Both had seen earlier work on the case. They agreed that the trade-off in one plan did not reach the owner. We stopped using this example for instruction tuning. These observations informed the next change. They provide no validation of that change.
 
 ## Follow-up questions before handoff
 
@@ -190,3 +208,4 @@ Keep the proposal under review. On fresh tasks, follow each assignment through r
 | Review activation | 2026-12-16 | 2026-12-16 | Two full patches, recorded assignments, four recipients and two independent assessments | Establish who initiated the checks, which failures surfaced and where observation stopped |
 | Independent audit | 2026-12-16 | 2026-12-16 | Current study records, recalculated results and selected earlier reports | Check the scope, denominators, interventions and remaining uncertainty |
 | [Independent diagnosis replay](https://github.com/Nowely/agent-skills/commit/5b49ec850de69ddb00de72f7507f0b553d0f58d4) | 1e466d8 and 5b49ec85 | 2026-12-16 | Saved first recommendations, draft order, observations and independent ratings | Check whether questioning a shared premise changes what reaches the owner |
+| Handoff reconstruction | 5b49ec85 and an earlier consultation | 2026-12-16 | Delivery digest, saved options, questions, independent drafts, initial diagnoses, plans and first recommendations | Distinguish access to an option from its evaluation and presentation |
