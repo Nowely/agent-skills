@@ -21,8 +21,12 @@
 - Design for ordinary usage. The default call should achieve the goal
   without special knowledge from the caller.
 - Prefer the simplest design that satisfies the contract. Every added
-  mechanism needs a concrete reason. Surface architectural trade-offs
-  before introducing workarounds or crossing ownership boundaries.
+  mechanism needs a concrete reason. Before adding complexity, check
+  what causes the problem and which constraints the contract or callers
+  actually require. If removing the cause better serves the goal,
+  recommend it and flag any impact beyond the agreed scope. Surface
+  architectural trade-offs before introducing workarounds or crossing
+  ownership boundaries.
 - Before delivery, review the cumulative diff for unnecessary changes,
   duplication, indirection and opportunities to simplify. Preserve
   required behaviour and meaningful test coverage.
