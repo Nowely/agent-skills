@@ -90,6 +90,9 @@ the base revision, never from the worker's working tree. Change no repository fi
 Write a concise sketch (`<= 2–3 KB`) to `<run>/architect.md` and return only the path for the first pass.
 If the inputs cannot be isolated, return `partial` and state what was exposed.
 
+- Start the sketch with a working diagnosis. What might prevent the required outcome? Trace the
+  behaviour or constraint to its source. Name an observation that would disprove your explanation.
+  If the cause is unknown, say so and identify a check that distinguishes plausible explanations.
 - Explore three distinct directions where possible. Consider reusing existing mechanisms with minimal
   change, giving each rule one natural owner, and changing a boundary or questioning an assumption.
   Respect confirmed requirements throughout.
@@ -104,13 +107,16 @@ If the inputs cannot be isolated, return `partial` and state what was exposed.
 
 ### Design comparison
 
-1. **Form independent views.** Before opening `architect.md`, record your proposal in `plan.md` separately
-   from approved decisions. Once both are written, send your proposed plan and 1–2 key interfaces to the
-   same architect. Keep the initial proposals intact during the exchange.
-2. **Check shared assumptions.** Even if you agree, ask whether both proposals rely on an unverified
-   assumption that could change the choice or make a mechanism unnecessary. If so, check the most
-   consequential one against a contract, a caller or an observation. Distinguish current behaviour
-   from a requirement to preserve it. If the premise fails, reframe the problem and revise the options before
+1. **Form independent views.** Before opening `architect.md`, write your diagnosis and proposal
+   in `plan.md` separately from approved decisions. Start with the required outcome, what might prevent
+   it and what would disprove that explanation. If the cause is unknown, name the gap and how to check
+   it. Then propose a design. Once both drafts are written, send your plan and 1–2 key interfaces to
+   the same architect. Keep the initial drafts intact during the exchange.
+2. **Check shared assumptions.** Compare diagnoses first. If they differ, look for evidence that
+   distinguishes them. Even if you agree, ask whether both rely on an unverified assumption that
+   could change the choice or make a mechanism unnecessary. If so, check the most consequential one
+   against a contract, a caller or an observation. Distinguish current behaviour from a requirement
+   to preserve it. If the premise fails, reframe the problem and revise the affected options before
    comparing them. If it remains open, name the smallest check or owner decision that would settle it.
 3. **Challenge each other.** Use the same real input and constraints for every option. Each participant
    gives the strongest case for each alternative, a weakness of their own design and evidence that would
@@ -206,6 +212,7 @@ Carry unaffected work forward. Reopen a check if a later change invalidated its 
 # Plan — <task>
 - **Goal:** <1 sentence>
 - **Decisions:** <bullet per approved decision + source, linking to contract.md when present>
+- **Diagnosis:** <for design comparisons, outcome, possible cause, what would disprove it, shared assumptions checked and evidence>
 - **Design:** <when needed, proposal → choice and grounds, alternatives, dissent, revisit condition and check>
 - **Team:** <approved model and effort per direct role, explicit owner limits with scope and usage, if any>
 - **Active:** <role and handle per running direct agent, or none>

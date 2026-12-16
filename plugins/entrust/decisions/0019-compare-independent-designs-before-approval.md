@@ -14,8 +14,12 @@ produced alongside the worker arrives after the owner has already considered the
 
 For material design choices in `coordinate`, use one independent architect before the first recommendation.
 This combines the earlier design sketch and pre-code critique. Keep requirements with the analyst and
-the decision with the coordinator. Compare independently formed proposals before approval. Carry the
-grounds for the choice and a check that could disprove it into fresh review of the implementation.
+the decision with the coordinator.
+
+Form independent diagnoses before proposing solutions. Even when both participants agree, check
+shared assumptions that could change the decision. Revisit the problem if a premise fails. Compare
+the independent proposals before approval. Carry the grounds for the choice and a check that could
+disprove it into fresh review of the implementation.
 
 ## Rejected Alternatives
 
