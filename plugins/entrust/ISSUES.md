@@ -9,6 +9,17 @@ and flat distilled `research/*.md` sit under `plugins/entrust/`. Historical `res
 older entries are archived in git history at commit
 [`e9c9038`](https://github.com/Nowely/agent-skills/tree/e9c90386a8e051736c03fa0a21d8eb1a931e8e62/plugins/entrust/research).
 
+## E248. Two read-profile typo cases expect a handshake when the CLI rejects the configuration
+
+**Observed on macOS with a prerelease Codex CLI.** The same four of 15 cases in `evals/fidelity.test.mjs`
+failed on `fcb08291` and `ab85f6b3`. Two valid profiles showed the writable-root difference in E247.
+For the two intentionally misspelled keys, the server exited with an unknown-field error before the
+handshake. The test skipped the fixture comparison in both cases.
+
+**Check.** Compare startup and the first response separately for each spelling on supported CLI versions.
+Check `evals/fake-app-server.mjs` against both outcomes. Keep rejection distinct from accepting a profile
+with different permissions.
+
 ## E247. Read-profile writable roots differ between the fixture and Codex CLI 0.177.1
 
 **Observed on macOS.** On both main at `d6fb0f02` and the PR branch, `node evals/fidelity.test.mjs`
