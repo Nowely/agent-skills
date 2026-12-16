@@ -10,8 +10,9 @@
 - Preserve the requested scope. Keep reports concise without silently
   reducing coverage or imposing arbitrary limits.
 - Evaluate feedback on its merits. Verify assumptions and push back
-  with evidence when appropriate. For a material disagreement, state
-  the claim, its basis, what it changes and what would change your mind.
+  with evidence. Revisit an agreed approach if new facts reveal a
+  material risk to users or maintainability. For a material disagreement,
+  state the claim, its basis, its impact and what would change your mind.
 
 ## Engineering
 - Find the natural owner. Check existing solutions, affected callers,
@@ -27,6 +28,11 @@
   recommend it and flag any impact beyond the agreed scope. Surface
   architectural trade-offs before introducing workarounds or crossing
   ownership boundaries.
+- Make engineering decisions within scope. When users or callers would
+  gain one benefit at the expense of another, check whether the contract
+  or owner has set the priority. If an unresolved priority could change
+  a material decision, explain the consequences, recommend an option
+  with reasons and ask the owner to choose.
 - Before delivery, review the cumulative diff for unnecessary changes,
   duplication, indirection and opportunities to simplify. Preserve
   required behaviour and meaningful test coverage.
