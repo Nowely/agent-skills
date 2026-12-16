@@ -22,6 +22,16 @@ The next exploratory comparisons reused two engineering decisions. One involved 
 | Require a source for expected test behaviour | Two baseline answers invented the same expectation. Two answers with revised instructions omitted the disputed step. When asked directly, two further readers withheld judgment until given the source. | Run the proposed test. Both readers then gave the correct expected value, but their shared approach failed because the next action still saw the old state. |
 | Carry a recommendation through implementation | Review and execution caught a regression after focused tests passed. The implementer flagged a scope conflict. The lead checked the original authorization and corrected the brief. The corrected version passed 50/50 focused tests. Reintroducing each of two defects separately failed its corresponding test. | Keep the intervention visible in the record. The final result included a correction by the lead and had no matched implementation baseline. |
 
+### Do independent diagnoses change the first recommendation?
+
+One familiar case exposed the same two gaps [before](https://github.com/Nowely/agent-skills/pull/185#issuecomment-7768391811) and [after](https://github.com/Nowely/agent-skills/commit/5b49ec850de69ddb00de72f7507f0b553d0f58d4) adding a pause before design. The pair questioned whether to preserve a behaviour within the observed state. Neither recommendation established whether that state had to exist or explained the cost of preserving related behaviour.
+
+We reused the original request, source snapshot and analyst observations, withholding later feedback and the eventual change. Two fresh GPT-6.3 Astra high sessions in Codex recorded independent diagnoses before exchanging evidence. The coordinator tested the immediate cause, recorded a design before reading the architect’s and tried both options. The architect changed position. The coordinator retained the initial preference but showed the owner what a simpler option would give up. That trade-off was absent from the earlier answer.
+
+There was a limit to the new check. The coordinator selected the premise for both participants to examine. The architect checked it, yet neither established the need for the upstream decision that made the extra mechanism relevant. Preserving existing behaviour remained a defensible proposal. The available evidence did not establish that the alternative was required.
+
+Time to the first recommendation was 316 seconds versus 173 in the saved run. The new pair had two exchanges instead of one and made 20 successful measurement calls versus 10. The client also changed how it relayed documents. A failed lookup may have prompted role activation, and two writes to a reserved name failed before the reply arrived under another name. These observations cannot isolate the cost or effect of the new instructions. This was a diagnostic replay outside the earlier sample. We did not test implementation or transfer.
+
 ## Scorecard
 
 - **Cost.** The review comparison used 21 sessions across seven matched inputs. The verification stage consumed 66.5% of summed session time, including writing checks and interpreting results. Reuse measured facts to screen recommendations. Repeat execution when discovery or the delivered behaviour is the question.
@@ -39,6 +49,10 @@ The next exploratory comparisons reused two engineering decisions. One involved 
 | Independent audit | The audit confirmed the principal measurements of this iteration. It also found that the study had no clear way to count diagnostic variants against the planned number of revisions. The estimate of the number of sessions was not updated when the study expanded. | Adopt |
 
 The audit matched three recorded deviations. Some steps were logged late. One early consultation failed. One input misstated what a test covered. The independent audit did not recount every earlier pilot. The comparisons of personal instructions used 100 author contexts and 36 assessment contexts. Across the wider follow-up, the client opened 287 contexts including two technical starts without a turn. Repeated attempts on one task count separately here. Native reviews and the lead session were separate.
+
+### Review of the independent diagnosis replay
+
+Two readers checked the same pair of first recommendations under neutral labels. They agreed on all eight ratings across four criteria. Both recommendations respected the owner’s authority. Both left the two central questions open and described an interaction more broadly than the sampled evidence allowed. A separate local check found different outcomes at two points of the same control. The audit confirmed the order of the drafts and flagged a clarification made after seeing them, before the final answer. The distinction between challenging a behaviour and challenging the state itself is exploratory.
 
 ## Follow-up questions before handoff
 
@@ -175,3 +189,4 @@ Keep the proposal under review. On fresh tasks, follow each assignment through r
 | Implementation trials | 2026-12-16 | 2026-12-16 | Anonymized patch comparisons, local measurements and fault checks | Check the first implementation and distinguish independent discovery from prompted repair |
 | Review activation | 2026-12-16 | 2026-12-16 | Two full patches, recorded assignments, four recipients and two independent assessments | Establish who initiated the checks, which failures surfaced and where observation stopped |
 | Independent audit | 2026-12-16 | 2026-12-16 | Current study records, recalculated results and selected earlier reports | Check the scope, denominators, interventions and remaining uncertainty |
+| [Independent diagnosis replay](https://github.com/Nowely/agent-skills/commit/5b49ec850de69ddb00de72f7507f0b553d0f58d4) | 1e466d8 and 5b49ec85 | 2026-12-16 | Saved first recommendations, draft order, observations and independent ratings | Check whether questioning a shared premise changes what reaches the owner |
