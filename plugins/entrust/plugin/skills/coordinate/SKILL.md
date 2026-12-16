@@ -67,8 +67,8 @@ Use host-native subagents by default. When the user explicitly names a non-nativ
 | `analyst` | Step 1 when requirements, consumer API ergonomics, adaptive UI/UX flows, or cross-domain interactions are open or underspecified | offer | `top` (`high`) | [analyst/SKILL.md](../analyst/SKILL.md) (`Delegated` mode): writes `<run>/contract.md`, returns `<= 3–4 KB` + numbered owner questions |
 | `scout` | Step 1 narrow mechanical lookups when requirements are already clear (or step up only for one isolated contract check) | default | `cheap` (step up: `strong`, `high`) | [briefs.md](references/briefs.md#scout): read-only discovery returning ≤ 3–4 KB facts + `path:line` |
 | `worker` | Step 3 execution after plan approval | default | `top` (`high`) for writing code, refactoring or changing tests, even when the coordinator uses a lighter model. `cheap` for mechanical work (verbatim edits, pure file moves, configs/docs, VCS ops). | [briefs.md](references/briefs.md#worker): execution and scoped regression checks (Step 3) |
-| `target` | Step 3 in parallel with `worker` when changing a public interface, crossing domain boundaries, or touching `>= 3` implementation files | default | fresh `top` (`high`) | [briefs.md](references/briefs.md#target): read-only blind target sketch from pre-change base written to `<run>/target.md` |
-| `verifier` | Step 4 independent checks on non-trivial changes (step up for intricate invariants or adversarial/mutation probes) | default | fresh `cheap` (step up: `strong`) | [briefs.md](references/briefs.md#verifier): final tree, default-call test, coverage delta, adversarial/mutation probes |
+| `target` | Step 3 in parallel with `worker` when the change alters a public interface, crosses a domain boundary, or introduces a new mechanism | default | fresh `top` (`high`) | [briefs.md](references/briefs.md#target): read-only blind target sketch from pre-change base written to `<run>/target.md` |
+| `verifier` | Step 4 independent checks on non-trivial changes (step up to `strong` for intricate invariants, failure probes, or coverage checks) | default | fresh `cheap` (step up: `strong`) | [briefs.md](references/briefs.md#verifier): final tree, default-call test, coverage delta, failure probes, coverage check |
 | `critic` | Step 2 pre-code only for a genuinely new architectural risk or competing design; Step 4 post-code on non-trivial changes or open design/contract decisions | default | fresh `top` (`high`; cross-family `strong`/`top` when authorized) | [briefs.md](references/briefs.md#critic): read-only adversarial review (no builds/tests) |
 
 When the user authorizes a cross-family reviewer on the host, assign post-code `critic` to that model to break
@@ -112,9 +112,9 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
   follow-up on the same work, send the delta against that brief. One worker edits, captures the diff, and checks it.
   When the owner asks to see the diff, share it as soon as it exists and state which checks are pending.
   The same worker may commit/push once the applicable Step 4 checks pass and the action is authorized.
-- **Blind target sketch (parallel with `worker`):** For public-interface, cross-domain, or `>= 3`-file
-  implementation changes, start fresh [target](references/briefs.md#target) on the pre-change base only (never the
-  diff or coordinator proposals), saving `<run>/target.md` unread by `worker` for Step 4 `critic`.
+- **Blind target sketch (parallel with `worker`):** When the change alters a public interface, crosses a domain
+  boundary, or introduces a new mechanism, start fresh [target](references/briefs.md#target) on the pre-change base
+  only (never the diff or coordinator proposals), saving `<run>/target.md` unread by `worker` for Step 4 `critic`.
 - Keep code and tests for one local feature in a single `worker` run instead of splitting them across two
   workers. Quote the approved placement for the **implementation body** verbatim in the `worker` brief and
   any assigned `critic`’s brief—never soften it into "prefer" or allow extracting a separate file. Give the worker the
@@ -149,8 +149,9 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
 - **Other changes:** Direct read-back suffices for trivial edits. For non-trivial changes run fresh
   `verifier` and `critic` (in parallel when independent), passing `<run>/contract.md` when present **with its `Status` and provenance preserved** (verified facts may inform checks of existing behavior and verbatim owner-confirmed decisions are binding; open choices and analyst recommendations in `Status: draft`/`gaps` are non-binding and must never be enforced as missed requirements):
   - `verifier` follows [briefs.md](references/briefs.md#verifier): final tree (tracked **and** untracked), **default
-    unflagged call**, required checks, **permanent** coverage delta, and temporary adversarial/mutation probes. Combine
-    smoke checks into `verifier` on the same snapshot instead of spawning an extra agent.
+    unflagged call**, required checks, **permanent** coverage delta, contract-derived failure probes, and coverage
+    checks when tests are reduced or replaced. Combine smoke checks into `verifier` on the same snapshot instead of
+    spawning an extra agent.
   - `critic` runs the two-step **Direction-First review** ([briefs.md](references/briefs.md#critic)) on the **raw user
     goal + `<run>/contract.md` (when present) + `<run>/target.md` (when produced in Step 3) + diff size + full
     tracked/untracked diff + 1–2 closest siblings + consumer example + owner decisions**.
@@ -158,7 +159,7 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
     artifact (or verify the underlying evidence of one full inline return when no artifact file was written) before
     trusting the consensus.
 - **Hard completion gate & anti-ratchet:** Resolve every `critic` rejection and every `verifier` failure (including
-  failed adversarial or mutation probes) within approved scope **before the first handoff to the owner**: verify the
+  failed failure probes or coverage checks) within approved scope **before the first handoff to the owner**: verify the
   repair with fresh checks, disprove with evidence, or escalate an unresolved scope/trade-off choice.
   An open rejection, failed probe, or unapproved loss of permanent coverage blocks handoff even when the main suite passes
   (at most two fix rounds before escalating). If a fix round grows the diff, touches an adjacent domain or

@@ -124,16 +124,16 @@ test("retired orchestrate skill and foreman sections stay absent",
     return problems.length === 0 || problems.join("; ");
   });
 
-test("coordinate enforces adversarial/mutation verification, blind target isolation, and closed-loop repair before handoff",
-  "post-code verification must run falsification/mutation probes, keep target blind to author diffs, and resolve blockers before first handoff",
+test("coordinate enforces failure probes, coverage checks, blind target isolation, and closed-loop repair before handoff",
+  "post-code verification must run contract-derived failure probes and test-reduction coverage checks, treat target as an independent alternative, and resolve blockers before first handoff",
   () => {
     const problems = [];
-    if (!/Adversarial failure probes/i.test(coordBriefs) || !/Mutation check/i.test(coordBriefs))
-      problems.push("verifier checklist missing adversarial failure probes or mutation check");
+    if (!/Failure probes/i.test(coordBriefs) || !/Coverage check when tests are removed/i.test(coordBriefs))
+      problems.push("verifier checklist missing failure probes or test-reduction coverage check");
     if (!/^### `target`$/m.test(coordBriefs) || !/pre-change base codebase only[\s\S]*never the worker's diff/i.test(coordBriefs))
       problems.push("target checklist missing blind pre-change base isolation");
-    if (!/target\.md/i.test(coordSkill) || !/compare the diff against the blind target/i.test(coordBriefs))
-      problems.push("critic or coordinate missing blind target.md comparison");
+    if (!/target\.md/i.test(coordSkill) || !/independent alternative, not a specification/i.test(coordBriefs))
+      problems.push("critic or coordinate missing non-anchoring target.md alternative comparison");
     if (!/Resolve every `critic` rejection and every `verifier` failure[\s\S]*before the first handoff/i.test(coordSkill))
       problems.push("step 4 missing closed-loop repair gate for both critic and verifier before first handoff");
     return problems.length === 0 || problems.join("; ");
