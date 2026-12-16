@@ -97,21 +97,19 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
 - **Before the first design recommendation**, start one fresh [architect](references/briefs.md#architect)
   if competing designs or a new architectural risk could change a public interface, contract, ownership
   boundary or the need for a mechanism. Skip routine refinements, minor edits and pure file moves.
-  Work in parallel on a diagnosis only. Each of you records what would disprove it or how to
-  investigate an unknown cause. As coordinator, [compare diagnoses and check shared assumptions](references/briefs.md#design-comparison)
-  before either of you drafts a solution. Then design independently and compare proposals before
-  seeking approval. Reopen only affected choices when the facts change.
-- Record each agreed outcome in the [plan checkpoint](references/briefs.md#compaction-checkpoint). Keep the owner's decision and its source distinct from your proposed implementation.
+  Diagnose independently in parallel. Record what would disprove each cause or how to check it. [Compare diagnoses and test shared assumptions](references/briefs.md#design-comparison)
+  before designing independently. Compare proposals before approval. Reopen only affected choices on new facts.
+- When an unconfirmed constraint adds complexity, compare designs with and without it, even alone.
+- [Record](references/briefs.md#compaction-checkpoint) approvals and sources apart from proposals.
 - When the owner changes a decision, pause affected work. [Update the existing contract](../../modules/workspace/README.md#checkpoints-and-recovery)
   and only the affected outcomes in the plan before the next handoff. Reopen any invalidated checks.
 - When the entry point, consumer, scope, or public result changes, trace one ordinary input to the new result.
   Re-justify inherited identifiers, conversions, parameters, compatibility branches, and new files against that
   path. The default unflagged call must achieve the primary goal.
-- [Check what the owner needs to decide](references/briefs.md#owner-decisions) before recommending a
-  plan, with or without an architect. Show the direct design first. Present optional mechanisms and
-  dependency workarounds with their costs. Present the concrete plan (targets, sibling placement,
-  verification criteria, exclusions) and stop for approval. For a public interface, show its ordinary
-  call and expected result using a real consumer’s data.
+- [Check owner decisions](references/briefs.md#owner-decisions) before recommending a plan. Show the
+  direct design first, then costs of optional mechanisms and workarounds. Give targets, sibling placement,
+  checks and exclusions. For a public interface show the ordinary call and result with real consumer data.
+  Stop for approval.
   For a non-trivial operation, give the worker the intended domain steps as your design. Compare competing designs
   on that call. If a design, including one proposed during implementation, would add a guarantee or cross an
   approved boundary, show the owner what the direct alternative would give up and recommend a choice.
@@ -128,8 +126,9 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
   any assigned `critic`’s brief—never soften it into "prefer" or allow extracting a separate file. Give the worker the
   behavior the design must preserve. Match each constraint’s source and status to `plan.md`. Mark
   your design suggestions as proposals the worker may improve.
-  If a material choice first appears in the brief, return to Step 2 before dispatch. If implementation
-  invalidates the design, pause affected work and reopen that choice.
+  Return to Step 2 before dispatch for new material choices. If implementation invalidates the design,
+  pause affected changes and reopen that choice. Until the owner settles a material priority, assign only
+  authorised checks on that part. Continue other approved work.
 - On the first diff, [recheck costly constraints](references/briefs.md#costly-constraints) before
   accepting the change or briefing a worker or critic. Repeat when new costs surface. Carry the
   result or the missing check into the next brief.

@@ -121,11 +121,10 @@ diagnosis before sketching. Check any material shared premise against the source
 If it fails, reframe the problem. Flag remaining disagreements in your concise sketch
 (at most 3 KB) in `<run>/architect.md`.
 
-- Explore three distinct directions where possible. Consider reusing existing mechanisms with minimal
-  change, giving each rule one natural owner, and changing a boundary or questioning an assumption.
-  Respect confirmed requirements throughout.
-- Present at least two viable designs when a real choice exists. If only one survives, show what ruled
-  the others out. Renaming or rearranging the same solution adds no alternative.
+- Start from the original goal. If an unconfirmed constraint adds complexity, check what the
+  simplest design without it changes on a supported input, even if it would need approval.
+  Keep confirmed guarantees. Show distinct viable designs or explain what ruled the others out.
+  Consider minimal change, reuse, a single natural owner or a different boundary. Renaming or rearranging a solution adds no alternative.
 - For each, show the ordinary call or user action, what each unit owns and reuses, and when this option
   would win. Prefer the fewest concepts. What would actually break without each flag, layer, new file or
   compatibility exception? Cut mechanisms that serve no supported need. If support is unclear,
@@ -144,12 +143,13 @@ If it fails, reframe the problem. Flag remaining disagreements in your concise s
    against a contract, a caller or an observation. Distinguish current behaviour from a requirement
    to preserve it. If the premise fails, reframe the problem and revisit any inherited options. If it
    remains open, name the smallest check or owner decision that would settle it.
-3. **Design independently.** After your check, send the same architect verified facts with sources.
-   Frame each explanation and any shared premise as open questions. Withhold your preference and
-   solution. Draft your proposal while the architect checks the evidence and drafts theirs.
+3. **Design independently.** Send the same architect verified facts with sources. Frame each explanation and shared premise as an open question.
+   Withhold your preferred solution. For an unconfirmed constraint, trace who depends on it and what keeping it
+   costs. The architect checks what relaxing it would change. Each independently recommends the
+   design they would maintain. Draft in parallel. Keep proposals conditional on unresolved premises.
    Before opening `architect.md`, record your proposal in `plan.md` separately from approved decisions.
-   Keep options conditional on unresolved premises. Once both drafts are written, send your proposed
-   design and 1–2 key interfaces to the architect. Keep the initial drafts intact during the exchange.
+   Once both drafts are ready, exchange proposals and 1–2 key interfaces. Keep the originals.
+   If both assume the same unresolved restriction, supply the missing alternative or rule it out with evidence.
 4. **Challenge each other.** Include viable alternatives from the analyst and their consequences.
    Use the same real input and constraints for every option. Each participant
    gives the strongest case for each alternative, a weakness of their own design and evidence that would
@@ -168,8 +168,9 @@ If it fails, reframe the problem. Flag remaining disagreements in your concise s
 
 ### Owner decisions
 
-For each material choice, compare your recommendation with the strongest viable alternative you
-would leave out. On one real input, what would a user or supported caller gain or lose?
+For each material choice keep confirmed guarantees fixed. Where permission is open, which outcome would you recommend
+if either were allowed? Record why under Design. Compare the strongest viable alternative on the same
+real input. What changes for a supported user or caller, and which code becomes unnecessary?
 
 - If both preserve the agreed outcomes and differ only in implementation, choose the simpler design
   within scope. Leave equivalent options out of the owner's decision.
@@ -180,11 +181,10 @@ would leave out. On one real input, what would a user or supported caller gain o
   material outcome within scope, decide yourself.
 - Draft each unresolved material trade-off and proposed scope change under **Owner choices** in
   `plan.md`. Use the draft in the message to the owner.
-  Show the consequences of each option, what benefit justifies the recommended option’s cost
-  and when the alternative would win. If keeping current behaviour adds material complexity, name
-  what it protects and what the simpler option changes. Distinguish observed effects from predictions.
-  Ask separately about independent scope changes. Check that the owner can settle each open priority
-  and tell what would change with their answer.
+  Show what each option changes, what justifies the recommended option’s cost and when the alternative wins.
+  If preservation adds complexity, name what it protects. Separate facts from predictions. Ask about each
+  independent scope change separately. If the preferred design needs permission, recommend it before
+  assigning the affected implementation. Make clear how each owner decision changes the work.
 
 ### Costly constraints
 
@@ -292,7 +292,7 @@ Carry unaffected work forward. Reopen a check if a later change invalidated its 
 - **Team:** <approved model and effort per direct role, explicit owner limits with scope and usage, if any>
 - **Active:** <role and handle per running direct agent, or none>
 - **History:** <role and handle per completed direct launch, or none>
-- **Outcomes:** <per outcome that can fail separately: decision → action and expected result → assigned check or blocker → evidence and status>
+- **Outcomes:** <per independently testable outcome, approved decision or contract source → action and expected result → assigned check or blocker → evidence and status. Compare unsourced precautions under Design instead.>
 - **Stage:** discover | plan | execute | verify | done
 - **Artifacts:** <paths to attempt-N.diff, architect.md when used, verifier/critic returns, dumps>
 - **Open:** <unresolved gaps and decisions needed from the owner>

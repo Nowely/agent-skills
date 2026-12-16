@@ -7,7 +7,7 @@ forensics remain in the repository references and release notes.
 
 ### Changed
 
-- For material choices in `coordinate`, the coordinator and `architect` independently diagnose the problem and name what could disprove each explanation. They check shared assumptions even when they agree, then independently draft and compare options before recommending a plan. The coordinator records the trade-offs and acceptance checks for fresh review after implementation.
+- For material choices in `coordinate`, the coordinator and architect independently diagnose the problem and compare designs before approval. When an unconfirmed constraint adds complexity, the coordinator checks who needs it and what it costs, and the architect checks what would change without it. Only checks may proceed on an unresolved choice.
 - `coordinate` distinguishes acceptance criteria from comparisons of unconfirmed assumptions. When revising a brief, it explicitly replaces the old criterion and withdraws dependent checks. On the first diff it checks the source of costly constraints and compares the simpler option.
 - `coordinate` explains what justifies a recommendation’s cost and when the alternative would win. It checks facts before asking the owner about unresolved trade-offs and decides equivalent technical options within scope.
 - `verifier` probes contract failures and checks for lost coverage when tests are reduced or replaced. Before assigning a repair, `coordinate` decides whether to check a missing fact, ask the owner, change direction or keep the design. It resolves both `critic` and `verifier` blockers before the first handoff.
