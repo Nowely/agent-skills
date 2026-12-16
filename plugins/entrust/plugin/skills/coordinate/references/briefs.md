@@ -87,12 +87,19 @@ From `contract.md` pass only those parts with their status and provenance. Withh
 coordinator's draft, worker commentary and diff. Read the pre-change base from an isolated snapshot or at
 the base revision, never from the worker's working tree. Change no repository files and run no builds or tests.
 
-Write a concise sketch (`<= 2–3 KB`) to `<run>/architect.md` and return only the path for the first pass.
 If the inputs cannot be isolated, return `partial` and state what was exposed.
 
-- Start the sketch with a working diagnosis. What might prevent the required outcome? Trace the
-  behaviour or constraint to its source. Name an observation that would disprove your explanation.
-  If the cause is unknown, say so and identify a check that distinguishes plausible explanations.
+For each pass, put the [return contract](#return-contract) in the file. Reply only with its path
+so the coordinator can finish the corresponding draft independently.
+
+**Diagnosis only.** Write a short diagnosis in `<run>/extracts/architect-diagnosis.md`. State the
+required outcome and what might prevent it. Trace the behaviour or constraint to its source. Separate
+requirements from assumptions. Name an observation that would disprove your explanation or a check
+for an unknown cause. Stop before proposing solutions.
+
+**Design.** When the coordinator returns with verified facts and open questions, write a concise
+sketch (`<= 2–3 KB`) to `<run>/architect.md` using the following criteria.
+
 - Explore three distinct directions where possible. Consider reusing existing mechanisms with minimal
   change, giving each rule one natural owner, and changing a boundary or questioning an assumption.
   Respect confirmed requirements throughout.
@@ -107,26 +114,29 @@ If the inputs cannot be isolated, return `partial` and state what was exposed.
 
 ### Design comparison
 
-1. **Form independent views.** Before opening `architect.md`, write your diagnosis and proposal
-   in `plan.md` separately from approved decisions. Start with the required outcome, what might prevent
-   it and what would disprove that explanation. If the cause is unknown, name the gap and how to check
-   it. Then propose a design. Once both drafts are written, send your plan and 1–2 key interfaces to
-   the same architect. Keep the initial drafts intact during the exchange.
+1. **Diagnose independently.** Before reading the architect’s diagnosis, record yours in `plan.md`,
+   separate from approved decisions. State the outcome, what might prevent it, which constraints are
+   assumptions and what would disprove your explanation. For an unknown cause, name a check.
 2. **Check shared assumptions.** Compare diagnoses first. If they differ, look for evidence that
    distinguishes them. Even if you agree, ask whether both rely on an unverified assumption that
    could change the choice or make a mechanism unnecessary. If so, check the most consequential one
    against a contract, a caller or an observation. Distinguish current behaviour from a requirement
-   to preserve it. If the premise fails, reframe the problem and revise the affected options before
-   comparing them. If it remains open, name the smallest check or owner decision that would settle it.
-3. **Challenge each other.** Use the same real input and constraints for every option. Each participant
+   to preserve it. If the premise fails, reframe the problem and revisit any inherited options. If it
+   remains open, name the smallest check or owner decision that would settle it.
+3. **Design independently.** Give the same architect only verified findings with sources and open
+   questions. Withhold your explanation and preferred solution. Draft in parallel. Before opening `architect.md`,
+   record your proposal in `plan.md` separately from approved decisions. Keep options conditional on
+   unresolved premises. Once both drafts are written, send your proposed design and 1–2 key interfaces
+   to the architect. Keep the initial drafts intact during the exchange.
+4. **Challenge each other.** Use the same real input and constraints for every option. Each participant
    gives the strongest case for each alternative, a weakness of their own design and evidence that would
    change their recommendation. Weigh behaviour, ownership, consistency, compatibility, readability,
    cost of the next change and how failures will be detected.
-4. **Resolve material objections.** Send the disputed claim, its basis and its consequence to the
+5. **Resolve material objections.** Send the disputed claim, its basis and its consequence to the
    architect. Get their reply and answer their objection. Continue while new arguments, evidence
    or alternatives could change the choice. When positions repeat, check the disputed premise at its
    source or record it as open. Route requirement gaps through Step 1, reusing the analyst when engaged.
-5. **Decide.** The coordinator decides within scope. For each material objection, adopt the change,
+6. **Decide.** The coordinator decides within scope. For each material objection, adopt the change,
    combine proposals or cite evidence that refutes it. A preference alone cannot settle the dispute.
    If a decisive check is pending, name it and keep the choice open. Bring unresolved material trade-offs
    and any scope change to the owner with a recommendation and the consequences of each option.

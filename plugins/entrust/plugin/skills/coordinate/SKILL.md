@@ -66,7 +66,7 @@ Use host-native subagents by default. When the user explicitly names a non-nativ
 | --- | --- | --- | --- | --- |
 | `analyst` | Step 1 when requirements, consumer API ergonomics, adaptive UI/UX flows, or cross-domain interactions are open or underspecified | offer | `top` (`high`) | [analyst/SKILL.md](../analyst/SKILL.md) (`Delegated` mode): writes `<run>/contract.md`, returns `<= 3–4 KB` + numbered owner questions |
 | `scout` | Step 1 narrow mechanical lookups when requirements are already clear (or step up only for one isolated contract check) | default | `cheap` (step up: `strong`, `high`) | [briefs.md](references/briefs.md#scout): read-only discovery returning ≤ 3–4 KB facts + `path:line` |
-| `architect` | Step 2 before recommending a design when a material architectural choice or risk is open | default | fresh `top` (`high`) | [briefs.md](references/briefs.md#architect): independent options, then joint comparison |
+| `architect` | Step 2 before recommending a design when a material architectural choice or risk is open | default | fresh `top` (`high`) | [briefs.md](references/briefs.md#architect): diagnosis check, independent options, then joint comparison |
 | `worker` | Step 3 execution after plan approval | default | `top` (`high`) for writing code, refactoring or changing tests, even when the coordinator uses a lighter model. `cheap` for mechanical work (verbatim edits, pure file moves, configs/docs, VCS ops). | [briefs.md](references/briefs.md#worker): execution and scoped regression checks (Step 3) |
 | `verifier` | Step 4 independent checks on non-trivial changes (step up to `strong` for intricate invariants, failure probes, or coverage checks) | default | fresh `cheap` (step up: `strong`) | [briefs.md](references/briefs.md#verifier): final tree, default-call test, coverage delta, failure probes, coverage check |
 | `critic` | Step 4 after implementation on non-trivial changes or open design/contract decisions | default | fresh `top` (`high`; cross-family `strong`/`top` when authorized) | [briefs.md](references/briefs.md#critic): read-only adversarial review (no builds/tests) |
@@ -96,10 +96,10 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
 - **Before the first design recommendation**, start one fresh [architect](references/briefs.md#architect)
   if competing designs or a new architectural risk could change a public interface, contract, ownership
   boundary or the need for a mechanism. Skip routine refinements, minor edits and pure file moves.
-  Work in parallel. Before proposing solutions, each of you records a tentative diagnosis and
-  what would disprove it, or how to investigate an unknown cause. [Compare diagnoses and
-  designs](references/briefs.md#design-comparison)
-  before seeking approval. Reopen only affected choices when the facts change.
+  Work in parallel on a diagnosis only. Each of you records what would disprove it or how to
+  investigate an unknown cause. [Compare diagnoses and check shared assumptions](references/briefs.md#design-comparison)
+  before either of you drafts a solution. Then design independently and compare proposals before
+  seeking approval. Reopen only affected choices when the facts change.
 - Record each agreed outcome in the [plan checkpoint](references/briefs.md#compaction-checkpoint). Keep the owner's decision and its source distinct from your proposed implementation.
 - When the owner changes a decision, pause affected work. [Update the existing contract](../../modules/workspace/README.md#checkpoints-and-recovery)
   and only the affected outcomes in the plan before the next handoff. Reopen any invalidated checks.

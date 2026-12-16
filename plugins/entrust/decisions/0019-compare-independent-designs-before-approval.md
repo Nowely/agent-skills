@@ -16,10 +16,11 @@ For material design choices in `coordinate`, use one independent architect befor
 This combines the earlier design sketch and pre-code critique. Keep requirements with the analyst and
 the decision with the coordinator.
 
-Form independent diagnoses before proposing solutions. Even when both participants agree, check
-shared assumptions that could change the decision. Revisit the problem if a premise fails. Compare
-the independent proposals before approval. Carry the grounds for the choice and a check that could
-disprove it into fresh review of the implementation.
+Compare independent diagnoses before either participant designs a solution. Check a consequential
+shared assumption even when both agree. Reframe the problem if the evidence warrants it. This costs
+one extra exchange with the same architect. Share only verified findings and open questions at that
+point so each participant can still design independently. Compare proposals before approval. Carry
+the grounds for the choice and a check that could disprove it into fresh review of the implementation.
 
 ## Rejected Alternatives
 
