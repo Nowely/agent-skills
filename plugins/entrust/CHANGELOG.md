@@ -7,7 +7,9 @@ forensics remain in the repository references and release notes.
 
 ### Changed
 
-- When a design choice needs review, `coordinate` asks the critic to question the assumption that could change it. The coordinator checks the evidence before handing off work and preserves each check’s conditions, action and expected result when revising a brief.
+- `coordinate` adds adversarial failure probes and test-mutation checks to `verifier`, runs a parallel blind `target` sketch on non-trivial architectural changes for `critic` to compare against the diff, and resolves both `critic` and `verifier` blockers before first handoff.
+- `rnd` adds lean study guardrails: check prior null results first, favor structural changes over prose tuning, verify baselines fail before comparing variants, measure the delivered artifact after review and repair, and bound pilots with an explicit budget and early-stop rule.
+- `retro` extends `Checkpoint` (`critic of direction`) to trigger on consecutive null rounds, ceiling baselines, or budget limits and return an explicit `continue` / `narrow` / `stop` gate verdict.
 
 ## 0.61.1 — 2026-12-15
 

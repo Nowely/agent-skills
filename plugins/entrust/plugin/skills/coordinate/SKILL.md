@@ -40,7 +40,7 @@ Use host-native subagents by default. When the user explicitly names a non-nativ
   [Codex](../codex/references/models.md)); on other hosts, map `cheap` to the fast executor, `strong` to the strong /
   fast reviewer, and `top` to the top reasoning model.
 - **Explicitly pass reasoning effort** (taking precedence over indicative adapter defaults): pass `high` for
-  `strong`/`top` tasks (`analyst`, code `worker`, deep `scout`, `critic`), and inherit coordinator effort or at least `medium`
+  `strong`/`top` tasks (`analyst`, code `worker`, `target`, deep `scout`, `critic`), and inherit coordinator effort or at least `medium`
   for `cheap` roles—never let subagents silently default to `low`.
 - **Team agreement:** Before the first launch, including discovery and any pre-plan `critic`, show the exact
   model and effort for each direct role, resolving tiers through the [host adapter](../../modules/adapter/README.md#unavailability-tiers-and-effort)
@@ -67,7 +67,8 @@ Use host-native subagents by default. When the user explicitly names a non-nativ
 | `analyst` | Step 1 when requirements, consumer API ergonomics, adaptive UI/UX flows, or cross-domain interactions are open or underspecified | offer | `top` (`high`) | [analyst/SKILL.md](../analyst/SKILL.md) (`Delegated` mode): writes `<run>/contract.md`, returns `<= 3–4 KB` + numbered owner questions |
 | `scout` | Step 1 narrow mechanical lookups when requirements are already clear (or step up only for one isolated contract check) | default | `cheap` (step up: `strong`, `high`) | [briefs.md](references/briefs.md#scout): read-only discovery returning ≤ 3–4 KB facts + `path:line` |
 | `worker` | Step 3 execution after plan approval | default | `top` (`high`) for writing code, refactoring or changing tests, even when the coordinator uses a lighter model. `cheap` for mechanical work (verbatim edits, pure file moves, configs/docs, VCS ops). | [briefs.md](references/briefs.md#worker): execution and scoped regression checks (Step 3) |
-| `verifier` | Step 4 independent checks on non-trivial changes (step up only when checking intricate contract invariants) | default | fresh `cheap` (step up: `strong`) | [briefs.md](references/briefs.md#verifier): final tree (VCS status + diff), default-call test, coverage delta |
+| `target` | Step 3 in parallel with `worker` when changing a public interface, crossing domain boundaries, or touching `>= 3` implementation files | default | fresh `top` (`high`) | [briefs.md](references/briefs.md#target): read-only blind target sketch from pre-change base written to `<run>/target.md` |
+| `verifier` | Step 4 independent checks on non-trivial changes (step up for intricate invariants or adversarial/mutation probes) | default | fresh `cheap` (step up: `strong`) | [briefs.md](references/briefs.md#verifier): final tree, default-call test, coverage delta, adversarial/mutation probes |
 | `critic` | Step 2 pre-code only for a genuinely new architectural risk or competing design; Step 4 post-code on non-trivial changes or open design/contract decisions | default | fresh `top` (`high`; cross-family `strong`/`top` when authorized) | [briefs.md](references/briefs.md#critic): read-only adversarial review (no builds/tests) |
 
 When the user authorizes a cross-family reviewer on the host, assign post-code `critic` to that model to break
@@ -92,11 +93,9 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
 - Record each agreed outcome in the [plan checkpoint](references/briefs.md#compaction-checkpoint). Keep the owner's decision and its source distinct from your proposed implementation.
 - When the owner changes a decision, pause affected work. [Update the existing contract](../../modules/workspace/README.md#checkpoints-and-recovery)
   and only the affected outcomes in the plan before the next handoff. Reopen any invalidated checks.
-- **Pre-code `critic` (conditional):** Only for a genuinely new architectural risk or competing design, run
-  one fresh [critic](references/briefs.md#critic) before proposing the plan. If the risk or alternative first
-  appears in the worker brief, run that review before sending it. Skip routine plan tweaks, minor deltas
-  and pure file relocations. Ask what is simpler and which inherited flags, layers, or new files can be cut.
-  Check the critic's question against the source. Keep a supported decision or revise it on the evidence.
+- **Pre-code `critic` (conditional):** Run one fresh [critic](references/briefs.md#critic) *before* proposing the plan only for a genuinely
+  new architectural risk or competing design (not on every plan tweak, minor delta, or pure file relocation).
+  Ask what is simpler and which inherited flags, layers, or new files can be cut.
 - When the entry point, consumer, scope, or public result changes, trace one ordinary input to the new result.
   Re-justify inherited identifiers, conversions, parameters, compatibility branches, and new files against that
   path. The default unflagged call must achieve the primary goal.
@@ -113,6 +112,9 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
   follow-up on the same work, send the delta against that brief. One worker edits, captures the diff, and checks it.
   When the owner asks to see the diff, share it as soon as it exists and state which checks are pending.
   The same worker may commit/push once the applicable Step 4 checks pass and the action is authorized.
+- **Blind target sketch (parallel with `worker`):** For public-interface, cross-domain, or `>= 3`-file
+  implementation changes, start fresh [target](references/briefs.md#target) on the pre-change base only (never the
+  diff or coordinator proposals), saving `<run>/target.md` unread by `worker` for Step 4 `critic`.
 - Keep code and tests for one local feature in a single `worker` run instead of splitting them across two
   workers. Quote the approved placement for the **implementation body** verbatim in the `worker` brief and
   any assigned `critic`’s brief—never soften it into "prefer" or allow extracting a separate file. Give the worker the
@@ -146,24 +148,23 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
   Keep any independent check the owner requested. Bring newly discovered scope changes back to the owner.
 - **Other changes:** Direct read-back suffices for trivial edits. For non-trivial changes run fresh
   `verifier` and `critic` (in parallel when independent), passing `<run>/contract.md` when present **with its `Status` and provenance preserved** (verified facts may inform checks of existing behavior and verbatim owner-confirmed decisions are binding; open choices and analyst recommendations in `Status: draft`/`gaps` are non-binding and must never be enforced as missed requirements):
-  - `verifier` checks the final tree (tracked **and** untracked files), executes the **default unflagged call**
-    first, runs required checks, and reports pass/fail, env/parameter caveats, and any **permanent** test
-    assertions deleted or demoted to temporary mocks. Combine smoke checks into `verifier` when checking the
-    same snapshot instead of spawning an extra agent.
-  - `critic` runs the two-step **Direction-First review** in [briefs.md](references/briefs.md#critic) (zoomed-out
-    direction, blast radius, and deletion before line-level correctness and ratchet breaking) on the **raw user
-    goal + `<run>/contract.md` (when present, distinguishing owner decisions, verified facts, and unconfirmed proposals) + diff size + full tracked/untracked diff + 1–2 closest sibling files** for a named snapshot, including a consumer example for any public interface and the owner's decisions directly.
+  - `verifier` follows [briefs.md](references/briefs.md#verifier): final tree (tracked **and** untracked), **default
+    unflagged call**, required checks, **permanent** coverage delta, and temporary adversarial/mutation probes. Combine
+    smoke checks into `verifier` on the same snapshot instead of spawning an extra agent.
+  - `critic` runs the two-step **Direction-First review** ([briefs.md](references/briefs.md#critic)) on the **raw user
+    goal + `<run>/contract.md` (when present) + `<run>/target.md` (when produced in Step 3) + diff size + full
+    tracked/untracked diff + 1–2 closest siblings + consumer example + owner decisions**.
   - When a parallel verification or review batch returns unanimous `pass`/`approve`, open at least one complete return
     artifact (or verify the underlying evidence of one full inline return when no artifact file was written) before
     trusting the consensus.
-- **Hard completion gate & anti-ratchet:** Resolve a critic's rejection against the approved goal and the diff.
-  Verify the fix, show evidence that disproves the finding, or take the unresolved choice to the owner.
-  An open rejection or unapproved loss of permanent coverage blocks handoff even when tests pass
+- **Hard completion gate & anti-ratchet:** Resolve every `critic` rejection and every `verifier` failure (including
+  failed adversarial or mutation probes) within approved scope **before the first handoff to the owner**: verify the
+  repair with fresh checks, disprove with evidence, or escalate an unresolved scope/trade-off choice.
+  An open rejection, failed probe, or unapproved loss of permanent coverage blocks handoff even when the main suite passes
   (at most two fix rounds before escalating). If a fix round grows the diff, touches an adjacent domain or
-  shared helper, or inflates tests, stop patching and zoom out to simplify the whole approach. Within the
-  review summary, report the initial `critic` verdict before its resolution. Before handoff, adopt a material simplification
-  within scope or justify retaining the current design. Ask the owner only for an unresolved material choice.
-  If the final path changes behavior the critic reviewed, or an assumption its verdict relied on, have it reassess that path.
+  shared helper, or inflates tests, stop patching and zoom out to simplify the whole approach. Report the initial
+  `critic` and `verifier` findings before resolution, adopt material in-scope simplifications or justify retaining the
+  design, and have `critic` reassess if the final path changes reviewed behavior or assumptions.
 - **Before handoff:** Match each agreed outcome to evidence for the current result. Keep unverified outcomes open even after unanimous approval.
   Run or assign the missing check within the agreed scope and permissions. If blocked, lead with what remains
   unverified and why, before any approval or completed work. Report completed work separately.

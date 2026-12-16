@@ -1,6 +1,6 @@
 # Briefs, checklists, and checkpoint
 
-[Team accounting](#team-accounting) · [Compaction checkpoint](#compaction-checkpoint)
+[`target`](#target) · [`verifier`](#verifier) · [`critic`](#critic) · [Team accounting](#team-accounting) · [Compaction checkpoint](#compaction-checkpoint)
 
 ## Brief structure
 
@@ -22,7 +22,10 @@ into the user's request block:
 2. **Contract & placement** — use two fields:
    - **Required:** Cite the owner decision or contract source for each requirement.
      When input or scope changes, recheck which cases the cited contract or owner decision covers. Keep
-     the agreed outcome or call budget Required for those cases and raise any conflict.
+     the agreed outcome or call budget Required for those cases and raise any conflict. If covering an
+     additional case needs a new mechanism, keep the direct design for that case and keep the extension
+     outside the worker’s authority until the owner chooses it. Before implementation, show the owner both
+     outcomes on an input the affected caller can produce, or state that the benefit is hypothetical.
      Include the consumer,
      **default unflagged call** and expected call/perf budget, exact target files and approved placement
      (never downgrade it to an optional new file), verbatim edits where applicable, and explicit exclusions
@@ -30,10 +33,6 @@ into the user's request block:
      plan’s consumer example, including its expected observable result.
    - **Proposed:** Name the coordinator’s implementation choices. The worker may replace them while
      preserving the required behavior.
-     If covering an additional case needs a new mechanism, keep the direct design for that case. Mark the
-     extension as awaiting the owner’s decision, outside the worker’s authority. Before implementation,
-     show the owner both outcomes on an input the affected caller can produce, or state that the benefit
-     is hypothetical.
 3. **Check-only hypotheses** — open risks or questions explicitly tagged *observe and report only*: never put
    implementation instructions in this block, and never implement defensive fallbacks, retries, or isolation
    paths without a separate approved change.
@@ -80,6 +79,15 @@ Require every subagent to wait for all shell commands to complete and return **�
 - Save `attempt-<n>.diff` (including new untracked files) and report both incremental and cumulative diff
   scope.
 
+### `target`
+- Inputs: raw user goal, verbatim owner decisions (`<run>/contract.md` when present, preserving `Status` and provenance), project instructions, and the **pre-change base codebase only**—never the worker's diff, coordinator implementation proposals, or worker commentary.
+- Strictly read-only on repository files; run no builds or tests.
+- Sketch the cleanest solution to this task in `<= 2–3 KB`, written to `<run>/target.md` (return only the path):
+  1. Natural owner units, what each owns and reuses from existing code or contracts (one owner per rule, boundaries hiding decisions, fewest concepts, no speculative generality).
+  2. Minimal mechanisms required and what existing APIs or contracts already supply—plus what would actually break without any kept compatibility exception.
+  3. Key invariants and failure modes the implementation must preserve.
+  4. Requirements read from the task vs assumed.
+
 ### `verifier`
 - Inputs: raw user goal, `<run>/contract.md` when present (preserving `Status` and provenance: verified facts may inform checks of existing behavior and verbatim owner-confirmed decisions are binding; never enforce open choices or analyst recommendations from a `draft`/`gaps` contract as required), final tree path, required checks—no worker commentary.
 - Compare each check with the source decision. If it could pass while the required behaviour fails, identify the missed case. Check it within scope or return the gap as `unknown`.
@@ -90,19 +98,19 @@ Require every subagent to wait for all shell commands to complete and return **�
   3. Required test/typecheck/lint/read-back suite (pass the resolved `modules/workspace/capture-check.mjs` path and `--ledger <run>/ledgers/<id>.jsonl` per [workspace](../../../modules/workspace/README.md#capturing-command-checks) so verbose output lands in `<run>/checks/`).
   4. Test-coverage delta: explicitly list any permanent test or assertion deleted, trimmed, or replaced with a
      temporary mock.
+  5. **Adversarial failure probes (executable changes):** Beyond happy paths, write and run `1–2` temporary falsification probes for compound or partial failures (e.g. mixed batches where one item fails and a neighbor succeeds or returns empty, error preservation/priority, boundary or reversed state transitions). Run probes in temporary tests or an isolated copy, clean up before returning, and report exact inputs, commands, and observed outputs; any failing probe blocks `pass`.
+  6. **Mutation check when tests are added, reduced, or refactored:** Inject `1–2` targeted faults into an isolated copy of the changed production wiring or decision logic (e.g. miswire a caller/control or invert a key condition) and run the changed test suite. If the suite stays green despite the injected fault, report the escaped behavior or wiring gap as a blocking failure. Clean up the temporary copy before returning.
 
 ### `critic`
 - Inputs: the user’s goal and decisions from their words or a separate source, independent of the worker brief.
-  Pre-code: proposed plan, 1–2 key interfaces and any contested draft instruction. If an assumption could
-  change the design, lead with one concrete question about it and identify what would settle it.
-  Post-code: a fixed full tracked/untracked diff, its size and
-  1–2 closest siblings. For a public interface, include an actual or proposed call at the real consumer.
+  Pre-code: proposed plan and 1–2 key interfaces.
+  Post-code: a fixed full tracked/untracked diff, its size, 1–2 closest siblings, and `<run>/target.md` when produced in Step 3. For a public interface, include an actual or proposed call at the real consumer.
   Give the critic the coordinator's material design assumptions and their cited sources separately from owner decisions.
   Challenge those assumptions. Omit worker rationalizations. Read the supplied material only; run no builds or tests. If any required input
   is missing or truncated, return `partial` naming what was skipped—never `approve`. Otherwise review in
   **two steps—zoom out BEFORE reading line-by-line**—and state a verdict (`approve` | `simplify` | `reject`):
   - **Step 1 — Direction & Human Review (zoomed out):**
-    1. **Diff budget & blast radius:** Why is every file outside the target domain or any shared helper touched?
+    1. **Diff budget, blast radius & blind target comparison:** When `<run>/target.md` is provided, compare the diff against the blind target sketch first—surface every extra layer, ownership split, duplicated rule, or kept exception that the blind target avoided, and judge whether the divergence is forced by a real constraint or should be simplified toward the target. Why is every file outside the target domain or any shared helper touched?
        Can adjacent-domain/shared edits be reverted and solved locally? If the implementation or tests seem
        disproportionate to the task, identify the most significant such section before returning `approve`.
        State what can be removed while preserving behavior, or which specific behavior or test coverage
@@ -153,6 +161,6 @@ Carry unaffected work forward. Reopen a check if a later change invalidated its 
 - **History:** <role and handle per completed direct launch, or none>
 - **Outcomes:** <per outcome that can fail separately: decision → action and expected result → assigned check or blocker → evidence and status>
 - **Stage:** discover | plan | execute | verify | done
-- **Artifacts:** <paths to attempt-N.diff, verifier/critic returns, dumps>
+- **Artifacts:** <paths to attempt-N.diff, target.md, verifier/critic returns, dumps>
 - **Open:** <unresolved gaps and decisions needed from the owner>
 ```
