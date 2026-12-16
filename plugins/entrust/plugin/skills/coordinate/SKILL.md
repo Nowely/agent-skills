@@ -126,7 +126,8 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
 - Keep code and tests for one local feature in a single `worker` run instead of splitting them across two
   workers. Quote the approved placement for the **implementation body** verbatim in the `worker` brief and
   any assigned `critic`’s brief—never soften it into "prefer" or allow extracting a separate file. Give the worker the
-  behavior the design must preserve. Identify coordinator design suggestions as proposals the worker may improve.
+  behavior the design must preserve. Match each constraint’s source and status to `plan.md`. Mark
+  your design suggestions as proposals the worker may improve.
   If a material choice first appears in the brief, return to Step 2 before dispatch. If implementation
   invalidates the design, pause affected work and reopen that choice.
 - On the first diff, [recheck costly constraints](references/briefs.md#costly-constraints) before

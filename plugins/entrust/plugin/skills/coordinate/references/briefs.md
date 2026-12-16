@@ -21,6 +21,8 @@ into the user's request block:
    When passing on a restriction, name its source, who it binds and which action it limits. Apply it only to those roles and actions.
 2. **Contract & placement** — use two fields:
    - **Required:** Cite the owner decision or contract source for each requirement.
+     For a dependency of a supported caller, cite the caller and what would break. An observed
+     behaviour alone does not establish a requirement to preserve it.
      When input or scope changes, recheck which cases the cited contract or owner decision covers. Keep
      the agreed outcome or call budget Required for those cases and raise any conflict. If covering an
      additional case needs a new mechanism, keep the direct design for that case and keep the extension
@@ -33,6 +35,13 @@ into the user's request block:
      plan’s consumer example, including its expected observable result.
    - **Proposed:** Name the coordinator’s implementation choices. The worker may replace them while
      preserving the required behavior.
+     Mark each precaution you inferred as a **coordinator assumption** here and under **Design**
+     in `plan.md`. Name what it protects and what evidence would change it. If relaxing it could
+     affect a supported caller, put the dependency under **Check-only hypotheses** and verify it
+     before changing that behaviour. Investigation does not expand the worker’s authority.
+     If confirmed, record the requirement and its source in the plan and under **Required** in
+     subsequent briefs. A status update alone stays within the plan when the approved approach
+     and edit boundaries still hold.
 3. **Check-only hypotheses** — open risks or questions explicitly tagged *observe and report only*: never put
    implementation instructions in this block, and never implement defensive fallbacks, retries, or isolation
    paths without a separate approved change.
@@ -259,6 +268,7 @@ Carry unaffected work forward. Reopen a check if a later change invalidated its 
 - **Decisions:** <bullet per approved decision + source, linking to contract.md when present>
 - **Diagnosis:** <for design comparisons, outcome, possible cause, what would disprove it, shared assumptions checked and evidence>
 - **Design:** <when needed, proposal → choice and grounds, alternatives, dissent, revisit condition and check>
+  - **Coordinator assumption:** <if any, precaution → what it protects → evidence that would reopen it>
 - **Owner choices:** <for material differences, consequence → source settling the priority or open question>
 - **Team:** <approved model and effort per direct role, explicit owner limits with scope and usage, if any>
 - **Active:** <role and handle per running direct agent, or none>
