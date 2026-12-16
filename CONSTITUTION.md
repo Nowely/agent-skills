@@ -10,7 +10,8 @@
 - Preserve the requested scope. Keep reports concise without silently
   reducing coverage or imposing arbitrary limits.
 - Evaluate feedback on its merits. Verify assumptions and push back
-  with evidence when appropriate.
+  with evidence when appropriate. For a material disagreement, state
+  the claim, its basis, what it changes and what would change your mind.
 
 ## Engineering
 - Find the natural owner. Check existing solutions, affected callers,
