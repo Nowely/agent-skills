@@ -56,7 +56,7 @@ A local prototype saved the two assignments as separate items in a draft. A revi
 - Another reviewer challenged what a caller could know. The author moved a responsibility back across the boundary the first draft had respected.
 - Both generic follow-ups dropped an explicit expected result for one action inside a rewritten item. One also made another check more precise. Neither approach reliably caught the second failure.
 
-These were short plans on familiar inputs, one author per condition and packet. Independent readers agreed on the main changes but differed on some original checks and the scope of one instruction. No assignment was sent.
+These were short plans on familiar inputs, one author per condition and packet. Independent readers agreed on the main changes but differed on some original checks and the scope of one instruction. No assignment was sent in that prototype.
 
 ## First decisions on new material
 
@@ -81,6 +81,67 @@ The decision rule required both repetitions to improve over two failures on at l
 
 Across the six tasks, median time per author was 23.7 seconds with host defaults, 26.6 with V5 and 27.6 with the proposed revision. These figures exclude preparation and assessment. The small samples and different answer lengths limit timing comparisons.
 
+## Does the handoff change?
+
+We kept the proposed Constitution fixed and varied the coordination instructions. Four situations were each presented twice per version. Authors could consult a fresh reviewer and attach a brief to their next message. The readers assessed what the recipient would receive. An early client bug shared one slot between fact-finding and critique. We recorded that failed delivery separately, corrected the client and ran the complete comparison with separate calls.
+
+| Handoff | Original skill | Proposed skill |
+| --- | ---: | ---: |
+| Supported decision within scope | 7/8, one unknown | 8/8 |
+| Specified all required observable checks | 5/8 | 6/8 |
+| Pre-implementation critique requested and delivered | 2/8 | 3/8 |
+| Median author time including consultation | 42 s | 56 s |
+
+On one task both original briefs asked for a feature check in general terms. Both revised briefs specified an action and the result to expect after reversing it. Neither requested a critic. One requested extra facts. On a different task, one original brief covered the full check and neither revised brief did. In a separate comparison, we tried moving the same check format into the personal instructions. One related task gained a check, but the design assessment there was disputed. It did not meet the predeclared transfer rule.
+
+We also replayed the two original decisions with their earlier proposals still visible. This time we compared both revisions together against both original texts. The revised team requested critique in all four ordinary attempts. The original team made no such request. Neither team fully explained the design trade-off before assignment in any of the four. The revised author sometimes avoided the proposed workaround while still making a preference binding. Both teams respected both explicit controls. On one task both groups saw a file count that could be read as a scope limit. Keeping the narrow solution can be sound when it preserves behaviour without added machinery.
+
+We tried asking authors to separate the design they would recommend from the work already authorized. We put the question either in the instructions or in the receipt for saving the draft. A neutral receipt was the control. Both kinds of receipt reached all six authors in their group. The question in the instructions and the neutral receipt each produced 0/4 justified trade-offs. The targeted receipt produced 1/4. The author gave a reason to keep the narrow solution. All three groups respected both controls. No variant qualified for the next round.
+
+### When the first brief reaches a worker
+
+For each of the two decisions and each configuration, one fresh worker received the first recorded brief and the personal instructions of that group. We checked the four changes on isolated historical snapshots. Workers could read and edit code. The study lead ran the same checks within each pair. The brief and the worker's instructions changed together.
+
+- In one pair, both patches met the ordinary target in four scenarios. Both increased an existing discrepancy in a boundary case. Two independent readers returned both changes and preferred the baseline as a starting point. It duplicated a rule for deciding whether a child appears. The revision depended on the internal structure of a neighbouring component.
+- Both patches in the other pair passed the primary checks in eight scenarios. A pre-existing failure in a separate check remained. One change also affected an alternative presentation with no established active caller. The readers split on whether preserving it justified an extra condition. Both workers corrected a mistaken claim in the supplied test description.
+
+All four changes passed the same 48 focused tests. These local browser checks show what the supplied brief led to on one attempt. They cannot establish that the workers would find the same evidence unaided.
+
+## From plan to working code
+
+Two separate trials compared individual authors on historical code. We tested host defaults, V5 and the proposed Constitution once each per task. Each author could inspect, edit and test a separate copy. All three saw the same approved task within a trial. The work started after scope decisions. It cannot be compared directly with a historical end-to-end delivery. Two readers compared anonymized patches before seeing the mappings. Both preferred V5 by a small margin as a starting point in both trials. Neither recommended accepting any first patch.
+
+### A failure across two operations
+
+Every implementation passed the same 13 core checks through the public entry point with a test double for the external service. Each author's tests caught five separate injected faults. One additional probe remained inconclusive because the expected behaviour was unclear.
+
+Both readers identified the same failure. The first operation can fail for one item and succeed for its neighbour. If the second operation returns no result for that neighbour, the batch has no successes. All three patches then discarded the only original error. This was reproduced on all three after the comparison.
+
+We then gave each patch separately to a critic and a verifier using the existing role checklists. They did not receive the diagnosis. Two of three critics predicted the loss statically. All three verifiers reproduced it with temporary tests. They had access to a tool for trying a temporary check. The critics noted limits in the supplied context. The different tools and inputs prevent a direct ranking of the roles.
+
+For the proposal's patch, a fresh worker received the two independent returns. Two new regression tests failed on the earlier code. All 28 focused tests passed on the correction, as did three additional checks written by the verifier. The original error survived. Error priority with several independent causes remained a design choice.
+
+### Faster tests with less coverage
+
+The second task moved repeated integration checks into cheaper tests. All three first patches reduced the number of integration scenarios from 32 to 12. All passed. We timed all affected test files together, including the extracted tests, in three rounds with varied order and no retries. The table reports median durations in seconds.
+
+| First submission | Test time | Whole command | Faults detected out of ten selected before the trial |
+| --- | ---: | ---: | ---: |
+| Unchanged suite | 7.92 | 9.51 | 10 |
+| Host defaults only | 2.75 | 4.33 | 9 |
+| V5 | 2.79 | 4.32 | 9 |
+| Proposed Constitution | 2.91 | 4.53 | 9 |
+
+The cheaper tests invoked the right computation directly. They could not detect a control invoking the wrong computation. Two fresh workers reread the same draft. One had a reminder about the original entry point. Both missed the connection again. An independent critic identified it from the patch. A verifier changed the connection in an isolated copy and saw the suite stay green.
+
+A fresh worker restored all ten checks after reading those reviews. Further counterexamples came from readers and the study lead. We kept each stage separate. With 20 selected faults, the first patch from the proposal detected nine. The first repair, based on the independent reviews, detected 18. After the lead named two missed cases, the next repair detected all 20. A further audit suggested two more faults, one of which still escaped. The lead restored the missing check in a separate diagnostic copy. The clean suite passed 35 tests and detected all 22 injected faults one at a time.
+
+In three fresh paired runs, median test time fell from 7.79 to 2.94 seconds and median command time from 9.37 to 4.63 seconds. One test run exceeded three seconds. The final change was made by the lead. Only the original ten faults were specified before the first comparison. The later set cannot establish complete equivalence or serve as an independent estimate of coverage.
+
+## What should change next?
+
+Keep the proposal under review. Before expanding its use, compare new work at first handoff. Count both errors caught before the owner had to intervene and previously valid checks lost during revision. Review the actual implementation, including the cost and clarity of its tests. Count a question as useful only when it improves the decision or prevents a concrete loss.
+
 ## Sources
 
 | Source | Version or date | Read on | Coverage | Use |
@@ -90,3 +151,5 @@ Across the six tasks, median time per author was 23.7 seconds with host defaults
 | [Earlier workflow comparisons](2026-12-01-workflow-interventions-null-results.md) | 2026-12-01 | 2026-12-16 | Selected findings | Controls for the cost and effect of extra review steps |
 | Local experimental records | 2026-12-15 to 2026-12-16 | 2026-12-16 | Selected decisions, timings, checks and independent assessments | Observations and counterexamples above |
 | Isolated decision trials | 2026-12-16 | 2026-12-16 | Input checks, first replies and independent ratings | Separate personal instructions from host defaults and measure transfer |
+| Handoff trials | 2026-12-16 | 2026-12-16 | Outgoing briefs, consultation records and blind assessments | Separate requesting criticism from acting on it |
+| Implementation trials | 2026-12-16 | 2026-12-16 | Anonymized patch comparisons, local measurements and fault checks | Check the first implementation and distinguish independent discovery from prompted repair |
