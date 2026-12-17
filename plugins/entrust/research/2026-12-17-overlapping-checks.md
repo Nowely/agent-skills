@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-17
 - **Models & Host:** GPT-6.3 Astra high, fresh Codex app-server sessions with local tools.
-- **Scope:** An exploratory transfer to the public section-counting helper. One verifier per snapshot, one separate worker and two assessments. The assignments and patches were constructed on copies.
+- **Scope:** An exploratory transfer to the public section-counting helper. The first series had one verifier per snapshot, one separate worker and two assessments. The follow-up added two worker continuations in fresh contexts, one verifier and two assessments. The assignments and patches were constructed on copies.
 
 Both verifiers rejected the same deletion with executable evidence. One found a defect in the proposed control. The worker independently kept both scenarios, then introduced a different blind spot in the test itself.
 
@@ -84,3 +84,5 @@ We stopped before trying a more specific question because the ordinary review al
 | --- | --- | --- |
 | Criterion and direction | Stop | A neutral review found the loss. Treat the permission to vary ordinary spaces separately from changes to control characters. |
 | Independent assessments | Qualify | Both supported the verifier’s rejection. The later label probe confirmed a broader allowance in one repair. |
+| Request and privacy checks | Adjust | List the participants of the two exercises separately. The investigator assigned the verifier directly. |
+| Self-assessment and audit | Clarify | The worker tested a tab after repairing its version. The verifier reproduced the missed failure on the submitted version with a carriage return. Neither route tests the coordinator’s response. |
