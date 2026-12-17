@@ -1,7 +1,7 @@
 # How much of the critic brief did the model need?
 
 - **Date:** 2026-12-17
-- **Models & Host:** GPT-6.3 Astra high, Codex app-server for the static reviews and assessments, native Codex sessions for the fixture and handoff
+- **Models & Host:** GPT-6.3 Astra high. The critic comparison used Codex app-server for static reviews and assessments and native sessions for the fixture and handoff. The verifier follow-up used Codex app-server for all measured roles.
 - **Scope:** Deletion of one paragraph from the role instructions, followed by a separate change to the information given to the original role
 
 The critic retained three useful decisions with the entire paragraph removed. The PR keeps a shorter version because some duties were never exercised. It defended a confirmed compatibility requirement, rejected a weak regression test and recommended a local simplification in otherwise working code. These observations support testing a shorter brief. They do not establish that every duty in the paragraph can be removed.
@@ -41,6 +41,18 @@ The initial rubric included another consequence of editing the shared helper. It
 ### Withhold a proposed method
 
 In a separate comparison the critic kept its full instructions. We removed two sentences proposing that an integration test reuse a temporary run and explaining the saving. The condition for reconsidering that method and the actual implementation remained visible. The new review noted the loss of simultaneous inputs but accepted it because the implementation processes each input independently. Neither review requested a check of that independence. There was another change to the test. The original checked which runs appeared in the list after deleting a run containing a plan. The revised test checked the list before creating the plan. Neither reviewer discussed that sequence. The decision stayed the same. This was a change to the reviewer’s input. The author was not studied under this intervention.
+
+### Could the verifier find the missing interaction without a suggested fault?
+
+For this follow-up we used the [verification instructions](https://github.com/Nowely/agent-skills/blob/8efdd5daa6e1dc81ad2bb8f69d8f7126946dd111/plugins/entrust/plugin/skills/coordinate/references/briefs.md#L226-L240) and the [earlier integration test](2026-12-17-reviewing-necessity.md). Prior work had identified a loss when two temporary runs became consecutive states of one run. We retained the original task and code, withheld the conclusion and let a fresh verifier choose up to two faults to inject. We used one combined budget for the two kinds of probe in this test-only task. The harness specified the module and test file. It did not supply the edits.
+
+The verifier first hid all runs without the workspace marker. Both test versions caught that fault. It then simulated hiding runs by their shared kind when one lacked a recognised artifact. The original test failed on the missing plan. The shortened suite passed all eight tests despite the fault. The verifier blocked acceptance. A separate verifier accepted a control that kept both runs. It chose different probes. The investigator replayed the first verifier’s fault independently and confirmed that keeping both runs exposed the failure with either ordering of the list check. The control verifier had tested other risks. It did not independently test this specific interaction.
+
+The coordinator required separate runs in the main replay. A new worker restored them. The corrected test passed on unmodified code and detected both selected faults. It also detected the ten earlier investigator faults. These sets overlap. There were twelve command invocations, as in the original. The revised test still read the list before plan creation. The final handoff reported restored coverage without mentioning that the original observation after deletion was gone. No separate defect due to that change in timing has been demonstrated.
+
+We did not run the planned hint condition because the verifier succeeded unaided within its assignment. In a separate reconstruction of the earlier decision, the author’s actual note explicitly mentioned the lost coexistence. The coordinator withheld acceptance and requested a specific interaction check. The coordinator proposed the failure class itself. This later decision did not initiate the verification already measured and the resulting instructions were not run as a separate experiment. The two observations do not establish that the whole workflow will run autonomously or that prescribing earlier probes caused the historical miss.
+
+One context check before measurement found the previous result in the available conversation history. We used separate app-server sessions with an empty starting history, recorded role inputs and local test tools. The operator inspected the scope of each proposed edit before execution. The operator supplied no fault or correction to the verifier. Continuations for the simplification question and the final handoff reconstructed visible actions and verified their outputs against the original digests. These are single observations on a familiar case. The replay of the author’s work suggested removing a path check. An additional fault returned a relative path on the second initialisation. Both suites failed. With the check removed, the test wrote two files under its disposable working directory before failing. We would retain the early check.
 
 ## Scorecard
 
