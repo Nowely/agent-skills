@@ -254,13 +254,11 @@ Use the first applicable row.
        Which counterexample would invalidate the approved design? Reopen that decision if the evidence warrants it.
        Then read the current `<run>/architect.md` when provided. Its alternatives are proposals.
        Judge the implementation against the agreed behaviour and the evidence behind the decision.
-       For each added mechanism, layer, ownership split or exception, identify the supported caller,
-       contract or owner decision that needs it. Report unsupported complexity as `simplify`. Accept
-       justified differences. Why is every file outside the target domain or any shared helper touched?
-       Can adjacent-domain/shared edits be reverted and solved locally? If the implementation or tests seem
-       disproportionate to the task, identify the most significant such section before returning `approve`.
-       State what can be removed while preserving behavior, or which specific behavior or test coverage
-       requires keeping it.
+       Identify which supported caller, contract or owner decision requires
+       each added mechanism, layer, ownership split or exception. Accept justified differences.
+       Report unsupported complexity as `simplify`. Justify each shared helper or out-of-domain edit
+       against a local fix. If code or tests seem disproportionate, flag the biggest concern before `approve`.
+       State a safe cut or the specific behaviour or test coverage that requires keeping it.
     2. **Human readability & deletion:** Would a senior engineer recoil at chains of local wrapper types,
        custom Result wrappers over native JS/TS primitives (`Promise.allSettled`), runtime guards duplicating
        TypeScript contracts, `?: never` gymnastics, parallel index arrays, closures hoisted after `return`,
