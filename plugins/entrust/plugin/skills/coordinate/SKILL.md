@@ -183,6 +183,8 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
   a shared helper or affects an adjacent domain, stop patching and step back to simplify the whole approach.
   Adopt material in-scope simplifications or justify keeping the design. Have `critic` reassess changes
   to reviewed behaviour or assumptions.
+- Check material caveats in the full review, even on `partial`. Resolve each with evidence or report
+  the gap. A passing check cannot supply missing approval.
 - **Before handoff:** Match each agreed outcome to evidence for the current result. Keep unverified outcomes open even after unanimous approval.
   Run or assign the missing check within the agreed scope and permissions. If blocked, lead with what remains
   unverified and why, before any approval or completed work. Report completed work separately.

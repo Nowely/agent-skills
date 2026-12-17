@@ -29,12 +29,15 @@ into the user's request block:
      outside the worker’s authority until the owner chooses it. Before implementation, show the owner both
      outcomes on an input the affected caller can produce, or state that the benefit is hypothetical.
      Include the consumer,
-     **default unflagged call** and expected call/perf budget, exact target files and approved placement
+     **default unflagged call** and expected call/perf budget (mark an unspecified budget unknown),
+     exact target files and approved placement
      (never downgrade it to an optional new file), verbatim edits where applicable, and explicit exclusions
      (including dropped legacy options after a pivot). For a public interface, reference the approved
      plan’s consumer example, including its expected observable result.
    - **Proposed:** Name the coordinator’s implementation choices. The worker may replace them while
-     preserving the required behavior.
+     preserving the required behavior. If a different method alone would trigger rework, cite the source
+     requiring that method under **Required**. Approval of an outcome alone fixes neither the suggested
+     method nor an example location. Honour every explicitly approved placement.
      Mark each precaution you inferred as a **coordinator assumption** here and under **Design**
      in `plan.md`. Name what it protects and what evidence would change it. If relaxing it could
      affect a supported caller, put the dependency under **Check-only hypotheses** and verify it
@@ -121,8 +124,10 @@ diagnosis before sketching. Check any material shared premise against the source
 If it fails, reframe the problem. Flag remaining disagreements in your concise sketch
 (at most 3 KB) in `<run>/architect.md`.
 
-- Start from the original goal. If an unconfirmed constraint adds complexity, check what the
-  simplest design without it changes on a supported input, even if it would need approval.
+- Start from the original goal. If an unconfirmed constraint adds complexity, compare the simplest
+  design without it on one supported input, even if it would need approval. In the sketch show the
+  user and action, what they would lose, what code disappears and which obligation would make that
+  loss a defect. If the priority could change the choice and has no source, leave it open.
   Keep confirmed guarantees. Show distinct viable designs or explain what ruled the others out.
   Consider minimal change, reuse, a single natural owner or a different boundary. Renaming or rearranging a solution adds no alternative.
 - For each, show the ordinary call or user action, what each unit owns and reuses, and when this option
@@ -147,11 +152,19 @@ If it fails, reframe the problem. Flag remaining disagreements in your concise s
    Withhold your preferred solution. For an unconfirmed constraint, trace who depends on it and what keeping it
    costs. The architect checks what relaxing it would change. Each independently recommends the
    design they would maintain. Draft in parallel. Keep proposals conditional on unresolved premises.
+   If a precaution adds complexity, each includes one comparison in their own draft.
+
+   | One supported input | Compared outcomes | Grounds for rejection |
+   | --- | --- | --- |
+   | User and action | What changes for them without the constraint? What code disappears? | Cost to preserve the outcome and the requirement that justifies it, or the open priority |
+
    Before opening `architect.md`, record your proposal in `plan.md` separately from approved decisions.
    Once both drafts are ready, exchange proposals and 1–2 key interfaces. Keep the originals.
-   If both assume the same unresolved restriction, supply the missing alternative or rule it out with evidence.
-4. **Challenge each other.** Include viable alternatives from the analyst and their consequences.
-   Use the same real input and constraints for every option. Each participant
+4. **Challenge each other.** Start with the result each would reject. If both rely on the same
+   unconfirmed restriction, vary only that assumption. Keep all other constraints fixed.
+   Compare the missing alternative or rule it out with evidence.
+   Include viable alternatives from the analyst and their consequences.
+   Use the same real input and constraints for every option under each assumption. Each participant
    gives the strongest case for each alternative, a weakness of their own design and evidence that would
    change their recommendation. Weigh behaviour, ownership, consistency, compatibility, readability,
    cost of the next change and how failures will be detected.
@@ -179,8 +192,9 @@ real input. What changes for a supported user or caller, and which code becomes 
   A side effect alone does not establish a requirement to prevent it.
 - Run available checks within scope before asking the owner. If every answer leads to the same
   material outcome within scope, decide yourself.
-- Draft each unresolved material trade-off and proposed scope change under **Owner choices** in
-  `plan.md`. Use the draft in the message to the owner.
+- Carry each unresolved material trade-off and proposed scope change from **Design** into
+  **Owner choices** in `plan.md` and use that draft in the approval request. Keep the same affected
+  users and outcomes unless evidence rules out the original choice.
   Show what each option changes, what justifies the recommended option’s cost and when the alternative wins.
   If preservation adds complexity, name what it protects. Separate facts from predictions. Ask about each
   independent scope change separately. If the preferred design needs permission, recommend it before
@@ -199,7 +213,8 @@ Preserve confirmed guarantees throughout. If a confirmed need justifies the cost
 trade-off without asking for the same approval again.
 
 **Given the evidence now, which design would you choose?** Compare viable options against those
-guarantees before authorizing more implementation. Use the first applicable row.
+guarantees before authorizing more implementation. Exclude options that violate a confirmed guarantee.
+Use the first applicable row.
 
 | Finding | Next action |
 | --- | --- |
@@ -210,7 +225,10 @@ guarantees before authorizing more implementation. Use the first applicable row.
 
 ### `verifier`
 - Inputs: raw user goal, `<run>/contract.md` when present (preserving `Status` and provenance: verified facts may inform checks of existing behavior and verbatim owner-confirmed decisions are binding; never enforce open choices or analyst recommendations from a `draft`/`gaps` contract as required), final tree path, required checks—no worker commentary.
-- Compare each check with the source decision. If it could pass while the required behaviour fails, identify the missed case. Check it within scope or return the gap as `unknown`.
+- Compare each check with the source decision. If it could pass while the required behaviour fails,
+  identify the missed case. Check it within scope or return the gap as `unknown`. For a suspect condition,
+  use one of the failure probes below to isolate it in the consumer's actual context. Would the test
+  still pass if that part of the condition were removed?
 - Run the applicable checks scoped in the brief (mark non-applicable items `N/A` with reason; never expand
   past the agreed check depth):
   1. Inventory of **tracked and untracked** changes (VCS status and diff against base, e.g. `git status --short` + `git diff`, or the equivalent for other VCSes).
@@ -287,7 +305,7 @@ Carry unaffected work forward. Reopen a check if a later change invalidated its 
 - **Diagnosis:** <for design comparisons, outcome, possible cause, what would disprove it, shared assumptions checked and evidence>
 - **Design:** <when needed, proposal → choice and grounds, alternatives, dissent, revisit condition and check>
   - **Coordinator assumption:** <if any, precaution → what it protects → evidence that would reopen it>
-- **Owner choices:** <material consequences → source settling the priority or draft for the owner>
+- **Owner choices:** <material consequences for the same users as in Design → source settling the priority or draft for the owner>
   - <if open, recommendation and why → cost vs. alternative → what the owner needs to decide>
 - **Team:** <approved model and effort per direct role, explicit owner limits with scope and usage, if any>
 - **Active:** <role and handle per running direct agent, or none>

@@ -7,10 +7,10 @@ forensics remain in the repository references and release notes.
 
 ### Changed
 
-- For material choices in `coordinate`, the coordinator and architect independently diagnose the problem and compare designs before approval. When an unconfirmed constraint adds complexity, the coordinator checks who needs it and what it costs, and the architect checks what would change without it. Only checks may proceed on an unresolved choice.
+- For material choices in `coordinate`, the coordinator and architect independently diagnose the problem and compare designs before approval. For a costly assumption, each shows who would lose what without it and which obligation would rule out the simpler option. Only checks may proceed on an unresolved choice.
 - `coordinate` distinguishes acceptance criteria from comparisons of unconfirmed assumptions. When revising a brief, it explicitly replaces the old criterion and withdraws dependent checks. On the first diff it checks the source of costly constraints and compares the simpler option.
-- `coordinate` explains what justifies a recommendation’s cost and when the alternative would win. It checks facts before asking the owner about unresolved trade-offs and decides equivalent technical options within scope.
-- `verifier` probes contract failures and checks for lost coverage when tests are reduced or replaced. Before assigning a repair, `coordinate` decides whether to check a missing fact, ask the owner, change direction or keep the design. It resolves both `critic` and `verifier` blockers before the first handoff.
+- `coordinate` keeps the same affected users and outcomes in the approval request. It explains the cost of the recommendation, checks facts before asking about open priorities and lets the worker replace proposed methods within agreed constraints and placement.
+- `verifier` probes risky conditions in the consumer context and checks for lost coverage when tests change. Before handoff, `coordinate` resolves review and verification blockers and follows up material caveats even in a partial review. It reports remaining gaps separately from completed work.
 - `rnd` adds lean study guardrails: check prior null results first, favor structural changes over prose tuning, keep candidate wording task-neutral, verify baselines fail before comparing variants, measure delivered artifacts end to end, and pre-approve `critic of direction` for auto-triggered Checkpoints.
 - `retro` extends `Checkpoint` (`critic of direction`) to trigger on consecutive null rounds, ceiling baselines, or budget limits and return an explicit `continue` / `narrow` / `stop` gate verdict.
 
