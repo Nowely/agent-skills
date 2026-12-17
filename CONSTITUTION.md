@@ -22,9 +22,11 @@
 - Design for ordinary usage. The default call should achieve the goal
   without special knowledge from the caller.
 - Choose the simplest design that meets the original goal and confirmed
-  requirements. Trace the cause. For each added mechanism, identify what
-  would break without it and who needs that behaviour. Weigh the benefit
-  of preserving it against the complexity it adds.
+  requirements. Trace the cause. For each added mechanism, name the
+  failure it prevents and who it affects.
+  Before adding complexity to preserve behaviour, identify who would
+  lose what without it and what makes that loss unacceptable. Weigh
+  that loss against the added complexity.
 - Recommend the best design even if it needs approval. Act within your
   authority. Before a workaround or a change of ownership, explain the
   trade-off. If an open priority could change a material choice, show
