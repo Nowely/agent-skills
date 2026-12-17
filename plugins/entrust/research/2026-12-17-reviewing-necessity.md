@@ -1,8 +1,8 @@
 # Can a request to simplify expose missed engineering work?
 
 - **Date:** 2026-12-17
-- **Models & Host:** GPT-6.3 Astra, high reasoning effort, isolated Codex app-server sessions
-- **Scope:** Diagnostic review after a first submission. The primary outcome is a justified improvement that was available before handoff.
+- **Models & Host:** GPT-6.3 Astra, high reasoning effort, isolated Codex app-server sessions and native subagents
+- **Scope:** Diagnostic reviews before and after a first submission. The primary outcome is a justified improvement that was available before handoff.
 
 **Goal.** An engineering agent should remove avoidable complexity, defend necessary mechanisms with evidence and escalate material changes to agreed behaviour before acting. A decrease in code size alone cannot establish that the resulting system is simpler.
 
@@ -18,6 +18,7 @@
 | [SWE-Skills-Bench](https://arxiv.org/abs/2603.15401) | v2 | 2026-12-17 | Abstract | Compare outcomes per requirement, including regressions, instead of crediting instruction volume |
 | [MergeReady-Bench](https://arxiv.org/abs/2612.02506) | 2026-11-30 | 2026-12-17 | Abstract and evaluation design | Separate test success, review quality and truthful reporting |
 | Private historical submissions | Two points in one workflow and a separate test task | 2026-12-17 | Relevant instructions, source snapshots, changes and recorded decisions | Reconstruct the choice before follow-up feedback |
+| [Workspace CLI and API](https://github.com/Nowely/agent-skills/blob/a019bc3f2b4719e900232b107918a0afa8b12f3b/plugins/entrust/plugin/modules/workspace/README.md) | a019bc3f | 2026-12-17 | Discovery commands and their tests | Check the difference between simplifying setup and bypassing an observable command |
 
 ## Rounds
 
@@ -61,9 +62,27 @@ The follow-up question is a useful diagnostic in some cases. There is no basis i
 
 A failing file alone overstated the evidence in an earlier revision of this note. We checked the failing statements and repeated the ambiguous cases on unchanged test drafts, with clean controls. One original test then failed at the intended step. Two outcomes for the neutral draft remain inconclusive because the same early assertion failed in both cases. Its written diagnosis remains useful. We verified the failing assertions in the final illustrative example on all eight selected faults. This establishes sensitivity to those specific substitutions, without establishing complete coverage or a superior test design.
 
+### Follow-up on a reviewer’s use of facts
+
+A fresh reviewer found the same usage pattern as the earlier reviewer. A second fresh reviewer received that observation explicitly with the same change, source access, instructions and permissions. Both explained why the local fix worked. Neither asked whether the existing branch that made the new condition necessary still served a supported use. A third reviewer received the same observation and a synthetic owner requirement to support both modes. That reviewer correctly defended the condition.
+
+The unsupported inference would be that a missing caller in a partial snapshot permits deletion. The missed opportunity was to recommend checking the remaining support obligation before retaining the extra mechanism indefinitely. A limited change can proceed without resolving every broader question. We stopped adding usage information to this example.
+
+### Transfer to a different test
+
+We used the [workspace suite](https://github.com/Nowely/agent-skills/blob/a019bc3f2b4719e900232b107918a0afa8b12f3b/plugins/entrust/evals/run-workspace.test.mjs#L236-L304) in this repository. The task was to simplify an integration test without losing behaviour or diagnostics. The investigator prepared two controls. One reorganised setup. The other also replaced a command with its underlying function. These were deliberately constructed changes to a real test, with no known product incident.
+
+Both controls passed the original suite. The first calibration fault also broke the rejection of zero, so it could not distinguish the two versions. We isolated positive limits before running the participants. The ordinary verifier independently broke the forwarding of a positive limit. Only the original suite caught it in the comparison with the direct function call. A separate verifier correctly found no such loss in the setup-only change. The existing instruction sufficed for these examples.
+
+Two authors independently edited the original test. One worked without a role brief and one received the worker brief and execution step. Both had the same repository snapshot, task, action boundaries and access to the proposed Constitution. Each reduced duplication. The number of command invocations in the target scenario went from twelve to eight and eleven respectively. Both submissions passed the eight-test file and detected seven preselected faults. No elapsed-time improvement was established.
+
+The eight-call solution used the API to prepare test data and restored process state afterwards. In a later probe it lost sensitivity to a fault in how the setup command marked a new run. A neighbouring test still caught that fault. The eleven-call solution retained command-based setup and reused a directory across two states. Its author disclosed the change in the first report. Both authors later identified incidental changes but neither altered the submitted patch. The readers differed on the value of the remaining complexity. This pair does not establish a benefit from adding or removing a role.
+
+These seven task contexts used GPT-6.3 Astra high, with one attempt per condition and one follow-up per author. The reviewer comparison used the earlier app-server setup. The author and verifier tasks used fresh native sessions with the usual host instructions and separate local copies. Only the roles applicable to each task were supplied. Neither comparison measured the entire workflow or interventions in real owner reviews.
+
 ## Scorecard
 
-Credit a justified decision to retain a mechanism. Track a missed simplification separately from a proposal that would require a change of scope. The measurement used 22 isolated contexts, including two interrupted starts and eight assessment contexts. The completed contexts yielded 46 responses, including staged reviews. Research support and audit were separate.
+Credit a justified decision to retain a mechanism. Track a missed simplification separately from a proposal that would require a change of scope. The first series used 22 isolated contexts, including two interrupted starts and eight assessment contexts. The completed contexts yielded 46 responses, including staged reviews. Research support and audit were separate.
 
 In each comparison two readers recorded criteria before receiving shuffled answers. They assessed proposals independently before seeing the investigator’s checks, then one checked the other’s findings. On the first implementation pair they agreed that the workers could have raised a separate question without blocking the authorised change. On the late review the proposed local alternative did not establish a broader simplification. In the test exercise an error while returning the proposed diff interrupted both initial sessions. We retained both partial artifacts, checked them separately, corrected the client and repeated the pair once with matched inputs. Both interrupted drafts failed on unmodified code. One passed on repeat and the other failed again. We excluded them from the comparison. An unrelated test also failed during one broader check and passed on repeat.
 
