@@ -9,6 +9,19 @@ and flat distilled `research/*.md` sit under `plugins/entrust/`. Historical `res
 older entries are archived in git history at commit
 [`e9c9038`](https://github.com/Nowely/agent-skills/tree/e9c90386a8e051736c03fa0a21d8eb1a931e8e62/plugins/entrust/research).
 
+## E249. Static critic replies exceeded the return budget in a review pilot
+
+**Observed on isolated Codex app-server sessions.** The return contract in
+`plugin/skills/coordinate/references/briefs.md` asks for at most 3–4 KB in plain Markdown.
+Seven of eight static replies across the four pairs in [the review pilot](research/2026-12-17-critic-ablation.md)
+exceeded 4,096 UTF-8 bytes. A separate static reply using the final 63-word passage was 4,358 bytes.
+All nine reviews received the return contract. The exercise retained complete replies, with no truncation or demonstrated loss at
+handoff. It did not measure routine use.
+
+**Check next.** Establish which limit and unit the receiving workflow actually needs. Compare the
+delivered byte count with the full saved review on a normal handoff. Verify that a shorter return
+still carries the decision, evidence, qualifications and next action before changing the contract.
+
 ## E248. Two read-profile typo cases expect a handshake when the CLI rejects the configuration
 
 **Observed on macOS with a prerelease Codex CLI.** The same four of 15 cases in `evals/fidelity.test.mjs`
