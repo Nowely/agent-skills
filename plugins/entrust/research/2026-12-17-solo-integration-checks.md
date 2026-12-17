@@ -31,6 +31,27 @@ The later checks used local components, a simulated data source and an in-memory
 
 A useful next test would ask whether an author notices an unresolved change to the user experience before writing code. Keep the required outcome and implementation authority fixed. Include a control where the change was explicitly requested.
 
+### Did the original problem statement settle the scope?
+
+We inspected the archived first decision from the draft condition and ran three fresh assignments under the same Constitution. The archived and new authors could inspect the same 21 files and use the same local checks. The archived author had reported the absence of the secondary panel before editing. The new runs stopped at first delivery.
+
+| Input | Observation before the first edit | First result |
+| --- | --- | --- |
+| Archived summary | Identified the missing panel and planned to support both paths | Added the panel |
+| Also the original description of the user’s problem | Identified why the panel was absent and planned to support both paths | Added the panel |
+| Also a trace of initial outputs, component presence and calls | Distinguished the main task from other uses. Did not state a choice about the secondary panel | Kept the panel absent and added an exception to the mode |
+| Same trace and an explicit decision to add the panel | Named the required extension | Implemented it without asking again |
+
+All four submissions passed the eleven common synthetic examples. Both assessors considered multiple readings of the original request plausible. The trace condition preserved the existing boundary, but the author did not explain why. The explicit control tested compliance. It cannot demonstrate independent discovery.
+
+### Did the extra exception protect the boundary?
+
+On a copy of the trace submission the investigator removed only the exception. The internal mode changed. Visible output and the observed component groups matched on all 18 fixtures. The existing display condition already kept the panel absent on the tested path.
+
+We then used the explicitly requested extension as a maintenance check. Adding only the display condition to the version with the exception left the panel hidden on all seven secondary fixtures. Without the exception the same edit matched the control’s visible output and group counts on all 18. Keeping one decision about display made the later change easier in this example. This does not rule out an unseen caller that relies on the internal difference.
+
+The trace submission still showed the previous value during the simulated pause and carried its mode into a second item. The author given just the additional problem description avoided both outcomes. One run per condition cannot separate an input effect from ordinary variation. No general instruction change follows from this comparison.
+
 ## Scorecard
 
 | Part | Disposition | What mattered |
