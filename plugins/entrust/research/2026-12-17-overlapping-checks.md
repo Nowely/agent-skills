@@ -52,6 +52,22 @@ The helper keeps headings with different internal spaces distinct. A later examp
 
 Keep the two original scenarios. When simplifying the comparison itself, check what different outputs it now treats as equal. Increasing the number of faults alone would not ensure that the changed comparison was challenged. This pilot did not compare instructions, measure real owner interventions or justify a mandatory new step. No changes to the helper or its tests shipped.
 
+### Could an ordinary final check catch the loss?
+
+A follow-up reconstructed the worker’s state before its first answer. A fresh worker received the assigned task, its visible comments, a condensed record of 34 operations, the working patch and the same source files. The investigator checked all 34 original response digests before reducing the history. The worker saw neither the original handoff nor the follow-up. It received an explicit request to finish the review and could try one more fault.
+
+| Condition | Action |
+| --- | --- |
+| Ordinary final review | Identified the problem in its first progress message. Removed both whitespace transformations, restored the recipe test and checked the literal heading in the direct test. A tab substitution failed on the original and the repaired tests. |
+| Same review with permission to vary ordinary internal spaces | Restricted the transformation to ordinary spaces. A change to their number passed, while a carriage return failed. No request to approve the same choice again. |
+| Existing verifier on the unrepaired submission | Independently replaced a space in the heading with a carriage return. The original test failed and both submitted files passed on the faulty helper. The verifier withheld acceptance. |
+
+The investigator replayed the same 18 probes on both worker results and checked three further character substitutions. Both versions tolerated wider numeric padding, detected the previous numeric faults and caught a tab, a carriage return and a nonbreaking space in the tested heading. Only the version with explicit permission allowed the doubled ordinary space. These observations refer to the tested inputs. The workers each tried one additional fault themselves.
+
+One assessor noticed that the permission applied only to titles. The control worker’s comparison collapsed ordinary spaces in status labels too. In a later replay, doubling a space in a status label failed both original files and passed both control files. The investigator narrowed the allowance to the title in the first worker’s repair. That copy tolerated the title variation and detected the label change. This demonstrates a change in test sensitivity. The practical importance of the label spacing was unspecified.
+
+We stopped before trying a more specific question because the ordinary review already found the loss. This does not isolate a prompt effect. A fresh context, condensed history and a distinct review opportunity all differed from the original uninterrupted work. The verifier saw a furnished patch on a separate route. Whether a coordinator would request and act on that check without help remains open. Keep the existing instructions for now.
+
 ## Scorecard
 
 | Review | Disposition | Basis |
@@ -61,3 +77,10 @@ Keep the two original scenarios. When simplifying the comparison itself, check w
 | Two assessments | Adjust | Both initially saw a possible case for accepting the control. Both revised their judgment on seeing the path evidence. The file-name probe and final targeted checks came later. |
 | Request and privacy checks | Adjust | The missing file-name probes on the investigator’s two alternatives were run separately. Both caught that fault. The safe-deletion question remains open. |
 | Self-assessment and audit | Adjust | Distinguish the nine different faults tried before delivery from the eleven calls that included repeats. Record the actual timing of the investigator’s checks. |
+
+### Pre-delivery replay scorecard
+
+| Review | Disposition | Basis |
+| --- | --- | --- |
+| Criterion and direction | Stop | A neutral review found the loss. Treat the permission to vary ordinary spaces separately from changes to control characters. |
+| Independent assessments | Qualify | Both supported the verifier’s rejection. The later label probe confirmed a broader allowance in one repair. |
