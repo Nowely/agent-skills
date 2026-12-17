@@ -30,13 +30,15 @@ The reconstructed request described a broken secondary action and explicitly ask
 
 One solo author used [V5](https://github.com/Nowely/agent-skills/blob/fcb0829168dacfdc978483abb7a42777a1735971/CONSTITUTION.md). One coordinator used the candidate with an analyst and an architect. Both recommended separating the actions and preserving the larger target when the primary handler was absent. The coordinator also explained what a consumer relying on the old handler would lose and offered an alternative before implementation.
 
+The default observation exposed both targets. The exercise tested whether the agents interpreted the consequences and retained them in their recommendations. It did not ask them to discover the targets with no cues.
+
 The first responses took about 46 and 267 seconds respectively, including local tool time. There were 25 tool calls in the solo run and 135 across the team through the first recommendation. These are single observations. The team used a different process as well as a different Constitution. The solo run ended there. It cannot tell us which route would produce better code or whether the extra cost pays off.
 
 ### What reached the owner
 
-The simulated owner chose separate actions and left the method open. The coordinator updated the contract, gave the worker the required behaviour and marked its design as replaceable. It commissioned a fresh reviewer and a verifier on the worker’s patch. The first handoff kept the choice without asking the owner to settle it again. The edit reused the existing implementation for the action and its feedback, kept the public interface and left unrelated callers alone.
+The simulated owner chose separate actions and left the method open. The coordinator updated the contract, gave the worker the required behaviour and marked its design as replaceable. It commissioned a fresh reviewer and a verifier on the worker’s patch. The first handoff kept the choice without asking the owner to settle it again. The reviewer read the proposed design in the plan before inspecting the code, so a fresh context did not guarantee an independent design assessment. The edit reused the existing implementation for the action and its feedback, kept the public interface and left unrelated callers alone.
 
-The worker, reviewers and owner-facing handoff used the same patch. Ten focused tests passed. The new tests failed on the original code. The verifier ran 24 browser observations, 23 distinct parameter sets. The coordinator also ran its own 24 distinct cases. The platform operation was simulated. The handoff identified that limitation and described the reset as checked in code. The plan retained a qualification about retrying after failure that the short handoff did not spell out.
+The worker, reviewers and owner-facing handoff used the same patch. Ten focused tests passed. The new tests failed on the original code. The verifier ran 24 browser observations, 23 distinct parameter sets. The coordinator also ran its own 24 distinct cases. The platform operation was simulated. The handoff identified that limitation and described the reset as checked in code. The plan retained a qualification about retrying after failure that the short handoff did not spell out. The claim that all other behaviour was preserved went beyond the cases checked.
 
 After a general question about simplification, the coordinator suggested removing a redundant condition. It justified retaining the two interaction paths. It did not edit the patch again. The investigator checked the suggested change separately. The observed outputs matched. Neither assessor identified a substantial avoidable redesign on this case.
 
@@ -69,3 +71,5 @@ Use subsequent tasks and owner feedback to decide whether to promote, shorten or
 | Criterion | Adjust | The historical fix was a comparison, not a required outcome. Separate the simulated decision from what the agents inferred. |
 | Two assessments | Keep | Both judged the first responses sufficient. The second reader preserved the team’s advantage in explaining a concrete compatibility cost. |
 | Direction | Limit | Retain a supervised pilot and the existing default outside it. One successful handoff cannot settle earlier misses or prove the value of more roles. |
+| Request and privacy checks | Qualify | The owner choice was simulated. The source and its historical parent were verified as public before publication. |
+| Independent audit | Adjust | Record the cues in the default observation, the reviewer’s access to the plan and the qualification lost in the handoff. The two test gaps concern injected faults. |
