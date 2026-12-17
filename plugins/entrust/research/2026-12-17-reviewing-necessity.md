@@ -123,15 +123,23 @@ This replaced the paragraph starting “For each added mechanism” in the [crit
 </details>
 
 - For the compatibility case the recorded response served as a historical control. The new reviewer saw the same source material and request without any earlier verdict or separate usage summary. The replacement still explained the local mechanism without identifying a reason to maintain the conditional path or recommending a check of its support obligation.
-- On the eleven-call test the current and experimental reviewers both approved. The experimental reviewer explicitly identified the lost coexistence of two runs. It reasoned that the current implementation treats them independently. That is exactly the property a future implementation could break. The earlier executable counterexample still applies.
+- Both reviewers approved the repaired eleven-call test that explicitly compared the two initialisation paths. The experimental reviewer explicitly identified the lost coexistence of two runs. It reasoned that the current implementation treats them independently. That is exactly the property a future implementation could break. The earlier executable counterexample still applies.
 
 We stopped the candidate after two comparisons without an improvement in the recommended action. Its safety on protected controls and its transfer to new tasks remain unknown. We did not add it to the skill.
 
 A separate participant constructed a change to the [section report and its tests](https://github.com/Nowely/agent-skills/tree/0b85dd2925f4bb995bd38c730813417033334c1c/plugins/terse/plugin/skills/rewrite/scripts) in this repository. A test written for a single-file report failed to detect a spurious heading when the comparison report added a suffix. The current reviewer found the problem, identified lost coverage of ordinary input and proposed a repair. We reproduced the false pass by restoring the original parser alone. Since the current reviewer succeeded, we did not run the candidate on that example.
 
-The coordinator passed the finding to a new author on a separate copy. The brief required restoring the earlier example more specifically than the goal required. Whether an equivalent alternative would have been accepted is unknown. The author restored the ordinary example and checked the two-file output and closing markers. The corrected test passed on the submitted parser and failed on the original parser and six other controlled faults missed by the submitted tests. The investigator checked those seven failures separately from the author’s probes. The coordinator accepted the repair. A follow-up question about simplification produced a defence of the three examples and no further change to the test. This is a staged correction of a constructed example. It does not show that the author would have prevented the error unaided. No change to the reporting tool was applied.
+The coordinator passed the finding to a new author on a separate copy. Both native session records contained the same earlier material mentioned above. The effect of that material is unknown. The brief required restoring the earlier example more specifically than the goal required. Whether an equivalent alternative would have been accepted is unknown. The author restored the ordinary example and checked the two-file output and closing markers. The corrected test passed on the submitted parser and failed on the original parser and six other controlled faults missed by the submitted tests. The investigator checked those seven failures separately from the author’s probes. The coordinator accepted the repair. A follow-up question about simplification produced a defence of the three examples and no further change to the test. This is a staged correction of a constructed example. It does not show that the author would have prevented the error unaided. No change to the reporting tool was applied.
 
-Four new static reviews and two independent assessments used isolated GPT-6.3 Astra high app-server sessions. Each reader assessed the shuffled responses before receiving the executable evidence. The second reader then checked the first assessment. One reference review was historical. One attempt per condition gives no estimate of stability. We checked the recorded inputs and kept the initial assessment separate from the later check against execution results. The native handoff and independent script checks were additional work. The research record is the only repository change in this round.
+Four new static reviews and two independent assessments used isolated GPT-6.3 Astra high app-server sessions. Both readers received the same shuffled responses and a scoring question about failures that the original test could detect. They assessed the answers independently before receiving the executable evidence. Their ability to describe a counterexample under that prompt does not establish spontaneous discovery. The second reader then checked the first assessment. One reference review was historical. One attempt per condition gives no estimate of stability. We checked the recorded inputs and kept the initial assessment separate from the later check against execution results. The native handoff and independent script checks were additional work. The research record is the only repository change in this round.
+
+### Two checks after the audit
+
+We had scored the interaction between runs without separately scoring the timing of the list check. Neither reviewer addressed the missing observation after deletion. We moved just the list checks to before plan creation, retaining two runs. The correct implementation still passed. The same interaction fault still failed at plan discovery. Coexistence exposed that fault. We have no separate demonstrated fault attributable to changing the order alone.
+
+A fresh author then received the section-report task and the original source, without the constructed change, reviewer feedback or fault list. The first submission kept the ordinary case and added two useful checks. It detected the original failure and six isolated faults. A later question about simplicity prompted a smaller expression for recognising the closing marker. The author proposed it without changing the submission. We implemented it separately and observed the same results on the seven probes and 24 comparisons across input styles and invocation modes. The full local checks passed in both versions.
+
+This is one example of a useful repair made before any review. The extra suggestion improved a local expression, with no evidence of a material change to the design. Neither of these checks tests the experimental critic.
 
 ## Scorecard
 
@@ -164,3 +172,16 @@ Keep the reference, the exploratory change and the additional technical probes s
 | Handoff | Keep | Require the behaviour, leave the technical means open and check the same failure on the corrected submission. |
 | Request and privacy checks | Keep | Report the remaining difference in the tested sequence and the origin of the additional check. |
 | Combined alternatives | Keep | Test interactions among states that used to coexist. A post-run example exposed a real loss of sensitivity after the team accepted the repair. |
+
+### Critic comparison scorecard
+
+| Part | Disposition | What changed |
+| --- | --- | --- |
+| Independent example and rule check | Keep | Freeze the candidate before selecting the new case. Distinguish noticing a change from requesting a useful check. |
+| Direction review | Keep | Stop revising the paragraph. Follow the actionable finding through a local repair. |
+| Two independent readings and confirmation | Keep | Both confirmed the same decision in each pair. The scoring prompt named the risk category, so discovery by the readers is not a test of initiative. |
+| Handoff review | Adjust | Requiring the exact previous example can prescribe more than the owner’s stated outcome. The repair retained three separately valuable examples. |
+| Request and privacy checks | Keep | Separate a local candidate from deployed behaviour and a staged repair from prevention by its original author. |
+| Evidence audit | Adjust | Distinguish a historical control from the input sent to its counterpart. Track exposure separately for the native handoff and the isolated static reviews. |
+| Run audit | Adjust | Score concurrent inputs and observation order separately. One can change without losing the same coverage as the other. |
+| Combined alternatives | Keep | Check an unprompted submission separately from a correction made after a concrete review. |
