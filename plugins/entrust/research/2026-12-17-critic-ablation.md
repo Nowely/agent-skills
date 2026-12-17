@@ -54,6 +54,28 @@ We did not run the planned hint condition because the verifier succeeded unaided
 
 One context check before measurement found the previous result in the available conversation history. We used separate app-server sessions with an empty starting history, recorded role inputs and local test tools. The operator inspected the scope of each proposed edit before execution. The operator supplied no fault or correction to the verifier. Continuations for the simplification question and the final handoff reconstructed visible actions and verified their outputs against the original digests. These are single observations on a familiar case. The replay of the author’s work suggested removing a path check. An additional fault returned a relative path on the second initialisation. Both versions failed under that fault. With the check removed, the test wrote two files under its disposable working directory before failing. We would retain the early check.
 
+### Would the critic question an existing option?
+
+We reused the saved static review with the [63-word paragraph](https://github.com/Nowely/agent-skills/blob/fae3da8e50b78b4d1585b88be859fdf4b56a5c49/plugins/entrust/plugin/skills/coordinate/references/briefs.md#L257-L261) and moved the option definition into a hypothetical earlier version for a fresh review. Applying either patch produced the same 16 files byte for byte. Both critics received all 220 lines of the shared module. We kept the task, role, tools and authority fixed. The diff, visibility of the definition and potential compatibility cost changed together.
+
+Both critics recommended using the prepared export instead of recomputing progress and dependencies. The first would drop the newly introduced option. The second left the existing definition alone without establishing whether anyone else needed it. A third reviewer first saw only the final code and proposed removal, then approved the existing call after seeing the history. A fourth protected an explicit compatibility commitment. Existing support can justify retaining the API without requiring this caller to use it. One observation per condition cannot separate the effects of history, presentation and variation between reviewers.
+
+The coordinator followed the second recommendation. The worker changed the command and its test on a copy. A follow-up question about simplification produced no further change. A reconstruction using the coordinator’s messages and the worker’s first return requested independent verification. The worker grouped the diffs with the test results. The coordinator gave a path under the test directory where the patch did not exist. The patch itself was included in the reconstruction. The investigator checked the requested scenarios separately. This was not a completed team sign-off.
+
+On six successes the incoming and revised commands produced identical output and files, including on a base without the option. All three rejected the invalid input and passed their respective fifteen tests. A separate simulated consumer exercising the promised option detected its removal. The snapshot cannot establish that an external consumer exists.
+
+### Which regression did the replacement test stop detecting?
+
+The critic proposed replacing the refusal input. The worker checked the saved file more strictly but no longer exercised refusal with an empty waiting list. The investigator injected two independent faults after the reviews. One printed a hint before refusing a conflicting export. The other guarded the existing file only when the list was nonempty. The latter actually overwrote the fixture in the faulty copy. The intact command refused the write.
+
+| Test on a copy | Premature output | Missing protection when the list is empty |
+| --- | --- | --- |
+| Incoming test | Missed | Detected |
+| Revised test | Detected | Missed |
+| Both inputs in the same test | Detected | Detected |
+
+The earlier implementation follow-up also missed the second fault on replay. The combined check adds one command invocation and reuses the same fixture and assertions. It passed on both intact bases. This was an investigator repair. The example code and tests remain outside the product. A useful next measurement is whether a reviewer can preserve the old input’s distinct protection before receiving the fault.
+
 ## Scorecard
 
 The two assessments used the same shuffled answers without revision labels and explicit questions about each failure mode. The supplied facts and wording of an answer could still reveal a condition. The readers first judged the answers against explicit criteria, then received execution results. The second reader checked the first assessment. Agreement about the practical outcomes does not establish that the models reasoned identically.
