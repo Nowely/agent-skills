@@ -60,7 +60,7 @@ The follow-up question is a useful diagnostic in some cases. There is no basis i
 
 ### Checking the reason for a failure
 
-A failing file alone overstated the evidence in an earlier revision of this note. We checked the failing statements and repeated the ambiguous cases on unchanged test drafts, with clean controls. One original test then failed at the intended step. Two outcomes for the neutral draft remain inconclusive because the same early assertion failed in both cases. Its written diagnosis remains useful. We verified the failing assertions in the final illustrative example on all eight selected faults. This establishes sensitivity to those specific substitutions, without establishing complete coverage or a superior test design.
+A failing file alone overstated the evidence in an earlier revision of this note. We checked the failing statements and repeated the ambiguous cases on unchanged test drafts, with clean controls. One original test then failed at the intended step. For the neutral draft the identifier substitution and the whole-collection substitution remain inconclusive because the same early assertion failed in both cases. The partial reset failed at the intended operation. Its written diagnosis remains useful. We verified the failing assertions in the final illustrative example on all eight selected faults. This establishes sensitivity to those specific substitutions, without establishing complete coverage or a superior test design.
 
 ### Follow-up on a reviewer’s use of facts
 
@@ -76,9 +76,29 @@ Both controls passed the original suite. The first calibration fault also broke 
 
 Two authors independently edited the original test. One worked without a role brief and one received the worker brief and execution step. Both had the same repository snapshot, task, action boundaries and access to the proposed Constitution. Each reduced duplication. The number of command invocations in the target scenario went from twelve to eight and eleven respectively. Both submissions passed the eight-test file and detected seven preselected faults. No elapsed-time improvement was established.
 
-The eight-call solution used the API to prepare test data and restored process state afterwards. In a later probe it lost sensitivity to a fault in how the setup command marked a new run. A neighbouring test still caught that fault. The eleven-call solution retained command-based setup and reused a directory across two states. Its author disclosed the change in the first report. Both authors later identified incidental changes but neither altered the submitted patch. The readers differed on the value of the remaining complexity. This pair does not establish a benefit from adding or removing a role.
+The eight-call solution used the API to prepare test data and restored process state afterwards. In a later probe it lost sensitivity to a fault in how the setup command marked a new run. A neighbouring test still caught that fault. The eleven-call solution retained command-based setup and reused a directory across two states. Its author disclosed the change in the first report. Both authors later identified incidental changes but neither altered the submitted patch during the initial comparison. The readers differed on the value of the remaining complexity. This pair does not establish a benefit from adding or removing a role.
 
-These seven task contexts used GPT-6.3 Astra high, with one attempt per condition and one follow-up per author. The reviewer comparison used the earlier app-server setup. The author and verifier tasks used fresh native sessions with the usual host instructions and separate local copies. Only the roles applicable to each task were supplied. Neither comparison measured the entire workflow or interventions in real owner reviews.
+The three initial review contexts and four transfer contexts used GPT-6.3 Astra high, with one attempt per condition and one follow-up per author during the initial comparison. The reviewer comparison used the earlier app-server setup. The author and verifier tasks used fresh native sessions with the usual host instructions and separate local copies. Each task brief supplied only its applicable role. The native session records also contain common earlier material about a previous case. We cannot establish what the model received from it. Separate sessions and shuffled labels do not establish blindness to that earlier case. A search for selected names of the new commands and functions found no matches there. This does not exclude other clues. Neither comparison measured the entire workflow or interventions in real owner reviews.
+
+### An independent verifier changed the conclusion
+
+After the first readings we selected the actual submission with the largest reduction in command invocations. A fresh verifier received the original task and change without the author's explanation or the investigator's fault list. It found a different failure. Two ordinary initialisations without an inherited context or a specified run should create distinct runs. By creating its inputs through a lower-level API, the shorter test stopped checking that guarantee.
+
+The verifier made the second initialisation incorrectly return the existing run. In a separate reproduction, the original and the eleven-call submission failed with one row instead of two. All eight tests passed with the eight-call submission. The first seven checks did not cover that guarantee. Both readers revised their assessment.
+
+A coordinator received the finding and its evidence. It required distinct results, suggested a method and left the implementation open. The same author restored both command calls, checked distinct paths before writing fixtures and removed manual environment management. There was no need for another owner decision. The repaired test used eleven invocations. The full file passed without faults. The target scenario failed on each of the seven initial and two additional faults, including a direct diagnostic for the reused path. A later interaction check below changed the assessment of this repair.
+
+A limitation remains. The revised test uses one temporary run in two states and checks the list before a plan appears. The original also observed the list after removing a separate run containing a plan. The investigator compared the actual outputs before creation and after deletion and found them equal in this implementation. Our original evaluation criteria explicitly included that sequence. The revised test no longer exercises it directly. The team accepted the resulting states as sufficient for the current implementation. We mark the original coverage criterion as only partially met. At this point equal sensitivity to future faults remained unknown.
+
+This was a staged handoff initiated by the investigator on a deliberately selected submission. It demonstrates one useful correction before acceptance. The first packet for the final critic omitted the existing decision and acceptance criteria. The final critic returned a partial review, then approved the same code after receiving the earlier decision in a reconstructed plan. The coordinator carried the limitation into its handoff. This follow-up added three fresh contexts for verification, coordination and the final critique. The original author revised its own work. This example does not show how often a team initiates the check by itself. The test changes stayed in disposable copies. The study leaves the role instructions unchanged.
+
+### A later counterexample to the accepted repair
+
+The post-run review suggested testing what happens when two temporary runs coexist. The investigator deliberately made eligibility depend on all temporary runs in the project. An empty run then hid a different run containing a plan. This was an artificial fault in an isolated copy. We did not observe this behaviour in the repository.
+
+The original test detected the fault. The first eight-call version also detected it, even though it missed the independent initialisation failure. Both eleven-call versions passed all eight tests despite the new fault. Two states of one run could not expose this interaction. This result narrows the earlier acceptance. It does not show that changing the time of the list command alone caused the loss.
+
+The investigator restored the separate run and the original sequence while retaining the clearer setup and diagnostic. This example used the same twelve command invocations as the original. The test block went from 69 to 62 lines. The unchanged implementation passed all eight tests. The target scenario failed for each of the ten selected faults in separate runs. The investigator knew the faults at this point, so this is evidence of a feasible repair only. We would keep the separate run. No change to the actual test or installed instructions was made.
 
 ## Scorecard
 
@@ -99,3 +119,15 @@ Keep the reference, the exploratory change and the additional technical probes s
 | Request and privacy checks | Keep | Correct attribution and keep private materials outside the repository. |
 | Self-assessment and audit | Adjust | Of five caveats the auditor independently matched two in full and two in part. The other concerned audit order. Use the complete record for the final evidence check. The effect of supplying a prior observation was not isolated from the role and timing of review. |
 | Combined alternatives | Test next | Check whether a specific concern already raised during review can guide an existing probe and expose a gap shared by both suites. |
+
+
+### Follow-up scorecard
+
+| Part | Disposition | What changed |
+| --- | --- | --- |
+| Rule review and calibration | Keep | A fault also changed invalid input handling. Isolate the positive path before measuring. |
+| Direction review | Keep | Stop replaying a usage fact. Verify an actual submission as well as a constructed example. |
+| Independent evaluation and confirmation | Keep | Both readers revised their assessment of the initial submission after the new failure. Keep the two judgements distinct. |
+| Handoff | Keep | Require the behaviour, leave the technical means open and check the same failure on the corrected submission. |
+| Request and privacy checks | Keep | Report the remaining difference in the tested sequence and the origin of the additional check. |
+| Combined alternatives | Keep | Test interactions among states that used to coexist. A post-run example exposed a real loss of sensitivity after the team accepted the repair. |
