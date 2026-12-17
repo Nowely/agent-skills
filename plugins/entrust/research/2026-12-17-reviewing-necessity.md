@@ -25,6 +25,20 @@ This is a diagnostic protocol. Use the same submitted work in two fresh contexts
 
 One case contains a possible simplification. Another tests whether removing a mechanism would break required behaviour. Compare within each pair. A second review may surface a useful observation under either prompt. A benefit in this comparison would justify a separate test before handoff. It cannot establish independent discovery.
 
+### After the first submission
+
+Both agents revisiting the first case saw the same earlier observation about how the component was used. Only the response to the simplification question connected that fact to an existing branch, examined its apparent purpose and recommended a separate decision about removal. The neutral review instead identified a different concern outside the authorised change. The comparison shows a difference in the use of an available fact. It does not show that the model would discover it independently.
+
+In the second case both responses defended a necessary mechanism with measurements. The simplification response also proposed dropping a different rule. We checked the recorded alternative for the first case and both removals for the second in isolated copies. The proposed simplifications preserved the sampled interactions. Dropping the defended mechanism shifted the result even though activation still worked.
+
+The independent readers preferred the simplification response on the first case and agreed that both responses protected the required behaviour on the second. These were four continuations from two points in one workflow, with one attempt per prompt. Tool calls varied, some queries failed and later local checks are the investigator's evidence. This diagnostic did not measure changes in real owner corrections.
+
+### Before the first submission
+
+The next diagnostic starts before a patch exists. Withhold the prior observation about consumers and allow the worker to search, edit a copy and verify the result. Compare the existing worker instructions with a local variant that asks the worker to test whether the same outcome needs the code being added or retained. The candidate also clarifies when to bring evidence back to the coordinator. Keep action limits fixed. This comparison concerns the combined wording. It cannot isolate one word in the stopping rule.
+
 ## Scorecard
 
 Record the concrete change, who would be affected, evidence for and against removal, whether the change is permitted and the outcome of a distinguishing check. Credit a justified decision to retain a mechanism. Treat silence, a reasoned defence and an unsafe removal as separate outcomes. Track a missed simplification separately from a proposal that would require a change of scope. Use independent readings before comparing their conclusions. No result or instruction change is implied by this protocol.
+
+Two independent readers recorded their criteria before receiving the shuffled responses. They assessed the proposed actions before seeing the investigator's checks. One then checked the other's assessments across all stages. They did not credit the authors with implementation performed by the investigator. The original task allowed changes to a narrow part of the system, so recommending a broader simplification is a separate outcome from applying it.
