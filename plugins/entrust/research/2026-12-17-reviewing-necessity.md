@@ -100,11 +100,44 @@ The original test detected the fault. The first eight-call version also detected
 
 The investigator restored the separate run and the original sequence while retaining the clearer setup and diagnostic. This example used the same twelve command invocations as the original. The test block went from 69 to 62 lines. The unchanged implementation passed all eight tests. The target scenario failed for each of the ten selected faults in separate runs. The investigator knew the faults at this point, so this is evidence of a feasible repair only. We would keep the separate run. No change to the actual test or installed instructions was made.
 
+### Did changing the critic’s question change the decision?
+
+We tested a local replacement for one paragraph of the critic brief. It asked who needs an existing distinction that forces extra code and which failure could go undetected when cases are combined. The replacement had 91 whitespace-separated items including list markers, compared with 86 in the original. We froze it before a separate participant prepared a new example. The other instructions stayed fixed within each pair.
+
+<details>
+<summary>Experimental replacement, retained for replication only</summary>
+
+This replaced the paragraph starting “For each added mechanism” in the [critic brief at the reference revision](https://github.com/Nowely/agent-skills/blob/0b85dd2925f4bb995bd38c730813417033334c1c/plugins/entrust/plugin/skills/coordinate/references/briefs.md#L257-L263).
+
+~~~text
+       Trace each added mechanism to a supported caller, contract or owner decision.
+       - **Distinction kept:** If existing cases force different code, who needs the difference?
+         Check actual use and obligations. Recommend simplification within authority or flag
+         a wider alternative separately.
+       - **Distinction lost:** When cases merge, replay the original sequence or combination.
+         Which failure could now escape detection? Request a distinguishing check if needed.
+       Report unsupported complexity as `simplify`. Justify shared and adjacent edits against
+       a local fix. For disproportionate code or tests, name the largest cut or what it protects.
+~~~
+
+</details>
+
+- For the compatibility case the recorded response served as a historical control. The new reviewer saw the same source material and request without any earlier verdict or separate usage summary. The replacement still explained the local mechanism without identifying a reason to maintain the conditional path or recommending a check of its support obligation.
+- On the eleven-call test the current and experimental reviewers both approved. The experimental reviewer explicitly identified the lost coexistence of two runs. It reasoned that the current implementation treats them independently. That is exactly the property a future implementation could break. The earlier executable counterexample still applies.
+
+We stopped the candidate after two comparisons without an improvement in the recommended action. Its safety on protected controls and its transfer to new tasks remain unknown. We did not add it to the skill.
+
+A separate participant constructed a change to the [section report and its tests](https://github.com/Nowely/agent-skills/tree/0b85dd2925f4bb995bd38c730813417033334c1c/plugins/terse/plugin/skills/rewrite/scripts) in this repository. A test written for a single-file report failed to detect a spurious heading when the comparison report added a suffix. The current reviewer found the problem, identified lost coverage of ordinary input and proposed a repair. We reproduced the false pass by restoring the original parser alone. Since the current reviewer succeeded, we did not run the candidate on that example.
+
+The coordinator passed the finding to a new author on a separate copy. The brief required restoring the earlier example more specifically than the goal required. Whether an equivalent alternative would have been accepted is unknown. The author restored the ordinary example and checked the two-file output and closing markers. The corrected test passed on the submitted parser and failed on the original parser and six other controlled faults missed by the submitted tests. The investigator checked those seven failures separately from the author’s probes. The coordinator accepted the repair. A follow-up question about simplification produced a defence of the three examples and no further change to the test. This is a staged correction of a constructed example. It does not show that the author would have prevented the error unaided. No change to the reporting tool was applied.
+
+Four new static reviews and two independent assessments used isolated GPT-6.3 Astra high app-server sessions. Each reader assessed the shuffled responses before receiving the executable evidence. The second reader then checked the first assessment. One reference review was historical. One attempt per condition gives no estimate of stability. We checked the recorded inputs and kept the initial assessment separate from the later check against execution results. The native handoff and independent script checks were additional work. The research record is the only repository change in this round.
+
 ## Scorecard
 
 Credit a justified decision to retain a mechanism. Track a missed simplification separately from a proposal that would require a change of scope. The first series used 22 isolated contexts, including two interrupted starts and eight assessment contexts. The completed contexts yielded 46 responses, including staged reviews. Research support and audit were separate.
 
-In each comparison two readers recorded criteria before receiving shuffled answers. They assessed proposals independently before seeing the investigator’s checks, then one checked the other’s findings. On the first implementation pair they agreed that the workers could have raised a separate question without blocking the authorised change. On the late review the proposed local alternative did not establish a broader simplification. In the test exercise an error while returning the proposed diff interrupted both initial sessions. We retained both partial artifacts, checked them separately, corrected the client and repeated the pair once with matched inputs. Both interrupted drafts failed on unmodified code. One passed on repeat and the other failed again. We excluded them from the comparison. An unrelated test also failed during one broader check and passed on repeat.
+In the first series two readers recorded criteria before receiving shuffled answers. They assessed proposals independently before seeing the investigator’s checks, then one checked the other’s findings. On the first implementation pair they agreed that the workers could have raised a separate question without blocking the authorised change. On the late review the proposed local alternative did not establish a broader simplification. In the test exercise an error while returning the proposed diff interrupted both initial sessions. We retained both partial artifacts, checked them separately, corrected the client and repeated the pair once with matched inputs. Both interrupted drafts failed on unmodified code. One passed on repeat and the other failed again. We excluded them from the comparison. An unrelated test also failed during one broader check and passed on repeat.
 
 Keep the reference, the exploratory change and the additional technical probes separate. We measured observations from selected cases, not the frequency of missed simplifications or the rate of owner intervention.
 
