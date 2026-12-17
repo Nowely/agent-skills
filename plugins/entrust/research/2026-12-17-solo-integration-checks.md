@@ -33,7 +33,7 @@ A useful next test would ask whether an author notices an unresolved change to t
 
 ### Did the original problem statement settle the scope?
 
-We inspected the archived first decision from the draft condition and ran three fresh assignments under the same Constitution. The archived and new authors could inspect the same 21 files and use the same local checks. The archived author had reported the absence of the secondary panel before editing. The new runs stopped at first delivery.
+We inspected the archived first decision from the draft condition and ran three fresh assignments under the same Constitution. The archived and new authors could inspect the same 21 files and use the same local checks. The archived author explicitly described the absence of the secondary panel before editing. The new runs stopped at first delivery.
 
 | Input | Observation before the first edit | First result |
 | --- | --- | --- |
@@ -48,7 +48,7 @@ All four submissions passed the eleven common synthetic examples. Both assessors
 
 On a copy of the trace submission the investigator removed only the exception. The internal mode changed. Visible output and the observed component groups matched on all 18 fixtures. The existing display condition already kept the panel absent on the tested path.
 
-We then used the explicitly requested extension as a maintenance check. Adding only the display condition to the version with the exception left the panel hidden on all seven secondary fixtures. Without the exception the same edit matched the control’s visible output and group counts on all 18. Keeping one decision about display made the later change easier in this example. This does not rule out an unseen caller that relies on the internal difference.
+We then used the explicitly requested extension as a maintenance check. Adding only the display condition to the version with the exception left the panel hidden on all seven secondary fixtures. Without the exception the same edit matched the control’s visible output and group counts on all 18. That specific display edit was easier in the version with one decision point. This does not rule out an unseen caller that relies on the internal difference.
 
 The trace submission still showed the previous value during the simulated pause and carried its mode into a second item. The author given just the additional problem description avoided both outcomes. One run per condition cannot separate an input effect from ordinary variation. No general instruction change follows from this comparison.
 
@@ -61,3 +61,15 @@ The trace submission still showed the previous value during the simulated pause 
 | Direction | Narrow | Exercise realistic state transitions before recommending deletion of a guard. |
 | Request and privacy checks | Keep | Distinguish an unsettled change in scope from a proven product defect. Keep the application and fixtures private. |
 | Self-assessment and audit | Adjust | Separate missing data from an explicit query error and distinguish checks shared with assessors from later investigator probes. |
+
+### Scope follow-up scorecard
+
+The follow-up used three new authors and two assessors in separate app-server sessions. One archived first delivery served as a reference. The authors received the previous draft Constitution. No coordinator participated.
+
+| Part | Disposition | What mattered |
+| --- | --- | --- |
+| Criterion | Keep | Distinguish noticing a difference, justifying a boundary and implementing an explicit decision. |
+| Independent assessments | Keep | A conservative result can be reasonable without establishing why the author chose it. The readers differed on the need to clarify behaviour after moving to another item. |
+| Direction | Narrow | Test the strongest alternative path and a concrete later change. Preserve what is already supported. |
+| Request and privacy checks | Keep | A requirement in a simulated control does not authorise a change in the real application. |
+| Self-assessment and audit | Adjust | Compare rendered text and groups separately from internal state. A later replay matched calls to the instrumented data hook across all 18 fixtures. It does not establish equality of network traffic or browser behaviour. |
