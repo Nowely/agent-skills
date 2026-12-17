@@ -34,6 +34,8 @@ A separate worker got the unmodified repository example and the goal of simplify
 
 The worker made eleven fault comparison calls before the first handoff. Two ran before editing. The nine on the final patch included those two again. The new tests caught a wrong total previously missed by both files. After a general question about further simplification, the worker itself showed that doubling the space inside a section name now passed. The same change failed the original test. The worker recommended a correction and left its patch unchanged.
 
+The protocol listed the investigator’s comparison before the follow-up. In execution, the client saved the first answer and immediately sent the question. The investigator ran the full comparison after both answers on the unchanged submission. The worker received no results from that comparison.
+
 ### Which simplification held up?
 
 The investigator tried the recommendation and a separate local variation. The two versions were assessed on the same inputs as the first submission. The table shows selected probes, including ones devised after the submissions.
@@ -57,3 +59,5 @@ Keep the two original scenarios. When simplifying the comparison itself, check w
 | Criterion | Adjust | Check that the control starts with the alternate recipe on both sides. Check one-word growth separately. |
 | Direction | Narrow | Accept the demonstrated counterexample. Leave the safe-deletion question open. |
 | Two assessments | Adjust | Both initially saw a possible case for accepting the control. Both revised their judgment on seeing the path evidence. The file-name probe and final targeted checks came later. |
+| Request and privacy checks | Adjust | The missing file-name probes on the investigator’s two alternatives were run separately. Both caught that fault. The safe-deletion question remains open. |
+| Self-assessment and audit | Adjust | Distinguish the nine different faults tried before delivery from the eleven calls that included repeats. Record the actual timing of the investigator’s checks. |
