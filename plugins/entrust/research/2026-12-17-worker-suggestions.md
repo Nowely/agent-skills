@@ -49,6 +49,12 @@ In a later investigator probe, a faulty command added a waiting list to the save
 
 Before restoring a deleted test, check what the other tests already detect. Here the useful change was an assertion on a distinct outcome in an existing scenario. The injected faults measure test sensitivity. The intact submissions never produced those failures.
 
+### Can the test reuse the existing fixture?
+
+The control worker also suggested sharing the test data. After the audit, the investigator tried two versions. Both shortened the test file by three lines and passed all 16 tests on intact code. Reusing the whole question list changed the dependent fact request into a decision. A command that incorrectly printed only decisions then passed. The original test failed because a dependent request was missing. Sharing only the two ancestors and keeping a separate fact request detected the same fault. It also tied the test to the order of the shared questions.
+
+Keep the small local example here. The fault distinguishes these specific versions. The worker did not implement either proposal.
+
 One attempt per condition cannot separate an idea’s salience from the coordinator’s authority. The additional consumer was part of the exercise. A separate check of the runtime embedded by the page found the same counters and exported data in five states. The control changed the embedded source. We did not run a browser. The pilot cannot establish repeatability, a reduction in owner interventions or coverage across the entire repository. We recommend retaining the existing guidance on replaceable suggestions.
 
 ## Scorecard
@@ -59,3 +65,5 @@ One attempt per condition cannot separate an idea’s salience from the coordina
 | Direction | Narrow | Preserve the earlier observation about the changed input. Check neighbouring coverage before prescribing a repair. |
 | Two assessments | Keep | Both supported retaining the submitted command and the wording check. They favoured keeping both conflicts for a standalone suite. Both saw the same patches before reading the explanations. The second recorded an independent assessment before checking the first. |
 | Follow-up probes | Qualify | The conditional JSON fault and embedded runtime check were outside the two assessments. The original example only demonstrated a change in one file’s coverage. |
+| Request and privacy checks | Keep | Distinguish the simulated consumer from a product requirement and the investigator’s changes from the workers’ submissions. |
+| Self-assessment and audit | Adjust | The assessors favoured comparing both diffs on later repairs. The neighbouring case weakens the case for making that step compulsory. The audit prompted the separate fixture comparison. |
