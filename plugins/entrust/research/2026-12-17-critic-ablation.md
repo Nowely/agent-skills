@@ -66,6 +66,8 @@ On six successes the incoming and revised commands produced identical output and
 
 ### Which regression did the replacement test stop detecting?
 
+**Later scope check.** The [existing export case in another suite](2026-12-17-worker-suggestions.md#what-the-neighbouring-test-changes) catches the empty-list overwrite missed by the revised test below. The table measures the selected file alone.
+
 The critic proposed replacing the refusal input. The coordinator required the new case and asked to retain existing checks. The worker saw both instructions, checked the saved file more strictly and dropped refusal with an empty waiting list. The worker’s claim that coverage had been preserved was too broad. The investigator injected two independent faults after the reviews. One printed a hint before refusing a conflicting export. The other guarded the existing file only when the list was nonempty. The latter actually overwrote the fixture in the faulty copy. The intact command refused the write.
 
 | Test on a copy | Premature output | Missing protection when the list is empty |

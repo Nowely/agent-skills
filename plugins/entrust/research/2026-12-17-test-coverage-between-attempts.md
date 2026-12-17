@@ -6,6 +6,8 @@
 
 The task started without this test. It looked entirely new in the final patch, even though a repair had already replaced one of its inputs. Showing the change between attempts led one verifier to demonstrate the loss. This is a reason to test how coordinators pass evidence to reviewers. The role instructions stayed fixed for this first comparison. The proposed next step is to have the coordinator supply both the cumulative diff and the change since the preceding attempt when a repair revises tests. Use the supported behaviour to decide which checks matter.
 
+**Later correction.** The [follow-up with the neighbouring export test](2026-12-17-worker-suggestions.md#what-the-neighbouring-test-changes) found that the revised file and the existing case together detected all three replayed overwrite faults. The loss below is specific to one test file. This evidence does not justify restoring the previous input or making the proposed handoff mandatory.
+
 ## Sources
 
 | Source | Use |
