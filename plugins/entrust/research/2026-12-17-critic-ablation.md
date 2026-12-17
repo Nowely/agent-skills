@@ -66,7 +66,7 @@ On six successes the incoming and revised commands produced identical output and
 
 ### Which regression did the replacement test stop detecting?
 
-The critic proposed replacing the refusal input. The worker checked the saved file more strictly but no longer exercised refusal with an empty waiting list. The investigator injected two independent faults after the reviews. One printed a hint before refusing a conflicting export. The other guarded the existing file only when the list was nonempty. The latter actually overwrote the fixture in the faulty copy. The intact command refused the write.
+The critic proposed replacing the refusal input. The coordinator required the new case and asked to retain existing checks. The worker saw both instructions, checked the saved file more strictly and dropped refusal with an empty waiting list. The worker’s claim that coverage had been preserved was too broad. The investigator injected two independent faults after the reviews. One printed a hint before refusing a conflicting export. The other guarded the existing file only when the list was nonempty. The latter actually overwrote the fixture in the faulty copy. The intact command refused the write.
 
 | Test on a copy | Premature output | Missing protection when the list is empty |
 | --- | --- | --- |
@@ -107,3 +107,15 @@ The follow-up used ten isolated app-server contexts, including two evaluators. O
 | Direction review | Keep | Stop the hint condition. Examine the decision to request evidence separately from its execution. |
 | Request and privacy checks | Keep | State who selected the case, who chose the fault and which observations came from reconstructed histories. |
 | Audit | Adjust | Report both cues in the reconstructed choice. Distinguish derived inventories from later scans, and the recovered interaction from the unverified observation after deletion. |
+
+### Existing option and refusal coverage
+
+The follow-up reused one archived review and used eight new app-server contexts with thirteen replies. Three reviewers examined a hypothetical history, an explicit commitment or the final code before the history. The remaining five contexts covered the coordinator, the worker, a reconstructed handoff and two assessments. The second assessor recorded a judgment before reading the first. Both saw the same source material. The later overwrite probe was outside their packet.
+
+| Part | Disposition | What mattered |
+| --- | --- | --- |
+| Criterion and direction | Keep | Distinguish the caller’s need from the compatibility promise. Check source delivery. Stop varying wording once the recommendation can be tested in code. |
+| Independent assessments | Adjust | One credited a cautious edit boundary in part. The other gave no credit for checking continued need. We retain the safe edit and mark the separate investigation missing. Neither the new nor the archived critic described the effect of embedding the shared code in the page. |
+| Request and privacy checks | Keep | Identify the status of the independent check and separate the local repair from the work delivered by participants. |
+| Self-assessment | Adjust | The audit supported six of seven answers. The answer on first-hand reading was partial. Full source delivery was verified, but a truncated transcript display limits claims about manual inspection. |
+| Audit | Keep | Trace the recommendation, the assignment and the actual deletion separately. The assignment did not require dropping the older input. The patch was provided inline despite the incorrect path in the handoff. |
