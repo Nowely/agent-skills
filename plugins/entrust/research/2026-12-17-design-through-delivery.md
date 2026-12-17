@@ -15,6 +15,8 @@
 | [Review of the draft](https://github.com/Nowely/agent-skills/pull/185#issuecomment-7799452815) | 2026-12-17 | 2026-12-17 | Relevant proposals | Distinguish transfer, test sensitivity and reconsideration |
 | Private case records and local checks | 2026-12-17 | 2026-12-17 | Selected source and transcript passages, programmatic checks of all measured turns | Trace decisions, compare patches and check coverage |
 | Archived tasks and independent assessments | 2026-12-17 | 2026-12-17 | Selected source snapshots, local observations and paired readings | Check transfer and counterexamples |
+| [Follow-up candidate](https://github.com/Nowely/agent-skills/commit/d9f5741926864e9fc8c2f1474614e4b9f7cb357d) and [Constitution](https://github.com/Nowely/agent-skills/commit/3c75b991058b6cdf084bb3786a6376d4c74fdcc3) | d9f57419 | 2026-12-17 | Changed instructions, review inputs and paired assessments | Conditional checks of the design exchange, delegation and review |
+| Private follow-up records | 2026-12-17 | 2026-12-17 | Recorded stages, selected passages and executable probes | Match first messages against later decisions, briefs and coverage limits |
 
 ## Rounds
 
@@ -36,6 +38,18 @@ The submitted suites detected a full rollback of the two narrow implementations.
 
 A critic recorded the setup limitation in the full review. The handoff omitted it. One independent review remained partial because a named artifact could not be reopened, even though its contents were available inline. Later measurements cannot supply that missing approval.
 
+### Follow-up on the published candidate
+
+We returned to the same pair of preliminary designs before the participants had challenged each other. Each received only their own draft first. We varied the design and exchange instructions, then the rest of the workflow, then the Constitution. This tests what happens to an existing observation. It cannot establish independent discovery.
+
+Only the reference response explicitly offered the original choice to the owner. None of the three changed configurations did. In one, both participants explicitly discussed the relevant alternative and its consequences. The owner was then offered a different comparison. Both the reference and the full candidate respected an explicit guarantee in a separate control. One attempt per condition and a stronger reference response than in the previous exercise leave the direction of any general effect unknown.
+
+After a simulated owner decision, all eight briefs preserved the primary outcome. Two were replacements after the owner changed priorities. The readers agreed that the full candidate allowed equivalent methods within assigned implementation boundaries. Two fresh workers interpreted the respective briefs as intended. Their first proposed actions followed examples in the briefs. We did not observe them challenging a bad assignment or implementing a patch in this follow-up.
+
+In a separate replay of a partial review, the revised workflow retained a coverage caveat in the plan with either Constitution. The next verification assignment focused on other missing evidence. The verifier reported an unavailable observation rather than claiming success. We stopped before final delivery. A separate local check again exposed the faulty condition by changing one test setup, without adding a test.
+
+Keep the instructions provisional. The evidence supports distinguishing freedom within the brief from freedom to question its boundaries. It does not show that the extra comparison improves the first recommendation.
+
 ## Scorecard
 
 The experimental client recorded 89 completed contexts and 185 turns, including 20 assessment contexts. Organisational and audit roles were counted separately. The cases are few and deliberately selected. No real owner intervention rate was measured.
@@ -49,3 +63,13 @@ The experimental client recorded 89 completed contexts and 185 turns, including 
 | Privacy | Only aggregate observations, limitations and workflow decisions are included. |
 
 The next comparison should vary one exchange between the coordinator and architect while holding their initial designs and available evidence fixed. Track the affected user, observable outcome and source of priority through approval and the actual brief. Count unnecessary questions and violations of explicit guarantees separately.
+
+### Follow-up scorecard
+
+The follow-up used 22 measured contexts and 62 turns, including four assessment contexts. Preparation, oversight and audit were separate. Both independent readings preceded cross-checking. Readers assessed the owner messages before seeing the briefs or subsequent discussion records.
+
+| Question | Disposition |
+| --- | --- |
+| Did the same choice survive? | Only in the reference on the open input. The readers differed on the completeness of the surrounding explanation. Do not claim improvement. |
+| Did the brief leave the method open? | The readers credited discretion within the assigned area. A separate reading questioned how far the worker could change responsibility across components. Keep the distinction. |
+| Was the review risk addressed? | The caveat survived in the revised plans. No targeted check of that condition was assigned in the observed next step. Final closure is unknown. |
