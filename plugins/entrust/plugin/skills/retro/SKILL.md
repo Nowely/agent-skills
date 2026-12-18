@@ -18,8 +18,8 @@ while `Corpus` stores its private run under `<state>/retro/<date>-<slug>/` (`<co
 
 | Route | When | Steps |
 |---|---|---|
-| Checkpoint | mid-run zoom-out after a round (regressions half of findings or more, or a planned checkpoint) to pause local tweaks and assess direction | confirm `critic of direction` (or reuse prior approval), read `rounds.md`, plan, rule/marks, and skill; return ranked hypotheses and wait before another pass |
-| Run | post-run audit of the active session (e.g. from `rnd` step 8), or a past session the user named | active session: run `request reader`, write `answers.md`, run `auditor` and accepted lenses, `scorecard.md`, `privacy reader`; past session: [audit.md](references/audit.md#past-session-retro) |
+| Checkpoint | mid-run zoom-out when any [stop trigger](#checkpoint-and-run-audit) fires | start `critic of direction` (`default` on triggered Checkpoint if covered by plan approval, else pause and offer), read `rounds.md`, plan, rule/marks, and skill; return a binding `continue` \| `narrow` \| `stop` verdict with ranked hypotheses and wait before another pass |
+| Run | post-run audit of the active session (e.g. from `rnd` step 8), or a past session the user named | `L1`–`L2` / narrow `Change`: [Lightweight Run](references/audit.md#lightweight-run); `Create` / major `Change` / `L4`: Full `Run` (`request reader`, `answers.md`, `auditor`, accepted lenses, `scorecard.md`, `privacy reader`); past session: [audit.md](references/audit.md#past-session-retro) |
 | Corpus | multi-session feedback across local Claude Code sessions (attaching linked Codex worker rollouts, not standalone native Codex sessions); runs only on explicit user request, never unprompted by an agent | agree scope and wait for `"go"`, build corpus, run `timeline`/`process`, `source reader` batches (open coding), axial coding, optional `recoder`, `refuter`, `quotes`, `privacy reader`, return report |
 | Measure | process telemetry (`process.json`) of one in-progress Claude Code session without building a corpus | `retro.mjs measure [--session <id>] --out <run dir>` |
 
@@ -36,11 +36,11 @@ coordinator summary, never the expected answer), and runs no edits or external m
 
 | Agent | Runs when | Start | Tier | Brief |
 |---|---|---|---|---|
-| `request reader` | `Run` (active or past session) | default | top | [audit.md](references/audit.md#the-request-reader) |
-| `auditor` | `Run` (active or past session) | default | cheap | [audit.md](references/audit.md#the-auditor) |
-| `evidence` | `Run`: the work ran sessions under a pre-registered rule | offer | top | [audit.md](references/audit.md#lenses) |
-| `combinations` | `Run`: the auditor's table lists a thing dropped on judgement | offer | top | [audit.md](references/audit.md#lenses) |
-| `critic of direction` | `Checkpoint`: regressions >= 50% of a round's findings or planned zoom-out; `Run`: `evidence` and `from zero` conditions both hold | offer | top | [audit.md](references/audit.md#lenses) |
+| `request reader` | `Run` (active Lightweight/Full or past session) | default | top | [audit.md](references/audit.md#the-request-reader) |
+| `auditor` | Full `Run` (active or past session) | default | cheap | [audit.md](references/audit.md#the-auditor) |
+| `evidence` | Full `Run`: the work ran sessions under a pre-registered `L4` rule | offer | top | [audit.md](references/audit.md#lenses) |
+| `combinations` | Full `Run`: the auditor's table lists a thing dropped on judgement | offer | top | [audit.md](references/audit.md#lenses) |
+| `critic of direction` | `Checkpoint`: any [stop trigger](#checkpoint-and-run-audit) fires; Full `Run`: `evidence` and `from zero` conditions both hold | default (`Checkpoint`) / offer (`Run`) | top | [audit.md](references/audit.md#lenses) |
 | `source reader` | `Corpus`: one per session (or per task in a long one), batches <= 6 | default | cheap | [Reading a corpus](#reading-a-corpus) |
 | `recoder` | `Corpus`: one per session (or per task in a long one), batches <= 6, when corpus has > 1 unit (session or task) and axial coding surfaces cross-unit modes not checked across every unit | offer | cheap | [Reading a corpus](#reading-a-corpus) |
 | `refuter` | `Corpus`: one per cluster of findings | default | top | [audit.md](references/audit.md#the-refuter) |
@@ -51,21 +51,27 @@ overrides none.
 
 ## Checkpoint and Run audit
 
-- **Checkpoint:** If prior plan approval already covers `critic of direction`, start it (`top` tier) now; otherwise
-  pause the edit loop before launching it, show the round's regression counts from `rounds.md`, and offer
-  `critic of direction` (`top` tier) for confirmation first. Give it `rounds.md`, each iteration diff and fresh-reader
-  output, the user's messages, the plan, any rule and marks, and finally the skill text (never `answers.md`). Present
-  its ranked hypotheses to the user and wait before starting another edit pass.
-- **Run (active session):** Start `request reader` first and record its findings (when an editing caller such as `rnd`
-  applies edits, it re-runs its format/gate checks, `dispositions reader` if new dispositions appear, targeted
-  `fresh reader` when edits add or alter a rule or trigger, repo checks, and `request reader` on the updated delivery
-  before sealing—never in parallel with `auditor`; pause for user word before applying any departure from an agreed
-  plan, or leave it unapplied and carry it into the report). Only after the last change and all post-edit checks finish,
-  write `answers.md` in the run directory from memory without opening files; then start `auditor` (without sharing
-  `request reader`'s return) and any accepted `Run` lenses that start alongside it. After `auditor` finishes, for any
-  post-auditor lens whose row says `after the auditor returns` (`combinations`) and whose condition holds, start it if
-  pre-accepted or offer it if not declined; recount any touched results, update `scorecard.md` after all lenses finish,
-  and run `privacy reader` on any material entering a repository record (in the repository's storage format).
+- **Checkpoint:** Fires on any stop trigger—regressions `>= 50%` of findings, two consecutive non-winning rounds, stage
+  budget reached, `< 20%` / ceiling baseline, retry prose growth `> 10%`, or a planned zoom-out.
+  If prior plan approval already covers `critic of direction`, start it (`top` tier) immediately; otherwise pause the
+  loop, show the trigger from `rounds.md`, and offer `critic of direction` (`top` tier) for confirmation first. Give it
+  `rounds.md`, iteration diffs and fresh-reader outputs, user messages, plan, rule/marks, and the skill text last
+  (never `answers.md`). Present its `continue` / `narrow` / `stop` gate verdict and ranked hypotheses and wait before
+  another pass; `stop` halts further iterations unless the user explicitly overrides it.
+- **Lightweight Run (active `L1`–`L2` or narrow `Change`):** Follow
+  [Lightweight Run](references/audit.md#lightweight-run) (`request reader` ROI & anti-ratchet check, skipping
+  `answers.md`, `auditor`, and extra lenses unless a material discrepancy surfaces; escalate to Full `Run` if needed).
+- **Full Run (active `Create`, major `Change`, or `L4` confirmatory):** Start `request reader` first and record its
+  findings (when an editing caller such as `rnd` applies edits, it re-runs its format/gate checks, `dispositions reader`
+  if new dispositions appear, targeted `fresh reader` when edits add or alter a rule or trigger, repo checks, and
+  `request reader` on the updated delivery before sealing—never in parallel with `auditor`; pause for user word before
+  applying any departure from an agreed plan, or leave it unapplied and carry it into the report). Only after the last
+  change and all post-edit checks finish, write `answers.md` in the run directory from memory without opening files;
+  then start `auditor` (without sharing `request reader`'s return) and any accepted `Run` lenses that start alongside
+  it. After `auditor` finishes, for any post-auditor lens whose row says `after the auditor returns` (`combinations`)
+  and whose condition holds, start it if pre-accepted or offer it if not declined; recount any touched results, update
+  `scorecard.md` after all lenses finish, and run `privacy reader` on any material entering a repository record (in the
+  repository's storage format).
 - **Run (past session):** Follow [past-session retro](references/audit.md#past-session-retro) (no `answers.md` written
   by the retro session; audit that session's transcript, run directory, diff, and prior `answers.md`).
 

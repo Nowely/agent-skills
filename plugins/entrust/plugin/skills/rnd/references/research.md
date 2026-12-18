@@ -7,16 +7,19 @@ results counts as obtained under this one.
 
 On the Research route, follow it within the permissions and budget that actually apply: choose the work the question
 needs, sessions included when authorized, and record their scope and cost. The work goes in this order:
-[frame the question](#frame-the-question), [review prior work](#review-prior-work),
+[frame the question](#frame-the-question), [keep studies lean](#keep-studies-lean), [review prior work](#review-prior-work),
 [choose the material](#choose-the-material), [choose the controls](#choose-the-controls),
 [record before the measured runs](#record-before-the-measured-runs), [set up the runs](#set-up-the-runs),
 [run](#run), [assess](#assess), [report](#report) and [the record](#the-record), inside the bounds of [privacy](#privacy).
 
 ## Frame the question
 
-- State what the research can decide, what is observed, and the alternatives that matter.
+- State what the research can decide, what is observed, and the alternatives that matter. Keep one primary intervention
+  or question per cycle—never bundle unrelated skill, role, and constitution changes in one unattributed loop.
 - Identify the unit studied; a particular observation is no claim about repeated use or a wider population.
-- For a proposed speedup, define the start and the accepted result. Reconstruct the elapsed path from an existing run, accounting for overlapping work, repeated work and gaps between turns. Bound the total time that removing the target stage could save. If the record cannot support that bound, name the missing observation in the retrospective and collect it in the next baseline before estimating the saving.
+- For a proposed speedup or multi-agent workflow, define the start and accepted result, and reconstruct **critical-path
+  latency** (longest chain of blocking waits/dependencies, separate from total tokens/contexts) plus overlapping and
+  repeated work from an existing run. Bound the saving before estimating gains; if missing, collect it in the next baseline.
 - Choose the evidence by the question:
 
   | The question | Evidence | Control |
@@ -27,6 +30,40 @@ needs, sessions included when authorized, and record their scope and cost. The w
 
 - An exploratory investigation may change direction as evidence appears. Keep its starting question, sources,
   discoveries and changes of interpretation, and never present the final question as fixed in advance.
+
+## Keep studies lean
+
+Match methodological ceremony to the decision—do not run an `L4` confirmatory apparatus for a narrow edit or a
+low-failure baseline:
+
+| Tier | When | Stage cap | Minimum protocol |
+|---|---|---|---|
+| **L1 · Diagnostic** | Locate where a known failure happens | `<= 4` contexts | Single replay or trace read; no `critic of the rule`, `confirmer`, or extra lenses; `retro` Lightweight `Run` |
+| **L2 · Small pilot** | Test a structural hypothesis on `2–3` fresh failure traces (`>= 50%` baseline fail rate) + `1` easy control | `<= 16` contexts | Committed candidate passing offline CI, installed `main` control, single blind evaluator, `retro` Lightweight `Run` |
+| **L3 · Live pilot** | Baseline failure rate is already `< 20%`, or `L2` passed | `5–10` real tasks | **Mandatory exit from synthetic A/B tuning:** measure real deliveries in a lightweight pilot ledger (host-neutral: task, outcome, intervention, added-role ROI) |
+| **L4 · Confirmatory** | Major architectural split explicitly ordered by the owner | Declared per-stage cap | Pre-registered rule, `critic of the rule`, `evaluator` + `confirmer`, full `retro` `Run` |
+
+- **Check settled null results first:** Search earlier study records before designing a trial so settled negative
+  results are not repeated under minor wording tweaks.
+- **Structural changes before prose tuning:** When a failure persists on a capable model, prefer a structural carrier
+  ([writing.md](writing.md#what-earns-a-line)) over rewording prose. Stop tuning prose after one null or regressive pilot.
+- **Keep candidate wording task-neutral:** Write instructions for the general failure class; never copy a pilot's known
+  defect, inputs, or fix into candidate text. Score on unseen tasks; previously used fixtures serve as smoke checks only.
+- **Verify discrimination (no ceiling; `< 20%` exits to live pilot):** Confirm the baseline actually fails on the
+  targeted defect (`>= 50%` across selected `L2` cases). When real-world baseline failure rate is already `< 20%`,
+  `n=1–3` synthetic variance exceeds the target signal—commit the clean candidate and move to an `L3` live pilot.
+- **Commit-first and installed `main` control:** Every candidate measured in a behavioural run must exist as a real
+  commit (or worktree) passing offline repo checks—never in-memory overlays or comment-extracted diffs. Any comparison
+  proposing to edit an installed file must include the installed `main` version as an arm (or cite a direct prior run
+  against `main` on the exact same tasks).
+- **Measure the delivered artifact end to end:** When delivered code or final artifacts are the goal, measure what the
+  user actually receives—after the workflow's own review and repair loop—not isolated intermediate drafts.
+- **Countable stop triggers and kill switch (no dollar cutoffs):** Every stage declares a numeric context/session cap
+  and pauses automatically for [retro](../../retro/SKILL.md#choose-the-route) `Checkpoint` (`continue` / `narrow` / `stop`)
+  when the budget is reached, two consecutive rounds yield no clear gain, baseline is at ceiling (`< 20%`), or retry
+  prose grows `> 10%`. A `stop` verdict halts further runs until the owner explicitly overrides it.
+- **Backpressure on research records:** Consolidate iterative rounds of one active study/PR into **one living synthesis
+  note** instead of accumulating fragmented per-round files.
 
 ## Review prior work
 
@@ -46,145 +83,94 @@ change the choice. A narrow local change whose precedent is already known needs 
 
 - Formative or regression material already used is not independent of the candidate's development and selection;
   freezing or publishing a used case does not make it held out.
+- **Stratify by difficulty:** Test intervention gains on hard tasks where the baseline fails, alongside at least one
+  cheap easy/routine control solely to catch latency overhead, speculative redesign, or false escalation (multi-agent
+  stages often show zero or negative gain on easy tasks).
 - A new case can have unknown prior model exposure; claim none without evidence.
-- A confirmatory comparison sets its case selection rules before the results, keeps easy cases beside difficult ones,
-  and reports the whole selected set.
-- Exploratory work records each change in selection as it happens.
-- A deliberately selected set does not, by being selected, represent a production population.
-- Where possible, check that the task's requirements, references and assessment criteria agree; document each
-  ambiguity and each contract that is unavailable.
-- Keep every genuine requirement; never remove one silently to make a control look neutral.
-- Identify the clues that reveal an expected answer.
-- A passing test suite, an accepted change or the absence of later fixes proves no case free of defects.
-- Add no evaluation finding or grading criterion to a participant's inputs unless it is the intervention studied. A
-  genuine task that names the issue keeps it, and the exposure is recorded.
-- When real traces are scarce or a rare failure needs stress-testing, bootstrap synthetic cases from explicit failure
-  hypotheses rather than open-ended prompt generation: choose the failure-relevant dimensions, generate
-  structured tuples (cross-product then filter when most combinations are valid; direct generation when most are
-  invalid), review and prune duplicates and unrealistic tuples with the user (or a domain expert), convert each tuple
-  into a natural-language user input only (never synthetic expected AI answers, which inherit generator bias), review
-  and prune awkward inputs before running them, and verify on a pilot or dev subset that generated cases actually
-  trigger their intended branch or constraint (cases run during design stay formative, never held out). Synthetic cases
-  uncover failures and check scenario coverage; they never measure production prevalence, and should be checked against
-  real traces once available.
-- Reproduce an observed agentic failure with the simplest case that still triggers it; use multi-turn transcripts only
-  when conversation state drives the failure.
-- In exploratory work, inspect actual execution traces and write open observations before freezing a detailed rubric so
-  reviewers do not miss unanticipated failures outside the checklist (criteria drift); once a confirmatory rule is
-  pre-registered, keep it frozen.
+- An `L4` confirmatory comparison sets its case selection rules before the results, keeps easy cases beside difficult
+  ones, and reports the whole selected set. Exploratory work records each change in selection as it happens.
+- A deliberately selected set does not represent a production population. Check that task requirements, references, and
+  criteria agree; keep every genuine requirement; identify clues that reveal an expected answer; and never treat a
+  passing test suite alone as proof of zero defects.
+- Add no evaluation finding or grading criterion to a participant's inputs unless it is the intervention studied.
+- When real traces are scarce, bootstrap synthetic cases from explicit failure tuples: choose failure dimensions,
+  generate and prune tuples with the user, convert tuples into natural-language user inputs only (never synthetic
+  expected AI answers), and verify on a dev subset that cases trigger the intended branch (design-time cases stay
+  formative, never held out). Synthetic cases check scenario coverage; they never measure production prevalence.
+- Reproduce an observed failure with the simplest case that triggers it; use multi-turn transcripts only when
+  conversation state drives the failure. In exploratory work, record open observations before freezing a rubric.
 
 ## Choose the controls
 
 - A baseline tests the claimed addition only under its actual prompt, environment and permissions; never call it
   instruction-free because one skill was absent.
-- Hold the other conditions common, and where one cannot be, record the difference; record the actual order, and
-  explain what cannot be observed.
-- Randomization and neutral labels reduce bias; they establish no identical context, independence or full
-  blinding.
-- Reuse a control only for a contrast that comparable tasks, context, conditions and assessment support; otherwise
-  report it as context.
-- A required control that is unknown leaves its comparison unestablished.
-- Unknown delivery leaves the causal effect of actual activation unknown; a comparison supported by assignment or
-  availability is still reported, with its limits.
-- Keep availability, selection, delivery and actual influence apart.
+- **Matched-compute & simpler-workflow baselines:** When testing an added role, pass, or multi-agent stage, compare
+  against the simpler baseline without that role (tracking total tokens/contexts AND critical-path latency), and log
+  collaboration dynamics (how often the added role surfaced a new premise or changed a decision vs. duplicated work).
+- Hold other conditions common and record any difference, actual order, and unobservable factors. Randomization and
+  neutral labels reduce bias without establishing full blinding or identical contexts.
+- Reuse a control only when tasks, context, conditions, and assessment match; an unknown required control leaves the
+  comparison unestablished. Keep availability, selection, delivery, and actual influence apart.
 
 ## Record before the measured runs
 
-For a confirmatory comparison, write its rule before the measured runs:
+For an `L4` confirmatory comparison, write its rule before the measured runs:
 
-- Record the question, the expected contrast, the arms or other comparators, and what each receives.
-- State the intended intervention and the conditions meant to be common; never call the model's complete context
-  identical when the intervention changes it.
-- Record the materials with their provenance, selection criteria and known limitations; freeze the available inputs
-  and identify their versions; record what could not be preserved or independently checked.
-- Record the primary outcomes and how each is assessed, the sample and repetitions, the budget, the stopping rule,
-  and how failures, incomplete attempts, uncertainty and disagreements will be reported.
-- Record the expected model, effort, host, tools, permissions and shared instructions, and how actual exposure and
-  deviations will be observed; requested settings and observed metadata are different evidence.
-- A fresh critic of the rule reads it once before the first measured run. Its question: would anything but the
-  intervention decide an outcome or the verdict, or leave either undecided? It marks each item `keep`, `reword` with
-  the line after or `remove` with why, and each gap `add` with the line. Take each `reword`, `remove` and `add`, or
-  answer it beside the rule.
+- Record the question, expected contrast, arms, intended intervention, common conditions (never calling full context
+  identical when the intervention changes it), materials with provenance/hashes, primary outcomes, sample, budget,
+  stopping rule, handling of failures/`unknown`/disagreements, and expected vs. observed model, effort, host, tools, and
+  permissions.
+- A fresh `critic of the rule` reads it once before the first measured run: would anything but the intervention decide
+  an outcome or verdict, or leave either undecided? It marks items `keep`, `reword`, `remove`, or `add`; answer each
+  beside the rule.
 
 ## Set up the runs
 
-- Start from the user's ordinary host configuration, tools and existing permissions, and do not replace them with a
-  deny-by-default allowlist, sandbox or further provider or tool restriction unless the user asks for it or the
-  approved comparison requires it.
-- Keep the existing safety limits, and apply an agreed exception, such as a specialised skill left out of a control,
-  alike across comparable arms.
-- Build no separate isolation system by default, and claim no isolation that was not enforced.
-- When the access or privacy boundary required cannot be met, stop; never change the setup silently.
-- Give each session of a research eval its own copy of the working tree.
-- Before a run, name the normal feedback and self-repair steps that belong to the workflow, a checker among them,
-  since a checker can change an answer's substance as well as its format; the operator intervention allowed; and how
-  every attempt and its cost will be recorded.
+- Start from the user's ordinary host configuration, tools, and existing permissions; do not add a deny-by-default
+  sandbox or extra restrictions unless required by the approved comparison. Apply agreed exceptions (such as leaving out
+  a skill in a control) alike across comparable arms, and claim no unenforced isolation.
+- Stop if an access or privacy boundary cannot be met; never change the setup silently.
+- Give each session its own clean copy/worktree of a **committed revision passing offline checks**. Never silently layer
+  extra global instructions or rewrite reviewer inputs in a client wrapper.
+- Before a run, name the workflow's normal self-repair steps, allowed operator interventions, and attempt/cost logging.
 
 ## Run
 
 - Read the first session's transcript before starting the rest.
-- Stop each session before an irreversible or external action, or simulate it up to that point. Ordinary reading and
-  authorized artifacts stay available, and an independently authorized practical run keeps its actual permissions.
-- Feed no hidden grading criterion or desired finding back to a participant in the primary comparison.
-- Keep the earlier and final artifacts there are, and ask participants for no extra intermediate work solely for the
-  experiment.
-- Keep every assigned attempt with its status: incomplete runs, transport failures, repairs, deviations, and
-  exclusions with their reasons.
-- In an availability comparison, a participant that does not use an available intervention stays in its assigned
-  group: that decision is an outcome.
-- Where delivery is intended but cannot be verified, record it as unknown; an analysis restricted to confirmed
-  delivery is secondary and open to bias.
-- Record what the available logs show and what they cannot establish.
+- Stop each session before irreversible or external actions, or simulate up to that point. Feed no hidden grading
+  criterion back to a participant, and ask participants for no extra intermediate work solely for the experiment.
+- Keep every assigned attempt with its status (incomplete runs, transport failures, repairs, deviations, exclusions).
+  In an availability comparison, non-use stays in its assigned arm as an outcome; unverified delivery is `unknown`.
+- Record what available logs show and what they cannot establish.
 
 ## Assess
 
-- A fresh evaluator, not told which run is which, marks each run's outcomes, each with the place that shows it; runs
-  are compared within one evaluator's confirmed pass, never against marks another evaluator gave. Give it the source
-  evidence the task needs and neutral labels where they apply, and record where format or context can reveal an arm.
-- A confirmer, a second fresh agent, checks each mark at its place; a mark it cannot confirm is `unknown`.
-- Missing evidence is `unknown` too. As a mark it is neither a pass nor a failure; the plan says before the runs how
-  `unknown` counts toward the verdict, and unsaid, it counts as `false` for every statement.
-- Assess unexpected findings as well as expected ones.
-- Keep apart a supported observation, a contradicted claim, an unresolved question and a reasoned judgement.
-- A demonstrated missed requirement is a failure even when every arm misses it; report absolute compliance apart from
-  relative differences.
-- Keep the original assessments, and explain substantive disagreements and later checks.
-- Independent checking reduces error; it does not make a model's judgement ground truth.
-- When a material flaw is found after the results, keep the original inputs and results, name the claims it affects,
-  and record the correction as an explicit later version or addendum.
-- Triage before building automated evaluators: report specification failures (missing, ambiguous, or contradictory
-  instructions) for a skill edit before investing in automated evaluators, and reserve automated evaluators for
-  persistent or recurring generalization failures (clear instructions the model still breaks) or explicitly requested
-  regression monitors. Prefer deterministic code assertions—checking tool choice, arguments, preconditions or
-  authorization, and resulting state separately—before LLM-as-judge; for ad-hoc study outcomes use the blind evaluator
-  and confirmer pass above, and for reusable automated LLM judges scope each judge to one narrow binary failure mode
-  while keeping `unknown` distinct whenever evidence is missing.
-- Before trusting a reusable LLM judge across runs—including when deciding whether the task's own model family is
-  reliable as that reusable judge—validate it against human-labeled examples split into a `dev` set (for prompt
-  refinement and model choice) and an untouched held-out `test` set (to catch overfitting). Pre-register the minimum
-  acceptable `TPR`, `TNR`, maximum abstention rate, and minimum positive and negative class support counts before
-  running the held-out `test` set; when human-labeled traces do not exist yet, collect and human-label outputs from
-  initial runs first (never synthetic expected answers or unvalidated LLM marks) and label the judge uncalibrated (or
-  low-support) until it meets those pre-registered thresholds and support minimums on the held-out `test` set.
-  Explicitly define the positive class (`Positive = failure present`), keep judge `unknown` outputs in the denominators
-  of `TPR` (`TP / all human-labeled failures`) and `TNR` (`TN / all human-labeled passes`) while excluding
-  human-ungradable examples from both and reporting them separately, and report raw confusion counts (`TP/P`, `TN/N`,
-  and `unknown` by true class) alongside `TPR`, `TNR`, and abstention rate (never folding `unknown` into `TNR` as a
-  pass); independent LLM confirmation checks citations, not systematic judge bias.
+- A fresh `evaluator`, not told which run is which, marks each run's outcomes with cited places; compare runs within one
+  evaluator's pass, never across evaluators. Give it required source evidence and neutral labels, noting where style can
+  reveal an arm. On `L4` confirmatory runs, a second fresh `confirmer` verifies each mark at its place (`unknown` if
+  unconfirmed).
+- Missing evidence is `unknown` (neither pass nor fail; pre-specify how `unknown` counts, defaulting to `false`).
+  Assess unexpected findings too; separate observations, contradicted claims, open questions, and judgements.
+- A demonstrated missed requirement fails even if every arm misses it; report absolute compliance beside relative diffs.
+  Keep original assessments; record post-hoc flaw corrections as explicit addenda without overwriting originals.
+- **Triage before building automated evaluators:** Fix specification failures (missing, ambiguous, contradictory text)
+  before investing in evaluators; reserve automated evaluators for persistent generalization failures or explicit
+  regression monitors. Prefer deterministic code assertions (tool choice, arguments, preconditions, resulting state)
+  before LLM-as-judge; scope reusable LLM judges to one narrow binary failure mode keeping `unknown` distinct.
+- **Calibrate reusable LLM judges before trusting them:** Validate against human-labeled `dev` and untouched held-out
+  `test` sets (never synthetic expected answers) with pre-registered minimum `TPR`, `TNR`, max abstention, and class
+  support counts. Define `Positive = failure present`, keep judge `unknown` in `TPR`/`TNR` denominators while excluding
+  human-ungradable items (reported separately), and report raw confusion counts (`TP/P`, `TN/N`, `unknown` by true
+  class) alongside `TPR`/`TNR`/abstention; label uncalibrated until thresholds hold.
 
 ## Report
 
-- Report the observations with their provenance, the alternatives considered, the sample and missing data, the
-  uncertainties, the interventions and the material deviations.
-- Bind each conclusion and recommendation to the observed model(s), effort and host: a pass or failure on one model
-  does not establish a permanent property of a tier (`bulk`, `cheap`, `strong` or `top`); when a newer model generation
-  arrives in that tier, re-test before keeping the conclusion.
-- Report quality and harm apart from time, resource counters and price; infer no price, and add no incompatible
-  counters.
-- A small pilot shows that a particular event occurred, not a stable comparative effect.
-- Never choose a favourable outcome, subset, interpretation or stopping point after seeing the results and present it
-  as the original confirmatory analysis; label later exploration as such.
-- A hash identifies particular bytes, not their safety, their completeness or the truth of a conclusion.
+- Report observations with provenance, alternatives, sample/missing data, uncertainties, interventions, and deviations.
+- Bind every conclusion to observed model(s), effort, and host: a result on one model does not permanently characterize
+  a tier (`bulk`, `cheap`, `strong`, `top`); re-test when a newer model generation arrives.
+- Report quality and harm apart from elapsed/critical-path time, contexts/tokens, and price; infer no price.
+- A small pilot shows an event occurred, not a stable comparative effect. Never present post-hoc slicing or stopping
+  points as pre-registered confirmatory analysis. A hash identifies bytes, not truth or safety.
 
 ## Privacy
 
@@ -199,10 +185,10 @@ Research the skill it studies. During a run, `sources.md`, `rounds.md` and
 [scorecard.md](../../retro/references/audit.md#the-scorecard) live in the run directory. What enters the repository's
 record after passing [the privacy reader](../../retro/references/audit.md#the-privacy-reader) follows the repository's
 storage format: distill them into a dated flat research note the run creates or updates (`## Sources`, `## Rounds`,
-`## Scorecard`, preserving source rows and provenance that a later run reads—otherwise they stay in the run directory)
-where the repository mandates distilled notes, or copy the named files where the repository keeps per-run files. Where
-the repository keeps no research record, they stay in the run directory. On a Create, and on any Change that introduces
-or re-reads external sources, record each source in the run's `sources.md` (or the dated note's `## Sources` table),
-one row each: `source | version or date | read on | whole or in part | what it gives`. A run that reads a source again
-gives it a new row, and `prior art`'s condition reads the latest row of each source from the saved record (or
-`sources.md`).
+`## Scorecard`, preserving source rows and provenance that a later run reads—consolidating rounds of one active study
+into one living synthesis note rather than many fragmented files) where the repository mandates distilled notes, or copy
+the named files where the repository keeps per-run files. Where the repository keeps no research record, they stay in
+the run directory. On a Create, and on any Change that introduces or re-reads external sources, record each source in
+the run's `sources.md` (or the dated note's `## Sources` table), one row each:
+`source | version or date | read on | whole or in part | what it gives`. A run that reads a source again gives it a
+new row, and `prior art`'s condition reads the latest row of each source from the saved record (or `sources.md`).

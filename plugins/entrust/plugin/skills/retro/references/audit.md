@@ -3,9 +3,10 @@
 Audit and reflection rules for `Checkpoint`, `Run`, past-session, and `Corpus` retrospectives. Authors never grade their
 own work; fresh agents read the record and transcripts.
 
-Contents: [The request reader](#the-request-reader), [the answers](#the-answers), [the auditor](#the-auditor),
-[what a mark makes you do](#what-a-mark-makes-you-do), [lenses](#lenses), [the scorecard](#the-scorecard),
-[past-session retro](#past-session-retro), [the privacy reader](#the-privacy-reader), [the refuter](#the-refuter).
+Contents: [The request reader](#the-request-reader), [lightweight run](#lightweight-run), [the answers](#the-answers),
+[the auditor](#the-auditor), [what a mark makes you do](#what-a-mark-makes-you-do), [lenses](#lenses),
+[the scorecard](#the-scorecard), [past-session retro](#past-session-retro), [the privacy reader](#the-privacy-reader),
+[the refuter](#the-refuter).
 
 ## The request reader
 
@@ -20,6 +21,20 @@ names nor hands it the auditor's return. Its question: does an agent that follow
 the drafted answer and artifacts) do what the user asked? It returns one table, a row for each thing the user's words
 ask of the result, quoted: `met`, `part`, `not met` or `unknown`, with the place that shows it, or `"nowhere"`. Then at
 most five findings, ranked by what each costs the user. It returns no verdict.
+
+## Lightweight Run
+
+For `L1`–`L2` diagnostics and narrow `Change` edits (skipping `answers.md`, `auditor`, and extra lenses unless a
+material discrepancy surfaces):
+
+- Run one fresh [request reader](#the-request-reader) on the delivered diff/answer and `check.mjs` / test summary.
+- Check four ROI signals: (1) real decision moved or targeted failure fixed, (2) net word delta and margin (flagging
+  retry growth `> 10%`), (3) behavioural checks ran on a committed revision passing offline CI against `main`, and
+  (4) next step closes the loop in real usage. Escalate to Full `Run` on unresolved `not met` findings.
+- **Host-neutral `L3` live-pilot ledger:** For real Codex, Claude Code, or OpenCode tasks (including native Codex
+  sessions `retro.mjs corpus` skips), log one row per task in `<run>/pilot.md`
+  (`task | host/model | outcome | owner_intervention | added_role_roi | note`) and distill aggregates into the living
+  research synthesis after `privacy reader` review.
 
 ## The answers
 
@@ -57,8 +72,10 @@ returns tables, each row with a mark and a place:
 - each instruction, question and idea of the user: `covered`, `part`, `missing` or `unknown`;
 - each part of the plan, and each promise the session made and each thing it started outside it (a check, a trial,
   an agent, an accepted offer), with its line in the messages file or `"no line"`: `done`, `left open` or `lost`;
-- each place the session acted without the word a rule requires, changed a rule after a result, or reported before
-  the check, quoted;
+- each place the session acted without required approval, changed a rule after results, tested an uncommitted overlay,
+  omitted the installed `main` control, or reported before checks, quoted;
+- each prose-ratchet or unclosed-loop risk: retry growth `> 10%` without structural carrier/pruning, fragmented
+  per-round notes, or synthetic retries on a `< 20%` failure baseline;
 - each thing dropped: `by a rule written before the result` or `on judgement`;
 - each figure the run states, recounted: `confirmed`, `differs` with its count, or `unknown`;
 - where the run started more than one agent, the agents and sessions by what each served, counted, beside what the
@@ -105,12 +122,17 @@ its row says and its condition holds, and no lens reads another's return. Pre-ed
 
 | Lens | Its condition | Starts | It reads | It must not open |
 |---|---|---|---|---|
-| evidence | the work ran sessions under a rule written before them | `Run` (post-run audit) | the skill, the record, the rule and its marks, every session's outputs and transcript | nothing more |
-| combinations | the auditor's table lists a thing dropped on judgement | `Run`, after the auditor returns | the skill, the record, the auditor's table of things dropped | nothing more |
-| critic of direction | `Checkpoint`: a [round](../../rnd/references/writing.md#rounds)'s regressions are half its findings or more, or a planned zoom-out checkpoint; `Run`: `evidence`'s and `from zero`'s conditions both hold | `Checkpoint`: if prior approval covers it, before another pass; else pause and offer before launching; `Run` | the user's messages and the plan; then each of these where the run has it: `rounds.md` with each iteration and the fresh agents' reads of it, the rule and its marks, every session's outputs and transcript, the record; the skill last | `answers.md`, nor anything more |
+| evidence | the work ran sessions under a pre-registered `L4` rule | Full `Run` | the skill, the record, the rule and its marks, every session's outputs and transcript | nothing more |
+| combinations | the auditor's table lists a thing dropped on judgement | Full `Run`, after `auditor` | the skill, the record, the auditor's table of things dropped | nothing more |
+| critic of direction | `Checkpoint`: any [stop trigger](../SKILL.md#checkpoint-and-run-audit) fires; Full `Run`: `evidence` and `from zero` both hold | `Checkpoint`: `default` (if plan approval covers it; else pause and offer); Full `Run`: `offer` | user messages and plan; then `rounds.md` with iterations and fresh reads, rule/marks, outputs/transcript, record; the skill last | `answers.md`, nor anything more |
 
-The critic of direction asks where the result came from, what keeps the work on track rather than chasing local fixes,
-and what to do next; its own row, not `evidence`'s or `from zero`'s, says what it reads and must not open.
+The critic of direction checks what keeps the work on track rather than chasing local fixes. In `Checkpoint` mode it
+answers five fixed questions: (1) which decision would the next run change (`stop` if none), (2) is the baseline below
+ceiling (`>= 20%` live; `>= 50%` on `L2`) and `n` powered (else pivot to `L3` live pilot or `stop`), (3) has prior
+research settled this class and is the installed `main` / simpler matched-compute control included, (4) is prose growing
+on a retry (`> 10%`) where a structural carrier or subtraction belongs, and (5) what is spent vs. stage budget and what
+is the cheapest next observation—then returns a binding `continue` | `narrow` | `stop` verdict with a one-line reason
+beside its ranked hypotheses (`stop` halts the loop unless the user overrides).
 
 A lens returns at most five hypotheses, ranked, its own top two marked, each with:
 
