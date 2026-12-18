@@ -3,6 +3,16 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## 0.62.0 — 2026-12-18
+
+### Changed
+
+- For material choices, `coordinate` compares a narrow fix with one independent design before asking for a decision. It explains the consequences for the same caller and keeps equivalent implementation choices with the team.
+- `analyst` distinguishes confirmed commitments from existing behaviour. The coordinator keeps unresolved choices open, preserves agreed placement and updates affected checks when a decision changes.
+- The first `critic` review receives decisions and expected outcomes separately from design advice. The `verifier` probes risky conditions, reports gaps covered only temporarily and checks neighbouring tests when permanent coverage changes. The coordinator resolves blockers and reports remaining gaps before handoff.
+- `rnd` adds lean study guardrails: check prior null results first, favor structural changes over prose tuning, keep candidate wording task-neutral, verify baselines fail before comparing variants, measure delivered artifacts end to end, and pre-approve `critic of direction` for auto-triggered Checkpoints.
+- `retro` extends `Checkpoint` (`critic of direction`) to trigger on consecutive null rounds, ceiling baselines, or budget limits and return an explicit `continue` / `narrow` / `stop` gate verdict.
+
 ## 0.61.1 — 2026-12-15
 
 ### Breaking

@@ -1,10 +1,12 @@
 # entrust
 
-Subagent coordination for Claude Code and Codex. `coordinate` keeps architecture, plans, and synthesis
-in the main model while delegating exploration, batched execution, independent verification, and adversarial
-review to host-native subagents. Adapters run agents the host does not: external Codex agents with per-call
-rights, worktrees, evidence gates and receipts, external Claude agents, and OpenCode workers. `proxy` lets a
-Claude model coordinate the session.
+Subagent coordination for Claude Code and Codex. The coordinator owns the design and plan within the approved scope.
+For a material choice, a fresh `architect` independently considers the simplest coherent design.
+The coordinator compares it with a narrow fix, decides equivalent methods and brings unresolved
+priorities to the owner with a recommendation and its consequences.
+The coordinator delegates exploration, implementation, verification and review to host-native subagents.
+Adapters support external Codex agents with per-call rights, worktrees, evidence gates and receipts,
+external Claude agents, and OpenCode workers. `proxy` lets a Claude model coordinate the session.
 
 ## Install
 
@@ -31,7 +33,7 @@ Then invoke `$entrust:coordinate`; it uses Codex's own subagents.
 | Skill | Started by | What it does |
 | --- | --- | --- |
 | [design-to-code](skills/design-to-code/SKILL.md) | you: `/entrust:design-to-code`, `$entrust:design-to-code`; or an agent given a design or screenshots | builds UI from design references to match them at every frame and adapt between them, every remaining difference explained: a design pack, a script that compares the page with the design in numbers at every frame and checks the widths between for overflow, clipping, overlap and layout changes, a ledger of deliberate deviations, and a before/design/after gallery; experimental |
-| [coordinate](skills/coordinate/SKILL.md) | you: `/entrust:coordinate`, `$entrust:coordinate` | lean coordinator mode: keeps architecture, decisions, and synthesis in the main model while delegating exploration, batched execution, verification, and adversarial review to host-native subagents. It tracks agreed outcomes through handoffs and uses `top` for delegated analysis and code or test changes, `cheap` for mechanical edits |
+| [coordinate](skills/coordinate/SKILL.md) | you: `/entrust:coordinate`, `$entrust:coordinate` | compares design alternatives before approval and tracks agreed outcomes through implementation and independent review. Uses `top` for delegated analysis, design and code or test changes, `cheap` for mechanical edits |
 | [analyst](skills/analyst/SKILL.md) | the assistant (e.g. `coordinate` after confirmation); or you: `/entrust:analyst`, `$entrust:analyst` | `top`-tier task analysis and requirements framing: gathers codebase facts, stress-tests real API consumer ergonomics or responsive UI/UX flows and missing states, interviews in decision-tree rounds, and persists `<run>/contract.md` |
 | [proxy](skills/proxy/SKILL.md) | you: `/entrust:proxy <model>`, `$entrust:proxy <model>` | starts full Claude Code execution after confirmation; the host relays messages and replies, with tool activity in the existing journal |
 | [review](skills/review/SKILL.md) | you: `/entrust:review`, `$entrust:review` | proposes a plan for approval before reviewing behavior, necessity, design and tests, with evidence, questions and the smallest clean solution; one reviewer by default, or a coordinator that uses fresh-context helpers per direction and keeps the one map and report: on request, and by default for an agent skill reviewed whole with no previous record to continue, where one more helper reads the skill's meanings. Where its plan can continue a skill's previous whole record, one reviewer reads what changed since. A complete review has a structured report with a connected code map and mechanism costs; incomplete coverage is partial. On request, a complete review can have an interactive HTML view where you mark what to apply |

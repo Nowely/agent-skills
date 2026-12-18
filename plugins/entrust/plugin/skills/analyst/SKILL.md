@@ -7,7 +7,7 @@ description: >-
   lookups, codebase explanations, settled UI builds (design-to-code), coding or implementation planning, reviewing
   diffs (review), audits (retro), or skill engineering (rnd).
 metadata:
-  version: "0.61.1"
+  version: "0.62.0"
 license: MIT
 ---
 
@@ -49,7 +49,12 @@ including resumptions. Forbid further delegation in the helper's brief. Read dir
 3. **Stress-test usage and experience:**
    - **API / library / CLI:** Walk a concrete consumer from what the caller holds at the call site through the **default unflagged call** to outputs and failures. Expose wrappers, call-site glue, redundant IDs, and unrequested compatibility branches.
    - **UI / frontend (before [design-to-code](../design-to-code/SKILL.md)):** Walk real multi-screen user flows, transitions across breakpoints/frames, data bounds (longest legal values, repeat counts, narrowest width), missing states (`empty`, `loading`, `error`, permission denial), past `.design/returns.md` constraints, and reuse of existing kit components; keep component-level layout/pixel verification inside `design-to-code`.
-   - **Anti-slop check:** Flag contradictions (goal vs contract, docs vs code), and list tempting unrequested additions as proposed `Non-Goals` (confirmed with the owner in Step 4).
+   - Separate contract and owner commitments from observed behaviour. If preserving it would
+     rule out a simpler option, check who depends on it. Put unresolved priorities in
+     `Checked Sources & Open Unknowns` with both outcomes for the same caller and a recommendation.
+     Keep settled decisions closed.
+   - Flag conflicts between the goal, docs and code. List explicit exclusions and proposed
+     exclusions of unrelated additions in `Explicit Non-Goals`. Keep disputed boundaries open.
 4. **Grill open decisions in rounds (decision tree):** Focus strictly on **blocking or decision-changing** open choices and map them as a dependency tree. In each round, ask every choice whose prerequisites are settled as numbered questions with labeled options (`a)`, `b)`, ...), each carrying one concrete recommendation and its trade-off so a brief reply (`"yes"` or `"1a, 2b"`) closes the round. Hold dependent downstream questions until prerequisites resolve. Record verbatim owner answers into `<run>/contract.md` **after every round**, keeping verified facts, owner-confirmed decisions, and unconfirmed recommendations strictly separate (never place unconfirmed proposals into `Goal & Settled Requirements`). If the owner asks to proceed with your recommendations, record those recommendations as settled choices and advance to Step 5.
    - In `Interactive` mode, confirm shared understanding on the final summary and mark `Status: ready`. If the owner cannot yet choose, keep `<run>/contract.md` at `Status: draft` and stop with: verified facts, the remaining decision and what depends on it, and the cheapest observation or prototype that could settle it so the run can resume once new evidence exists.
    - In `Delegated` mode, pause at `Status: gaps` whenever blocking questions remain and return only the numbered round; on resume, record the relayed answers verbatim and ask the next dependent round or proceed to Step 5.

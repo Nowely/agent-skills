@@ -124,5 +124,40 @@ test("retired orchestrate skill and foreman sections stay absent",
     return problems.length === 0 || problems.join("; ");
   });
 
+test("planning and post-code review use separate briefs with decision and outcome records",
+  "conditional design input and independent acceptance need distinct entry points",
+  () => {
+    const problems = [];
+    const step = (n) => coordSkill.split(`### ${n}. `)[1]?.split("\n### ")[0] ?? "";
+    for (const [role, stage] of [["architect", 2], ["verifier", 4], ["critic", 4]]) {
+      const row = `| \`${role}\` | Step ${stage} `;
+      if (!coordSkill.split("\n").some((line) => line.startsWith(row)) ||
+          !step(stage).includes(`(references/briefs.md#${role})`) ||
+          !coordBriefs.includes(`### \`${role}\`\n`))
+        problems.push(`missing ${role} assignment or brief in step ${stage}`);
+    }
+    if (step(2).includes("briefs.md#critic") || step(3).includes("briefs.md#architect"))
+      problems.push("design and acceptance roles overlap");
+    const checkpoint = coordBriefs.split("## Compaction checkpoint\n")[1] ?? "";
+    const critic = coordBriefs.split("### `critic`\n")[1]?.split("\n## ")[0] ?? "";
+    for (const field of ["Decisions", "Outcomes", "Open"]) {
+      const reader = field === "Open" ? step(2) : critic;
+      if (!checkpoint.includes(`- **${field}:**`) || !reader.includes(`**${field}**`))
+        problems.push(`missing ${field} in checkpoint or consumer`);
+    }
+    return problems.length === 0 || problems.join("; ");
+  });
+
+test("coordinate checks failures and coverage and resolves blockers before handoff",
+  "the verifier probes contract failures and checks for lost coverage when tests move or shrink",
+  () => {
+    const problems = [];
+    if (!/Failure probes/i.test(coordBriefs) || !/Coverage check when tests are removed/i.test(coordBriefs))
+      problems.push("verifier checklist missing failure probes or test-reduction coverage check");
+    if (!/Resolve every `critic` rejection and every `verifier` failure[\s\S]*before the first handoff/i.test(coordSkill))
+      problems.push("step 4 missing closed-loop repair gate for both critic and verifier before first handoff");
+    return problems.length === 0 || problems.join("; ");
+  });
+
 const failed = await runCases(CASES);
 process.exit(summarize(failed, CASES.length));
