@@ -82,6 +82,21 @@ test("the page names the private folder in its agreed form",
   "the script writes it and the report's readers are pointed at it",
   () => text.includes("<state>/retro/<date>-<slug>/") || "the page does not carry <state>/retro/<date>-<slug>/");
 
+test("Checkpoint defaults on stop triggers with a binding gate verdict, and Lightweight Run + L3 pilot ledger exist",
+  "research loops must pause automatically on stop triggers rather than waiting on manual offers, and small runs need a lean audit path",
+  () => {
+    const audit = fs.readFileSync(path.join(ROOT, "skills/retro/references/audit.md"), "utf8");
+    const problems = [];
+    if (!/default \(`Checkpoint`\)/.test(text)) problems.push("critic of direction must default on triggered Checkpoint");
+    if (!/`continue`.*`narrow`.*`stop`/.test(text) || !/halts further iterations/.test(text))
+      problems.push("Checkpoint missing binding continue/narrow/stop halt rule");
+    if (!text.includes("references/audit.md#lightweight-run") || !/^## Lightweight Run$/m.test(audit))
+      problems.push("Lightweight Run section or link missing");
+    if (!audit.includes("<run>/pilot.md"))
+      problems.push("host-neutral L3 live-pilot ledger missing from audit.md");
+    return problems.length === 0 || problems.join("; ");
+  });
+
 // ------------------------------------------------------------------ the synthetic world
 
 const world = tempDir("entrust-retro-");
