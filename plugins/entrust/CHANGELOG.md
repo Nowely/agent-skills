@@ -3,6 +3,19 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## Unreleased
+
+### Added
+
+- `rnd`'s `check.mjs --against` gate now reports net word growth, warns above `+10%`, and supports `--max-growth <pct>` to block prose bloat with a structural-carrier prompt; `claude/scripts/check-skill.mjs` prints remaining compaction margin.
+- `retro` adds a `Lightweight Run` audit path for small changes and `L1`–`L2` diagnostics, plus a host-neutral `<run>/pilot.md` live-pilot ledger for closing loops across Codex, Claude Code, and OpenCode sessions.
+
+### Changed
+
+- `rnd` adds a four-tier proportional rigor ladder (`L1`–`L4`), wires `retro` `Checkpoint` into `Research`, requires committed revisions with the installed `main` control before behavioural runs, and exits synthetic A/B tuning to a live pilot when baseline failures are below `20%`.
+- `rnd` adds a 4-pattern structural-carrier catalog with 1-in-1-out pruning, adds a cold-read summary to `fresh reader`, and tracks difficulty stratification, matched-compute baselines, and critical-path latency.
+- `retro` promotes `critic of direction` in `Checkpoint` mode to `default` on countable stop triggers (regressions, non-winning rounds, stage budget, `< 20%` baseline, or `> 10%` retry growth) with a binding `continue` / `narrow` / `stop` gate, and extends `auditor` to catch overlays, dropped `main` controls, and prose ratchets.
+
 ## 0.61.1 — 2026-12-15
 
 ### Breaking
