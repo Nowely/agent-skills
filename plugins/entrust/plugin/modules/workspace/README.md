@@ -26,8 +26,7 @@ In bash commands below, `<workspace-dir>` is `<plugin-root>/modules/workspace`, 
 | `state.md` | workflow checkpoint | Handoff snapshot across compactions or sessions (VCS state, completed/remaining, next step, artifact paths) |
 | `plan.md` | `coordinate` | Active execution plan, stage state, and team launch and outcome tracking |
 | `extracts/`, `brief-*.md`, `attempt-*.diff` | `analyst`, `coordinate`, `review` | Raw discovery dumps, delegated briefs and versioned diffs |
-| `extracts/architect-diagnosis.md` | `coordinate` | Independent diagnosis, kept separate so the coordinator can check the premise before seeing a design. |
-| `architect.md` | `coordinate` | Independent design options after the assumption check. Record the decision in `plan.md`. |
+| `architect.md` | `coordinate` | Independent design and evidence for a material choice. Keep the decision in `plan.md` and the design rationale out of the critic’s first brief. |
 | `target.md` | `review` | Independent sketch for the standalone review |
 | `checks/`, `ledgers/` | `capture-check`, drivers, `coordinate` | Captured check output logs and compact check receipts |
 | `review.json` / `review.html` | `review` | Structured review record and optional rendered HTML view |

@@ -1,7 +1,7 @@
 ---
 name: coordinate
 description: >-
-  User-invoked lean coordinator mode: keep architecture, decisions, and synthesis in the main model while
+  User-invoked coordination. Keep design decisions and synthesis with the coordinator while
   delegating exploration, batched execution, verification, and adversarial review to host-native subagents.
 disable-model-invocation: true
 metadata:
@@ -65,8 +65,8 @@ Use host-native subagents by default. When the user explicitly names a non-nativ
 | Agent | Runs when | Start | Tier | Brief |
 | --- | --- | --- | --- | --- |
 | `analyst` | Step 1 when requirements, consumer API ergonomics, adaptive UI/UX flows, or cross-domain interactions are open or underspecified | offer | `top` (`high`) | [analyst/SKILL.md](../analyst/SKILL.md) (`Delegated` mode): writes `<run>/contract.md`, returns `<= 3–4 KB` + numbered owner questions |
-| `scout` | Step 1 narrow mechanical lookups when requirements are already clear (or step up only for one isolated contract check) | default | `cheap` (step up: `strong`, `high`) | [briefs.md](references/briefs.md#scout): read-only discovery returning ≤ 3–4 KB facts + `path:line` |
-| `architect` | Step 2 before recommending a design when a material architectural choice or risk is open | default | fresh `top` (`high`) | [briefs.md](references/briefs.md#architect): diagnosis check, independent options, then joint comparison |
+| `scout` | Step 1 when a needed lookup warrants delegation | default | `cheap` (step up: `strong`, `high`) | [briefs.md](references/briefs.md#scout): read-only discovery returning ≤ 3–4 KB facts + `path:line` |
+| `architect` | Step 2 before recommending a design when a material architectural choice or risk is open | default | fresh `top` (`high`) | [briefs.md](references/briefs.md#architect): one independent reading before a material choice |
 | `worker` | Step 3 execution after plan approval | default | `top` (`high`) for writing code, refactoring or changing tests, even when the coordinator uses a lighter model. `cheap` for mechanical work (verbatim edits, pure file moves, configs/docs, VCS ops). | [briefs.md](references/briefs.md#worker): execution and scoped regression checks (Step 3) |
 | `verifier` | Step 4 independent checks on non-trivial changes (step up to `strong` for intricate invariants, failure probes, or coverage checks) | default | fresh `cheap` (step up: `strong`) | [briefs.md](references/briefs.md#verifier): final tree, default-call test, coverage delta, failure probes, coverage check |
 | `critic` | Step 4 after implementation on non-trivial changes or open design/contract decisions | default | fresh `top` (`high`; cross-family `strong`/`top` when authorized) | [briefs.md](references/briefs.md#critic): read-only adversarial review (no builds/tests) |
@@ -81,65 +81,50 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
 ### 1. Discover (`analyst` / `scout`)
 - If `<run>/contract.md` already exists: at `Status: ready`, read it and skip re-discovery except for new deltas (a `ready` contract informs the plan; implementation still needs Step 2 approval); at `Status: draft` or `Status: gaps`, reuse its verified facts and explicitly confirmed owner decisions while treating open choices and analyst recommendations as unsettled.
 - When no `Status: ready` contract exists and requirements, consumer API ergonomics, adaptive UI/UX flows, or cross-domain interactions remain open or underspecified, **state in one sentence the concrete open decision that warrants the extra run, propose starting (or resuming) `analyst` (`top`, `high`), and wait for brief owner confirmation** before launching it (unless launching `analyst` was already authorized in the request or approved plan). Point the `analyst` brief (`Delegated` mode) to the absolute path of [analyst/SKILL.md](../analyst/SKILL.md), passing `<run>` path and raw user goal—no parent hypotheses.
-- Keep the analyst's options, consequences and sources in your working context.
-  Before relaying any analyst recommendation that depends on a design choice, compare the affected
-  options in Step 2. Present the numbered questions and recommendations to the owner before finalizing
-  the plan. Relay answers to the same analyst (or a fresh one with `--run <run>` after compaction)
-  until `contract.md` reaches `Status: ready`. A proposed design cannot settle a requirement.
-- When requirements are already clear and settled, use `scout` for targeted lookups with the raw user goal and target sources—no parent hypotheses.
+- Resolve facts within scope first. Ask for a missing fact if it blocks comparison. Take
+  unresolved design choices to Step 2 before seeking a decision. When using an analyst,
+  relay answers and bring the contract to `ready` before implementation. Reuse earlier decisions.
+- Use a scout for unresolved lookups. Skip it when a narrow fact is easy to check directly.
 - Require structured returns within **~3–4 KB** (facts, exact `path:line`, counts, SHAs); save long dumps to `<run>/extracts/` and return paths + summary.
 - Batch small related checks into one subagent run. When an intermediate background result arrives, acknowledge in one short line without recapping.
 - On plan refinements, pass the delta over the existing map instead of re-spawning scouts across every repo.
 
 ### 2. Plan (conditional `architect`)
-- Read the key interfaces and closest precedent yourself. When a mechanism depends on a particular input or
-  failure, check that case at the consumer, producer, or contract. If it remains unverified, record the hypothesis.
-- **Before the first design recommendation**, start one fresh [architect](references/briefs.md#architect)
-  if competing designs or a new architectural risk could change a public interface, contract, ownership
-  boundary or the need for a mechanism. Skip routine refinements, minor edits and pure file moves.
-  Diagnose independently in parallel. Record what would disprove each cause or how to check it. [Compare diagnoses and test shared assumptions](references/briefs.md#design-comparison)
-  before designing independently. Compare proposals before approval. Reopen only affected choices on new facts.
-- When an unconfirmed constraint adds complexity, compare designs with and without it, even alone.
-- [Record](references/briefs.md#compaction-checkpoint) approvals and sources apart from proposals.
-- When the owner changes a decision, pause affected work. [Update the existing contract](../../modules/workspace/README.md#checkpoints-and-recovery)
-  and only the affected outcomes in the plan before the next handoff. Reopen any invalidated checks.
-- When the entry point, consumer, scope, or public result changes, trace one ordinary input to the new result.
-  Re-justify inherited identifiers, conversions, parameters, compatibility branches, and new files against that
-  path. The default unflagged call must achieve the primary goal.
-- [Check owner decisions](references/briefs.md#owner-decisions) before recommending a plan. Show the
-  direct design first, then costs of optional mechanisms and workarounds. Give targets, sibling placement,
-  checks and exclusions. For a public interface show the ordinary call and result with real consumer data.
-  Stop for approval.
-  For a non-trivial operation, give the worker the intended domain steps as your design. Compare competing designs
-  on that call. If a design, including one proposed during implementation, would add a guarantee or cross an
-  approved boundary, show the owner what the direct alternative would give up and recommend a choice.
-  Before approval, check who needs each proposed caller-supplied identifier. If affected consumers use it
-  differently, show what each would do without it.
+- Read the key interface and closest precedent. Trace an ordinary input through the default
+  unflagged call. Check who needs each caller-supplied identifier or compatibility exception
+  and what each caller would lose without it. Recheck inherited conversions, parameters
+  and files when the entry point, consumer, scope or result changes.
+- For a material choice about a contract, ownership, user behaviour or added mechanism, sketch
+  the smallest safe change. Get one independent [architect](references/briefs.md#architect)
+  reading, in parallel when possible. Skip the architect on routine work. Hold both designs
+  to the same obligations. Check disputed facts and shared assumptions that could change the choice.
+- Before choosing a method, check material exclusions against their sources. Write each open
+  choice once under **Open** in the [plan](references/briefs.md#compaction-checkpoint).
+  Use one input that isolates this choice. Show both effects for the caller, including default
+  changes. Recommend one outcome with its cost. Reuse these questions in the first approval
+  request. Keep notes separate. Decide equivalent methods yourself.
+- Present targets, placement, checks and exclusions. For a public interface show an ordinary
+  consumer call and result. Honour existing approvals. When a decision changes, pause affected
+  work and update the contract, plan and dependent checks. Obtain required approval before dispatch.
 
 ### 3. Execute (`worker`)
 - Use the [4-part brief](references/briefs.md#brief-structure), with exact edits where needed. For an approved
   follow-up on the same work, send the delta against that brief. One worker edits, captures the diff, and checks it.
   When the owner asks to see the diff, share it as soon as it exists and state which checks are pending.
   The same worker may commit/push once the applicable Step 4 checks pass and the action is authorized.
-- Keep code and tests for one local feature in a single `worker` run instead of splitting them across two
-  workers. Quote the approved placement for the **implementation body** verbatim in the `worker` brief and
-  any assigned `critic`’s brief—never soften it into "prefer" or allow extracting a separate file. Give the worker the
-  behavior the design must preserve. Match each constraint’s source and status to `plan.md`. Mark
-  your design suggestions as proposals the worker may improve.
-  Return to Step 2 before dispatch for new material choices. If implementation invalidates the design,
-  pause affected changes and reopen that choice. Until the owner settles a material priority, assign only
-  authorised checks on that part. Continue other approved work.
-- On the first diff, [recheck costly constraints](references/briefs.md#costly-constraints) before
-  accepting the change or briefing a worker or critic. Repeat when new costs surface. Carry the
-  result or the missing check into the next brief.
+- Keep a local feature's code and tests with one worker. Quote explicitly approved placement
+  of the implementation body verbatim to worker and critic. Give the worker the agreed outcome
+  and sourced constraints. Leave other methods open. If a new cost or counterexample challenges
+  the design, revisit it before proceeding. Replace superseded criteria and their dependent checks.
 - **Parallel writers & isolated checkouts:** Never run concurrent writers on overlapping files. While parallel writers
   share one checkout, forbid checkout-wide VCS mutations (switching branches/revisions, stashing, or reverting the
   working tree). When an isolated checkout or temporary worktree is used for a writer, note that it starts from the
   base revision (without uncommitted edits or host daemons), land changes only within approved authority, verify the
   combined final tree, and immediately clean up the temporary worktree/isolated checkout once landed or dropped so
   orphaned worktrees do not accumulate.
-- **Clean stop rule:** `worker` fixes its own shell syntax/PATH glitches silently and stops only on a real
-  target discrepancy (missing file or anchor, dirty VCS, unexpected SHA, failing test/validator).
+- The worker fixes routine shell and PATH errors. Stop affected work on real discrepancies
+  such as a missing target, unexpected revision, conflicting edits or a failed check.
+  Challenge unsupported constraints before an expensive workaround. Continue unaffected work.
 - Require every subagent to wait for all its shell commands to finish before returning. Treat a missing, cut, or
   timed-out return from a write worker as `unknown`—inspect the working tree and running processes before retrying.
   Treat an unexecuted decisive check as `unknown`, never as refutation.
@@ -160,21 +145,18 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
   Use a fresh critic if this change involved the architect or leaves a design or contract question open.
   Use a verifier for results the worker cannot establish.
   Keep any independent check the owner requested. Bring newly discovered scope changes back to the owner.
-- **Other changes:** Direct read-back suffices for trivial edits. For non-trivial changes run fresh
-  `verifier` and `critic` (in parallel when independent), passing `<run>/contract.md` when present **with its `Status` and provenance preserved** (verified facts may inform checks of existing behavior and verbatim owner-confirmed decisions are binding; open choices and analyst recommendations in `Status: draft`/`gaps` are non-binding and must never be enforced as missed requirements):
-  - `verifier` follows [briefs.md](references/briefs.md#verifier): final tree (tracked **and** untracked), **default
-    unflagged call**, required checks, **permanent** coverage delta, contract-derived failure probes, and coverage
-    checks when tests are reduced or replaced. Combine smoke checks into `verifier` on the same snapshot instead of
-    spawning an extra agent.
-  - `critic` runs the two-step **Direction-First review** ([briefs.md](references/briefs.md#critic)) on the **raw user
-    goal + `<run>/contract.md` (when present) + plan decisions and acceptance checks + diff size + full
-    tracked/untracked diff + 1–2 closest siblings + consumer example + owner decisions**.
-    When the architect participated, have the critic form an independent assessment before reading
-    `<run>/architect.md`.
+- **Other changes:** Read back trivial edits directly. For non-trivial work start fresh
+  [verifier](references/briefs.md#verifier) and [critic](references/briefs.md#critic) in parallel
+  when independent. Give verifier `<run>/contract.md` with source and status (keep `draft`/`gaps` proposals non-binding).
+  Check the default unflagged call, permanent coverage delta and failure probes. Use the same
+  verifier for smoke checks on that snapshot. For the critic use the first-pass inputs in the linked checklist.
   - When a parallel verification or review batch returns unanimous `pass`/`approve`, open at least one complete return
     artifact (or verify the underlying evidence of one full inline return when no artifact file was written) before
     trusting the consensus.
-- Before assigning a repair, [reconsider the design](references/briefs.md#costly-constraints).
+- Before repair or handoff, resolve material caveats even on passing or partial reviews, or
+  report their impact. Before excluding a finding, compare the same input before and after
+  through downstream calls and state changes. Fix new regressions in scope. Escalate wider
+  policy changes. Reconsider the design before repair.
 - Resolve every `critic` rejection and every `verifier` failure, including probes and coverage checks,
   **before the first handoff to the owner**. Report initial findings before resolution. Verify in-scope
   repairs with fresh checks, disprove findings with evidence or escalate unresolved choices.
@@ -183,8 +165,7 @@ Read [briefs.md](references/briefs.md) when drafting briefs, role checklists, or
   a shared helper or affects an adjacent domain, stop patching and step back to simplify the whole approach.
   Adopt material in-scope simplifications or justify keeping the design. Have `critic` reassess changes
   to reviewed behaviour or assumptions.
-- Check material caveats in the full review, even on `partial`. Resolve each with evidence or report
-  the gap. A passing check cannot supply missing approval.
+- A passing check cannot supply missing approval.
 - **Before handoff:** Match each agreed outcome to evidence for the current result. Keep unverified outcomes open even after unanimous approval.
   Run or assign the missing check within the agreed scope and permissions. If blocked, lead with what remains
   unverified and why, before any approval or completed work. Report completed work separately.

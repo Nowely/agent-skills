@@ -124,29 +124,27 @@ test("retired orchestrate skill and foreman sections stay absent",
     return problems.length === 0 || problems.join("; ");
   });
 
-test("coordinate compares independent designs before approval and uses a fresh critic after implementation",
-  "discovering an alternative only after implementation misses the decision the owner is asked to approve",
+test("planning and post-code review use separate briefs with decision and outcome records",
+  "conditional design input and independent acceptance need distinct entry points",
   () => {
     const problems = [];
     const step = (n) => coordSkill.split(`### ${n}. `)[1]?.split("\n### ")[0] ?? "";
-    const plan = step(2), execute = step(3), review = step(4);
-    const section = (title) => coordBriefs.split(`### ${title}\n`)[1]?.split(/\n#{2,3} /)[0] ?? "";
-    const architect = section("`architect`"), comparison = section("Design comparison"), critic = section("`critic`");
-    if (!/^\| `architect` \| Step 2 /m.test(coordSkill) ||
-        !/\[architect\]\(references\/briefs\.md#architect\)[\s\S]*#design-comparison[\s\S]*approval/.test(plan))
-      problems.push("missing architect and comparison before plan approval");
-    if (/\[(architect|target)\]/.test(execute) || /\[critic\]/.test(plan) || !/^\| `critic` \| Step 4 /m.test(coordSkill))
-      problems.push("competing design roles or a design pass at execution");
-    if (!architect.includes("isolated snapshot") || !architect.includes("never from the worker's working tree") ||
-        !architect.includes("<run>/architect.md") || !architect.includes("without inherited discussion"))
-      problems.push("missing independent input boundary or sketch");
-    if (!/Before opening `architect\.md`[\s\S]*`plan\.md`/.test(comparison) ||
-        !comparison.includes("same architect") || !comparison.includes("acceptance check") ||
-        !comparison.includes("at most two exchanges"))
-      problems.push("missing independent proposal, bounded exchange or acceptance check");
-    if (!review.includes("architect.md") || !critic.includes("architect.md") || !critic.includes("plan.md") ||
-        !critic.includes("alternatives are proposals"))
-      problems.push("missing independent comparison at acceptance");
+    for (const [role, stage] of [["architect", 2], ["verifier", 4], ["critic", 4]]) {
+      const row = `| \`${role}\` | Step ${stage} `;
+      if (!coordSkill.split("\n").some((line) => line.startsWith(row)) ||
+          !step(stage).includes(`(references/briefs.md#${role})`) ||
+          !coordBriefs.includes(`### \`${role}\`\n`))
+        problems.push(`missing ${role} assignment or brief in step ${stage}`);
+    }
+    if (step(2).includes("briefs.md#critic") || step(3).includes("briefs.md#architect"))
+      problems.push("design and acceptance roles overlap");
+    const checkpoint = coordBriefs.split("## Compaction checkpoint\n")[1] ?? "";
+    const critic = coordBriefs.split("### `critic`\n")[1]?.split("\n## ")[0] ?? "";
+    for (const field of ["Decisions", "Outcomes", "Open"]) {
+      const reader = field === "Open" ? step(2) : critic;
+      if (!checkpoint.includes(`- **${field}:**`) || !reader.includes(`**${field}**`))
+        problems.push(`missing ${field} in checkpoint or consumer`);
+    }
     return problems.length === 0 || problems.join("; ");
   });
 

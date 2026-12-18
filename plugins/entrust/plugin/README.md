@@ -1,9 +1,9 @@
 # entrust
 
 Subagent coordination for Claude Code and Codex. The coordinator owns the design and plan within the approved scope.
-For material choices, the coordinator and a fresh `architect` independently diagnose the problem,
-check assumptions they share and compare designs before approval. The coordinator decides technical
-details and brings unresolved priorities to the owner with a recommendation and its consequences.
+For a material choice, a fresh `architect` independently considers the simplest coherent design.
+The coordinator compares it with a narrow fix, decides equivalent methods and brings unresolved
+priorities to the owner with a recommendation and its consequences.
 The coordinator delegates exploration, implementation, verification and review to host-native subagents.
 Adapters support external Codex agents with per-call rights, worktrees, evidence gates and receipts,
 external Claude agents, and OpenCode workers. `proxy` lets a Claude model coordinate the session.
