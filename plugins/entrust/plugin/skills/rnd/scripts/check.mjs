@@ -2,7 +2,7 @@
 // Does a skill keep the mechanical rules its hosts apply to it? This file owns the numbers and the checks.
 //
 //   node check.mjs <skill-directory> [<skill-directory> ...] [--installed <directory>]
-//   node check.mjs <directory> --against <base> [--dispositions <file>]     was a line lost? (see `preserved`)
+//   node check.mjs <directory> --against <base> [--dispositions <file>] [--max-growth <pct>]  was a line lost or bloated?
 //
 // Reads <dir>/SKILL.md and every markdown file it reaches by relative links inside the skill's folder. A link that
 // leaves the folder must open; its file is not read further. Prints each failed rule with its violations, then
@@ -371,9 +371,12 @@ function answers(file) {
   return { found, problems };
 }
 
+export const wordCount = (text) => (text.trim() ? text.trim().split(/\s+/).length : 0);
+
 // The lines of `dir` at `base` that nothing carries now: `lost` have no answer that holds, each with the `parts`
 // its `moved` lines leave uncarried; `answered` have dispositions that hold and carry them; `problems` says why
-// a disposition does not hold. A dispositions file that does not exist is read as empty. Changes nothing.
+// a disposition does not hold; `growth` reports net word change across `<dir>`'s own Markdown files. A dispositions
+// file that does not exist is read as empty. Changes nothing.
 export function preserved(dir, base, dispositions, { installed, makeSkill = skillAt } = {}) {
   const root = path.resolve(dir);
   const isBaseDir = fs.existsSync(base) && fs.statSync(base).isDirectory();
@@ -392,6 +395,7 @@ export function preserved(dir, base, dispositions, { installed, makeSkill = skil
     .filter((dir) => !excluded(dir) && (!installed || contained(path.resolve(installed), dir))
       && contained(dir, path.join(dir, "SKILL.md")));
   const shared = roots.flatMap((dir) => held(makeSkill(dir, { installed }), excluded));
+  const ownFiles = markdownUnder(root).filter((f) => !excluded(f));
   const files = [...new Set([...roots.flatMap(markdownUnder), ...shared])].filter((f) => !excluded(f));
   const texts = files.map(read);
   const now = texts.map(collapse).join(" \n ");
@@ -417,7 +421,8 @@ export function preserved(dir, base, dispositions, { installed, makeSkill = skil
       : null;
   };
   const lost = [], answered = [];
-  for (const [rel, text] of before(root, base)) {
+  const beforeFiles = before(root, base);
+  for (const [rel, text] of beforeFiles) {
     const same = path.join(root, rel);
     const here = files.includes(same) ? collapse(read(same)).split(" ") : [];
     text.split("\n").forEach((line, i) => {
@@ -435,7 +440,11 @@ export function preserved(dir, base, dispositions, { installed, makeSkill = skil
       (candidate.parts.length ? lost : answered).push(candidate);
     });
   }
-  return { lost, answered, problems };
+  const beforeWords = [...beforeFiles.values()].reduce((n, text) => n + wordCount(text), 0);
+  const afterWords = ownFiles.reduce((n, f) => n + wordCount(read(f)), 0);
+  const deltaWords = afterWords - beforeWords;
+  const pct = beforeWords ? Number(((deltaWords / beforeWords) * 100).toFixed(1)) : (afterWords ? 100 : 0);
+  return { lost, answered, problems, growth: { beforeWords, afterWords, deltaWords, pct } };
 }
 
 // Every limit and what the skill uses of it, for the summary line.
@@ -450,18 +459,19 @@ function room(skill) {
 export function main({ check = rules, makeSkill = skillAt, describe = room } = {}) {
   const dirs = [], option = {};
   for (let args = process.argv.slice(2), i = 0; i < args.length; i++) {
-    if (args[i] === "--against" || args[i] === "--dispositions" || args[i] === "--installed") option[args[i].slice(2)] = args[++i] ?? "";
+    if (args[i] === "--against" || args[i] === "--dispositions" || args[i] === "--installed" || args[i] === "--max-growth")
+      option[args[i].slice(2)] = args[++i] ?? "";
     else dirs.push(args[i]);
   }
   const usage = (refused) => {
     console.error(`check.mjs: ${refused}\n`
       + "usage: node check.mjs <skill-directory> [<skill-directory> ...] [--installed <directory>]\n"
-      + "       node check.mjs <directory> --against <directory snapshot> [--dispositions <file>] [--installed <directory>]");
+      + "       node check.mjs <directory> --against <directory snapshot> [--dispositions <file>] [--max-growth <pct>] [--installed <directory>]");
     process.exit(2);
   };
   for (const [name, value] of Object.entries(option)) if (value === "") usage(`--${name} needs a value after it`);
   const unknown = dirs.find((d) => d.startsWith("-"));
-  if (unknown) usage(`${unknown} is not an option; the options are --against, --dispositions and --installed`);
+  if (unknown) usage(`${unknown} is not an option; the options are --against, --dispositions, --max-growth and --installed`);
   if (!dirs.length) usage("no directory was named");
   for (const dir of dirs) if (!fs.existsSync(dir)) usage(`${dir} does not exist`);
   if ("installed" in option) {
@@ -469,12 +479,18 @@ export function main({ check = rules, makeSkill = skillAt, describe = room } = {
     if (!fs.existsSync(option.installed) || !fs.statSync(option.installed).isDirectory()) usage("--installed must name an existing directory");
     for (const dir of dirs) if (!contained(option.installed, path.resolve(dir))) usage(`--installed does not contain ${dir}`);
   }
+  let maxGrowth = null;
+  if ("max-growth" in option) {
+    if (!("against" in option)) usage("--max-growth is read only with --against");
+    if (!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(option["max-growth"])) usage(`--max-growth must be a non-negative number, got ${JSON.stringify(option["max-growth"])}`);
+    maxGrowth = Number(option["max-growth"]);
+  }
   if ("against" in option) {
     if (dirs.length !== 1) usage(`--against takes one directory, and ${dirs.length} were named: ${dirs.join(", ")}`);
     let result;
     try { result = preserved(dirs[0], option.against, option.dispositions, { installed: option.installed, makeSkill }); }
     catch (error) { usage(error.message); }
-    const { lost, answered, problems } = result, file = option.dispositions;
+    const { lost, answered, problems, growth } = result, file = option.dispositions;
     if (file && !fs.existsSync(file)) console.log(`note  ${file} does not exist yet and is read as empty; write the answers there`);
     for (const c of lost) {
       console.log(`LOST  ${c.id}: ${c.text}`);
@@ -490,9 +506,18 @@ export function main({ check = rules, makeSkill = skillAt, describe = room } = {
         retired | <the same first place> | <file>:<line of the user's saved message> | <the user's words>
       - neither: put the line back, or move it to the file that owns the fact.
       A line of that file that starts with # is a note. Your own judgement that a fact is not needed retires nothing.`);
-    const failed = lost.length || problems.length;
+    const growthFailed = maxGrowth !== null && (growth.beforeWords > 0 ? growth.pct > maxGrowth : growth.afterWords > 0 && maxGrowth === 0);
+    if (growthFailed) {
+      console.log(`GROWTH ${dirs[0]}: words grew from ${growth.beforeWords} to ${growth.afterWords} (+${growth.deltaWords}, +${growth.pct}%), exceeding --max-growth ${maxGrowth}%\n`
+        + "      Move repeated rules into a structural carrier (script gate, fresh-reader boundary, artifact slot, or executable probe)\n"
+        + "      or prune duplicate/obsolete lines before adding prose.");
+    } else if (maxGrowth === null && growth.beforeWords > 0 && growth.pct > 10) {
+      console.log(`note  net prose grew +${growth.pct}% (+${growth.deltaWords} words); prefer structural carriers or pruning obsolete lines over additive prose`);
+    }
+    const sign = growth.deltaWords >= 0 ? "+" : "";
+    const failed = lost.length || problems.length || growthFailed;
     console.log(`${failed ? "FAIL" : "ok  "}  ${dirs[0]} against ${option.against}: ${lost.length} line(s) lost, `
-      + `${answered.length} answered by a disposition`);
+      + `${answered.length} answered by a disposition; words ${growth.beforeWords} -> ${growth.afterWords} (${sign}${growth.deltaWords}, ${sign}${growth.pct}%)`);
     process.exit(failed ? 1 : 0);
   }
   if ("dispositions" in option) usage("--dispositions is read only with --against");
