@@ -5,7 +5,7 @@ description: >-
   delegating exploration, batched execution, verification, and adversarial review to host-native subagents.
 disable-model-invocation: true
 metadata:
-  version: "0.61.1"
+  version: "0.62.0"
 license: MIT
 ---
 
