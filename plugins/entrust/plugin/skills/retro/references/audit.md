@@ -98,7 +98,7 @@ the first upstream failure with its address. It returns no verdict.
 
 ## Lenses
 
-A lens is offered in the plan when its condition holds or can come to hold, with what it could show, and none whose
+For `Run`, offer lenses that apply or could apply, with what each could show. Skip those whose
 own rows of [the scorecard](#the-scorecard) show nothing taken in its last two runs. One the user accepts starts when
 its row says and its condition holds, and no lens reads another's return. Pre-edit design lenses (`from zero` and
 `prior art`) stay in [rnd's writing reference](../../rnd/references/writing.md#pre-edit-lenses).

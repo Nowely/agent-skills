@@ -51,15 +51,15 @@ overrides none.
 
 ## Checkpoint and Run audit
 
-- **Checkpoint:** Pause on a planned review, a broken previously passing check, regressions accounting for
-  at least half of one or more findings, two rounds without clear gain, a ceiling baseline or an exhausted context/run budget.
+- **Checkpoint:** Pause on a planned review, a broken previously passing check, a round with
+  regressions among at least half its findings, two consecutive rounds without clear gain, a ceiling baseline or an exhausted context/run budget.
   Record the trigger even on the first [round](../rnd/references/writing.md#rounds).
   If prior plan approval already covers `critic of direction`, start it immediately. Otherwise pause,
   show the trigger and offer it for approval. Give it user messages, plan, `rounds.md`, iteration diffs,
   fresh reads, available rules and marks and the skill last (never `answers.md`). Present its `continue` /
   `narrow` / `stop` verdict and ranked hypotheses. Wait before another pass. A stop needs an explicit override.
 - **Run (active session):** Start `request reader` first and record its findings (when an editing caller such as `rnd`
-  applies edits, it re-runs its format/gate checks, `dispositions reader` if new dispositions appear, targeted
+  applies edits, it re-runs its format/gate checks, `dispositions reader` for affected dispositions, targeted
   `fresh reader` when edits add or alter a rule or trigger, repo checks, and `request reader` on the updated delivery
   before sealing—never in parallel with `auditor`; pause for user word before applying any departure from an agreed
   plan, or leave it unapplied and carry it into the report). Only after the last change and all post-edit checks finish,

@@ -96,5 +96,5 @@ Keep every attempt in history. Start dependent work only from the selected revis
 - Otherwise keep the base. Separate a failed idea from an inconclusive check. Retry only if another
   observation could change the choice.
 
-Apply the checkpoint before another pass. Record which question stopped, which remains open and what would
+If a checkpoint trigger fires, pause before another pass. Record which question stopped, which remains open and what would
 change the decision. Selecting a revision grants no permission to edit, publish or revert files.

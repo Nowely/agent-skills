@@ -316,10 +316,14 @@ test("a moved line must cite a Markdown file that carries it now, not the dispos
     fs.mkdirSync(path.join(t3.dir, "..", "other"), { recursive: true });
     fs.writeFileSync(path.join(t3.dir, "..", "other", "SKILL.md"), page("name: other\n" + DESC, q + "\n"));
     fs.writeFileSync(path.join(t3.run, "d.md"), `moved | ${LOW} | ../other/SKILL.md:6 | ${q}\n`);
+    const replacement = path.join(t3.run, "replaced.md");
+    fs.writeFileSync(replacement, `replaced | ${LOW} | ../other/SKILL.md:6 | ${q}\n`);
     return all(
       lostIn("the quote is in the dispositions file itself", t1, [LOW], "d.md"),
       lostIn("the quote is in a note outside the checked area", t2, [LOW], "d.md"),
       lostIn("the quote is in a sibling skill's page", t3, [LOW], "d.md"),
+      preserved(t3.dir, t3.base, replacement, { installed: path.dirname(t3.dir) }).lost[0]?.id === LOW ||
+        "unreachable sibling accepted as an installed replacement",
     );
   });
 
@@ -608,6 +612,26 @@ test("one disposition can cover a block without accepting an unaccounted neighbo
     );
   });
 
+test("a rephrased block needs a real quote, and an owner's link cannot be substituted",
+  "matching rewritten prose line by line rejects equivalent evidence and collapsing links changes the claimed authority",
+  () => {
+    const file = "references/effort.md";
+    const source = { [file]: "Use independent review\nin a separate context.\n" };
+    const next = { [file]: "Review in a fresh session.\n" };
+    const block = `preserved | ${file}:1-2 | ${file}:1 | Review in a fresh session.`;
+    const mixed = { [file]: "Use independent review\nin a separate context. Publish nothing without permission.\n" };
+    const explicit = "Publishing needs permission.";
+    const both = `${block}\npreserved | ${file}:2 | ${file}:2 | ${explicit}`;
+    const bad = { "owner.md": "Drop [the step](draft.md) now.", "d.md":
+      `retired | ${file}:1-2 | owner.md:1 | Drop [the step](release.md) now.` };
+    return all(
+      lostIn("grouped rewording", edited(next, { "d.md": block }, source), [], "d.md"),
+      lostIn("second duty absent", edited(next, { "d.md": block }, mixed), [`${file}:1`, `${file}:2`], "d.md"),
+      lostIn("second duty cited", edited({ [file]: next[file] + explicit }, { "d.md": both }, mixed), [], "d.md"),
+      lostIn("not the approved link", edited(next, bad, source), [`${file}:1`, `${file}:2`], "d.md"),
+    );
+  });
+
 test("growth limits compare unrounded word counts and keep the preservation check active",
   "one added word on a long skill can round to zero and hide a failed pruning pass",
   async () => {
@@ -617,13 +641,13 @@ test("growth limits compare unrounded word counts and keep the preservation chec
       return spawnNode([CHECK, t.dir, "--against", t.base, ...args], { killAfterMs: 30_000 }).done;
     };
     const growth = (delta, limit) => run(delta, "--max-growth", limit);
-    const warn = await run(301), over = await growth(301, "10"), one = await growth(1, "0");
+    const report = await run(301), over = await growth(301, "10"), one = await growth(1, "0");
     const t = edited(noLow);
     const call = (...args) => spawnNode([CHECK, t.dir, ...args], { killAfterMs: 30_000 }).done;
     return all(
       (await growth(300, "10")).code === 0 && (await growth(0, "0")).code === 0 || "refused the exact boundary",
       one.code === 1 && over.code === 1 && over.out.includes("GROWTH") || "rounded before enforcing the budget",
-      warn.code === 0 && warn.out.includes("3000 -> 3301") && warn.out.includes("note") || "missing advisory",
+      report.code === 0 && report.out.includes("3000 -> 3301") && report.out.includes("+301") || "missing net growth",
       (await growth(1, "-5")).code === 2 && (await call("--max-growth", "1")).code === 2 || "bad usage passed",
       (await call("--against", t.base, "--max-growth", "100")).code === 1 || "growth hid a lost line",
     );

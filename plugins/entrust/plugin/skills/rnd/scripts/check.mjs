@@ -296,7 +296,8 @@ export function rules(skills, rel = (p) => p) {
 // A lost line may take several `moved` lines, one for each place a part of it went, and together they must
 // carry it: cut at each table bar, semicolon and sentence end, every part of the lost line that has a word of
 // four letters or more outside its code spans shares such a word with one of the quotes. This lexical
-// test applies only to moves. Other decisions can change words completely. Code spans and bold
+// test applies to line moves. For grouped preservation a quote must anchor the block, not
+// every physical line of the old wrapping. Code spans and bold
 // runs are left out as a Pareto mechanical filter (short identifiers and renamed headings); semantic equivalence
 // and changed values are verified by the dispositions reader of step 7. The script cannot tell whether a quote still
 // says what the lost line said, whether two facts inside one part both went somewhere, nor whether the messages file
@@ -353,8 +354,13 @@ function respelt(was, now, words) {
   return false;
 }
 
+function uncarried(text, rows) {
+  const carried = new Set(rows.flatMap((row) => [...longWords(row.quote)]));
+  return parts(text).filter((part) => ![...part.words].some((w) => carried.has(w))).map((part) => part.text);
+}
+
 function answers(file, originals) {
-  const found = new Map(), problems = [];
+  const found = new Map(), problems = [], groups = [];
   read(file).split("\n").forEach((line, i) => {
     if (!line.trim() || line.trim().startsWith("#")) return;
     const m = line.match(/^\s*(preserved|moved|replaced|removed|retired)\s*\|\s*(\S+):(\d+)(?:-(\d+))?\s*\|\s*(\S+):(\d+)\s*\|\s*(.+?)\s*$/);
@@ -363,13 +369,19 @@ function answers(file, originals) {
     const first = Number(start), last = Number(end);
     if (!first || last < first || last > (originals.get(source)?.length ?? 0) || !Number(at))
       return void problems.push(`line ${i + 1}: invalid source range or evidence line`);
-    const answer = { kind: kind === "preserved" ? "moved" : kind, file: target, line: Number(at),
-      quote: quote.replace(/^"(.*)"$/, "$1"), at: i + 1 };
-    for (let n = first; n <= last; n++) {
-      const id = `${source}:${n}`;
-      found.set(id, [...(found.get(id) ?? []), answer]);
+    const ids = Array.from({ length: last - first + 1 }, (_, n) => `${source}:${first + n}`);
+    const answer = { kind, file: target, line: Number(at), quote: quote.replace(/^"(.*)"$/, "$1"), at: i + 1 };
+    if (kind === "preserved" && first < last) {
+      answer.block = originals.get(source).slice(first - 1, last).join(" ");
+      groups.push({ answer, ids });
     }
+    for (const id of ids) found.set(id, [...(found.get(id) ?? []), answer]);
   });
+  // Rejoin wrapped lines before testing clauses. Citations for a subrange also count.
+  for (const { answer, ids } of groups) {
+    const rows = new Set(ids.flatMap((id) => found.get(id)));
+    answer.missing = uncarried(answer.block, [...rows]);
+  }
   return { found, problems };
 }
 
@@ -405,22 +417,26 @@ export function preserved(dir, base, dispositions, { installed, makeSkill = skil
   const refused = (answer, line) => {
     const external = answer.kind === "retired" || answer.kind === "removed";
     const from = external ? path.dirname(path.resolve(dispositions)) : root;
-    const place = path.resolve(from, answer.file), quote = collapse(answer.quote);
-    if (answer.kind === "moved" && isBaseDir && (within(path.resolve(base), place)
-      || (fs.existsSync(place) && contained(path.resolve(base), place)))) return "the place is in the copy from before the edit";
-    if (answer.kind === "moved" && !files.includes(place)) return "the place is not a Markdown file that carries a line now";
-    if (answer.kind === "replaced" && (!contained(installed ? path.resolve(installed) : root, place) || excluded(place)))
-      return "cite the replacement in the current installation";
-    if (external && excluded(place)) return "evidence cannot come from the before-edit copy or the dispositions file";
-    if (external && (within(root, place) || (fs.existsSync(place) && within(fs.realpathSync(root), fs.realpathSync(place)))))
-      return "removal evidence and user decisions must stand outside the directory checked";
+    const place = path.resolve(from, answer.file);
+    if (excluded(place)) return "evidence cannot come from the before-edit copy or the dispositions file";
+    if (external) {
+      if (within(root, place) || (fs.existsSync(place) && within(fs.realpathSync(root), fs.realpathSync(place))))
+        return "removal evidence and user decisions must stand outside the directory checked";
+    } else if (!files.includes(place)) {
+      if (answer.kind !== "replaced" || !contained(installed ? path.resolve(installed) : root, place)
+        || /\.md$/i.test(fs.realpathSync(place))) return "cite current skill Markdown or a replacement in installed code";
+    }
+    // Keep legacy moved quotes readable. Do not silently drop link targets in owner decisions.
+    const normalize = answer.kind === "moved" ? collapse : (s) => s.trim().replace(/\s+/g, " ");
+    const quote = normalize(answer.quote);
     const window = fs.existsSync(place) && fs.statSync(place).isFile()
-      ? collapse(read(place).split("\n").slice(answer.line - 1, answer.line + 4).join("\n")) : null;
-    const shared = [...longWords(line)].some((w) => longWords(answer.quote).has(w));
+      ? normalize(read(place).split("\n").slice(answer.line - 1, answer.line + 4).join("\n")) : null;
+    const sourceWords = longWords(answer.block ?? line), cited = longWords(answer.quote);
     return window === null ? `${answer.file} is not a file`
       : quote.length <= 12 ? "the quote is too short to find"
       : !stands(window, quote) ? `the quote is not at ${answer.file}:${answer.line}; copy it from the named line or the four after it`
-      : answer.kind === "moved" && longWords(line).size && !shared ? "the quote shares no word with the lost line"
+      : (answer.kind === "moved" || answer.kind === "preserved") && sourceWords.size
+        && ![...sourceWords].some((w) => cited.has(w)) ? "the quote shares no word with the source passage"
       : null;
   };
   const lost = [], answered = [];
@@ -435,9 +451,9 @@ export function preserved(dir, base, dispositions, { installed, makeSkill = skil
       const bad = given.map((answer) => [answer, refused(answer, line)]).filter(([, why]) => why);
       for (const [answer, why] of bad) problems.push(`line ${answer.at}, for ${id}: ${why}`);
       if (bad.length) return void lost.push(candidate);
-      if (given.every((answer) => answer.kind === "moved")) {
-        const carried = new Set(given.flatMap((answer) => [...longWords(answer.quote)]));
-        candidate.parts = parts(line).filter((part) => ![...part.words].some((w) => carried.has(w))).map((part) => part.text);
+      if (given.every((a) => a.kind === "moved" || a.kind === "preserved")) {
+        const groups = given.filter((a) => a.block);
+        candidate.parts = groups.length ? [...new Set(groups.flatMap((a) => a.missing))] : uncarried(line, given);
       }
       (candidate.parts.length ? lost : answered).push(candidate);
     });
@@ -500,17 +516,15 @@ export function main({ check = rules, makeSkill = skillAt, describe = room } = {
     for (const p of problems) console.log(`BAD   ${file}: ${p}`);
     if (lost.length) console.log(`      In ${file ?? "the --dispositions file"} use one row per decision, repeating it for separate duties:
       kind | old.md:line[-end] | evidence:line | exact quote (# starts a comment line)
-      preserved (or moved): current Markdown; replaced: new enforcement point. Paths relative to the skill.
+      preserved: current Markdown (legacy moved checks line by line); replaced: new enforcement point. Paths relative to the skill.
       removed: checked evidence of redundancy; retired: owner's decision changing the duty.
       Cite those external files relative to the dispositions file. Restore anything unaccounted for.`);
     if (answered.length) console.log("note  References checked. An independent reader must verify meaning and authority.");
     const { beforeWords, afterWords, deltaWords } = result.growth;
     const pct = beforeWords ? 100 * deltaWords / beforeWords : null;
-    const over = pct === null ? deltaWords > 0 : pct > Number(limit ?? 10);
-    if (over) console.log(limit === undefined
-      ? "note  review net growth against the selected revision"
-      : `GROWTH exceeds --max-growth ${limit}%. Review additions before another pass.`);
-    const failed = lost.length || problems.length || (over && limit !== undefined);
+    const over = limit !== undefined && (pct === null ? deltaWords > 0 : pct > Number(limit));
+    if (over) console.log(`GROWTH exceeds --max-growth ${limit}%. Review additions before another pass.`);
+    const failed = lost.length || problems.length || over;
     const delta = `${deltaWords >= 0 ? "+" : ""}${deltaWords}`;
     console.log(`${failed ? "FAIL" : "ok  "}  ${dirs[0]} against ${option.against}: ${lost.length} line(s) lost, `
       + `${answered.length} answered by a disposition; words ${beforeWords} -> ${afterWords} (${delta}${pct === null ? "" : `, ${Number(pct.toFixed(4))}%`})`);

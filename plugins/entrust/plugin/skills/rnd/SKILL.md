@@ -15,8 +15,8 @@ license: MIT
 
 | Route | When | Steps |
 |---|---|---|
-| Create | a new skill, or a rewrite of a whole one | a rewrite: all; a new skill: all but 6 and 7 |
-| Change | an instruction added, removed, moved or reworded; a script's behaviour changed; an edit the request does not name | all |
+| Create | a new skill or an explicit rewrite from scratch | a rewrite: all; a new skill: all but 6 and 7 |
+| Change | other edits to instructions or script behaviour, including whole-skill refactors, or an edit the request does not name | all |
 | Repair | an edit the request names that alters no instruction and no script's behaviour: a typo, a link | 1, 3, 4, 6, 9; a line the gate lists makes it a Change: return to step 2 |
 | Research | a question about a skill: whether it works, meets its requirements or beats another, or why it failed; changes no file of the skill | 1, 2, the work by [the research method](references/research.md) including [rounds](references/writing.md#rounds), 8, 9 |
 
@@ -56,8 +56,8 @@ Each is fresh: it wrote none of the work, gets paths and no summary, and never t
 
 | Agent | Runs when | Start | Tier | Brief |
 |---|---|---|---|---|
-| fresh reader | Create; a Change that adds a step, a route or a file; or a step-8 edit that adds or alters a rule or trigger | default | top | [writing.md](references/writing.md#the-fresh-reader) |
-| dispositions reader | the gate reports a disposition answered that no dispositions reader has read | default | cheap | step 7 |
+| fresh reader | Create, whole-skill rewrite, new step, route or file, or step-8 edit adding or changing a rule or trigger | default | top | [writing.md](references/writing.md#the-fresh-reader) |
+| dispositions reader | new disposition or changed evidence, route or mechanism behind one | default | cheap | step 7 |
 | critic of the rule | the work runs a confirmatory comparison | default | top | [research.md](references/research.md#record-before-the-measured-runs) |
 | evaluator, then confirmer | the work runs sessions whose outcomes are marked | default | top | [research.md](references/research.md#assess) |
 | pre-edit lens | its row in [writing.md](references/writing.md#pre-edit-lenses) holds | offer | top | [writing.md](references/writing.md#pre-edit-lenses) |
@@ -96,10 +96,8 @@ else the user's.
    - the checks;
    - each agent from `rnd` and [retro](../retro/SKILL.md#agents) whose condition holds or can come to hold in the
      planned work, as its row starts it, with its tier or model;
-   - on Create, and on any Change that introduces or re-reads external sources, each source read before the plan and
-     what it gives, by [the research method](references/research.md#review-prior-work), saved to `sources.md` in the
-     run directory (entering the repository's record after passing `privacy reader`, as
-     [the record](references/research.md#the-record) says);
+   - on Create and on Changes introducing or revisiting external sources, [prior work](references/research.md#review-prior-work)
+     read before the plan and what it gives. Save [sources.md](references/research.md#the-record);
    - on a rewrite, the scope and any obligations to retire, with the owner's explicit decision on each;
    - on work that runs [rounds](references/writing.md#rounds), the round after which the run stops; the user's
      number replaces yours;
@@ -117,40 +115,35 @@ else the user's.
 5. **Have the text read fresh** when the fresh reader's row holds: start it as
    [its brief](references/writing.md#the-fresh-reader) says. For repeated work follow
    [rounds](references/writing.md#rounds).
-6. **Account for the change.** Run after the last edit and resolve failures before delivery:
+6. **Account for the change.** Run before selecting an edited revision and after the last edit:
 
    `node "<skill-dir>/scripts/check.mjs" <dir> --against <base> --dispositions <file> [--max-growth <pct>]`
 
-   Use a cap only for an agreed budget. On excess reconsider additions before editing again.
-   For each flagged passage group related lines: `kind | old.md:line[-end] | evidence:line | exact quote`.
-   Repeat for separate duties, even on one line. The script checks locations, not permission or meaning.
+   Apply an agreed percentage cap against the agreed snapshot (`<base>` by default). Resolve failures
+   before proceeding. Group related lines: `kind | old.md:line[-end] | evidence:line | short exact quote`.
+   Repeat for distinct duties, even on one line. The script checks references, not permission or meaning.
 
    | Kind | Evidence |
    |---|---|
-   | preserved (also moved) | Current wording. Link across pages. |
+   | preserved | Current wording. Link across pages. Legacy `moved` checks each line. |
    | replaced | New enforcement point and a check that distinguishes a loss. |
    | removed | Evidence the old mechanism is redundant on affected routes. |
    | retired | Owner decision naming the obligation changed. An author's index cannot authorize it. |
 
    Cite current files relative to `<dir>`, external evidence for the last two relative to `<file>`.
    Record supporting checks beside the rows as `#` notes. [Verify review exports](../review/references/report-data.md#the-next-revision).
-7. **Verify independently.** Give the dispositions reader the original, user messages and relevant contracts
-   first. Have it identify the duties before opening the result, dispositions and evidence. For each,
-   does the outcome still hold or did the owner authorize its loss? Mark `holds` or `does not hold`.
-   Unverified cuts block delivery. Restore failures or ask the owner. Rerun step 6 after restoration;
-   send new dispositions back for review.
-8. **Reflect**: on every route except `Repair` (`Create`, `Change`, and `Research`), invoke [retro](../retro/SKILL.md)
-   in `Run` mode on this session, passing the run directory, messages file, plan, diff (empty or delivered artifacts on
-   `Research`), `<dir>` (the studied skill on `Research`), and any accepted post-run lenses. Open each finding and
-   `part`, `not met` or `unknown` row it returns: verify pre-existing out-of-scope findings per
-   [audit.md](../retro/references/audit.md#what-a-mark-makes-you-do); for pre-seal in-scope fixes by
-   [writing.md](references/writing.md#what-earns-a-line), pause for user word before applying any departure from an
-   agreed plan (or leave it unapplied and carry it into the report), re-run steps 4 and 6 where the route takes them
-   plus step 7 whenever new dispositions appear, a targeted step-5 `fresh reader` when a step-8 edit adds or alters a
-   rule or trigger, and `request reader` on the updated delivery, finishing all post-edit checks before sealing
-   `answers.md` and starting `auditor` (any in-scope finding first surfaced by `auditor` after sealing is verified and
-   carried into the report for a subsequent cycle per [audit.md](../retro/references/audit.md#what-a-mark-makes-you-do)).
-   Record `scorecard.md` after `auditor` and all accepted lenses finish.
+7. **Verify independently** before selection. The dispositions reader identifies duties from the original,
+   user messages and contracts before opening the result and evidence. Trace each affected route, including
+   what inputs reach the replacement and whether it runs. For each duty require the original guarantee
+   or a decision authorizing its loss. Mark `holds` or `does not hold` with evidence.
+   Unverified cuts block delivery. Restore failures or ask the owner. Repeat step 6 after restoration and
+   recheck affected dispositions even if their text stayed the same.
+8. **Reflect** except on Repair. Give [retro Run](../retro/SKILL.md#checkpoint-and-run-audit) the run directory,
+   messages, plan, skill, diff (on Research, delivered artifacts if any) and accepted lenses.
+   Verify each finding and incomplete or unknown mark [at its source](../retro/references/audit.md#what-a-mark-makes-you-do).
+   Before sealing, apply only [justified](references/writing.md#what-earns-a-line), approved fixes.
+   Repeat applicable steps 4–7 and the request reader before sealing `answers.md` and starting the auditor.
+   Carry later findings into the report for the next cycle. Record `scorecard.md` after the auditor and lenses finish.
 9. **Report**:
    - for Research, the answer and the evidence it rests on (recording observed model(s), effort, and host);
    - what changed, word delta from the start and selected base where measured, which revision to keep and why;
