@@ -20,14 +20,15 @@ Preserve facts, constraints and decisions across compaction in `<run>/contract.m
 | Mode | Trigger | Execution & user loop |
 | --- | --- | --- |
 | `Interactive` | Main session (direct invocation or open feature/design task) | Address owner directly. Mention once if below `top` and proceed unless paused. |
-| `Delegated` | `coordinate` or `orchestrate` | `top`, via parent only. Send status, contract path, draft and numbered questions. If oversized, reference exact passages for verbatim relay, draft first, questions only if necessary. |
+| `Delegated` | `coordinate` or `orchestrate` | `top`, via parent only. Send status, contract path, draft and numbered questions. If the reply exceeds 3–4 KB, keep short questions inline and reference exact `<run>/contract.md` passages for verbatim relay (draft first, questions only if they also exceed the limit). |
 
 ## Agents
 
 Inspect key interfaces yourself. Delegate only host-native read-only lookups.
 Limit delegated returns to 3–4 KB. Delegated analysts get one `cheap` helper across rounds and resumptions, never another `top`.
 Forbid further delegation. Read directly when host, owner or team limits preclude delegation.
-Honor owner choices. Use `high` for `top`, at least `medium` for `cheap`
+Honor owner choices per [adapter policy](../../modules/adapter/README.md#unavailability-tiers-and-effort).
+Use `high` for `top`, at least `medium` for `cheap`
 ([Claude](../claude/references/models.md), [Codex](../codex/references/models.md), elsewhere strongest and economical respectively).
 
 | Agent | Runs when | Start | Tier | Brief |

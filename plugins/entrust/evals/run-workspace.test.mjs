@@ -374,13 +374,15 @@ test("analyst SKILL.md fulfills mode, agent, workspace, and contract interface i
   () => {
     const skillDir = path.join(ROOT, "skills/analyst");
     const text = fs.readFileSync(path.join(skillDir, "SKILL.md"), "utf8");
+    const delegatedRow = text.split("\n").find((line) => line.startsWith("| `Delegated`")) ?? "";
     const checks = [
       [/^name: analyst$/m.test(text), "name: analyst missing"],
       [text.includes(`version: "${PLUGIN_VERSION}"`), `version "${PLUGIN_VERSION}" missing`],
       [!/^disable-model-invocation:/m.test(text), "analyst must remain model-invocable"],
       [!fs.existsSync(path.join(skillDir, "agents/openai.yaml")), "analyst should not ship agents/openai.yaml"],
       [/^## Modes$/m.test(text) && text.includes("`Interactive`") && text.includes("`Delegated`"), "Interactive/Delegated modes missing"],
-      [/^## Agents$/m.test(text) && text.includes("../claude/references/models.md") && text.includes("../codex/references/models.md"), "Agents tier links missing"],
+      [delegatedRow.includes("3–4 KB") && delegatedRow.includes("keep short questions inline"), "Delegated row must specify 3–4 KB overflow keeping short questions inline"],
+      [/^## Agents$/m.test(text) && text.includes("../../modules/adapter/README.md#unavailability-tiers-and-effort") && text.includes("../claude/references/models.md") && text.includes("../codex/references/models.md"), "Agents adapter policy or tier links missing"],
       [text.includes("../../modules/workspace/README.md#contractmd-schema") && text.includes('PLUGIN_ROOT="$(cd -P -- "<skill-dir>/../.." && pwd -P)"') && text.includes("$PLUGIN_ROOT/modules/workspace/run.mjs"), "workspace module / contract schema link missing"],
       [text.includes("`RUN=none`") && text.includes("workspace/README.md#checkpoints-and-recovery"),
         "analyst must handle missing state on resume using workspace recovery"],
