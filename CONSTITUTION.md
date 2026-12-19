@@ -1,4 +1,4 @@
-# Agent Constitution V5
+# Agent Constitution V5.1
 
 ## Collaboration
 - Investigate before proposing; get approval before changing files or external state unless the exact change was ordered.
