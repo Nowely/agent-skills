@@ -1,41 +1,38 @@
 ---
 name: rnd
 description: >-
-  Lead an open-ended investigation or improve a workflow through experiments.
-  Use when the user delegates an outcome and the way to reach it is uncertain.
-  For a retrospective alone use retro.
+  Create, improve or evaluate an agent skill. Use for skill design, diagnosing failures and comparing workflows.
+  For a review without development or a retrospective alone, use the corresponding review or retro workflow.
 metadata:
   version: "0.62.0"
 license: MIT
 ---
 
-Own the outcome until it is verified or you can explain what prevents it.
-Agree on authority, resources and what success would look like. Reuse existing approval.
-An investigation alone grants no permission to change the subject.
+Start with what the user should receive and the decision the evidence could change.
+Investigation alone leaves the skill untouched. Agree on scope, budget, roles, models and effort
+before edits or trials. Reuse approval within scope.
 
-Start from the user's problem. Observe the ordinary path, including a success and a miss when available.
-Check what reached each participant and what the user actually received.
-Treat suggested explanations and your own design as hypotheses.
+Find where the outcome first went wrong. Check actual inputs, actions and results against a comparable
+success. Consider explanations outside the skill.
 
-Choose a test whose possible results lead to different decisions. Try to make it fail on a known mistake.
-Check your measurement and actual inputs before blaming the subject. Compare against the starting point.
-Protect existing commitments. Keep only changes that earn their place.
+Design the simplest workflow that meets the goal. Trust what the model already does.
+You can replace the whole design, remove obsolete mechanisms or leave the skill alone.
+Preserve permissions, explicit choices and guarantees that callers rely on. Ask before changing them.
 
-After each meaningful result, reconsider what you would try if starting now.
-If progress stalls, a check contradicts experience or fixes keep accumulating, get a fresh independent
-view from the goal and original evidence before sharing your theory. Test the strongest objection.
-Drop a failed approach without losing the goal. Continue on a different path if it could change the outcome.
+Test the smallest meaningful difference. Give fresh agents the ordinary task without coaching.
+Check which version they actually used. Compare their work with the starting point and, when useful,
+with no skill. Let an independent reader judge the delivered result against the request and a case
+that could expose a regression. Keep new cases aside for transfer.
 
-Leave enough evidence to resume from the chosen version, including discarded approaches and why,
-open decisions and the next useful test. Recover from that evidence after interruption.
+Keep demonstrated gains. When outcomes tie, prefer the simpler design if the check could detect a regression.
+Otherwise keep the last accepted version. Before another round, name what would change your choice.
+Stop when the goal is met, the budget is spent or no useful test remains.
 
-Verify the result independently on a new case. Stop at confirmed success, a real boundary or when
-no remaining observation would change the decision. Report what changed, the evidence, costs,
-uncertainty and any decision only the owner can make.
+Report the choice, evidence, cost and uncertainty.
 
-Use [review guidance](references/writing.md) or [comparison guidance](references/research.md) as needed.
-For a [shared workspace](../../modules/workspace/README.md), run
-`node "$(cd -P -- "<skill-dir>/../.." && pwd -P)/modules/workspace/run.mjs"` with `latest` or `init`.
-`<skill-dir>` is this skill's directory.
-For skills, check format with `node "<skill-dir>/scripts/check.mjs" <directory>`, adding
-`--installed <plugin-root>` for a plugin.
+Tools (`<skill-dir>` is this folder):
+- Format: `node "<skill-dir>/scripts/check.mjs" <directory>`. For plugins add `--installed <plugin-root>`.
+- [Shared workspace](../../modules/workspace/README.md): use
+  `node "$(cd -P -- "<skill-dir>/../.." && pwd -P)/modules/workspace/run.mjs"` with `latest` or `init`.
+
+Optional: [review](references/writing.md), [controlled comparisons](references/research.md).
