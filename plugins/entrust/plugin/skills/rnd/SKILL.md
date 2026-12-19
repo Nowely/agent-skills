@@ -19,17 +19,14 @@ Design the simplest workflow that meets the goal. Trust what the model already d
 You can replace the whole design, remove obsolete mechanisms or leave the skill alone.
 Preserve permissions, explicit choices and guarantees that callers rely on. Ask before changing them.
 
-Try to make your check accept a bad result or reject a good one. Follow the consequences
-for the person using the result. If the check misleads, correct it and reassess the affected choices.
+Test the smallest meaningful difference. Give fresh agents the ordinary task without coaching.
+Check which version they actually used. Compare their work with the starting point and, when useful,
+with no skill. Let an independent reader judge the delivered result against the request and a case
+that could expose a regression. Keep new cases aside for transfer.
 
-Test the smallest meaningful change on ordinary tasks with fresh, uncoached agents.
-Verify the version used. Compare with the baseline and, when useful, with no skill.
-Have an independent reader check the delivery against the request and a possible regression.
-Reserve new cases for transfer.
-
-Keep demonstrated gains. Prefer the simpler of two equal results only if the test could catch a regression.
-Otherwise keep the accepted version. Before another round, say what could change the decision.
-Stop at success, an exhausted budget or when no useful test remains.
+Keep demonstrated gains. When outcomes tie, prefer the simpler design if the check could detect a regression.
+Otherwise keep the last accepted version. Before another round, name what would change your choice.
+Stop when the goal is met, the budget is spent or no useful test remains.
 
 Report the choice, evidence, cost and uncertainty.
 
