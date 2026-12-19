@@ -226,19 +226,6 @@ repository's storage rules (distilling into one flat note where mandated).
 **Issue text.** Watch `finding 4` (hit in the `Change` session: `rnd/SKILL.md` `## Facts` asking A or B vs Change/Create
 instructions) in upcoming live sessions and fix only if it recurs without fresh-reader over-editing.
 
-## E183. Change sessions previously skipped step-8 reflection; live verification after `retro` extraction is pending
-
-**Evidence, level 3 (historical baseline) & level 1 (current state).** Early Change trials (rounds 8–9 of archived
-`research/2026-11-28-rnd-research/rounds.md`, `Sonnet`, `b3bd76f0`) stopped after the preservation gate without running
-step-9 judges, close-out, or `result.md`, and round 13 (`research/2026-11-28-rnd-dense/r13/process-confirm.md`, `2d5284b`)
-saw a Change session skip the fresh reader and defer the dispositions reader. Since then, step-9 `result.md` and
-`rnd/references/reflection.md` were replaced by standing plan-team approval ([root ADR-0001](../../decisions/0001-agree-subagent-teams-once-and-push-work-continuously.md))
-and mandatory step-8 reflection via [retro `Run`](plugin/skills/rnd/SKILL.md#take-the-steps).
-
-**Issue text.** Verify in a live `Change` session whether `rnd`'s mandatory step-8 `retro` `Run` invocation runs end to
-end without skipping or deferring approved `default` agents (`fresh reader`, `dispositions reader`, `request reader`,
-`auditor`).
-
 ## E165. The card bench blocks two clean builds on a type finding
 
 **Evidence, level 3.** On macOS 26.7.2 with Playwright 1.65.1 and Chromium 159.0.8154.6, the card bench at

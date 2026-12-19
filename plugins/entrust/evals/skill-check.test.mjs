@@ -110,8 +110,10 @@ test("the command line prints the failed rule, exits 1 on a violation, 0 on none
   });
 
 test("rnd's own folder keeps its rules, and the summary line prints every limit the script holds",
-  "the budgets table gives a writer the reasons and sends them to the script for the numbers, so a limit the summary leaves out is a limit no writer sees",
+  "the shared format command needs the installation boundary for cross-skill links, and the Claude adapter reports host limits",
   async () => {
+    const common = await spawnNode([CHECK, DIR, "--installed", ROOT], { killAfterMs: 30_000 }).done;
+    if (common.code !== 0) return `installed rnd failed the shared format check: ${common.out} ${common.err}`;
     const r = await spawnNode([path.join(DIR, "..", "claude", "scripts", "check-skill.mjs"), DIR], { killAfterMs: 30_000 }).done;
     const numbers = [LIMITS.name, LIMITS.description, LIMITS.listing, LIMITS.bodyLines - 1, LIMITS.reattached, LIMITS.preview + 1];
     const missing = numbers.filter((x) => !new RegExp(`(?:/| )${x}\\b`).test(r.out));

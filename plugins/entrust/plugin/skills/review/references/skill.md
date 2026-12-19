@@ -11,13 +11,12 @@ This page gives only what differs from a review of code. Read the skill's Markdo
   `git diff $(git hash-object -t tree /dev/null) <head> -- <skill-folder>`, or the equivalent `diff --git` export for other VCSes. `range` names the command, and
   `passport.base` the empty tree.
 - **Change or rewrite of a skill:** use the ordinary base..head diff (and `previous` for a continuation). For a skill
-  reviewed whole, after an [rnd](../../rnd/SKILL.md) Change too, the base stays that review's, the empty tree, and a
+  reviewed whole, including after [rnd](../../rnd/SKILL.md), the base stays that review's, the empty tree, and a
   [continuation](report-data.md#the-next-revision), where the plan offers one, reads only what changed: `carry` brings
   each unchanged block with its meanings; a kept block of a page stays carried while the lines its meanings cite stand,
   not read again for what its unit uses, and a script's block, as code, while its unit stands. Only a record of the
   whole skill, or a continuation of one, is a base for the review after it; a record of the changed lines alone is not.
-  After an rnd Change, rnd's `<base>` against `<dir>` shows what changed since, and the task includes the user's
-  messages and plan that run saved. Where the plan offers a continuation, it is the default Result, read by one
+  For a revision, use the actual before and after snapshots, the owner's request and any agreed plan. Where the plan offers a continuation, it is the default Result, read by one
   reviewer, the default Mode, on the change since; `multi` is the default only for a skill reviewed whole with no
   previous record to continue.
 - **Task:** the owner's words on what the skill is for, with recorded decisions and project rules that name it, each
@@ -39,7 +38,7 @@ low-level call routes:
   outcome; compare those contracts against the Markdown instructions that invoke the script (a link or a passing run
   does not establish that instruction and script agree).
 - Follow `ground`'s unsupported-option warnings with a finding or question at the call. `ground` reads only the
-  option loop of `rnd`'s `check.mjs` and `rnd`'s "add `--option <value>` to this command" sentence; check any other
+  option loop of `rnd`'s `check.mjs` and instructions of the form "add `--option <value>` to this command". Check other
   commands, parsers or instructions against the script yourself and record the check as a finding or question at the
   call, or in a coverage statement.
 - Inspect implementation lines where a contract, edge case, exit code or mismatch is in doubt; keep routine plumbing
