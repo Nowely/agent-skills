@@ -3,7 +3,7 @@
 Subagent coordination for Claude Code and Codex. Choose how the main agent works.
 
 - Use `orchestrate` to keep one engineer on a connected change from design through implementation.
-  Delegate investigation, lengthy checks and independent changes in parallel.
+  Handle small edits directly. Delegate when parallel work saves time or a check would flood the conversation.
 - Use `coordinate` for staged delegation. The coordinator compares designs with a fresh `architect`
   on material choices and delegates implementation, verification and review.
 
@@ -35,7 +35,7 @@ Invoke `$entrust:orchestrate` or `$entrust:coordinate` to use Codex's own subage
 | Skill | Started by | What it does |
 | --- | --- | --- |
 | [design-to-code](skills/design-to-code/SKILL.md) | you: `/entrust:design-to-code`, `$entrust:design-to-code`; or an agent given a design or screenshots | builds UI from design references to match them at every frame and adapt between them, every remaining difference explained: a design pack, a script that compares the page with the design in numbers at every frame and checks the widths between for overflow, clipping, overlap and layout changes, a ledger of deliberate deviations, and a before/design/after gallery; experimental |
-| [orchestrate](skills/orchestrate/SKILL.md) | you: `/entrust:orchestrate`, `$entrust:orchestrate` | keeps the main agent on the core change, brings in `analyst` for open requirements and defaults to one fresh review of substantial changes. Uses `top` for engineering judgment and writing code or tests, `cheap` for gathering evidence and running checks |
+| [orchestrate](skills/orchestrate/SKILL.md) | you: `/entrust:orchestrate`, `$entrust:orchestrate` | keeps the main agent on the core change, brings in `analyst` for open requirements and defaults to one fresh review of complexity and behaviour for substantial changes. Uses `top` for engineering judgment and writing code or tests, `cheap` for gathering evidence and running checks |
 | [coordinate](skills/coordinate/SKILL.md) | you: `/entrust:coordinate`, `$entrust:coordinate` | compares design alternatives before approval and tracks agreed outcomes through implementation and independent review. Uses `top` for delegated analysis, design and code or test changes, `cheap` for mechanical edits |
 | [analyst](skills/analyst/SKILL.md) | the assistant via `orchestrate` or `coordinate`, or you: `/entrust:analyst`, `$entrust:analyst` | `top`-tier task analysis and requirements framing: gathers codebase facts, stress-tests real API consumer ergonomics or responsive UI/UX flows and missing states, interviews in decision-tree rounds, and persists `<run>/contract.md` |
 | [proxy](skills/proxy/SKILL.md) | you: `/entrust:proxy <model>`, `$entrust:proxy <model>` | starts full Claude Code execution after confirmation; the host relays messages and replies, with tool activity in the existing journal |

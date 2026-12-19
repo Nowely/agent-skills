@@ -7,7 +7,7 @@ forensics remain in the repository references and release notes.
 
 ### Added
 
-- Invoke `/entrust:orchestrate` or `$entrust:orchestrate` to keep the main agent on the core change while native subagents handle focused research, independent changes and lengthy checks. It reuses `analyst` for open requirements and defaults to one fresh reviewer for substantial changes. `coordinate` remains available for staged delegation.
+- Invoke `/entrust:orchestrate` or `$entrust:orchestrate` to keep the main agent on the core change and delegate when it saves time or keeps noisy output out of context. It reuses `analyst` for open requirements. One fresh reviewer checks complexity and behaviour on substantial changes by default. `coordinate` remains available for staged delegation.
 
 ## 0.62.0 — 2026-12-18
 
