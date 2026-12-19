@@ -9,7 +9,8 @@ license: MIT
 ---
 
 Start with what the user should receive and the decision the evidence could change.
-If asked to investigate, leave the skill untouched.
+Investigation alone leaves the skill untouched. Agree on scope, budget, roles, models and effort
+before edits or trials. Reuse approval within scope.
 
 Find where the outcome first went wrong. Check actual inputs, actions and results against a comparable
 success. Consider explanations outside the skill.
@@ -23,15 +24,15 @@ Check which version they actually used. Compare their work with the starting poi
 with no skill. Let an independent reader judge the delivered result against the request and a case
 that could expose a regression. Keep new cases aside for transfer.
 
-Keep demonstrated improvements. Prefer simplicity on a sensitive tie. Otherwise retain the last
-accepted version. Before spending another round, name the observation that would change your choice.
+Keep demonstrated gains. When outcomes tie, prefer the simpler design if the check could detect a regression.
+Otherwise keep the last accepted version. Before another round, name what would change your choice.
 Stop when the goal is met, the budget is spent or no useful test remains.
 
 Report the choice, evidence, cost and uncertainty.
 
-Optional tools (`<skill-dir>` is this skill's directory):
-- Format: `node "<skill-dir>/scripts/check.mjs" <directory>`.
+Tools (`<skill-dir>` is this folder):
+- Format: `node "<skill-dir>/scripts/check.mjs" <directory>`. For plugins add `--installed <plugin-root>`.
 - [Shared workspace](../../modules/workspace/README.md): use
   `node "$(cd -P -- "<skill-dir>/../.." && pwd -P)/modules/workspace/run.mjs"` with `latest` or `init`.
 
-See [skill review](references/writing.md) or [controlled comparisons](references/research.md) when needed.
+Optional: [review](references/writing.md), [controlled comparisons](references/research.md).
