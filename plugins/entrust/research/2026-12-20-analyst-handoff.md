@@ -4,6 +4,8 @@
 - **Models & Host:** Native Codex sessions, GPT-6.3 Astra high for analysts, readers and evaluation. GPT-6.1 Terra medium prepared inputs and checked preservation, the audit and privacy.
 - **Scope:** First responses and handoff after one owner decision, using the existing analysis contract. Release preparation only.
 
+For the motivation, earlier comparisons and rejected alternatives, see the [experiment history](2026-12-20-analyst-experiments.md).
+
 ## Sources
 
 | Source | Revision | Read on | Coverage | Use |
