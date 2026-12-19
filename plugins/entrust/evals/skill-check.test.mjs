@@ -576,5 +576,58 @@ test("gate refuses retired self-quotes, fails summary on unparsed lines with not
     );
   });
 
+test("one disposition can cover a block without accepting an unaccounted neighbour or an invented reference",
+  "a coherent rewrite may span many lines while an adjacent duty still needs its own answer",
+  () => {
+    const old = { "references/effort.md": "Keep these two steps together.\nUse the full checklist before a commit.\nPreserve the reviewer's independence.\n" };
+    const change = { "references/effort.md": "The release script checks each commit.\n",
+      "scripts/release.mjs": "assertIndependentReviewer(author, reviewer);\n" };
+    const check = (entries) => {
+      const t = edited(change, { "d.md": entries.join("\n"), "check.md": "The duplicate checklist added no coverage in the replay.\n" }, old);
+      return preserved(t.dir, t.base, path.join(t.run, "d.md"));
+    };
+    const source = "references/effort.md:1-2";
+    const block = `replaced | ${source} | references/effort.md:1 | The release script checks each commit.`;
+    const third = "replaced | references/effort.md:3 | scripts/release.mjs:1 | assertIndependentReviewer(author, reviewer);";
+    const cut = `removed | ${source} | check.md:1 | The duplicate checklist added no coverage in the replay.`;
+    const partial = check([block]);
+    return all(
+      partial.answered.length === 2 && partial.lost[0]?.id === "references/effort.md:3" || "block swallowed the next duty",
+      [block, cut].every((row) => {
+        const r = check([row, third]);
+        return r.answered.length === 3 && !r.lost.length && !r.problems.length;
+      }) || "valid block or script reference refused",
+      [cut.replace("check.md", "d.md"), cut.replace("no coverage", "coverage"),
+        block.replace("checks each", "skips each"), block.replace("1-2", "2-1"),
+        block.replace("1-2", "1-999999999"), block.replace("1-2", "0-2"),
+        third.replace("scripts/release.mjs", "../outside.mjs")].every((bad) => check([bad]).problems.length) ||
+        "invalid range or reference passed",
+      lostIn("preserved spelling", edited(lowMoved, {
+        "d.md": `preserved | ${LOW} | references/models.md:5 | Looking a fact up needs no more than \`low\`.\n`,
+      }), [], "d.md"),
+    );
+  });
+
+test("growth limits compare unrounded word counts and keep the preservation check active",
+  "one added word on a long skill can round to zero and hide a failed pruning pass",
+  async () => {
+    const run = async (delta, ...args) => {
+      const before = { "SKILL.md": "word ".repeat(3000), "references/effort.md": "", "references/models.md": "" };
+      const t = edited({ "SKILL.md": before["SKILL.md"] + "extra ".repeat(delta) }, {}, before);
+      return spawnNode([CHECK, t.dir, "--against", t.base, ...args], { killAfterMs: 30_000 }).done;
+    };
+    const growth = (delta, limit) => run(delta, "--max-growth", limit);
+    const warn = await run(301), over = await growth(301, "10"), one = await growth(1, "0");
+    const t = edited(noLow);
+    const call = (...args) => spawnNode([CHECK, t.dir, ...args], { killAfterMs: 30_000 }).done;
+    return all(
+      (await growth(300, "10")).code === 0 && (await growth(0, "0")).code === 0 || "refused the exact boundary",
+      one.code === 1 && over.code === 1 && over.out.includes("GROWTH") || "rounded before enforcing the budget",
+      warn.code === 0 && warn.out.includes("3000 -> 3301") && warn.out.includes("note") || "missing advisory",
+      (await growth(1, "-5")).code === 2 && (await call("--max-growth", "1")).code === 2 || "bad usage passed",
+      (await call("--against", t.base, "--max-growth", "100")).code === 1 || "growth hid a lost line",
+    );
+  });
+
 const failed = await runCases(CASES);
 process.exit(summarize(failed, CASES.length));

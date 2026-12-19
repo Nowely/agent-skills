@@ -48,21 +48,22 @@ The writer of a text cannot see what it leaves unsaid, the curse of knowledge; t
 
 ## The fresh reader
 
-It gets the skill's folder with the files its links reach, and one request the skill should serve, nothing else.
-Pick a request that stresses a realistic edge or multi-condition path the change touches rather than a trivial happy
-path. Its question: following only these files on this request, at which line do you stop, guess or see two readings,
-and which line did you never need? It marks each line it names `stops`, `guesses`, `two readings` or `idle`, and
-returns no rule to add.
+Give it only the skill with linked files and one realistic request stressing an affected edge or combination.
+Have it describe what it would do, then mark the lines where it `stops`, `guesses`, sees `two readings`
+or never uses the line (`idle`). No proposed rules. Compare this reading to the request reader's
+independent assessment after both are recorded. Check discrepancies against the request.
 
 - `stops`, `guesses`, `two readings`: change the line by [what earns a line](#what-earns-a-line).
 - pre-existing out-of-scope findings on untouched lines: verify at their place before sealing `answers.md`; if
   confirmed out of scope and repository rules keep a defect log (such as `ISSUES.md`), record them there and cite the
   entry in the report rather than editing out of scope or leaving them unverified.
-- `idle`: the report names it as a line to remove on the user's word.
+- `idle`: report as a candidate. Check other routes before applying [Facts](../SKILL.md#facts).
 
 ## Removing beats adding
 
-- Remove a duplicate, then move or link, then reword; add last.
+- For a refactor, sketch the simplest design from the purpose, obligations and actual uses. Check the
+  history of each workaround before cutting it, especially after model or environment changes.
+- Remove duplicates, then move or link, then reword. Add last.
 - The format check owns the mechanical limits and prints each with what the skill uses; no page restates them.
 
 ## Pre-edit lenses

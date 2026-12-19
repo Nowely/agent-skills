@@ -2,7 +2,7 @@
 // Does a skill keep the mechanical rules its hosts apply to it? This file owns the numbers and the checks.
 //
 //   node check.mjs <skill-directory> [<skill-directory> ...] [--installed <directory>]
-//   node check.mjs <directory> --against <base> [--dispositions <file>]     was a line lost? (see `preserved`)
+//   node check.mjs <directory> --against <base> [--dispositions <file>] [--max-growth <pct>]
 //
 // Reads <dir>/SKILL.md and every markdown file it reaches by relative links inside the skill's folder. A link that
 // leaves the folder must open; its file is not read further. Prints each failed rule with its violations, then
@@ -289,20 +289,14 @@ export function rules(skills, rel = (p) => p) {
 // line must be one of the files the Markdown now is read from; a note outside them, the dispositions file and
 // the copy from before carry nothing.
 //
-// Every other line is a candidate and needs one line in the dispositions file:
-//
-//   moved   | <file>:<line> | <file>:<line> | <the words that carry it now>
-//   retired | <file>:<line> | <file>:<line> | <the user's words that retire it>
-//
-// The first place is the candidate's, as printed. The second is where the quote stands, on the named line or
-// the four after it: for `moved` a carrying file, by a path relative to `dir`, and the quote shares a
-// word of four letters or more with the lost line; for `retired` a file outside `dir` that holds the user's
-// messages, by a path relative to the dispositions file. `#` starts a comment line.
+// Each candidate needs evidence. One source range can name a coherent block. Step 7 checks
+// the meaning of the whole block and every duty in it, including on mixed lines.
+// A quote starts on the cited line or the four after it. See the CLI for kinds and roots.
 //
 // A lost line may take several `moved` lines, one for each place a part of it went, and together they must
 // carry it: cut at each table bar, semicolon and sentence end, every part of the lost line that has a word of
-// four letters or more outside its code spans shares such a word with one of the quotes. A `retired` line
-// answers the whole line. So a row that held two facts is not answered by the place of one. Code spans and bold
+// four letters or more outside its code spans shares such a word with one of the quotes. This lexical
+// test applies only to moves. Other decisions can change words completely. Code spans and bold
 // runs are left out as a Pareto mechanical filter (short identifiers and renamed headings); semantic equivalence
 // and changed values are verified by the dispositions reader of step 7. The script cannot tell whether a quote still
 // says what the lost line said, whether two facts inside one part both went somewhere, nor whether the messages file
@@ -328,7 +322,7 @@ function stands(now, was) {
 function before(dir, base) {
   if (!fs.existsSync(base) || !fs.statSync(base).isDirectory()) throw new Error(`${base} is not a directory snapshot`);
   const root = path.resolve(base), files = new Map();
-  for (const f of markdownUnder(root)) files.set(path.relative(root, f).split(path.sep).join("/"), read(f));
+  for (const f of markdownUnder(root)) files.set(path.relative(root, f).split(path.sep).join("/"), read(f).split("\n"));
   return files;
 }
 
@@ -359,14 +353,22 @@ function respelt(was, now, words) {
   return false;
 }
 
-function answers(file) {
+function answers(file, originals) {
   const found = new Map(), problems = [];
   read(file).split("\n").forEach((line, i) => {
     if (!line.trim() || line.trim().startsWith("#")) return;
-    const m = line.match(/^\s*(moved|retired)\s*\|\s*(\S+):(\d+)\s*\|\s*(\S+):(\d+)\s*\|\s*(.+?)\s*$/);
-    if (!m) return void problems.push(`line ${i + 1} is neither \`moved | <file>:<line> | <file>:<line> | <quote>\` nor \`retired | ...\``);
-    const quote = m[6].replace(/^"(.*)"$/, "$1"), id = `${m[2]}:${m[3]}`;
-    found.set(id, [...(found.get(id) ?? []), { kind: m[1], file: m[4], line: Number(m[5]), quote, at: i + 1 }]);
+    const m = line.match(/^\s*(preserved|moved|replaced|removed|retired)\s*\|\s*(\S+):(\d+)(?:-(\d+))?\s*\|\s*(\S+):(\d+)\s*\|\s*(.+?)\s*$/);
+    if (!m) return void problems.push(`line ${i + 1} is neither a comment nor a disposition: kind | old:line[-end] | evidence:line | quote`);
+    const [, kind, source, start, end = start, target, at, quote] = m;
+    const first = Number(start), last = Number(end);
+    if (!first || last < first || last > (originals.get(source)?.length ?? 0) || !Number(at))
+      return void problems.push(`line ${i + 1}: invalid source range or evidence line`);
+    const answer = { kind: kind === "preserved" ? "moved" : kind, file: target, line: Number(at),
+      quote: quote.replace(/^"(.*)"$/, "$1"), at: i + 1 };
+    for (let n = first; n <= last; n++) {
+      const id = `${source}:${n}`;
+      found.set(id, [...(found.get(id) ?? []), answer]);
+    }
   });
   return { found, problems };
 }
@@ -396,16 +398,22 @@ export function preserved(dir, base, dispositions, { installed, makeSkill = skil
   const texts = files.map(read);
   const now = texts.map(collapse).join(" \n ");
   const words = new Set(texts.flatMap((t) => t.toLowerCase().match(WORD) ?? []));
-  const { found, problems } = dispositions && fs.existsSync(dispositions) ? answers(dispositions)
+  const originals = before(root, base);
+  const { found, problems } = dispositions && fs.existsSync(dispositions) ? answers(dispositions, originals)
     : { found: new Map(), problems: [] };
   // Why one disposition for `line` does not hold, or null.
   const refused = (answer, line) => {
-    const from = answer.kind === "moved" ? root : path.dirname(path.resolve(dispositions));
+    const external = answer.kind === "retired" || answer.kind === "removed";
+    const from = external ? path.dirname(path.resolve(dispositions)) : root;
     const place = path.resolve(from, answer.file), quote = collapse(answer.quote);
     if (answer.kind === "moved" && isBaseDir && (within(path.resolve(base), place)
       || (fs.existsSync(place) && contained(path.resolve(base), place)))) return "the place is in the copy from before the edit";
     if (answer.kind === "moved" && !files.includes(place)) return "the place is not a Markdown file that carries a line now";
-    if (answer.kind === "retired" && excluded(place)) return "the user's words cannot come from the before-edit copy or the dispositions file";
+    if (answer.kind === "replaced" && (!contained(installed ? path.resolve(installed) : root, place) || excluded(place)))
+      return "cite the replacement in the current installation";
+    if (external && excluded(place)) return "evidence cannot come from the before-edit copy or the dispositions file";
+    if (external && (within(root, place) || (fs.existsSync(place) && within(fs.realpathSync(root), fs.realpathSync(place)))))
+      return "removal evidence and user decisions must stand outside the directory checked";
     const window = fs.existsSync(place) && fs.statSync(place).isFile()
       ? collapse(read(place).split("\n").slice(answer.line - 1, answer.line + 4).join("\n")) : null;
     const shared = [...longWords(line)].some((w) => longWords(answer.quote).has(w));
@@ -413,14 +421,13 @@ export function preserved(dir, base, dispositions, { installed, makeSkill = skil
       : quote.length <= 12 ? "the quote is too short to find"
       : !stands(window, quote) ? `the quote is not at ${answer.file}:${answer.line}; copy it from the named line or the four after it`
       : answer.kind === "moved" && longWords(line).size && !shared ? "the quote shares no word with the lost line"
-      : answer.kind === "retired" && (within(root, place) || (fs.existsSync(place) && within(fs.realpathSync(root), fs.realpathSync(place)))) ? "the user's words must stand outside the directory checked"
       : null;
   };
   const lost = [], answered = [];
-  for (const [rel, text] of before(root, base)) {
+  for (const [rel, lines] of originals) {
     const same = path.join(root, rel);
     const here = files.includes(same) ? collapse(read(same)).split(" ") : [];
-    text.split("\n").forEach((line, i) => {
+    lines.forEach((line, i) => {
       const was = collapse(line);
       if (was.length <= 12 || onlyLinks(line) || stands(now, was) || respelt(was.split(" "), here, words)) return;
       const id = `${rel}:${i + 1}`, given = found.get(id) ?? [], candidate = { id, text: line.trim(), parts: [] };
@@ -428,14 +435,17 @@ export function preserved(dir, base, dispositions, { installed, makeSkill = skil
       const bad = given.map((answer) => [answer, refused(answer, line)]).filter(([, why]) => why);
       for (const [answer, why] of bad) problems.push(`line ${answer.at}, for ${id}: ${why}`);
       if (bad.length) return void lost.push(candidate);
-      if (!given.some((answer) => answer.kind === "retired")) {
+      if (given.every((answer) => answer.kind === "moved")) {
         const carried = new Set(given.flatMap((answer) => [...longWords(answer.quote)]));
         candidate.parts = parts(line).filter((part) => ![...part.words].some((w) => carried.has(w))).map((part) => part.text);
       }
       (candidate.parts.length ? lost : answered).push(candidate);
     });
   }
-  return { lost, answered, problems };
+  const wordCount = (s) => s.match(/\S+/g)?.length ?? 0;
+  const beforeWords = [...originals.values()].reduce((sum, lines) => sum + wordCount(lines.join("\n")), 0);
+  const afterWords = markdownUnder(root).filter((f) => !excluded(f)).reduce((sum, f) => sum + wordCount(read(f)), 0);
+  return { lost, answered, problems, growth: { beforeWords, afterWords, deltaWords: afterWords - beforeWords } };
 }
 
 // Every limit and what the skill uses of it, for the summary line.
@@ -450,18 +460,24 @@ function room(skill) {
 export function main({ check = rules, makeSkill = skillAt, describe = room } = {}) {
   const dirs = [], option = {};
   for (let args = process.argv.slice(2), i = 0; i < args.length; i++) {
-    if (args[i] === "--against" || args[i] === "--dispositions" || args[i] === "--installed") option[args[i].slice(2)] = args[++i] ?? "";
+    if (["--against", "--dispositions", "--installed", "--max-growth"].includes(args[i])) option[args[i].slice(2)] = args[++i] ?? "";
     else dirs.push(args[i]);
   }
   const usage = (refused) => {
     console.error(`check.mjs: ${refused}\n`
       + "usage: node check.mjs <skill-directory> [<skill-directory> ...] [--installed <directory>]\n"
-      + "       node check.mjs <directory> --against <directory snapshot> [--dispositions <file>] [--installed <directory>]");
+      + "       node check.mjs <directory> --against <directory snapshot> [--dispositions <file>] [--installed <directory>] [--max-growth <pct>]");
     process.exit(2);
   };
   for (const [name, value] of Object.entries(option)) if (value === "") usage(`--${name} needs a value after it`);
   const unknown = dirs.find((d) => d.startsWith("-"));
-  if (unknown) usage(`${unknown} is not an option; the options are --against, --dispositions and --installed`);
+  if (unknown) usage(`${unknown} is not an option`);
+  const limit = option["max-growth"];
+  if (limit !== undefined) {
+    if (!option.against) usage("--max-growth is read only with --against");
+    if (!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(limit) || !Number.isFinite(Number(limit)))
+      usage("--max-growth must be a non-negative number");
+  }
   if (!dirs.length) usage("no directory was named");
   for (const dir of dirs) if (!fs.existsSync(dir)) usage(`${dir} does not exist`);
   if ("installed" in option) {
@@ -482,17 +498,22 @@ export function main({ check = rules, makeSkill = skillAt, describe = room } = {
       console.log(`      moved | ${c.id} | <file>:<line where it stands now> | <words copied from that place>`);
     }
     for (const p of problems) console.log(`BAD   ${file}: ${p}`);
-    if (lost.length) console.log(`      Answer each line above in ${file ?? "a file named after --dispositions"}. Do the first of these that is true:
-      - its facts are still stated, in other words or another file: fill one printed \`moved\` line for each place
-        a fact of it went, with that place and words copied from it, not your own. A line that held two facts
-        takes two. A fact that went to another file keeps a link from the page it left.
-      - the user's own words ask for it to go: answer it with
-        retired | <the same first place> | <file>:<line of the user's saved message> | <the user's words>
-      - neither: put the line back, or move it to the file that owns the fact.
-      A line of that file that starts with # is a note. Your own judgement that a fact is not needed retires nothing.`);
-    const failed = lost.length || problems.length;
+    if (lost.length) console.log(`      In ${file ?? "the --dispositions file"} use one row per decision, repeating it for separate duties:
+      kind | old.md:line[-end] | evidence:line | exact quote (# starts a comment line)
+      preserved (or moved): current Markdown; replaced: new enforcement point. Paths relative to the skill.
+      removed: checked evidence of redundancy; retired: owner's decision changing the duty.
+      Cite those external files relative to the dispositions file. Restore anything unaccounted for.`);
+    if (answered.length) console.log("note  References checked. An independent reader must verify meaning and authority.");
+    const { beforeWords, afterWords, deltaWords } = result.growth;
+    const pct = beforeWords ? 100 * deltaWords / beforeWords : null;
+    const over = pct === null ? deltaWords > 0 : pct > Number(limit ?? 10);
+    if (over) console.log(limit === undefined
+      ? "note  review net growth against the selected revision"
+      : `GROWTH exceeds --max-growth ${limit}%. Review additions before another pass.`);
+    const failed = lost.length || problems.length || (over && limit !== undefined);
+    const delta = `${deltaWords >= 0 ? "+" : ""}${deltaWords}`;
     console.log(`${failed ? "FAIL" : "ok  "}  ${dirs[0]} against ${option.against}: ${lost.length} line(s) lost, `
-      + `${answered.length} answered by a disposition`);
+      + `${answered.length} answered by a disposition; words ${beforeWords} -> ${afterWords} (${delta}${pct === null ? "" : `, ${Number(pct.toFixed(4))}%`})`);
     process.exit(failed ? 1 : 0);
   }
   if ("dispositions" in option) usage("--dispositions is read only with --against");

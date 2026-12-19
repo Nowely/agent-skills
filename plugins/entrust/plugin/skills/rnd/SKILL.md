@@ -36,11 +36,13 @@ Standalone retrospectives, session-feedback corpora, and mid-run zoom-out checkp
 
 ## Facts
 
-A fact is a value, a row, a case or a condition in `<dir>`.
+A fact can be a value, case, condition or row. Preserve each **obligation** it carries, including
+triggers, exceptions, permissions and rare routes. Check the user’s decisions, contracts, callers
+and tests. A method is binding when explicitly chosen or depended on. Ask before changing a
+guarantee or resolving conflicting requirements. Keep both readings until the owner decides.
 
-- A value changes only on the user's words naming the new value.
-- Two places that disagree, each in any file, are a question for the user, never a merge.
-- A choice the user leaves to you keeps both disagreeing values where they stand and removes no fact.
+Within an approved edit you may replace a mechanism or drop redundant guidance. Show what still
+protects the result. A missing source or a line unused in one example does not prove redundancy.
 
 ## Agents
 
@@ -98,7 +100,7 @@ else the user's.
      what it gives, by [the research method](references/research.md#review-prior-work), saved to `sources.md` in the
      run directory (entering the repository's record after passing `privacy reader`, as
      [the record](references/research.md#the-record) says);
-   - on a rewrite, each section and page that goes, by heading, saved in the messages file with the user's word on it;
+   - on a rewrite, the scope and any obligations to retire, with the owner's explicit decision on each;
    - on work that runs [rounds](references/writing.md#rounds), the round after which the run stops; the user's
      number replaces yours;
    - a rough estimate: how many agents and sessions, and about how long; no price and no token limit.
@@ -115,22 +117,28 @@ else the user's.
 5. **Have the text read fresh** when the fresh reader's row holds: start it as
    [its brief](references/writing.md#the-fresh-reader) says. For repeated work follow
    [rounds](references/writing.md#rounds).
-6. **Run the gate** after the last edit, until it exits 0:
+6. **Account for the change.** Run after the last edit and resolve failures before delivery:
 
-   `node "<skill-dir>/scripts/check.mjs" <dir> --against <base> --dispositions <file>`
+   `node "<skill-dir>/scripts/check.mjs" <dir> --against <base> --dispositions <file> [--max-growth <pct>]`
 
-   It lists each line of a Markdown file in `<base>` that stands nowhere in `<dir>` now. Answer each with a
-   disposition in `<file>`, in the forms it prints; a `retired` one quotes the user's saved words, or the item of the
-   saved list of what goes that names the line's section or page. An attributable decision must name the exact fact
-   retired; preserve the other duties on that line. The script takes a `retired` as the answer to the whole line; the
-   dispositions reader checks its other duties. Take an answer from a review's export only after
-   [checking it against its record](../review/references/report-data.md#the-next-revision).
-7. **Have the dispositions read** when the dispositions reader's row holds. Start it and give it only the paths of
-   `<base>`, `<dir>`, `<file>` and the user's messages.
-   Its question: for each fact and condition of a listed line, does it stand where the disposition names, or do the
-   attributable words or approved removal-list item as step 6 says cover its removal? It marks each disposition
-   `holds` or `does not hold`. Restore each `does not hold`, or put it to the user as a
-   question. Rerun step 6; it, not a second reader, checks what you restored.
+   Use a cap only for an agreed budget. On excess reconsider additions before editing again.
+   For each flagged passage group related lines: `kind | old.md:line[-end] | evidence:line | exact quote`.
+   Repeat for separate duties, even on one line. The script checks locations, not permission or meaning.
+
+   | Kind | Evidence |
+   |---|---|
+   | preserved (also moved) | Current wording. Link across pages. |
+   | replaced | New enforcement point and a check that distinguishes a loss. |
+   | removed | Evidence the old mechanism is redundant on affected routes. |
+   | retired | Owner decision naming the obligation changed. An author's index cannot authorize it. |
+
+   Cite current files relative to `<dir>`, external evidence for the last two relative to `<file>`.
+   Record supporting checks beside the rows as `#` notes. [Verify review exports](../review/references/report-data.md#the-next-revision).
+7. **Verify independently.** Give the dispositions reader the original, user messages and relevant contracts
+   first. Have it identify the duties before opening the result, dispositions and evidence. For each,
+   does the outcome still hold or did the owner authorize its loss? Mark `holds` or `does not hold`.
+   Unverified cuts block delivery. Restore failures or ask the owner. Rerun step 6 after restoration;
+   send new dispositions back for review.
 8. **Reflect**: on every route except `Repair` (`Create`, `Change`, and `Research`), invoke [retro](../retro/SKILL.md)
    in `Run` mode on this session, passing the run directory, messages file, plan, diff (empty or delivered artifacts on
    `Research`), `<dir>` (the studied skill on `Research`), and any accepted post-run lenses. Open each finding and
@@ -145,7 +153,7 @@ else the user's.
    Record `scorecard.md` after `auditor` and all accepted lenses finish.
 9. **Report**:
    - for Research, the answer and the evidence it rests on (recording observed model(s), effort, and host);
-   - what changed and, for comparisons, which revision to keep and why;
+   - what changed, word delta from the start and selected base where measured, which revision to keep and why;
    - what was checked, and how it came out;
    - each agent's marks, or why it did not run;
    - `scorecard.md`, the count of `answers.md`'s departures the auditor's tables hold, and each return that keeps a
