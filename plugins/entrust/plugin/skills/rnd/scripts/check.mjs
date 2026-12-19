@@ -355,6 +355,9 @@ function respelt(was, now, words) {
 }
 
 function uncarried(text, rows) {
+  // A method replacement or authorized cut can deliberately remove every shared word.
+  // Validate all references regardless. Step 7 must check every duty in a mixed passage.
+  if (rows.some((a) => a.kind !== "moved" && a.kind !== "preserved")) return [];
   const carried = new Set(rows.flatMap((row) => [...longWords(row.quote)]));
   return parts(text).filter((part) => ![...part.words].some((w) => carried.has(w))).map((part) => part.text);
 }
@@ -444,17 +447,16 @@ export function preserved(dir, base, dispositions, { installed, makeSkill = skil
     const same = path.join(root, rel);
     const here = files.includes(same) ? collapse(read(same)).split(" ") : [];
     lines.forEach((line, i) => {
-      const was = collapse(line);
-      if (was.length <= 12 || onlyLinks(line) || stands(now, was) || respelt(was.split(" "), here, words)) return;
-      const id = `${rel}:${i + 1}`, given = found.get(id) ?? [], candidate = { id, text: line.trim(), parts: [] };
-      if (!given.length) return void lost.push(candidate);
+      const id = `${rel}:${i + 1}`, given = found.get(id) ?? [];
+      // Even an unchanged line can supply evidence to a neighbouring passage.
       const bad = given.map((answer) => [answer, refused(answer, line)]).filter(([, why]) => why);
       for (const [answer, why] of bad) problems.push(`line ${answer.at}, for ${id}: ${why}`);
-      if (bad.length) return void lost.push(candidate);
-      if (given.every((a) => a.kind === "moved" || a.kind === "preserved")) {
-        const groups = given.filter((a) => a.block);
-        candidate.parts = groups.length ? [...new Set(groups.flatMap((a) => a.missing))] : uncarried(line, given);
-      }
+      const was = collapse(line);
+      if (was.length <= 12 || onlyLinks(line) || stands(now, was) || respelt(was.split(" "), here, words)) return;
+      const candidate = { id, text: line.trim(), parts: [] };
+      if (!given.length || bad.length) return void lost.push(candidate);
+      const groups = given.filter((a) => a.block);
+      candidate.parts = groups.length ? [...new Set(groups.flatMap((a) => a.missing))] : uncarried(line, given);
       (candidate.parts.length ? lost : answered).push(candidate);
     });
   }

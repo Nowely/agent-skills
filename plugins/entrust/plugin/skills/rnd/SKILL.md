@@ -97,7 +97,7 @@ else the user's.
    - each agent from `rnd` and [retro](../retro/SKILL.md#agents) whose condition holds or can come to hold in the
      planned work, as its row starts it, with its tier or model;
    - on Create and on Changes introducing or revisiting external sources, [prior work](references/research.md#review-prior-work)
-     read before the plan and what it gives. Save [sources.md](references/research.md#the-record);
+     read before the plan and what it gives. Save [sources.md](references/research.md#the-record) privately in the run;
    - on a rewrite, the scope and any obligations to retire, with the owner's explicit decision on each;
    - on work that runs [rounds](references/writing.md#rounds), the round after which the run stops; the user's
      number replaces yours;
@@ -139,7 +139,7 @@ else the user's.
    Unverified cuts block delivery. Restore failures or ask the owner. Repeat step 6 after restoration and
    recheck affected dispositions even if their text stayed the same.
 8. **Reflect** except on Repair. Give [retro Run](../retro/SKILL.md#checkpoint-and-run-audit) the run directory,
-   messages, plan, skill, diff (on Research, delivered artifacts if any) and accepted lenses.
+   messages, plan, skill, diff (empty or delivered artifacts on Research) and accepted lenses.
    Verify each finding and incomplete or unknown mark [at its source](../retro/references/audit.md#what-a-mark-makes-you-do).
    Before sealing, apply only [justified](references/writing.md#what-earns-a-line), approved fixes.
    Repeat applicable steps 4–7 and the request reader before sealing `answers.md` and starting the auditor.

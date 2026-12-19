@@ -632,6 +632,24 @@ test("a rephrased block needs a real quote, and an owner's link cannot be substi
     );
   });
 
+test("a group cannot borrow an unchecked citation from a carried line",
+  "a fabricated secondary reference must not hide a lost duty, but a real replacement can cover it",
+  () => {
+    const file = "references/effort.md";
+    const before = { [file]: "Use independent review. Publish only after permission.\nRecord the outcome.\n" };
+    const edit = { [file]: "Review in a fresh session. Record the outcome.\n" };
+    const group = `preserved | ${file}:1-2 | ${file}:1 | Review in a fresh session. Record the outcome.\n`;
+    const bad = edited(edit, { "d.md": group + `preserved | ${file}:2 | nope.md:8 | Publish only after permission.\n` }, before);
+    const good = edited({ [file]: "Review in a fresh session.\n", "scripts/check.mjs": "assertAuthorized(user);\n" },
+      { "d.md": `preserved | ${file}:1-2 | ${file}:1 | Review in a fresh session.\n`
+        + `replaced | ${file}:2 | scripts/check.mjs:1 | assertAuthorized(user);\n` },
+      { [file]: "Use independent review\nin a new session. Publish only after permission.\n" });
+    return all(
+      preserved(bad.dir, bad.base, path.join(bad.run, "d.md")).problems.length > 0 || "unverified reference counted",
+      lostIn("mixed evidence", good, [], "d.md"),
+    );
+  });
+
 test("growth limits compare unrounded word counts and keep the preservation check active",
   "one added word on a long skill can round to zero and hide a failed pruning pass",
   async () => {

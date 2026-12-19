@@ -30,7 +30,8 @@ needs, sessions included when authorized, and record their scope and cost. The w
 
 ## Keep studies lean
 
-- Search earlier results first. Keep fixes general. Reserve unseen tasks for scoring and known cases for smoke checks.
+- Search earlier results first. Keep the pilot's specific defect, inputs and expected fix out of candidate text.
+  Score on tasks unseen by every candidate author. Known cases serve only as smoke checks.
 - Locate the first divergence from a comparable success using actual inputs, including client interventions.
   Trace a material observation through delivery, use, independent checks and the result the user received.
   Separate prevention, team repair and later discoveries. Leave gaps unknown.
