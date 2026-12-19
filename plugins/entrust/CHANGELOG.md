@@ -7,7 +7,7 @@ forensics remain in the repository references and release notes.
 
 ### Added
 
-- Add experimental `orchestrate` skill alongside `coordinate` for direct-first execution on strong root models: keeps design, tightly coupled code, and scoped checks in the root session, delegates only wide scans, disjoint work, or noisy harnesses, and runs one fresh blind cumulative diff critique before delivery.
+- Invoke `/entrust:orchestrate` or `$entrust:orchestrate` to keep the main agent on the core change while native subagents handle focused research, independent changes and lengthy checks. It reuses `analyst` for open requirements and defaults to one fresh reviewer for substantial changes. `coordinate` remains available for staged delegation.
 
 ## 0.62.0 — 2026-12-18
 

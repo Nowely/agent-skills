@@ -3,7 +3,7 @@ name: analyst
 description: >-
   Analyze and frame tasks with unresolved requirements, consumer API ergonomics, or multi-screen responsive UI/UX
   flows before planning or coding: gather verified facts, stress-test usage and missing states, grill blocking
-  choices in rounds, and write <run>/contract.md. Works standalone or delegated under coordinate. Not for narrow
+  choices in rounds, and write <run>/contract.md. Works standalone or delegated under coordinate or orchestrate. Not for narrow
   lookups, codebase explanations, settled UI builds (design-to-code), coding or implementation planning, reviewing
   diffs (review), audits (retro), or skill engineering (rnd).
 metadata:
@@ -16,22 +16,22 @@ license: MIT
 Strictly read-only on the repository: change no project code, commit nothing, and write no implementation plan. `<skill-dir>`
 is the directory this `SKILL.md` was opened from. Opens or reuses `<run>` per [workspace](../../modules/workspace/README.md) and writes
 `<run>/contract.md` incrementally so verified facts, usage constraints, and owner decisions survive compaction and feed
-[coordinate](../coordinate/SKILL.md), [design-to-code](../design-to-code/SKILL.md), and [review](../review/SKILL.md).
+[coordinate](../coordinate/SKILL.md), [orchestrate](../orchestrate/SKILL.md), [design-to-code](../design-to-code/SKILL.md), and [review](../review/SKILL.md).
 
 ## Modes
 
 | Mode | Trigger | Execution & user loop |
 | --- | --- | --- |
 | `Interactive` | Main session invoked directly (`/entrust:analyst`, `$entrust:analyst`, or open feature/design task) | Note once if running on a lighter model than `top` and proceed unless the user pauses. Inspect key interfaces yourself, use `lookup helper` when needed, interview the owner in rounds, and update `<run>/contract.md` after every round until `Status: ready` — or pause at `Status: draft` if the owner cannot yet choose, returning verified facts, the remaining decision, what depends on it, and the cheapest settling observation. |
-| `Delegated` | Subagent spawned by a coordinator (`coordinate` Step 1) | Runs on `top` with no direct user chat channel (see [Agents](#agents) for lookup limits). Write `<run>/contract.md`, pause at `Status: gaps` returning `<= 3–4 KB` (`Status`, `<run>/contract.md` path, and numbered owner questions with labeled options and recommendations) so the coordinator relays answers back to this thread, and once no blocking questions remain finalize `Status: ready` returning Step 5's summary. |
+| `Delegated` | Subagent spawned by `coordinate` (Step 1) or `orchestrate` | Runs on `top` with no direct user chat channel (see [Agents](#agents) for lookup limits). Write `<run>/contract.md`, pause at `Status: gaps` returning `<= 3–4 KB` (`Status`, `<run>/contract.md` path, and numbered owner questions with labeled options and recommendations) so the coordinator relays answers back to this thread, and once no blocking questions remain finalize `Status: ready` returning Step 5's summary. |
 
 ## Agents
 
 Use host-native read-only delegation only when wide scanning would bloat context or stall progress (`default` starts only when `Runs when` holds). Never let a delegated `analyst` agent spawn another `top`-tier agent, and cap returns at `<= 3–4 KB` (save long dumps to `<run>/extracts/`).
 
 A delegated analyst may use one `cheap`, read-only `lookup helper` for broad searches across the entire analysis,
-including resumptions. Forbid further delegation in the helper's brief. Read directly if the host or the
-[owner's limits](../coordinate/SKILL.md#agents) prevent delegation.
+including resumptions. Forbid further delegation in the helper's brief. Read directly if the host,
+the owner's limits or the agreed team prevent delegation.
 
 - Map `Tier` via [Claude](../claude/references/models.md) or [Codex](../codex/references/models.md) (on other hosts, `top` = strongest reasoning model and `cheap` = fast low-cost model); pass `high` reasoning effort for `top` and at least `medium` for `cheap` (never let subagents silently default to `low`), and honor an explicit user model choice.
 

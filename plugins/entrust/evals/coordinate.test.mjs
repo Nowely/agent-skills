@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Portable coordination boundaries, lean guard invariants, and retired-orchestrate checks.
+// Portable coordination boundaries, coordinate guards and the lightweight orchestrate entry point.
 // Behaviour is checked separately with independent agents; prose wording is not a stable runtime contract.
 import fs from "node:fs";
 import path from "node:path";
@@ -10,7 +10,7 @@ const { cases: CASES, test } = registry();
 const coordDir = path.join(ROOT, "skills/coordinate");
 const coordSkill = fs.readFileSync(path.join(coordDir, "SKILL.md"), "utf8");
 const coordBriefs = fs.readFileSync(path.join(coordDir, "references/briefs.md"), "utf8");
-const coordFiles = ["SKILL.md", "references/briefs.md"];
+const coordinationPages = ["skills/coordinate/SKILL.md", "skills/coordinate/references/briefs.md", "skills/orchestrate/SKILL.md"];
 
 const hostBindings = /\$\{CLAUDE_[A-Z_]+\}|~\/\.claude\b|\b(?:Workflow|SendMessage)\b|\bAgent (?:call|tool)\b|codex\/(?:scripts|schemas)\//;
 // A page may name a host's own tools in a section headed for that host ("### In Claude Code"), and only there:
@@ -27,19 +27,22 @@ const outsideHostSections = (text) => {
   }).join("");
 };
 
-test("both hosts keep coordinate explicit-only",
-  "host metadata must preserve the user's chosen invocation policy",
-  () => /^disable-model-invocation: true$/m.test(coordSkill)
-    && /^policy:\s*\n\s+allow_implicit_invocation: false\s*$/m.test(
-      fs.readFileSync(path.join(coordDir, "agents/openai.yaml"), "utf8"),
-    ));
+for (const name of ["coordinate", "orchestrate"]) {
+  const dir = path.join(ROOT, "skills", name);
+  test(`both hosts keep ${name} explicit-only`,
+    "host metadata must preserve the user's chosen invocation policy",
+    () => /^disable-model-invocation: true$/m.test(fs.readFileSync(path.join(dir, "SKILL.md"), "utf8"))
+      && /^policy:\s*\n\s+allow_implicit_invocation: false\s*$/m.test(
+        fs.readFileSync(path.join(dir, "agents/openai.yaml"), "utf8"),
+      ));
+}
 
-test("coordinate and shared modules have no host tool bindings or external-driver paths",
+test("coordination skills and shared modules have no host tool bindings or external-driver paths",
   "a native plan must not depend on a Claude tool name, skill interpolation or external Codex launch",
   () => {
     const modulePages = ["modules/adapter/README.md", "modules/adapter/external.md", "modules/workspace/README.md"];
     const bad = [
-      ...coordFiles.filter((name) => hostBindings.test(outsideHostSections(fs.readFileSync(path.join(coordDir, name), "utf8")).replace(/^## Workflow$/gm, ""))),
+      ...coordinationPages.filter((rel) => hostBindings.test(outsideHostSections(fs.readFileSync(path.join(ROOT, rel), "utf8")).replace(/^## Workflow$/gm, ""))),
       ...modulePages.filter((rel) => hostBindings.test(outsideHostSections(fs.readFileSync(path.join(ROOT, rel), "utf8")))),
     ];
     return bad.length === 0 || `host binding in ${bad.join(", ")}`;
@@ -53,14 +56,14 @@ test("the host-boundary check rejects a host-specific command in a native refere
     && hostBindings.test(outsideHostSections("## Run\n\n### In Claude Code\n\nOne Agent call.\n\n## Read\n\nThen the Agent tool.\n"))
     && !hostBindings.test(outsideHostSections("## Run\n\n### In Claude Code\n\nOne Agent call.\n\n### In Codex\n\nA subagent.\n\n## Read\n")));
 
-test("every operational link in coordinate resolves within an installed plugin",
+test("every operational link in either coordination skill resolves within an installed plugin",
   "installed references cannot rely on the source checkout or a deleted skill",
   () => {
     const bad = [];
-    for (const name of coordFiles) {
-      for (const [, target] of fs.readFileSync(path.join(coordDir, name), "utf8").matchAll(/\]\(([^)\s]+)\)/g)) {
+    for (const name of coordinationPages) {
+      for (const [, target] of fs.readFileSync(path.join(ROOT, name), "utf8").matchAll(/\]\(([^)\s]+)\)/g)) {
         if (/^[a-z]+:/i.test(target)) continue;
-        const file = path.resolve(coordDir, path.dirname(name), target.split("#")[0]);
+        const file = path.resolve(ROOT, path.dirname(name), target.split("#")[0]);
         if (!file.startsWith(ROOT + path.sep) || !fs.existsSync(file)) bad.push(`${name}: ${target}`);
       }
     }
@@ -111,49 +114,28 @@ test("coordinate preserves lean VCS-neutral and host-neutral guards without cach
     return problems.length === 0 || problems.join("; ");
   });
 
-test("retired legacy orchestrate machinery and foreman sections stay absent",
-  "the claude /entrust:orchestrate trigger, foreman sections across host adapters, and retired card/foreman/lint files stay absent",
+test("orchestrate uses the shared analyst and model routing",
+  "both ends of the delegated requirements handoff must be discoverable in the installed plugin",
+  () => {
+    const skill = fs.readFileSync(path.join(ROOT, "skills/orchestrate/SKILL.md"), "utf8");
+    const analyst = fs.readFileSync(path.join(ROOT, "skills/analyst/SKILL.md"), "utf8");
+    const delegated = analyst.split("\n").find(line => line.startsWith("| `Delegated`"));
+    return skill.includes("(../analyst/SKILL.md)") && delegated?.includes("`orchestrate`")
+      && skill.includes("(../../modules/adapter/README.md#unavailability-tiers-and-effort)");
+  });
+
+test("retired orchestrate machinery and foreman sections stay absent",
+  "the new entry point must not restore the old runtime or trigger it from host adapters",
   () => {
     const claudeSkill = fs.readFileSync(path.join(ROOT, "skills/claude/SKILL.md"), "utf8");
     const codexOrch = fs.readFileSync(path.join(ROOT, "skills/codex/references/orchestration.md"), "utf8");
     const problems = [];
-    for (const rel of ["scripts/card.mjs", "scripts/lint-draft.mjs", "references/foreman.md", "references/roles.md"]) {
-      if (fs.existsSync(path.join(ROOT, "skills/orchestrate", rel))) problems.push(`retired skills/orchestrate/${rel} exists`);
+    for (const name of ["scripts", "references"]) {
+      if (fs.existsSync(path.join(ROOT, "skills/orchestrate", name))) problems.push(`unexpected orchestrate/${name}`);
     }
     if (/\/entrust:orchestrate/.test(claudeSkill)) problems.push("claude/SKILL.md still triggers on /entrust:orchestrate");
     if (/^## The foreman$/m.test(claudeSkill)) problems.push("claude/SKILL.md still defines ## The foreman");
     if (/^## The foreman$/m.test(codexOrch) || /#the-foreman/.test(codexOrch)) problems.push("codex/references/orchestration.md still carries foreman section or link");
-    return problems.length === 0 || problems.join("; ");
-  });
-
-test("orchestrate stays explicit-only, host/VCS-neutral, direct-first, and blind-critic",
-  "the experimental orchestrate skill must enforce invocation policy, portable links, direct-first strong roots, blind cumulative critique, fresh judging, and worktree cleanup",
-  () => {
-    const orchDir = path.join(ROOT, "skills/orchestrate");
-    const orchSkill = fs.readFileSync(path.join(orchDir, "SKILL.md"), "utf8");
-    const orchPolicy = fs.readFileSync(path.join(orchDir, "agents/openai.yaml"), "utf8");
-    const problems = [];
-    if (!/^disable-model-invocation: true$/m.test(orchSkill) ||
-        !/^policy:\s*\n\s+allow_implicit_invocation: false\s*$/m.test(orchPolicy))
-      problems.push("orchestrate must be explicit-only on both hosts");
-    if (hostBindings.test(outsideHostSections(orchSkill).replace(/^## Workflow$/gm, "")))
-      problems.push("host binding in skills/orchestrate/SKILL.md");
-    if (/\bgit\s+(?:stash|checkout|reset|restore|clean)\b/i.test(orchSkill))
-      problems.push("hardcoded git mutation command in skills/orchestrate/SKILL.md");
-    for (const [, target] of orchSkill.matchAll(/\]\(([^)\s]+)\)/g)) {
-      if (/^[a-z]+:/i.test(target)) continue;
-      const file = path.resolve(orchDir, target.split("#")[0]);
-      if (!file.startsWith(ROOT + path.sep) || !fs.existsSync(file))
-        problems.push(`broken link: ${target}`);
-    }
-    if (!/Direct-first on strong roots/i.test(orchSkill) || !/top/i.test(orchSkill))
-      problems.push("missing direct-first rule on top roots");
-    if (!/withhold coordinator rationale, plan, and prior reviews/i.test(orchSkill))
-      problems.push("missing blind-critic withholding rule");
-    if (!/Never resume a thread to judge or verify its own work/i.test(orchSkill))
-      problems.push("missing fresh-judge invariant");
-    if (!/immediately clean up the\s+temporary worktree/i.test(orchSkill))
-      problems.push("missing immediate temporary worktree cleanup rule");
     return problems.length === 0 || problems.join("; ");
   });
 
