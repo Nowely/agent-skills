@@ -382,6 +382,10 @@ test("analyst SKILL.md fulfills mode, agent, workspace, and contract interface i
       [/^## Modes$/m.test(text) && text.includes("`Interactive`") && text.includes("`Delegated`"), "Interactive/Delegated modes missing"],
       [/^## Agents$/m.test(text) && text.includes("../claude/references/models.md") && text.includes("../codex/references/models.md"), "Agents tier links missing"],
       [text.includes("../../modules/workspace/README.md#contractmd-schema") && text.includes('PLUGIN_ROOT="$(cd -P -- "<skill-dir>/../.." && pwd -P)"') && text.includes("$PLUGIN_ROOT/modules/workspace/run.mjs"), "workspace module / contract schema link missing"],
+      [text.includes("`RUN=none`") && text.includes("workspace/README.md#checkpoints-and-recovery"),
+        "analyst must handle missing state on resume using workspace recovery"],
+      [text.includes("`Usage / API / UX Contract`") && text.includes("`Checked Sources & Open Unknowns`"),
+        "analyst must name the separate draft and open-decision sections of contract.md"],
       [text.includes("`Status: gaps`") && text.includes("`Status: ready`") && text.includes("`Status: draft`"), "contract status markers missing"],
     ];
     const failed = checks.find(([ok]) => !ok);
