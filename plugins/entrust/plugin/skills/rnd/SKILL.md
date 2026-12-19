@@ -32,7 +32,7 @@ Stop when the goal is met, the budget is spent or no useful test remains.
 
 Report the choice, evidence, cost and uncertainty in the user’s language. Match nearby skills’
 language in skill files. Get an [independent privacy check](../retro/references/audit.md#the-privacy-reader)
-before committing study material or sending it off the machine.
+before any run material enters a repository or leaves the machine.
 
 Tools (`<skill-dir>` is this folder):
 - Format: `node "<skill-dir>/scripts/check.mjs" <directory>`.
