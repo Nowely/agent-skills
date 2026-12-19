@@ -411,7 +411,6 @@ test("shared modules own their READMEs, stay indexed in README/DESIGN, and remov
       ]),
       [!fs.existsSync(path.join(ROOT, "skills/keeper")), "skills/keeper should be removed"],
       [!fs.existsSync(path.join(ROOT, "skills/swarm")), "skills/swarm should be removed"],
-      [!fs.existsSync(path.join(ROOT, "skills/orchestrate")), "skills/orchestrate should be removed"],
       [/^## Contract\.md schema$/im.test(wsReadme) && /^## Checkpoints and recovery$/m.test(wsReadme) && /^## Cleanup and retention$/m.test(wsReadme), "workspace README sections missing"],
       [wsReadme.includes("`Status: draft`") && wsReadme.includes("`VCS: none`") && wsReadme.includes("`RUN=none`") && wsReadme.includes("`RUNS=none`") && wsReadme.includes("not assessed (no analyst pass)") && wsReadme.includes("../../skills/cleanup/SKILL.md"), "workspace README markers, anti-fabrication rule, or cleanup link missing"],
       [/^## Provider and model routing$/m.test(adapterReadme) && /^## Unavailability, tiers, and effort$/m.test(adapterReadme) && /^## Skills per invocation$/m.test(adapterReadme), "adapter README sections missing"],

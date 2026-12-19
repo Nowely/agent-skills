@@ -1,7 +1,7 @@
 ---
 name: analyst
 description: >-
-  Frame open requirements, design reviews, responsive UI/UX and consumer APIs.
+  Frame requirements, design reviews, responsive UI/UX and consumer APIs directly or via coordinate or orchestrate.
   Verify facts and missing states, draft requirements, resolve blocking choices and write <run>/contract.md.
   Excludes narrow lookups, codebase explanations, settled UI builds, implementation, planning, diff reviews, audits and skill engineering.
 metadata:
@@ -13,20 +13,21 @@ license: MIT
 
 Read-only repository. No code changes, commits or implementation plans. `<skill-dir>` contains this file.
 Preserve facts, constraints and decisions across compaction in `<run>/contract.md` for
-[coordinate](../coordinate/SKILL.md), [design-to-code](../design-to-code/SKILL.md) and [review](../review/SKILL.md).
+[coordinate](../coordinate/SKILL.md), [orchestrate](../orchestrate/SKILL.md), [design-to-code](../design-to-code/SKILL.md) and [review](../review/SKILL.md).
 
 ## Modes
 
 | Mode | Trigger | Execution & user loop |
 | --- | --- | --- |
 | `Interactive` | Main session (direct invocation or open feature/design task) | Address owner directly. Mention once if below `top` and proceed unless paused. |
-| `Delegated` | Spawned by a coordinator | Use `top` through coordinator only. Send status, contract path, draft and numbered questions. If oversized, substitute exact locations for verbatim relay, draft first, questions only if necessary. |
+| `Delegated` | `coordinate` or `orchestrate` | `top`, via parent only. Send status, contract path, draft and numbered questions. If oversized, reference exact passages for verbatim relay, draft first, questions only if necessary. |
 
 ## Agents
 
-Inspect key interfaces yourself. Delegate only host-native read-only lookups within [team limits](../coordinate/SKILL.md#agents).
+Inspect key interfaces yourself. Delegate only host-native read-only lookups.
 Limit delegated returns to 3–4 KB. Delegated analysts get one `cheap` helper across rounds and resumptions, never another `top`.
-Forbid further delegation. Read directly if unavailable. Honor owner choices. Use `high` for `top`, at least `medium` for `cheap`
+Forbid further delegation. Read directly when host, owner or team limits preclude delegation.
+Honor owner choices. Use `high` for `top`, at least `medium` for `cheap`
 ([Claude](../claude/references/models.md), [Codex](../codex/references/models.md), elsewhere strongest and economical respectively).
 
 | Agent | Runs when | Start | Tier | Brief |

@@ -1,10 +1,12 @@
 # entrust
 
-Subagent coordination for Claude Code and Codex. The coordinator owns the design and plan within the approved scope.
-For a material choice, a fresh `architect` independently considers the simplest coherent design.
-The coordinator compares it with a narrow fix, decides equivalent methods and brings unresolved
-priorities to the owner with a recommendation and its consequences.
-The coordinator delegates exploration, implementation, verification and review to host-native subagents.
+Subagent coordination for Claude Code and Codex. Choose how the main agent works.
+
+- Use `orchestrate` to keep one engineer on a connected change from design through implementation.
+  Handle small edits directly. Delegate when parallel work saves time or a check would flood the conversation.
+- Use `coordinate` for staged delegation. The coordinator compares designs with a fresh `architect`
+  on material choices and delegates implementation, verification and review.
+
 Adapters support external Codex agents with per-call rights, worktrees, evidence gates and receipts,
 external Claude agents, and OpenCode workers. `proxy` lets a Claude model coordinate the session.
 
@@ -26,15 +28,16 @@ codex plugin marketplace add Nowely/agent-skills
 codex plugin add entrust@nowely
 ```
 
-Then invoke `$entrust:coordinate`; it uses Codex's own subagents.
+Invoke `$entrust:orchestrate` or `$entrust:coordinate` to use Codex's own subagents.
 
 ## Skills
 
 | Skill | Started by | What it does |
 | --- | --- | --- |
 | [design-to-code](skills/design-to-code/SKILL.md) | you: `/entrust:design-to-code`, `$entrust:design-to-code`; or an agent given a design or screenshots | builds UI from design references to match them at every frame and adapt between them, every remaining difference explained: a design pack, a script that compares the page with the design in numbers at every frame and checks the widths between for overflow, clipping, overlap and layout changes, a ledger of deliberate deviations, and a before/design/after gallery; experimental |
+| [orchestrate](skills/orchestrate/SKILL.md) | you: `/entrust:orchestrate`, `$entrust:orchestrate` | keeps the main agent on the core change, brings in `analyst` for open requirements and defaults to one fresh review of complexity and behaviour for substantial changes. Uses `top` for engineering judgment and writing code or tests, `cheap` for gathering evidence and running checks |
 | [coordinate](skills/coordinate/SKILL.md) | you: `/entrust:coordinate`, `$entrust:coordinate` | compares design alternatives before approval and tracks agreed outcomes through implementation and independent review. Uses `top` for delegated analysis, design and code or test changes, `cheap` for mechanical edits |
-| [analyst](skills/analyst/SKILL.md) | the assistant (e.g. `coordinate` after confirmation); or you: `/entrust:analyst`, `$entrust:analyst` | `top`-tier task analysis and requirements framing. Checks sources, designs, UI flows and API consumers, leads with a draft you can share, and records decisions in `<run>/contract.md` |
+| [analyst](skills/analyst/SKILL.md) | the assistant via `orchestrate` or `coordinate`, or you: `/entrust:analyst`, `$entrust:analyst` | `top`-tier task analysis and requirements framing. Checks sources, designs, UI flows and API consumers, leads with a draft you can share, and records decisions in `<run>/contract.md` |
 | [proxy](skills/proxy/SKILL.md) | you: `/entrust:proxy <model>`, `$entrust:proxy <model>` | starts full Claude Code execution after confirmation; the host relays messages and replies, with tool activity in the existing journal |
 | [review](skills/review/SKILL.md) | you: `/entrust:review`, `$entrust:review` | proposes a plan for approval before reviewing behavior, necessity, design and tests, with evidence, questions and the smallest clean solution; one reviewer by default, or a coordinator that uses fresh-context helpers per direction and keeps the one map and report: on request, and by default for an agent skill reviewed whole with no previous record to continue, where one more helper reads the skill's meanings. Where its plan can continue a skill's previous whole record, one reviewer reads what changed since. A complete review has a structured report with a connected code map and mechanism costs; incomplete coverage is partial. On request, a complete review can have an interactive HTML view where you mark what to apply |
 | [cleanup](skills/cleanup/SKILL.md) | you: `/entrust:cleanup`, `$entrust:cleanup` | lists what entrust left on this machine and deletes the items you pick by number |
