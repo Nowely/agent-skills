@@ -1032,6 +1032,16 @@ test("ground lists the places in the repository that cite the diff's lines by a 
     return q.status === 0 && JSON.stringify(empty.citations) === "[]" && empty.citations_more === 0 && !/outside the diff/.test(q.stderr) || `uncited: ${q.stderr} ${JSON.stringify(empty.citations)}`;
   });
 
+test("ground follows the installed plugin boundary in the shipped rnd instructions",
+  "reviewing the format checker should surface the installation option that its caller documents",
+  () => {
+    const script = "skills/rnd/scripts/check.mjs";
+    const { contracts, mismatches } = cliEvidenceOf([{ path: script, hunks: [] }], { root: ROOT });
+    const calls = contracts.get(script)?.commands ?? [];
+    return (!mismatches.length && calls.some((c) => c.additions.some((a) => a.quote.includes("--installed"))))
+      || JSON.stringify({ calls, mismatches });
+  });
+
 test("ground finds unsupported options in documented skill calls and keeps them visible once addressed",
   "a script contract mismatch is a finding about the skill, not an invalid review or a reason to run the documented command",
   () => {
