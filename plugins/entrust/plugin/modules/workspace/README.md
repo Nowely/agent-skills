@@ -54,7 +54,7 @@ Canonical header status: `Status: draft` (initial framing, interactive pause bef
 5. `Explicit Non-Goals` (excluded features, unrequested compatibility shims)
 6. `Checked Sources & Open Unknowns` (inspected paths/commits, unreached dependencies, and remaining open choices or unconfirmed recommendations with what depends on each)
 
-**Consumer handoff rule:** Preserve `Status` and provenance across every consumer (`coordinate`, `design-to-code`, `review`, `terse`). Verified facts (with citations) may be relied on when checking existing behavior, and verbatim owner-confirmed decisions are binding for their stated scope; unconfirmed recommendations, assumptions, and open choices in `Status: draft` or `Status: gaps` are never binding acceptance criteria. A `Status: ready` contract informs a plan; implementation still requires the applicable approval.
+**Consumer handoff rule:** Preserve `Status` and provenance across every consumer (`orchestrate`, `coordinate`, `design-to-code`, `review`, `terse`). Verified facts (with citations) may be relied on when checking existing behavior, and verbatim owner-confirmed decisions are binding for their stated scope. Unconfirmed recommendations, assumptions, and open choices in `Status: draft` or `Status: gaps` are never binding acceptance criteria. A `Status: ready` contract informs a plan. Implementation still requires the applicable approval.
 
 ## Cleanup and retention
 

@@ -3,6 +3,12 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## Unreleased
+
+### Added
+
+- Invoke `/entrust:orchestrate` or `$entrust:orchestrate` to keep the main agent on the core change and delegate when it saves time or keeps noisy output out of context. It reuses `analyst` for open requirements. One fresh reviewer checks complexity and behaviour on substantial changes by default. `coordinate` remains available for staged delegation.
+
 ## 0.62.0 — 2026-12-18
 
 ### Changed

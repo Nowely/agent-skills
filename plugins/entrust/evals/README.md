@@ -56,7 +56,7 @@ directory, config directory and `TMPDIR` of its own.
 
 `capture-check.test.mjs` drives the shared workspace capture helper (`modules/workspace/capture-check.mjs`),
 `run-workspace.test.mjs` checks `modules/workspace/run.mjs` and the shared module contracts, and
-`coordinate.test.mjs` checks `coordinate`'s host-neutral boundaries, explicit-only invocation, and lean guards.
+`coordinate.test.mjs` checks both coordination skills' host-neutral boundaries, installed links and explicit invocation, the `orchestrate` handoff to `analyst`, and the guards specific to `coordinate`.
 `status.test.mjs` drives `scripts/status.mjs` against the fake server in each state it
 prints, and reads the line the codex page injects to run it.
 
