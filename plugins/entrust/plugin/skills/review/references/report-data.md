@@ -345,8 +345,7 @@ its jobs and exits.
 A meaning is one thing a rewrite could drop or change while the rest of the sentence stays true. A sentence with two
 conditions gives two; a list item gives one unless it holds two duties; a table row gives one for each cell after the
 first that holds a rule (a condition, a value, an actor), each naming its row and column; a value in frontmatter gives
-one. It is rnd's [fact](../../rnd/SKILL.md#facts), and what skill comparison calls an obligation when it is read at two
-revisions. A line with two duties gives two meanings, both witnessing it.
+one. Skill comparison calls a meaning an obligation when read at two revisions. A line with two duties gives two meanings, both witnessing it.
 
 A meaning stands in the block that owns its first witnessed line and may run on past that block; the page and the
 printout name it by that place, `B12.2` for block 12's second. In a page any block of which has meanings, at least one
@@ -542,8 +541,8 @@ and writes nothing for a key, variant, option or form the record does not hold, 
 answers, such as the page's export. It is read and checked against the record as the page's export is.
 
 The export is the owner's word for the next step. It goes, with the record, to whoever makes the change, such as the
-owner's own session, a [coordinate](../../coordinate/SKILL.md) fix round, or an [rnd](../../rnd/SKILL.md) Change, whose step 6 verifies it against
-the record before taking an answer; the review applies none of it. A review of the next revision reads it as
+owner's own session, a [coordinate](../../coordinate/SKILL.md) fix round, or a skill revision with [rnd](../../rnd/SKILL.md).
+Verify each exported answer against the record before acting. The review applies none of it. A review of the next revision reads it as
 [the next revision](#the-next-revision) says.
 
 ## The next revision

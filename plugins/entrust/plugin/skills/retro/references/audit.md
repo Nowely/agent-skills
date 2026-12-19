@@ -11,7 +11,7 @@ Contents: [The request reader](#the-request-reader), [the answers](#the-answers)
 
 Write `request.md` in the run directory: the user's messages of the session the request reader reads and nothing
 else, each whole and in order, those sent mid-turn included. In an in-session `Run`, take them from this session's
-messages file, the one [rnd's step 2](../../rnd/SKILL.md#take-the-steps) keeps. In a past-session retro, take them
+messages or a complete copy saved by the caller. In a past-session retro, take them
 from that session's transcript even where its messages file exists too, and from that file only where there is no
 transcript. The request reader gets `request.md` and what that session delivered — in-session as it stands, in a
 past-session retro as that session left it (the skill's folder with that session's change in place, or on Research the
@@ -77,15 +77,15 @@ the first upstream failure with its address. It returns no verdict.
   could change.
 - Open each finding at its place. When editing a skill under `rnd`, a pre-seal in-scope finding that stands is fixed
   by [what earns a line](../../rnd/references/writing.md#what-earns-a-line) before sealing `answers.md` (re-running
-  `rnd`'s post-edit checks—format, gate, and post-edit readers—where the route takes them), or goes to the user in the
+  affected format and behaviour checks and independent reads), or goes to the user in the
   report; an in-scope finding first surfaced after sealing (such as from `auditor`) is verified and carried into the
   report for a subsequent edit/audit cycle (leaving sealed `answers.md` describing the audited revision).
 - For pre-existing out-of-scope findings surfaced because a reader inspected the whole skill folder, verify candidates
   raised before sealing `answers.md` at their place first; verify findings surfaced after sealing (such as from
   `auditor`) or during past-session retro at their place without modifying any sealed `answers.md`. When invoked by an
-  editing caller (such as `rnd` on `Create`/`Change`) whose repository rules keep a defect log (such as `ISSUES.md`),
+  editing caller (such as `rnd` editing a skill) whose repository rules keep a defect log (such as `ISSUES.md`),
   record confirmed out-of-scope defects there and cite that entry in the report (standalone `retro` and non-editing
-  routes such as `rnd` `Research` report the verified candidate for the user to log without editing repository files).
+  investigations report the verified candidate for the user to log without editing repository files).
 - A finding that touches a result: recount the result from its rule and marks.
 - Every `missing`, `part`, `left open`, `lost`, `differs` and `does not hold` goes into the report as the auditor
   wrote it, except as the first bullet says.

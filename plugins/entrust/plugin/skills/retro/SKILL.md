@@ -19,7 +19,7 @@ while `Corpus` stores its private run under `<state>/retro/<date>-<slug>/` (`<co
 | Route | When | Steps |
 |---|---|---|
 | Checkpoint | mid-run zoom-out after a round (regressions `>= 50%` of findings, two consecutive rounds with no clear gain, a ceiling baseline, a reached context/run budget, or a planned checkpoint) to pause local tweaks and decide direction | confirm `critic of direction` (or reuse prior approval), read `rounds.md`, plan, rule/marks, and skill; return a `continue` \| `narrow` \| `stop` gate verdict with ranked hypotheses and wait before another pass |
-| Run | post-run audit of the active session (e.g. from `rnd` step 8), or a past session the user named | active session: run `request reader`, write `answers.md`, run `auditor` and accepted lenses, `scorecard.md`, `privacy reader`; past session: [audit.md](references/audit.md#past-session-retro) |
+| Run | post-run audit of the active session, or a past session the user named | active session: run `request reader`, write `answers.md`, run `auditor` and accepted lenses, `scorecard.md`, `privacy reader`; past session: [audit.md](references/audit.md#past-session-retro) |
 | Corpus | multi-session feedback across local Claude Code sessions (attaching linked Codex worker rollouts, not standalone native Codex sessions); runs only on explicit user request, never unprompted by an agent | agree scope and wait for `"go"`, build corpus, run `timeline`/`process`, `source reader` batches (open coding), axial coding, optional `recoder`, `refuter`, `quotes`, `privacy reader`, return report |
 | Measure | process telemetry (`process.json`) of one in-progress Claude Code session without building a corpus | `retro.mjs measure [--session <id>] --out <run dir>` |
 
@@ -57,8 +57,7 @@ overrides none.
   output, the user's messages, the plan, any rule and marks, and finally the skill text (never `answers.md`). Present
   its `continue` / `narrow` / `stop` gate verdict and ranked hypotheses to the user and wait before starting another pass.
 - **Run (active session):** Start `request reader` first and record its findings (when an editing caller such as `rnd`
-  applies edits, it re-runs its format/gate checks, `dispositions reader` if new dispositions appear, targeted
-  `fresh reader` when edits add or alter a rule or trigger, repo checks, and `request reader` on the updated delivery
+  applies edits, it repeats affected checks, independent verification, repo checks and `request reader` on the updated delivery
   before sealing—never in parallel with `auditor`; pause for user word before applying any departure from an agreed
   plan, or leave it unapplied and carry it into the report). Only after the last change and all post-edit checks finish,
   write `answers.md` in the run directory from memory without opening files; then start `auditor` (without sharing
