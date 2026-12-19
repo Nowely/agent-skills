@@ -111,16 +111,49 @@ test("coordinate preserves lean VCS-neutral and host-neutral guards without cach
     return problems.length === 0 || problems.join("; ");
   });
 
-test("retired orchestrate skill and foreman sections stay absent",
-  "retiring orchestrate removes its skill directory, the claude /entrust:orchestrate trigger, and foreman sections across host adapters",
+test("retired legacy orchestrate machinery and foreman sections stay absent",
+  "the claude /entrust:orchestrate trigger, foreman sections across host adapters, and retired card/foreman/lint files stay absent",
   () => {
     const claudeSkill = fs.readFileSync(path.join(ROOT, "skills/claude/SKILL.md"), "utf8");
     const codexOrch = fs.readFileSync(path.join(ROOT, "skills/codex/references/orchestration.md"), "utf8");
     const problems = [];
-    if (fs.existsSync(path.join(ROOT, "skills/orchestrate"))) problems.push("skills/orchestrate directory still exists");
+    for (const rel of ["scripts/card.mjs", "scripts/lint-draft.mjs", "references/foreman.md", "references/roles.md"]) {
+      if (fs.existsSync(path.join(ROOT, "skills/orchestrate", rel))) problems.push(`retired skills/orchestrate/${rel} exists`);
+    }
     if (/\/entrust:orchestrate/.test(claudeSkill)) problems.push("claude/SKILL.md still triggers on /entrust:orchestrate");
     if (/^## The foreman$/m.test(claudeSkill)) problems.push("claude/SKILL.md still defines ## The foreman");
     if (/^## The foreman$/m.test(codexOrch) || /#the-foreman/.test(codexOrch)) problems.push("codex/references/orchestration.md still carries foreman section or link");
+    return problems.length === 0 || problems.join("; ");
+  });
+
+test("orchestrate stays explicit-only, host/VCS-neutral, direct-first, and blind-critic",
+  "the experimental orchestrate skill must enforce invocation policy, portable links, direct-first strong roots, blind cumulative critique, fresh judging, and worktree cleanup",
+  () => {
+    const orchDir = path.join(ROOT, "skills/orchestrate");
+    const orchSkill = fs.readFileSync(path.join(orchDir, "SKILL.md"), "utf8");
+    const orchPolicy = fs.readFileSync(path.join(orchDir, "agents/openai.yaml"), "utf8");
+    const problems = [];
+    if (!/^disable-model-invocation: true$/m.test(orchSkill) ||
+        !/^policy:\s*\n\s+allow_implicit_invocation: false\s*$/m.test(orchPolicy))
+      problems.push("orchestrate must be explicit-only on both hosts");
+    if (hostBindings.test(outsideHostSections(orchSkill).replace(/^## Workflow$/gm, "")))
+      problems.push("host binding in skills/orchestrate/SKILL.md");
+    if (/\bgit\s+(?:stash|checkout|reset|restore|clean)\b/i.test(orchSkill))
+      problems.push("hardcoded git mutation command in skills/orchestrate/SKILL.md");
+    for (const [, target] of orchSkill.matchAll(/\]\(([^)\s]+)\)/g)) {
+      if (/^[a-z]+:/i.test(target)) continue;
+      const file = path.resolve(orchDir, target.split("#")[0]);
+      if (!file.startsWith(ROOT + path.sep) || !fs.existsSync(file))
+        problems.push(`broken link: ${target}`);
+    }
+    if (!/Direct-first on strong roots/i.test(orchSkill) || !/top/i.test(orchSkill))
+      problems.push("missing direct-first rule on top roots");
+    if (!/withhold coordinator rationale, plan, and prior reviews/i.test(orchSkill))
+      problems.push("missing blind-critic withholding rule");
+    if (!/Never resume a thread to judge or verify its own work/i.test(orchSkill))
+      problems.push("missing fresh-judge invariant");
+    if (!/immediately clean up the\s+temporary worktree/i.test(orchSkill))
+      problems.push("missing immediate temporary worktree cleanup rule");
     return problems.length === 0 || problems.join("; ");
   });
 

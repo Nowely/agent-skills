@@ -3,6 +3,12 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## Unreleased
+
+### Added
+
+- Add experimental `orchestrate` skill alongside `coordinate` for direct-first execution on strong root models: keeps design, tightly coupled code, and scoped checks in the root session, delegates only wide scans, disjoint work, or noisy harnesses, and runs one fresh blind cumulative diff critique before delivery.
+
 ## 0.62.0 — 2026-12-18
 
 ### Changed
