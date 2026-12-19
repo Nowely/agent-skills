@@ -33,3 +33,4 @@ Historical raw study folders (48 runs before consolidation) are preserved in git
 | [2026-12-19-minimal-rnd.md](2026-12-19-minimal-rnd.md) | Skill development | Four author tasks with and without a guide. Skill sizes and resource use varied, with no established advantage in user outcomes. |
 | [2026-12-19-autonomous-rnd.md](2026-12-19-autonomous-rnd.md) | Autonomous research | Five resumption strategies led to one decision. A shared omission survived three working review tools. |
 | [2026-12-19-rnd-criteria.md](2026-12-19-rnd-criteria.md) | Success criteria | More discriminating tests sometimes exposed differences in downstream actions. No repeatable gain over the minimal guide in delivered decisions. |
+| [2026-12-19-rnd-delivery.md](2026-12-19-rnd-delivery.md) | Selecting and verifying a handoff | Checking the complete set of files helped on a reconstructed omission. Exact copies still need a working consumer check. |

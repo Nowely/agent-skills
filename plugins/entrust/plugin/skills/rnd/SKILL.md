@@ -21,9 +21,8 @@ Preserve permissions, explicit choices and guarantees that callers rely on. Ask 
 
 Test the smallest meaningful difference. Give fresh agents the ordinary task without coaching.
 Check which version they actually used. Compare their work with the starting point and, when useful,
-with no skill. Have an independent reader assess the complete handoff against the request
-and a possible regression. Check each promised item where its recipient will use it.
-Keep new cases aside for transfer.
+with no skill. Let an independent reader judge the delivered result against the request and a case
+that could expose a regression. Keep new cases aside for transfer.
 
 Keep demonstrated gains. When outcomes tie, prefer the simpler design if the check could detect a regression.
 Otherwise keep the last accepted version. Before another round, name what would change your choice.
