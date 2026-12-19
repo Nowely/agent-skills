@@ -82,11 +82,18 @@ preserving every source and disagreement beside each lens's own top two. Show ac
 
 ## Rounds
 
-A round is one iteration of a text and the fresh agents' reads of it; a pass is the edits that answer a round's
-findings and make the next iteration. A run with a second round keeps `rounds.md` in the run directory, one row per
-round: `round | iteration | returns | findings | regressions`, where regressions are findings on a line the pass before
-it wrote or changed. The plan names where a run stops.
+A round is one iteration and its fresh reads. A pass edits in response. For repeated work or a
+[checkpoint](../../retro/SKILL.md#checkpoint-and-run-audit), keep one row per round in `rounds.md`:
 
-When a round's regressions are half its findings or more—or at a planned zoom-out checkpoint between iterations—invoke
-[retro](../../retro/SKILL.md) in `Checkpoint` mode (`critic of direction`, `top` tier): start it immediately if prior
-plan approval covers it, otherwise pause to offer it before launching, with no edit pass until the user answers.
+`base → candidate | expected gain | protected case | returns, findings, regressions | selected revision and why`
+
+Fill the first three before comparison. Count findings on lines the last pass changed as regressions.
+Keep every attempt in history. Start dependent work only from the selected revision:
+
+- Block a broken obligation. Accept a measured secondary cost only within agreed bounds with a way back.
+- Keep a demonstrated gain. For equal outcomes prefer the simpler design if the check could catch the loss.
+- Otherwise keep the base. Separate a failed idea from an inconclusive check. Retry only if another
+  observation could change the choice.
+
+Apply the checkpoint before another pass. Record which question stopped, which remains open and what would
+change the decision. Selecting a revision grants no permission to edit, publish or revert files.

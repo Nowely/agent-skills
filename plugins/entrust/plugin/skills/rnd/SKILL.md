@@ -18,7 +18,7 @@ license: MIT
 | Create | a new skill, or a rewrite of a whole one | a rewrite: all; a new skill: all but 6 and 7 |
 | Change | an instruction added, removed, moved or reworded; a script's behaviour changed; an edit the request does not name | all |
 | Repair | an edit the request names that alters no instruction and no script's behaviour: a typo, a link | 1, 3, 4, 6, 9; a line the gate lists makes it a Change: return to step 2 |
-| Research | a question about a skill: whether it works, meets its requirements or beats another, or why it failed; changes no file of the skill | 1, 2, the work by [the research method](references/research.md), 8, 9 |
+| Research | a question about a skill: whether it works, meets its requirements or beats another, or why it failed; changes no file of the skill | 1, 2, the work by [the research method](references/research.md) including [rounds](references/writing.md#rounds), 8, 9 |
 
 Standalone retrospectives, session-feedback corpora, and mid-run zoom-out checkpoints live in [retro](../retro/SKILL.md).
 
@@ -113,9 +113,8 @@ else the user's.
    adapter names one ([Claude's](../claude/references/external.md#checking-a-claude-target-skill)).
    When the skill sits in a plugin, add `--installed <plugin-root>` to this command and step 6's.
 5. **Have the text read fresh** when the fresh reader's row holds: start it as
-   [its brief](references/writing.md#the-fresh-reader) says. When working in [rounds](references/writing.md#rounds)
-   and regressions reach half a round's findings (or at a planned zoom-out checkpoint), invoke [retro](../retro/SKILL.md)
-   in `Checkpoint` mode before another edit pass.
+   [its brief](references/writing.md#the-fresh-reader) says. For repeated work follow
+   [rounds](references/writing.md#rounds).
 6. **Run the gate** after the last edit, until it exits 0:
 
    `node "<skill-dir>/scripts/check.mjs" <dir> --against <base> --dispositions <file>`
@@ -146,7 +145,7 @@ else the user's.
    Record `scorecard.md` after `auditor` and all accepted lenses finish.
 9. **Report**:
    - for Research, the answer and the evidence it rests on (recording observed model(s), effort, and host);
-   - what changed;
+   - what changed and, for comparisons, which revision to keep and why;
    - what was checked, and how it came out;
    - each agent's marks, or why it did not run;
    - `scorecard.md`, the count of `answers.md`'s departures the auditor's tables hold, and each return that keeps a

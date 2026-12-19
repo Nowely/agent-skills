@@ -30,12 +30,17 @@ needs, sessions included when authorized, and record their scope and cost. The w
 
 ## Keep studies lean
 
-- **Check settled null results first:** Search earlier study records before designing a trial so previously settled negative results are not repeated under minor wording tweaks.
-- **Structural changes before prose tuning:** When a failure persists on a capable model, prefer a structural intervention (changed stage boundary, fresh blind context, executable or mutation check, concrete artifact wiring) over rewording prompt prose. Stop tuning prose after one null or regressive pilot.
-- **Keep candidate wording task-neutral:** Write instructions for the general failure class. Never copy a pilot's known defect, inputs, or expected fix into the candidate text. Score on tasks that no one who wrote the candidate saw while writing it; previously used fixtures serve as smoke checks only.
-- **Verify the benchmark can discriminate (no ceiling):** Before comparing variants, confirm the baseline actually fails on the targeted defect across the selected pilot cases (target `>= 50%` baseline failure rate on the failure mode under test). If the baseline is already at ceiling, select harder real-world failure traces instead of measuring noise.
-- **Measure the delivered artifact end to end:** When delivered code or final artifacts are the goal, measure the result the user actually receives—after the workflow's own review and repair loop—rather than spending sessions grading isolated intermediate text drafts.
-- **Pilot first with an explicit budget and kill switch:** Before running a broad grid, start with a small pilot (`3–4` real failure cases, `<= 2` runs per arm) with a declared session/context budget and early-stop rule. Include `critic of direction` in the study's team agreement so a triggered Checkpoint starts without another approval. If a candidate shows no clear gain across two rounds, breaks a previously passing check, hits a ceiling baseline, or reaches the budget, stop and run [retro](../../retro/SKILL.md#choose-the-route) `Checkpoint` (`continue` / `narrow` / `stop`); never expand scope, spin up ad-hoc micro-variants, or launch a large confirmatory matrix without explicit owner approval.
+- Search earlier results first. Keep fixes general. Reserve unseen tasks for scoring and known cases for smoke checks.
+- Locate the first divergence from a comparable success using actual inputs, including client interventions.
+  Trace a material observation through delivery, use, independent checks and the result the user received.
+  Separate prevention, team repair and later discoveries. Leave gaps unknown.
+- For a persistent failure on a capable model prefer a change to information flow, a boundary or an executable
+  check. Stop tuning prose after one null or regressive pilot.
+- Before a broad grid try 3–4 real failures, at most two runs per arm. Check that the baseline fails on the
+  targeted defect (aim for at least half the selected cases). At ceiling, pause before choosing harder cases.
+- Agree the budget and [checkpoint](../../retro/SKILL.md#checkpoint-and-run-audit) critic up front.
+  [Select the next revision](writing.md#rounds) on the delivered outcome after normal review and repair.
+  Only explicit owner approval expands scope, adds ad-hoc variants or starts a large confirmatory matrix.
 
 ## Review prior work
 
@@ -95,7 +100,9 @@ change the choice. A narrow local change whose precedent is already known needs 
 - A required control that is unknown leaves its comparison unestablished.
 - Unknown delivery leaves the causal effect of actual activation unknown; a comparison supported by assignment or
   availability is still reported, with its limits.
-- Keep availability, selection, delivery and actual influence apart.
+- Keep availability, selection, delivery and actual influence apart. For a workflow change compare ordinary
+  use with the installed baseline. Match compute only to isolate resource effects. To isolate interaction
+  compare independent attempts at the same budget with the same selection rule.
 
 ## Record before the measured runs
 
