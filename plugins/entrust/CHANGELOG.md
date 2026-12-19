@@ -3,6 +3,14 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## Unreleased
+
+### Changed
+
+- `rnd` can replace internal methods during an approved refactor. An independent reader checks the affected guarantees, including after a later edit changes their enforcement.
+- `rnd` records which revision to keep separately from the history of attempts. A broken check now triggers a `retro` checkpoint even in the first round.
+- `check.mjs --against` reports net word growth and accepts grouped evidence for related lines. Use `--max-growth 0` for a no-growth budget. Legacy `moved` entries still work. For `retired`, copy the owner's wording with exact case and links.
+
 ## 0.62.0 — 2026-12-18
 
 ### Changed

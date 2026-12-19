@@ -51,8 +51,8 @@ overrides none.
 
 ## Checkpoint and Run audit
 
-- **Checkpoint:** Pause on a planned review, a broken previously passing check, a round with
-  regressions among at least half its findings, two consecutive rounds without clear gain, a ceiling baseline or an exhausted context/run budget.
+- **Checkpoint:** Pause on a planned review, a broken previously passing check, a round where
+  regressions make up at least half the reported findings, two consecutive rounds without clear gain, a ceiling baseline or an exhausted context/run budget.
   Record the trigger even on the first [round](../rnd/references/writing.md#rounds).
   If prior plan approval already covers `critic of direction`, start it immediately. Otherwise pause,
   show the trigger and offer it for approval. Give it user messages, plan, `rounds.md`, iteration diffs,

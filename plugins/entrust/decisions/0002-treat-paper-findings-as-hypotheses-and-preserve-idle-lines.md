@@ -12,7 +12,7 @@ Successive paper editing loops around a fresh reader (`20 -> 26 -> 19` findings,
 ## Decision
 
 1. Treat fresh-reader and critic objections on paper as hypotheses to verify under pre-declared test criteria; run the fresh reader once rather than polishing indefinitely until zero findings remain.
-2. Retain skill lines marked `idle` on a single request unless the user explicitly chooses to remove them.
+2. Retain skill lines marked `idle` on a single request unless the user explicitly chooses to remove them. [ADR-0019](0019-select-revisions-by-obligation.md) updates this rule for independently verified redundancy within approved refactors.
 3. Allow a single concrete real-session finding (`n=1`) to land a fix to `rnd` when the improvement is directly useful, without waiting for repeated multi-session failures.
 
 ## Rejected Alternatives
