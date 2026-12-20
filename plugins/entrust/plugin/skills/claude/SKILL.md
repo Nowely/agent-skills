@@ -10,7 +10,7 @@ license: MIT
 
 # Claude Code
 
-The rules for delegating to Claude subagents from a Claude Code session. The active workflow (`coordinate`,
+The rules for delegating to Claude subagents from a Claude Code session. The active workflow (`orchestrate`,
 `rnd`, `retro`) owns the plan, roles, verification and return; [shared adapter routing](../../modules/adapter/README.md)
 owns cross-provider routing and effort/fallback policy; this page owns how Claude Code runs Claude agents. Models for each tier:
 [models.md](references/models.md). The measurements behind these rules:

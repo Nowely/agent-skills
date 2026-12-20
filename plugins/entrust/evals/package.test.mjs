@@ -214,7 +214,7 @@ test("documented module commands succeed from a sibling-symlink skill installati
   () => {
     // Guard against bare lexical ../../modules invocations returning in any skill or module page.
     const bareHits = [];
-    for (const rel of [...skillPages, "skills/coordinate/references/briefs.md", "modules/adapter/README.md", "modules/adapter/external.md", "modules/workspace/README.md"]) {
+    for (const rel of [...skillPages, "modules/adapter/README.md", "modules/adapter/external.md", "modules/workspace/README.md"]) {
       const text = read(rel);
       if (/node\s+["']?(?:<skill-dir>|\$\{CLAUDE_SKILL_DIR\})\/\.\.\/\.\.\/modules\//.test(text)
           || /\$\{CLAUDE_SKILL_DIR\}\/\.\.\/\.\.\/modules\//.test(text))
@@ -259,27 +259,23 @@ test("documented module commands succeed from a sibling-symlink skill installati
         problems.push(`analyst linked init failed (${rInit.status}): ${(rInit.stderr || rInit.stdout).trim().slice(0, 200)}`);
     }
 
-    // 3. coordinate/SKILL.md, shared modules (adapter-status + capture-check), and rnd/SKILL.md commands
-    const coordResolve = /PLUGIN_ROOT="\$\([^)]+\)"/.exec(read("skills/coordinate/SKILL.md"))?.[0];
+    // 3. shared modules (adapter-status + capture-check via analyst PLUGIN_ROOT) and rnd/SKILL.md commands
     const adapterStatus = /`([^`]*modules\/adapter\/adapter-status\.mjs[^`]*)`/.exec(read("modules/adapter/README.md"))?.[1];
     const workspaceCheck = /`([^`]*capture-check\.mjs[^`]*)`/.exec(read("modules/workspace/README.md"))?.[1];
     const rndRun = /`([^`]*modules\/workspace\/run\.mjs[^`]*)`/.exec(read("skills/rnd/SKILL.md"))?.[1];
-    if (!coordResolve || !adapterStatus || !workspaceCheck || !rndRun)
-      problems.push("coordinate, shared module, or rnd documented commands missing");
+    if (!analystResolve || !adapterStatus || !workspaceCheck || !rndRun)
+      problems.push("analyst, shared module, or rnd documented commands missing");
     else {
-      const prefix = coordResolve.replaceAll("<skill-dir>", path.join(links, "coordinate"));
-      const rCoord = runBash(`${prefix} && node "$PLUGIN_ROOT/modules/workspace/run.mjs" latest`);
-      if (rCoord.status !== 0 || !/^RUN=/m.test(rCoord.stdout))
-        problems.push(`coordinate linked latest failed (${rCoord.status}): ${(rCoord.stderr || rCoord.stdout).trim().slice(0, 200)}`);
+      const prefix = analystResolve.replaceAll("<skill-dir>", path.join(links, "analyst"));
       const rStatus = runBash(`${prefix} && ${adapterStatus.replaceAll("<plugin-root>", "$PLUGIN_ROOT")
         .replace("<the adapter of the host's own provider>", "codex --skip claude --skip opencode")}`);
       if (rStatus.status !== 0 || !/"adapters":/.test(rStatus.stdout))
-        problems.push(`coordinate linked adapter-status failed (${rStatus.status}): ${(rStatus.stderr || rStatus.stdout).trim().slice(0, 200)}`);
+        problems.push(`analyst linked adapter-status failed (${rStatus.status}): ${(rStatus.stderr || rStatus.stdout).trim().slice(0, 200)}`);
       const ledger = path.join(scratch, "check.jsonl");
       const rCheck = runBash(`${prefix} && ${workspaceCheck.replaceAll("<workspace-dir>", "$PLUGIN_ROOT/modules/workspace")
         .replace("<question>", "smoke").replace("<run>/ledgers/<id>.jsonl", ledger).replace("<command>", "printf ok")}`);
       if (rCheck.status !== 0 || !fs.existsSync(ledger))
-        problems.push(`coordinate linked capture-check failed (${rCheck.status}): ${(rCheck.stderr || rCheck.stdout).trim().slice(0, 200)}`);
+        problems.push(`analyst linked capture-check failed (${rCheck.status}): ${(rCheck.stderr || rCheck.stdout).trim().slice(0, 200)}`);
       const rRnd = runBash(`${rndRun.replaceAll("<skill-dir>", path.join(links, "rnd"))} latest`);
       if (rRnd.status !== 0 || !/^RUN=/m.test(rRnd.stdout))
         problems.push(`rnd linked latest failed (${rRnd.status}): ${(rRnd.stderr || rRnd.stdout).trim().slice(0, 200)}`);

@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-10
 - **Scope:** analyst, keeper, coordinate, run-workspace
-- **Stands at:** [DESIGN.md](../DESIGN.md), [workspace README](../plugin/modules/workspace/README.md), [analyst SKILL.md](../plugin/skills/analyst/SKILL.md), [coordinate SKILL.md](../plugin/skills/coordinate/SKILL.md), [ADR-0017](0017-extract-shared-adapter-and-workspace-modules.md)
+- **Stands at:** [DESIGN.md](../DESIGN.md), [workspace README](../plugin/modules/workspace/README.md), [analyst SKILL.md](../plugin/skills/analyst/SKILL.md), `coordinate` (retired by [ADR-0020](0020-retire-coordinate-skill.md)), [ADR-0017](0017-extract-shared-adapter-and-workspace-modules.md)
 
 ## Context & Motivation
 
