@@ -4,7 +4,9 @@
 - **Models & Host:** The source studies used Codex with GPT-6.3 Astra for engineering and judgment, typically high, and GPT-6.1 Terra medium for selected checks.
 - **Scope:** Skill development, task analysis and orchestration through [Entrust 0.64.0](https://github.com/Nowely/agent-skills/releases/tag/entrust%400.64.0). This retrospective compares existing observations with the released instructions.
 
-## What the evidence changes
+**Reading order.** The opening review records the released baseline. The [linked task pilot](#one-shared-document-on-the-same-task) changed that decision. The [candidate's handoff](../decisions/0022-keep-one-authored-task-description.md) uses one authored `requirements.md`. The [visual diagnostic](#can-the-visual-error-be-reproduced) and [complex handoff](#a-more-complex-handoff-with-an-independent-design-review) describe limits of the candidate.
+
+## Findings on 0.64.0
 
 **Research direction.** [The release study](2026-12-20-rnd-release-candidate.md) tested a structural guide after an earlier helper limit prevented a normal allocation. Both RC4 leads used direction review and recipient checks in the two repeats. They already intended to stop the wording change. The guide made the two roles usable together. The critic's independent contribution remains open. Seven assignments used 62,266 output tokens with RC4 and 77,183 with RC1, including helpers. Excluding one order task yields 54,279 with RC4 and 51,652 with RC1. Those totals cannot predict a general saving. [Researcher handoffs](2026-12-20-rnd-researcher-handoff.md) fell short of the intended exposure before the switch.
 
@@ -12,11 +14,11 @@
 
 **Orchestration.** [The field pairs](2026-12-20-orchestration-and-engineering-judgment.md) preserved both clarifications. Lead uncached input and peak input rose in both pairs. One team finished sooner with a new continuation defect. [Eight verification runs](2026-12-20-orchestrate-transition-checks.md) detected one of three targets under each instruction. One passing test expected an empty list during a refresh. The original implementation retained two rows and their order. A check needs an independent basis for what should happen during a transition.
 
-## The next decision
+## Initial decision before the pilots
 
 [The analyst](https://github.com/Nowely/agent-skills/blob/7411880352662f44a5e4f343af70e61867ce723c/plugins/entrust/plugin/skills/analyst/SKILL.md#L20-L23) supplies a draft or an exact reference. [The parent](https://github.com/Nowely/agent-skills/blob/7411880352662f44a5e4f343af70e61867ce723c/plugins/entrust/plugin/skills/orchestrate/SKILL.md#L25-L29) explicitly relays questions, options and recommendations. Whether the authored draft—inline or referenced on overflow—reaches the person making the decision is a testable question. Earlier relay probes and later local reconstruction do not settle it for the released pair.
 
-Follow one disputed condition from source to draft, parent message, revised contract, implementation and executable result. Compare a case that must change with a nearby case that must stay the same. If the condition first disappears in transit, preserve the authored draft. If both recipients received the right condition, inspect engineering decisions and the expected result of the test. Try a state model only where the current draft or its reader loses a consequential distinction. A new task with no such dependency can expose unnecessary work. These are proposed checks; keep Entrust 0.64.0 unchanged until a targeted or live loss justifies an edit.
+Follow one disputed condition from source to draft, parent message, revised contract, implementation and executable result. Compare a case that must change with a nearby case that must stay the same. If the condition first disappears in transit, preserve the authored draft. If both recipients received the right condition, inspect engineering decisions and the expected result of the test. Try a state model only where the current draft or its reader loses a consequential distinction. A new task with no such dependency can expose unnecessary work. At this point we kept 0.64.0 unchanged pending a targeted or live loss.
 
 ## Scorecard
 
@@ -26,7 +28,7 @@ Follow one disputed condition from source to draft, parent message, revised cont
 | Direction | [RC4 repeats](https://github.com/Nowely/agent-skills/pull/186#issuecomment-7887010874) | Keep both roles available. Leave the effect of criticism open |
 | Analysis | [Release comparison](https://github.com/Nowely/agent-skills/pull/188#issuecomment-7876122211), [completion pilot](https://github.com/Nowely/agent-skills/pull/190) | Limit ten-case readiness to the tested candidate |
 | Orchestration | [Transition pilot](https://github.com/Nowely/agent-skills/pull/189#issuecomment-7877638121) | Keep both misses and the unexpected control finding |
-| Contract updates | [Contract updates](https://github.com/Nowely/agent-skills/blob/7411880352662f44a5e4f343af70e61867ce723c/plugins/entrust/plugin/skills/orchestrate/SKILL.md#L37-L40) | Accept updates by an active analyst or by the parent after the analyst finishes |
+| Contract updates | [Contract updates](https://github.com/Nowely/agent-skills/blob/7411880352662f44a5e4f343af70e61867ce723c/plugins/entrust/plugin/skills/orchestrate/SKILL.md#L37-L40) | The released parent could update the contract after the analyst finished. The later pilot changed ownership for linked tasks. |
 | Privacy | [Repository policy](../../../AGENTS.md) | Keep raw logs and identifying details private |
 | Review trail | [PR #194](https://github.com/Nowely/agent-skills/pull/194) | Detailed per-area audits, external review and follow-up decisions live in PR comments |
 
@@ -48,7 +50,7 @@ We froze a design task and its source material. After the first answer we suppli
 
 The delegated messages measured 3,598 and 3,178 UTF-8 bytes. Both carried the draft inline. The 4,099-byte second final reply was a different message with a different audience. Neither overflow handling nor the need to raise the limit was tested. The observed lead, analyst and reader totals were 56,447 uncached input tokens and 8,069 output tokens, excluding coordination of the study and its audit. The host hid the delegated briefs, so their exact wording is unverified.
 
-**Decision.** Close this case. Keep the current skills. On the next ordinary design handoff, check whether someone has to restore source links or recover a confirmed condition after a rewrite. A new task or observed failure can reopen the relevant question. No implementation, tracker publication or comparative claim about quality or cost follows from this example.
+**Decision at that point.** We closed the case without changing the release. The observed rewrite and missing illustrations motivated the next pilot. No implementation, tracker publication or comparative claim about quality or cost follows from this example.
 
 ### Pilot scorecard
 
