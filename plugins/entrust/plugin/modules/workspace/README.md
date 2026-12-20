@@ -24,11 +24,10 @@ In bash commands below, `<workspace-dir>` is `<plugin-root>/modules/workspace`, 
 | --- | --- | --- |
 | `contract.md` | `analyst` (or checkpoint) | Task contract (`Status: draft \| gaps \| ready` and six standard sections below) |
 | `state.md` | workflow checkpoint | Handoff snapshot across compactions or sessions (VCS state, completed/remaining, next step, artifact paths) |
-| `plan.md` | `coordinate` | Active execution plan, stage state, and team launch and outcome tracking |
-| `extracts/`, `brief-*.md`, `attempt-*.diff` | `analyst`, `coordinate`, `review` | Raw discovery dumps, delegated briefs and versioned diffs |
-| `architect.md` | `coordinate` | Independent design and evidence for a material choice. Keep the decision in `plan.md` and the design rationale out of the critic’s first brief. |
+| `plan.md` | session | Active execution plan, stage state, and team launch and outcome tracking |
+| `extracts/`, `brief-*.md`, `attempt-*.diff` | `analyst`, `orchestrate`, `review` | Raw discovery dumps, delegated briefs and versioned diffs |
 | `target.md` | `review` | Independent sketch for the standalone review |
-| `checks/`, `ledgers/` | `capture-check`, drivers, `coordinate` | Captured check output logs and compact check receipts |
+| `checks/`, `ledgers/` | `capture-check`, drivers, `orchestrate` | Captured check output logs and compact check receipts |
 | `review.json` / `review.html` | `review` | Structured review record and optional rendered HTML view |
 | `answers.md`, `scorecard.md` | `retro` | Sealed answers and scorecard for a `retro` `Run` audit |
 
@@ -54,7 +53,7 @@ Canonical header status: `Status: draft` (initial framing, interactive pause bef
 5. `Explicit Non-Goals` (excluded features, unrequested compatibility shims)
 6. `Checked Sources & Open Unknowns` (inspected paths/commits, unreached dependencies, and remaining open choices or unconfirmed recommendations with what depends on each)
 
-**Consumer handoff rule:** Preserve `Status` and provenance across every consumer (`orchestrate`, `coordinate`, `design-to-code`, `review`, `terse`). Verified facts (with citations) may be relied on when checking existing behavior, and verbatim owner-confirmed decisions are binding for their stated scope. Unconfirmed recommendations, assumptions, and open choices in `Status: draft` or `Status: gaps` are never binding acceptance criteria. A `Status: ready` contract informs a plan. Implementation still requires the applicable approval.
+**Consumer handoff rule:** Preserve `Status` and provenance across every consumer (`orchestrate`, `design-to-code`, `review`, `terse`). Verified facts (with citations) may be relied on when checking existing behavior, and verbatim owner-confirmed decisions are binding for their stated scope. Unconfirmed recommendations, assumptions, and open choices in `Status: draft` or `Status: gaps` are never binding acceptance criteria. A `Status: ready` contract informs a plan. Implementation still requires the applicable approval.
 
 ## Cleanup and retention
 

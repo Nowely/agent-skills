@@ -1,4 +1,4 @@
-# ADR-0020: Keep rnd focused on outcomes
+# ADR-0021: Keep rnd focused on outcomes
 
 - **Status:** Accepted
 - **Date:** 2026-12-19

@@ -541,7 +541,7 @@ and writes nothing for a key, variant, option or form the record does not hold, 
 answers, such as the page's export. It is read and checked against the record as the page's export is.
 
 The export is the owner's word for the next step. It goes, with the record, to whoever makes the change, such as the
-owner's own session, a [coordinate](../../coordinate/SKILL.md) fix round, or a skill revision with [rnd](../../rnd/SKILL.md).
+owner's own session, an [orchestrate](../../orchestrate/SKILL.md) fix round, or a skill revision with [rnd](../../rnd/SKILL.md).
 Verify each exported answer against the record before acting. The review applies none of it. A review of the next revision reads it as
 [the next revision](#the-next-revision) says.
 

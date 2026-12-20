@@ -38,7 +38,7 @@ node evals/run-all.mjs        # every suite, one per core at a time, longest fir
 node evals/cli.test.mjs       # one suite, when it is the thing being worked on
 ```
 
-`run-all.mjs` lists the thirty-one suites longest first: protocol, opencode, opencode-owner, agent-run, lock, worktree, conformance, cli, review-page-browser, claude, main-proxy, cleanup, retro, capture-check, fidelity, package, agent-contract, coordinate, attach-pasted, status, adapter-status, advisor, run-lock, run-workspace, skill-check, review-eval, review-report, review-decisions, review-page, design-to-code, live. It refuses to start when that list disagrees with the directory, so a suite nobody
+`run-all.mjs` lists the thirty-one suites longest first: protocol, opencode, opencode-owner, agent-run, lock, worktree, conformance, cli, review-page-browser, claude, main-proxy, cleanup, retro, capture-check, fidelity, package, agent-contract, orchestrate, attach-pasted, status, adapter-status, advisor, run-lock, run-workspace, skill-check, review-eval, review-report, review-decisions, review-page, design-to-code, live. It refuses to start when that list disagrees with the directory, so a suite nobody
 listed cannot go unrun. It runs as many suites at once as the machine has cores: they mostly wait on the
 driver's real timers, so a full run takes about as long as its longest suite rather than ten minutes. Each
 suite's output is printed whole when it ends. A red suite does not stop the run, so one run names every
@@ -56,7 +56,7 @@ directory, config directory and `TMPDIR` of its own.
 
 `capture-check.test.mjs` drives the shared workspace capture helper (`modules/workspace/capture-check.mjs`),
 `run-workspace.test.mjs` checks `modules/workspace/run.mjs` and the shared module contracts, and
-`coordinate.test.mjs` checks both coordination skills' host-neutral boundaries, installed links and explicit invocation, the `orchestrate` handoff to `analyst`, and the guards specific to `coordinate`.
+`orchestrate.test.mjs` checks `orchestrate`'s host-neutral boundaries, installed links and explicit invocation, the `orchestrate` handoff to `analyst`, and the absence of retired `coordinate` and old `orchestrate` machinery.
 `status.test.mjs` drives `scripts/status.mjs` against the fake server in each state it
 prints, and reads the line the codex page injects to run it.
 
@@ -113,7 +113,7 @@ finding. The index below is the offline half; the live half is `live.test.mjs` (
 | --- | --- | --- |
 | F9, F10 | checks flooding the context; a `\| tail` turning a failing suite into exit 0 | `capture-check.test.mjs`: a 100,000-line flood, the masked pipeline beside its control, a compiler's error list, a signal, a SIGTERM to the runner |
 | F15, F21 | "bounded" never a number, and inline work never priced | `capture-check.test.mjs`: the ledger refuses a second command on one question, and `--summary` totals what the runner showed |
-| F18, P5, P12b | the codex page loaded for every plan; hand copies of shared text drifting | `agent-contract.test.mjs` and `coordinate.test.mjs`: shared launcher/protocol single-source paths (`modules/adapter/`), host-neutrality, and cross-page relay parity |
+| F18, P5, P12b | the codex page loaded for every plan; hand copies of shared text drifting | `agent-contract.test.mjs` and `orchestrate.test.mjs`: shared launcher/protocol single-source paths (`modules/adapter/`), host-neutrality, and cross-page relay parity |
 | F11, F19, P10a | writes outside the writable roots; daemons that crash in the sandbox | `cli.test.mjs`: the thread's developer instructions name the effective writable roots and the staged-input rule |
 | F14, P9b | agents launched that the plan never listed | `agent-run.test.mjs`: `--new` refuses an id the registered plan lacks until an explicit amendment; `cleanup.test.mjs`: the plan file is a run's own |
 | P11a | returns past their size | `cli.test.mjs`: `maxLength` and `maxItems` spend the corrective turn and keep the overflow |

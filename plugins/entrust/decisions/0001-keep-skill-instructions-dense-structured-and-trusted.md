@@ -22,7 +22,7 @@ Across 47 early commits on `rnd`, layering prose caveats and reminders to fix in
 ## Evidence
 
 - `rnd` dense rewrite trials and `rnd` Research route / skill-review findings ([`2026-12-04-rnd-and-skill-review-findings.md`](../research/2026-12-04-rnd-and-skill-review-findings.md)).
-- Direction critic findings and historical E183, superseded by [ADR-0020](0020-minimal-rnd.md).
+- Direction critic findings and historical E183, superseded by [ADR-0021](0021-minimal-rnd.md).
 
 ## Revisit When
 

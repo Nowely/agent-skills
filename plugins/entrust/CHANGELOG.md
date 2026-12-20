@@ -5,15 +5,24 @@ forensics remain in the repository references and release notes.
 
 ## Unreleased
 
+### Changed
+
+- `rnd` now starts from the intended outcome, considers causes outside the skill and compares actual results. A revision can replace the whole design, keep the current skill or drop an obsolete mechanism.
+- Skill development no longer requires a line-by-line account of lost text, a fixed team or an automatic retrospective. Independent review checks the result and a possible regression. The format checker, legacy comparison CLI and standalone `retro` remain available.
+
+## 0.63.0 — 2026-12-20
+
 ### Added
 
-- Invoke `/entrust:orchestrate` or `$entrust:orchestrate` to keep the main agent on the core change and delegate when it saves time or keeps noisy output out of context. It reuses `analyst` for open requirements. One fresh reviewer checks complexity and behaviour on substantial changes by default. `coordinate` remains available for staged delegation.
+- Invoke `/entrust:orchestrate` or `$entrust:orchestrate` to keep the main agent on the core change and delegate when it saves time or keeps noisy output out of context. It reuses `analyst` for open requirements. One fresh reviewer checks complexity and behaviour on substantial changes by default.
 
 ### Changed
 
 - `analyst` now leads with a draft you can share. It checks linked decisions and design comments, keeps supporting detail with the relevant change, and asks about choices that affect the outcome. When you answer, it updates the same draft. Settled tasks need no separate wording confirmation. In long handoffs it sends the draft’s location and keeps questions inline when they fit.
-- `rnd` now starts from the intended outcome, considers causes outside the skill and compares actual results. A revision can replace the whole design, keep the current skill or drop an obsolete mechanism.
-- Skill development no longer requires a line-by-line account of lost text, a fixed team or an automatic retrospective. Independent review checks the result and a possible regression. The format checker, legacy comparison CLI and standalone `retro` remain available.
+
+### Removed
+
+- Removed the legacy `coordinate` skill; use `/entrust:orchestrate` or `$entrust:orchestrate` for native subagent delegation.
 
 ## 0.62.0 — 2026-12-18
 

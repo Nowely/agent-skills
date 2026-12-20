@@ -1,11 +1,11 @@
 ---
 name: analyst
 description: >-
-  Frame requirements, design reviews, responsive UI/UX and consumer APIs directly or via coordinate or orchestrate.
+  Frame requirements, design reviews, responsive UI/UX and consumer APIs directly or via orchestrate.
   Verify facts and missing states, draft requirements, resolve blocking choices and write <run>/contract.md.
   Excludes narrow lookups, codebase explanations, settled UI builds, implementation, planning, diff reviews, audits and skill engineering.
 metadata:
-  version: "0.62.0"
+  version: "0.63.0"
 license: MIT
 ---
 
@@ -13,14 +13,14 @@ license: MIT
 
 Read-only repository. No code changes, commits or implementation plans. `<skill-dir>` contains this file.
 Preserve facts, constraints and decisions across compaction in `<run>/contract.md` for
-[coordinate](../coordinate/SKILL.md), [orchestrate](../orchestrate/SKILL.md), [design-to-code](../design-to-code/SKILL.md) and [review](../review/SKILL.md).
+[orchestrate](../orchestrate/SKILL.md), [design-to-code](../design-to-code/SKILL.md) and [review](../review/SKILL.md).
 
 ## Modes
 
 | Mode | Trigger | Execution & user loop |
 | --- | --- | --- |
 | `Interactive` | Main session (direct invocation or open feature/design task) | Address owner directly. Mention once if below `top` and proceed unless paused. |
-| `Delegated` | `coordinate` or `orchestrate` | `top`, via parent only. Send status, contract path, draft and numbered questions for verbatim relay. Budget 3–4 KB for the whole reply. On overflow, replace the draft with its exact location in `<run>/contract.md`. Reference questions only if still over budget. |
+| `Delegated` | `orchestrate` | `top`, via parent only. Send status, contract path, draft and numbered questions for verbatim relay. Budget 3–4 KB for the whole reply. On overflow, replace the draft with its exact location in `<run>/contract.md`. Reference questions only if still over budget. |
 
 ## Agents
 

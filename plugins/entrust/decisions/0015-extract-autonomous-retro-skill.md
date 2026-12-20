@@ -17,7 +17,7 @@ Post-run reflection, direction critique, and session-corpus feedback were split 
 4. Retain mandatory step-8 reflection in `rnd` (`Create`, `Change`, `Research` -> `retro` `Run` mode) and a distinct `critic of direction` zoom-out row (`top` tier) for mid-iteration checkpoints when round regressions reach 50% or more or at a planned checkpoint (reusing prior approval or pausing to offer it before launching).
 5. Adopt the unified `## Agents` table format (`| Agent | Runs when | Start | Tier | Brief |` with `models.md` tiers `cheap`/`top`) in `rnd` and `retro`, and bind empirical conclusions and model-dependent ADR evidence to the observed models, effort, and host.
 
-[ADR-0020](0020-minimal-rnd.md) replaces the mandatory audit and agent table in items 4–5 for `rnd`. The standalone `retro` routes and privacy requirements still apply.
+[ADR-0021](0021-minimal-rnd.md) replaces the mandatory audit and agent table in items 4–5 for `rnd`. The standalone `retro` routes and privacy requirements still apply.
 
 ## Rejected Alternatives
 

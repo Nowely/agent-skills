@@ -4,13 +4,13 @@ description: >-
   Run external Claude agents, native Claude delegation and entrust plans selecting Claude. A request to make
   Claude/Opus/Sonnet/Fable the main coordinator (“Прокси на Opus”) is answered with the explicit proxy command.
 metadata:
-  version: "0.62.0"
+  version: "0.63.0"
 license: MIT
 ---
 
 # Claude Code
 
-The rules for delegating to Claude subagents from a Claude Code session. The active workflow (`coordinate`,
+The rules for delegating to Claude subagents from a Claude Code session. The active workflow (`orchestrate`,
 `rnd`, `retro`) owns the plan, roles, verification and return; [shared adapter routing](../../modules/adapter/README.md)
 owns cross-provider routing and effort/fallback policy; this page owns how Claude Code runs Claude agents. Models for each tier:
 [models.md](references/models.md). The measurements behind these rules:

@@ -11,7 +11,7 @@
 
 ## Decision
 
-1. **VCS-neutral contracts and prompts:** Shared skill docs and module contracts (`modules/workspace/README.md`, `coordinate`, `review`, `terse`) describe VCS state in generic terms (branch/revision/working tree). They may show Git commands as concrete examples, must instruct agents to use equivalent commands for other VCSes, and reserve `VCS: none` strictly for directories tracked by no VCS.
+1. **VCS-neutral contracts and prompts:** Shared skill docs and module contracts (`modules/workspace/README.md`, `orchestrate`, `review`, `terse`) describe VCS state in generic terms (branch/revision/working tree). They may show Git commands as concrete examples, must instruct agents to use equivalent commands for other VCSes, and reserve `VCS: none` strictly for directories tracked by no VCS.
 2. **Git built-in fast path with safe fallback in scripts:** Deterministic workspace helpers (`modules/workspace/run.mjs`, `cleanup.mjs`) may detect Git repository roots (and `modules/adapter/drivers.mjs` may manage Git worktrees) directly, falling back cleanly to `cwd` outside Git without failing or claiming `VCS: none`.
 3. **No speculative non-Git script adapters:** Do not build abstract VCS adapter registries or multi-VCS CLI wrappers until a concrete second VCS requires automated root discovery, diffing, or worktree isolation.
 
