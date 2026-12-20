@@ -9,7 +9,9 @@ time separately, including queues, retries and overlapping work.
 
 ## Keep studies lean
 
-Look for settled results first. Use two gears:
+Name the decision each outcome would change. A saved exchange can establish what reached a reader.
+Use a focused check for disputed behavior. Run the full workflow only when the claim depends on it.
+
 - **Exploratory probe:** small, cheap trial with a budget to expose a mechanism or confirm a failure before building a matrix.
 - **Confirmatory comparison:** frozen criteria, paired arms, concrete counterexamples and unseen transfer cases.
 
@@ -27,11 +29,15 @@ Before fanning out, inspect trial 1’s actual assembled input and raw transcrip
 - the intended input at each step, including any planned omissions;
 - observed model, effort, host and loaded revision recorded (a requested setup never proves what ran).
 
+For a disputed handoff, compare the assigned brief with the recipient's actual input.
+A saved brief alone cannot establish delivery. Mark hidden parts unknown.
+
 Any isolation failure marks the trial `unknown` and halts scaling until fixed in the harness or adapter.
 
 ## Compare
 
 Freeze the criterion, cases, intervention, permissions and missing-observation handling before measuring.
+Distinguish required outcomes from secondary preferences. Agree on acceptable trade-offs before opening results.
 Keep exploratory corrections separate. Match input and host conditions across variants; to isolate
 interaction from extra compute, match budget and selection rule across independent attempts. Keep test cases
 out of candidate instructions and reserve unseen cases for transfer. Judge delivered artifacts under neutral
@@ -40,7 +46,7 @@ judges on labelled and held-out controls (false positives, missed defects and ab
 
 | Outcome | Choice |
 | --- | --- |
-| Clear win on the owner bar (no caller-guarantee regression) | Keep candidate |
+| Clear win on the owner bar (no caller-guarantee regression) | Keep candidate and disclose any accepted trade-off |
 | Tie, and the check could detect a regression | Keep simpler design |
 | Tie, without regression sensitivity | Keep last accepted version |
 | Regression on owner bar or caller guarantee | Reject or narrow |
