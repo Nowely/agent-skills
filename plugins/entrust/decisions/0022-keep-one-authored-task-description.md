@@ -11,7 +11,7 @@ Drafting a second description in chat can change a requirement while the interna
 
 ## Decision
 
-The analyst updates one `requirements.md` in the run workspace. The contract points to it and owns the status and decision history. Consumers follow the link with the contract. The lead links the document for the owner, relays open choices and routes changes back to the analyst. Existing inline contracts keep their previous update path. Explicit requests for inline text and inaccessible files use the authored wording.
+The analyst updates one `requirements.md` in the run workspace. The contract points to it and owns the status and decision history. Consumers follow the link with the contract. The lead links the document for the owner, relays open choices and routes changes back to the analyst. Existing inline contracts keep their previous update path. If delegation is unavailable and direct work is authorized, the lead uses the analyst role in the same run. Explicit requests for inline text and inaccessible files use the authored wording.
 
 ## Rejected Alternatives
 

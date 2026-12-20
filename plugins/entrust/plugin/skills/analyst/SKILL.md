@@ -64,7 +64,7 @@ Use `high` for `top`, at least `medium` for `cheap`
      under each change. Fold source links and design comments into `<details>`. Check links from the file.
    - Reopen with notes closed. Check requested changes and acceptance conditions including recovery.
      Justify each promise by source or necessary consequence. Examples cannot narrow, override or extend rules.
-   - In Interactive mode, link the document before open decisions. Show it verbatim if requested inline or inaccessible.
+   - In Interactive mode, [deliver the task by link](../../modules/workspace/README.md#task-delivery).
 5. **Resolve gaps.** In `Checked Sources & Open Unknowns` separate missing facts from owner choices.
    Record facts, impact, decision and cheapest settling observation or prototype for each gap.
    Which confirmed scenario needs a choice? Exclude implementation choices and hypothetical extensions.

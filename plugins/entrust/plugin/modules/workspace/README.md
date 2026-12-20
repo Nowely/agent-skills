@@ -11,7 +11,7 @@ In bash commands below, `<workspace-dir>` is `<plugin-root>/modules/workspace`, 
   ```bash
   node "<workspace-dir>/run.mjs" latest
   ```
-  Prints `RUN=<path|none>` and `ARTIFACTS=<csv|none>` (`list [--limit <n>]` prints `RUNS=none` or up to `n` recent runs as `updatedAt | <run> | artifacts`; use `list` when multiple tasks share the same project). `latest` already validates the directory and returns `RUN=<dir>`, so no follow-up `init --run` call is needed. Re-read `<run>/contract.md` and `<run>/state.md` or `<run>/plan.md` before resuming—do not re-ask settled requirements.
+  Prints `RUN=<path|none>` and `ARTIFACTS=<csv|none>`. For multiple tasks, `list [--limit <n>]` prints `RUNS=none` or `updatedAt | <run> | artifacts` per run. `latest` already validates the directory. Follow [recovery](#checkpoints-and-recovery) before resuming.
 - **Start fresh or validate a parent-supplied path:**
   ```bash
   RUN="$(node "<workspace-dir>/run.mjs" init)"
@@ -40,8 +40,8 @@ Run noisy builds or test suites via `node "<workspace-dir>/capture-check.mjs" --
 
 - **Saving `<run>/state.md`:** Capture current VCS state when the workspace is tracked by a VCS (for git: `git rev-parse --abbrev-ref HEAD`, `git rev-parse --short HEAD`, `git status --short`; use equivalent branch/revision/status commands for other VCSes, and record `VCS: none` only when no VCS tracks the workspace). If `<run>/plan.md` exists, reference it instead of duplicating stage progress; otherwise record verbatim user goal, settled decisions, completed vs remaining work, open blockers, exact absolute paths to active workspace files, concrete next step, and pending checks. Never write secrets or private host credentials.
 - **Writing `<run>/contract.md` from chat when absent:** If chat settled requirements without an `analyst` pass and `<run>/contract.md` does not exist, create it at `Status: draft` containing verbatim owner decisions only. Mark unverified analytical sections `not assessed (no analyst pass)` — never fabricate API or UX analysis. Set `Status: ready` only when all material decisions were explicitly confirmed by the owner with no open unknowns.
-- **Replacing an owner decision:** In an existing `<run>/contract.md`, record the new decision verbatim with its source and scope, even at `Status: ready`. Mark the old decision superseded within that scope and update any affected requirements or exclusions. Only the current decision binds consumers. Keep unrelated decisions and their provenance intact.
-- **Resuming after compaction or across sessions:** Run `latest` (or `list` if multiple tasks share the repo); if `latest` prints `RUN=none`, stop and report that no workspace exists for this project instead of inventing prior state. Otherwise verify the workspace matches the current task, read `<run>/contract.md`, `<run>/state.md`, and `<run>/plan.md` when present, and compare saved VCS state against current branch/revision/working tree to call out any drift before acting.
+- **Replacing an owner decision:** For a linked task, the analyst updates both files. Record the new decision verbatim in `contract.md` with its source and scope, even at `Status: ready`. Supersede the old decision only within that scope. Update affected requirements and exclusions. Preserve unrelated decisions and their provenance.
+- **Resuming after compaction or across sessions:** On `RUN=none`, report the missing workspace and stop. Verify the selected run matches the task. Read `contract.md`, any linked `requirements.md`, `state.md` and `plan.md` when present. Compare saved VCS state with the current branch, revision and working tree. Flag drift before acting and reuse settled decisions.
 
 ## contract.md schema
 
@@ -54,10 +54,27 @@ Canonical header status: `Status: draft` (initial framing, interactive pause bef
 5. `Explicit Non-Goals` (excluded features, unrequested compatibility shims)
 6. `Checked Sources & Open Unknowns` (inspected paths/commits, unreached dependencies, and remaining open choices or unconfirmed recommendations with what depends on each)
 
-Read and update the linked task with the contract. Keep both together when copying the run.
-If the link is broken, recover the source before relying on it. Older inline contracts remain readable.
+Read the linked task with the contract. It inherits the contract's status and provenance.
+Recover a broken link before relying on it.
 
 **Consumer handoff rule:** Preserve `Status` and provenance across every consumer (`orchestrate`, `design-to-code`, `review`, `terse`). Verified facts (with citations) may be relied on when checking existing behavior, and verbatim owner-confirmed decisions are binding for their stated scope. Unconfirmed recommendations, assumptions, and open choices in `Status: draft` or `Status: gaps` are never binding acceptance criteria. A `Status: ready` contract informs a plan. Implementation still requires the applicable approval.
+
+## Task delivery
+
+- **Linked task:** Start with a working link to the current `requirements.md`. Give a brief overview
+  or just the changes on updates. Include the author's text verbatim only on request or if the owner
+  cannot open the file.
+- **Older inline contract:** Deliver the existing `Usage / API / UX Contract` block.
+
+Follow either with any open decisions.
+
+## Copying a handoff
+
+Prefer the original run. For a separate destination, copy the cited contract and any linked task together.
+Copy only authorized local evidence, byte for byte. Preserve relative paths or adjust link targets
+in the two copied documents only, including references outside the run. Never edit the originals.
+Check the handoff from the destination. Report missing or excluded sources separately.
+A link alone grants no permission to copy its target.
 
 ## Cleanup and retention
 

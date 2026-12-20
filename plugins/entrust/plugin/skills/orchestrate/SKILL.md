@@ -22,13 +22,12 @@ Default to `top` at `high` for engineering judgment, code and test
 authoring, and `cheap` at `medium` for fact gathering, running
 checks and extracting evidence.
 
-- When unresolved requirements could change the solution, start
-  or resume [analyst](../analyst/SKILL.md) in Delegated mode.
-  Reuse this task's [contract](../../modules/workspace/README.md#contractmd-schema).
-  Link the analyst's `requirements.md` in the final reply with a short summary of changes
-  and relay open questions, options and recommendations, following any references.
-  Don't rewrite the document. If requested inline or inaccessible to the user, show it verbatim.
-  Pass answers verbatim to the same analyst. Share the ready contract and linked task with affected agents.
+- When unresolved requirements could change the solution, start or resume
+  [analyst](../analyst/SKILL.md) in Delegated mode with this task's [contract](../../modules/workspace/README.md#contractmd-schema).
+  Share source locations. Inspect disputed evidence yourself. Return answers verbatim to the same analyst.
+  Share the ready contract and linked task with affected agents.
+- [Use the shared delivery rule](../../modules/workspace/README.md#task-delivery) for `requirements.md` or earlier inline tasks.
+  Relay open questions, options and recommendations, following references.
 - Handle small edits and quick checks yourself. Delegate bulky
   searches, log analysis and lengthy checks when doing so saves time
   or keeps bulky output out of context. Ask for concise findings,
@@ -39,6 +38,7 @@ checks and extracting evidence.
 - Share original sources and user decisions. Keep proposals separate.
   When a decision changes, tell affected agents what it replaces
   and recheck affected work. For a linked task, start or resume the analyst to update both files.
+  If delegation is unavailable and direct work is authorized, take the analyst role in the same run.
   For an inline contract, use the active analyst or update it yourself.
 - For substantial changes, default to one fresh reviewer of the
   integrated result. Supply the original goal, agreed constraints

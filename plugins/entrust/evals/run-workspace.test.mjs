@@ -433,6 +433,7 @@ test("contract.md handoff preserves Status and provenance across consumers and r
     const readRel = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8");
     const wsReadme = readRel("modules/workspace/README.md");
     const analyst = readRel("skills/analyst/SKILL.md");
+    const orchestrate = readRel("skills/orchestrate/SKILL.md");
     const d2c = readRel("skills/design-to-code/SKILL.md");
     const review = readRel("skills/review/SKILL.md");
     const research = readRel("skills/rnd/references/research.md");
@@ -441,6 +442,10 @@ test("contract.md handoff preserves Status and provenance across consumers and r
     const checks = [
       [[wsReadme, analyst, d2c, review].every((text) => text.includes("requirements.md")),
         "workspace and contract consumers must identify the linked task file"],
+      [[analyst, orchestrate].every((text) => text.includes("modules/workspace/README.md#task-delivery")),
+        "direct and delegated replies must share the task delivery rule"],
+      [review.includes("modules/workspace/README.md#copying-a-handoff"),
+        "review output in a separate directory needs the workspace handoff procedure"],
       [!/Settled contract\b/i.test(wsReadme) && /never binding acceptance criteria/i.test(wsReadme) && /`Status: ready`[^\n]+approval/i.test(wsReadme),
         "workspace README must define consumer provenance handoff and keep implementation approval separate from Status: ready"],
       [/Status: draft/i.test(analyst) && /cheapest/i.test(analyst) && /never place unconfirmed proposals/i.test(analyst),

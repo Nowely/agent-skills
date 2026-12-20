@@ -189,7 +189,8 @@ Keep the stage ledgers beside the frozen draft for attribution and efficient rep
 ## Fields
 
 - **Requirements.** `source` is where it comes from, and that decides whether it binds. Established: `task`, what
-  the task states; `discussion`, a decision the owner made while the work was discussed or answered on a page;
+  the original task states (a linked analyst draft alone does not establish a requirement);
+  `discussion`, a decision the owner made while the work was discussed or answered on a page;
   `project`, a rule of the project instructions, such as a version bump or docs that say what the code does. To
   confirm: `author`, what only the author's account states — the description, commits or a session's hand-off;
   `contract`, an existing behaviour or interface the change may need to keep, such as a default a consumer relies on;
