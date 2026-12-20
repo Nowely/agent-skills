@@ -11,7 +11,7 @@ forensics remain in the repository references and release notes.
 
 ### Changed
 
-- `analyst` now leads with a draft you can share. It checks linked decisions and design comments, keeps supporting detail with the relevant change, and asks about choices that affect the outcome. When you answer, it updates the same draft.
+- `analyst` now leads with a draft you can share. It checks linked decisions and design comments, keeps supporting detail with the relevant change, and asks about choices that affect the outcome. When you answer, it updates the same draft. Settled tasks need no separate wording confirmation. In long handoffs it sends the draft’s location and keeps questions inline when they fit.
 
 ## 0.62.0 — 2026-12-18
 

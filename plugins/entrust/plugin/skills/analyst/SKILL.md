@@ -20,7 +20,7 @@ Preserve facts, constraints and decisions across compaction in `<run>/contract.m
 | Mode | Trigger | Execution & user loop |
 | --- | --- | --- |
 | `Interactive` | Main session (direct invocation or open feature/design task) | Address owner directly. Mention once if below `top` and proceed unless paused. |
-| `Delegated` | `coordinate` or `orchestrate` | `top`, via parent only. Send status, contract path, draft and numbered questions. If the reply exceeds 3–4 KB, keep short questions inline and reference exact `<run>/contract.md` passages for verbatim relay (draft first, questions only if they also exceed the limit). |
+| `Delegated` | `coordinate` or `orchestrate` | `top`, via parent only. Send status, contract path, draft and numbered questions for verbatim relay. Budget 3–4 KB for the whole reply. On overflow, replace the draft with its exact location in `<run>/contract.md`. Reference questions only if still over budget. |
 
 ## Agents
 
@@ -65,16 +65,19 @@ Use `high` for `top`, at least `medium` for `cheap`
    - Reopen with notes closed. Check requested changes and acceptance conditions including recovery.
      Justify each promise by source or necessary consequence. Examples cannot narrow, override or extend rules.
    - Lead each owner-facing reply with this block verbatim, then open decisions.
-5. **Resolve gaps.** Which confirmed scenario needs a choice? Exclude implementation choices and hypothetical extensions.
-   In `Checked Sources & Open Unknowns` separate missing facts from decisions. Record unresolved priorities,
-   alternatives, recommendations and trade-offs per affected caller. Ask only about materially different options
-   satisfying confirmed requirements. Compare labeled options on the same case and recommend one with its trade-off.
-   Number independent questions together for a brief reply (`1a, 2b`). Defer dependent questions.
+5. **Resolve gaps.** In `Checked Sources & Open Unknowns` separate missing facts from owner choices.
+   Record facts, impact, decision and cheapest settling observation or prototype for each gap.
+   Which confirmed scenario needs a choice? Exclude implementation choices and hypothetical extensions.
+
+   - **Required facts and choices settled:** Check [all six sections](../../modules/workspace/README.md#contractmd-schema) against the draft.
+     Mark `Status: ready` and return draft and contract path without asking to confirm wording.
+   - **Open requirements:** Record unresolved priorities, alternatives, recommendations and trade-offs per affected caller.
+     Ask only about materially different options satisfying confirmed requirements. Compare labeled options
+     on the same case and recommend one with its trade-off.
+     Number independent questions together (`1a, 2b`). Defer dependent questions.
+     Pause on open requirements at `Status: draft` when interactive or `Status: gaps` when delegated.
+     End the turn. Resume with relayed answers.
 
 Update the draft each round. Record verbatim answers, facts and advice separately.
 Never place unconfirmed proposals into `Goal & Settled Requirements`. Keep accepted recommendations and decisions settled.
-For each missing fact or blocked choice give facts, impact, decision and cheapest settling observation or prototype.
-Pause on open requirements at `Status: draft` when interactive or `Status: gaps` when delegated.
-End the turn. Resume with relayed answers. Confirm the final draft interactively.
-Once settled check [all six sections](../../modules/workspace/README.md#contractmd-schema) against the draft,
-mark `Status: ready` and return draft and contract path. Flag irreversible cross-cutting decisions as ADR candidates.
+Flag irreversible cross-cutting decisions as ADR candidates.

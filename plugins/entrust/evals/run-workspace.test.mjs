@@ -381,7 +381,10 @@ test("analyst SKILL.md fulfills mode, agent, workspace, and contract interface i
       [!/^disable-model-invocation:/m.test(text), "analyst must remain model-invocable"],
       [!fs.existsSync(path.join(skillDir, "agents/openai.yaml")), "analyst should not ship agents/openai.yaml"],
       [/^## Modes$/m.test(text) && text.includes("`Interactive`") && text.includes("`Delegated`"), "Interactive/Delegated modes missing"],
-      [delegatedRow.includes("3–4 KB") && delegatedRow.includes("keep short questions inline"), "Delegated row must specify 3–4 KB overflow keeping short questions inline"],
+      [delegatedRow.includes("whole reply") && delegatedRow.includes("3–4 KB"), "Delegated budget must cover the entire reply"],
+      [delegatedRow.includes("verbatim relay") && delegatedRow.includes("exact location in `<run>/contract.md`")
+        && /replace the draft.*[Rr]eference questions only if still over budget/.test(delegatedRow),
+        "On overflow, reference the draft first and keep questions inline whenever they fit"],
       [/^## Agents$/m.test(text) && text.includes("../../modules/adapter/README.md#unavailability-tiers-and-effort") && text.includes("../claude/references/models.md") && text.includes("../codex/references/models.md"), "Agents adapter policy or tier links missing"],
       [text.includes("../../modules/workspace/README.md#contractmd-schema") && text.includes('PLUGIN_ROOT="$(cd -P -- "<skill-dir>/../.." && pwd -P)"') && text.includes("$PLUGIN_ROOT/modules/workspace/run.mjs"), "workspace module / contract schema link missing"],
       [text.includes("`RUN=none`") && text.includes("workspace/README.md#checkpoints-and-recovery"),
