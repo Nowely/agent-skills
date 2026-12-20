@@ -11,7 +11,7 @@ forensics remain in the repository references and release notes.
 
 ### Changed
 
-- `analyst` now leads with a draft you can share. It checks linked decisions and design comments, keeps supporting detail with the relevant change, and asks about choices that affect the outcome. When you answer, it updates the same draft.
+- `analyst` now leads with a draft you can share. It checks linked decisions and design comments, keeps supporting detail with the relevant change, and asks about choices that affect the outcome. When you answer, it updates the same draft. Settled tasks need no separate wording confirmation. In long handoffs it sends the draft’s location and keeps questions inline when they fit.
 - `rnd` now starts from the intended outcome, considers causes outside the skill and compares actual results. A revision can replace the whole design, keep the current skill or drop an obsolete mechanism.
 - Skill development no longer requires a line-by-line account of lost text, a fixed team or an automatic retrospective. Independent review checks the result and a possible regression. The format checker, legacy comparison CLI and standalone `retro` remain available.
 
