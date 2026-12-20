@@ -107,15 +107,23 @@ its row says and its condition holds, and no lens reads another's return. Pre-ed
 |---|---|---|---|---|
 | evidence | the work ran sessions under a rule written before them | `Run` (post-run audit) | the skill, the record, the rule and its marks, every session's outputs and transcript | nothing more |
 | combinations | the auditor's table lists a thing dropped on judgement | `Run`, after the auditor returns | the skill, the record, the auditor's table of things dropped | nothing more |
-| critic of direction | `Checkpoint`: a [round](../../rnd/references/writing.md#rounds)'s regressions are `>= 50%` of its findings, two consecutive rounds yield no clear gain, the baseline is at ceiling, the context/run budget is reached, or a planned zoom-out checkpoint; `Run`: a whole-skill rewrite meets the `evidence` condition | `Checkpoint`: if prior approval covers it, before another pass; else pause and offer before launching; `Run` | the user's messages and the plan; then each of these where the run has it: `rounds.md` with each iteration and the fresh agents' reads of it, the rule and its marks, every session's outputs and transcript, the record; the skill last | `answers.md`, nor anything more |
+| critic of direction | `Checkpoint`: a [round](../../rnd/references/writing.md#rounds)'s regressions are `>= 50%` of its findings, two consecutive rounds yield no clear gain, the baseline is at ceiling, the context/run budget is reached, or a planned zoom-out checkpoint; `Run`: a whole-skill rewrite meets the `evidence` condition | `Checkpoint`: fresh agent (never reused across rounds); if prior approval covers it, before another pass; else pause and offer before launching; `Run` | `Checkpoint` Step 1 (strictly blind): only the original request, later owner decisions, and agreed acceptance conditions only (never the full contract). Step 2 (after recording that bar): best delivery today, `<run>/state.md` (closed lines, stops, budget), failure class, lead's plan/proposal, `rounds.md`, rule and marks, session outputs/transcript, record; the skill last | `answers.md`; and in `Checkpoint` Step 1, neither the current deliverable nor the lead's proposed method |
 
-The critic of direction asks where the result came from, what keeps the work on track rather than chasing local fixes,
-and what to do next. Its own row defines what it reads and must not open. In
-`Checkpoint` mode it answers five fixed questions before any next round can start: (1) which decision would the next run
-change (if none, `stop`), (2) is the baseline below ceiling and can the planned `n` detect the smallest effect worth
-acting on, (3) has prior research already settled this intervention class, (4) what would the owner send back in the
-actual deliverable, and (5) what has been spent against the budget and what is the cheapest next observation or pivot—then
-returns a single gate verdict (`continue` | `narrow` | `stop`) with a one-line reason alongside its ranked hypotheses.
+The direction critic checks whether the work still serves the agreed outcome. Use a fresh context
+for each checkpoint. Keep the same critic through its two steps.
+
+1. Give only the request, confirmed owner decisions and agreed acceptance conditions. Withhold
+   the full contract, lead's plan, current draft, proposed fix and later evaluations. Collect its
+   own account of what would suffice before step 2.
+2. Supply the available evidence, current deliverable, prior stops, budget and intended next action.
+   Compare the standards. What would the owner send back? Which observation could reverse the
+   decision? Is the next action retrying an exhausted approach, repeating an unreliable measurement
+   or introducing a new condition? Can the proposed check detect a useful difference for its cost?
+
+Return one reasoned verdict and the cheapest useful action. Use `deliver` when the result suffices,
+`pivot-structure` for a change of mechanism, `narrow` for a smaller check, `continue` for useful work
+and `stop` for an exhausted approach. Identify the specific scope of the verdict. The lead owns the
+decision and proceeds autonomously within approval. Explain any disagreement with evidence.
 
 A lens returns at most five hypotheses, ranked, its own top two marked, each with:
 
@@ -166,13 +174,14 @@ When reviewing a past session (`Run` mode on an earlier session):
 
 ## The privacy reader
 
-The privacy reader reads each outgoing file or passage in full before it enters a repository or leaves
-the machine. This includes research notes, PR comments, passages attributed to the user and draft
-`Corpus` reports. Private scratch files that stay in the local run directory are excluded. Its question:
-does any line carry what the user has not already made public, alone or joined with what is public? It names each line that carries
-something of the user or of the run, and marks it `private`, or `public` with the place the user made it so. Each
-`private` line is removed or put to the user; summarize what was removed beside the report by category and count
-(or local run-directory path and line), never echoing the redacted text into an outgoing response or repository file.
+The privacy reader reads whole each outgoing file or passage that is to enter a repository or leave the machine
+(including distilled research notes, PR comments, passages attributed to the user, and any draft `Corpus` report)
+before it goes out. Private scratch files that stay in the local `<run>` directory do not need a privacy reader. Its
+question: does any line carry what the user has not already made public, alone or joined with what is public? It names
+each line that carries something of the user or of the run, and marks it `private`, or `public` with the place the user
+made it so. Each `private` line is removed or put to the user; summarize what was removed beside the report by category
+and count (or local run-directory path and line), never echoing the redacted text into an outgoing response or repository
+file.
 
 ## The refuter
 

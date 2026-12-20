@@ -18,7 +18,7 @@ while `Corpus` stores its private run under `<state>/retro/<date>-<slug>/` (`<co
 
 | Route | When | Steps |
 |---|---|---|
-| Checkpoint | mid-run zoom-out after a round (regressions `>= 50%` of findings, two consecutive rounds with no clear gain, a ceiling baseline, a reached context/run budget, or a planned checkpoint) to pause local tweaks and decide direction | confirm `critic of direction` (or reuse prior approval), read the available trials, plan, criteria, and skill; return a `continue` \| `narrow` \| `stop` gate verdict with ranked hypotheses and wait before another pass |
+| Checkpoint | mid-run zoom-out after a round (regressions `>= 50%` of findings, two consecutive rounds with no clear gain, a ceiling baseline, a reached context/run budget, or a planned checkpoint) to pause local tweaks and decide direction | confirm a fresh `critic of direction` (or reuse prior approval; never a standing critic); Step 1 derives a blind sufficient bar from the request, confirmed decisions and agreed conditions alone (no full contract, deliverable or proposal), Step 2 compares best delivery today, `<run>/state.md`, failure class, and proposal; return `deliver` \| `pivot-structure` \| `continue` \| `narrow` \| `stop` and execute within approved scope/budget |
 | Run | post-run audit of the active session, or a past session the user named | active session: run `request reader`, write `answers.md`, run `auditor` and accepted lenses, `scorecard.md`, `privacy reader`; past session: [audit.md](references/audit.md#past-session-retro) |
 | Corpus | multi-session feedback across local Claude Code sessions (attaching linked Codex worker rollouts, not standalone native Codex sessions); runs only on explicit user request, never unprompted by an agent | agree scope and wait for `"go"`, build corpus, run `timeline`/`process`, `source reader` batches (open coding), axial coding, optional `recoder`, `refuter`, `quotes`, `privacy reader`, return report |
 | Measure | process telemetry (`process.json`) of one in-progress Claude Code session without building a corpus | `retro.mjs measure [--session <id>] --out <run dir>` |
@@ -51,11 +51,16 @@ overrides none.
 
 ## Checkpoint and Run audit
 
-- **Checkpoint:** If prior plan approval already covers `critic of direction`, start it (`top` tier) now; otherwise
-  pause the edit or study loop before launching it, show the trigger (regression counts, consecutive null rounds, ceiling baseline, or budget reached), and offer
-  `critic of direction` (`top` tier) for confirmation first. Give it the user's messages, the plan, and available evidence
-  (rounds, diffs, independent readings, rule and marks). Flag gaps. Give it the skill last, never `answers.md`. Present
-  its `continue` / `narrow` / `stop` gate verdict and ranked hypotheses to the user and wait before starting another pass.
+- **Checkpoint:** If prior plan approval already covers `critic of direction`, start a fresh one (`top` tier; never reuse
+  a standing multi-turn critic across rounds) now; otherwise pause the edit or study loop before launching it, show the
+  trigger (regression counts, consecutive null rounds, ceiling baseline, or budget reached), and offer a fresh
+  `critic of direction` (`top` tier) for confirmation first. Run two strictly blind steps in order: Step 1 gives it only
+  the original request, later owner decisions, and agreed conditions only (never the full contract, current
+  deliverable or proposed method) so it records a blind sufficient bar; Step 2 gives it best delivery today,
+  `<run>/state.md` (closed lines, stops, budget), failure class, lead's proposal, available evidence (rounds, diffs,
+  independent readings, rule and marks), and the skill last—never `answers.md`. Flag gaps. It returns a `deliver` /
+  `pivot-structure` / `continue` / `narrow` / `stop` gate verdict and ranked hypotheses. The lead acts within approval or records evidence for disagreeing. Ask before changing scope,
+  permissions, owner decisions or budget.
 - **Run (active session):** Start `request reader` first and record its findings (when an editing caller such as `rnd`
   applies edits, it repeats affected checks, independent verification, repo checks and `request reader` on the updated delivery
   before sealing—never in parallel with `auditor`; pause for user word before applying any departure from an agreed

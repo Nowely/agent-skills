@@ -2,34 +2,53 @@
 
 ## Frame the question
 
-State the decision and observation that could reverse it. For speed, bound the saving from
-the longest chain of dependent work between request and accepted result. Report measured
-elapsed time separately, including queues, retries and overlapping work.
+State the decision, the owner bar (original request plus later owner decisions in `<run>/contract.md`),
+the pre-committed exit bar and the observation that could reverse the choice. For speed, bound the saving
+from the longest chain of dependent work between request and accepted result; report measured elapsed
+time separately, including queues, retries and overlapping work.
 
 ## Keep studies lean
 
-Look for settled results first. Prefer a small pilot with a budget and stop condition.
-A comparison where every variant passes may be unable to expose the defect. Try a
-known failure or a deliberately broken control before scaling up. Pause at a regression,
-two rounds without a useful difference, a ceiling or the agreed limit. Respect owner stops.
+Look for settled results first. Use two gears:
+- **Exploratory probe:** small, cheap trial with a budget to expose a mechanism or confirm a failure before building a matrix.
+- **Confirmatory comparison:** frozen criteria, paired arms, concrete counterexamples and unseen transfer cases.
+
+A comparison where every variant passes may miss the defect; start from a known failure or deliberately broken
+control before scaling up. Pause a hypothesis at a regression, two null rounds, a ceiling or the agreed
+limit—without conflating a hypothesis stop with stopping an approved goal. Never re-run prose tweaks after
+a failure to follow a clear rule or a ceiling. Record the stop reason in `<run>/state.md`; reopening requires new
+evidence, a changed request or an error in prior reasoning. Respect owner stops.
+
+## Preflight before scaling
+
+Before fanning out, inspect trial 1’s actual assembled input and raw transcript. Require this hard isolation gate:
+- no unassigned parent turns, delegation messages or other conditions in the context;
+- an isolated profile with no imported memories or global instructions;
+- the intended input at each step, including any planned omissions;
+- observed model, effort, host and loaded revision recorded (a requested setup never proves what ran).
+
+Any isolation failure marks the trial `unknown` and halts scaling until fixed in the harness or adapter.
 
 ## Compare
 
-Freeze the criterion, cases, intervention, permissions and handling of missing observations
-before measuring. Keep exploratory corrections separate. Use the same input and host
-conditions across variants. To isolate interaction from extra compute, compare independent
-attempts with the same budget and selection rule.
+Freeze the criterion, cases, intervention, permissions and missing-observation handling before measuring.
+Keep exploratory corrections separate. Match input and host conditions across variants; to isolate
+interaction from extra compute, match budget and selection rule across independent attempts. Keep test cases
+out of candidate instructions and reserve unseen cases for transfer. Judge delivered artifacts under neutral
+labels before examining the intervention, verify disputed claims at source, and validate reusable automated
+judges on labelled and held-out controls (false positives, missed defects and abstentions).
 
-Keep the test cases out of candidate instructions. Use unseen cases for transfer.
-Record actual model, effort, host, exposure to hints and loaded revision. A requested setup
-does not establish what ran. Keep failed attempts. Unknown results cannot establish a win.
-
-Judge the delivered artifacts under neutral labels before examining the intervention.
-Check disputed claims at source. Validate reusable automated judges against labelled
-examples and held-out controls, including false positives, missed defects and abstentions.
+| Outcome | Choice |
+| --- | --- |
+| Clear win on the owner bar (no caller-guarantee regression) | Keep candidate |
+| Tie, and the check could detect a regression | Keep simpler design |
+| Tie, without regression sensitivity | Keep last accepted version |
+| Regression on owner bar or caller guarantee | Reject or narrow |
+| Missing, leaked or unverified trial | Mark `unknown`; fix preflight and rerun or drop |
 
 ## The record
 
-Keep raw material private. Follow the repository's storage format for the saved research record.
-Where required, update one dated flat research note with sources, decisions, checks, costs and
-limitations. Otherwise leave it in the run directory. Obtain permission before disclosing private material.
+Keep raw material private. Follow the repository’s storage format for the saved research record.
+Where required, update one dated flat research note (sources, decisions, checks, costs, observed
+models/effort and limitations); otherwise leave it in the run directory. Obtain permission and run
+`privacy reader` before disclosing private material.

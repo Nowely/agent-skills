@@ -7,8 +7,9 @@ forensics remain in the repository references and release notes.
 
 ### Changed
 
-- `rnd` now starts from the intended outcome, considers causes outside the skill and compares actual results. A revision can replace the whole design, keep the current skill or drop an obsolete mechanism.
-- Skill development no longer requires a line-by-line account of lost text, a fixed team or an automatic retrospective. Independent review checks the result and a possible regression. The format checker, legacy comparison CLI and standalone `retro` remain available.
+- `rnd` distinguishes a local repair, a diagnosis, a skill change and a controlled comparison. Repeated failures under a clear rule prompt a change in how the work is done.
+- A fresh recipient tests substantial handoffs. When a study stalls or would expand, a separate critic first considers the request and agreed conditions, then reviews the proposed next step. Work continues within existing approvals.
+- Skill development no longer requires a line-by-line account of lost text or an automatic post-run audit. The format checker, comparison commands and standalone `retro` remain available.
 - `retro` checks complete outgoing files and comments for private information. Local scratch files that stay in the run directory are excluded.
 
 ## 0.63.0 — 2026-12-20
