@@ -29,7 +29,7 @@ In bash commands below, `<workspace-dir>` is `<plugin-root>/modules/workspace`, 
 | `target.md` | `review` | Independent sketch for the standalone review |
 | `checks/`, `ledgers/` | `capture-check`, drivers, `orchestrate` | Captured check output logs and compact check receipts |
 | `review.json` / `review.html` | `review` | Structured review record and optional rendered HTML view |
-| `answers.md`, `scorecard.md` | `retro` | Sealed run answers and post-run audit scorecard (written at step 8 / `Run`) |
+| `answers.md`, `scorecard.md` | `retro` | Sealed answers and scorecard for a `retro` `Run` audit |
 
 ## Capturing command checks
 

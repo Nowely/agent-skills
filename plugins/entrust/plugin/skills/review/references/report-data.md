@@ -53,8 +53,8 @@ comparison](#skill-comparison) for a skill revision.
     options it compares with the call. It reads the source without executing the command; every other parser,
     dynamic arguments and other script contracts still need review.
     In a shell example, an unquoted `#` at the start of a word ends the command. An instruction of the form
-    “When … add `--option <value>` to this command and step N's”, the sentence in `rnd`'s SKILL.md that adds `--installed`, is checked at its own line
-    against the preceding call in the same step. The named step gets the addition when it has one call to the same script.
+    “When … add `--option <value>` to this command.” is checked at its own line against the preceding call in
+    the same paragraph or step. An optional “and step N's” also applies it to that step's single call to the same script.
 4. `node "<skill-dir>/scripts/report.mjs" check <out>/review.json <repo>` until it passes. The repository argument
    authorizes reading that checkout, not a path chosen by `ground.json`. Without it, quotes are checked beside the
    record only and a warning says the repository was not checked. It checks the fields, the
@@ -345,8 +345,7 @@ its jobs and exits.
 A meaning is one thing a rewrite could drop or change while the rest of the sentence stays true. A sentence with two
 conditions gives two; a list item gives one unless it holds two duties; a table row gives one for each cell after the
 first that holds a rule (a condition, a value, an actor), each naming its row and column; a value in frontmatter gives
-one. It is rnd's [fact](../../rnd/SKILL.md#facts), and what skill comparison calls an obligation when it is read at two
-revisions. A line with two duties gives two meanings, both witnessing it.
+one. Skill comparison calls a meaning an obligation when read at two revisions. A line with two duties gives two meanings, both witnessing it.
 
 A meaning stands in the block that owns its first witnessed line and may run on past that block; the page and the
 printout name it by that place, `B12.2` for block 12's second. In a page any block of which has meanings, at least one
@@ -542,8 +541,8 @@ and writes nothing for a key, variant, option or form the record does not hold, 
 answers, such as the page's export. It is read and checked against the record as the page's export is.
 
 The export is the owner's word for the next step. It goes, with the record, to whoever makes the change, such as the
-owner's own session, an [orchestrate](../../orchestrate/SKILL.md) fix round, or an [rnd](../../rnd/SKILL.md) Change, whose step 6 verifies it against
-the record before taking an answer; the review applies none of it. A review of the next revision reads it as
+owner's own session, an [orchestrate](../../orchestrate/SKILL.md) fix round, or a skill revision with [rnd](../../rnd/SKILL.md).
+Verify each exported answer against the record before acting. The review applies none of it. A review of the next revision reads it as
 [the next revision](#the-next-revision) says.
 
 ## The next revision

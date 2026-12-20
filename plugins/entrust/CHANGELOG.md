@@ -3,6 +3,15 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## 0.64.0 — 2026-12-20
+
+### Changed
+
+- `rnd` distinguishes a local repair, a diagnosis, a skill change and a controlled comparison. Repeated failures under a clear rule prompt a change in how the work is done.
+- A fresh recipient tests substantial handoffs. When a study stalls or would expand, a separate critic first considers the request and agreed conditions, then reviews the proposed next step. Work continues within existing approvals.
+- Skill development no longer requires a line-by-line account of lost text or an automatic post-run audit. The format checker, comparison commands and standalone `retro` remain available.
+- `retro` checks complete outgoing files and comments for private information. Local scratch files that stay in the run directory are excluded.
+
 ## 0.63.0 — 2026-12-20
 
 ### Added
