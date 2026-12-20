@@ -90,3 +90,27 @@ The lead, analyst and reader used 59,387 uncached input tokens and 7,341 output 
 | Request reader | Astra 6.3 high | Found a second possible author after a handoff. Route linked updates to the analyst. |
 | Self-assessment and audit | Lead and Terra 6.1 medium | State claims 1 and 3 supported, 2 and 4 partial. Answers 1, 2 and 5 supported, 3, 4, 6 and 7 partial. The auditor saw another assessment in the transcript. Treat the size and link checks as corroboration. |
 | Privacy | Terra 6.1 medium | Limit public reporting to anonymized observations and aggregate counts. |
+
+## Can the visual error be reproduced?
+
+- **Models & Host:** Three fresh GPT-6.3 Astra high contexts in Codex app-server. Four turns, one archived case and one matched control. [Protocol](https://github.com/Nowely/agent-skills/pull/194#issuecomment-7891339187).
+- **Decision:** Stop this comparison. The earlier substitution of a desired state for an observed one did not recur. Its cause is still open.
+
+We fixed the reference measurements first and checked that each participant received identical images.
+
+| Condition | Observed result |
+| --- | --- |
+| A, observation before the goal | Both cases were correct before and after the goal was revealed. |
+| B, full packet without the skill | Both width judgments were correct. A separate scope assumption lacked support. |
+| C, full packet with [analyst](https://github.com/Nowely/agent-skills/blob/acfafb36e0350139796d8ac2e72c301dad26dc01/plugins/entrust/plugin/skills/analyst/SKILL.md) | The response and both saved artifacts agreed with the reference on relative width. |
+
+Only A was asked directly about each edge. Missing edge statements remain unscored. The paired presentation and the request to explain each observation could have helped. A could reuse its first answer. These cases do not establish a model effect, a skill effect or the benefit of comparing images. Reopen on an independent mismatch and inspect the first observation.
+
+### Visual diagnostic scorecard
+
+| Part | Model and effort | Evidence and action |
+| --- | --- | --- |
+| Direction critic | Astra 6.3 high | Agreed with the stop. Paired evidence and the first answer in A could have helped. |
+| Request reader | Astra 6.3 high | Confirmed the width judgments. Separate unsupported scope assumptions from perception errors. |
+| Self-assessment and audit | Lead and Terra 6.1 medium | The auditor confirmed the input matches and token totals. State claims 1, 2 and 4 were supported within scope, 3 partly supported. Answers 1–3 and 5–7 were consistent with the observations. Answer 4 was partly verified. No frequency or cause can be inferred. |
+| Privacy | Terra 6.1 medium | Original illustrations, source extracts and private messages stay local. |
