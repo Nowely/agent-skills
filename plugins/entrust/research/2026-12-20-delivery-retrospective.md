@@ -114,3 +114,34 @@ Only A was asked directly about each edge. Missing edge statements remain unscor
 | Request reader | Astra 6.3 high | Confirmed the width judgments. Separate unsupported scope assumptions from perception errors. |
 | Self-assessment and audit | Lead and Terra 6.1 medium | The auditor confirmed the input matches and token totals. State claims 1, 2 and 4 were supported within scope, 3 partly supported. Answers 1–3 and 5–7 were consistent with the observations. Answer 4 was partly verified. No frequency or cause can be inferred. |
 | Privacy | Terra 6.1 medium | Original illustrations, source extracts and private messages stay local. |
+
+## A more complex handoff with an independent design review
+
+- **Models & Host:** Codex app-server, GPT-6.3 Astra high for the lead, delegated analyst and separate reader. GPT-6.1 Terra medium for archive lookup and audit. [Study plan](https://github.com/Nowely/agent-skills/pull/194#issuecomment-7891648704) and [initial comparison](https://github.com/Nowely/agent-skills/pull/194#issuecomment-7891833417).
+- **Question:** Where can an unchanged requirement first disappear when the author incorporates a later decision?
+
+The test used the [candidate](https://github.com/Nowely/agent-skills/tree/a610c6c7f9c000aad36304cfac17df3984f1c1d8/plugins/entrust/plugin) on a different archived task. The first handoff was saved before a single reconstructed reply introduced several decisions and additional evidence. The first turn asked for a short task description. The second also requested an engineering proposal. A separate reader saw only the revised description before receiving the proposal and source material for review. The previous implementations and their assessments were withheld from all three participants. The exact internal delegation messages were unavailable.
+
+| Stage | What the records establish |
+| --- | --- |
+| First draft | The analyst recovered design annotations and a feasibility condition from the sources. The questions missed a consequential choice about preserving work in progress. |
+| Update | The revised document reflected the newly supplied decisions. The original feasibility condition survived in working facts but disappeared from the visible task. The reader independently identified the missing criterion. |
+| Engineering | The lead proposed one selection and an API projection, accounted for pagination and addressed restoration. Recomputing a valid selection does not prove it is the original selection if the catalog changes. |
+| Review | A partial caller configuration was unspecified. Two valid snapshots with different dependent values did not establish a reachable transition between them. The review identified design questions, not observed runtime failures. |
+
+The saved patches and request records support the earlier distinction between architecture and readiness. Three of the four historical implementations fetched the next page. One of the two single-author variants missed it. The other reached creation under delayed responses but failed to do so twice at normal timing on the common base. Both coordinated variants reached creation in the replay. One admitted an incompatible choice while waiting. The new proposal is a design, with no executable comparison.
+
+The three main participants used 241,928 uncached input tokens and 29,280 output tokens by their last cumulative counters. Collection, study coordination, critique, audit and publication are excluded. Both lead and analyst viewed the same four illustrations. The value of that overlap was not measured.
+
+**Disposition.** Close the archived example and keep the broader research open. The next question is whether an unrelated condition can survive a revision while an explicitly superseded one disappears. A comparison of the two visible drafts can expose this loss without an implementation run. Reopen the engineering choice if a real caller needs a distinct lifetime or the target guarantee requires a different representation. No new rule was added.
+
+### Complex handoff scorecard
+
+| Part | Model and effort | Evidence and action |
+| --- | --- | --- |
+| Reader and reviewer | Astra 6.3 high | First reported an unclear rule from the revised text alone. Later challenged the proposed recovery and a partial public call. Keep those readings separate. |
+| Direction critic | Astra 6.3 high | Agreed with closing this case but traced a lost condition back to its earlier visible statement. Changed the next priority. |
+| Request reader | Astra 6.3 high | Distinguished the downstream objective from the client's obligation. Keep the editor's repair separate from the observed handoff. |
+| Archive lookup | Terra 6.1 medium | Supplied a comparison map. The study lead corrected an overstatement on page retrieval against the saved request records. |
+| Self-assessment and audit | Lead and Terra 6.1 medium | State claims 1 and 2 supported, 3 and 4 partial. Answers 1 and 2 supported, 3 and 4 partial, 5 unknown, 6 and 7 partial. The self-assessment was opened before the auditor finished its tables. Treat the audit as partial corroboration. |
+| Privacy | Terra 6.1 medium | Publish aggregate results and abstract examples. Keep primary task materials local. |
