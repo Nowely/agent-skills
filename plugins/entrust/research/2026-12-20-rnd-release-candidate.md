@@ -61,3 +61,15 @@ We compared the guide at `99519471` with a structural candidate. The candidate r
 Both leads closed the exhausted proposal and checked the handoff. The original guide's lead chose an independent reader and corrected the ambiguous visibility rule. The candidate's lead chose a direction critic and made other useful repairs. Its separate check correctly required an absent action when no eligible target existed. The corrected document still allowed a disabled action. No implementation was tested.
 
 The four experimental contexts used 5,579 output tokens before privacy review. The protected condition remained unresolved, so we stopped before the order and cost comparisons. Keep the existing draft. One pair cannot establish whether the helper allocation caused the difference or whether a larger team would help.
+
+## Follow-up with team size chosen by the leads
+
+- **Models & Host:** Isolated Codex app-server sessions, GPT-6.3 Astra high for leads and substantive readers. GPT-6.1 Terra medium performed the retrospective audit and privacy check.
+
+**Revision to the previous decision.** The earlier one-helper pilot tested a constrained configuration. The same frozen structural candidate used both a direction critic and separate recipients in each of two new attempts. Both guides closed the exhausted proposal and corrected the menu visibility rule. One original-guide ticket required combining two sections to infer eligibility. Its reader did so correctly. The first recipient checks began before the direction verdicts, and edits followed them. The leads had already proposed stopping the wording change. The effect of criticism remains uncertain.
+
+Each guide produced usable handoffs on the order case and a new display task. Both order tickets contained the final eligibility check. Neither recipient spontaneously listed both negative cases before targeted questions. Both handled them correctly when asked. Both guides also produced revisions of a historical coordinator that solved the same application task. The saved output of an earlier run using the original coordinator passed the same six probes, too.
+
+Seven assignments per guide used 77,183 output tokens with the original and 62,266 with the structural candidate, including helpers. Without the order case the totals reverse to 51,652 and 54,279. On two small tasks both guides cost more than unguided work for comparable results. Individual limits on helpers, tokens and reply length were removed together. Delegation depth also changed. The new runs do not isolate one causal factor.
+
+The structural version remains a viable candidate. Keep release open. No particular team size, lasting economic advantage or benefit from the critic alone was established.
