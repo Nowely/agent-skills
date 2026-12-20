@@ -48,3 +48,20 @@ An independent reader compared labeled replies without the version key, first wi
 | Self-assessment | Primary agent | What could bias the interpretation? | Three of four state statements supported, one partial. Answers 3 and 7 supported, 1, 2, 4, 5 and 6 partial | No measurement of owner editing time and no general efficacy claim | Adjust |
 | Audit | Terra medium | Do the record and limits match? | Eight analyst sessions. Five support sessions by the audit, with privacy remaining | Checked local reconstruction separately from real parent delivery. The roster alone does not establish concurrency | Adopt |
 | Privacy | Terra medium | Is the public summary safe to share? | Only aggregate observations and constructed examples are included | Private source packets and traces stay local | Retain |
+
+## Follow-up · What belongs in the draft?
+
+**Sources.** On 2026-12-20 we read the analyst at `c072c02d`, the shared workspace schema, the [review](https://github.com/Nowely/agent-skills/pull/190#issuecomment-7877680232) and the two archived UI packets used above. We reused the third configuration reply, which preceded restoration of the pause wording, and the final design-review reply. Only the latter is an exact baseline for this revision.
+
+**One trial.** We kept the six sections and 824 words. The variant instructed analysts to keep observations in verified facts and distinguish risks, missing facts, recommendations and owner decisions. For a promise inferred from the sources, the analyst had to identify a confirmed scenario that would fail without it. Two fresh Codex analysts ran once each. One independent critic read the pairs before seeing the version key. All three used GPT-6.3 Astra high.
+
+| Task | Saved reply | Trial reply | What changed |
+| --- | ---: | ---: | --- |
+| Configuration | 563 | 275 | The hidden panel stayed a verification item. The draft also lost the expected outcome when reopening a saved configuration link. |
+| Design review | 117 | 174 | Both reset controls remained. The trial asked whether the reset should apply to other processors and paused for an answer. |
+
+Counts use the visible-word method above. The new configuration reply separated a backend question from product decisions. Its visible draft matched the contract with notes folded. The return contained a path to the file but omitted three detail blocks without identifying their precise location. This failed the relay check. No coordinator ran.
+
+**Independent reading.** Before seeing the key, the critic preferred both saved replies for handoff. The shorter configuration response was easier to scan but omitted details that we later verified were in the contract. The existing link path was documented. Preserving the new fields on that path was an inferred acceptance condition in our check. The critic considered the effect on other processors worth noting but questioned whether it should block the review draft.
+
+**Decision.** Keep the current instruction. The trial left both a possible scope extension and continuity of an existing flow in follow-up. It also narrowed which open decisions the owner would see. Two replies cannot establish causation. No implementation was tested.
