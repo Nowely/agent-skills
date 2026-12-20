@@ -2,7 +2,7 @@
 name: analyst
 description: >-
   Frame requirements, design reviews, responsive UI/UX and consumer APIs directly or via orchestrate.
-  Verify facts and missing states, draft requirements, resolve blocking choices and write <run>/contract.md.
+  Verify sources, write <run>/requirements.md and record decisions in <run>/contract.md.
   Excludes narrow lookups, codebase explanations, settled UI builds, implementation, planning, diff reviews, audits and skill engineering.
 metadata:
   version: "0.64.0"
@@ -20,12 +20,12 @@ Preserve facts, constraints and decisions across compaction in `<run>/contract.m
 | Mode | Trigger | Execution & user loop |
 | --- | --- | --- |
 | `Interactive` | Main session (direct invocation or open feature/design task) | Address owner directly. Mention once if below `top` and proceed unless paused. |
-| `Delegated` | `orchestrate` | `top`, via parent only. Send status, contract path, draft and numbered questions for verbatim relay. Budget 3–4 KB for the whole reply. On overflow, replace the draft with its exact location in `<run>/contract.md`. Reference questions only if still over budget. |
+| `Delegated` | `orchestrate` | `top`, via parent only. Return status, both file paths, a short change summary and numbered questions with options and recommendations. Budget 3–4 KB for the whole reply. If needed, point to the exact questions in `contract.md`. |
 
 ## Agents
 
 Inspect key interfaces yourself. Delegate only host-native read-only lookups.
-Limit delegated returns to 3–4 KB. Delegated analysts get one `cheap` helper across rounds and resumptions, never another `top`.
+Limit lookup returns to 3–4 KB. Delegated analysts get one `cheap` helper across rounds and resumptions, never another `top`.
 Forbid further delegation. Read directly when host, owner or team limits preclude delegation.
 Honor owner choices per [adapter policy](../../modules/adapter/README.md#unavailability-tiers-and-effort).
 Use `high` for `top`, at least `medium` for `cheap`
@@ -42,7 +42,7 @@ Use `high` for `top`, at least `medium` for `cheap`
    - Resuming without a path? Ask the coordinator when delegated. Otherwise follow [recovery](../../modules/workspace/README.md#checkpoints-and-recovery)
      with `node "$PLUGIN_ROOT/modules/workspace/run.mjs" latest`. Stop on `RUN=none`. Reuse a matching `RUN=`.
    - For new or mismatched goals run `RUN="$(node "$PLUGIN_ROOT/modules/workspace/run.mjs" init)"`.
-   - Read `<run>/contract.md` first. Retain settled decisions. If absent initialize `Status: draft` with the verbatim goal.
+   - Read `<run>/contract.md` and its linked task first. Retain settled decisions. If absent initialize `Status: draft` with the verbatim goal.
 2. **Verify before asking.** Follow linked tasks, discussions and design annotations to the latest decisions.
    Link frames, comments and screenshots to elements and states. Check specs, code, configs, tests and history.
    Trace every affected caller, producer, consumer, sibling screen and precedent. Check active schemas, types,
@@ -57,20 +57,20 @@ Use `high` for `top`, at least `medium` for `cheap`
    - Separate commitments from observed behaviour. If preserving it would prevent simplification, check who depends on it.
      Combine compatible decisions. Flag conflicting goals, docs or code. Keep disputed boundaries open.
      List exclusions and proposed exclusions of unrelated additions in `Explicit Non-Goals`.
-4. **Write a self-contained task** in `Usage / API / UX Contract`. State the goal in the owner's terms.
-   Group confirmed changes by subject, one short point per observable result.
+4. **Write a self-contained task** in `<run>/requirements.md`. Put only its relative link in `Usage / API / UX Contract`.
+   State the owner's goal. Group confirmed changes by subject, one point per observable result.
    Preserve direction, scope, conditions and required data. Show what public callers supply and receive.
-   - Leave research, unchanged background and implementation choices outside. Fold useful sources,
-     design comments, screenshots or internal contracts under the change in `<details>`.
+   - Leave research, unchanged background and implementation choices outside. Place relevant screenshots
+     under each change. Fold source links and design comments into `<details>`. Check links from the file.
    - Reopen with notes closed. Check requested changes and acceptance conditions including recovery.
      Justify each promise by source or necessary consequence. Examples cannot narrow, override or extend rules.
-   - Lead each owner-facing reply with this block verbatim, then open decisions.
+   - In Interactive mode, link the document before open decisions. Show it verbatim if requested inline or inaccessible.
 5. **Resolve gaps.** In `Checked Sources & Open Unknowns` separate missing facts from owner choices.
    Record facts, impact, decision and cheapest settling observation or prototype for each gap.
    Which confirmed scenario needs a choice? Exclude implementation choices and hypothetical extensions.
 
    - **Required facts and choices settled:** Check [all six sections](../../modules/workspace/README.md#contractmd-schema) against the draft.
-     Mark `Status: ready` and return draft and contract path without asking to confirm wording.
+     Mark `Status: ready` and deliver without asking to confirm wording.
    - **Open requirements:** Record unresolved priorities, alternatives, recommendations and trade-offs per affected caller.
      Ask only about materially different options satisfying confirmed requirements. Compare labeled options
      on the same case and recommend one with its trade-off.
@@ -78,6 +78,6 @@ Use `high` for `top`, at least `medium` for `cheap`
      Pause on open requirements at `Status: draft` when interactive or `Status: gaps` when delegated.
      End the turn. Resume with relayed answers.
 
-Update the draft each round. Record verbatim answers, facts and advice separately.
+Update the same file each round. Record verbatim answers, facts and advice separately.
 Never place unconfirmed proposals into `Goal & Settled Requirements`. Keep accepted recommendations and decisions settled.
 Flag irreversible cross-cutting decisions as ADR candidates.

@@ -23,6 +23,7 @@ In bash commands below, `<workspace-dir>` is `<plugin-root>/modules/workspace`, 
 | File / dir | Owner | Role |
 | --- | --- | --- |
 | `contract.md` | `analyst` (or checkpoint) | Task contract (`Status: draft \| gaps \| ready` and six standard sections below) |
+| `requirements.md` | `analyst` | The single user-facing task description, updated in place and linked from the contract |
 | `state.md` | workflow checkpoint | Handoff snapshot across compactions or sessions (VCS state, completed/remaining, next step, artifact paths) |
 | `plan.md` | session | Active execution plan, stage state, and team launch and outcome tracking |
 | `extracts/`, `brief-*.md`, `attempt-*.diff` | `analyst`, `orchestrate`, `review` | Raw discovery dumps, delegated briefs and versioned diffs |
@@ -48,10 +49,13 @@ Canonical header status: `Status: draft` (initial framing, interactive pause bef
 
 1. `Status & Run` (`Status`, `<run>` path, date, mode)
 2. `Goal & Settled Requirements` (verbatim user goals and owner-confirmed decisions with source attribution — never unconfirmed recommendations or open options)
-3. `Usage / API / UX Contract` (ordinary unflagged call / cross-screen flows, bounds, states)
+3. `Usage / API / UX Contract` (for analyst work, only a relative link to `requirements.md`, which covers ordinary calls, cross-screen flows, bounds and states)
 4. `Verified Facts & Precedents` (callers, consumers, schemas, design-kit tokens, exact `path:line`)
 5. `Explicit Non-Goals` (excluded features, unrequested compatibility shims)
 6. `Checked Sources & Open Unknowns` (inspected paths/commits, unreached dependencies, and remaining open choices or unconfirmed recommendations with what depends on each)
+
+Read and update the linked task with the contract. Keep both together when copying the run.
+If the link is broken, recover the source before relying on it. Older inline contracts remain readable.
 
 **Consumer handoff rule:** Preserve `Status` and provenance across every consumer (`orchestrate`, `design-to-code`, `review`, `terse`). Verified facts (with citations) may be relied on when checking existing behavior, and verbatim owner-confirmed decisions are binding for their stated scope. Unconfirmed recommendations, assumptions, and open choices in `Status: draft` or `Status: gaps` are never binding acceptance criteria. A `Status: ready` contract informs a plan. Implementation still requires the applicable approval.
 

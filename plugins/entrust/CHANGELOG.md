@@ -3,6 +3,10 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## Unreleased
+
+- `analyst` maintains one `requirements.md` with relevant images and source links. `orchestrate` links to the updated description, summarizes changes and relays decisions. Ask for inline text to get the same wording in chat.
+
 ## 0.64.0 — 2026-12-20
 
 ### Changed

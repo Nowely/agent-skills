@@ -59,3 +59,34 @@ The delegated messages measured 3,598 and 3,178 UTF-8 bytes. Both carried the dr
 | Request reader | Astra 6.3 high | Asked for the provenance of the update and the limit of public reproduction. Separate the reconstruction from the source. |
 | Self-assessment and audit | Lead and Terra 6.1 medium | The auditor supported two of four state statements and partly supported two. For responses 1–7 the marks were partial, supported, partial, supported, partial, partial and supported. Token counts and intervals were checked. Attribution and private inputs remain limited. |
 | Privacy | Terra 6.1 medium | Keep the source packet, original wording and images local. |
+
+## One shared document on the same task
+
+- **Models & Host:** Codex app-server with GPT-6.3 Astra high for the lead, delegated analyst and fresh recipient. One unreleased candidate, one conversation with a changed decision and one reading. [Proposal](https://github.com/Nowely/agent-skills/pull/194#issuecomment-7890435823).
+- **Question:** Does the recipient reach the current author’s text without a second edited specification?
+
+The seven archived inputs, starting request, follow-up and lead instructions matched the earlier run. The new reader could open links in the final reply. The earlier reader had only the message. The two readings illustrate different handoffs and do not isolate a causal effect. The host hid the delegation briefs.
+
+| Observation | Released pair | Linked document candidate |
+| --- | --- | --- |
+| Source for the owner | Reworded final reply | Both replies linked the same updated file. Each saved contract pointed to it. |
+| First reply | 3,907 bytes | 2,061 bytes, including a copy of the full visible task |
+| Updated reply | 4,099 bytes | 1,369 bytes, including an excerpt from the changed section |
+| Visual detail | Recipient reported equal width | Reader opened the file and also reported edge alignment |
+| Illustrations | Absent from the visible task | All three image references resolved in both versions |
+
+The independent reader distinguished the revised rule from an exception and preserved the unaffected action. The unchanged section matched byte for byte. The author also described the intended alignment as already visible in a source image. Both the working facts and the image description were wrong on this point. A prior scope question did not reappear. The new author used relative sizing and judged the task ready. That judgment does not establish approval for a separate variant.
+
+The lead, analyst and reader used 59,387 uncached input tokens and 7,341 output tokens in total. The earlier totals were 56,447 and 8,069. Preparation and audits are excluded. Shorter messages do not establish lower cost. No application code, owner acceptance or transfer to a fresh task was measured.
+
+**Disposition.** Keep the linked task in the draft. The first reply still duplicated visible content. The reader did not need to resolve an open question, request inline output or recover an inaccessible file. After the trial, an independent reader found that revisions after the analyst finished could change authors. The final instructions route linked revisions back to the analyst. A static check distinguished the two instructions. The post-session path was not exercised in a second dialogue.
+
+### Linked document scorecard
+
+| Part | Model and effort | Evidence and disposition |
+| --- | --- | --- |
+| Reader | Astra 6.3 high | Opened the linked document and named both edges. Retain the single authored task. |
+| Direction critic | Astra 6.3 high | Narrowed the conclusion to delivery. Keep duplication and inaccurate source interpretation visible. |
+| Request reader | Astra 6.3 high | Found a second possible author after a handoff. Route linked updates to the analyst. |
+| Self-assessment and audit | Lead and Terra 6.1 medium | State claims 1 and 3 supported, 2 and 4 partial. Answers 1, 2 and 5 supported, 3, 4, 6 and 7 partial. The auditor saw another assessment in the transcript. Treat the size and link checks as corroboration. |
+| Privacy | Terra 6.1 medium | Limit public reporting to anonymized observations and aggregate counts. |
