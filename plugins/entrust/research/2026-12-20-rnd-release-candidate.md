@@ -39,3 +39,15 @@ The original and revised guides both led researchers to inspect the available re
 **Reverse control.** With the original guide, a researcher repaired a shipment handoff after repeated edits to an internal check had failed. A fresh user applied the resulting skill to another shift. A recipient using only the two sets of slips recovered which crates to load, which to hold and their destinations. We did not spend another run on the unsuccessful revision.
 
 Keep the original draft. These short exercises leave sustained autonomy and readiness for release unresolved. A correct decision to stop can still accompany an incomplete deliverable.
+
+## Does the order of reading matter?
+
+- **Models & Host:** Native Codex sessions, GPT-6.3 Astra high. The same two earlier delegation messages about related work were present across conditions.
+
+Three researchers wrote a short task and then addressed a reported issue with the order requirements. One had no development guide, one used the original candidate with all materials and one used that guide with the prior solution and notes withheld until the second turn. All first drafts omitted the final eligibility check. All final texts restored it. Both guided authors specified that current rules apply. The unguided text left that detail implicit. Only the guided author with the full packet also specified what makes a partial selection viable.
+
+The prior solution was unnecessary for the omission to occur. Its delayed disclosure showed no clear advantage. The second prompt narrowed the question and all three researchers received the prior work. We cannot isolate the cause of the recovery.
+
+We compared unguided and full-packet development on two new skills. Both removed duplicated selection logic from a workshop handoff. Both repaired an identifier conversion with a single local change. Separate users obtained the expected courier routes on two shifts and the expected handoffs on three ticket examples. One user had already read the unrelated diagnostic. The two users received opposite assignments across the tasks. One observation per condition cannot establish equivalence or a reliable advantage.
+
+Keep the existing draft. The comparison used nine participant contexts and 11,172 output tokens before the privacy check, excluding the organizer.
