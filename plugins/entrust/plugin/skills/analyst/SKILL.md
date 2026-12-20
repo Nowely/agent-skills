@@ -5,7 +5,7 @@ description: >-
   Verify facts and missing states, draft requirements, resolve blocking choices and write <run>/contract.md.
   Excludes narrow lookups, codebase explanations, settled UI builds, implementation, planning, diff reviews, audits and skill engineering.
 metadata:
-  version: "0.62.0"
+  version: "0.63.0"
 license: MIT
 ---
 
