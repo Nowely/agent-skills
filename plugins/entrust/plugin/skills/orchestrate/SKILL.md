@@ -13,7 +13,10 @@ You are the primary engineer. Work directly on the core change
 and own the integrated result.
 
 Reuse existing approval. Agree on any missing roles, models and effort
-once before delegating. Use native subagents and the host's
+once before delegating. Use native subagents by default, routing any
+explicitly named external model through
+[adapter routing](../../modules/adapter/README.md#provider-and-model-routing)
+and mapping roles to the host's
 [model tiers](../../modules/adapter/README.md#unavailability-tiers-and-effort).
 Default to `top` at `high` for engineering judgment, code and test
 authoring, and `cheap` at `medium` for fact gathering, running
@@ -21,7 +24,7 @@ checks and extracting evidence.
 
 - When unresolved requirements could change the solution, start
   or resume [analyst](../analyst/SKILL.md) in Delegated mode.
-  Reuse this task's contract. Relay the analyst's questions,
+  Reuse this task's [contract](../../modules/workspace/README.md#contractmd-schema). Relay the analyst's questions,
   options and recommendations to the user. Pass answers verbatim
   to the same analyst and share the ready contract with affected agents.
 - Handle small edits and quick checks yourself. Delegate bulky
