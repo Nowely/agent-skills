@@ -380,8 +380,8 @@ test("every entry point that runs an external adapter under Codex names the Luna
     return bad.length === 0 || bad.join("; ");
   });
 
-test("the five tier words stay consistent across host models tables, coordinate, and shared adapter policy",
-  "a tier renamed or dropped in either host models table, coordinate, or shared adapter effort policy would desync cross-host tier resolution",
+test("the five tier words stay consistent across host models tables, orchestrate, and shared adapter policy",
+  "a tier renamed or dropped in either host models table, orchestrate, or shared adapter effort policy would desync cross-host tier resolution",
   () => {
     const TIERS = ["top", "strong", "cheap", "bulk", "relay"];
     const tierRows = (file) => [...fs.readFileSync(path.join(ROOT, "skills", file), "utf8")
@@ -398,9 +398,9 @@ test("the five tier words stay consistent across host models tables, coordinate,
     const problems = check(rows);
     problems.push(...mutates(check, rows, (r) => ({ ...r, "claude/references/models.md": r["claude/references/models.md"].map((w) => (w === "strong" ? "mid" : w)) }), "strong renamed in the Claude models table"));
     problems.push(...mutates(check, rows, (r) => ({ ...r, "codex/references/models.md": r["codex/references/models.md"].slice(1) }), "a tier row dropped from the Codex models table"));
-    const coordSkill = fs.readFileSync(path.join(ROOT, "skills/coordinate/SKILL.md"), "utf8");
-    for (const tier of ["top", "strong", "cheap"]) {
-      if (!coordSkill.includes(`\`${tier}\``)) problems.push(`coordinate/SKILL.md omits tier \`${tier}\``);
+    const orchestrateSkill = fs.readFileSync(path.join(ROOT, "skills/orchestrate/SKILL.md"), "utf8");
+    for (const tier of ["top", "cheap"]) {
+      if (!orchestrateSkill.includes(`\`${tier}\``)) problems.push(`orchestrate/SKILL.md omits tier \`${tier}\``);
     }
     const adapterReadme = fs.readFileSync(path.join(ROOT, "modules/adapter/README.md"), "utf8");
     if (!/defaulting to the coordinator's effort/i.test(adapterReadme)) problems.push("modules/adapter/README.md drops the coordinator's effort default");

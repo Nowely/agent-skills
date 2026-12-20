@@ -3,7 +3,7 @@
 - **Status:** Superseded by [ADR-0019](0019-keep-coupled-work-with-one-engineer.md)
 - **Date:** 2026-12-11
 - **Scope:** coordinate, orchestrate, retro, claude, codex
-- **Stands at:** [DESIGN.md](../DESIGN.md), [coordinate SKILL.md](../plugin/skills/coordinate/SKILL.md), [coordinate briefs.md](../plugin/skills/coordinate/references/briefs.md), [retro.mjs](../plugin/skills/retro/scripts/retro.mjs)
+- **Stands at:** [DESIGN.md](../DESIGN.md), `coordinate` (retired by [ADR-0020](0020-retire-coordinate-skill.md)), [retro.mjs](../plugin/skills/retro/scripts/retro.mjs)
 
 ## Context & Motivation
 

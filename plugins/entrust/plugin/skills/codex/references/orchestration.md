@@ -1,7 +1,7 @@
 # External Codex in a coordinated Claude session
 
 Read this only when a coordinated plan uses this adapter. Native Codex agents use the
-host's delegation facilities and do not use these commands. The active workflow skill (`coordinate`)
+host's delegation facilities and do not use these commands. The active workflow skill (`orchestrate`)
 owns the plan, roles, verification and synthesis; [shared adapter routing](../../../modules/adapter/README.md)
 and [external.md](../../../modules/adapter/external.md) own the common transport; this page owns Codex-specific
 multi-agent rules.

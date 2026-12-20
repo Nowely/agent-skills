@@ -2,8 +2,8 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-03
-- **Scope:** repo, coordinate, rnd
-- **Stands at:** [AGENTS.md](../AGENTS.md#repository-rules), [coordinate Agents](../plugins/entrust/plugin/skills/coordinate/SKILL.md#agents)
+- **Scope:** repo, orchestrate, rnd
+- **Stands at:** [AGENTS.md](../AGENTS.md#repository-rules), [orchestrate](../plugins/entrust/plugin/skills/orchestrate/SKILL.md), [adapter policy](../plugins/entrust/plugin/modules/adapter/README.md#provider-and-model-routing)
 
 ## Context & Motivation
 
@@ -13,7 +13,7 @@ Asking for separate owner permission before launching every cheap read-only revi
 
 1. Agree roles, models and effort with the owner once before launching, including through plan approval. Reuse the agreement across stages within its scope. Treat planned counts as estimates. Schedule independent work within host capacity and explicit owner limits on concurrency, launches and cost.
 2. Cheap read-only quality roles (verifiers, final readers) run on standing approval when bounded in the plan.
-3. Require explicit owner confirmation before moving to a higher tier outside the agreement, switching to another provider or route ([`coordinate`](../plugins/entrust/plugin/skills/coordinate/SKILL.md#agents)), raising an owner limit, adding new rights, creating or merging a PR, tagging, releasing, pushing to `main`, or force-pushing.
+3. Require explicit owner confirmation before moving to a higher tier outside the agreement, switching to another provider or route ([`adapter policy`](../plugins/entrust/plugin/modules/adapter/README.md#provider-and-model-routing)), raising an owner limit, adding new rights, creating or merging a PR, tagging, releasing, pushing to `main`, or force-pushing.
 4. Commit and push work-in-progress updates to the task's PR branch continuously on the owner's standing word so completed rounds are never lost.
 
 ## Rejected Alternatives

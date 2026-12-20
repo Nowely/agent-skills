@@ -1,6 +1,6 @@
 # ADR-0019: Keep coupled work with one engineer
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0020](0020-retire-coordinate-skill.md)
 - **Date:** 2026-12-19
 - **Scope:** orchestrate, coordinate, analyst
 - **Stands at:** [DESIGN.md](../DESIGN.md), [orchestrate](../plugin/skills/orchestrate/SKILL.md), [analyst](../plugin/skills/analyst/SKILL.md)
