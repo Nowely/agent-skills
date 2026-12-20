@@ -166,9 +166,10 @@ When reviewing a past session (`Run` mode on an earlier session):
 
 ## The privacy reader
 
-The privacy reader reads whole each file of the run directory, each passage attributed to the user that is to enter
-the repository or leave the machine, and any draft `Corpus` report before it goes out. Its question: does any line
-carry what the user has not already made public, alone or joined with what is public? It names each line that carries
+The privacy reader reads each outgoing file or passage in full before it enters a repository or leaves
+the machine. This includes research notes, PR comments, passages attributed to the user and draft
+`Corpus` reports. Private scratch files that stay in the local run directory are excluded. Its question:
+does any line carry what the user has not already made public, alone or joined with what is public? It names each line that carries
 something of the user or of the run, and marks it `private`, or `public` with the place the user made it so. Each
 `private` line is removed or put to the user; summarize what was removed beside the report by category and count
 (or local run-directory path and line), never echoing the redacted text into an outgoing response or repository file.
