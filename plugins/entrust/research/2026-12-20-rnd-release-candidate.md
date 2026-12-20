@@ -51,3 +51,13 @@ The prior solution was unnecessary for the omission to occur. Its delayed disclo
 We compared unguided and full-packet development on two new skills. Both removed duplicated selection logic from a workshop handoff. Both repaired an identifier conversion with a single local change. Separate users obtained the expected courier routes on two shifts and the expected handoffs on three ticket examples. One user had already read the unrelated diagnostic. The two users received opposite assignments across the tasks. One observation per condition cannot establish equivalence or a reliable advantage.
 
 Keep the existing draft. The comparison used nine participant contexts and 11,172 output tokens before the privacy check, excluding the organizer.
+
+## Structural RC4 pilot
+
+- **Models & Host:** Isolated Codex app-server sessions with GPT-6.3 Astra high for both leads and their helpers. GPT-6.1 Terra medium reviewed outgoing material.
+
+We compared the guide at `99519471` with a structural candidate. The candidate routed work by failure type, assigned recipient checks and split direction review into two steps. The first paired task included an exhausted wording proposal and an unresolved handoff. Each lead could use one helper. Neither received a role reminder. We verified the assigned inputs and found no inherited delegation messages. The exact wording of the critic's initial brief was unavailable.
+
+Both leads closed the exhausted proposal and checked the handoff. The original guide's lead chose an independent reader and corrected the ambiguous visibility rule. The candidate's lead chose a direction critic and made other useful repairs. Its separate check correctly required an absent action when no eligible target existed. The corrected document still allowed a disabled action. No implementation was tested.
+
+The four experimental contexts used 5,579 output tokens before privacy review. The protected condition remained unresolved, so we stopped before the order and cost comparisons. Keep the existing draft. One pair cannot establish whether the helper allocation caused the difference or whether a larger team would help.
