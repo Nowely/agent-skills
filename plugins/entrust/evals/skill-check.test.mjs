@@ -110,8 +110,10 @@ test("the command line prints the failed rule, exits 1 on a violation, 0 on none
   });
 
 test("rnd's own folder keeps its rules, and the summary line prints every limit the script holds",
-  "the budgets table gives a writer the reasons and sends them to the script for the numbers, so a limit the summary leaves out is a limit no writer sees",
+  "the shared format command needs the installation boundary for cross-skill links, and the Claude adapter reports host limits",
   async () => {
+    const common = await spawnNode([CHECK, DIR, "--installed", ROOT], { killAfterMs: 30_000 }).done;
+    if (common.code !== 0) return `installed rnd failed the shared format check: ${common.out} ${common.err}`;
     const r = await spawnNode([path.join(DIR, "..", "claude", "scripts", "check-skill.mjs"), DIR], { killAfterMs: 30_000 }).done;
     const numbers = [LIMITS.name, LIMITS.description, LIMITS.listing, LIMITS.bodyLines - 1, LIMITS.reattached, LIMITS.preview + 1];
     const missing = numbers.filter((x) => !new RegExp(`(?:/| )${x}\\b`).test(r.out));
@@ -573,37 +575,6 @@ test("gate refuses retired self-quotes, fails summary on unparsed lines with not
         || `window above: ${JSON.stringify(resAbove)}`,
       expect("499 lines of body passes", body499, []),
       expect("500 lines of body fails", body500, [3]),
-    );
-  });
-
-test("gate reports net word delta, warns on >10% growth, enforces --max-growth, and prints Claude compaction margin",
-  "preservation alone penalizes deletion while ignoring prose bloat; --against must surface net growth and allow hard growth backpressure on retries",
-  async () => {
-    const run = async (script, ...args) => (await spawnNode([script, ...args], { killAfterMs: 30_000 }).done);
-    const grown = edited({
-      "references/models.md": BEFORE["references/models.md"] + "\n" + "extra prose word ".repeat(30) + "\n",
-    });
-    const res = preserved(grown.dir, grown.base);
-    const advisory = await run(CHECK, grown.dir, "--against", grown.base);
-    const cappedFail = await run(CHECK, grown.dir, "--against", grown.base, "--max-growth", "10");
-    const cappedPass = await run(CHECK, grown.dir, "--against", grown.base, "--max-growth", "200");
-    const unchanged = edited({});
-    const zeroPass = await run(CHECK, unchanged.dir, "--against", unchanged.base, "--max-growth", "0");
-    const badVal = await run(CHECK, unchanged.dir, "--against", unchanged.base, "--max-growth", "-5");
-    const noAgainst = await run(CHECK, unchanged.dir, "--max-growth", "10");
-    const claudeOut = await run(path.join(DIR, "..", "claude", "scripts", "check-skill.mjs"), DIR);
-    return all(
-      res.growth.deltaWords === 90 && res.growth.pct > 10 || `unexpected growth stats: ${JSON.stringify(res.growth)}`,
-      advisory.code === 0 && advisory.out.includes("net prose grew +") && /words \d+ -> \d+ \(\+90, \+/.test(advisory.out)
-        || `advisory: code=${advisory.code} out=${advisory.out}`,
-      cappedFail.code === 1 && cappedFail.out.includes("GROWTH ") && cappedFail.out.includes("structural carrier") && /FAIL  /.test(cappedFail.out)
-        || `cappedFail: code=${cappedFail.code} out=${cappedFail.out}`,
-      cappedPass.code === 0 && !cappedPass.out.includes("GROWTH ") && !cappedPass.out.includes("net prose grew")
-        || `cappedPass: code=${cappedPass.code} out=${cappedPass.out}`,
-      zeroPass.code === 0 && zeroPass.out.includes("(+0, +0%)") || `zeroPass: code=${zeroPass.code} out=${zeroPass.out}`,
-      badVal.code === 2 && badVal.err.includes("non-negative number") || `badVal: code=${badVal.code} err=${badVal.err}`,
-      noAgainst.code === 2 && noAgainst.err.includes("only with --against") || `noAgainst: code=${noAgainst.code} err=${noAgainst.err}`,
-      claudeOut.code === 0 && /\(\d+ margin\)/.test(claudeOut.out) || `claude margin missing: ${claudeOut.out}`,
     );
   });
 

@@ -7,14 +7,23 @@ forensics remain in the repository references and release notes.
 
 ### Added
 
-- `rnd`'s `check.mjs --against` gate now reports net word growth, warns above `+10%`, and supports `--max-growth <pct>` to block prose bloat with a structural-carrier prompt; `claude/scripts/check-skill.mjs` prints remaining compaction margin.
-- `retro` adds a `Lightweight Run` audit path for small changes and `L1`–`L2` diagnostics, plus a host-neutral `<run>/pilot.md` live-pilot ledger for closing loops across Codex, Claude Code, and OpenCode sessions.
+- Invoke `/entrust:orchestrate` or `$entrust:orchestrate` to keep the main agent on the core change and delegate when it saves time or keeps noisy output out of context. It reuses `analyst` for open requirements. One fresh reviewer checks complexity and behaviour on substantial changes by default. `coordinate` remains available for staged delegation.
 
 ### Changed
 
-- `rnd` adds a four-tier proportional rigor ladder (`L1`–`L4`), wires `retro` `Checkpoint` into `Research`, requires committed revisions with the installed `main` control before behavioural runs, and exits synthetic A/B tuning to a live pilot when baseline failures are below `20%`.
-- `rnd` adds a 4-pattern structural-carrier catalog with 1-in-1-out pruning, adds a cold-read summary to `fresh reader`, and tracks difficulty stratification, matched-compute baselines, and critical-path latency.
-- `retro` promotes `critic of direction` in `Checkpoint` mode to `default` on countable stop triggers (regressions, non-winning rounds, stage budget, `< 20%` baseline, or `> 10%` retry growth) with a binding `continue` / `narrow` / `stop` gate, and extends `auditor` to catch overlays, dropped `main` controls, and prose ratchets.
+- `analyst` now leads with a draft you can share. It checks linked decisions and design comments, keeps supporting detail with the relevant change, and asks about choices that affect the outcome. When you answer, it updates the same draft. Settled tasks need no separate wording confirmation. In long handoffs it sends the draft’s location and keeps questions inline when they fit.
+- `rnd` now starts from the intended outcome, considers causes outside the skill and compares actual results. A revision can replace the whole design, keep the current skill or drop an obsolete mechanism.
+- Skill development no longer requires a line-by-line account of lost text, a fixed team or an automatic retrospective. Independent review checks the result and a possible regression. The format checker, legacy comparison CLI and standalone `retro` remain available.
+
+## 0.62.0 — 2026-12-18
+
+### Changed
+
+- For material choices, `coordinate` compares a narrow fix with one independent design before asking for a decision. It explains the consequences for the same caller and keeps equivalent implementation choices with the team.
+- `analyst` distinguishes confirmed commitments from existing behaviour. The coordinator keeps unresolved choices open, preserves agreed placement and updates affected checks when a decision changes.
+- The first `critic` review receives decisions and expected outcomes separately from design advice. The `verifier` probes risky conditions, reports gaps covered only temporarily and checks neighbouring tests when permanent coverage changes. The coordinator resolves blockers and reports remaining gaps before handoff.
+- `rnd` adds lean study guardrails: check prior null results first, favor structural changes over prose tuning, keep candidate wording task-neutral, verify baselines fail before comparing variants, measure delivered artifacts end to end, and pre-approve `critic of direction` for auto-triggered Checkpoints.
+- `retro` extends `Checkpoint` (`critic of direction`) to trigger on consecutive null rounds, ceiling baselines, or budget limits and return an explicit `continue` / `narrow` / `stop` gate verdict.
 
 ## 0.61.1 — 2026-12-15
 

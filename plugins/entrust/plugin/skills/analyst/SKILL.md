@@ -1,56 +1,83 @@
 ---
 name: analyst
 description: >-
-  Analyze and frame tasks with unresolved requirements, consumer API ergonomics, or multi-screen responsive UI/UX
-  flows before planning or coding: gather verified facts, stress-test usage and missing states, grill blocking
-  choices in rounds, and write <run>/contract.md. Works standalone or delegated under coordinate. Not for narrow
-  lookups, codebase explanations, settled UI builds (design-to-code), coding or implementation planning, reviewing
-  diffs (review), audits (retro), or skill engineering (rnd).
+  Frame requirements, design reviews, responsive UI/UX and consumer APIs directly or via coordinate or orchestrate.
+  Verify facts and missing states, draft requirements, resolve blocking choices and write <run>/contract.md.
+  Excludes narrow lookups, codebase explanations, settled UI builds, implementation, planning, diff reviews, audits and skill engineering.
 metadata:
-  version: "0.61.1"
+  version: "0.62.0"
 license: MIT
 ---
 
 # Task analysis and contract framing
 
-Strictly read-only on the repository: change no project code, commit nothing, and write no implementation plan. `<skill-dir>`
-is the directory this `SKILL.md` was opened from. Opens or reuses `<run>` per [workspace](../../modules/workspace/README.md) and writes
-`<run>/contract.md` incrementally so verified facts, usage constraints, and owner decisions survive compaction and feed
-[coordinate](../coordinate/SKILL.md), [design-to-code](../design-to-code/SKILL.md), and [review](../review/SKILL.md).
+Read-only repository. No code changes, commits or implementation plans. `<skill-dir>` contains this file.
+Preserve facts, constraints and decisions across compaction in `<run>/contract.md` for
+[coordinate](../coordinate/SKILL.md), [orchestrate](../orchestrate/SKILL.md), [design-to-code](../design-to-code/SKILL.md) and [review](../review/SKILL.md).
 
 ## Modes
 
 | Mode | Trigger | Execution & user loop |
 | --- | --- | --- |
-| `Interactive` | Main session invoked directly (`/entrust:analyst`, `$entrust:analyst`, or open feature/design task) | Note once if running on a lighter model than `top` and proceed unless the user pauses. Inspect key interfaces yourself, use `lookup helper` when needed, interview the owner in rounds, and update `<run>/contract.md` after every round until `Status: ready` — or pause at `Status: draft` if the owner cannot yet choose, returning verified facts, the remaining decision, what depends on it, and the cheapest settling observation. |
-| `Delegated` | Subagent spawned by a coordinator (`coordinate` Step 1) | Runs on `top` with no direct user chat channel (see [Agents](#agents) for lookup limits). Write `<run>/contract.md`, pause at `Status: gaps` returning `<= 3–4 KB` (`Status`, `<run>/contract.md` path, and numbered owner questions with labeled options and recommendations) so the coordinator relays answers back to this thread, and once no blocking questions remain finalize `Status: ready` returning Step 5's summary. |
+| `Interactive` | Main session (direct invocation or open feature/design task) | Address owner directly. Mention once if below `top` and proceed unless paused. |
+| `Delegated` | `coordinate` or `orchestrate` | `top`, via parent only. Send status, contract path, draft and numbered questions for verbatim relay. Budget 3–4 KB for the whole reply. On overflow, replace the draft with its exact location in `<run>/contract.md`. Reference questions only if still over budget. |
 
 ## Agents
 
-Use host-native read-only delegation only when wide scanning would bloat context or stall progress (`default` starts only when `Runs when` holds). Never let a delegated `analyst` agent spawn another `top`-tier agent, and cap returns at `<= 3–4 KB` (save long dumps to `<run>/extracts/`).
-
-A delegated analyst may use one `cheap`, read-only `lookup helper` for broad searches across the entire analysis,
-including resumptions. Forbid further delegation in the helper's brief. Read directly if the host or the
-[owner's limits](../coordinate/SKILL.md#agents) prevent delegation.
-
-- Map `Tier` via [Claude](../claude/references/models.md) or [Codex](../codex/references/models.md) (on other hosts, `top` = strongest reasoning model and `cheap` = fast low-cost model); pass `high` reasoning effort for `top` and at least `medium` for `cheap` (never let subagents silently default to `low`), and honor an explicit user model choice.
+Inspect key interfaces yourself. Delegate only host-native read-only lookups.
+Limit delegated returns to 3–4 KB. Delegated analysts get one `cheap` helper across rounds and resumptions, never another `top`.
+Forbid further delegation. Read directly when host, owner or team limits preclude delegation.
+Honor owner choices per [adapter policy](../../modules/adapter/README.md#unavailability-tiers-and-effort).
+Use `high` for `top`, at least `medium` for `cheap`
+([Claude](../claude/references/models.md), [Codex](../codex/references/models.md), elsewhere strongest and economical respectively).
 
 | Agent | Runs when | Start | Tier | Brief |
 | --- | --- | --- | --- | --- |
-| `lookup helper` | Wide multi-module search, full caller/consumer census across large trees, or lengthy PR/log extraction | default | `cheap` | Read-only fact gathering without parent hypotheses. Save raw dumps to `<run>/extracts/` and return `<= 3–4 KB` verified facts + exact `path:line` |
+| `lookup helper` | Broad searches, full caller/consumer inventories or lengthy PR/log extraction would stall progress or crowd context | default | `cheap` | No parent hypotheses. Return verified facts and exact `path:line`. Save raw dumps under `<run>/extracts/`. |
 
 ## Method
 
-1. **Open or reuse `<run>`:** Resolve `PLUGIN_ROOT="$(cd -P -- "<skill-dir>/../.." && pwd -P)"`. If a parent supplied `--run <dir>`, validate it with `node "$PLUGIN_ROOT/modules/workspace/run.mjs" init --run <dir>`. On a direct resumed session without `--run`, check `node "$PLUGIN_ROOT/modules/workspace/run.mjs" latest` first and reuse its printed `RUN=` directly when its goal matches this task; otherwise run `RUN="$(node "$PLUGIN_ROOT/modules/workspace/run.mjs" init)"`. If `<run>/contract.md` already exists, read it first and carry settled decisions forward instead of re-asking them; otherwise initialize `<run>/contract.md` at `Status: draft` with the verbatim user goal.
-2. **Gather facts before asking:** Never ask the user what code, configs, tests, git history, or accessible specs can establish. Trace and record:
-   - **Callers, consumers, and sibling modes:** Every relevant call site, producer of inputs, consumer of outputs, sibling UI screen/variant, and closest code precedent.
-   - **Contracts and constraints:** Active schemas, types, design-system tokens/components, permissions, `.design/returns.md` when present, durability/cleanup boundaries, and governing ADRs or open defect entries.
-   - Save bulky extracts under `<run>/extracts/` and explicitly list checked sources plus unavailable/unreached items (`unknown`).
+1. **Open the [workspace](../../modules/workspace/README.md)**. Resolve `PLUGIN_ROOT="$(cd -P -- "<skill-dir>/../.." && pwd -P)"`.
+   - Validate supplied paths via `node "$PLUGIN_ROOT/modules/workspace/run.mjs" init --run <dir>`.
+   - Resuming without a path? Ask the coordinator when delegated. Otherwise follow [recovery](../../modules/workspace/README.md#checkpoints-and-recovery)
+     with `node "$PLUGIN_ROOT/modules/workspace/run.mjs" latest`. Stop on `RUN=none`. Reuse a matching `RUN=`.
+   - For new or mismatched goals run `RUN="$(node "$PLUGIN_ROOT/modules/workspace/run.mjs" init)"`.
+   - Read `<run>/contract.md` first. Retain settled decisions. If absent initialize `Status: draft` with the verbatim goal.
+2. **Verify before asking.** Follow linked tasks, discussions and design annotations to the latest decisions.
+   Link frames, comments and screenshots to elements and states. Check specs, code, configs, tests and history.
+   Trace every affected caller, producer, consumer, sibling screen and precedent. Check active schemas, types,
+   permissions, durability/cleanup boundaries, ADRs and known defects. List checked and unreached sources (unknowns).
+   Save bulky extracts under `<run>/extracts/`.
 3. **Stress-test usage and experience:**
-   - **API / library / CLI:** Walk a concrete consumer from what the caller holds at the call site through the **default unflagged call** to outputs and failures. Expose wrappers, call-site glue, redundant IDs, and unrequested compatibility branches.
-   - **UI / frontend (before [design-to-code](../design-to-code/SKILL.md)):** Walk real multi-screen user flows, transitions across breakpoints/frames, data bounds (longest legal values, repeat counts, narrowest width), missing states (`empty`, `loading`, `error`, permission denial), past `.design/returns.md` constraints, and reuse of existing kit components; keep component-level layout/pixel verification inside `design-to-code`.
-   - **Anti-slop check:** Flag contradictions (goal vs contract, docs vs code), and list tempting unrequested additions as proposed `Non-Goals` (confirmed with the owner in Step 4).
-4. **Grill open decisions in rounds (decision tree):** Focus strictly on **blocking or decision-changing** open choices and map them as a dependency tree. In each round, ask every choice whose prerequisites are settled as numbered questions with labeled options (`a)`, `b)`, ...), each carrying one concrete recommendation and its trade-off so a brief reply (`"yes"` or `"1a, 2b"`) closes the round. Hold dependent downstream questions until prerequisites resolve. Record verbatim owner answers into `<run>/contract.md` **after every round**, keeping verified facts, owner-confirmed decisions, and unconfirmed recommendations strictly separate (never place unconfirmed proposals into `Goal & Settled Requirements`). If the owner asks to proceed with your recommendations, record those recommendations as settled choices and advance to Step 5.
-   - In `Interactive` mode, confirm shared understanding on the final summary and mark `Status: ready`. If the owner cannot yet choose, keep `<run>/contract.md` at `Status: draft` and stop with: verified facts, the remaining decision and what depends on it, and the cheapest observation or prototype that could settle it so the run can resume once new evidence exists.
-   - In `Delegated` mode, pause at `Status: gaps` whenever blocking questions remain and return only the numbered round; on resume, record the relayed answers verbatim and ask the next dependent round or proceed to Step 5.
-5. **Finalize `<run>/contract.md`:** Ensure all six canonical sections in [workspace](../../modules/workspace/README.md#contractmd-schema) are populated and current with `Status: ready` (preserving the distinction between owner decisions, verified facts, and non-binding notes). Hand off `<run>/contract.md` path and a concise summary (naming any irreversible cross-cutting decision as an ADR candidate for the owner—without editing repository files).
+   - Follow a default unflagged call from available inputs through outputs and failures. Expose wrappers,
+     call-site glue, redundant IDs and unrequested compatibility branches.
+   - Walk real UI flows across frames and breakpoints, legal extremes (lengths, counts, widths), empty, loading,
+     error and denied states. Check design-system tokens, component reuse and `.design/returns.md` when present.
+     Leave component layout and pixel verification to design-to-code.
+   - Separate commitments from observed behaviour. If preserving it would prevent simplification, check who depends on it.
+     Combine compatible decisions. Flag conflicting goals, docs or code. Keep disputed boundaries open.
+     List exclusions and proposed exclusions of unrelated additions in `Explicit Non-Goals`.
+4. **Write a self-contained task** in `Usage / API / UX Contract`. State the goal in the owner's terms.
+   Group confirmed changes by subject, one short point per observable result.
+   Preserve direction, scope, conditions and required data. Show what public callers supply and receive.
+   - Leave research, unchanged background and implementation choices outside. Fold useful sources,
+     design comments, screenshots or internal contracts under the change in `<details>`.
+   - Reopen with notes closed. Check requested changes and acceptance conditions including recovery.
+     Justify each promise by source or necessary consequence. Examples cannot narrow, override or extend rules.
+   - Lead each owner-facing reply with this block verbatim, then open decisions.
+5. **Resolve gaps.** In `Checked Sources & Open Unknowns` separate missing facts from owner choices.
+   Record facts, impact, decision and cheapest settling observation or prototype for each gap.
+   Which confirmed scenario needs a choice? Exclude implementation choices and hypothetical extensions.
+
+   - **Required facts and choices settled:** Check [all six sections](../../modules/workspace/README.md#contractmd-schema) against the draft.
+     Mark `Status: ready` and return draft and contract path without asking to confirm wording.
+   - **Open requirements:** Record unresolved priorities, alternatives, recommendations and trade-offs per affected caller.
+     Ask only about materially different options satisfying confirmed requirements. Compare labeled options
+     on the same case and recommend one with its trade-off.
+     Number independent questions together (`1a, 2b`). Defer dependent questions.
+     Pause on open requirements at `Status: draft` when interactive or `Status: gaps` when delegated.
+     End the turn. Resume with relayed answers.
+
+Update the draft each round. Record verbatim answers, facts and advice separately.
+Never place unconfirmed proposals into `Goal & Settled Requirements`. Keep accepted recommendations and decisions settled.
+Flag irreversible cross-cutting decisions as ADR candidates.

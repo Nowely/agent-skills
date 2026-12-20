@@ -102,12 +102,10 @@ function room(skill) {
   let fm = {};
   try { fm = frontmatter(skill.file); } catch { return ""; }
   const len = (v) => typeof v === "string" ? v.trim().length : 0;
-  const re = reattached(skill.file);
-  const margin = LIMITS.reattached - re.length;
   return `name ${len(fm.name)}/${LIMITS.name}, description ${len(fm.description)}/${LIMITS.description}, `
     + `description with when_to_use ${len(fm.description) + len(fm.when_to_use)}/${LIMITS.listing}, `
-    + `body ${bodyLines(skill.file)}/${LIMITS.bodyLines - 1} lines and ${re.length}/${LIMITS.reattached} `
-    + `characters (${margin} margin), a contents list from line ${LIMITS.preview + 1} of a reference`;
+    + `body ${bodyLines(skill.file)}/${LIMITS.bodyLines - 1} lines and ${reattached(skill.file).length}/${LIMITS.reattached} `
+    + `characters, a contents list from line ${LIMITS.preview + 1} of a reference`;
 }
 
 if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url))

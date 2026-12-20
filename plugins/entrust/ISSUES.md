@@ -9,6 +9,30 @@ and flat distilled `research/*.md` sit under `plugins/entrust/`. Historical `res
 older entries are archived in git history at commit
 [`e9c9038`](https://github.com/Nowely/agent-skills/tree/e9c90386a8e051736c03fa0a21d8eb1a931e8e62/plugins/entrust/research).
 
+## E249. Static critic replies exceeded the return budget in a review pilot
+
+**Observed on isolated Codex app-server sessions.** The return contract in
+`plugin/skills/coordinate/references/briefs.md` asks for at most 3–4 KB in plain Markdown.
+Seven of eight static replies across the four pairs in [the review pilot](research/2026-12-17-critic-ablation.md)
+exceeded 4,096 UTF-8 bytes. A separate static reply using the final 63-word passage was 4,358 bytes.
+All nine reviews received the return contract. The exercise retained complete replies, with no truncation or demonstrated loss at
+handoff. It did not measure routine use.
+
+**Check next.** Establish which limit and unit the receiving workflow actually needs. Compare the
+delivered byte count with the full saved review on a normal handoff. Verify that a shorter return
+still carries the decision, evidence, qualifications and next action before changing the contract.
+
+## E248. Two read-profile typo cases expect a handshake when the CLI rejects the configuration
+
+**Observed on macOS with a prerelease Codex CLI.** The same four of 15 cases in `evals/fidelity.test.mjs`
+failed on `fcb08291` and `ab85f6b3`. Two valid profiles showed the writable-root difference in E247.
+For the two intentionally misspelled keys, the server exited with an unknown-field error before the
+handshake. The test skipped the fixture comparison in both cases.
+
+**Check.** Compare startup and the first response separately for each spelling on supported CLI versions.
+Check `evals/fake-app-server.mjs` against both outcomes. Keep rejection distinct from accepting a profile
+with different permissions.
+
 ## E247. Read-profile writable roots differ between the fixture and Codex CLI 0.177.1
 
 **Observed on macOS.** On both main at `d6fb0f02` and the PR branch, `node evals/fidelity.test.mjs`
@@ -201,19 +225,6 @@ repository's storage rules (distilling into one flat note where mandated).
 
 **Issue text.** Watch `finding 4` (hit in the `Change` session: `rnd/SKILL.md` `## Facts` asking A or B vs Change/Create
 instructions) in upcoming live sessions and fix only if it recurs without fresh-reader over-editing.
-
-## E183. Change sessions previously skipped step-8 reflection; live verification after `retro` extraction is pending
-
-**Evidence, level 3 (historical baseline) & level 1 (current state).** Early Change trials (rounds 8–9 of archived
-`research/2026-11-28-rnd-research/rounds.md`, `Sonnet`, `b3bd76f0`) stopped after the preservation gate without running
-step-9 judges, close-out, or `result.md`, and round 13 (`research/2026-11-28-rnd-dense/r13/process-confirm.md`, `2d5284b`)
-saw a Change session skip the fresh reader and defer the dispositions reader. Since then, step-9 `result.md` and
-`rnd/references/reflection.md` were replaced by standing plan-team approval ([root ADR-0001](../../decisions/0001-agree-subagent-teams-once-and-push-work-continuously.md))
-and mandatory step-8 reflection via [retro `Run`](plugin/skills/rnd/SKILL.md#take-the-steps).
-
-**Issue text.** Verify in a live `Change` session whether `rnd`'s mandatory step-8 `retro` `Run` invocation runs end to
-end without skipping or deferring approved `default` agents (`fresh reader`, `dispositions reader`, `request reader`,
-`auditor`).
 
 ## E165. The card bench blocks two clean builds on a type finding
 

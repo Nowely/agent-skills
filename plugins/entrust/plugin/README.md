@@ -1,10 +1,14 @@
 # entrust
 
-Subagent coordination for Claude Code and Codex. `coordinate` keeps architecture, plans, and synthesis
-in the main model while delegating exploration, batched execution, independent verification, and adversarial
-review to host-native subagents. Adapters run agents the host does not: external Codex agents with per-call
-rights, worktrees, evidence gates and receipts, external Claude agents, and OpenCode workers. `proxy` lets a
-Claude model coordinate the session.
+Subagent coordination for Claude Code and Codex. Choose how the main agent works.
+
+- Use `orchestrate` to keep one engineer on a connected change from design through implementation.
+  Handle small edits directly. Delegate when parallel work saves time or a check would flood the conversation.
+- Use `coordinate` for staged delegation. The coordinator compares designs with a fresh `architect`
+  on material choices and delegates implementation, verification and review.
+
+Adapters support external Codex agents with per-call rights, worktrees, evidence gates and receipts,
+external Claude agents, and OpenCode workers. `proxy` lets a Claude model coordinate the session.
 
 ## Install
 
@@ -24,21 +28,22 @@ codex plugin marketplace add Nowely/agent-skills
 codex plugin add entrust@nowely
 ```
 
-Then invoke `$entrust:coordinate`; it uses Codex's own subagents.
+Invoke `$entrust:orchestrate` or `$entrust:coordinate` to use Codex's own subagents.
 
 ## Skills
 
 | Skill | Started by | What it does |
 | --- | --- | --- |
 | [design-to-code](skills/design-to-code/SKILL.md) | you: `/entrust:design-to-code`, `$entrust:design-to-code`; or an agent given a design or screenshots | builds UI from design references to match them at every frame and adapt between them, every remaining difference explained: a design pack, a script that compares the page with the design in numbers at every frame and checks the widths between for overflow, clipping, overlap and layout changes, a ledger of deliberate deviations, and a before/design/after gallery; experimental |
-| [coordinate](skills/coordinate/SKILL.md) | you: `/entrust:coordinate`, `$entrust:coordinate` | lean coordinator mode: keeps architecture, decisions, and synthesis in the main model while delegating exploration, batched execution, verification, and adversarial review to host-native subagents. It tracks agreed outcomes through handoffs and uses `top` for delegated analysis and code or test changes, `cheap` for mechanical edits |
-| [analyst](skills/analyst/SKILL.md) | the assistant (e.g. `coordinate` after confirmation); or you: `/entrust:analyst`, `$entrust:analyst` | `top`-tier task analysis and requirements framing: gathers codebase facts, stress-tests real API consumer ergonomics or responsive UI/UX flows and missing states, interviews in decision-tree rounds, and persists `<run>/contract.md` |
+| [orchestrate](skills/orchestrate/SKILL.md) | you: `/entrust:orchestrate`, `$entrust:orchestrate` | keeps the main agent on the core change, brings in `analyst` for open requirements and defaults to one fresh review of complexity and behaviour for substantial changes. Uses `top` for engineering judgment and writing code or tests, `cheap` for gathering evidence and running checks |
+| [coordinate](skills/coordinate/SKILL.md) | you: `/entrust:coordinate`, `$entrust:coordinate` | compares design alternatives before approval and tracks agreed outcomes through implementation and independent review. Uses `top` for delegated analysis, design and code or test changes, `cheap` for mechanical edits |
+| [analyst](skills/analyst/SKILL.md) | the assistant via `orchestrate` or `coordinate`, or you: `/entrust:analyst`, `$entrust:analyst` | `top`-tier task analysis and requirements framing. Checks sources, designs, UI flows and API consumers, leads with a draft you can share, and records decisions in `<run>/contract.md` |
 | [proxy](skills/proxy/SKILL.md) | you: `/entrust:proxy <model>`, `$entrust:proxy <model>` | starts full Claude Code execution after confirmation; the host relays messages and replies, with tool activity in the existing journal |
 | [review](skills/review/SKILL.md) | you: `/entrust:review`, `$entrust:review` | proposes a plan for approval before reviewing behavior, necessity, design and tests, with evidence, questions and the smallest clean solution; one reviewer by default, or a coordinator that uses fresh-context helpers per direction and keeps the one map and report: on request, and by default for an agent skill reviewed whole with no previous record to continue, where one more helper reads the skill's meanings. Where its plan can continue a skill's previous whole record, one reviewer reads what changed since. A complete review has a structured report with a connected code map and mechanism costs; incomplete coverage is partial. On request, a complete review can have an interactive HTML view where you mark what to apply |
 | [cleanup](skills/cleanup/SKILL.md) | you: `/entrust:cleanup`, `$entrust:cleanup` | lists what entrust left on this machine and deletes the items you pick by number |
 | [advisor](skills/advisor/SKILL.md) | you: `/entrust:advisor`, `$entrust:advisor` | a standing top-tier advisor for one run, on the host's own models unless you name another; an experiment |
 | [retro](skills/retro/SKILL.md) | the assistant (e.g. `rnd` at a checkpoint or after a run); or you: `/entrust:retro`, `$entrust:retro` | audits a run (`Checkpoint`, `Run`) across hosts, measures an active Claude Code session (`Measure`), and on explicit user request before scanning reads Claude Code sessions plus attached Codex worker rollouts (`Corpus`, not standalone native Codex sessions) |
-| [rnd](skills/rnd/SKILL.md) | the assistant, when you ask to research, evaluate, create or change a skill; or you: `/entrust:rnd`, `$entrust:rnd` | researches or evaluates skills without requiring edits, and develops a skill: one plan you approve before any edit, naming each agent with its tier, values and disagreeing places left to your word, a script that holds the skill to the open format's limits after each edit and lists every line an edit lost, fresh readers of the text and of each answer to that list, and mid-run checkpoints plus post-run audits via `retro`; experimental |
+| [rnd](skills/rnd/SKILL.md) | the assistant for skill development and evaluation, or you via `/entrust:rnd` or `$entrust:rnd` | Diagnoses failures, compares real outcomes and revises skills within agreed guarantees. Can recommend keeping the original. |
 | [claude](skills/claude/SKILL.md) | host-tier resolution (`coordinate`, `advisor`, `rnd`, `retro`, etc.) | in Claude Code, Claude's model tiers, Agent calls, waiting on agents, Workflow; from any host, external Claude agents through `claude -p` |
 | [codex](skills/codex/SKILL.md) | the assistant, in Claude Code, when you name Codex | external Codex agents; why not the official plugin: [why-not-the-plugin.md](skills/codex/references/why-not-the-plugin.md) |
 | [opencode](skills/opencode/SKILL.md) | the assistant, when you name OpenCode or a model it serves | OpenCode workers |
