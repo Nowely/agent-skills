@@ -16,9 +16,16 @@ successful relay entries pointing at the same completed report when the second e
 thread in `RESUME`. This does not establish that the launcher can produce that sequence. A repeated poll
 for one consultation legitimately reuses a path.
 
-**Check next.** Exercise distinct consultations through `advisorBriefs` in `evals/live.test.mjs` with
-a reused report, a fresh continuation report and repeated polls of one invocation. Verify whether the
-upstream protocol rules out reuse before adding a check.
+**Observed in simulated turns.** The [stream comparison](research/2026-12-21-initiative-and-review.md#discovery-with-access-to-sources)
+exercised `advisorBriefs` in `evals/live.test.mjs`. After a refused creation, a successful read of an old report
+can count as another consultation. Requiring every attempted path to be unique also rejects a legitimate
+correction after a failed start on a free path. The current reader also rejects a simulated same-turn relay
+recorded before creation. Whether a supported host produces that ordering is unknown.
+
+**Check next.** Distinguish a successful creation and its own completed relay from a repeat poll. Preserve a
+new consultation in the same thread, a corrected start on a free path and recovery of a damaged return.
+Waiting followed only by reading status cannot establish a completed relay. Matching only metadata can accept
+different answer text. Check the real host's recorded handback format before enforcing a particular rendering.
 
 ## E249. Static critic replies exceeded the return budget in a review pilot
 
@@ -83,9 +90,12 @@ whose backticks close on their line stands. The review v3 run on rnd at `ff7fa5b
 apostrophe or a backtick, while review v3 was frozen for the run; its record cites each witnessed line as a witness
 of its own.
 
-**Issue text.** A multi-line witness that `report.mjs witness` wrote from the saved diff must pass `check`. Compare a
-quote of several lines line by line, or join the file's lines with the newline the quote keeps, and add a case with an
-apostrophe and one with a code span across a line break.
+**Issue text.** A multi-line witness copied by `report.mjs witness` must pass `check`, including an apostrophe in
+prose and a code span across a line break. [One tested approach](research/2026-12-21-initiative-and-review.md#second-offline-diagnostic)
+accepts exact full lines over the cited range and keeps the existing comparison otherwise. Matching independent
+line fragments can lose an intervening word. Inserting a newline into the shared comparison can reject a valid
+single-line rendering. Cover both neighboring cases, check that a quote was actually inspected, and keep the
+rules for partial quotations separate from the generator fix.
 
 ## E243. A typo fixed in a word of three letters or fewer is a lost line to rnd's gate, so a Repair of it becomes a Change
 
@@ -178,6 +188,10 @@ ground.json»; «Не пройдены: `plugins/entrust/research/`»), and the 
 
 **Issue text.** Keep "answered by the record" apart from "read": count a statement of what was not read as answered,
 and let the page say how many citations were read and how many were only named.
+
+**Observed at the default limit.** With 2,000 accounted-for citations, one additional unaddressed citation
+outside the sample did not change the collapsed heading. Raising the limit exposed it. If a fraction is shown,
+make incomplete enumeration visible next to it. See the [limit check](research/2026-12-21-initiative-and-review.md#first-offline-diagnostic).
 
 ## E211. On Windows an npm-installed `opencode.cmd` cannot be started
 
