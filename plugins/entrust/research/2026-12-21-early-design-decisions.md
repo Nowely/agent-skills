@@ -63,3 +63,20 @@ For an asynchronous change, inspect one relevant reversal before its response ar
 Report all assigned tasks, then **reviewed first deliveries requiring a preventable substantive correction initiated by the owner / reviewed first deliveries**, by condition. Count explicit acceptance or substantive feedback. Silence and acknowledgements stay unobserved. Include changes to behavior, public obligations, rule ownership and demonstrated synchronization costs. Separate new information, later preferences, approved reversals and cosmetic cleanup. Track [owner effort](2026-12-17-owner-intervention-baseline.md) across the whole task.
 
 Use the decision trace for the pilot and transfer. They can support a bounded candidate. Require a comparison with lower owner burden and no material loss in behavior or permanent coverage before recommending general adoption. Keep unmatched cases descriptive. Pause on harm or after two informative checks change no decision. If the baseline succeeds, retain that success and mark the extra benefit unknown. Before further research, name the choice the next observation could change. Publish only privacy-reviewed aggregates.
+
+## Calibration and field status
+
+The [record-only calibration](https://github.com/Nowely/agent-skills/pull/197#issuecomment-7915226947) used one previously studied case. An existing mechanism acquired a different responsibility. Counting added components alone would miss the change in behavior for an existing consumer. The mismatch was inspectable before handoff, but the original task had no recorded four-line forecast. We cannot tell whether the proposed comparison would have exposed it.
+
+Keep the pilot instruction above unchanged. The next step is one eligible assignment before the first design decision. No pilot, transfer or comparison has been counted. No archived implementation was rerun.
+
+## Scorecard
+
+| Part | Model and effort | Check | Decision | Distinct finding | Outcome |
+| --- | --- | --- | --- | --- | --- |
+| Direction critic | Astra 6.3 high | Set a success criterion before seeing the protocol, then challenged the timing. | Enroll before both design and editing. | The important choice may precede the first edit. | Adopt |
+| Protocol reader | Astra 6.3 high | Described how to apply the procedure from the text alone. | Exclude work already edited. | The draft left that case ambiguous. | Adopt |
+| Request reader | Astra 6.3 high | Matched requests to evidence and checked publication receipts. | Label the accounting cutoff. | The observed preparation cost cannot price a future pilot. | Adopt |
+| Sealed self-assessment | Astra 6.3 xhigh | Recorded scope, claims and limits before the audit. | C1–C4 hold. Answers 1–6 partially supported, 7 holds. | The record cannot establish how cheap a timely alternative would have been. | Adjust |
+| Two-step auditor | Terra 6.1 medium | Checked a limited record before reading the self-assessment. | Keep the outcome open. | The record confirmed the counts but could not independently verify the technical history or every role's reasoning. | Adopt |
+| Privacy readers | Terra 6.1 medium | Checked outgoing text. | Retain only the general mechanism and aggregate results. | A combination of details could identify the original example. | Adopt |
