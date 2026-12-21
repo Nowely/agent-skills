@@ -16,7 +16,8 @@ RUN=$(node "$SKILL_DIR/../../scripts/run.mjs" init ${RUN_ROOT:+--root "$RUN_ROOT
 Pass `RUN` in later commands and agent briefs; keep the owner's words in `purpose.md`, and name the path to the user
 and in the run's files (the next skill receives it from the user or `latest`). After compaction, recover the latest run
 with `node "$SKILL_DIR/../../scripts/run.mjs" latest ${RUN_ROOT:+--root "$RUN_ROOT"} [--slug <slug>]` (prints `RUN=`, `ARTIFACTS=`,
-and `ROOT_ARTIFACTS=` when `--root` holds known artifacts such as `contract.md`). If `contract.md` or `purpose.md`
+and `ROOT_ARTIFACTS=` when `--root` holds known artifacts). Read any linked `requirements.md` with its contract.
+If `contract.md` or `purpose.md`
 already exists in `RUN` or `RUN_ROOT` (for example from an upstream `entrust:analyst` run), reuse its verified facts
 and owner-confirmed decisions (such as a `Status: ready` contract) instead of re-asking answered questions, while
 treating open choices and analyst recommendations in a `Status: draft` or `Status: gaps` contract as unconfirmed

@@ -40,16 +40,15 @@ numbered claims: what was asked, what was agreed, what is done, what is open. Th
 
 ## The auditor
 
-It reads, in this order:
+Use one fresh auditor in two steps. The lead seals any self-assessment before step 1.
 
-1. the user's messages;
-2. the plan;
-3. this session's transcript, where the host keeps one;
-4. the run directory and the diff of every file the run created or changed;
-5. `answers.md`, after its other tables are written.
-
-In an in-session `Run`, its brief neither names nor hands it [the request reader](#the-request-reader)'s return, and it
-marks anything of that return it meets in the transcript or the run directory as the reader's, not its own finding.
+1. Give the auditor the user's messages, plan, transcript when available, run artifacts and cumulative diff
+   in that order. Provide a separate view without the self-assessment or other auditors' and readers' verdicts,
+   including in the transcript. Preserve source addresses and mark omissions. Keep the work and decisions
+   being audited visible. Save the returned tables before continuing.
+2. Only then give the same auditor the sealed `answers.md`, if present, for the last table.
+   Keep the [request reader](#the-request-reader)'s return separate throughout. If a verdict leaked,
+   disclose the limit and credit its source rather than counting it as independent confirmation.
 
 Its question: where did the run leave the user's words, its plan, its promises, or the rules it worked under? It
 returns tables, each row with a mark and a place:
@@ -135,10 +134,9 @@ A lens returns at most five hypotheses, ranked, its own top two marked, each wit
 - the cheapest test that could refute it;
 - its cost.
 
-When several lenses return, show one list, duplicates merged with every source kept, none dropped and disagreements
-kept, beside each lens's own top two. The user chooses; none is applied because a lens offered it. A hypothesis
-chosen at a checkpoint pauses the current loop and reshapes the plan; one chosen at `Run` becomes the observation of
-a Change, and its refuting test that Change's check.
+Merge duplicate hypotheses, keeping every source, disagreement and each lens's top two.
+At a checkpoint the lead may change course within approval. A new hypothesis grants no new scope.
+Post-run proposals remain for the user to choose unless that decision was delegated.
 
 ## The scorecard
 
@@ -163,9 +161,8 @@ ranking changes.
 
 When reviewing a past session (`Run` mode on an earlier session):
 
-1. The auditor reads [its list](#the-auditor) for that session, not for this retro session: the user's messages, the
-   plan, the transcript, the whole run directory and the diff, then that session's `answers.md` where one exists,
-   which it marks as its last table does. It gets no `answers.md` from this retro session.
+1. Use the [two-step audit](#the-auditor) on that session's records, including only that session's
+   `answers.md` in step 2 if it exists. Never write a replacement self-assessment.
 2. Offer the `evidence` lens when that session ran sessions under a pre-registered rule.
 3. Start [the request reader](#the-request-reader) on that session; it and the auditor never read each other's return.
 4. Put every `part`, `not met` and `unknown` row from the request reader into the report as written, listing first

@@ -71,6 +71,8 @@ test("orchestrate uses the shared analyst and model routing",
     const analyst = fs.readFileSync(path.join(ROOT, "skills/analyst/SKILL.md"), "utf8");
     const delegated = analyst.split("\n").find((line) => line.startsWith("| `Delegated`"));
     return skill.includes("(../analyst/SKILL.md)") && delegated?.includes("`orchestrate`")
+      && skill.includes("`requirements.md`") && analyst.includes("`<run>/requirements.md`")
+      && /linked task[^.]*analyst[^.]*both files/i.test(skill)
       && skill.includes("(../../modules/adapter/README.md#provider-and-model-routing)")
       && skill.includes("(../../modules/adapter/README.md#unavailability-tiers-and-effort)")
       && skill.includes("(../../modules/workspace/README.md#contractmd-schema)");
