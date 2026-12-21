@@ -28,10 +28,13 @@ Use `top` at `high` for engineering and `cheap` at `medium` for extraction and r
 - Assign each coupled change to one engineer before exploring its code.
   That engineer owns discovery, design, implementation and fixes. Continue
   the same agent on revisions. Parallelize independent outcomes.
+  For changes to user steps, state transitions or disputed boundaries,
+  have the engineer follow the [design comparison](../../modules/engineering/README.md#design)
+  through the first working diff. Relay their options and rationale intact.
 - Workers return concise results, risks and evidence paths. Leave logs with them.
-  For substantial work, a fresh reviewer checks the integrated diff and evidence
-  against the request, compares ordinary use before and after across callers,
-  checks relevant pending states and challenges complexity with a simpler alternative.
+  For substantial work, have one fresh reviewer apply the
+  [review cases](../../modules/engineering/README.md#review)
+  to the request, integrated diff and evidence. Send the section or a path they can open.
   The engineer fixes issues. The reviewer rechecks disputes on the final revision.
 - Reconcile the results. Reopen sources or repeat passing checks yourself only
   for a specific gap or dispute. Bring material trade-offs to the owner.

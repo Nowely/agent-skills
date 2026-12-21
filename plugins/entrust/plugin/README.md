@@ -47,7 +47,13 @@ Invoke `$entrust:orchestrate` to use Codex's own subagents.
 | [codex](skills/codex/SKILL.md) | the assistant, in Claude Code, when you name Codex | external Codex agents; why not the official plugin: [why-not-the-plugin.md](skills/codex/references/why-not-the-plugin.md) |
 | [opencode](skills/opencode/SKILL.md) | the assistant, when you name OpenCode or a model it serves | OpenCode workers |
 
-Shared non-skill runtime modules live under `modules/`: [modules/adapter/README.md](modules/adapter/README.md) owns cross-host routing, tier/effort rules, and the shared external launcher (`modules/adapter/agent-run.mjs`, `external.md`), and [modules/workspace/README.md](modules/workspace/README.md) owns shared run workspaces (`modules/workspace/run.mjs`) and command check capture (`modules/workspace/capture-check.mjs`).
+For changes to user steps, state transitions or disputed responsibilities, both modes use the
+[design comparison](modules/engineering/README.md#design). The engineer keeps the original recommendation,
+shows the trade-off on one example and checks the first working change against the plan.
+Independent reviewers and standalone `review` use the same [review cases](modules/engineering/README.md#review)
+to check whether tests can expose a failure.
+
+Shared runtime modules live under `modules/`: [modules/adapter/README.md](modules/adapter/README.md) owns cross-host routing, tier/effort rules, and the shared external launcher (`modules/adapter/agent-run.mjs`, `external.md`), and [modules/workspace/README.md](modules/workspace/README.md) owns shared run workspaces (`modules/workspace/run.mjs`) and command check capture (`modules/workspace/capture-check.mjs`).
 
 Every external run goes through a relay agent that decides nothing: `entrust:relay` in Claude Code, a native
 subagent on the host's smallest model elsewhere, a fresh one for each run of the launcher.

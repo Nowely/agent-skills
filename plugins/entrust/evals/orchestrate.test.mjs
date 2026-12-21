@@ -9,6 +9,7 @@ const { cases: CASES, test } = registry();
 
 const modes = ["orchestrate", "dispatch"];
 const orchestrationPages = modes.map(name => `skills/${name}/SKILL.md`);
+const engineering = "modules/engineering/README.md";
 
 const hostBindings = /\$\{CLAUDE_[A-Z_]+\}|~\/\.claude\b|\b(?:Workflow|SendMessage)\b|\bAgent (?:call|tool)\b|codex\/(?:scripts|schemas)\//;
 // A page may name a host's own tools in a section headed for that host ("### In Claude Code"), and only there:
@@ -40,7 +41,7 @@ for (const name of modes) {
 test("coordination skills and shared modules have no host tool bindings or external-driver paths",
   "a native plan must not depend on a Claude tool name, skill interpolation or external Codex launch",
   () => {
-    const modulePages = ["modules/adapter/README.md", "modules/adapter/external.md", "modules/workspace/README.md"];
+    const modulePages = ["modules/adapter/README.md", "modules/adapter/external.md", "modules/workspace/README.md", engineering];
     const bad = [
       ...orchestrationPages.filter((rel) => hostBindings.test(outsideHostSections(fs.readFileSync(path.join(ROOT, rel), "utf8")).replace(/^## Workflow$/gm, ""))),
       ...modulePages.filter((rel) => hostBindings.test(outsideHostSections(fs.readFileSync(path.join(ROOT, rel), "utf8")))),
@@ -68,6 +69,22 @@ test("every operational link in a coordination skill resolves within an installe
       }
     }
     return bad.length === 0 || bad.join("; ");
+  });
+
+test("engineering handoffs resolve to the installed design and review sections",
+  "independent reviewers must receive the same checks without loading a second workflow",
+  () => {
+    const headings = fs.readFileSync(path.join(ROOT, engineering), "utf8").split(/\r?\n/);
+    const standalone = "skills/review/SKILL.md";
+    for (const page of [...orchestrationPages, standalone]) {
+      const body = fs.readFileSync(path.join(ROOT, page), "utf8");
+      for (const section of page === standalone ? ["Review"] : ["Design", "Review"]) {
+        const target = `../../${engineering}#${section.toLowerCase()}`;
+        if (!body.includes(`](${target})`) || !headings.includes(`## ${section}`))
+          return `${page} cannot reach ${target}`;
+      }
+    }
+    return true;
   });
 
 test("both coordination skills use shared routing and the analyst handoff",
