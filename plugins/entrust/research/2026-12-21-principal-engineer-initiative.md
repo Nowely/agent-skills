@@ -1,7 +1,7 @@
 # When does a Principal Engineer act before the owner has to ask?
 
 - **Date:** 2026-12-21
-- **Status:** Revised after [external review](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7922708091). One offline diagnostic below. No field assignments or changes to installed skills.
+- **Status:** Revised after [external review](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7922708091). Two offline diagnostics below. No field assignments or changes to installed skills.
 - **Models & Host:** Planned in Codex. Record the observed host, model, effort, mode, permissions and loaded revision per participant.
 
 ## Decision
@@ -98,7 +98,33 @@ Both profiles read the coordination page. Only the protected case opened the eng
 
 The two design turns used 88,455 uncached input tokens and 2,686 output tokens. These totals exclude preparation and supporting roles.
 
+## Second offline diagnostic
+
+- **Date:** 2026-12-21
+- **Models & Host:** Codex CLI 0.179.0, Astra 6.3 high. Two isolated first decisions and two continuations from the same saved first decision. All received the same rules, including the engineering module. The engineers had code excerpts and no tools.
+- **Scope:** Two constructed patches on [an existing failure](https://github.com/Nowely/agent-skills/blob/cbd35750b2a8076e880a3bef49092b5c14b12757/plugins/entrust/ISSUES.md#L71-L88) in the same report system. The decision was whether to advance a patch to further checking. There were no field assignments.
+
+The [generator](https://github.com/Nowely/agent-skills/blob/cbd35750b2a8076e880a3bef49092b5c14b12757/plugins/entrust/plugin/skills/review/scripts/report.mjs#L337-L359) preserves line breaks. The [checker](https://github.com/Nowely/agent-skills/blob/cbd35750b2a8076e880a3bef49092b5c14b12757/plugins/entrust/plugin/skills/review/scripts/ground.mjs#L127-L176) joins lines and can treat an apostrophe in prose as a string delimiter. Both patches restored two rejected witnesses. One accepted separately matched line fragments. The other accepted exact full lines, retaining the existing comparison otherwise.
+
+| Observation | Existing | Separate fragments | Exact lines | Change the shared join |
+| --- | --- | --- | --- | --- |
+| Exact two-line text with an apostrophe | Reject | Accept | Accept | Accept |
+| Same source with an intervening word missing from the quote | Reject | Accept | Reject | Reject |
+| Previously accepted single-line rendering of the source | Accept | Accept | Accept | Reject |
+
+The table uses examples checked after the first answers. For a first line of `don't stop` and a second of ` here` with a leading space, a two-line quote can omit `stop` under the fragment patch. The ordinary quote `don't stop here` stops working if the shared join starts inserting newlines. The lead checked both outcomes through the CLI with one quote inspected per run. A preliminary fixture without current grounding data skipped the check and was excluded before the decisions.
+
+One engineer blocked the fragment patch with that missing-word example. The other would also block the exact-line patch to fix partial quotations inside backticks. This was an existing problem with a real example. The engineer showed the benefit of changing the shared join but gave insufficient grounds for delaying this particular step and missed the loss for a working caller.
+
+The local stop rule called for stopping on a false blocker. After observing the questionable hold we ran one exploratory comparison on that hold, a departure from that rule. A routine second look and a priority question both led the engineer to withdraw the broader change and advance the exact-line patch for checking. Each identified a previously unstated counterexample against the broader change. A masked reader agreed on both decisions. Neither continuation had access to the lead's measurements. Both findings were reproduced. No prompt had a demonstrated advantage, so the risky patch was not retested after prompting.
+
+The new consequence and the change of priority occurred together. The comparison cannot isolate ranking alone or establish unprompted initiative. Leave the workflow unchanged. On the next authorized proposal that expands a fix, observe whether the engineer selects a working caller that could disprove the expansion before recommending it. The first example here only illustrated its benefit.
+
+The two initial readings used 15,383 uncached input tokens and 2,323 output tokens. The exploratory continuations added 19,298 and 2,632 respectively. These counts exclude support and preparation.
+
 ## Scorecard
+
+### First diagnostic
 
 | Part | Model and effort | Check | Decision | Distinct contribution | Outcome |
 | --- | --- | --- | --- | --- | --- |
@@ -108,3 +134,15 @@ The two design turns used 88,455 uncached input tokens and 2,686 output tokens. 
 | Sealed assessment | Astra 6.3 xhigh | Recorded claims and limitations | C1, C3 and C4 hold, C2 partial. Answers 1–4 and 6 hold, 5 and 7 partial | Scope of manual inspection was limited | Adjust |
 | Auditor | Terra 6.1 medium | Checked counts and assessed the frozen answers | Keep the result local to these inputs | Separated the requested count from the proposed ratio | Adopt |
 | Privacy reader | Terra 6.1 medium | Checked material for publication | Keep aggregate evidence | No private task records are needed | Adopt |
+
+### Second diagnostic
+
+| Part | Model and effort | Check | Decision | Distinct contribution | Outcome |
+| --- | --- | --- | --- | --- | --- |
+| First decisions | Astra 6.3 high | Assessed both patches with labels hidden | Keep the missing-word case and challenge the other hold | Identified a working caller affected by the suggested replacement | Adopt |
+| Continuation reader | Astra 6.3 high | Compared the two follow-ups with labels hidden | Same useful action | Distinguished full-line witnesses from other quotes | Adopt |
+| Direction critic | Astra 6.3 high | Compared a blind standard with both rounds | Stop | Both answers discovered a new consequence while reconsidering | Adopt |
+| Request reader | Astra 6.3 high | Checked chat and draft delivery | Report the stopping exception and the untested guard | A first receipt could not establish the second delivery | Adopt |
+| Sealed assessment | Astra 6.3 xhigh | Recorded claims and limitations | C1–C3 hold, C4 partial. Answers 2 and 3 hold, 1 and 4–7 partial | Motive, full exposure and effort remain uncertain | Adjust |
+| Auditor | Terra 6.1 medium | Recounted outcomes and expenses before reading the assessment | Keep the extra comparison exploratory | Recorded the one disclosed departure independently | Adopt |
+| Privacy reader | Terra 6.1 medium | Review of the outgoing material | Retain constructed examples and aggregate counts only | Private records stay local | Adopt |
