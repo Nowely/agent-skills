@@ -1,7 +1,7 @@
 # When does a Principal Engineer act before the owner has to ask?
 
 - **Date:** 2026-12-21
-- **Status:** Revised after [external review](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7922708091). Two initial diagnostics below and a [follow-up on design and review](2026-12-21-initiative-and-review.md). No field assignments or changes to installed skills.
+- **Status:** Revised after [external review](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7922708091). [Next experiments](#next-experiments-after-the-implementation-review) planned after the [follow-up on design and review](2026-12-21-initiative-and-review.md). Two initial diagnostics are recorded below. No field assignments or changes to installed skills.
 - **Models & Host:** Planned in Codex. Record the observed host, model, effort, mode, permissions and loaded revision per participant.
 
 ## Decision
@@ -9,6 +9,36 @@
 Can the responsible engineer obtain decisive evidence, act on the right risk before another change depends on it and leave the owner less work? Principal Engineer describes judgment within the existing role. Keep the engineer accountable for the choice even when someone else gathers evidence.
 
 Two hypotheses drive the study. Architecture and UX are settings for evidence discovery. Prioritization concerns what happens once evidence is available. Requirements are an input check. Maintenance is a delayed outcome. Observe both hypotheses on the same ordinary tasks, then test one change at a time.
+
+## Next experiments after the implementation review
+
+The [cycle review](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7926870223) and [structural alternatives](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7927011026) suggest testing where an engineer takes on extra work. The goal is to prevent an unnecessary responsibility before first delivery while preserving required outcomes and avoiding extra owner decisions. Score prevention and later correction separately. The following comparisons are planned.
+
+### 1. Find the first avoidable commitment
+
+[The consultation example](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7926617807) grew by 199 net lines outside the test file and 296 in it. The recommendation already included a consultation's own report, actual continuation of the thread and activity during the pause. The exercise treated that plan as approved. Only a duplicate model check is clearly redundant so far.
+
+Start with the saved copy, without new model runs. Trace one responsibility through the request, design, approval, handoff and code. Does the checker need to match all nine status lines itself given [the adapter's confirmation and recovery behavior](../plugin/modules/adapter/external.md#4-read-the-result)? Try removing or substituting that check. Reject a wait followed only by status. Preserve recovery of a damaged return. Keep the 15 scored outcomes, including seven later additions, separate from four unresolved cases. Map the guarantees in the 39 author checks before claiming equivalence. If no material avoidable work is established, use this case for calibration only.
+
+Choose one first pair where the mistake could have been avoided.
+
+- **Plan or handoff.** If the commitment appeared before approval, separate the engineer's proposal from confirmed outcomes. If the recipient instead lost a decision, test delivery of the same decision. Never remove an actual approval.
+- **Implementation (1A).** Compare ordinary delivery with a short statement of obligations and deferrals in the existing plan. Freeze the first working diff. Restore any protection required by a real caller or contract. Split implementation into two turns only if the stated boundary was ignored.
+- **Review (1B).** On an identical diff compare ordinary review with tracing disputed additions to a requirement or reachable failure. If the patch still defines the target, have a reader sketch necessary behavior before seeing it. Match turns with an early-exposure control. Verify proposed removals in code.
+
+Protect [warning recovery](2026-12-21-second-design-pass.md#what-changed-on-the-same-input) with the policy explicit in the control. The prior study preference was not a settled product requirement. Track code, tests and added duties separately. No line ceiling or removal quota.
+
+### 2. Test the evidence
+
+- **4A–D.** Check actual module exposure separately from judgment. On a missed UI consequence try a broader trigger before duplicating guidance. With access fixed, test a target and a working sibling on the quote case. If the caller was missed, try a read-only inventory. If a risk was seen but deferred, record the potential loss and what would disprove it before blocking work.
+- **3A–B.** Start by checking the intended assertion against the original behavior or a disabled guard. If a gap remains, try two faults chosen from the contract before reading earlier findings. Require success on working code. The six known faults are calibration only. Try a separate scenario author only on a surviving gap.
+
+### 3. Challenge the feature and preserve the decision
+
+- **2A–B.** Trace the trigger, state, visible outcome and next available action. Try the existing route without the proposed mechanism. Use a blind alternative only on a miss. Include a control where removal breaks a required recovery action.
+- **5A.** Test a decision revised across turns in each coordination mode. Accept the retired path and catch a regression for the unchanged caller. Only after a loss, reference the current decision, superseded scope and exclusions from the same authoritative source.
+
+Use the [comparison and adoption rules](#score-and-stop). Screen with a single matched pair and a protected neighbor. A cheap check of saved exposure records may run alongside the first audit. Combine only distinct verified gains and measure the incremental benefit. Two failures close the intervention too. Test a new explanation only with new evidence. Replays do not count toward the two independent new tasks.
 
 ## Establish the baseline
 
