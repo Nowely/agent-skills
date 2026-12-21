@@ -23,6 +23,8 @@ The analyst updates one `requirements.md` in the run workspace. The contract poi
 
 In the [handoff study](../research/2026-12-20-delivery-retrospective.md) a lead rephrased an available draft and a detail disappeared. A shared document preserved that detail on one replay. Shorter replies and better decisions are separate questions.
 
+The [candidate checks](../research/2026-12-20-release-candidate-checks.md) restored all 18 local references across three copied tasks. When the owner could not open the file, the chat reply preserved the visible wording but omitted folded sources.
+
 ## Revisit When
 
 Reconsider if recipients repeatedly cannot reach the linked document, a copied contract loses the task, or owners still need to reconcile conflicting descriptions.

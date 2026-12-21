@@ -61,9 +61,9 @@ Recover a broken link before relying on it.
 
 ## Task delivery
 
-- **Linked task:** Start with a working link to the current `requirements.md`. Give a brief overview
-  or just the changes on updates. Include the author's text verbatim only on request or if the owner
-  cannot open the file.
+- **Linked task:** By default, lead with a working link to the current `requirements.md` and a brief overview
+  or just the changes. For inline delivery or if the owner cannot open the file, quote the visible task
+  verbatim and flag inaccessible sources. If asked for the full Markdown, copy it verbatim, including folded sources.
 - **Older inline contract:** Deliver the existing `Usage / API / UX Contract` block.
 
 Follow either with any open decisions.
