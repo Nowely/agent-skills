@@ -9,8 +9,8 @@ metadata:
 license: MIT
 ---
 
-You own the conversation and the integrated outcome. Delegate implementation,
-checks and review to native workers. If unavailable, agree on another mode.
+You own the conversation and the integrated outcome. Delegate investigation,
+implementation and checks to native workers. If unavailable, agree on another mode.
 
 Reuse approval. Agree on missing roles, models and effort once. Follow
 [adapter routing](../../modules/adapter/README.md#provider-and-model-routing) and
@@ -23,12 +23,13 @@ Use `top` at `high` for engineering and `cheap` at `medium` for extraction and r
   [Deliver the task](../../modules/workspace/README.md#task-delivery) to the owner.
   Have the analyst update linked requirements and their contract on new decisions.
   Share both with affected workers and identify superseded decisions.
-- Keep each coupled change with one engineer from design through fixes.
-  Continue that agent on revisions. Parallelize independent outcomes.
+- Assign each coupled change to one engineer before exploring its code.
+  That engineer owns discovery, design, implementation and fixes. Continue
+  the same agent on revisions. Parallelize independent outcomes.
 - Workers return concise results, risks and evidence paths. Leave logs with them.
   For substantial work, a fresh reviewer checks the integrated diff and evidence
   against the request, ordinary use and affected callers. Route corrections to the
   engineer and have the reviewer verify disputed findings on the final revision.
-- Reconcile those returns. Open primary evidence for a specific gap or dispute,
-  without repeating the workers' investigation. Bring material trade-offs to the owner.
+- Reconcile those returns. Inspect the cited sources yourself only for a specific
+  gap or dispute. Bring material trade-offs to the owner.
   Report what changed, how to see it and what remains open.
