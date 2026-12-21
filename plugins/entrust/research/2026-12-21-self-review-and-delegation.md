@@ -57,9 +57,25 @@ All five deliveries passed in both new runs, with eleven targeted mutations dete
 
 **Decision.** Keep dispatch explicit. The new comparison supports using existing evidence to avoid repeating the same checks. There was no wall-time saving over direct work. One run per revision cannot isolate the effect of any single sentence or predict an owner's actual workload.
 
+## Native delegation on three archived tasks
+
+[Three later pairs](https://github.com/Nowely/agent-skills/pull/195#issuecomment-7912924828) used the [same candidate](https://github.com/Nowely/agent-skills/tree/a222bec4998dafcb28b007c20df583ec441f4065/plugins/entrust/plugin/skills) with GPT-6.3 Astra high for each role. Both modes had a separate native reviewer on request. Each task had one run per mode. We saved the plan, first implementation, reviewed version and response to a changed requirement.
+
+Each cell compares direct work with dispatch, in that order. Lead peak includes cache. Team input excludes cache. Time sums the four turn intervals, excluding the manual input check.
+
+| Task | Lead peak, tokens | Team input, tokens | Seconds |
+| --- | ---: | ---: | ---: |
+| Visual change | 29,704 → 24,514 | 43,853 → 55,629 | 170 → 222 |
+| Shared API | 57,837 → 34,260 | 97,552 → 128,290 | 229 → 347 |
+| Form recovery | 70,599 → 44,772 | 92,246 → 158,889 | 365 → 530 |
+
+Dispatch lowered peak lead input by 17.5–40.8% at 26.9–72.2% more team input. Both modes met the main requirements on these local slices. They interpreted an unspecified visual boundary differently. Only the delegated team's tests caught [a timestamp substitution](https://github.com/Nowely/agent-skills/pull/195#issuecomment-7912498400). Its engineer also handled [a failed refresh with cached data](https://github.com/Nowely/agent-skills/pull/195#issuecomment-7913228111). The latter was an inherited issue reproduced with a local query observer and simulated responses. On that last revision the reviewer completed a check and sent a message before the lead replied. The session ended before a separate final review report could be verified.
+
+These comparisons show a trade-off in lead context and team cost. They cannot establish general quality parity, how often agents initiate review or a reduction in owner corrections.
+
 ## Cost and remaining evidence
 
-Through the pre-audit cutoff, 38 laboratory contexts used 1,845,726 uncached input tokens and 146,570 output tokens. Lead and support contributed 607,077 and 127,467 more, for a measured 2,452,803 input and 274,037 output. Branches count only the increment from their source thread, including the cost of loading history. These counts exclude completion of the audit and publication. They describe research overhead across multiple experiments.
+In the earlier self-review and relay study, 38 laboratory contexts used 1,845,726 uncached input tokens and 146,570 output tokens. Lead and support contributed 607,077 and 127,467 more, for a measured 2,452,803 input and 274,037 output. Branches count only the increment from their source thread, including the cost of loading history. These counts exclude completion of the audit and publication. They describe research overhead across multiple experiments.
 
 No evidence for a reliable rate of unprompted fixes, a reduction in owner time across five to ten actual tasks or the effect of human review before implementation. Delegating a decision supplied no human rating. Record first delivery, initiator of each correction, protected behavior and changed requirements separately before revisiting those claims.
 
