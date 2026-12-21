@@ -3,7 +3,7 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
-## Unreleased
+## 0.66.0 — 2026-12-21
 
 - Use `dispatch` for long tasks when you want the lead to coordinate decisions and hand implementation and checks to subagents. The existing `orchestrate` mode still keeps the lead on the core change.
 - `orchestrate` and `dispatch` now ask reviewers to check what users can see or do while a response is pending. `review` includes this in its behavior checks.
