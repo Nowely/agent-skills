@@ -1,7 +1,7 @@
 # Can an engineering workflow improve the first patch and the next change?
 
 - **Date:** 2026-12-21
-- **Status:** Pilot protocol, frozen before the comparison. No changes to installed skills.
+- **Status:** Pilot closed. The protocol below preceded the [results](#pilot-results-2026-12-21). No skill change.
 - **Models & Host:** Prior work used Codex with GPT-6.3 Astra high for engineering and GPT-6.1 Terra medium for selected evidence checks. Proposed roles below.
 
 ## Decision
@@ -68,3 +68,38 @@ Use a focused slice with two real consumers and a fast check. Five to ten files 
 Use GPT-6.3 Astra high for engineering and judgment, GPT-6.1 Terra medium for extraction, audit and privacy. The participant ceiling is 155,000. Track operational work separately within the 200,000 total. Unused participant capacity may cover overhead after the relevant role finishes. Protect equal author budgets and the remaining review and maintenance allocations. Narrow the task before launch if necessary. Reserve time for review before assigning follow-ups. Report unfinished comparisons as inconclusive. Include the H12 receipt check and any bounded H16 diagnostic in the total. Estimate separate H10 trials and a transfer pair before expansion.
 
 Verify actual model, effort, version, isolation and received inputs before scaling. Record the lead's intended next action before fresh direction criticism. At each stop, review open goals and the cheapest useful alternative. Finish with separate request reading, two-stage retrospective and privacy review. Publish the ordinary call before and after, decisive code changes, protected case, costs, disagreements and unresolved questions. Keep raw material private.
+
+## Pilot results, 2026-12-21
+
+**Decision.** Stop H11-struct. Keep the existing workflow. The ordinary author already proposed a common parser. Recording ownership made one planning step observable but showed no architectural advantage. H13 has one unfinished submission. I proposed a reminder before checking whether an ordinary engineer already traced ownership. That made observability look like an improvement. No permanent form, new instruction or transfer trial follows from this result.
+
+**Screen and setup.** We reproduced the [mistyped heading in #160](https://github.com/Nowely/agent-skills/issues/160) using the [pre-fix scripts](https://github.com/Nowely/agent-skills/tree/143f9bf00f04bfa59de62629cc07e0593f86cdc8/scripts). Both the repository checker and the release commands accepted the wrong heading. The generated notes lost the second bullet. A dirty test repository initially made verification fail even for valid input. We fixed the fixture and repeated the controls before either author started.
+
+Two isolated Codex authors read the same reconstructed task, V5.1 and Entrust 0.65.0. The task covered rejection before writing, valid earlier releases and fenced examples in the introduction. B supplied four JSON fields with seven checked source locations in place of a free-form first plan. We saved each response outside the editable project and checked it before allowing the first product edit. This tests the isolated planning procedure. No installed skill changed.
+
+| Observation | A, ordinary plan | B, source map |
+| --- | --- | --- |
+| First submission | Shared parser, separate version-prefix lookup | Same design, shared read helper for two commands |
+| Functional outcome | Four paths rejected the typo at line 9, valid controls passed, 9/9 release tests | Same |
+| Predicted follow-up | Update validation and lookup | Update validation and lookup |
+| Maintenance | Stopped after edits at 20,024 uncached input tokens, before submission | Completed at 17,779 |
+| Independent checks on files left on disk | 10/10 release tests, follow-up checks passed | Same |
+
+**What distinguished the designs?** We chose bracketed historical versions before work began, withholding the other candidate, a version prefix. Writers of new headings still had to use the old format. In both first patches the parser could accept a new title while a separate prefix check would miss the release. Both maintainers used one version reader in the two places. The masked reviewer found no difference in necessary coordination. Normalizing within either parser might also suffice if consumers accept a normalized title. Do not equate edited sites with minimum required edits. The reviewer judged the available code. Passing checks on an interrupted snapshot do not complete H13.
+
+**Separate diagnostic (H16).** In the [archived catalog](https://github.com/Nowely/agent-skills/pull/195#issuecomment-7902045339), removing a filter from a copy instead of the original array preserved both continuation requests' original filter. The caller still received an empty array. Both orders reproduced the result with identical settled fixture output. This isolates a mutation on one local path. It establishes no benefit from the planning intervention.
+
+The five comparison contexts consumed 114,750 uncached input tokens and 25,340 output tokens. Charges use the last cumulative reading per context, excluding the lead and separate assessment work. The maintenance cap was enforced on reported updates and overshot by 24 tokens. Narrow tests ran against local fixtures. There was no full marketplace run on the historical slice, real release, live owner acceptance or independent transfer task.
+
+**Budget breach.** At the first audit checkpoint measured input including coordination reached 209,724 uncached tokens against the 200,000 ceiling. Of those, 94,974 were outside the five comparison contexts. The first audit alone accounted for 20,829 at that reading. The lead checked usage after the pass instead of bounding what the auditor could read. Trials stopped. The count excludes subsequent closeout, including final reporting. Do not infer savings. For a strict cap, bound the evidence packet before delegation and reserve capacity for closeout.
+
+## Scorecard
+
+| Part | Evidence and decision |
+| --- | --- |
+| Direction critics, Astra high | Screen on a real failure. We used historical evidence to avoid selecting only failed controls. The second critic supported stopping without transfer. |
+| Masked reviewer, Astra high | Judged first patches before seeing the change. The two designs required equivalent coordination under the same title semantics. |
+| Request reader, Astra high | Asked why a reminder was proposed. The ordinary plan exposed the mistaken assumption. Publication was pending at review time. |
+| Auditor, Terra medium | Confirmed five usage counts and test outcomes. One prior finding overlapped the sealed answers, the interrupted submission. Did not independently verify operational costs. |
+| Sealed answers | State claims 1, 2 and 4 held, 3 was partial. Reflections 2 and 4 were partial, the others held. The budget overrun was detected after sealing. |
+| Privacy, Terra medium | Keep study artifacts outside the repository. Publish distilled observations only. |
