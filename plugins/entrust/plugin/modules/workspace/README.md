@@ -57,7 +57,7 @@ Canonical header status: `Status: draft` (initial framing, interactive pause bef
 Read the linked task with the contract. It inherits the contract's status and provenance.
 Recover a broken link before relying on it.
 
-**Consumer handoff rule:** Preserve `Status` and provenance across every consumer (`orchestrate`, `design-to-code`, `review`, `terse`). Verified facts (with citations) may be relied on when checking existing behavior, and verbatim owner-confirmed decisions are binding for their stated scope. Unconfirmed recommendations, assumptions, and open choices in `Status: draft` or `Status: gaps` are never binding acceptance criteria. A `Status: ready` contract informs a plan. Implementation still requires the applicable approval.
+**Consumer handoff rule:** Preserve `Status` and provenance across every consumer (`orchestrate`, `dispatch`, `design-to-code`, `review`, `terse`). Verified facts (with citations) may be relied on when checking existing behavior, and verbatim owner-confirmed decisions are binding for their stated scope. Unconfirmed recommendations, assumptions, and open choices in `Status: draft` or `Status: gaps` are never binding acceptance criteria. A `Status: ready` contract informs a plan. Implementation still requires the applicable approval.
 
 ## Task delivery
 
