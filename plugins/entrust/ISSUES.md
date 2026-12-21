@@ -9,6 +9,16 @@ and flat distilled `research/*.md` sit under `plugins/entrust/`. Historical `res
 older entries are archived in git history at commit
 [`e9c9038`](https://github.com/Nowely/agent-skills/tree/e9c90386a8e051736c03fa0a21d8eb1a931e8e62/plugins/entrust/research).
 
+## E251. Adapter status can corrupt a character split across output chunks
+
+**Observed on a local child process.** In `plugin/modules/adapter/adapter-status.mjs`, `runProbe` appends
+each stdout buffer to a string. A probe that split a UTF-8 euro sign across two writes returned a parsed
+JSON field containing replacement characters in place of the sign. This already occurs with sequential
+collection. Frequency on real providers is unknown.
+
+**Check next.** Preserve complete characters across chunks and enforce the output limit on the original
+bytes. Verify a split character and a one-write response yield identical values through `collectStatuses`.
+
 ## E250. Reusing an advisor report path can satisfy the offline consultation check twice
 
 **Observed in a local fixture.** In `evals/lib/advisor-reports.mjs`, `advisorReportProblems` accepted two
