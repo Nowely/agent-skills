@@ -17,19 +17,22 @@ Reuse approval. Agree on missing roles, models and effort once. Follow
 [tiers](../../modules/adapter/README.md#unavailability-tiers-and-effort).
 Use `top` at `high` for engineering and `cheap` at `medium` for extraction and running checks.
 
-- Give workers original sources by reference. Keep decisions distinct from proposals.
+- Link original sources and decisions. Keep proposals separate.
   For open requirements use [analyst](../analyst/SKILL.md) in Delegated mode.
   Relay choices and recommendations. Return answers verbatim to the same analyst.
   [Deliver the task](../../modules/workspace/README.md#task-delivery) to the owner.
-  Have the analyst update linked requirements and their contract on new decisions.
-  Share both with affected workers and identify superseded decisions.
+  When a linked task changes, have the analyst update both files.
+  Update inline contracts in place. Share the [contract](../../modules/workspace/README.md#contractmd-schema)
+  and any linked `requirements.md`. Tell workers what changed, which decisions
+  it replaces and what to recheck.
 - Assign each coupled change to one engineer before exploring its code.
   That engineer owns discovery, design, implementation and fixes. Continue
   the same agent on revisions. Parallelize independent outcomes.
 - Workers return concise results, risks and evidence paths. Leave logs with them.
   For substantial work, a fresh reviewer checks the integrated diff and evidence
-  against the request, ordinary use and affected callers. Route corrections to the
-  engineer and have the reviewer verify disputed findings on the final revision.
-- Reconcile those returns. Inspect the cited sources yourself only for a specific
-  gap or dispute. Bring material trade-offs to the owner.
+  against the request, compares ordinary use before and after across callers,
+  checks relevant pending states and challenges complexity with a simpler alternative.
+  The engineer fixes issues. The reviewer rechecks disputes on the final revision.
+- Reconcile the results. Reopen sources or repeat passing checks yourself only
+  for a specific gap or dispute. Bring material trade-offs to the owner.
   Report what changed, how to see it and what remains open.

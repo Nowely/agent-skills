@@ -23,7 +23,7 @@ This narrows the single-entry-point choice in [ADR-0020](0020-retire-coordinate-
 
 ## Evidence
 
-[The first comparisons](https://github.com/Nowely/agent-skills/pull/195#issuecomment-7907305322) reduced peak lead input by different amounts. Both modes met the tested acceptance conditions. A dispatcher that reread all the worker's evidence gained little on one task. These are bounded observations, with no claim of general savings or fewer owner corrections.
+[The first comparisons](https://github.com/Nowely/agent-skills/pull/195#issuecomment-7907305322) reduced peak lead input by different amounts. Both modes met the tested acceptance conditions. A dispatcher that reread all the worker's evidence gained little on one task. The [follow-up comparisons](../research/2026-12-21-delegation-and-pending-states.md) show how earlier assignment changed the lead peak, team cost and duplicate work. The observed headroom does not establish general savings or fewer owner corrections.
 
 ## Revisit When
 

@@ -84,14 +84,14 @@ test("both coordination skills use shared routing and the analyst handoff",
     });
   });
 
-test("orchestrate routes linked task updates through the analyst",
+test("both coordination modes route linked task updates through the analyst",
   "the lead must keep the linked description and contract in sync",
-  () => {
-    const skill = fs.readFileSync(path.join(ROOT, "skills/orchestrate/SKILL.md"), "utf8");
+  () => orchestrationPages.every(rel => {
+    const skill = fs.readFileSync(path.join(ROOT, rel), "utf8");
     return skill.includes("`requirements.md`")
       && /linked task[^.]*analyst[^.]*both files/i.test(skill)
       && skill.includes("(../../modules/workspace/README.md#contractmd-schema)");
-  });
+  }));
 
 test("retired coordinate and old orchestrate machinery and foreman sections stay absent",
   "the plugin must not keep retired coordination workflows or trigger them from host adapters",
