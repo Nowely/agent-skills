@@ -44,4 +44,5 @@ checks and extracting evidence.
   integrated result. Supply the original goal, agreed constraints
   and acceptance criteria. Ask the reviewer to independently
   compare ordinary use before and after, challenge added complexity
-  with a simpler alternative, then check behaviour and regressions.
+  with a simpler alternative, then check behaviour and regressions,
+  including relevant pending states.

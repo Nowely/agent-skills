@@ -7,7 +7,8 @@ import { ROOT, registry, runCases, summarize } from "./lib/harness.mjs";
 
 const { cases: CASES, test } = registry();
 
-const orchestrationPages = ["skills/orchestrate/SKILL.md"];
+const modes = ["orchestrate", "dispatch"];
+const orchestrationPages = modes.map(name => `skills/${name}/SKILL.md`);
 
 const hostBindings = /\$\{CLAUDE_[A-Z_]+\}|~\/\.claude\b|\b(?:Workflow|SendMessage)\b|\bAgent (?:call|tool)\b|codex\/(?:scripts|schemas)\//;
 // A page may name a host's own tools in a section headed for that host ("### In Claude Code"), and only there:
@@ -24,14 +25,19 @@ const outsideHostSections = (text) => {
   }).join("");
 };
 
-test("both hosts keep orchestrate explicit-only",
-  "host metadata must preserve the user's chosen invocation policy",
-  () => /^disable-model-invocation: true$/m.test(fs.readFileSync(path.join(ROOT, "skills/orchestrate/SKILL.md"), "utf8"))
-    && /^policy:\s*\n\s+allow_implicit_invocation: false\s*$/m.test(
-      fs.readFileSync(path.join(ROOT, "skills/orchestrate/agents/openai.yaml"), "utf8"),
-    ));
+for (const name of modes) {
+  test(`both hosts keep ${name} explicit-only`,
+    "host metadata must preserve the user's chosen invocation policy",
+    () => {
+      const dir = path.join(ROOT, "skills", name);
+      return /^disable-model-invocation: true$/m.test(fs.readFileSync(path.join(dir, "SKILL.md"), "utf8"))
+        && /^policy:\s*\n\s+allow_implicit_invocation: false\s*$/m.test(
+          fs.readFileSync(path.join(dir, "agents/openai.yaml"), "utf8"),
+        );
+    });
+}
 
-test("orchestrate and shared modules have no host tool bindings or external-driver paths",
+test("coordination skills and shared modules have no host tool bindings or external-driver paths",
   "a native plan must not depend on a Claude tool name, skill interpolation or external Codex launch",
   () => {
     const modulePages = ["modules/adapter/README.md", "modules/adapter/external.md", "modules/workspace/README.md"];
@@ -50,7 +56,7 @@ test("the host-boundary check rejects a host-specific command in a native refere
     && hostBindings.test(outsideHostSections("## Run\n\n### In Claude Code\n\nOne Agent call.\n\n## Read\n\nThen the Agent tool.\n"))
     && !hostBindings.test(outsideHostSections("## Run\n\n### In Claude Code\n\nOne Agent call.\n\n### In Codex\n\nA subagent.\n\n## Read\n")));
 
-test("every operational link in orchestrate resolves within an installed plugin",
+test("every operational link in a coordination skill resolves within an installed plugin",
   "installed references cannot rely on the source checkout or a deleted skill",
   () => {
     const bad = [];
@@ -64,19 +70,28 @@ test("every operational link in orchestrate resolves within an installed plugin"
     return bad.length === 0 || bad.join("; ");
   });
 
-test("orchestrate uses the shared analyst and model routing",
+test("both coordination skills use shared routing and the analyst handoff",
   "both ends of the delegated requirements handoff must be discoverable in the installed plugin",
   () => {
-    const skill = fs.readFileSync(path.join(ROOT, "skills/orchestrate/SKILL.md"), "utf8");
     const analyst = fs.readFileSync(path.join(ROOT, "skills/analyst/SKILL.md"), "utf8");
-    const delegated = analyst.split("\n").find((line) => line.startsWith("| `Delegated`"));
-    return skill.includes("(../analyst/SKILL.md)") && delegated?.includes("`orchestrate`")
-      && skill.includes("`requirements.md`") && analyst.includes("`<run>/requirements.md`")
-      && /linked task[^.]*analyst[^.]*both files/i.test(skill)
-      && skill.includes("(../../modules/adapter/README.md#provider-and-model-routing)")
-      && skill.includes("(../../modules/adapter/README.md#unavailability-tiers-and-effort)")
-      && skill.includes("(../../modules/workspace/README.md#contractmd-schema)");
+    const delegated = analyst.split("\n").find(line => line.startsWith("| `Delegated`"));
+    return analyst.includes("`<run>/requirements.md`") && modes.every(name => {
+      const skill = fs.readFileSync(path.join(ROOT, "skills", name, "SKILL.md"), "utf8");
+      return delegated?.includes("`" + name + "`") && skill.includes("(../analyst/SKILL.md)")
+        && skill.includes("(../../modules/adapter/README.md#provider-and-model-routing)")
+        && skill.includes("(../../modules/adapter/README.md#unavailability-tiers-and-effort)")
+        && skill.includes("(../../modules/workspace/README.md#task-delivery)");
+    });
   });
+
+test("both coordination modes route linked task updates through the analyst",
+  "the lead must keep the linked description and contract in sync",
+  () => orchestrationPages.every(rel => {
+    const skill = fs.readFileSync(path.join(ROOT, rel), "utf8");
+    return skill.includes("`requirements.md`")
+      && /linked task[^.]*analyst[^.]*both files/i.test(skill)
+      && skill.includes("(../../modules/workspace/README.md#contractmd-schema)");
+  }));
 
 test("retired coordinate and old orchestrate machinery and foreman sections stay absent",
   "the plugin must not keep retired coordination workflows or trigger them from host adapters",

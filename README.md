@@ -12,7 +12,8 @@ codex plugin list --marketplace nowely --available --json
 ```
 
 Use `$entrust:orchestrate` to keep the main agent on the core change and delegate independent work.
-It uses native Codex subagents. The `codex` skill is the
+Choose `$entrust:dispatch` to keep implementation and checks in worker contexts across revisions.
+Both use native Codex subagents. The `codex` skill is the
 Claude-to-Codex adapter and is not needed for native Codex delegation. The other external-run
 features still depend on that adapter; installing them does not establish native compatibility.
 Install `terse` with `codex plugin add terse@nowely`; its four skills use native host instructions.

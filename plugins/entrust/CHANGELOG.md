@@ -3,6 +3,11 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## Unreleased
+
+- Use `dispatch` for long tasks when you want the lead to coordinate decisions and hand implementation and checks to subagents. The existing `orchestrate` mode still keeps the lead on the core change.
+- `orchestrate` and `dispatch` now ask reviewers to check what users can see or do while a response is pending. `review` includes this in its behavior checks.
+
 ## 0.65.0 — 2026-12-21
 
 - `analyst` maintains one `requirements.md` with relevant images and source links. `orchestrate` links to the updated description, summarizes changes and relays decisions. Ask for inline text to get the same wording in chat.

@@ -1,7 +1,7 @@
 ---
 name: analyst
 description: >-
-  Frame requirements, design reviews, responsive UI/UX and consumer APIs directly or via orchestrate.
+  Frame requirements, design reviews, responsive UI/UX and consumer APIs directly or via orchestrate or dispatch.
   Verify sources, write <run>/requirements.md and record decisions in <run>/contract.md.
   Excludes narrow lookups, codebase explanations, settled UI builds, implementation, planning, diff reviews, audits and skill engineering.
 metadata:
@@ -13,14 +13,14 @@ license: MIT
 
 Read-only repository. No code changes, commits or implementation plans. `<skill-dir>` contains this file.
 Preserve facts, constraints and decisions across compaction in `<run>/contract.md` for
-[orchestrate](../orchestrate/SKILL.md), [design-to-code](../design-to-code/SKILL.md) and [review](../review/SKILL.md).
+[orchestrate](../orchestrate/SKILL.md), [dispatch](../dispatch/SKILL.md), [design-to-code](../design-to-code/SKILL.md) and [review](../review/SKILL.md).
 
 ## Modes
 
 | Mode | Trigger | Execution & user loop |
 | --- | --- | --- |
 | `Interactive` | Main session (direct invocation or open feature/design task) | Address owner directly. Mention once if below `top` and proceed unless paused. |
-| `Delegated` | `orchestrate` | `top`, via parent only. Return status, both file paths, a short change summary and numbered questions with options and recommendations. Budget 3–4 KB for the whole reply. If needed, point to the exact questions in `contract.md`. |
+| `Delegated` | `orchestrate` or `dispatch` | `top`, via parent only. Return status, both file paths, a short change summary and numbered questions with options and recommendations. Budget 3–4 KB for the whole reply. If needed, point to the exact questions in `contract.md`. |
 
 ## Agents
 
