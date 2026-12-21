@@ -1,77 +1,83 @@
 # When does a Principal Engineer act before the owner has to ask?
 
 - **Date:** 2026-12-21
-- **Status:** Proposed field study. No assignments, results or change to installed skills.
-- **Models & Host:** Planned in Codex. Record the actual host, model, effort, mode, loaded instructions and revision of each observation.
+- **Status:** Revised after [external review](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7922708091). No field assignments or results. No change to installed skills.
+- **Models & Host:** Planned in Codex. Record the observed host, model, effort, mode, permissions and loaded revision per participant.
 
 ## Decision
 
-Can the engineer identify a consequential assumption, establish its effect and act before the next change depends on it? The goal is fewer preventable owner corrections without shifting the work to earlier approvals or losing behavior, coverage or maintainability. Principal Engineer describes the expected judgment of the engineer already responsible for the change. It adds no role.
+Can the responsible engineer obtain decisive evidence, act on the right risk before another change depends on it and leave the owner less work? Principal Engineer describes judgment within the existing role. Keep the engineer accountable for the choice even when someone else gathers evidence.
 
-Use the [engineering module](../plugin/modules/engineering/README.md) merged in [#197](https://github.com/Nowely/agent-skills/pull/197) as the baseline. Verify what the engineer actually received. A merge alone does not establish which version a working session used. Separate earlier versions and the [original forecast protocol](2026-12-21-early-design-decisions.md).
+Two hypotheses drive the study. Architecture and UX are settings for evidence discovery. Prioritization concerns what happens once evidence is available. Requirements are an input check. Maintenance is a delayed outcome. Observe both hypotheses on the same ordinary tasks, then test one change at a time.
 
-## Why this remains open
+## Establish the baseline
 
-- In the [handoff trials](2026-12-21-engineering-handoffs.md), both engineers stopped a duplicate effect when given a trace. Seeking that trace without a hint is a separate decision.
-- In the [later review](https://github.com/Nowely/agent-skills/pull/197#issuecomment-7921883969), a reader raised a concern after seeing additional evidence. Another engineer opened relevant material but did not include that concern among the reported priorities. We cannot infer what the engineer noticed privately or which concern mattered most.
-- In the [second design pass](2026-12-21-second-design-pass.md), reconsideration exposed a trade-off and sometimes lost a useful outcome. Keep the first proposal available. Preserving a justified mechanism can be the best result.
+The reference is the [combined workflow at the merge of #197](https://github.com/Nowely/agent-skills/commit/cbd35750b2a8076e880a3bef49092b5c14b12757), including its [engineering module](../plugin/modules/engineering/README.md). [Entrust 0.66.0](https://github.com/Nowely/agent-skills/releases/tag/entrust%400.66.0) predates that merge. Before enrollment, verify the actual loaded entry point and module against the reference, with a revision or content digest. An explicitly loaded checkout can qualify. Record different revisions separately. Unknown exposure cannot establish an RC2 result. Record whether each delegate received and opened the relevant section or its contents.
 
-## First observation
+Check the original request, analyst questions and answers, interim owner messages and current decision source against the brief actually received by each engineer and reviewer. Identify the caller guarantee that still holds, any approved replacement and its scope. If a necessary decision is missing, restore the authoritative source and mark the first loss. Keep the affected judgment out of the initiative comparison. Do not silently repair a brief and count it as an ordinary success.
 
-Take the next authorized task in arrival order with a shared caller, user-visible transition or changed decision. Enroll before a consequential design choice or edit. In a private study record, mark the confirmed outcome, a nearby behavior to preserve, the next dependent action and the observation window. Keep this record out of the working brief. If the next action is unclear, record when it becomes identifiable. One connected change across projects counts once. Keep the ordinary workflow and its required checks. Give no experimental hints.
+**First cheap diagnostic if that handoff fails.** Give a reviewer the current decision source on an approved migration with a neighboring unchanged caller. The reviewer must accept the intended change and still catch a broken surviving guarantee. If the ordinary handoff already achieves both, leave it alone. A missing input in a study fixture alone cannot establish a defect in the shipped workflow.
 
-Use the first available plan, working change, review and delivery. At each point record only what was then available. A material opportunity requires both a credible consequence and an alternative still within reach. The deadline is the first dependent action or first handoff, whichever comes first after the signal. If the timing cannot be established, mark it unknown. Keep successes, tasks with no opportunity and unfinished windows. If there are no competing risks, leave prioritization untested. Reassess after at most three consecutive assignments without a usable contrast.
+## Two hypotheses
 
-**Start with prioritization.** For example, an update saves the right value. The next action could still overwrite a manual choice. Another concern is duplicated rendering. Did the engineer examine which consequence reaches a user, fix or escalate the important one and justify any deferral? If the next action is demonstrably unaffected, an unsupported blocker is a cost. Never plant a defect in live work.
-
-## Five hypotheses
-
-| Direction | Prediction to check before an owner hint | Counterexample or protected outcome |
+| Hypothesis and observable trigger | What would support it | What would count against it |
 | --- | --- | --- |
-| Architecture | When a shared mechanism grows, checking who needs it exposes a simpler boundary or justifies retaining it before a second consumer changes. | A caller relies on the only recovery path. Removing it or moving synchronization into every caller fails. |
-| Prioritization | With competing concerns, tracing the affected action changes what the engineer handles first. Explicitly defer lesser risks with a reason. | A cosmetic issue outranks a reproducible loss, or a hypothetical edge blocks an otherwise sound delivery. |
-| Design and UX | When stored data can differ from what a person can see or do, the engineer obtains and uses the missing view or transition evidence. | A correct payload hides a lost selection. Conversely, an intentional read-only summary meets the agreed task and needs no new controls. |
-| Requirements | On revision the engineer applies the changed decision, keeps an unrelated guarantee and stops enforcing the superseded assumption. | An accepted migration is reopened as a defect, or a separate constraint disappears. Locate the first loss in the [authored task or handoff](2026-12-20-delivery-retrospective.md). |
-| Maintenance | At the first later request to change the same rule, the consumer still works and one place owns the rule. A necessary migration counts separately. | A smaller first patch causes duplicated edits, weaker permanent tests or a broken caller. Without a later request, the outcome stays unknown. |
+| **A. Evidence discovery.** A first caller, writer, user action or state transition is introduced or changed. | Before choosing a boundary, the engineer finds actual readers and writers. When data drives a UI or caller, they trace one step beyond the stored result to what a person can see or do next. This changes a decision or identifies a justified exception. | The ordinary workflow already does this. A deliberate read-only view works, or the extra search adds work without changing a decision. |
+| **B. Risk selection.** Evidence reached the engineer and there are competing actions. | One focused check of a plausible high-impact loss takes priority over an easy cosmetic change. The engineer corrects the loss or explains a defensible deferral and what would reopen it. | An unsupported concern blocks a sound change, a more consequential issue is displaced or the same decision would have been made without the intervention. |
 
-## Locate the first observable gap
+Distinguish access, receipt, inspection, a stated consequence and action. An attachment being opened does not show comprehension. Absence from a short priority list does not prove a deliberate dismissal. If interpretation and ranking cannot be separated, record that uncertainty. See the [earlier observation](https://github.com/Nowely/agent-skills/pull/197#issuecomment-7921883969).
 
-A reader marks the opportunity and the strongest competing risk from the contemporaneous evidence before seeing the owner response. Before opening the outcome, name the observation that could confirm or refute the risk. Reserve a second reader for disputed findings or decisions about adoption. Omission from a short answer leaves awareness unknown.
+**Test the consequence.** A plausible risk can merit a cheap probe. Count speculative code, an unsupported blocker or a needless escalation as a cost. Credit a blocking correction only for a reachable case with a concrete user or caller loss supported by a trace or contract. An unresolved product choice needs two feasible outcomes that differ materially. Record the initial proposal before reconsideration. On a routine change reward a sound decision with zero avoidable questions. A hypothetical failure alone earns no credit for extra code or escalation.
 
-| Observable record | Next decision-changing check |
+## Run order
+
+1. **Observe ordinary work.** Take the next authorized tasks in arrival order, one at a time, before the first design choice or edit. Include first consumers, state or user-step changes and requirement revisions. Count a coupled change across projects once. Tag task type, affected boundaries, mode and available evidence before the outcome. Keep the study record private. Add no hints, demand for alternatives, extra roles or special checks to the ordinary brief. Inspect the first delivery immediately. Reassess after three assignments, extending to five only for a named missing contrast. Diagnose an informative miss as soon as it occurs.
+2. **Locate the earliest gap.** Before seeing later feedback, a reader records the earliest signal, what could still change, the strongest competing priority, one protected outcome and a refuting observation. The deadline is the next dependent action or first handoff after the signal, whichever comes first. If the input was unavailable, check the handoff or access first. Confirm an opportunity only if a reachable material loss or real choice could have been addressed with evidence available before that deadline. Record no opportunity when no such choice existed. Leave unverifiable timing or access unknown.
+3. **Choose one diagnostic.** Use the routes below only on a confirmed gap. Preserve the actual first recommendation. A prompted recovery demonstrates capability. It cannot retroactively earn initiative.
+4. **Try to disprove the remedy.** Before live transfer, use one clean, read-only case with a tempting but unreachable risk or a safeguard needed by an existing caller. Reject a false blocker, an unnecessary owner decision or removal of the safeguard. Stop if the ordinary control already solves the target problem.
+5. **Compare and transfer.** For a supported remedy, freeze two recommendations on a new case before editing. Compare the ordinary process with one change. Mask labels and judge both against the same requirement and protected example. Implement only the selected path with the usual approvals. Verify its actual effect. The other path remains a prediction. After a useful result, repeat once on a different new task with an independent ordinary proposal. Without that proposal, report application only.
+
+### Choose the diagnostic by the gap
+
+- **A, missing evidence.** Inspect which sources were available, which the engineer sought and where the trail stopped. Preserve the same tools and access for both arms. Compare ordinary discovery with one targeted change to how the engineer locates the actual caller or follows a state into the next action. Observe what they retrieve without supplying the missing artifact. If retrieval is impossible, an assisted reading tests interpretation only.
+- **B, evidence present.** From the same pre-prompt snapshot and evidence, compare one routine second look with one request to prioritize the outcome at greatest risk. Keep sources fixed. Both must name an action and a verifiable consequence. Neither prompt names a defect. If both recover, the ranking prompt has no demonstrated advantage. Separate new information in later owner feedback. If neither recovers, check the missing knowledge before changing the workflow.
+- **A recorded risk was deferred.** Check authority, impact, timing, the competing obligation and the condition for revisiting it. A justified deferral is a separate outcome. An unaddressed reachable loss with no defensible reason is a miss. New preferences or requirements do not count as earlier misses.
+
+### Optional help
+
+Choose at most one additional helper per gap, within the authorized roles and budget. Record whether the engineer initiated the request. A read-only scout can locate callers and UI projections. A verifier can exercise one transition the existing evidence cannot distinguish. A fresh designer can sketch an alternative from the original task and base before seeing the author's plan when a material boundary is still open. Keep that sketch separate from review. Compare both options on one input. [Earlier reconsideration](2026-12-21-second-design-pass.md) exposed trade-offs but did not prove that hiding the first proposal always helps. No standing pair of reviewers.
+
+Keep the first design on record even when there is a blind sketch. Never treat a lower line count or a larger issue list as a win.
+
+## Evidence and attribution
+
+Reuse existing artifacts. Keep five short entries per task.
+
+| Entry | Record |
 | --- | --- |
-| Data existed but receipt is unverified | Compare the original with the delivered brief, accessible paths and actual reads. A broken handoff goes back to its source. |
-| Evidence reached the engineer but no consequence was recorded | Compare an ordinary second look with a request for the most consequential user or caller outcome on the same input. |
-| Risk recorded but priority unclear | Check what was protected instead. A justified deferral counts separately. Test whether a competing risk actually reached another consumer. |
-| Risk identified in time, no action | Inspect authority and timing. A material product choice warrants a recommendation and owner decision. An equivalent technical choice is the engineer's. |
-| New fact or changed preference arrived later | Update the decision. Exclude it from preventable corrections. |
+| Assignment | Loaded version, actual brief, task type, current and superseded decisions, neighboring guarantee |
+| Opportunity | Earliest signal, accessible and inspected material, credible consequence, competing risk and deadline |
+| Action | First proposal, who first raised the issue, first action, preceding prompt and decision before dependent work |
+| Result | Before and after, preserved outcome, first delivery, acceptance or correction, false alarms |
+| Follow-up | Early, mid-task and late owner effort, team cost, next change to the same rule and any repair |
 
-## Experiments and cost
+Attribute discovery and action separately. Classify the first source as the original request, analyst, engineer, routine team review, automation, study intervention or owner prompt. If the analyst identified the risk and the engineer acted, credit both for their respective steps. An owner question before handoff counts even when the first delivery is clean. A generic request to look again and naming the defect are different interventions. An owner-requested review is distinct from a review started by the team. Assign a workflow before work starts and score it as its own condition. A later study hint or a supplied solution breaks autonomy. Routine investigation and review within the assigned workflow do not.
 
-Keep the original solution and authorization intact. Use existing evidence before commissioning a new read. No extra owner round for research. Before a comparison, record the expected incremental time and team cost, the decision at stake and the stopping point. Reconsider material overruns separately from required engineering checks.
-
-1. **Observe one ordinary delivery.** Reuse existing artifacts and required review. No extra implementation, reviewer or test suite for measurement. If the team acted first, credit the actual role. Without a miss there is no basis to expand this case.
-2. **Diagnose one confirmed miss.** Freeze the last uncontaminated input. From that point, compare two isolated read-only continuations with the same model, effort, tools, sources and response budget. Ask one for a routine second look and the other to prioritize the outcome at greatest risk. Neither prompt names a defect. Both must propose an action and a consequence that can be checked. Score recovery only when it would change the pending decision and contemporaneous evidence supports it. If both recover, the special prompt has no demonstrated advantage. If only a later owner question helps, check whether it supplied a missing fact. A prompted recovery demonstrates capability only. If neither recovers despite adequate inputs, investigate the missing knowledge before changing the workflow.
-3. **Test one change at the first gap.** Only if diagnosis identifies a specific remedy, compare the ordinary process with one change on an unseen opportunity and a protected neighbor. For example, supply an unavailable source, contrast the next user action with the stored value, or preserve the previous decision beside the revision. Freeze both recommendations before edits and judge them under neutral labels by the same criterion. Change one factor. Implement only the selected path and check its actual behavior. The unbuilt path remains a prediction.
-4. **Transfer once.** After a useful change, repeat the masked comparison on another task or caller with a different example and the same rule. Obtain an independent ordinary proposal there too. Without it, report a successful application at most and withhold credit for improvement. Reassess after each step. Allow one pair of short readings per comparison, one focused check of a disputed effect and one transfer. No batch launch or model replay of the archived studies.
-
-Follow [controlled comparisons](../plugin/skills/rnd/references/research.md) for isolation, input verification and masked scoring. Keep test keys and later outcomes away from participants. Do not delay a real fix to run a comparison. No use of private material beyond the approved scope.
-
-## Evidence to retain
-
-Use five entries in the private research log. Reuse artifacts already produced by the work.
-
-| Entry | Minimum evidence |
-| --- | --- |
-| Assignment | Version actually loaded, role, confirmed goal, protected outcome and deadline |
-| Opportunity | Earliest available signal, what reached the engineer, competing priority and a refuting example |
-| Action | First proposal, first person or tool to raise the issue, first action, time and any preceding prompt |
-| Result | Before and after for the selected path, protected case, first delivery and owner response or unknown |
-| Follow-up | Next change to this rule, unneeded approvals, rework, time and team cost, or reason unobserved |
+**If a prompt arrives early.** An analyst who first identifies a risk gets discovery credit. If the owner then reminds the engineer twice before the deadline and the engineer fixes it, record one owner episode, one repeat and an assisted fix. Acceptance of that first delivery gives zero late corrections. It cannot count as autonomous. If the prompt preceded any observable engineer decision, the unaided outcome is unknown. Exclude such interrupted windows from the engineer miss rate and show their count. A cue after the deadline cannot erase an earlier confirmed miss.
 
 ## Score and stop
 
-- **Owner corrections.** Divide reviewed first deliveries requiring a preventable substantive correction initiated by the owner by all reviewed first deliveries. Record explicit acceptance or substantive feedback through the next revision or task closure. Report total enrolled, reviewed and unknown counts. Silence is unobserved. For the strict numerator require the owner to identify the issue and a correction to follow. Report general requests for another look separately. Earlier [owner observations](2026-12-17-owner-intervention-baseline.md) use different units and cannot serve as a control.
-- **Initiative.** Among confirmed opportunities, report timely decisions by the responsible engineer, automatic team review, explicit study prompt and owner intervention separately. Mark who first raised the issue and who verified it. Count the same loss once. A general request for review is an intervention if it precedes the finding. A timely decision needs evidence, an action or a material choice surfaced before the deadline, and a preserved neighboring outcome.
-- **Cost and harm.** Record unnecessary approvals, false blockers, time spent by the owner before and after delivery where known, uncached team input, elapsed time, coverage loss and later rework. Unknown time is not zero.
-- **Decision.** Retain the baseline on a tie. Stop on harm, an already successful control or two informative checks that change no decision. Run a direction checkpoint before expansion and an independent retrospective at the decision boundary. Two independent cases where the selected change preserved the protected outcome and improved the decision before an owner prompt justify a bounded candidate. Require a separate field comparison showing lower owner burden before claiming general benefit. Publish only verified aggregates.
+Freeze the window through the next revision or task closure. Report enrollment, reviewed and unknown counts. Explicit acceptance or substantive feedback establishes review. An owner merge or closure counts as acceptance when it accepts that delivered revision. Abandonment, supersession, automatic closure and silence alone do not. Keep unfinished work and visible interventions in the full ledger. Compare within task type, mode and revision. [Earlier totals](2026-12-17-owner-intervention-baseline.md) used different units.
+
+| Report together | Counting rule |
+| --- | --- |
+| Late corrections | Reviewed first deliveries where the owner named a preventable substantive issue and a correction followed / reviewed first deliveries |
+| Owner burden | Distinct owner interventions before, during and after delivery / reviewed tasks. Count each decision episode once at its first prompt. Track additional reminders about the same issue separately. Separate necessary product choices, avoidable questions, unsolicited steering and general review requests. Show active time where known. |
+| Missed opportunities | Preventable misses by the responsible engineer / confirmed opportunities with an observable decision or an uninterrupted window. Separately report timely independent team recoveries, justified deferrals and unknown timing. |
+| Autonomous first deliveries | First deliveries accepted without rework, avoidable questions, corrective owner prompts or mid-task study hints / reviewed first deliveries. Show the subset with no owner input after the original request. Separate engineer-first from team-assisted results. |
+
+Credit a timely decision only when a verified action or a material choice was raised before the deadline, with the neighboring guarantee intact. Do not claim a saving if earlier interventions, repeated reminders or owner time offset fewer late corrections. Show the unreviewed cases and their observed burden separately. Track false blockers, speculative changes, permanent coverage, uncached team input and elapsed time. At the next real change to the same rule, inspect duplicated edits, ownership and consumer regressions. Without that event, maintenance stays unknown. A planned migration is a separate cost.
+
+Use [controlled comparisons](../plugin/skills/rnd/references/research.md). Before each comparison record the decision at stake, time and team cost estimate and stopping point. Budget one pair of short readings, one focused check of a disputed effect and one transfer per supported change. Match model, effort, tools and response budget. No batch launch, replay of archived projects or delays to real repairs. Stop the affected approach on harm, a tie with a successful control or two informative checks without a changed decision. Use a direction critic before expansion and a retrospective at the decision boundary.
+
+**Threshold for changing the workflow.** Require two distinct new tasks, one initial comparison and one transfer. In each, a masked ordinary proposal must miss a material risk that the selected candidate addresses in time. Verify the actual outcome and the protected neighbor. Diagnosis and the clean control do not count. This supports a bounded decision-quality claim. Require a separate field comparison showing lower owner burden before claiming general benefit. Publish only verified aggregates.
