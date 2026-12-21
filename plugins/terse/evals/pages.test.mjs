@@ -206,11 +206,13 @@ test("the shared run recipe creates distinct absolute temporary and supplied dur
     if (!latestOut.includes(`RUN=${paths[3]}`) || !latestOut.includes("ROOT_ARTIFACTS=contract.md")) {
       problems.push(`unexpected latest output: ${latestOut}`);
     }
+    fs.writeFileSync(path.join(durableRoot, "requirements.md"), "# Task\n");
     fs.writeFileSync(path.join(paths[3], "audit.md"), "# Audit\n");
     fs.writeFileSync(path.join(paths[3], "01-draft.md"), "# Draft\n");
     const realArtifactsOut = execFileSync(process.execPath, [path.join(ROOT, "scripts/run.mjs"), "latest", "--root", durableRoot, "--cwd", tmp],
       { cwd: tmp, env: withoutClaudePaths(tmp), encoding: "utf8" });
-    if (!realArtifactsOut.includes("ARTIFACTS=audit.md,01-draft.md")) {
+    if (!realArtifactsOut.includes("ARTIFACTS=audit.md,01-draft.md")
+        || !realArtifactsOut.includes("ROOT_ARTIFACTS=contract.md,requirements.md")) {
       problems.push(`terse latest missed real artifacts: ${realArtifactsOut}`);
     }
     const durableAlpha = execFileSync(process.execPath, [path.join(ROOT, "scripts/run.mjs"), "init", "--root", durableRoot, "--cwd", tmp, "alpha"],

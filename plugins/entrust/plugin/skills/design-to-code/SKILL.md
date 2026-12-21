@@ -5,7 +5,7 @@ description: >-
   states. Use for design-to-code, pixel-perfect layout or adaptive frontend work. Compare the implementation with
   the supplied references and verify the affected interactions and consumers before handing it over.
 metadata:
-  version: "0.64.0"
+  version: "0.65.0"
 license: MIT
 ---
 
@@ -17,7 +17,7 @@ pack](references/pack.md#reviewing-an-implementation).
 
 ## Before building
 
-- **The contract and run workspace.** Check for an existing upstream `<run>` via `latest` (or a parent-supplied `<run>`) per [workspace](../../modules/workspace/README.md) and read `<run>/contract.md` when present: rely on verified facts and owner-confirmed decisions (data bounds, adaptive behavior, UI states, and explicit non-goals), while treating open choices and analyst recommendations in `Status: draft`/`gaps` as unconfirmed inputs to clarify rather than binding specs—do not initialize an empty `<run>` when no contract exists. Only when multi-screen flows or product scope are still unframed, initialize `<run>` via `init` and invoke [analyst](../analyst/SKILL.md) (`Delegated` mode if running inside a subagent) before building; leave component-level missing bounds or states to the pack/review flow below.
+- **The contract and run workspace.** Check for an existing upstream `<run>` via `latest` (or a parent-supplied `<run>`) per [workspace](../../modules/workspace/README.md) and read `<run>/contract.md` and any linked `requirements.md` when present: rely on verified facts and owner-confirmed decisions (data bounds, adaptive behavior, UI states, and explicit non-goals), while treating open choices and analyst recommendations in `Status: draft`/`gaps` as unconfirmed inputs to clarify rather than binding specs—do not initialize an empty `<run>` when no contract exists. Only when multi-screen flows or product scope are still unframed, initialize `<run>` via `init` and invoke [analyst](../analyst/SKILL.md) (`Delegated` mode if running inside a subagent) before building; leave component-level missing bounds or states to the pack/review flow below.
 - **The references.** List each with its role in [`review.md`](references/review.md): a target frame, a detail of
   one, or context.
 - **The product.** Find the closest working UI (its kit components, tokens, assets) and who calls what you change.

@@ -7,7 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const RUN_MARKER = ".terse-run.json";
-export const KNOWN_ARTIFACTS = ["contract.md", "purpose.md", "context.md", "questions.md", "audit.md", "01-plan.md", "02-plan.md", "01-draft.md", "02-repaired.md"];
+export const KNOWN_ARTIFACTS = ["contract.md", "requirements.md", "purpose.md", "context.md", "questions.md", "audit.md", "01-plan.md", "02-plan.md", "01-draft.md", "02-repaired.md"];
 
 const component = (s) => typeof s === "string" && s.length > 0 && !s.includes("\0")
   && !s.includes("/") && !s.includes("\\") && path.basename(s) === s && s !== "." && s !== "..";

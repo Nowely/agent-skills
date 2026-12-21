@@ -7,7 +7,7 @@ description: >-
   on your word.
 disable-model-invocation: true
 metadata:
-  version: "0.7.4"
+  version: "0.7.5"
 license: MIT
 ---
 

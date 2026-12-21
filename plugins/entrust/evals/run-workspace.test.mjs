@@ -251,6 +251,7 @@ test("scripts/run.mjs latest reports none then ordered artifacts and list honors
     fs.writeFileSync(path.join(run1, "contract.md"), "# older contract\n");
     fs.writeFileSync(path.join(run2, "state.md"), "# state\n");
     fs.writeFileSync(path.join(run2, "contract.md"), "# newer contract\n");
+    fs.writeFileSync(path.join(run2, "requirements.md"), "# Task\n");
 
     const oldTime = new Date("2026-01-01T00:00:00Z");
     const newTime = new Date("2026-01-02T00:00:00Z");
@@ -260,6 +261,7 @@ test("scripts/run.mjs latest reports none then ordered artifacts and list honors
     fs.utimesSync(run2, newTime, newTime);
     fs.utimesSync(path.join(run2, runMod.TEMP_CONTEXT), newTime, newTime);
     fs.utimesSync(path.join(run2, "contract.md"), newTime, newTime);
+    fs.utimesSync(path.join(run2, "requirements.md"), newTime, newTime);
     fs.utimesSync(path.join(run2, "state.md"), newTime, newTime);
 
     const scratchJson = await runCliProc(["run"], { tmp, cwd: proj });
@@ -270,7 +272,7 @@ test("scripts/run.mjs latest reports none then ordered artifacts and list honors
 
     const latest = await runCliProc(["latest"], { tmp, cwd: proj });
     const latestLines = latest.out.trim().split("\n");
-    if (latest.code !== 0 || latestLines[0] !== `RUN=${run2}` || latestLines[1] !== "ARTIFACTS=contract.md,state.md") {
+    if (latest.code !== 0 || latestLines[0] !== `RUN=${run2}` || latestLines[1] !== "ARTIFACTS=contract.md,requirements.md,state.md") {
       return `unexpected latest (scratch leak?): code=${latest.code} out=${JSON.stringify(latest.out)}`;
     }
 
@@ -284,7 +286,7 @@ test("scripts/run.mjs latest reports none then ordered artifacts and list honors
 
     const listAll = await runCliProc(["list"], { tmp, cwd: proj });
     const rows = listAll.out.trim().split("\n");
-    if (listAll.code !== 0 || rows.length !== 2 || listAll.out.includes(scratchDir) || !rows[0].includes(` | ${run2} | contract.md,state.md`) || !rows[1].includes(` | ${run1} | contract.md`)) {
+    if (listAll.code !== 0 || rows.length !== 2 || listAll.out.includes(scratchDir) || !rows[0].includes(` | ${run2} | contract.md,requirements.md,state.md`) || !rows[1].includes(` | ${run1} | contract.md`)) {
       return `unexpected list output: ${JSON.stringify(listAll.out)}`;
     }
 
@@ -382,15 +384,15 @@ test("analyst SKILL.md fulfills mode, agent, workspace, and contract interface i
       [!fs.existsSync(path.join(skillDir, "agents/openai.yaml")), "analyst should not ship agents/openai.yaml"],
       [/^## Modes$/m.test(text) && text.includes("`Interactive`") && text.includes("`Delegated`"), "Interactive/Delegated modes missing"],
       [delegatedRow.includes("whole reply") && delegatedRow.includes("3–4 KB"), "Delegated budget must cover the entire reply"],
-      [delegatedRow.includes("verbatim relay") && delegatedRow.includes("exact location in `<run>/contract.md`")
-        && /replace the draft.*[Rr]eference questions only if still over budget/.test(delegatedRow),
-        "On overflow, reference the draft first and keep questions inline whenever they fit"],
+      [delegatedRow.includes("both file paths") && delegatedRow.includes("numbered questions")
+        && delegatedRow.includes("exact questions in `contract.md`"),
+        "Delegated replies must locate both files and keep questions accessible on overflow"],
       [/^## Agents$/m.test(text) && text.includes("../../modules/adapter/README.md#unavailability-tiers-and-effort") && text.includes("../claude/references/models.md") && text.includes("../codex/references/models.md"), "Agents adapter policy or tier links missing"],
       [text.includes("../../modules/workspace/README.md#contractmd-schema") && text.includes('PLUGIN_ROOT="$(cd -P -- "<skill-dir>/../.." && pwd -P)"') && text.includes("$PLUGIN_ROOT/modules/workspace/run.mjs"), "workspace module / contract schema link missing"],
       [text.includes("`RUN=none`") && text.includes("workspace/README.md#checkpoints-and-recovery"),
         "analyst must handle missing state on resume using workspace recovery"],
-      [text.includes("`Usage / API / UX Contract`") && text.includes("`Checked Sources & Open Unknowns`"),
-        "analyst must name the separate draft and open-decision sections of contract.md"],
+      [text.includes("`<run>/requirements.md`") && text.includes("`Usage / API / UX Contract`") && text.includes("`Checked Sources & Open Unknowns`"),
+        "analyst must name the task file, its contract link and the open-decision section"],
       [text.includes("`Status: gaps`") && text.includes("`Status: ready`") && text.includes("`Status: draft`"), "contract status markers missing"],
     ];
     const failed = checks.find(([ok]) => !ok);
@@ -431,12 +433,19 @@ test("contract.md handoff preserves Status and provenance across consumers and r
     const readRel = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8");
     const wsReadme = readRel("modules/workspace/README.md");
     const analyst = readRel("skills/analyst/SKILL.md");
+    const orchestrate = readRel("skills/orchestrate/SKILL.md");
     const d2c = readRel("skills/design-to-code/SKILL.md");
     const review = readRel("skills/review/SKILL.md");
     const research = readRel("skills/rnd/references/research.md");
     const writing = readRel("skills/rnd/references/writing.md");
     const audit = readRel("skills/retro/references/audit.md");
     const checks = [
+      [[wsReadme, analyst, d2c, review].every((text) => text.includes("requirements.md")),
+        "workspace and contract consumers must identify the linked task file"],
+      [[analyst, orchestrate].every((text) => text.includes("modules/workspace/README.md#task-delivery")),
+        "direct and delegated replies must share the task delivery rule"],
+      [review.includes("modules/workspace/README.md#copying-a-handoff"),
+        "review output in a separate directory needs the workspace handoff procedure"],
       [!/Settled contract\b/i.test(wsReadme) && /never binding acceptance criteria/i.test(wsReadme) && /`Status: ready`[^\n]+approval/i.test(wsReadme),
         "workspace README must define consumer provenance handoff and keep implementation approval separate from Status: ready"],
       [/Status: draft/i.test(analyst) && /cheapest/i.test(analyst) && /never place unconfirmed proposals/i.test(analyst),

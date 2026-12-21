@@ -5,7 +5,7 @@ description: >-
   post-run audits of user requests, plans, and sealed assumptions, single-session Claude Code telemetry, and
   explicitly requested multi-session retrospectives across Claude Code sessions (plus linked Codex worker rollouts).
 metadata:
-  version: "0.64.0"
+  version: "0.65.0"
 license: MIT
 ---
 
@@ -65,8 +65,8 @@ overrides none.
   applies edits, it repeats affected checks, independent verification, repo checks and `request reader` on the updated delivery
   before sealing—never in parallel with `auditor`; pause for user word before applying any departure from an agreed
   plan, or leave it unapplied and carry it into the report). Only after the last change and all post-edit checks finish,
-  write `answers.md` in the run directory from memory without opening files; then start `auditor` (without sharing
-  `request reader`'s return) and any accepted `Run` lenses that start alongside it. After `auditor` finishes, for any
+  write `answers.md` in the run directory from memory without opening files. Start the [two-step auditor](references/audit.md#the-auditor)
+  and any accepted `Run` lenses that start alongside it. After `auditor` finishes, for any
   post-auditor lens whose row says `after the auditor returns` (`combinations`) and whose condition holds, start it if
   pre-accepted or offer it if not declined; recount any touched results, update `scorecard.md` after all lenses finish,
   and run `privacy reader` on any material entering a repository record (in the repository's storage format).
