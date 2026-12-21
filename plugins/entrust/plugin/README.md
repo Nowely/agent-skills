@@ -47,7 +47,7 @@ Invoke `$entrust:orchestrate` to use Codex's own subagents.
 | [codex](skills/codex/SKILL.md) | the assistant, in Claude Code, when you name Codex | external Codex agents; why not the official plugin: [why-not-the-plugin.md](skills/codex/references/why-not-the-plugin.md) |
 | [opencode](skills/opencode/SKILL.md) | the assistant, when you name OpenCode or a model it serves | OpenCode workers |
 
-For changes to user steps, state transitions or disputed responsibilities, both modes use the
+For changes to shared or disputed boundaries, user steps or state transitions, both modes use the
 [design comparison](modules/engineering/README.md#design). The engineer keeps the original recommendation,
 shows the trade-off on one example and checks the first working change against the plan.
 Independent reviewers and standalone `review` use the same [review cases](modules/engineering/README.md#review)

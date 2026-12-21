@@ -1,7 +1,7 @@
 # When should an engineer revisit a design decision?
 
 - **Date:** 2026-12-21
-- **Status:** Field protocol revised before the first assignment. No field deliveries counted. No change to installed skills.
+- **Status:** No field deliveries counted. The [engineering module](../plugin/modules/engineering/README.md#design) incorporates the forecast and comparison. Observations with that version evaluate the combined workflow. The original protocol below remains frozen.
 - **Models & Host:** Planned on Codex. Record the actual model, effort, workflow revision and roles. The [earlier study](2026-12-21-self-review-and-delegation.md) used GPT-6.3 Astra high for engineering and review.
 
 ## Decision

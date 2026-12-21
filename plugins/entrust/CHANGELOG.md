@@ -5,7 +5,7 @@ forensics remain in the repository references and release notes.
 
 ## Unreleased
 
-- For changes to user steps, state or shared responsibilities, `orchestrate` and `dispatch` compare the current behavior, the engineer’s recommendation and a simpler option on one example. The engineer checks the first working change against the plan before building on it.
+- For changes to shared or disputed boundaries, user steps or state transitions, `orchestrate` and `dispatch` compare the current behavior, the engineer’s recommendation and a simpler option on one example. The engineer checks the first working change against the plan before building on it.
 - `review` and reviewers working with `orchestrate` or `dispatch` now trace relevant transitions through the test setup and assertions. They flag inputs or event orders that can hide regressions, including failed refreshes and calls from existing consumers.
 
 ## 0.66.0 — 2026-12-21

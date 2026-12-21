@@ -35,9 +35,9 @@ checks and extracting evidence.
 - Parallelize independent work when it saves time overall. Keep each
   coupled change with one engineer from design through implementation,
   even across repositories.
-- For changes to user steps, state transitions or disputed boundaries,
+- For changes to shared or disputed boundaries, user steps or state transitions,
   follow the [design comparison](../../modules/engineering/README.md#design)
-  through the first working diff. Pass that section to delegated engineers.
+  through the first working diff. Send delegated engineers the section or a path they can open.
 - Share original sources and user decisions. Keep proposals separate.
   When a decision changes, tell affected agents what it replaces
   and recheck affected work. For a linked task, start or resume the analyst to update both files.
