@@ -1,8 +1,8 @@
 # Can an engineering workflow improve the first patch and the next change?
 
 - **Date:** 2026-12-21
-- **Status:** Pilot closed. The protocol below preceded the [results](#pilot-results-2026-12-21). No skill change.
-- **Models & Host:** Prior work used Codex with GPT-6.3 Astra high for engineering and GPT-6.1 Terra medium for selected evidence checks. Proposed roles below.
+- **Status:** Pilot closed. The protocol below preceded the [results](#pilot-results-2026-12-21). This pilot led to no skill change. [Further work](https://github.com/Nowely/agent-skills/pull/195#issuecomment-7905526989) has its own criteria.
+- **Models & Host:** Prior work used Codex with GPT-6.3 Astra high for engineering and GPT-6.1 Terra medium for selected evidence checks. Roles for this pilot appear below.
 
 ## Decision
 
@@ -54,9 +54,9 @@ A fresh reviewer sees the task, source, masked patches in random order and focus
 
 After scoring, verify that each plan preceded edits and whether the same behavior is observable in A. The record establishes compliance only. The comparison estimates the effect of this planning procedure, including the prompt and format. It cannot isolate the effect of formatting. Do not ship a new form on a tie.
 
-## Proposed budget and record
+## Frozen pilot budget and record
 
-Use a focused slice with two real consumers and a fast check. Five to ten files is a guide. Preserve the relevant paths. The [catalog exercise](https://github.com/Nowely/agent-skills/pull/194#issuecomment-7893527954) alone used 267,900 uncached input tokens and would exceed this pilot. Proposed H11/H13 ceiling on Codex is 90 minutes elapsed and 200,000 uncached input tokens, stopping at the first limit.
+Use a focused slice with two real consumers and a fast check. Five to ten files is a guide. Preserve the relevant paths. The [catalog exercise](https://github.com/Nowely/agent-skills/pull/194#issuecomment-7893527954) alone used 267,900 uncached input tokens and would exceed this pilot. The H11/H13 ceiling on Codex was 90 minutes elapsed and 200,000 uncached input tokens, stopping at the first limit.
 
 | Work | Uncached input reserved |
 | --- | ---: |
@@ -91,7 +91,7 @@ Two isolated Codex authors read the same reconstructed task, V5.1 and Entrust 0.
 
 The five comparison contexts consumed 114,750 uncached input tokens and 25,340 output tokens. Charges use the last cumulative reading per context, excluding the lead and separate assessment work. The maintenance cap was enforced on reported updates and overshot by 24 tokens. Narrow tests ran against local fixtures. There was no full marketplace run on the historical slice, real release, live owner acceptance or independent transfer task.
 
-**Budget breach.** At the first audit checkpoint measured input including coordination reached 209,724 uncached tokens against the 200,000 ceiling. Of those, 94,974 were outside the five comparison contexts. The first audit alone accounted for 20,829 at that reading. The lead checked usage after the pass instead of bounding what the auditor could read. Trials stopped. The count excludes subsequent closeout, including final reporting. Do not infer savings. For a strict cap, bound the evidence packet before delegation and reserve capacity for closeout.
+**Budget breach.** At the first audit checkpoint measured input including coordination reached 209,724 uncached tokens against the 200,000 ceiling. Of those, 94,974 were outside the five comparison contexts. The first audit alone accounted for 20,829 at that reading. The lead checked usage after the pass instead of bounding what the auditor could read. Trials stopped. The [later reading after CI and reporting](https://github.com/Nowely/agent-skills/pull/195#issuecomment-7902186576) reached 221,811, including 107,061 outside the five contexts. These limits applied only to the initial pilot. Do not infer savings. For a strict cap, bound the evidence packet before delegation and reserve capacity for closeout.
 
 ## Scorecard
 
