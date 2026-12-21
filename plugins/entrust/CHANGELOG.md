@@ -3,6 +3,10 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## Unreleased
+
+- `orchestrate` and `review` can use a temporary Node.js probe to check what remains visible or actionable while an asynchronous result is pending.
+
 ## 0.65.0 — 2026-12-21
 
 - `analyst` maintains one `requirements.md` with relevant images and source links. `orchestrate` links to the updated description, summarizes changes and relays decisions. Ask for inline text to get the same wording in chat.

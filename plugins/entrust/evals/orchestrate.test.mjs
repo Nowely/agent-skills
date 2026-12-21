@@ -34,7 +34,7 @@ test("both hosts keep orchestrate explicit-only",
 test("orchestrate and shared modules have no host tool bindings or external-driver paths",
   "a native plan must not depend on a Claude tool name, skill interpolation or external Codex launch",
   () => {
-    const modulePages = ["modules/adapter/README.md", "modules/adapter/external.md", "modules/workspace/README.md"];
+    const modulePages = ["modules/adapter/README.md", "modules/adapter/external.md", "modules/observation/README.md", "modules/workspace/README.md"];
     const bad = [
       ...orchestrationPages.filter((rel) => hostBindings.test(outsideHostSections(fs.readFileSync(path.join(ROOT, rel), "utf8")).replace(/^## Workflow$/gm, ""))),
       ...modulePages.filter((rel) => hostBindings.test(outsideHostSections(fs.readFileSync(path.join(ROOT, rel), "utf8")))),

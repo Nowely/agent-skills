@@ -46,6 +46,7 @@ Invoke `$entrust:orchestrate` to use Codex's own subagents.
 | [opencode](skills/opencode/SKILL.md) | the assistant, when you name OpenCode or a model it serves | OpenCode workers |
 
 Shared non-skill runtime modules live under `modules/`: [modules/adapter/README.md](modules/adapter/README.md) owns cross-host routing, tier/effort rules, and the shared external launcher (`modules/adapter/agent-run.mjs`, `external.md`), and [modules/workspace/README.md](modules/workspace/README.md) owns shared run workspaces (`modules/workspace/run.mjs`) and command check capture (`modules/workspace/capture-check.mjs`).
+[Pending operations](modules/observation/README.md) shows how to check the state before an asynchronous response arrives in a local test.
 
 Every external run goes through a relay agent that decides nothing: `entrust:relay` in Claude Code, a native
 subagent on the host's smallest model elsewhere, a fresh one for each run of the launcher.
