@@ -5,7 +5,7 @@ description: >-
   focused on owner decisions, progress and acceptance across revisions.
 disable-model-invocation: true
 metadata:
-  version: "0.65.0"
+  version: "0.66.0"
 license: MIT
 ---
 
