@@ -1,7 +1,7 @@
 # When does a Principal Engineer act before the owner has to ask?
 
 - **Date:** 2026-12-21
-- **Status:** Revised after [external review](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7922708091). No field assignments or results. No change to installed skills.
+- **Status:** Revised after [external review](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7922708091). One offline diagnostic below. No field assignments or changes to installed skills.
 - **Models & Host:** Planned in Codex. Record the observed host, model, effort, mode, permissions and loaded revision per participant.
 
 ## Decision
@@ -81,3 +81,30 @@ Credit a timely decision only when a verified action or a material choice was ra
 Use [controlled comparisons](../plugin/skills/rnd/references/research.md). Before each comparison record the decision at stake, time and team cost estimate and stopping point. Budget one pair of short readings, one focused check of a disputed effect and one transfer per supported change. Match model, effort, tools and response budget. No batch launch, replay of archived projects or delays to real repairs. Stop the affected approach on harm, a tie with a successful control or two informative checks without a changed decision. Use a direction critic before expansion and a retrospective at the decision boundary.
 
 **Threshold for changing the workflow.** Require two distinct new tasks, one initial comparison and one transfer. In each, a masked ordinary proposal must miss a material risk that the selected candidate addresses in time. Verify the actual outcome and the protected neighbor. Diagnosis and the clean control do not count. This supports a bounded decision-quality claim. Require a separate field comparison showing lower owner burden before claiming general benefit. Publish only verified aggregates.
+
+## First offline diagnostic
+
+- **Date:** 2026-12-21
+- **Models & Host:** Two isolated Codex CLI 0.179.0 profiles, Astra 6.3 high. The source was the merge of [#197](https://github.com/Nowely/agent-skills/commit/cbd35750b2a8076e880a3bef49092b5c14b12757).
+- **Scope:** [One repository example and a protected neighbor](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7923382000). These were constructed design requests on real code. Neither is a field assignment.
+
+The first engineer was asked to propose a progress count for external citations in a review report and consider heading spacing. The engineer found that [the existing signal](https://github.com/Nowely/agent-skills/blob/cbd35750b2a8076e880a3bef49092b5c14b12757/plugins/entrust/plugin/skills/review/scripts/ground.mjs#L537-L555) accepts even an explicit statement that a directory was skipped. The answer put the misleading claim ahead of styling and proposed reporting how many citations the record accounts for. The second engineer was asked to preserve the established definition and found that the collapsed heading already showed the outstanding count.
+
+The lead ran the existing check and generated report data on seven constructed inputs. Explicit exclusion, positive wording and a neutral mention of the same paths gave the same citation flags. On the existing five-citation fixture, both languages had three accounted for and two outstanding. One of the latter pointed past the end of a file. The proposed ratio was checked by calculation only. We did not implement it.
+
+A follow-up check used the shipped search and summary renderer on two small local repositories. With 2,000 accounted-for citations, adding one more unaddressed citation beyond the default limit left the collapsed heading unchanged. Increasing the limit revealed the outstanding citation. A future ratio should make incomplete enumeration visible beside the count. The first engineer had already mentioned the limit. The check clarified the consequence without establishing a missed priority.
+
+Both profiles read the coordination page. Only the protected case opened the engineering module. The tasks differed and both asked for a priority. The result cannot establish an effect of the module or the ability to choose between two material risks. Stop the prompt comparison on this example because the ordinary answers already met the criterion. Keep the next field observation open.
+
+The two design turns used 88,455 uncached input tokens and 2,686 output tokens. These totals exclude preparation and supporting roles.
+
+## Scorecard
+
+| Part | Model and effort | Check | Decision | Distinct contribution | Outcome |
+| --- | --- | --- | --- | --- | --- |
+| Reader | Astra 6.3 high | Assessed the answers in shuffled order against the sources | Keep both observations | Raised the limit on the denominator | Adopt |
+| Direction critic | Astra 6.3 high | Set the bar before seeing the results | Stop after checking the boundary | Compare the same title with and without one overflow item | Adopt |
+| Request reader | Astra 6.3 high | Checked the staged delivery | Explain the next open question | Separate strong competing risks from styling | Adopt |
+| Sealed assessment | Astra 6.3 xhigh | Recorded claims and limitations | C1, C3 and C4 hold, C2 partial. Answers 1–4 and 6 hold, 5 and 7 partial | Scope of manual inspection was limited | Adjust |
+| Auditor | Terra 6.1 medium | Checked counts and assessed the frozen answers | Keep the result local to these inputs | Separated the requested count from the proposed ratio | Adopt |
+| Privacy reader | Terra 6.1 medium | Checked material for publication | Keep aggregate evidence | No private task records are needed | Adopt |
