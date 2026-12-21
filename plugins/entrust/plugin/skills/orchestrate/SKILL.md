@@ -35,14 +35,15 @@ checks and extracting evidence.
 - Parallelize independent work when it saves time overall. Keep each
   coupled change with one engineer from design through implementation,
   even across repositories.
+- For changes to shared or disputed boundaries, user steps or state transitions,
+  follow the [design comparison](../../modules/engineering/README.md#design)
+  through the first working diff. Send delegated engineers the section or a path they can open.
 - Share original sources and user decisions. Keep proposals separate.
   When a decision changes, tell affected agents what it replaces
   and recheck affected work. For a linked task, start or resume the analyst to update both files.
   If delegation is unavailable and direct work is authorized, take the analyst role in the same run.
   For an inline contract, use the active analyst or update it yourself.
-- For substantial changes, default to one fresh reviewer of the
-  integrated result. Supply the original goal, agreed constraints
-  and acceptance criteria. Ask the reviewer to independently
-  compare ordinary use before and after, challenge added complexity
-  with a simpler alternative, then check behaviour and regressions,
-  including relevant pending states.
+- For substantial changes, default to one fresh reviewer of the integrated
+  result. Provide the original goal, constraints and acceptance criteria.
+  Have them apply the [review cases](../../modules/engineering/README.md#review)
+  to the diff and evidence. Send the section or a path they can open.
