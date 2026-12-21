@@ -1,7 +1,7 @@
 # When does a Principal Engineer act before the owner has to ask?
 
 - **Date:** 2026-12-21
-- **Status:** Revised after [external review](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7922708091). [Next experiments](#next-experiments-after-the-implementation-review) planned after the [follow-up on design and review](2026-12-21-initiative-and-review.md). Two initial diagnostics are recorded below. No field assignments or changes to installed skills.
+- **Status:** [Follow-up on design and review](2026-12-21-initiative-and-review.md) and [candidate assessment](2026-12-21-initiative-qualification.md) completed after [external review](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7922708091). No field assignments or changes to installed skills.
 - **Models & Host:** Planned in Codex. Record the observed host, model, effort, mode, permissions and loaded revision per participant.
 
 ## Decision
