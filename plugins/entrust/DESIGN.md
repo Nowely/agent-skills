@@ -33,7 +33,6 @@ Shared non-skill runtime modules live under `plugin/modules/` alongside `agents/
 | --- | --- | --- |
 | [`adapter`](plugin/modules/adapter/README.md) | `modules/adapter/README.md` + `external.md` | Cross-host provider/model routing, tier/effort/unavailability policy, per-invocation skills, adapter discovery (`adapters.mjs`, `adapter-status.mjs`), shared launcher (`agent-run.mjs`), driver primitives (`drivers.mjs`), approval mailbox (`mailbox.mjs`), and five-field schema (`json-schema.mjs`, `five-fields.schema.json`). |
 | [`workspace`](plugin/modules/workspace/README.md) | `modules/workspace/README.md` | Shared run-workspace lifecycle (`run.mjs`), command output capture (`capture-check.mjs`), `<run>/` file contract (`contract.md`, `requirements.md`, `state.md`, `plan.md`, `review.json`, `answers.md`, `scorecard.md`), and checkpoint/recovery conventions. |
-| [`observation`](plugin/modules/observation/README.md) | `modules/observation/README.md` | Optional control of asynchronous result delivery in a temporary local test for engineering and review. |
 
 Skills with defined roles (`retro`, `analyst`, `rnd`) keep their own domain `## Agents` table (`| Agent | Runs when | Start | Tier | Brief |`) mapped directly to the host adapters' tier tables (`claude/references/models.md`, `codex/references/models.md`: `bulk`, `cheap`, `strong`, `top`) and cross-host routing in `modules/adapter/README.md`. `orchestrate` and `dispatch` map work directly to the shared tiers. Add a rule to `orchestrate` only for an observed problem caused by delegation.
 

@@ -6,7 +6,7 @@ forensics remain in the repository references and release notes.
 ## Unreleased
 
 - Use `dispatch` for long tasks when you want the lead to coordinate decisions and hand implementation and checks to subagents. The existing `orchestrate` mode still keeps the lead on the core change.
-- `orchestrate` and `review` can use a temporary Node.js probe to check what remains visible or actionable while an asynchronous result is pending.
+- `orchestrate` and `review` now consider what users can see or do while waiting for a response.
 
 ## 0.65.0 — 2026-12-21
 

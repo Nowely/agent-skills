@@ -45,4 +45,4 @@ checks and extracting evidence.
   and acceptance criteria. Ask the reviewer to independently
   compare ordinary use before and after, challenge added complexity
   with a simpler alternative, then check behaviour and regressions,
-  including [pending states](../../modules/observation/README.md) when relevant.
+  including relevant pending states.

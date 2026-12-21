@@ -8,7 +8,7 @@
 
 [Dispatch](../plugin/skills/dispatch/SKILL.md) keeps one engineer on each coupled change and reserves the main conversation for decisions. Use it explicitly when lead context matters enough to justify the extra work. [Orchestrate](../plugin/skills/orchestrate/SKILL.md) keeps the main engineer on implementation. Both share the analyst handoff. No mandatory architecture template.
 
-The [local observation probe](../plugin/modules/observation/README.md) can withhold delivery of one selected asynchronous result while the caller is sampled. Prefer a project's existing equivalent. Keep its permanent tests independent of the plugin.
+When a final state can hide a regression, use the project's own tools to inspect what happens before the response arrives. The experimental helper was removed from the candidate because its added value over existing tools was unclear.
 
 ## Delegation and handoff
 
@@ -87,4 +87,4 @@ No cohort of five to ten owner-reviewed deliveries using the candidate exists. K
 | Two-stage audit | Terra 6.1 medium | Recount the evidence before reading the assessment | Flagged the field evidence gap and limited inference from retrospective checks. The archived cap belonged to the earlier pilot. Distinguish source dates when assembling evidence | Adjust |
 | Privacy review | Terra 6.1 medium | Inspect outgoing material | Retain aggregates and public references. Keep raw records local | Adopt |
 
-These comparisons support two optional capabilities. Improvements to the architecture of an unseen first submission, maintenance cost and fewer real returns remain open. A field comparison should record the actual version, mode, first delivery, affected caller and cause of each correction, including successful deliveries and changed requirements separately.
+Improvements to the architecture of an unseen first submission, maintenance cost and fewer real returns remain open. A field comparison should record the actual version, mode, first delivery, affected caller and cause of each correction, including successful deliveries and changed requirements separately.
