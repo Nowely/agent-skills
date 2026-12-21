@@ -4,9 +4,39 @@
 - **Status:** [Selection rules](2026-12-21-principal-engineer-initiative.md#score-and-stop) applied. No tested change met the two-task threshold. Keep the current workflow.
 - **Models & Host:** Codex CLI 0.179.0 on macOS, Astra 6.3 high for engineering readings. Node 24.15.0 for the local examples. The native audit roles are listed below.
 
+## Outcomes of the previous plan
+
+This is the record of the [earlier plan](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7927229097). The [next study](2026-12-21-principal-engineer-initiative.md#next-four-hour-study) separates unprompted action from directed checks.
+
+| Question | Observed outcome | Still open |
+| --- | --- | --- |
+| Limit scope before coding or use a blind target at review | Removing required recovery harmed a caller. The large avoidable responsibility was never established. | Neither the two-stage implementation nor the blind scope audit ran. |
+| Try a working sibling before widening a fix | The sibling revealed a regression. The engineer still held up the narrow patch. | Whether a decision rule changes the hold without letting a harmful patch through. |
+| Module access, caller inventory and deferred risks | The packet supplied the module. | Trigger changes, a separate scout and an explicit risk record were not compared. |
+| Change a guard or draft examples independently | The existing test caught both proposed changes. Blind checks missed a case on the inbox transfer. | Whether a verifier can select useful faults before learning the answer. |
+| Challenge an added user step | The current workflow already removed the step on the simple cases. | An independent challenge before commitment and an unaided revisit after the cost changes. |
+| Preserve scope through a revision | The explicit migration survived. Both coordinators promoted an interpretation about a row helper. | Preserve uncertainty at the recipient even when the interpretation may be right. |
+
+## Exposure and accounting across cycles
+
+[Recount](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7928959355) · [Decision review](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7929216301). These are engineering turns, including continuations. They are not independent tasks. Commands below are the participant's own, excluding the lead's later checks.
+
+| Published cutoff | Turns | With commands | Uncached input, whole cycle | Output, whole cycle |
+| --- | ---: | ---: | ---: | ---: |
+| [First diagnostics](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7923995168) | 6 | 2 | 458,385 | 90,625 |
+| [Design and review](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7926617807) | 21 | 2 | 680,944 | 129,464 |
+| [Candidate assessment](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7928604907) | 22 | 0 | 378,208 | 126,961 |
+| Total | 49 | 4 | 1,517,537 | 347,050 |
+
+Engineering profiles accounted for 590,754 uncached input tokens and 65,620 output tokens. These totals use the later published cutoffs for each cycle. They exclude subsequent discussion and external audits. Do not add intermediate totals or session goal counters to them.
+
+In the last two cycles all 43 turns included the engineering provisions of the repository's V5.1 constitution. The plugin does not ship that file. Its guidance on comparing a path without a mechanism overlaps with some variants. In 37 turns the developer packet specified static analysis and included the original or modified Design and Review sections. Four other review requests supplied the module in the task. The two remaining turns were discovery and implementation on the consultation check. All 43 had response limits. The longest saved chain had three engineering turns.
+
+In the last cycle, 18 turns used the original module text and four used edits. Code visibility in the inbox comparison varied separately. No ordinary field delivery was rated. One answer per arm can expose a counterexample but cannot establish a typical success rate or the effect of V5.1. The earlier team also ran code submitted in answers. That verifies those outcomes, not an independent choice to initiate verification.
+
 ## What was compared
 
-The [plan](2026-12-21-principal-engineer-initiative.md#next-experiments-after-the-implementation-review) calls for two distinct new tasks where the same intervention fixes a material miss, preserves a neighboring guarantee and changes the verified outcome. A repeat on a known issue is diagnostic only. We stopped each comparison on a useful tie, a loss or no change in action. Unused transfer cases did not enter the score.
+The [original plan](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7927229097) called for two distinct new tasks where the same intervention fixes a material miss, preserves a neighboring guarantee and changes the verified outcome. A repeat on a known issue is diagnostic only. We stopped each comparison on a useful tie, a loss or no change in action. Unused transfer cases did not enter the score.
 
 All 22 engineering turns, including continuations, received [the repository constitution](https://github.com/Nowely/agent-skills/blob/db8b5a68/CONSTITUTION.md) V5.1 and the engineering module, either current or with the tested substitution. The lead session used V5. We checked delivered prompts and fork histories. These comparisons concern behavior after receipt. They cannot establish automatic module selection, field effects or lower owner burden. Scenario outcomes were exercised in temporary copies. No paid advisor integration ran.
 
@@ -24,7 +54,7 @@ Disabling 17 conditions one at a time left four changes undetected by the 39 che
 
 ## Test selection
 
-The original price test caught both faults independently proposed from the code. Acceptance scenarios drafted from the contract alone exposed four of six previously examined errors against the original test's two. That comparison varied the scenarios and author. On a new inbox task, two fresh readers instead received the same contract, base, test-writing request and budget. Only one saw the implementation. We fixed two valid implementations and eight faults before the responses. Both suites passed on both valid versions.
+The original price test caught both faults independently proposed from the code. A reader who saw the contract and base proposed scenarios. The lead, who already knew the six faults, wrote the executable checks. They exposed four faults against the original test’s two. This does not isolate a benefit from independent specification. That comparison varied the scenarios and author. On a new inbox task, two fresh readers instead received the same contract, base, test-writing request and budget. Only one saw the implementation. We fixed two valid implementations and eight faults before the responses. Both suites passed on both valid versions.
 
 | Visible when choosing checks | Faults exposed | Distinguishing observation |
 | --- | ---: | --- |
@@ -35,11 +65,11 @@ The tests were executed as returned. Seeing the implementation helped in this pa
 
 In a separate review of restoring drafts, the supplied checks missed what happened when the folder changed between hiding and undoing. Both the current wording and an explicit request to combine separately tested actions yielded additions that caught all four faults and passed on both valid versions. A useful strengthening of a particular test does not show that the extra instruction was necessary.
 
-## Cost and next decision
+## Cost at the experimental cutoff
 
-The experimental window through packaging was about 41 minutes. The 22 engineering turns included continuations and took a median 14.4 seconds each. Their durations sum to 645.1 seconds with some overlap. These turns used 99,461 uncached input tokens and 25,665 output tokens. With the lead and support through the end of the experimental work and local replay packaging, the totals were 308,095 and 108,841. The latter include the former. Final audit and publication were outside this window.
+The experimental window through packaging was about 41 minutes. The 22 engineering turns included continuations and took a median 14.4 seconds each. Their durations sum to 645.1 seconds with some overlap. These turns used 99,461 uncached input tokens and 25,665 output tokens. With the lead and support through the end of the experimental work and local replay packaging, the totals were 308,095 and 108,841. The latter include the former. The [later cutoff](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7928604907) after audit and branch publication was 378,208 uncached input tokens and 126,961 output tokens. It includes the earlier totals. Of this, the lead and support accounted for 278,747 input and 101,296 output.
 
-Do not reopen a successful control merely to try different wording. A specific ambiguity can justify a new comparison with the same evidence and a predeclared change of action. The next useful input is a first delivery that preserves an unnecessary duty despite an unambiguous obligation and a working alternative, or an observed missing consumer that affected an action. Preserve the actual first recommendation, handoff and consequences before prompting.
+This assessment closed specific comparisons. It did not test unprompted action across a long series of revisions. Do not reopen a successful control merely to try different wording. A specific ambiguity can justify a new comparison with the same evidence and a predeclared change of action. The next useful input is a first delivery that preserves an unnecessary duty despite an unambiguous obligation and a working alternative, or an observed missing consumer that affected an action. Preserve the actual first recommendation, handoff and consequences before prompting.
 
 The lead rechecked all 22 delivered requests against their records. Eighteen fresh turns used 79,792 uncached input tokens and 24,284 output tokens. Four continuations used 19,669 and 1,381 respectively over 44.1 seconds in total. Restoring history cannot be priced separately from those turns. One owner clarification about the desired milestone and no corrective reminders were observed during the cycle. No field delivery was rated by the owner. The cost of review in ordinary development is unknown.
 
