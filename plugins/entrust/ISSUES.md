@@ -9,6 +9,17 @@ and flat distilled `research/*.md` sit under `plugins/entrust/`. Historical `res
 older entries are archived in git history at commit
 [`e9c9038`](https://github.com/Nowely/agent-skills/tree/e9c90386a8e051736c03fa0a21d8eb1a931e8e62/plugins/entrust/research).
 
+## E250. Reusing an advisor report path can satisfy the offline consultation check twice
+
+**Observed in a local fixture.** In `evals/lib/advisor-reports.mjs`, `advisorReportProblems` accepted two
+successful relay entries pointing at the same completed report when the second entry named the first
+thread in `RESUME`. This does not establish that the launcher can produce that sequence. A repeated poll
+for one consultation legitimately reuses a path.
+
+**Check next.** Exercise distinct consultations through `advisorBriefs` in `evals/live.test.mjs` with
+a reused report, a fresh continuation report and repeated polls of one invocation. Verify whether the
+upstream protocol rules out reuse before adding a check.
+
 ## E249. Static critic replies exceeded the return budget in a review pilot
 
 **Observed on isolated Codex app-server sessions.** The return contract in
