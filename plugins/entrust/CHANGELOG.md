@@ -3,6 +3,12 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## Unreleased
+
+- Engineering review guidance now checks representation parity, sibling effects with coarse external flags, and type safety with test integrity on the cumulative diff, and prefers a clean redesign over patching when a second structural fix is needed.
+- `orchestrate` and `dispatch` now keep delegation briefs free of rejected ideas, implementation hints and unapproved precautions, support clean-context resets after lengthy discovery or structural rework, and run a fresh reviewer on cumulative post-rework diffs.
+- `analyst` now keeps procedural algorithms and unapproved technical precautions out of `requirements.md` and states both sides of boundary invariants.
+
 ## 0.67.0 — 2026-12-22
 
 - When an engineer cannot open `contract.md`, `dispatch` relays applicable decisions and exclusions verbatim with their status and scope, and shares permitted facts separately with their sources. The analyst distinguishes confirmed and proposed exclusions. Review and design keep proposals optional at any status.

@@ -23,11 +23,14 @@ Use `top` at `high` for engineering and `cheap` at `medium` for extraction and r
   When a linked task changes, have the analyst update both files.
   For linked tasks, send the [contract](../../modules/workspace/README.md#contractmd-schema)
   and its `requirements.md` by reference. Update and share inline contracts in place.
-  Share original decisions and sources. Keep proposed methods separate as advice.
+  Share original decisions and sources; omit rejected ideas, implementation hints, target diff sizes and unapproved precautions. Keep proposed methods separate as advice.
   On revisions identify changes, superseded decisions and what to recheck.
 - Assign each coupled change to one engineer before exploring its code.
-  That engineer owns discovery, design, implementation and fixes. Continue
-  the same agent on revisions. Parallelize independent outcomes.
+  That engineer owns discovery, design, implementation and fixes in a clean
+  context once requirements settle. Continue the same agent on localized
+  revisions; if a second structural pass or type-safety regression arises,
+  reset to a fresh engineer from the settled spec and discovered edge cases.
+  Parallelize independent outcomes.
   For changes to shared or disputed boundaries, user steps or state transitions,
   have the engineer follow the [design comparison](../../modules/engineering/README.md#design)
   through the first working diff. Send the section or a path they can open.
@@ -35,8 +38,8 @@ Use `top` at `high` for engineering and `cheap` at `medium` for extraction and r
 - Workers return concise results, risks and evidence paths. Leave logs with them.
   For substantial work, have one fresh reviewer apply the
   [review cases](../../modules/engineering/README.md#review)
-  to the request, integrated diff and evidence. Send the section or a path they can open.
-  The engineer fixes issues. The reviewer rechecks disputes on the final revision.
+  to the request, cumulative integrated diff and evidence. Send the section or a path they can open.
+  The engineer fixes issues; after structural rework, use a fresh reviewer on the final cumulative diff.
 - Reconcile the results. Reopen sources or repeat passing checks yourself only
   for a specific gap or dispute. Bring material trade-offs to the owner.
   Report what changed, how to see it and what remains open.
