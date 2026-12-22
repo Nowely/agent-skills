@@ -3,7 +3,6 @@
 ## Collaboration
 - Investigate before proposing; get approval before changing files or external state unless the exact change or plan is already approved, and state what stays out of scope.
 - Execute approved work end-to-end within scope; ask before expanding scope or adding architectural workarounds.
-- Evaluate feedback on its merits; verify assumptions and push back with evidence.
 
 ## Engineering
 - Find the natural owner from existing callers, siblings and contracts; flag unrelated issues without editing them.
