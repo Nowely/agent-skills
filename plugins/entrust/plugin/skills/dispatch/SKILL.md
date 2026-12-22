@@ -17,14 +17,14 @@ Reuse approval. Agree on missing roles, models and effort once. Follow
 [tiers](../../modules/adapter/README.md#unavailability-tiers-and-effort).
 Use `top` at `high` for engineering and `cheap` at `medium` for extraction and running checks.
 
-- Link original sources and decisions. Keep proposals separate.
-  For open requirements use [analyst](../analyst/SKILL.md) in Delegated mode.
+- For open requirements use [analyst](../analyst/SKILL.md) in Delegated mode.
   Relay choices and recommendations. Return answers verbatim to the same analyst.
-  [Deliver the task](../../modules/workspace/README.md#task-delivery) to the owner.
+  Use [task delivery](../../modules/workspace/README.md#task-delivery) for owners and workers.
   When a linked task changes, have the analyst update both files.
-  Update inline contracts in place. Share the [contract](../../modules/workspace/README.md#contractmd-schema)
-  and any linked `requirements.md`. Tell workers what changed, which decisions
-  it replaces and what to recheck.
+  For linked tasks, send the [contract](../../modules/workspace/README.md#contractmd-schema)
+  and its `requirements.md` by reference. Update and share inline contracts in place.
+  Share original decisions and sources. Keep proposed methods separate as advice.
+  On revisions identify changes, superseded decisions and what to recheck.
 - Assign each coupled change to one engineer before exploring its code.
   That engineer owns discovery, design, implementation and fixes. Continue
   the same agent on revisions. Parallelize independent outcomes.

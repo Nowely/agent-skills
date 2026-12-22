@@ -5,6 +5,7 @@ forensics remain in the repository references and release notes.
 
 ## Unreleased
 
+- When an engineer cannot open `contract.md`, `dispatch` relays applicable decisions and exclusions verbatim with their status and scope, and shares permitted facts separately with their sources. The analyst distinguishes confirmed and proposed exclusions. Review and design keep proposals optional at any status.
 - For changes to shared or disputed boundaries, user steps or state transitions, `orchestrate` and `dispatch` compare the current behavior, the engineer’s recommendation and a simpler option on one example. The engineer checks the first working change against the plan before building on it.
 - `review` and reviewers working with `orchestrate` or `dispatch` now trace relevant transitions through the test setup and assertions. They flag inputs or event orders that can hide regressions, including failed refreshes and calls from existing consumers.
 

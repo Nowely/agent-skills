@@ -428,12 +428,14 @@ test("shared modules own their READMEs, stay indexed in README/DESIGN, and remov
   });
 
 test("contract.md handoff preserves Status and provenance across consumers and rnd/retro research records",
-  "consumers must separate owner-confirmed decisions and verified facts from unconfirmed draft/gaps proposals; analyst interactive mode needs a draft pause; rnd and retro records must defer format to repository rules",
+  "consumers must separate owner-confirmed decisions and verified facts from unconfirmed proposals at any status; analyst interactive mode needs a draft pause; rnd and retro records must defer format to repository rules",
   () => {
     const readRel = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8");
     const wsReadme = readRel("modules/workspace/README.md");
+    const delivery = wsReadme.split("## Task delivery")[1]?.split("\n## ")[0] ?? "";
     const analyst = readRel("skills/analyst/SKILL.md");
     const orchestrate = readRel("skills/orchestrate/SKILL.md");
+    const dispatch = readRel("skills/dispatch/SKILL.md");
     const d2c = readRel("skills/design-to-code/SKILL.md");
     const review = readRel("skills/review/SKILL.md");
     const research = readRel("skills/rnd/references/research.md");
@@ -442,18 +444,25 @@ test("contract.md handoff preserves Status and provenance across consumers and r
     const checks = [
       [[wsReadme, analyst, d2c, review].every((text) => text.includes("requirements.md")),
         "workspace and contract consumers must identify the linked task file"],
-      [[analyst, orchestrate].every((text) => text.includes("modules/workspace/README.md#task-delivery")),
+      [[analyst, orchestrate, dispatch].every((text) => text.includes("modules/workspace/README.md#task-delivery")),
         "direct and delegated replies must share the task delivery rule"],
+      [/cannot open `contract\.md`[^.]*decisions and exclusions verbatim[^.]*status and scope/i.test(delivery)
+        && /verified facts[^.]*sources/i.test(delivery),
+        "task delivery must preserve scoped decisions and source-backed facts when the contract is unavailable"],
+      [/proposed methods separate as advice/i.test(dispatch),
+        "dispatch must distinguish implementation advice from acceptance criteria"],
       [review.includes("modules/workspace/README.md#copying-a-handoff"),
         "review output in a separate directory needs the workspace handoff procedure"],
-      [!/Settled contract\b/i.test(wsReadme) && /never binding acceptance criteria/i.test(wsReadme) && /`Status: ready`[^\n]+approval/i.test(wsReadme),
+      [!/Settled contract\b/i.test(wsReadme) && /at any status[^.]*never binding acceptance criteria/i.test(wsReadme) && /`Status: ready`[^\n]+approval/i.test(wsReadme),
         "workspace README must define consumer provenance handoff and keep implementation approval separate from Status: ready"],
+      [[analyst, wsReadme].every(text => /Explicit Non-Goals`[^.]*confirmed or proposed/i.test(text)),
+        "analyst and workspace must distinguish confirmed and proposed exclusions"],
       [/Status: draft/i.test(analyst) && /cheapest/i.test(analyst) && /never place unconfirmed proposals/i.test(analyst),
         "analyst SKILL.md missing interactive draft stopping point or proposal separation"],
-      [/owner-confirmed decisions/i.test(d2c) && /draft`\/`gaps`[^\n]+unconfirmed/i.test(d2c),
-        "design-to-code SKILL.md must distinguish confirmed decisions from draft/gaps proposals"],
-      [/verbatim owner-confirmed decisions in `<run>\/contract\.md`/i.test(review) && /Status: draft`\/`gaps`[^\n]+`author`\/`assumption`/i.test(review),
-        "review SKILL.md must keep verbatim owner-confirmed decisions established while keeping draft/gaps proposals to confirm"],
+      [/owner-confirmed decisions/i.test(d2c) && /at any status[^.]*unconfirmed/i.test(d2c),
+        "design-to-code SKILL.md must distinguish confirmed decisions from proposals at any status"],
+      [/verbatim owner-confirmed decisions in `<run>\/contract\.md`/i.test(review) && /at any status[^.]*`author`\/`assumption`/i.test(review),
+        "review SKILL.md must keep verbatim owner-confirmed decisions established while leaving proposals to confirm at any status"],
       [/storage format/i.test(research) && /flat research note/i.test(research) && /saved research record/i.test(writing),
         "rnd research.md and writing.md must defer repository record shape to repository storage rules"],
       [/storage format/i.test(audit) && /flat research note/i.test(audit),
