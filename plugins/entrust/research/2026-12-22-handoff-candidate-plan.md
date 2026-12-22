@@ -1,7 +1,7 @@
 # Which changes in PR #199 can earn RC1?
 
 - **Date:** 2026-12-22
-- **Status:** Prospective protocol. [D2 remains a prototype](2026-12-22-linked-assignment-trial.md). The [previous protocol](https://github.com/Nowely/agent-skills/blob/c4979a54ab676465a17db875efa59bb050df3845/plugins/entrust/research/2026-12-22-handoff-candidate-plan.md) governs the completed trial. No result or reserve is reclassified.
+- **Status:** [Direct delivery results](2026-12-22-direct-task-delivery.md). The [earlier prototype](2026-12-22-linked-assignment-trial.md) was removed. No RC1 was awarded. The [previous protocol](https://github.com/Nowely/agent-skills/blob/c4979a54ab676465a17db875efa59bb050df3845/plugins/entrust/research/2026-12-22-handoff-candidate-plan.md) governs the completed trial. No result or reserve is reclassified.
 - **Models & Host:** Codex. Match Astra 6.3 high across engineering or analyst comparisons. Use Terra 6.1 medium for bounded checks and independent labels. Record the observed configuration.
 
 [First independent reading](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7946665231) · [Second audit](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7947114037) · [RC1 follow-up](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7947281859) · [Previous decision](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7946485165)
