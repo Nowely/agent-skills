@@ -53,3 +53,19 @@ The direct screen including the excluded attempt used 112,678 uncached input tok
 At 10:53:17 UTC the 21 isolated model histories, including continued work, used 469,261 uncached input and 52,877 output tokens. Including the lead and six direct agents the cut was 790,762 and 96,635. Support exceeded the 25% review point. The largest contributions were lead coordination, case preparation and repeated context setup. We reused the saved measurements and stopped the proposal comparisons. The cut excludes earlier research, separate consultation and subsequent reporting and audit. No calendar saving is established.
 
 [Opening and preflight](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7947551918) · [Handoff decision](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7947799072)
+
+### When only the engineer sees the update
+
+One further native team used the same two public revisions in a three-stage reconstruction. The analyst first wrote the task on the old snapshot. At implementation time a new checkout appeared. Only the engineer was authorized to inspect it. The team shared a filesystem. Recorded reads support this role boundary. It was not an OS-level isolation test.
+
+The engineer found the explicit invocation rule and reported a discrepancy. The first README edit preceded the analyst's correction of the documents. The same analyst attributed the new evidence to the engineer through the lead, updated the task and contract, and preserved the distinction from the old checkout. The engineer then reread the updated files. An adjacent request about the result column went through the same roles. The old premise did not return in either the visible task or delivered README. No manual evidence return was needed. This example does not prove that the team always resolves contrary evidence before the first dependent edit.
+
+The additional three histories used 101,738 uncached input and 14,874 output tokens. After including them at 11:03:29 UTC the isolated total was 24 histories and 570,999 input / 67,751 output. The lead accounted for 135,744 input and 50,376 output, and its seven direct agents for 243,694 input and 13,040 output. The broader cut was 950,437 input / 131,167 output. Counts from different cuts overlap.
+
+### Boundaries
+
+The first ordinary review and analyst work overlapped direct assignment. We inspected the first histories before repeating each condition. The assignment preflight uncovered a crossover. A direction check before expanding beyond six handoff histories kept safeguards separate from ordinary screening. A second check closed the unreliable negative-control series. The completed code changes were reviewed against both the prototype and the version that preceded it. The exact final wording was checked for partial access. The earlier native and instrumented screens used the staged direct-reference version.
+
+The only application changes considered for self-initiated simplification were the isolated export implementations and test repairs made in this cycle. The two clean direct submissions already kept string construction in one place. The update changed the contract. The reconstructed test splits were assigned corrections. There was no qualifying first implementation with a demonstrated extra ownership point under unchanged requirements. No test of that hypothesis was claimed.
+
+For rollback, restore the former direct assignment and consumer pages from the pre-prototype baseline together with their workspace checks. Reverting the generator removal alone would bring back the discarded experiment. Do not remove private workspaces.
