@@ -1,8 +1,8 @@
 # How to qualify a handoff change in PR #199
 
 - **Date:** 2026-12-22
-- **Status:** Ready to build RC1. No candidate has been integrated or qualified.
-- **Models & Host:** Planning only. The [last study](2026-12-22-assignment-and-revisions.md) used Codex with Astra 6.3 high and Terra 6.1 medium.
+- **Status:** [Integrated prototype and results](2026-12-22-linked-assignment-trial.md). RC1 remains unconfirmed. RC2 and RC3 are reserved.
+- **Models & Host:** This document records the plan. The [last study](2026-12-22-assignment-and-revisions.md) used Codex with Astra 6.3 high and Terra 6.1 medium.
 
 ## What changes now
 
