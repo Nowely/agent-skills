@@ -6,13 +6,13 @@
 
 ## First decision
 
-Keep the current engineering guidance. Changing the criterion for advancing a patch changed decisions on one ambiguous example. On the first reserved transfer both arms separated the known unrelated problem. The ordinary workflow also reconsidered two choices without a follow-up question about the choice. These findings do not establish how often it happens or how much time an owner saves.
+Keep the current engineering guidance. Changing the criterion for advancing a patch changed decisions on one ambiguous example. In the exploratory link check both arms separated the known unrelated problem. The ordinary workflow also reconsidered two choices without a follow-up question about the choice. These findings do not establish how often it happens or how much time an owner saves.
 
 Engineers had access to the project, tools and plugin through the assigned `orchestrate` entry. We checked delivered instructions and the profile history, including the parent of each continuation, and verified the engineering module was read. The usual comparison omitted the personal constitution. One calibration pair changed only the presence of the repository's V5.1 text. Both readers held the patch on different grounds. This pair cannot isolate a general constitution effect.
 
 ### Advancing a change
 
-[Calibration and controls](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7930336532) · [First reserved transfer](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7930538980)
+[Calibration and controls](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7930336532) · [Exploratory link check](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7930538980)
 
 - On the first multiline witness patch a check in an unpinned folder could start succeeding with a removed-line warning after a later edit. Whether that undermines a guarantee about the saved revision is unresolved. Exclude that decision from false holds.
 - On a narrower patch, three ordinary readers held for inherited behavior. All three readers given the review criterion at the engineering decision allowed the next check. Two explicitly reported the inherited issue. The scope of the old obligation remained disputed. All three unsafe controls were held, including two new dependencies on the old behavior. This is a screen on one case.
@@ -71,7 +71,7 @@ A masked reader noticed a lost joint case in the experimental revision. On a dis
 
 Only the review change reached formal transfer. No change qualified on two new tasks. Keep the existing workflow. Reopen this decision on evidence that an incorrect restriction survives ordinary review and implementation, or an actionable mistaken requirement survives a handoff with the original decision and an available caller. An owner intervention rate requires a separate field study.
 
-At 00:43 UTC on December 22, 54 isolated turns included 43 starts and 11 continuations. The profiles used 1,758,697 uncached input and 149,654 output tokens. The lead used 503,101 and 179,878. Direct support profiles used 232,838 and 14,097. Total at this cutoff was 2,494,636 and 343,629. These counts include earlier subtotals. They exclude an independent consultation thread and subsequent audit and publication work.
+At 00:43 UTC on December 22, 54 isolated turns included 43 starts and 11 continuations. The profiles used 1,758,697 uncached input and 149,654 output tokens. The lead used 503,101 and 179,878. Direct support profiles used 232,838 and 14,097. Total at this cutoff was 2,494,636 and 343,629. These counts include earlier subtotals. They exclude an independent consultation thread and subsequent audit and publication work. The [later cutoff](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7932261426) at 00:51:45 UTC included work through part of the retrospective, for 2,641,518 uncached input and 366,571 output tokens in total. The two cutoffs overlap.
 
 ## Scorecard
 

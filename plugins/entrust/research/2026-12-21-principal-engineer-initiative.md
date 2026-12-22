@@ -1,7 +1,7 @@
 # When does a Principal Engineer act before the owner has to ask?
 
 - **Date:** 2026-12-21
-- **Status:** [Working-session results](2026-12-21-reconsideration-at-work.md) for the [four-hour protocol](#next-four-hour-study) follow the [initial diagnostics](2026-12-21-initiative-and-review.md#first-offline-diagnostic), [design and review comparisons](2026-12-21-initiative-and-review.md) and [candidate assessment](2026-12-21-initiative-qualification.md). No field assignments or changes to installed skills.
+- **Status:** [Revision and handoff study](#revision-and-handoff-study) in progress. [Working-session results](2026-12-21-reconsideration-at-work.md) for the [four-hour protocol](#next-four-hour-study) follow the [initial diagnostics](2026-12-21-initiative-and-review.md#first-offline-diagnostic), [design and review comparisons](2026-12-21-initiative-and-review.md) and [candidate assessment](2026-12-21-initiative-qualification.md). No field assignments or changes to installed skills.
 - **Models & Host:** Codex with Astra 6.3 high for engineering work and Terra 6.1 medium for bounded support. See the [run record](2026-12-21-reconsideration-at-work.md) for the tested conditions.
 
 ## Decision
@@ -10,7 +10,24 @@ Can the responsible engineer obtain decisive evidence, act on the right risk bef
 
 Trace evidence discovery, judgment and the status of each decision. Look for an opportunity to reconsider when facts change. A successful response to an explicit request to review or simplify measures capability. To measure initiative, capture the first unaided opportunity and what happened before the next dependent action.
 
+## Revision and handoff study
+
+[Combined audit](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7938491740) · [Revision review proposal](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7938569429) · [Previous results](2026-12-21-reconsideration-at-work.md)
+
+**Goal.** Keep a confirmed obligation intact through an accepted review fix or a handoff, before the next owner prompt. The previous change to review guidance stays closed. Keep these outcomes separate.
+
+1. **After a fix.** Preserve the initial proposal, review, first correction and next revision. Observe the ordinary endpoint, including any recheck the team starts. Compare with one targeted return to the same reviewer, with the original decisions, previous findings, revision diff and access to affected callers. Exercise the resulting patch and a clean correction where no new work is needed. Compare the author, a fresh reader or a full reread only if the result could change the choice. Record assignment and actual initiation separately.
+2. **At a handoff.** Keep the same mistaken brief and the same information gap between the lead and the implementer. First give one recipient independent access to the original decisions alongside the brief. If access alone fails, separate the authoritative task from the lead's suggestions in the delivery path and test who resolves a conflict. Protect both opposing callers, a binding exception and a case requiring a decision. A pre-existing incompatibility alone does not authorize an extra repair.
+3. **Measuring loss.** Select one or two plausible faults from the changed obligation before disclosing the reference result. Execute the same faults against both versions in copies. Check the real consequence and allow equivalent implementations and retired guarantees. Compare this measurement with the effect of actually supplying it to the team only if selection is useful. A surviving mutation alone cannot block a delivery.
+4. **Other open mechanisms.** Screen advancement decisions only on sound patches independent of a known defect. Use an unsafe dependency as a control. For independent discovery use a real repository with a reachable, unadvertised caller. Respect explicit skill invocation policy. Do not equate opening a skill with initiating a review. Before any claim about owner workload, calibrate two readers on the same 10–15 eligible episodes and require 80% agreement.
+
+**Order and cost.** Start one probe per primary question using retained failures, then verify actual inputs, actions and costs. Use Astra 6.3 high for engineering and Terra 6.1 medium for bounded checks. Estimate 15–60k uncached input per first engineering turn and 20k per focused fault selection. Re-estimate before expanding. Prefer saved evidence and local execution. Keep controls, unknowns, unfavorable outcomes, extra work and false alarms.
+
+**Promotion.** Reserve new cases in order independently of candidate wording and prior answers. Screen the ordinary decision at the point where the error must survive, requiring the same loss in at least two of three low-cost readings. A failing input alone is insufficient. Start fresh for the decisive comparison. Freeze one change in the workflow, how it reaches the recipient and how loss is observed. Apply the [two-task rule](#score-and-stop) to two new cases in different domains, one at a time. Require actual repairs with the original gain and neighboring obligations intact. Repeat a noisy split under identical conditions. Reject harm. Stop that comparison on a useful tie. Do not substitute cases or pool outcomes. Only a candidate delivered through the intended workflow can qualify. Review direction at a pivot, then audit the run and record what would reopen a closed question.
+
 ## Next four-hour study
+
+This earlier protocol is retained for comparison. Its run is complete.
 
 [Audit of prior work](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7928959355) · [Assessment of the test conditions](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7929212358) · [Cross-cycle review](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7929216301) · [Earlier experiment outcomes](2026-12-21-initiative-qualification.md#outcomes-of-the-previous-plan)
 
