@@ -1,14 +1,30 @@
 # When does a Principal Engineer act before the owner has to ask?
 
 - **Date:** 2026-12-21
-- **Status:** [Revision and handoff results](2026-12-22-revision-and-handoff.md) recorded against the [study plan](#revision-and-handoff-study). [Working-session results](2026-12-21-reconsideration-at-work.md) for the [four-hour protocol](#next-four-hour-study) follow the [initial diagnostics](2026-12-21-initiative-and-review.md#first-offline-diagnostic), [design and review comparisons](2026-12-21-initiative-and-review.md) and [candidate assessment](2026-12-21-initiative-qualification.md). No field assignments or changes to installed skills.
-- **Models & Host:** Codex with Astra 6.3 high for engineering work and Terra 6.1 medium for bounded support. See the [run record](2026-12-21-reconsideration-at-work.md) for the tested conditions.
+- **Status:** [Next experiments](#preserving-decisions-across-revisions) planned. [Revision and handoff results](2026-12-22-revision-and-handoff.md) recorded against the [study plan](#revision-and-handoff-study). [Working-session results](2026-12-21-reconsideration-at-work.md) for the [four-hour protocol](#next-four-hour-study) follow the [initial diagnostics](2026-12-21-initiative-and-review.md#first-offline-diagnostic), [design and review comparisons](2026-12-21-initiative-and-review.md) and [candidate assessment](2026-12-21-initiative-qualification.md). No field assignments or changes to installed skills.
+- **Models & Host:** Codex with Astra 6.3 high for engineering work and Terra 6.1 medium for bounded support. See the [latest run record](2026-12-22-revision-and-handoff.md) and [earlier working sessions](2026-12-21-reconsideration-at-work.md) for the tested conditions.
 
 ## Decision
 
 Can the responsible engineer obtain decisive evidence, act on the right risk before another change depends on it and leave the owner less work? Principal Engineer describes judgment within the existing role. Keep the engineer accountable for the choice even when someone else gathers evidence.
 
 Trace evidence discovery, judgment and the status of each decision. Look for an opportunity to reconsider when facts change. A successful response to an explicit request to review or simplify measures capability. To measure initiative, capture the first unaided opportunity and what happened before the next dependent action.
+
+## Preserving decisions across revisions
+
+[Research proposal](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7942203296) · [External audit](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7942537798) · [Previous results](2026-12-22-revision-and-handoff.md)
+
+**Goal.** Prevent an avoidable owner intervention before delivery. Collect initial evidence in parallel. Give A priority for implementation and reserve a first probe for C.
+
+**A. Decision authority.** Inspect the effects of the two late restrictions on image labels and drafts. On the retained conflict isolate the source assigning the work from the label on the lead's advice. Test readiness separately. Neither original calibration file had a status marker. If supported, prototype deterministic routing in a copy of `dispatch`. Reference settled decisions, the [single task](../decisions/0022-keep-one-authored-task-description.md), active caller contracts and open choices. Pass advice separately. Verify actual invocation and receipt. New tasks need an open design choice, a later update to an adjacent case and a caller visible to the implementer alone. Score the final operation. Protect a binding restriction, a caller-only obligation and the opposite implementation.
+
+**B. Lost coverage.** On a real split of interacting test cases, compare ordinary fault selection with first identifying what ceased to happen together. Execute the same fault against both suites. Confirm a violation of a current guarantee. Allow valid alternatives and harmless moves. If a loss survives ordinary correction, compare the author and prior reviewer from the same revision through both repairs. Include a clean control and the cost of fixing.
+
+**C. Revisiting one's own design.** Freeze an author's choice and a later change exposing a new duty in their own diff. Give the author and a fresh engineer identical code, decisions and next task without a simplification cue. Check the first dependent action, cost to the caller and a case needing the complexity. History and authorship vary together.
+
+**Research ownership.** After a reproducible miss and a working control, pilot one researcher through the next decision in B. Compare with lead-directed steps on identical partial evidence and resources. The researcher chooses probes and may stop. The lead retains scope, criteria, independent assessment and integration. Scale only if decisions hold and lower rereading, lead effort or elapsed time justifies team cost.
+
+**RC1.** Apply [score and stop](#score-and-stop) separately. Require the same loss after ordinary work in two of three screens per case. Require two fresh wins in different areas by the same frozen mechanism through the intended workflow, with no harm. Never pool tracks. Estimate 60–90k uncached input tokens for A's first contrasts, 20–25k per B selector and up to 120k for C's first pair. Reprice after each pilot. Review direction at pivots and audit the run before closing.
 
 ## Revision and handoff study
 

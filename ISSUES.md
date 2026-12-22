@@ -8,3 +8,7 @@
 ## Diagnostic order in release tests
 
 **Observed in local fixtures.** Sorting the same distinct internal identifiers in the message from `scripts/release.mjs` makes both the invalid-entry case in `scripts/release.test.mjs` and the changelog case in `scripts/hygiene.test.mjs` fail. The command still refused the entry before writing and both consumers still reported all the identifiers. Confirm whether encounter order is a required output. If it is incidental, allow other orders while detecting missing, duplicated and unexpected codes.
+
+## Historical release sections without Unreleased
+
+**Observed in a copy of the changelog test in `scripts/hygiene.test.mjs`.** The current `checkChangelogs` checks historical sections after a release. Its test accepts a clean history without `Unreleased` but also passed when a temporary change skipped every historical section in that situation. Use an invalid historical section with no current section to distinguish the two behaviors. Preserve the existing case where an invalid heading and a content error occur together. Only the [experimental rewrite](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7938855836) lost that latter check.
