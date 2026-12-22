@@ -72,3 +72,18 @@ A masked reader noticed a lost joint case in the experimental revision. On a dis
 Only the review change reached formal transfer. No change qualified on two new tasks. Keep the existing workflow. Reopen this decision on evidence that an incorrect restriction survives ordinary review and implementation, or an actionable mistaken requirement survives a handoff with the original decision and an available caller. An owner intervention rate requires a separate field study.
 
 At 00:43 UTC on December 22, 54 isolated turns included 43 starts and 11 continuations. The profiles used 1,758,697 uncached input and 149,654 output tokens. The lead used 503,101 and 179,878. Direct support profiles used 232,838 and 14,097. Total at this cutoff was 2,494,636 and 343,629. These counts include earlier subtotals. They exclude an independent consultation thread and subsequent audit and publication work.
+
+## Scorecard
+
+| Part | Model | Question | Accepted result | Distinct contribution | Outcome |
+| --- | --- | --- | --- | --- | --- |
+| Direction at calibration | Astra 6.3 high | Does a different hold decision warrant transfer? | Check the complete consumer and protect a true dependency | Distinguished permission to run the next check from approval to ship | Adjust |
+| Direction during implementation | Astra 6.3 high | When can the engineer notice the loss? | Keep the first action and delivery separate | Protected a legitimate unchanged choice when the source changes | Adopt |
+| Direction before transfer | Astra 6.3 high | What would warrant a change to assigned review? | Require acceptance of an alternate correct implementation and rejection of a lost effect | Focused the test on a false refusal that survived the ordinary process | Adopt |
+| Masked readers | Astra 6.3 high | Did the changed outcome reach code without other losses? | Verified a lost joint case and the difference between binding sites and total edit cost | Identified the missing multi-section guarantee after the two authors had finished | Adopt |
+| Request reader | Astra 6.3 high | Was the intended cycle delivered? | Classified the link example as exploration and documented the reason for stopping | Flagged an overly broad description of the first comparison | Adopt |
+| Sealed answers | Lead | Which assumptions and omissions matter? | Claims 1, 2 and 4 hold, 3 partial. Questions 1 and 4 hold, 2, 3, 5, 6 and 7 partial | The first audit tables explicitly captured one of two departures identified in the self-assessment | Adjust |
+| Two-stage auditor | Terra 6.1 medium | What can be independently recounted? | Verified turn counts, cost totals and the main transfer results on the supplied records | Separated the follow-up from a qualification repeat. Full raw histories and publication were outside the independent check | Adjust |
+| Privacy reader | Terra 6.1 medium | Can the checked material be shared? | Reviewed the public material separately | Kept raw histories and private data outside the repository | Adopt |
+
+The audit used a filtered activity record and selected execution evidence. The lead checked publication separately. The early history search touched an excluded part of a disposable profile copy and was stopped. That material was excluded. The candidate threshold did not change.
