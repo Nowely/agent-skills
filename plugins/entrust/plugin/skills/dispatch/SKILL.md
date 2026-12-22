@@ -23,14 +23,14 @@ Use `top` at `high` for engineering and `cheap` at `medium` for extraction and r
   When a linked task changes, have the analyst update both files.
   For linked tasks, send the [contract](../../modules/workspace/README.md#contractmd-schema)
   and its `requirements.md` by reference. Update and share inline contracts in place.
-  Share original decisions and sources; omit rejected ideas, implementation hints, target diff sizes and unapproved precautions. Keep proposed methods separate as advice.
+  Share original decisions and verified sources; omit rejected ideas, target diff sizes, unrequested implementation hints and unapproved precautions. Keep any owner-supplied proposed methods separate as advice.
   On revisions identify changes, superseded decisions and what to recheck.
-- Assign each coupled change to one engineer before exploring its code.
-  That engineer owns discovery, design, implementation and fixes in a clean
-  context once requirements settle. Continue the same agent on localized
-  revisions; if a second structural pass or type-safety regression arises,
-  reset to a fresh engineer from the settled spec and discovered edge cases.
-  Parallelize independent outcomes.
+- Once requirements settle, assign each coupled change to one fresh engineer
+  without exploring its code in the main thread first. That engineer owns
+  code discovery, design, implementation and localized fixes; reset to a
+  fresh engineer from the settled spec and discovered edge cases if
+  discovery accumulates rejected branches or a second structural rework is
+  needed. Parallelize independent outcomes.
   For changes to shared or disputed boundaries, user steps or state transitions,
   have the engineer follow the [design comparison](../../modules/engineering/README.md#design)
   through the first working diff. Send the section or a path they can open.

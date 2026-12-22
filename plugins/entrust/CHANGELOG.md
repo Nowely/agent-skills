@@ -5,9 +5,9 @@ forensics remain in the repository references and release notes.
 
 ## Unreleased
 
-- Engineering review guidance now checks representation parity, sibling effects with coarse external flags, and type safety with test integrity on the cumulative diff, and prefers a clean redesign over patching when a second structural fix is needed.
-- `orchestrate` and `dispatch` now keep delegation briefs free of rejected ideas, implementation hints and unapproved precautions, support clean-context resets after lengthy discovery or structural rework, and run a fresh reviewer on cumulative post-rework diffs.
-- `analyst` now keeps procedural algorithms and unapproved technical precautions out of `requirements.md` and states both sides of boundary invariants.
+- Engineering design and review guidance now checks representation parity, sibling effects with aggregate external flags, and type safety with test integrity against the cumulative diff (preserving explicit baseline continuations), and prefers a clean redesign over patching when a second structural fix is needed.
+- `orchestrate` and `dispatch` now keep delegation briefs free of rejected ideas, unrequested hints and unapproved precautions, support clean-context resets on polluted discovery (with owner agreement in `orchestrate`) or repeated structural rework, and re-run a fresh reviewer on cumulative post-rework diffs.
+- `analyst` now keeps procedural algorithms and speculative or unrequested technical precautions out of `requirements.md` and states both sides of boundary invariants.
 
 ## 0.67.0 — 2026-12-22
 

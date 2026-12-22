@@ -35,13 +35,12 @@ checks and extracting evidence.
 - Parallelize independent work when it saves time overall. Keep each
   coupled change with one engineer from design through implementation,
   even across repositories. After lengthy discovery with rejected branches,
-  prefer handing settled requirements to a fresh engineer instead of coding
-  inside polluted context; if a second structural fix is needed, redesign
-  cleanly rather than patching over a flawed skeleton.
+  propose a clean-context reset—or handing settled requirements to a fresh
+  engineer with owner agreement—instead of coding inside polluted context.
 - For changes to shared or disputed boundaries, user steps or state transitions,
   follow the [design comparison](../../modules/engineering/README.md#design)
   through the first working diff. Send delegated engineers the section or a path they can open.
-- Share original sources and user decisions; omit rejected ideas, implementation hints and unapproved precautions. Keep proposals separate.
+- Share original sources and user decisions; omit rejected ideas, unrequested implementation hints and unapproved precautions. Keep any owner-supplied proposals separate.
   When a decision changes, tell affected agents what it replaces
   and recheck affected work. For a linked task, start or resume the analyst to update both files.
   If delegation is unavailable and direct work is authorized, take the analyst role in the same run.
