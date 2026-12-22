@@ -5,8 +5,7 @@ forensics remain in the repository references and release notes.
 
 ## Unreleased
 
-- For linked tasks, `dispatch` gives the engineer a brief pointing to the current decisions and task. Optional implementation advice stays separate. Unconfirmed proposals remain optional even when the task is ready.
-
+- `dispatch` links the current task and decisions directly. Unconfirmed proposals remain optional even when the task is ready.
 - For changes to shared or disputed boundaries, user steps or state transitions, `orchestrate` and `dispatch` compare the current behavior, the engineer’s recommendation and a simpler option on one example. The engineer checks the first working change against the plan before building on it.
 - `review` and reviewers working with `orchestrate` or `dispatch` now trace relevant transitions through the test setup and assertions. They flag inputs or event orders that can hide regressions, including failed refreshes and calls from existing consumers.
 

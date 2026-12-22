@@ -62,18 +62,11 @@ Recover a broken link before relying on it.
 ## Task delivery
 
 - **Linked task:** By default, lead with a working link to the current `requirements.md` and a brief overview
-  or just the changes. For inline delivery or if the owner cannot open the file, quote the visible task
+  or just the changes. For inline delivery or if the recipient cannot open the file, quote the visible task
   verbatim and flag inaccessible sources. If asked for the full Markdown, copy it verbatim, including folded sources.
 - **Older inline contract:** Deliver the existing `Usage / API / UX Contract` block.
 
 Follow either with any open decisions.
-
-## Assigning linked tasks
-
-Run `node "<workspace-dir>/run.mjs" handoff --run <run> [--notes <file>]` for a linked task.
-It prints the path to a private Markdown brief beside the two source files. The links stay live.
-Use only shareable notes. They appear as optional advice. Generate a fresh brief after each update.
-Check access at the destination. If a link cannot be made accessible, relay the authored wording verbatim and flag missing sources.
 
 ## Copying a handoff
 

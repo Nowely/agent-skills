@@ -331,41 +331,10 @@ export function createTempDir(kind, prefix, root = os.tmpdir()) {
   return dir;
 }
 
-function handoff(opts) {
-  if (!opts["--run"]) throw new Error("handoff requires --run <dir>");
-  const run = initRun({ run: path.resolve(opts["--run"]) });
-  const read = (file) => {
-    if (!fs.lstatSync(file).isFile()) throw new Error(`expected an ordinary file: ${file}`);
-    const text = fs.readFileSync(file, "utf8").trim();
-    if (!text) throw new Error(`empty file: ${file}`);
-    return text;
-  };
-  const contract = read(path.join(run, "contract.md"));
-  const task = contract.split(/^## Usage \/ API \/ UX Contract\s*$/m)[1]?.split(/^## /m)[0];
-  if (!task || !/\]\((?:\.\/)?requirements\.md\)/.test(task))
-    throw new Error("expected a linked requirements.md in Usage / API / UX Contract");
-  read(path.join(run, "requirements.md"));
-
-  const lines = [
-    "# Assignment", "",
-    "Read the [current decisions and their scope](contract.md) with the [task](requirements.md).",
-    "Honor confirmed exclusions and active caller contracts. Check cited sources and open choices.",
-    "Proposals remain optional at any status. Current behavior alone creates no obligation.",
-  ];
-  if (opts["--notes"]) {
-    const notes = read(opts["--notes"]);
-    lines.push("", "## Lead advice (optional)", "", ...notes.split(/\r\n?|\n/).map(line => "    " + line));
-  }
-  const file = path.join(run, `brief-${crypto.randomBytes(6).toString("hex")}.md`);
-  fs.writeFileSync(file, lines.join("\n") + "\n", { mode: 0o600, flag: "wx" });
-  return file;
-}
-
 const USAGE = `usage: node run.mjs <command> [options]
 
 Commands:
   init [--run <dir>] [--cwd <dir>]    create or validate a run directory; prints its absolute path
-  handoff --run <dir> [--notes <file>]  write a linked assignment and print its path
   latest [--cwd <dir>]                print RUN=<path|none> and ARTIFACTS=<csv|none> for this project
   list [--cwd <dir>] [--limit <n>]    list up to n recent runs for this project
   run                                 create a fresh context and print ENTRUST_TEMP_CONTEXT JSON
@@ -392,14 +361,10 @@ export function runCli(argv = process.argv.slice(2)) {
       return;
     }
     const [cmd, ...rest] = argv;
-    if (!cmd) throw new Error("usage: node run.mjs <init|handoff|latest|list|run|cleanup>");
+    if (!cmd) throw new Error("usage: node run.mjs <init|latest|list|run|cleanup>");
     if (cmd === "init") {
       const opts = parseFlags(rest, ["--run", "--cwd"]);
       console.log(initRun({ cwd: opts["--cwd"] ?? process.cwd(), run: opts["--run"] ?? null }));
-      return;
-    }
-    if (cmd === "handoff") {
-      console.log(handoff(parseFlags(rest, ["--run", "--notes"])));
       return;
     }
     if (cmd === "latest") {
@@ -432,7 +397,7 @@ export function runCli(argv = process.argv.slice(2)) {
       console.log(process.env[CONTEXT_ENV]);
       return;
     }
-    throw new Error(`unknown command ${cmd}; expected init, handoff, latest, list, run, or cleanup`);
+    throw new Error(`unknown command ${cmd}; expected init, latest, list, run, or cleanup`);
   } catch (e) {
     process.stderr.write(`entrust: ${e.message}\n`);
     process.exitCode = 2;

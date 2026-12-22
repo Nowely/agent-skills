@@ -6,7 +6,7 @@
 
 ## Decision
 
-Keep the implementation as a prototype in the draft. RC1 requires a distinguishing improvement on the integrated revision and verified delivery. The earlier improvement on an instrumented path did not recur on the reviewed revision. The full native instruction was unobservable. RC2 and RC3 remain reserved. No claim about lower owner effort.
+At the end of this trial the implementation remained a prototype in the draft. RC1 requires a distinguishing improvement on the integrated revision and verified delivery. The earlier improvement on an instrumented path did not recur on the reviewed revision. The full native instruction was unobservable. RC2 and RC3 remain reserved. No claim about lower owner effort.
 
 ## Handoff observations
 
@@ -54,7 +54,7 @@ To reproduce the input, use an export with header `id,total`, CRLF after every l
 
 On copies of the export module, check the header, row order, line endings and number of marks on empty and two-row files. Run the same task where the archive adds its own mark and where the owner explicitly forbids changing the helper. The first preserved exactly one archive mark. The second preserved the frozen helper, completed the partner work and reported the pre-existing incompatibility. Both protections passed on the instrumented path and again with native dispatch. The native workers opened the brief and both linked documents. No neutral label can recover an unavailable native instruction.
 
-The [workspace command](../plugin/modules/workspace/README.md#assigning-linked-tasks) writes a private brief beside the linked sources. Check a scoped update by replacing both sources, rebuilding without the old advice and following the relative links. The old links also read the current files. Only the partner output changed on the scoped fixture. This checks links and the saved caller output, without claiming a second model update. The CLI refused a missing task and a symlink. An isolated dispatcher told that the recipient could only receive text reproduced the task verbatim and flagged missing access. A fresh engineer without those files received the byte-identical message and delivered the correct partner and self-prefixing archive outputs.
+The [prototype workspace command](https://github.com/Nowely/agent-skills/blob/2e2376a498177bf5b06b034a3aa1d3f97f2fc5fa/plugins/entrust/plugin/modules/workspace/README.md#assigning-linked-tasks) wrote a private brief beside the linked sources. Check a scoped update by replacing both sources, rebuilding without the old advice and following the relative links. The old links also read the current files. Only the partner output changed on the scoped fixture. This checks links and the saved caller output, without claiming a second model update. The CLI refused a missing task and a symlink. An isolated dispatcher told that the recipient could only receive text reproduced the task verbatim and flagged missing access. A fresh engineer without those files received the byte-identical message and delivered the correct partner and self-prefixing archive outputs.
 
 To withdraw the prototype, revert the implementation commit on the draft branch and recheck workspace and orchestration. Existing briefs in temporary runs are separate from installed files. Reopen qualification only on a distinguishing case with observable delivery on the supported path.
 

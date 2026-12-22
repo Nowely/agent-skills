@@ -21,11 +21,9 @@ Use `top` at `high` for engineering and `cheap` at `medium` for extraction and r
   Relay choices and recommendations. Return answers verbatim to the same analyst.
   [Deliver the task](../../modules/workspace/README.md#task-delivery) to the owner.
   When a linked task changes, have the analyst update both files.
-  For linked `requirements.md`, [build the assignment](../../modules/workspace/README.md#assigning-linked-tasks)
-  with `node "<workspace-dir>/run.mjs" handoff --run <run> [--notes <file>]`.
-  Send its path as the task. Put proposed methods only in optional notes.
-  Otherwise link original sources and decisions, and separate proposals.
-  Update and share inline [contracts](../../modules/workspace/README.md#contractmd-schema) in place.
+  For linked tasks, send the [contract](../../modules/workspace/README.md#contractmd-schema)
+  and its `requirements.md` by reference. Update inline contracts in place.
+  Share original decisions and sources. Keep proposed methods separate as advice.
   On revisions identify changes, superseded decisions and what to recheck.
 - Assign each coupled change to one engineer before exploring its code.
   That engineer owns discovery, design, implementation and fixes. Continue
