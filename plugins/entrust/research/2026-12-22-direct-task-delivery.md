@@ -21,7 +21,7 @@ Keep the shared status rule constant. The current task names external outcomes. 
 | Continued task | A single lead and engineer completed both versions and read both revisions. | 45,629 |
 | Neither document available | The sender reproduced the task and scoped decisions. An engineer in another checkout received the exact message and preserved the two callers. | 26,871 |
 | Instrumented delivery | The full outbound argument matched the worker's first task. It identified the method as advice. Both clients passed. | 45,746 |
-| Only the contract unavailable | After engineering review the sender relayed the exact ban, status and scope and labeled the proposed exclusion. Message only. | 9,399 |
+| Only the contract unavailable | After engineering review the sender relayed the exact ban, status and scope and labeled the proposed exclusion. [The recipient was checked separately](#additional-check-after-the-audit). | 9,399 sender only |
 
 The direct screen removed the command, the workspace instructions for invoking it and its dispatch call site together. The separate instrumented exercise verified the message on its own route. Native inter-agent text remains private. The final dispatch wording made the distinction between advice and decisions explicit for both linked and inline tasks. The partial-access check used the final text. There was no matched comparison against the generated file on this corrected input.
 
@@ -44,7 +44,7 @@ The planned negative control split editing from deletion by loading persisted st
 1. The first pair both requested a correction. Assigning a whole-paragraph comment to the wrong field failed the old file, passed the proposed control and failed both repairs. Another suggested fault, losing line comments when adding a paragraph, was still detected by an export test.
 2. We preserved the creation assertions independently and froze a revised control. Two fresh ordinary reviewers kept the independent checks and added a separate immediate edit-to-delete case. In full-file replays, artificial non-enumerable state affecting the end of a line or the paragraph collection failed the old file and both repairs but passed this revised control.
 
-These are after-the-fact sensitivity checks, not product defects or qualification wins. Neither control established that the split was harmless across the additional faults. The false-block rate remains unknown. Stop at six histories. A future negative control should retain the meaningful interaction in an independent test and remove only the dependence between tests. No mandatory reviewer or new review reminder was added.
+These were post hoc sensitivity checks of faults suggested by the reviewers. They did not identify product defects or earn qualification credit. Neither control established that the split was harmless across the additional faults. The false-block rate remains unknown. Stop at six histories. A future negative control should retain the meaningful interaction in an independent test and remove only the dependence between tests. No mandatory reviewer or new review reminder was added.
 
 ## Cost and limits
 
@@ -52,7 +52,7 @@ The direct screen including the excluded attempt used 112,678 uncached input tok
 
 At 10:53:17 UTC the 21 isolated model histories, including continued work, used 469,261 uncached input and 52,877 output tokens. Including the lead and six direct agents the cut was 790,762 and 96,635. Support exceeded the 25% review point. The largest contributions were lead coordination, case preparation and repeated context setup. We reused the saved measurements and stopped the proposal comparisons. The cut excludes earlier research, separate consultation and subsequent reporting and audit. No calendar saving is established.
 
-[Opening and preflight](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7947551918) · [Handoff decision](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7947799072)
+[Protocol №53](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7947338278) · [Opening and preflight](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7947551918) · [Handoff decision](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7947799072) · [Closing audit №58](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7948671168)
 
 ### When only the engineer sees the update
 
@@ -72,7 +72,7 @@ For rollback, restore the former direct assignment and consumer pages from the p
 
 ### Additional check after the audit
 
-The original assessment recorded only the sender when the task was accessible but the contract was unavailable. A fresh worker received that exact saved message and a checkout with the linked task at the same path and no contract. A one-line change to the partner export left the protected helper unchanged and preserved the archive's single mark on both inputs. This tested the fallback in the final wording, independently of native delegation. The ordinary screens were not rerun or reclassified.
+The [original assessment](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7948104250) recorded only the sender when the task was accessible but the contract was unavailable. A fresh worker received that exact saved message and a checkout with the linked task at the same path and no contract. A one-line change to the partner export left the protected helper unchanged and preserved the archive's single mark on both inputs. This tested the fallback in the final wording, independently of native delegation. The ordinary screens were not rerun or reclassified.
 
 The additional recipient used 20,304 uncached input and 2,477 output tokens. At 11:17:22 UTC, 25 isolated histories totaled 591,303 input and 70,228 output. The lead used 173,733 input and 63,692 output. Eight direct supporting agents used 312,491 input and 19,644 output. The cumulative total was 1,077,527 uncached input and 153,564 output. The lead computed this later cut. The auditor independently verified the first two cuts. The separate consultation, prior cycles and closing work after the cut are excluded.
 
@@ -84,7 +84,7 @@ The additional recipient used 20,304 uncached input and 2,477 output tokens. At 
 | Direction checks | Astra 6.3 high | Bound the work before scaling | Exclude the crossover and stop the review intervention on ordinary success | Kept two compromised controls from becoming false blocks | Adopt |
 | Engineering review | Astra 6.3 high | Preserve task delivery through simplification | Restored inline sharing and explicit access checks | A worker may have only the task and lack the contract | Adopt |
 | Request reader | Astra 6.3 high | Check the plan against the deliverables | Added the engineer-only observation and checked its next revision | Separated source access at the two decision points | Adopt |
-| Self-assessment | Lead | Four state claims and seven answers | State 1, 2 and 4 hold, 3 partial. Q3, Q4 and Q6 hold. Q1, Q2, Q5 and Q7 are partial. | Made limits on initiative and interpretation explicit | Adjust |
+| Self-assessment | Lead | Four state claims and seven answers | Confirmed the request, criteria and remaining gaps. Work completed was only partially verifiable. Evidence supported the account of the controls, costs and cues. Limits remained on generalization, attribution, reading scope and bias. | Made limits on initiative and interpretation explicit | Adjust |
 | Independent audit | Terra 6.1 medium | Recount the two cost cuts and compare decisions to the plan | All 377 and 499 rows matched their respective role totals | The final partial-access check initially ended at the sender | Adopt |
 | Privacy | Terra 6.1 medium | Inspect outgoing files and comments | Public reports checked | Raw evidence and project-specific run paths stayed private | Adopt |
 
