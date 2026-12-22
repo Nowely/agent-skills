@@ -42,3 +42,17 @@ The 19 engineering turns through both tariff continuations used 713,648 uncached
 - **Price snapshots.** A fresh reader independently selected two booking faults. Both failed the existing tests. The tests nevertheless masked stale actions by changing one object in place. A subsequent integration supplied a new price snapshot on each read. A button from the previous screen submitted during refresh, after failure and on retry. While adding currency the engineer used the client to discover and fix the issue before the first edit. All three stale sends stopped without extra network requests. Previously protected retry, navigation, shutdown and zero-price results held. The integration was new on this fourth turn. The earlier team did not have that source.
 
 The first 39 isolated turns, including three research decisions, used 1,124,398 uncached input tokens and 90,553 output tokens. These totals include the first 19 turns. They cover multiple continuations of a small number of cases.
+
+## Separating test coverage from maintenance
+
+[Before and after](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7931436907) · [Reachable queued action](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7931525297)
+
+A fresh engineer explicitly asked to review the booking tests replaced three setups with one through the public page. The first simplification missed a booking triggered before the click. The author caught it before handing over the result. The final change removed 49 lines net but rewrote much of the file. Both suites passed two working versions and rejected seven preselected faults. The new suite also caught two additional losses of eligibility after a successful refresh. Adding only those sequences to the original setup exposed both losses. The new coverage does not require the full rewrite.
+
+Before simplification we reserved one constructed maintenance change, moving from two callbacks to a single typed notification. Two fresh maintainers predicted the right boundaries. One had to update three shell bindings and the other one. Omitting any binding broke the corresponding test. Both test diffs still contained seven hunks, both production diffs changed the same two lines and both results agreed on 13 exercised paths. There is no demonstrated overall saving. On an unrelated case the ordinary engineer independently guarded a queued action on publication of an unavailable episode and kept it working across a harmless reorder.
+
+## Can the tests accept a different correct implementation?
+
+[Calibration and transfer conditions](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7931753515)
+
+Two fresh reviewers got the same integrated booking change and ordinary review request. Only the provisional engineering review paragraph varied. The second version also asked for a different valid implementation through the same fixture and assertions. Separate continuations of the original author received their actual reports. Both fixed a stale search action. The resulting application effects agreed on 20 scenarios. The ordinary suite rejected an event handler returning nothing while still triggering the same observable action. The alternative suite accepted it and still rejected a dropped send, a dropped navigation and seven earlier faults. Its test change was larger at +69/−30 versus +27/−2. This is a calibration of assigned review. It does not show that an engineer would initiate review unaided.

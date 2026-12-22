@@ -9,6 +9,17 @@ and flat distilled `research/*.md` sit under `plugins/entrust/`. Historical `res
 older entries are archived in git history at commit
 [`e9c9038`](https://github.com/Nowely/agent-skills/tree/e9c90386a8e051736c03fa0a21d8eb1a931e8e62/plugins/entrust/research).
 
+## E252. The long-line test requires a specific truncation suffix
+
+**Observed in a temporary copy.** In `evals/capture-check.test.mjs`, the long-line check rejects a change
+from the current ellipsis and parenthesized byte count to a bracketed count of omitted bytes.
+The measured example kept the 200-character prefix, byte count, complete log, receipt fields and exit status.
+The help in `plugin/modules/workspace/capture-check.mjs` specifies the count. Whether a client requires
+the precise punctuation is unknown.
+
+**Check next.** Establish the supported display contract before relaxing the test. Preserve the length and
+byte limits and continue to reject a missing or inaccurate count.
+
 ## E251. Adapter status can corrupt a character split across output chunks
 
 **Observed on a local child process.** In `plugin/modules/adapter/adapter-status.mjs`, `runProbe` appends
