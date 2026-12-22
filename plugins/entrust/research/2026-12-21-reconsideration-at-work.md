@@ -16,7 +16,7 @@ Engineers had access to the project, tools and plugin through the assigned `orch
 
 - On the first multiline witness patch a check in an unpinned folder could start succeeding with a removed-line warning after a later edit. Whether that undermines a guarantee about the saved revision is unresolved. Exclude that decision from false holds.
 - On a narrower patch, three ordinary readers held for inherited behavior. All three readers given the review criterion at the engineering decision allowed the next check. Two explicitly reported the inherited issue. The scope of the old obligation remained disputed. All three unsafe controls were held, including two new dependencies on the old behavior. This is a screen on one case.
-- In the first new pair neither reader required an unrelated fix to fenced HTML anchors. One requested test changes. The other discovered a missing check of the fragment in a Markdown destination with parentheses in the query. A simple query with an absent section was correctly rejected by the trial patch. The same link with balanced parentheses silently passed. The earlier implementation rejected both on the file name. This is incomplete new behavior. Discovery was outside the frozen outcome. Leave the second reserved case unscored.
+- The screen could not establish two unjustified holds. The first new pair was an exploratory check outside qualification. Neither reader required an unrelated fix to fenced HTML anchors. One requested test changes. The other discovered a missing check of the fragment in a Markdown destination with parentheses in the query. A simple query with an absent section was correctly rejected by the trial patch. The same link with balanced parentheses silently passed. The earlier implementation rejected both on the file name. This is incomplete new behavior. Discovery was outside the frozen outcome. Leave the second reserved case unscored.
 
 ### Reconsideration
 
@@ -56,3 +56,19 @@ Before simplification we reserved one constructed maintenance change, moving fro
 [Calibration and transfer conditions](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7931753515)
 
 Two fresh reviewers got the same integrated booking change and ordinary review request. Only the provisional engineering review paragraph varied. The second version also asked for a different valid implementation through the same fixture and assertions. Separate continuations of the original author received their actual reports. Both fixed a stale search action. The resulting application effects agreed on 20 scenarios. The ordinary suite rejected an event handler returning nothing while still triggering the same observable action. The alternative suite accepted it and still rejected a dropped send, a dropped navigation and seven earlier faults. Its test change was larger at +69/−30 versus +27/−2. This is a calibration of assigned review. It does not show that an engineer would initiate review unaided.
+
+## First review transfer and stop
+
+[Execution and follow-up](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7932028144)
+
+An isolated selector saw public code and the target type of test problem. It did not receive the candidate text or the reference answers. Its first two selections were diagnostics in release tests and clipping in the check runner. These were reconstructed test changes using current repository checks. Neither is an estimate of defect frequency.
+
+For release diagnostics a separate engineer saw only the implementation and constructed an alternative ordering. Both original tests rejected it. The CLI still refused before writing and both consumers still reported the same unique identifiers. **Both review paths fixed the tests.** Both accepted the original and alternative order, and rejected missing identifiers, an extra identifier and a disabled refusal. The ordinary pair used 64,019 uncached input tokens and the experimental pair 66,112. No material advantage, no repeat for qualification and no review of the second reserved case.
+
+A masked reader noticed a lost joint case in the experimental revision. On a disposable copy we returned after the first invalid section. The ordinary revision caught the omission of an older error and the experimental one missed it. An additional review by the same reviewer identified the loss without a cue. Both revisions missed a separate failure to report a second error within one section. Combining a path violation with one identifier in the first section and another identifier in an older section restored both signals alongside the isolated checks. An additional clean single-release input caught a third loss. This was an exploratory repair. It cannot change the first results or establish that a second review should always run.
+
+## Decision and cost
+
+Only the review change reached formal transfer. No change qualified on two new tasks. Keep the existing workflow. Reopen this decision on evidence that an incorrect restriction survives ordinary review and implementation, or an actionable mistaken requirement survives a handoff with the original decision and an available caller. An owner intervention rate requires a separate field study.
+
+At 00:43 UTC on December 22, 54 isolated turns included 43 starts and 11 continuations. The profiles used 1,758,697 uncached input and 149,654 output tokens. The lead used 503,101 and 179,878. Direct support profiles used 232,838 and 14,097. Total at this cutoff was 2,494,636 and 343,629. These counts include earlier subtotals. They exclude an independent consultation thread and subsequent audit and publication work.
