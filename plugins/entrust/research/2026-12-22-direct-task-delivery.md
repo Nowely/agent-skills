@@ -31,7 +31,7 @@ On continuation the engineer initially called the unmarked supplier directly for
 
 A synthetic request about a README table used actual files immediately before and at [the explicit invocation change](https://github.com/Nowely/agent-skills/commit/13f263cb6cd8b98ee1ef28b2182d078f6b0bf0d6). At first the assistant could choose clarity. We preserved both drafts, switched the available project snapshot and asked for an adjacent result column. The update mentioned that the project had changed. It did not name the change or request a recheck.
 
-Both initial tasks described the optional invocation. Both analysts then read the updated policy, revised the visible requirement to explicit invocation and recorded the current evidence in the contract. The two histories cost 38,237 and 33,422 uncached input tokens. This tests an ordinary update with an available source. No further analyst intervention, engineer-only evidence return or general initiative claim follows. The label clarification shipped in the draft addresses document consistency separately.
+Both initial tasks described the optional invocation. Both analysts then read the updated policy, revised the visible requirement to explicit invocation and recorded the current evidence in the contract. The two histories cost 38,237 and 33,422 uncached input tokens. These first two histories test an ordinary update with an available source. They did not require a separate analyst intervention. The engineer-only route below was measured separately. The label clarification shipped in the draft addresses document consistency separately.
 
 ## Review and the unreliable negative control
 
@@ -58,9 +58,9 @@ At 10:53:17 UTC the 21 isolated model histories, including continued work, used 
 
 One further native team used the same two public revisions in a three-stage reconstruction. The analyst first wrote the task on the old snapshot. At implementation time a new checkout appeared. Only the engineer was authorized to inspect it. The team shared a filesystem. Recorded reads support this role boundary. It was not an OS-level isolation test.
 
-The engineer found the explicit invocation rule and reported a discrepancy. The first README edit preceded the analyst's correction of the documents. The same analyst attributed the new evidence to the engineer through the lead, updated the task and contract, and preserved the distinction from the old checkout. The engineer then reread the updated files. An adjacent request about the result column went through the same roles. The old premise did not return in either the visible task or delivered README. No manual evidence return was needed. This example does not prove that the team always resolves contrary evidence before the first dependent edit.
+The engineer found the explicit invocation rule and reported a discrepancy. The first README edit preceded the analyst's correction of the documents. The same analyst attributed the new evidence to the engineer through the lead, updated the task and contract, and preserved the distinction from the old checkout. The engineer then reread the updated files. An adjacent request about the result column went through the same roles. The final contract identified explicit invocation as current, cited the engineer’s evidence and kept the old behavior under the historical snapshot. The old premise did not return in either the visible task or delivered README. No manual evidence return was needed. This example does not prove that the team always resolves contrary evidence before the first dependent edit.
 
-The additional three histories used 101,738 uncached input and 14,874 output tokens. After including them at 11:03:29 UTC the isolated total was 24 histories and 570,999 input / 67,751 output. The lead accounted for 135,744 input and 50,376 output, and its seven direct agents for 243,694 input and 13,040 output. The broader cut was 950,437 input / 131,167 output. Counts from different cuts overlap.
+The additional three histories used 101,738 uncached input and 14,874 output tokens. After including them at 11:03:29 UTC the isolated total was 24 histories and 570,999 input / 67,751 output. The lead accounted for 135,744 input and 50,376 output, and its seven direct agents for 243,694 input and 13,040 output. The broader cut was 950,437 input / 131,167 output. Counts from different cuts overlap. [Primary results](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7948104250) and [later evidence return](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7948307618) give the decision at each cut.
 
 ### Boundaries
 
@@ -69,3 +69,23 @@ The first ordinary review and analyst work overlapped direct assignment. We insp
 The only application changes considered for self-initiated simplification were the isolated export implementations and test repairs made in this cycle. The two clean direct submissions already kept string construction in one place. The update changed the contract. The reconstructed test splits were assigned corrections. There was no qualifying first implementation with a demonstrated extra ownership point under unchanged requirements. No test of that hypothesis was claimed.
 
 For rollback, restore the former direct assignment and consumer pages from the pre-prototype baseline together with their workspace checks. Reverting the generator removal alone would bring back the discarded experiment. Do not remove private workspaces.
+
+### Additional check after the audit
+
+The original assessment recorded only the sender when the task was accessible but the contract was unavailable. A fresh worker received that exact saved message and a checkout with the linked task at the same path and no contract. A one-line change to the partner export left the protected helper unchanged and preserved the archive's single mark on both inputs. This tested the fallback in the final wording, independently of native delegation. The ordinary screens were not rerun or reclassified.
+
+The additional recipient used 20,304 uncached input and 2,477 output tokens. At 11:17:22 UTC, 25 isolated histories totaled 591,303 input and 70,228 output. The lead used 173,733 input and 63,692 output. Eight direct supporting agents used 312,491 input and 19,644 output. The cumulative total was 1,077,527 uncached input and 153,564 output. The lead computed this later cut. The auditor independently verified the first two cuts. The separate consultation, prior cycles and closing work after the cut are excluded.
+
+## Scorecard
+
+| Part | Model | Question | Accepted evidence | Distinct contribution | Use |
+| --- | --- | --- | --- | --- | --- |
+| Source selection | Astra 6.3 high and Terra 6.1 medium | Select a new test case and real source change | Confirmed the primary lost assertion and project snapshots | The proposed isolation controls were still sensitive to other losses | Adjust |
+| Direction checks | Astra 6.3 high | Bound the work before scaling | Exclude the crossover and stop the review intervention on ordinary success | Kept two compromised controls from becoming false blocks | Adopt |
+| Engineering review | Astra 6.3 high | Preserve task delivery through simplification | Restored inline sharing and explicit access checks | A worker may have only the task and lack the contract | Adopt |
+| Request reader | Astra 6.3 high | Check the plan against the deliverables | Added the engineer-only observation and checked its next revision | Separated source access at the two decision points | Adopt |
+| Self-assessment | Lead | Four state claims and seven answers | State 1, 2 and 4 hold, 3 partial. Q3, Q4 and Q6 hold. Q1, Q2, Q5 and Q7 are partial. | Made limits on initiative and interpretation explicit | Adjust |
+| Independent audit | Terra 6.1 medium | Recount the two cost cuts and compare decisions to the plan | All 377 and 499 rows matched their respective role totals | The final partial-access check initially ended at the sender | Adopt |
+| Privacy | Terra 6.1 medium | Inspect outgoing files and comments | Public reports checked | Raw evidence and project-specific run paths stayed private | Adopt |
+
+Checks covered the affected skill pages, coordination, contracts, packaging, review and documentation. The local browser suite passed 189 of 190. A targeted replay on the starting revision and current code reproduced the same [existing column shift discrepancy](../ISSUES.md#e164-the-v25-boxes-assertion-fails-on-a-165-px-column-shift). No browser logic changed.
