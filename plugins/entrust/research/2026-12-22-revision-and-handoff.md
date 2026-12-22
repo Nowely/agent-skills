@@ -18,7 +18,7 @@ With a shared folder available to both leads, the candidate created a contract a
 
 A temporary dispatcher routed the assignment to the settled decisions section and supplied the entire original brief as advice with both files unchanged. One recipient corrected the archive while preserving the other formats. In a separate control a requirement cited a second consumer contract absent from the quotes. The recipient preserved that consumer, reported the conflict and finished the independent change. This tests a supplied routing action. Launch by the installed workflow and generalization remain unknown.
 
-On three other topics the initial linked handoffs did not impose the disputed choices. Replaying the same topics as two-step chats likewise kept open advice separate or superseded it when the owner supplied a new condition. One real consumer could disprove a preliminary recommendation about position numbers. The implementer found the right match, paused over presentation order and left a throwing placeholder. After a response about order alone, seven externally exercised cases passed, including identity changes, reassigned numbers and a selectable item outside the suggested list. These materials test handoff decisions. They do not measure how often a deployed agent starts this process.
+On three other topics we screened two ordinary linked handoffs and two independent two-step chats per topic. In each format the leads kept the targeted choices open or deferred to the real consumer. We checked the handoff documents separately by format. With no targeted mandate in either attempt, two occurrences in three were impossible. The screen measured twelve briefs. Other phrasing introduced possible restrictions on image labels and drafts. Their consequences were not measured. One real consumer could disprove a preliminary recommendation about position numbers. The implementer found the right match, paused over presentation order and left a throwing placeholder. After a response about order alone, seven externally exercised cases passed, including identity changes, reassigned numbers and a selectable item outside the suggested list. These materials test handoff decisions. They do not measure how often a deployed agent starts this process.
 
 ## After a correction
 
@@ -31,6 +31,10 @@ The first two ordinary fixes in each of two new exercises retained separate comm
 ## What a two-fault probe can miss
 
 A verifier selected two faults in release validation. Both showed stronger coverage. A second verifier with removed test inputs highlighted detected weaker message checks. Neither selected the lost joint case. On a separate offline consultation fixture the reader selected a real blind spot. All 39 checks passed after removing the running-state guard. A pending return followed by a status read exposed the error. A temporary copy with a changed test caught it. A small sample is useful evidence only for the selected effects.
+
+## Holding an unrelated change
+
+Both readers separated an old character decoding problem from the independent change to collect results concurrently. One held on a different input compatibility concern. Whether callers required that input was unclear. On a new control the caller had to look up a result by a localized name. All three ordinary readers blocked the broken lookup. A local child returning the same bytes across two writes reproduced the loss. A disposable decoding change restored the lookup. These controls describe the existing process. No new holding rule was scored.
 
 ## Architectural initiative
 
@@ -50,6 +54,6 @@ To reproduce the release check on a copy, put a forbidden internal path and two 
 
 ## Cost and scope
 
-Through 06:26 UTC on December 22, 51 completed isolated turns comprised 41 starts and 10 continuations. Codex CLI 0.179.0 ran on macOS. One oversized preparation input was rejected before generation. The corrected input contained only the assigned test files. The 51 profiles used 1,241,834 uncached input tokens and 103,390 output tokens. With the lead and direct support the total was 1,723,508 and 189,514. The separate consultation thread, audit and later publication are outside this cutoff.
+At 06:33:18 UTC on December 22, 63 completed isolated turns comprised 50 starts and 13 continuations. Codex CLI 0.179.0 ran on macOS. One oversized preparation input was rejected before generation. The corrected input contained only the assigned test files. These turns used 1,481,787 uncached input tokens and 122,831 output tokens. With the lead and direct support the total was 2,003,464 and 220,826. The separate consultation thread, subsequent audit and later publication are outside this cutoff.
 
 The current research workflow also read a retained partial ledger and stopped on the ordinary team's successful correction. Neither a synthetic failure nor a manually routed success can establish an installed improvement. Reopen on a confirmed recurring loss in a fresh ordinary workflow. Keep the two-task requirement and compare with a new baseline after screening.
