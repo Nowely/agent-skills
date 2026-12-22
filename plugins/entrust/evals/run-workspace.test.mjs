@@ -432,6 +432,7 @@ test("contract.md handoff preserves Status and provenance across consumers and r
   () => {
     const readRel = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8");
     const wsReadme = readRel("modules/workspace/README.md");
+    const delivery = wsReadme.split("## Task delivery")[1]?.split("\n## ")[0] ?? "";
     const analyst = readRel("skills/analyst/SKILL.md");
     const orchestrate = readRel("skills/orchestrate/SKILL.md");
     const dispatch = readRel("skills/dispatch/SKILL.md");
@@ -445,6 +446,11 @@ test("contract.md handoff preserves Status and provenance across consumers and r
         "workspace and contract consumers must identify the linked task file"],
       [[analyst, orchestrate, dispatch].every((text) => text.includes("modules/workspace/README.md#task-delivery")),
         "direct and delegated replies must share the task delivery rule"],
+      [/cannot open `contract\.md`[^.]*decisions and exclusions verbatim[^.]*status and scope/i.test(delivery)
+        && /verified facts[^.]*sources/i.test(delivery),
+        "task delivery must preserve scoped decisions and source-backed facts when the contract is unavailable"],
+      [/proposed methods separate as advice/i.test(dispatch),
+        "dispatch must distinguish implementation advice from acceptance criteria"],
       [review.includes("modules/workspace/README.md#copying-a-handoff"),
         "review output in a separate directory needs the workspace handoff procedure"],
       [!/Settled contract\b/i.test(wsReadme) && /at any status[^.]*never binding acceptance criteria/i.test(wsReadme) && /`Status: ready`[^\n]+approval/i.test(wsReadme),

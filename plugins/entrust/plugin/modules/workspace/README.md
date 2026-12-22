@@ -67,7 +67,8 @@ Recover a broken link before relying on it.
 - **Older inline contract:** Deliver the existing `Usage / API / UX Contract` block.
 
 If the worker cannot open `contract.md`, relay the applicable decisions and exclusions verbatim
-with their status and scope. Always flag inaccessible sources and open choices.
+with their status and scope. Quote relevant verified facts separately with their sources.
+Share only authorized material. Flag missing evidence, inaccessible sources and open choices.
 
 ## Copying a handoff
 

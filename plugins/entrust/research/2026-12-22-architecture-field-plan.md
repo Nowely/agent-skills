@@ -1,22 +1,24 @@
 # When does the author reconsider a working design?
 
 - **Date:** 2026-12-22
-- **Status:** Next decisions for PR #199 after [cycle 8](2026-12-22-direct-task-delivery.md). The [cycle 8 protocol](2026-12-22-handoff-candidate-plan.md) and its treatment of earlier results stand.
-- **Models & Host:** Planning only. In future comparisons record the actual host, models, effort, loaded skills and revisions. Use matched conditions.
+- **Status:** Field protocol for PR #199 after [cycle 8](2026-12-22-direct-task-delivery.md). The [cycle 8 protocol](2026-12-22-handoff-candidate-plan.md) and its treatment of earlier results stand.
+- **Models & Host:** The focused delivery check used Codex with Astra 6.3 high. The prospective field comparison has not started. In future comparisons record the actual host, models, effort, loaded skills and revisions. Use matched conditions.
 
 [Independent analysis](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7948879535) · [Second audit](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7949176869)
 
 ## Two decisions
 
-**Readiness of the current change.** Compare [the product before and after the PR](https://github.com/Nowely/agent-skills/compare/cbd35750b2a8076e880a3bef49092b5c14b12757...31cea561232f1a23b9bcbe7e540c62cfce23fa53). The installed payload differs in five Markdown files (+17/−16). The workspace script is unchanged. The prototype was introduced and removed within the branch. Judge the remaining consistency fix by the contradicted rules it resolves, consumer alignment, focused offline checks, an observable delivery check and an independent diff review. A new role, command, mandatory step or claimed behavioral improvement belongs under the separate RC protocol regardless of line count.
+**Readiness of the current change.** Compare [the product at initial assessment](https://github.com/Nowely/agent-skills/compare/cbd35750b2a8076e880a3bef49092b5c14b12757...31cea561232f1a23b9bcbe7e540c62cfce23fa53). At that assessment the proposed payload differed in five Markdown files (+17/−16). The workspace script is unchanged. The prototype was introduced and removed within the branch. Judge the remaining consistency fix by the contradicted rules it resolves, consumer alignment, focused offline checks, an observable delivery check and an independent diff review. A new role, command, mandatory step or claimed behavioral improvement belongs under the separate RC protocol regardless of line count.
 
 **Behavioral improvement.** The primary goal is an author who removes an unnecessary obligation or brings a material choice back to the owner before it spreads. Keep the approved outcome intact. No completed cycle established RC1. The previous direct route already contained the common status rule. It answered whether another file was needed on those inputs. The incremental benefit over the pre-PR release remains unknown. No retroactive credit for a successful cleanup.
 
-### Before calling the current fix ready
+### Checks for the current fix
 
 - Check the applicable decisions, exclusions, status and scope when only the task is accessible. Verify an authorized caller fact with its source separately. Keep observations distinguishable from decisions. If a fact cannot be shared, flag the gap instead of copying restricted material or inventing a requirement.
 - Add a focused regression check for fallback and the boundary between advice and acceptance. Confirm the direct path sends both updated files and preserves legacy inline delivery. Cover the [other consumer](../../terse/ISSUES.md) in a separate fix or state its outstanding limitation. Review the final diff and reconcile user-facing notes against the base.
 - Repeat only a relevant check on the final wording if it changes. Preserve the existing browser discrepancy and its baseline evidence separately. A pass on these checks supports engineering readiness. It confers no release or deployment authority.
+
+The final consistency change adds one line to that payload diff (+18/−16). In a focused check the dispatcher passed authorized facts with sources separately from decisions and excluded a restricted marker. An engineer with only the task, message and code preserved both outputs. Six local assertions passed with the original caller attached. The suggested shared implementation changed the protected output. Independent engineering review found no blockers. The separate terse consumer limitation remains recorded. This check supports the fallback on one input and earns no behavioral RC.
 
 ## First field observation
 
