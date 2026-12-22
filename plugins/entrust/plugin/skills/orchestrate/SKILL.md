@@ -5,7 +5,7 @@ description: >-
   requirements, focused investigation, independent changes and checks.
 disable-model-invocation: true
 metadata:
-  version: "0.66.0"
+  version: "0.67.0"
 license: MIT
 ---
 
