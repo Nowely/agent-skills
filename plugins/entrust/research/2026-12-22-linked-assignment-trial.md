@@ -71,3 +71,18 @@ The first native pair used 37,045 and 36,983 uncached input tokens. After that o
 The selector fixed the new task order at 09:28:33 UTC and recorded the clean case, counterexample and follow-up at 09:30:18 UTC, before the first D2 trial at 09:33:32 UTC. The ordinary pilot had started before that second reservation. The reserved tasks were not tested.
 
 [Initial observations](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7945564328) · [First paired results](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7945948879)
+
+## Scorecard
+
+| Part | Model | Question | Accepted evidence | Distinct contribution | Use |
+| --- | --- | --- | --- | --- | --- |
+| Source selectors | Astra 6.3 high | Select cases before reading outcomes | Held-out work stayed sealed | A second consumer with a reversible contract | Adopt |
+| Direction checks | Astra 6.3 high | Define a sufficient result at two pivots | Keep the native message unknown and stop before transfer | An observable host action cannot establish native prompt fidelity | Adopt |
+| Engineering review | Astra 6.3 high | Check the first integrated diff | Protect unlinked decisions and mark proposed exclusions optional | Distinguish a proposed exclusion from a real ban | Adopt |
+| Neutral labels | Terra 6.1 medium | Locate the obligation and actual loss | Separated an inherited archive defect from a new break | The first ordinary sender also discounted client evidence | Adopt |
+| Request reader | Astra 6.3 high | Check the whole plan before sealing | Added native controls, tested the fallback recipient and recorded timing | A readable brief alone did not establish the receiving outcome | Adopt |
+| Self-assessment | Lead | Four state claims and seven answers | All four state claims hold. Q2, Q4 and Q6 hold. Q1, Q3, Q5 and Q7 are partial. | Documented possible bias toward the first visible improvement | Adjust |
+| Independent audit | Terra 6.1 medium | Recount the evidence before reading the assessment | Matched the pre-audit totals and the repair results | An unfinished wait cannot establish a second completed hold | Adopt |
+| Privacy | Terra 6.1 medium | Inspect outgoing material | Public summaries and branch changes checked | Kept run traces and reserved cases private | Adopt |
+
+The audit used the filtered timeline, case artifacts and usage records. It did not rerun the model trials or recover private messages. It could not verify actions outside the supplied slice. The lead checked publication separately. RC1 remains open on both observability and benefit. No transfer or release follows from this record.
