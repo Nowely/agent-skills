@@ -51,7 +51,7 @@ Canonical header status: `Status: draft` (initial framing, interactive pause bef
 2. `Goal & Settled Requirements` (verbatim user goals and owner-confirmed decisions with source attribution — never unconfirmed recommendations or open options)
 3. `Usage / API / UX Contract` (for analyst work, only a relative link to `requirements.md`, which covers ordinary calls, cross-screen flows, bounds and states)
 4. `Verified Facts & Precedents` (callers, consumers, schemas, design-kit tokens, exact `path:line`)
-5. `Explicit Non-Goals` (excluded features, unrequested compatibility shims)
+5. `Explicit Non-Goals` (label exclusions as confirmed or proposed, including compatibility limits)
 6. `Checked Sources & Open Unknowns` (inspected paths/commits, unreached dependencies, and remaining open choices or unconfirmed recommendations with what depends on each)
 
 Read the linked task with the contract. Keep the scope and source of each decision.
@@ -61,12 +61,13 @@ Recover a broken link before relying on it.
 
 ## Task delivery
 
-- **Linked task:** By default, lead with a working link to the current `requirements.md` and a brief overview
-  or just the changes. For inline delivery or if the recipient cannot open the file, quote the visible task
-  verbatim and flag inaccessible sources. If asked for the full Markdown, copy it verbatim, including folded sources.
+- **Linked task:** Link the current `requirements.md` with a brief overview or just the changes.
+  Check access from the recipient's side. For inline delivery or an inaccessible task, quote the
+  visible task verbatim. If asked for full Markdown, copy it verbatim, including folded sources.
 - **Older inline contract:** Deliver the existing `Usage / API / UX Contract` block.
 
-Follow either with any open decisions.
+If the worker cannot open `contract.md`, relay the applicable decisions and exclusions verbatim
+with their status and scope. Always flag inaccessible sources and open choices.
 
 ## Copying a handoff
 

@@ -19,10 +19,10 @@ Use `top` at `high` for engineering and `cheap` at `medium` for extraction and r
 
 - For open requirements use [analyst](../analyst/SKILL.md) in Delegated mode.
   Relay choices and recommendations. Return answers verbatim to the same analyst.
-  [Deliver the task](../../modules/workspace/README.md#task-delivery) to the owner.
+  Use [task delivery](../../modules/workspace/README.md#task-delivery) for owners and workers.
   When a linked task changes, have the analyst update both files.
   For linked tasks, send the [contract](../../modules/workspace/README.md#contractmd-schema)
-  and its `requirements.md` by reference. Update inline contracts in place.
+  and its `requirements.md` by reference. Update and share inline contracts in place.
   Share original decisions and sources. Keep proposed methods separate as advice.
   On revisions identify changes, superseded decisions and what to recheck.
 - Assign each coupled change to one engineer before exploring its code.

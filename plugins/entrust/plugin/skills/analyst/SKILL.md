@@ -56,7 +56,7 @@ Use `high` for `top`, at least `medium` for `cheap`
      Leave component layout and pixel verification to design-to-code.
    - Separate commitments from observed behaviour. If preserving it would prevent simplification, check who depends on it.
      Combine compatible decisions. Flag conflicting goals, docs or code. Keep disputed boundaries open.
-     List exclusions and proposed exclusions of unrelated additions in `Explicit Non-Goals`.
+     Label exclusions in `Explicit Non-Goals` as confirmed or proposed.
 4. **Write a self-contained task** in `<run>/requirements.md`. Put only its relative link in `Usage / API / UX Contract`.
    State the owner's goal. Group confirmed changes by subject, one point per observable result.
    Preserve direction, scope, conditions and required data. Show what public callers supply and receive.
