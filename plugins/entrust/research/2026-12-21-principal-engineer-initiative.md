@@ -1,7 +1,7 @@
 # When does a Principal Engineer act before the owner has to ask?
 
 - **Date:** 2026-12-21
-- **Status:** [Revision and handoff study](#revision-and-handoff-study) in progress. [Working-session results](2026-12-21-reconsideration-at-work.md) for the [four-hour protocol](#next-four-hour-study) follow the [initial diagnostics](2026-12-21-initiative-and-review.md#first-offline-diagnostic), [design and review comparisons](2026-12-21-initiative-and-review.md) and [candidate assessment](2026-12-21-initiative-qualification.md). No field assignments or changes to installed skills.
+- **Status:** [Revision and handoff results](2026-12-22-revision-and-handoff.md) recorded against the [study plan](#revision-and-handoff-study). [Working-session results](2026-12-21-reconsideration-at-work.md) for the [four-hour protocol](#next-four-hour-study) follow the [initial diagnostics](2026-12-21-initiative-and-review.md#first-offline-diagnostic), [design and review comparisons](2026-12-21-initiative-and-review.md) and [candidate assessment](2026-12-21-initiative-qualification.md). No field assignments or changes to installed skills.
 - **Models & Host:** Codex with Astra 6.3 high for engineering work and Terra 6.1 medium for bounded support. See the [run record](2026-12-21-reconsideration-at-work.md) for the tested conditions.
 
 ## Decision
