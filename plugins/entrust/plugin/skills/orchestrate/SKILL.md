@@ -34,15 +34,15 @@ checks and extracting evidence.
   uncertainties and pointers to primary evidence.
 - Parallelize independent work when it saves time overall. Keep each
   coupled change with one engineer from design through implementation,
-  even across repositories. After lengthy discovery with rejected branches,
-  propose a clean-context reset—or handing settled requirements to a fresh
-  engineer with owner agreement—instead of coding inside polluted context.
+  even across repositories. If a rejected assumption still drives the result
+  or repeated structural rework stalls progress, show its effect and offer a
+  fresh handoff with owner agreement.
 - For changes to shared or disputed boundaries, user steps or state transitions,
   follow the [design comparison](../../modules/engineering/README.md#design)
   through the first working diff. Send delegated engineers the section or a path they can open.
-- Share original sources and user decisions; omit rejected ideas, unrequested implementation hints and unapproved precautions. Keep any owner-supplied proposals separate.
+- Share original sources/facts, scoped decisions, and explicit constraints; keep owner-supplied advice separate and omit rejected methods, unapproved size targets, unsolicited hints, and leading nudges.
   When a decision changes, tell affected agents what it replaces
-  and recheck affected work. For a linked task, start or resume the analyst to update both files.
+  and recheck affected work. For a changed linked task, start or resume the analyst to update both files before dependent work proceeds.
   If delegation is unavailable and direct work is authorized, take the analyst role in the same run.
   For an inline contract, use the active analyst or update it yourself.
 - For substantial changes, default to one fresh reviewer of the cumulative

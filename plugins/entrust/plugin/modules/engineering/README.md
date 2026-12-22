@@ -12,7 +12,7 @@ Start the plan with your recommendation and why. Before editing, show the outcom
 
 Record owners and writers, impact on existing calls, changes in steps or requests, and what each option costs or loses. Preserve confirmed requirements and distinguish them from proposals, speculative precautions and unknowns. Choose between equivalent methods yourself. Ask about priorities only when they change the outcome. Share the original comparison inline or link the plan (e.g. `design.md`).
 
-Before extending or handing off the first working change, compare the cumulative diff, including new files, with the plan. Check representation parity (one normalized input shared across serialization, validation, diffing and caching), trace sibling observers or subscribers on post-write state, and verify type safety and existing tests stayed intact. If a second structural fix is needed or an assumption fails, redesign cleanly from the settled spec instead of patching over a flawed skeleton.
+Check the first working cumulative diff, including new files, against the plan before extending or sharing it. If existing code gained a duty or an assumption failed, compare the simpler path on the same case. Check equivalent inputs, post-write sibling effects, enclosing-module types, and test sensitivity. Propose a redesign if ownership stays split across repeated fixes.
 
 ## Review
 
@@ -21,11 +21,11 @@ Review against the cumulative diff from base (except in an explicit baseline con
 | Risk | Case |
 | --- | --- |
 | Pending work | Act or reverse before completion, then let the response arrive. |
-| Refresh | Start with loaded data and edits, fail the refresh, retry. What survives? |
+| Refresh & follow-up failure | Start with loaded data and edits, fail the refresh, retry. When an action triggers more than one async call or a post-write re-fetch, fail call #2 after call #1 commits—what survives, and are error and retry visible? |
 | Interface change | Check the updated call and an unchanged caller with its original arguments. |
 | Mode switch | Go A → B → A. Check visibility, availability and the next action. |
-| Representation parity | Feed equivalent inputs carrying unnormalized or draft scaffolding (e.g. an empty editor row) through serialization, validation, diffing and caching. Do all paths agree? |
-| Sibling effects & aggregate flags | After a write or reset, trace sibling observers, subscribers or auto-selectors on edge and single-option states; check the underlying conditions behind aggregate external flags rather than assuming one failure cause. |
-| Types, ownership & tests | Run real type checks on the touched scope; flag weakened types or casts, duplicated state across layers, and modified existing tests that could mask regressions. |
+| Equivalent inputs | Hold the external result fixed. Compare requests, validation, diffing, cache reuse, and the next action for equivalent normalized inputs on both a passing and a failing/conflict case; vary a meaningful input as a control. |
+| Shared state & aggregate flags | After a write or reset, trace sibling observers or subscribers on edge and single-option states; check which underlying condition produced an aggregate result. |
+| Types, ownership & tests | Type-check changed contracts with unchanged callers (tests, examples, stories). Report omissions. Flag weaker types, duplicate ownership, and lost test sensitivity. |
 
 For each relevant risk, trace a failing input or event order through the fixture to the assertion that would fail. If the test cannot expose it, name the first point that masks it. Use the base for preserved behavior and confirmed requirements for new behavior, never the candidate itself.

@@ -60,9 +60,9 @@ Use `high` for `top`, at least `medium` for `cheap`
 4. **Write a self-contained task** in `<run>/requirements.md`. Put only its relative link in `Usage / API / UX Contract`.
    State the owner's goal. Group confirmed changes by subject, one point per observable result.
    Preserve direction, scope, conditions and required data. Show what public callers supply and receive.
-   - Leave research, unchanged background, procedural algorithms and implementation choices outside. Never
-     promote speculative or unrequested technical precautions into requirements without owner sign-off, and state both sides of
-     boundary invariants (what passes and what fails or conflicts). Place relevant screenshots
+   - Show what passes and what fails at relevant boundaries. Omit research, background and proposed
+     methods. Keep required steps and caller guarantees. Record approved technical decisions
+     with their scope in the contract. Place relevant screenshots
      under each change. Fold source links and design comments into `<details>`. Check links from the file.
    - Reopen with notes closed. Check requested changes and acceptance conditions including recovery.
      Justify each promise by source or necessary consequence. Examples cannot narrow, override or extend rules.
