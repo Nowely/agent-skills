@@ -57,3 +57,19 @@ To reproduce the release check on a copy, put a forbidden internal path and two 
 At 06:33:18 UTC on December 22, 63 completed isolated turns comprised 50 starts and 13 continuations. Codex CLI 0.179.0 ran on macOS. One oversized preparation input was rejected before generation. The corrected input contained only the assigned test files. These turns used 1,481,787 uncached input tokens and 122,831 output tokens. With the lead and direct support the total was 2,003,464 and 220,826. The separate consultation thread, subsequent audit and later publication are outside this cutoff.
 
 The current research workflow also read a retained partial ledger and stopped on the ordinary team's successful correction. Neither a synthetic failure nor a manually routed success can establish an installed improvement. Reopen on a confirmed recurring loss in a fresh ordinary workflow. Keep the two-task requirement and compare with a new baseline after screening.
+
+## Scorecard
+
+| Part | Model | Question | Accepted result | Distinct contribution | Outcome |
+| --- | --- | --- | --- | --- | --- |
+| Direction at calibration | Astra 6.3 high | Which change could earn transfer? | Check real assignment delivery and preserve the ordinary correction | Separated the benefit of a second reading from who initiated it | Adopt |
+| Direction at the stopping point | Astra 6.3 high | What could reverse the decision? | Trace an open recommendation into the next consumer | A suggested match by number conflicted with the existing lookup | Adopt |
+| Independent selectors | Astra 6.3 high | Which current examples could expose a loss? | Kept the selected order, two reporting topics counted as one area | Located separate CLI failures, split progress and a renumbered selection | Adopt |
+| Paired readers | Terra 6.1 medium | How consistently can interventions be labeled? | Agreement on 10/12 observed episodes | Disagreement on presentation and on the status of a simplification request | Adjust |
+| Outcome and screen readers | Astra 6.3 high | Was the selected outcome reached? | Distinguish lost joint coverage from an existing gap | Flagged potential new requirements beyond the original screen | Adopt |
+| Request reader | Astra 6.3 high | Are the screening and safety checks sufficient? | Repeated each format independently and supplied an unsafe dependency check | One observation per condition cannot exclude two misses in three | Adopt |
+| Sealed answers | Lead | Which assumptions and omissions matter? | Claims 2 and 4 hold, 1 and 3 partial. Questions 2, 4 and 6 hold, 1, 3, 5 and 7 partial | Named the rejected input in addition to the two early omissions | Adjust |
+| Two-stage auditor | Terra 6.1 medium | Do decisions and counts follow from the evidence? | Recounted 63 turns and 863 usage entries | Recorded two of three process departures before reading the self-assessment | Adjust |
+| Privacy review | Terra 6.1 medium | Is the outgoing material fit for publication? | Kept source conversations and execution traces private | Reviewed both the running reports and the repository record | Adopt |
+
+The first retrospective pass began before the additional screens. The missing observations were collected before sealing the answers. The audit used selected execution records and filtered messages. Final publication, authorization history, full field transcripts and all per-command checks were outside its independent scope.
