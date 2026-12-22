@@ -5,7 +5,7 @@ description: >-
   Verify sources, write <run>/requirements.md and record decisions in <run>/contract.md.
   Excludes narrow lookups, codebase explanations, settled UI builds, implementation, planning, diff reviews, audits and skill engineering.
 metadata:
-  version: "0.66.0"
+  version: "0.67.0"
 license: MIT
 ---
 

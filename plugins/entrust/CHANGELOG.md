@@ -3,7 +3,7 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
-## Unreleased
+## 0.67.0 — 2026-12-22
 
 - When an engineer cannot open `contract.md`, `dispatch` relays applicable decisions and exclusions verbatim with their status and scope, and shares permitted facts separately with their sources. The analyst distinguishes confirmed and proposed exclusions. Review and design keep proposals optional at any status.
 - For changes to shared or disputed boundaries, user steps or state transitions, `orchestrate` and `dispatch` compare the current behavior, the engineer’s recommendation and a simpler option on one example. The engineer checks the first working change against the plan before building on it.
