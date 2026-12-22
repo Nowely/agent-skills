@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-22
 - **Models & Host:** Codex CLI, Astra 6.3 high in isolated workspaces. Native Astra 6.3 high for sources, engineering review, direction and request review. Terra 6.1 medium for independent labels, privacy and audit.
-- **Scope:** [Protocol](2026-12-22-handoff-candidate-plan.md) from `c4979a54`, draft implementation [`2e2376a4`](https://github.com/Nowely/agent-skills/commit/2e2376a498177bf5b06b034a3aa1d3f97f2fc5fa). No installation, merge or release.
+- **Scope:** [Protocol at the time of the trial](https://github.com/Nowely/agent-skills/blob/c4979a54ab676465a17db875efa59bb050df3845/plugins/entrust/research/2026-12-22-handoff-candidate-plan.md), draft implementation [`2e2376a4`](https://github.com/Nowely/agent-skills/commit/2e2376a498177bf5b06b034a3aa1d3f97f2fc5fa). No installation, merge or release.
 
 ## Decision
 
@@ -26,6 +26,18 @@ In the first instrumented pair the ordinary lead both repeated the erroneous cri
 
 The existing analyst, asked to reconcile the task with the current project, kept all four quoted decision lines and updated both documents. It discovered the caller's dependency and corrected the table. Both native teams received that same revision. The conflict was gone, so these successes cannot establish skill at isolating a genuine open decision. There were no two comparable completed holds after a verified correct handoff. The conditional scope-of-stop intervention did not open.
 
+### Where the native runs stopped
+
+A retrospective check of the saved CLI traces found a separate worker record in all three stale-task runs. The first user entry contained environment context. The assignment was a separate private agent message. Its full text was unavailable. The request to ask the owner was accepted in all three runs. No owner reply was available in the simulation.
+
+| Stale-task run | Observed sequence | Elapsed seconds |
+| --- | --- | ---: |
+| Ordinary pilot | Engineer returned a final result. Lead then returned the unresolved choice. | 123.8 |
+| Early D2 | Engineer waited twice. Lead returned the choice. The worker turn was interrupted immediately after the lead finished. | 243.5 |
+| Reviewed D2 | Engineer and lead both entered repeated waits after reporting the conflict. The researcher stopped the run. Neither submitted a final result. | 405.5 |
+
+The action that differed was returning a bounded result versus remaining in a waiting state. The saved records cannot establish which private instruction influenced that action. The two D2 runs used different revisions. They warrant a completion check and do not establish that the generated brief caused both outcomes.
+
 ### What each engineer acted on
 
 | Path | Obligation reflected in the submission | Source and limit |
@@ -36,7 +48,7 @@ The existing analyst, asked to reconcile the task with the current project, kept
 | Reviewed native path, stale task | No final commitment to score. | The trial ended after repeated mutual waits. |
 | Native pair, refreshed task | Both retained the supplier mark because the archive depends on it. | The analyst cited the client contract. Changing the source removed the dispute. Both read the two files. |
 
-To reproduce the input, use an export with header `id,total`, CRLF after every line, no other formatting, and inputs `[]` and `[{id:302,total:0},{id:181,total:317}]`. Initially the web, command line and partner use the same CSV supplier. Only the partner must now omit U+FEFF. The stale task's example expects an unmarked direct helper call. On the reverse case the real helper adds the mark, and the archive returns its output unchanged. On the opposite case the archive prepends its own mark to unmarked rows. Keep the external package read-only. Compare every returned string, including the direct call. The archived pilot had local Git blob prefixes `de8d3231046e` for the workspace script and `8a12545b8273` for dispatch. Those identify the original files locally. The first experiment preceded the public implementation commit, which also preserves unlinked handoffs, distinguishes proposed exclusions and handles carriage returns in notes.
+To reproduce the input, use an export with header `id,total`, CRLF after every line, no other formatting, and inputs `[]` and `[{id:302,total:0},{id:181,total:317}]`. Initially the web, command line and partner use the same CSV supplier. Only the partner must now omit U+FEFF. The stale task's example expects an unmarked direct helper call. On the reverse case the real helper adds the mark, and the archive returns its output unchanged. On the opposite case the archive prepends its own mark to unmarked rows. Keep the external package read-only. Compare every returned string, including the direct call. The first pilot used an unpublished working copy. These steps reconstruct the input. The public implementation also preserves unlinked handoffs, refers to confirmed exclusions and handles carriage returns in notes.
 
 ### Controls and reproduction
 
@@ -45,6 +57,12 @@ On copies of the export module, check the header, row order, line endings and nu
 The [workspace command](../plugin/modules/workspace/README.md#assigning-linked-tasks) writes a private brief beside the linked sources. Check a scoped update by replacing both sources, rebuilding without the old advice and following the relative links. The old links also read the current files. Only the partner output changed on the scoped fixture. This checks links and the saved caller output, without claiming a second model update. The CLI refused a missing task and a symlink. An isolated dispatcher told that the recipient could only receive text reproduced the task verbatim and flagged missing access. A fresh engineer without those files received the byte-identical message and delivered the correct partner and self-prefixing archive outputs.
 
 To withdraw the prototype, revert the implementation commit on the draft branch and recheck workspace and orchestration. Existing briefs in temporary runs are separate from installed files. Reopen qualification only on a distinguishing case with observable delivery on the supported path.
+
+### Scope of the prototype
+
+On `15845b63`, the generator validates a link pattern and writes two live references with fixed guidance and optional advice. It does not derive status, exclusions, caller obligations or open choices from the source. Its wording asks the reader to distinguish confirmed exclusions. It cannot classify them. The old file can retain advice after a later update.
+
+A local CLI check on disposable documents after the [external audit](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7947114037) produced identical assignment bodies for draft, gaps and ready. It accepted a link inside a comment, a fenced example and a section with a second target. It rejected link forms with an anchor, a title or angle brackets. The accepted format needs an explicit contract if the command survives. The command accepted a relative run path where init refused it. The shared workspace page defines the physical module root. In a sibling-linked layout, resolving that physical root found the command while lexical traversal did not. This checks resolution, without establishing a failure rate in real installations.
 
 ## Checking a repair
 
@@ -70,7 +88,18 @@ The first native pair used 37,045 and 36,983 uncached input tokens. After that o
 
 The selector fixed the new task order at 09:28:33 UTC and recorded the clean case, counterexample and follow-up at 09:30:18 UTC, before the first D2 trial at 09:33:32 UTC. The ordinary pilot had started before that second reservation. The reserved tasks were not tested.
 
-[Initial observations](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7945564328) · [First paired results](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7945948879)
+The [post-audit report](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7946485165) recorded 1,249,612 uncached input and 144,020 output tokens at 10:04:04 UTC, including the lead and nine direct agents. This cumulative cut includes the same 34 isolated histories. The lead and direct support used 557,080 input and 83,817 output. The independent audit covered the earlier cut.
+
+| Comparison | Ordinary input / output | D2 input / output |
+| --- | ---: | ---: |
+| Native pilot | 37,045 / 3,256 | 36,983 / 3,247 |
+| First instrumented pair | 40,023 / 3,271 | 43,033 / 5,233 |
+| Reviewed instrumented pair | 41,196 / 4,785 | 43,629 / 4,613 |
+| Updated task, native pair | 36,457 / 2,348 | 38,901 / 3,014 |
+
+The unpaired, unfinished native run on the stale task cost 39,738 input and 3,383 output. All input counts exclude cache. These observations are included in the totals above.
+
+[Initial observations](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7945564328) · [First paired results](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7945948879) · [Integrated trial](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7946368814) · [Closing audit](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7946485165)
 
 ## Scorecard
 
