@@ -427,6 +427,35 @@ test("shared modules own their READMEs, stay indexed in README/DESIGN, and remov
     return failed ? failed[1] : true;
   });
 
+test("handoff links the live task and separates optional notes",
+  "a copied acceptance list can override a scoped revision or turn an implementation suggestion into a requirement",
+  async () => {
+    const { tmp, proj: cwd } = makeWorkspace();
+    const run = (await runCliProc(["init"], { tmp, cwd })).out.trim();
+    const contract = path.join(run, "contract.md"), task = path.join(run, "requirements.md"), notes = path.join(run, "notes.md");
+    const build = (...args) => runCliProc(["handoff", "--run", run, ...args], { tmp, cwd });
+    const body = "## Usage / API / UX Contract\n\n[Task](./requirements.md)\n\n## Verified Facts & Precedents\n";
+    fs.writeFileSync(contract, body);
+    if ((await build()).code === 0) return "linked task missing";
+    fs.writeFileSync(task, "First choice");
+    fs.writeFileSync(notes, "## Use the proposed method");
+    const first = await build("--notes", notes);
+    if (first.code !== 0) return first.err;
+    const file = first.out.trim(), brief = fs.readFileSync(file, "utf8");
+    if (path.dirname(file) !== run || !brief.includes("    ## Use the proposed method")
+        || !brief.includes("optional") || brief.includes("First choice")) return brief;
+    fs.writeFileSync(task, "Revised choice");
+    const next = await build();
+    if (next.code !== 0) return next.err;
+    const revised = fs.readFileSync(next.out.trim(), "utf8");
+    if (!revised.includes("(contract.md)") || !revised.includes("(requirements.md)")
+        || revised.includes("## Use the proposed method") || revised.includes("Revised choice")
+        || fs.readFileSync(file, "utf8") !== brief) return revised;
+    fs.writeFileSync(contract, body.replace("requirements.md", "other.md"));
+    if ((await build()).code === 0) return "a different target was silently replaced";
+    return true;
+  });
+
 test("contract.md handoff preserves Status and provenance across consumers and rnd/retro research records",
   "consumers must separate owner-confirmed decisions and verified facts from unconfirmed draft/gaps proposals; analyst interactive mode needs a draft pause; rnd and retro records must defer format to repository rules",
   () => {

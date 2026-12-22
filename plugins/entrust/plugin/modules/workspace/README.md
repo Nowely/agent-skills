@@ -54,10 +54,10 @@ Canonical header status: `Status: draft` (initial framing, interactive pause bef
 5. `Explicit Non-Goals` (excluded features, unrequested compatibility shims)
 6. `Checked Sources & Open Unknowns` (inspected paths/commits, unreached dependencies, and remaining open choices or unconfirmed recommendations with what depends on each)
 
-Read the linked task with the contract. It inherits the contract's status and provenance.
+Read the linked task with the contract. Keep the scope and source of each decision.
 Recover a broken link before relying on it.
 
-**Consumer handoff rule:** Preserve `Status` and provenance across every consumer (`orchestrate`, `dispatch`, `design-to-code`, `review`, `terse`). Verified facts (with citations) may be relied on when checking existing behavior, and verbatim owner-confirmed decisions are binding for their stated scope. Unconfirmed recommendations, assumptions, and open choices in `Status: draft` or `Status: gaps` are never binding acceptance criteria. A `Status: ready` contract informs a plan. Implementation still requires the applicable approval.
+**Consumer handoff rule:** Preserve `Status` and provenance across every consumer (`orchestrate`, `dispatch`, `design-to-code`, `review`, `terse`). Verified facts (with citations) may be relied on when checking existing behavior, and verbatim owner-confirmed decisions are binding for their stated scope. At any status, unconfirmed recommendations, assumptions and open choices are never binding acceptance criteria. Check applicable caller contracts before treating current behavior as required. A `Status: ready` contract informs a plan. Implementation still requires the applicable approval.
 
 ## Task delivery
 
@@ -67,6 +67,13 @@ Recover a broken link before relying on it.
 - **Older inline contract:** Deliver the existing `Usage / API / UX Contract` block.
 
 Follow either with any open decisions.
+
+## Assigning linked tasks
+
+Run `node "<workspace-dir>/run.mjs" handoff --run <run> [--notes <file>]` for a linked task.
+It prints the path to a private Markdown brief beside the two source files. The links stay live.
+Use only shareable notes. They appear as optional advice. Generate a fresh brief after each update.
+Check access at the destination. If a link cannot be made accessible, relay the authored wording verbatim and flag missing sources.
 
 ## Copying a handoff
 
