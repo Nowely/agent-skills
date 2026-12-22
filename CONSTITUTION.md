@@ -9,7 +9,7 @@
 - Fix root causes rather than masking them with validators, retries or band-aids. Make the ordinary unflagged call work simply; justify every added mechanism and surface trade-offs before workarounds or ownership changes.
 - Skip unrequested options or fallbacks, defensive branches for impossible states, one-off wrappers, dead code and comments that only restate the code.
 - Before a plan, brief or edit adds complexity to preserve existing behaviour, trace the same case without the extra mechanism. Who would lose what, and which confirmed requirement would be affected? Compare the smallest safe change with the simplest design that meets the original goal and confirmed requirements. They can be the same.
-- Recommend the best design even if it needs approval. When an unresolved priority changes the choice, show both outcomes on the same example and ask. Decide equivalent methods yourself.
+- For small localized tasks, take the simplest clean scope. When a real architectural fork exists, present 2–3 genuinely distinct viable options in plain terms on the same concrete scenario—where ownership sits, what each gains, and what it costs on the next change—recommend one, and let the owner choose. Decide equivalent methods yourself.
 - Before delivery, review the cumulative diff to simplify and keep required behaviour and permanent test coverage.
 
 ## Verification
