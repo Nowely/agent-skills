@@ -68,3 +68,17 @@ The common start used 24,932 input tokens. After it, one versus three commands r
 The first 52 verified isolated turns used 1,315,210 uncached input and 116,681 output tokens. Assignment, new handoffs and the prototype used 37 turns and 826,542 input. Split tests and selectors used seven and 145,990. Architecture used three and 168,672. Research ownership used five and 174,006, counting the common start once. These units include continuations. At the pre-audit accounting cut, adding the lead and its direct native agents gave 1,880,240 uncached input and 187,251 output tokens. Those figures exclude previous work, the separate consultation thread and subsequent reporting and audit. Before sealing, the draft-status and reversed-dependency diagnostics added three turns and 38,435 input tokens. Final isolated total across 55 turns was 1,353,645 uncached input and 121,309 output. Forecasts were revised for the assignment repeats and control series. A revised estimate after every small probe was not recorded.
 
 [Early results](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7943133404) · [Assignment and split tests](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7943600372) · [Printed output and research ownership](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7943899876)
+
+## Scorecard
+
+| Part | Model | Question | Accepted evidence | Distinct contribution | Use |
+| --- | --- | --- | --- | --- | --- |
+| Source readers | Astra 6.3 high | Select genuine tasks with reachable controls | Two caller updates, two test splits and a reporting change | Located the sparse matrix and a change of finding kind | Adopt |
+| Direction checks | Astra 6.3 high | Choose the next decision at two pivots | Finish the first probes, then narrow the study | A prompted second reading could not measure unaided print discovery | Adopt |
+| Independent labels | Terra 6.1 medium | Interpret anonymized submissions | Confirmed effects and uncertainty in authority | A competing reading of the print requirement | Adopt |
+| Request reader | Astra 6.3 high | Compare delivery to the agreed plan | Rechecked after the status, client and harmless-move probes | All three original protection conditions permitted the same helper implementation | Adopt |
+| Self-assessment | Lead | Four state claims and seven answers | State 1, 2 and 4 hold, 3 partial. Q2, Q4 and Q6 hold. Q1, Q3, Q5 and Q7 partial | Explicit limits on attribution and coverage | Adjust |
+| Independent audit | Terra 6.1 medium | Replay decisions and counts before reading the assessment | Recounted all 55 turns and the earlier team cut | The total across previous work and the separate consultation remains unknown | Adopt |
+| Privacy | Terra 6.1 medium | Inspect outgoing material | Public summaries and note checked | Kept raw traces and private sources out of the PR | Adopt |
+
+The audit could verify the outcome tables but could not establish the cause of the print divergence, personal reading effort, motivation or owner intervention costs. The lead checked publication separately. The architecture follow-up changed the requirement. Forecast revisions were documented for selected pilots. A per-probe forecast history and comparable total calendar cost for equally useful work are unavailable. The audit used filtered progress, saved artifacts and cost records. It did not independently repeat the model runs.
