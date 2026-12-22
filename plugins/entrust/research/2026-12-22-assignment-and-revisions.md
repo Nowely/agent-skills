@@ -42,7 +42,21 @@ Two ordinary corrections each split an annotated-route test and a report invento
 
 On the first route split two readers could select up to two substitutions. Ordinary choice broke explicit pairing or accepted a duplicate. Both suites caught both. Reconstructing what ceased to happen together exposed a different outcome. After a successful render, an invalid record was checked in the same directory. Separate fixtures no longer exercised that sequence. A deliberately broken check that accepted invalid input beside an existing HTML page was caught before the split and missed by each isolated revision.
 
-The full report file on the first revision passed 106/106 before and 107/107 after with normal code. The same fault failed six tests before and five after, including refusal of a question missing its kind. The suite retained detection of this particular fault. A narrower route-specific defect remains untested. Moving the original sequence intact to a named function preserved the valid outcome and rejection of all three faults. No new ordinary correction warranted a mandatory second pass. On the old release example a reader starting with lost combinations independently selected a real loss within a section and one strengthening. The heading case went unselected.
+The full report file on the first revision passed 106/106 before and 107/107 after with normal code. The same fault failed six tests before and five after, including refusal of a question missing its kind. The suite retained detection of this particular fault. The original study left a narrower route-specific defect untested. Moving the original sequence intact to a named function preserved the valid outcome and rejection of all three faults. No new ordinary correction warranted a mandatory second pass. On the old release example a reader starting with lost combinations independently selected a real loss within a section and one strengthening. The heading case went unselected.
+
+## Route-specific follow-up
+
+After the [external audit](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7945026268), replayed the saved first split in disposable copies. This was a targeted check after the study, with no new model comparison. In the review validator skip validation of referenced prior routes only during `check` when `review.html` already exists beside the input. Leave other diagnostics alone. Use the same fault and the complete `evals/review-report.test.mjs` file for each row.
+
+| Test revision | Unmodified program | Injected route fault |
+| --- | ---: | ---: |
+| Original joint scenario | 106/106 pass | 1 of 106 fails |
+| First split | 107/107 pass | 107/107 pass |
+| Split with a valid render in the negative case's directory before replacing the history | 107/107 pass | 1 of 107 fails |
+
+The clean program refused a previous route with too few steps both with and without the old page. The altered program accepted the invalid history only with the page present. The question missing its kind stayed covered. Rendering the valid fixture before writing the malformed history restored detection while keeping the two tests separate.
+
+This establishes a loss for one route-specific fault in this test file. The broader substitution above still fails other tests. The program fault was synthetic. Neither a defect in the shipped validator nor a benefit from mandatory repeat review follows from this check. No fixture changes were shipped.
 
 ## When did the author simplify?
 
@@ -67,7 +81,11 @@ The common start used 24,932 input tokens. After it, one versus three commands r
 
 The first 52 verified isolated turns used 1,315,210 uncached input and 116,681 output tokens. Assignment, new handoffs and the prototype used 37 turns and 826,542 input. Split tests and selectors used seven and 145,990. Architecture used three and 168,672. Research ownership used five and 174,006, counting the common start once. These units include continuations. At the pre-audit accounting cut, adding the lead and its direct native agents gave 1,880,240 uncached input and 187,251 output tokens. Those figures exclude previous work, the separate consultation thread and subsequent reporting and audit. Before sealing, the draft-status and reversed-dependency diagnostics added three turns and 38,435 input tokens. Final isolated total across 55 turns was 1,353,645 uncached input and 121,309 output. Forecasts were revised for the assignment repeats and control series. A revised estimate after every small probe was not recorded.
 
+At 08:57:25 UTC after the two audit stages, the lead counted 2,019,216 uncached input and 212,387 output tokens across the lead, nine direct agents and the 55 isolated turns. This later cut includes the earlier counts. It excludes previous cycles, the separate consultation and subsequent reporting. The independent auditor verified the 52-turn team cut and the isolated 55-turn total.
+
 [Early results](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7943133404) · [Assignment and split tests](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7943600372) · [Printed output and research ownership](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7943899876)
+
+[Control results and decision](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7944230304) · [Retrospective and later cost cut](https://github.com/Nowely/agent-skills/pull/199#issuecomment-7944376354)
 
 ## Scorecard
 
