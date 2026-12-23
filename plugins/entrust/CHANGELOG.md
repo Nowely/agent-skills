@@ -5,7 +5,7 @@ forensics remain in the repository references and release notes.
 
 ## Unreleased
 
-- Engineering design and review guidance now flags unrequested restrictions and unused ceremony, checks caller-context switches, equivalent normalized inputs, dependent post-write step failures, observers after an unrelated edit, multi-cause aggregate flags, and unchanged callers (preserving explicit baseline continuations).
+- Engineering design and review guidance now flags unrequested restrictions and unused ceremony, checks delayed responses, callback/caller churn, caller-context switches, equivalent normalized inputs, dependent post-write step failures, observers after an unrelated edit, multi-cause aggregate flags, and unchanged callers (preserving explicit baseline continuations).
 - `orchestrate` and `dispatch` now require neutral briefs free of rejected methods, unsolicited hints and leading nudges, update linked tasks before dependent work proceeds, require owner agreement before switching engineers, recheck disputes on final revisions, and run a fresh reviewer on cumulative post-rework diffs.
 - `analyst` now documents what passes and fails at boundaries, keeps required steps and caller guarantees while omitting proposed methods, and records approved technical decisions with their scope in the contract.
 
