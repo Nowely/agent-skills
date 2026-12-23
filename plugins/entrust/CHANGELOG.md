@@ -3,7 +3,7 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
-## Unreleased
+## 0.68.0 — 2026-12-23
 
 - Added `architect`, an iterative, experiment-driven architecture skill (`Interactive` or opt-in `Delegated`) that compares the current design, simpler/deletion paths, and alternatives using real code and isolated reversible prototypes outside the repository without mutating the active working tree.
 - Engineering design and review guidance now flags unrequested restrictions and unused ceremony, checks delayed responses, callback/caller churn, caller-context switches, equivalent normalized inputs, dependent post-write step failures, observers after an unrelated edit, multi-cause aggregate flags, and unchanged callers (preserving explicit baseline continuations).
