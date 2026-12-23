@@ -26,7 +26,7 @@ Verify the final delivery revision of non-trivial changes; after any cleanup or 
 3. **Real-Path Runtime Checks:** Verify agreed outcomes through real callers (not only helper mocks) with assertions that fail on violation—covering applicable equivalent/control inputs, distinct aggregate-flag causes, post-write observers across an unrelated edit, superseded async races, and failure/recovery (including partial post-write steps). Label proxies and carry gaps forward.
 
 ### Delivery & Handoff
-- **Visual & before/after evidence:** For user-visible UI changes, capture before/after screenshots of key changed states (capture the baseline first when live rendering is available; share in chat or authorized PR comments per `Drafts & PRs`), or note why skipped; for other changes, show concise before/after behavior.
+- **Visual & before/after evidence:** For user-visible UI changes, capture before/after screenshots of key changed states (capture the baseline first when live rendering is in scope and available; share in chat or authorized PR comments per `Drafts & PRs`), or note why skipped; for other changes, show concise before/after behavior.
 - **High-signal handoff:** Inspect delivered artifacts in context; lead with blockers, list unspecified choices decided for the owner (option, why, consequence), label indirect evidence and gaps, and preserve material disagreements.
 
 ## Delegation
