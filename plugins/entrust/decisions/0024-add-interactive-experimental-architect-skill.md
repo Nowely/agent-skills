@@ -41,6 +41,7 @@ Boundaries:
 
 - Iterative deletion and multi-variant experiments during PR #201 (comparing current, deletion, and competing designs across caller sequences and reverse controls) demonstrated that concrete owner-visible trade-offs emerged from runnable isolated probes rather than prose review alone.
 - Owner direction on 2026-12-23 explicitly requested an iterative, experiment-driven `architect` counterpart to `analyst` rather than a minimal one-shot comparison note or counsel-only thread.
+- **Unmeasured caveat:** The manual experiments during PR #201 motivated extracting the skill, but the `architect` skill loop itself and its `top`/`strong` tier defaults remain an untested design hypothesis—no matched live model/host comparisons have been run yet.
 
 ## Revisit When
 

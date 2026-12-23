@@ -34,7 +34,7 @@ Then install what you need:
 
 | Plugin | Install | What it does |
 | --- | --- | --- |
-| [entrust](plugins/entrust/plugin/) | `/plugin install entrust@nowely` | Coordinates subagents in Claude Code or Codex, runs external Codex/Claude/OpenCode adapters and Claude `proxy` via shared adapter/workspace modules, and includes helpers for task analysis (`analyst`), code/skill review, UI design-to-code, skill R&D, retrospectives (`retro`), advisor, and cleanup. |
+| [entrust](plugins/entrust/plugin/) | `/plugin install entrust@nowely` | Coordinates subagents in Claude Code or Codex, runs external Codex/Claude/OpenCode adapters and Claude `proxy` via shared adapter/workspace modules, and includes helpers for task analysis (`analyst`), iterative architecture exploration (`architect`), code/skill review, UI design-to-code, skill R&D, retrospectives (`retro`), advisor, and cleanup. |
 | [terse](plugins/terse/plugin/) | `/plugin install terse@nowely` | Assesses and improves any text — a README, code comments, an essay. Fresh readers find where it stumbles, each claim is checked against what backs it, and one writer with independent critics rewrites it on your word. |
 
 ## Layout
