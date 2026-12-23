@@ -12,7 +12,7 @@ Start the plan with your recommendation and why. Before editing, show the outcom
 
 Record owners and writers, impact on existing calls, changes in steps or requests, and what each option costs or loses. Preserve confirmed requirements and distinguish them from proposals, speculative precautions, unrequested restrictions and unknowns. Choose between equivalent methods yourself. Ask about priorities only when they change the outcome. Share the original comparison inline or link the plan (e.g. `design.md`).
 
-Check the first working cumulative diff, including new files, against the plan before extending or sharing it. If existing code gained a duty or an assumption failed, compare the simpler path on the same case. Check equivalent inputs, post-write sibling effects, enclosing-module types, test sensitivity, and removable ceremony or unrequested restrictions. Propose a redesign if ownership stays split across repeated fixes.
+Check the first working cumulative diff, including new files, against the plan before extending or sharing it. If existing code gained a duty or an assumption failed, compare the current and simpler paths before another edit depends on it—check what the caller loses, where the duty moves, and which result would change your choice. Check equivalent inputs, post-write sibling effects, enclosing-module types, test sensitivity, and removable ceremony or unrequested restrictions. Propose a redesign if ownership stays split across repeated fixes.
 
 ## Review
 
@@ -22,7 +22,7 @@ Review against the cumulative diff from base (except in an explicit baseline con
 | --- | --- |
 | Pending work | Delay the response, edit inputs, or act/undo/switch caller context while waiting, then let the response arrive. Is premature commit prevented and the stale result discarded without corrupting current state or blocking the next action? |
 | Refresh & follow-up failure | Fail a refresh with loaded data and edits, then retry. What survives? After a write, fail each dependent step in turn. Can the caller see the failure and recover? |
-| Caller & callback churn | Re-render or re-invoke the caller with fresh callback references (unchanged inputs/data) while work is pending and after failure. Check for duplicate requests, aborted/restarted work, or repeated error notifications. |
+| Caller & callback churn | Re-render or re-invoke the caller with fresh callback references (unchanged inputs/meaning) while work is pending and after failure—check for duplicate requests, aborted/restarted work, or repeated error notifications. As a control, change the caller's actual authority/context with unchanged inputs and verify the stale result is invalidated. |
 | Interface change | Check the updated call and an unchanged caller with its original arguments. |
 | Mode switch | Go A → B → A. Check visibility, availability and the next action. |
 | Equivalent inputs | Hold the external result fixed. Compare requests, validation, diffing, cache/request reuse, and the next action for equivalent normalized inputs on success and failure; vary a meaningful input as a control. |

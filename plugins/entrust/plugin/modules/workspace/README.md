@@ -26,7 +26,7 @@ In bash commands below, `<workspace-dir>` is `<plugin-root>/modules/workspace`, 
 | `requirements.md` | `analyst` | The single user-facing task description, updated in place and linked from the contract |
 | `state.md` | workflow checkpoint | Handoff snapshot across compactions or sessions (VCS state, completed/remaining, next step, artifact paths) |
 | `plan.md` | session | Active execution plan, stage state, and team launch and outcome tracking |
-| `extracts/`, `brief-*.md`, `attempt-*.diff` | `analyst`, `orchestrate`, `review` | Raw discovery dumps, delegated briefs and versioned diffs |
+| `extracts/`, `brief-*.md`, `attempt-*.diff` | `analyst`, `architect`, `orchestrate`, `review` | Raw discovery dumps, delegated briefs and versioned diffs |
 | `target.md` | `review` | Independent sketch for the standalone review |
 | `checks/`, `ledgers/` | `capture-check`, drivers, `orchestrate` | Captured check output logs and compact check receipts |
 | `review.json` / `review.html` | `review` | Structured review record and optional rendered HTML view |
@@ -50,14 +50,14 @@ Canonical header status: `Status: draft` (initial framing, interactive pause bef
 1. `Status & Run` (`Status`, `<run>` path, date, mode)
 2. `Goal & Settled Requirements` (verbatim user goals and owner-confirmed decisions with source attribution — never unconfirmed recommendations or open options)
 3. `Usage / API / UX Contract` (for analyst work, only a relative link to `requirements.md`, which covers ordinary calls, cross-screen flows, bounds and states)
-4. `Verified Facts & Precedents` (callers, consumers, schemas, design-kit tokens, exact `path:line`)
+4. `Verified Facts & Precedents` (callers, consumers, schemas, design-kit tokens, exact `path:line`; state what is observed and where it applies)
 5. `Explicit Non-Goals` (label exclusions as confirmed or proposed, including compatibility limits)
-6. `Checked Sources & Open Unknowns` (inspected paths/commits, unreached dependencies, and remaining open choices or unconfirmed recommendations with what depends on each)
+6. `Checked Sources & Open Unknowns` (inspected paths/commits, unreached dependencies, assumptions, open choices, and unconfirmed recommendations or advice with what depends on each)
 
-Read the linked task with the contract. Keep the scope and source of each decision.
+Read the linked task with the contract. Preserve scope and provenance for decisions, facts, unknowns and advice.
 Recover a broken link before relying on it.
 
-**Consumer handoff rule:** Preserve `Status` and provenance across every consumer (`orchestrate`, `dispatch`, `design-to-code`, `review`, `terse`). Verified facts (with citations) may be relied on when checking existing behavior, and verbatim owner-confirmed decisions are binding for their stated scope. At any status, unconfirmed recommendations, assumptions and open choices are never binding acceptance criteria. Check applicable caller contracts before treating current behavior as required. A `Status: ready` contract informs a plan. Implementation still requires the applicable approval.
+**Consumer handoff rule:** Preserve `Status` and provenance across every consumer (`orchestrate`, `dispatch`, `architect`, `design-to-code`, `review`, `terse`). Verified facts (with citations) may be relied on when checking existing behavior, and verbatim owner-confirmed decisions are binding for their stated scope. At any status, unconfirmed recommendations, assumptions and open choices are never binding acceptance criteria. Check applicable caller contracts before treating current behavior as required. A `Status: ready` contract informs a plan. Implementation still requires the applicable approval.
 
 ## Task delivery
 

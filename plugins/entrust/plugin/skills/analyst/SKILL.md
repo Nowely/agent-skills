@@ -46,7 +46,9 @@ Use `high` for `top`, at least `medium` for `cheap`
 2. **Verify before asking.** Follow linked tasks, discussions and design annotations to the latest decisions.
    Link frames, comments and screenshots to elements and states. Check specs, code, configs, tests and history.
    Trace every affected caller, producer, consumer, sibling screen and precedent. Check active schemas, types,
-   permissions, durability/cleanup boundaries, ADRs and known defects. List checked and unreached sources (unknowns).
+   permissions, durability/cleanup boundaries, ADRs and known defects.
+   For claims that affect scope, record what the evidence establishes and where it applies; mark unverified claims as assumptions.
+   List checked and unreached sources (unknowns).
    Save bulky extracts under `<run>/extracts/`.
 3. **Stress-test usage and experience:**
    - Follow a default unflagged call from available inputs through outputs and failures. Expose wrappers,
@@ -54,7 +56,7 @@ Use `high` for `top`, at least `medium` for `cheap`
    - Walk real UI flows across frames and breakpoints, legal extremes (lengths, counts, widths), empty, loading,
      error and denied states. Check design-system tokens, component reuse and `.design/returns.md` when present.
      Leave component layout and pixel verification to design-to-code.
-   - Separate commitments from observed behaviour. If preserving it would prevent simplification, check who depends on it.
+   - Separate commitments from observed behaviour (a risk or precedent alone creates no requirement). When preserving behaviour adds complexity, check who depends on it and what they would lose.
      Combine compatible decisions. Flag conflicting goals, docs or code. Keep disputed boundaries open.
      Label exclusions in `Explicit Non-Goals` as confirmed or proposed.
 4. **Write a self-contained task** in `<run>/requirements.md`. Put only its relative link in `Usage / API / UX Contract`.
@@ -64,8 +66,8 @@ Use `high` for `top`, at least `medium` for `cheap`
      methods. Keep required steps and caller guarantees. Record approved technical decisions
      with their scope in the contract. Place relevant screenshots
      under each change. Fold source links and design comments into `<details>`. Check links from the file.
-   - Reopen with notes closed. Check requested changes and acceptance conditions including recovery.
-     Justify each promise by source or necessary consequence. Examples cannot narrow, override or extend rules.
+   - Reopen with notes closed. Check requested changes and acceptance conditions including any required recovery.
+     Justify each requirement by a confirmed decision, caller guarantee, or confirmed outcome that would otherwise fail; omit any detail a valid alternative can skip. Examples cannot narrow, override or extend rules.
    - In Interactive mode, [deliver the task by link](../../modules/workspace/README.md#task-delivery).
 5. **Resolve gaps.** In `Checked Sources & Open Unknowns` separate missing facts from owner choices.
    Record facts, impact, decision and cheapest settling observation or prototype for each gap.
@@ -80,6 +82,6 @@ Use `high` for `top`, at least `medium` for `cheap`
      Pause on open requirements at `Status: draft` when interactive or `Status: gaps` when delegated.
      End the turn. Resume with relayed answers.
 
-Update the same file each round. Record verbatim answers, facts and advice separately.
+Update the same file each round. Record verbatim answers, facts and advice separately, labeling advice as optional in the contract and reply.
 Never place unconfirmed proposals into `Goal & Settled Requirements`. Keep accepted recommendations and decisions settled.
 Flag irreversible cross-cutting decisions as ADR candidates.
