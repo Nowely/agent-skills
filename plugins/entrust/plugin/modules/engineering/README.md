@@ -20,8 +20,8 @@ Review against the cumulative diff from base (except in an explicit baseline con
 
 | Risk | Case |
 | --- | --- |
-| Pending work | Delay the response, edit inputs, or act/undo/switch caller context while waiting, then let the response arrive. Is premature commit prevented and the stale result discarded without corrupting current state or blocking the next action? |
-| Refresh & follow-up failure | Fail a refresh with loaded data and edits, then retry. What survives? After a write, fail each dependent step in turn. Can the caller see the failure and recover? |
+| Pending work | Delay the response, edit inputs, or act/undo/switch caller context while waiting, then let the response arrive. Check intermediate frames while a follow-up effect or request is in flight (new input paired with prior derived/server state) for false errors or stale UI. Is premature commit prevented and the stale result discarded without corrupting current state or blocking the next action? |
+| Refresh & follow-up failure | Fail an initial or follow-up request (both on empty/partial state and with loaded data/edits), then retry. Distinguish a failed/missing response from an explicit empty result so a new guard does not block valid fallback actions. After a write, fail each dependent step in turn. Can the caller see the failure and recover? |
 | Caller & callback churn | Re-render or re-invoke the caller with fresh callback references (unchanged inputs/meaning) while work is pending and after failure—check for duplicate requests, aborted/restarted work, or repeated error notifications. As a control, change the caller's actual authority/context with unchanged inputs and verify the stale result is invalidated. |
 | Interface change | Check the updated call and an unchanged caller with its original arguments. |
 | Mode switch | Go A → B → A. Check visibility, availability and the next action. |
