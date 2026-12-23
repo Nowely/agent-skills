@@ -41,7 +41,7 @@ for (const name of modes) {
 test("coordination skills and shared modules have no host tool bindings or external-driver paths",
   "a native plan must not depend on a Claude tool name, skill interpolation or external Codex launch",
   () => {
-    const modulePages = ["modules/adapter/README.md", "modules/adapter/external.md", "modules/workspace/README.md", engineering];
+    const modulePages = ["skills/architect/SKILL.md", "modules/adapter/README.md", "modules/adapter/external.md", "modules/workspace/README.md", engineering];
     const bad = [
       ...orchestrationPages.filter((rel) => hostBindings.test(outsideHostSections(fs.readFileSync(path.join(ROOT, rel), "utf8")).replace(/^## Workflow$/gm, ""))),
       ...modulePages.filter((rel) => hostBindings.test(outsideHostSections(fs.readFileSync(path.join(ROOT, rel), "utf8")))),
@@ -92,9 +92,14 @@ test("both coordination skills use shared routing and the analyst handoff",
   () => {
     const analyst = fs.readFileSync(path.join(ROOT, "skills/analyst/SKILL.md"), "utf8");
     const delegated = analyst.split("\n").find(line => line.startsWith("| `Delegated`"));
+    const architect = fs.readFileSync(path.join(ROOT, "skills/architect/SKILL.md"), "utf8");
+    const archDelegated = architect.split("\n").find(line => line.startsWith("| `Delegated`"));
     return analyst.includes("`<run>/requirements.md`") && modes.every(name => {
       const skill = fs.readFileSync(path.join(ROOT, "skills", name, "SKILL.md"), "utf8");
-      return delegated?.includes("`" + name + "`") && skill.includes("(../analyst/SKILL.md)")
+      return delegated?.includes("`" + name + "`") && archDelegated?.includes("`" + name + "`")
+        && skill.includes("(../analyst/SKILL.md)")
+        && skill.includes("(../architect/SKILL.md)")
+        && /\[architect\]\(\.\.\/architect\/SKILL\.md\)[^.]*opt-in/i.test(skill)
         && skill.includes("(../../modules/adapter/README.md#provider-and-model-routing)")
         && skill.includes("(../../modules/adapter/README.md#unavailability-tiers-and-effort)")
         && skill.includes("(../../modules/workspace/README.md#task-delivery)");

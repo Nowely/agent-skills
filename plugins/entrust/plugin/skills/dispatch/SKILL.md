@@ -20,23 +20,26 @@ Use `top` at `high` for engineering and `cheap` at `medium` for extraction and r
 - For open requirements use [analyst](../analyst/SKILL.md) in Delegated mode.
   Relay choices and recommendations. Return answers verbatim to the same analyst.
   Use [task delivery](../../modules/workspace/README.md#task-delivery) for owners and workers.
-  When a linked task changes, have the analyst update both files.
+  When a linked task changes, have the same analyst update both files before dependent work proceeds.
   For linked tasks, send the [contract](../../modules/workspace/README.md#contractmd-schema)
   and its `requirements.md` by reference. Update and share inline contracts in place.
-  Share original decisions and sources. Keep proposed methods separate as advice.
+  Share original decisions, verified sources/facts, and explicit constraints in scope; omit rejected methods, unapproved size targets, unsolicited hints, and leading nudges. Keep any owner-supplied proposed methods separate as advice.
   On revisions identify changes, superseded decisions and what to recheck.
-- Assign each coupled change to one engineer before exploring its code.
-  That engineer owns discovery, design, implementation and fixes. Continue
-  the same agent on revisions. Parallelize independent outcomes.
+- Once requirements settle, assign each coupled change to one fresh engineer
+  before exploring its code yourself. They own discovery, design, implementation
+  and fixes. If a rejected assumption still drives the result or repeated
+  structural rework stalls progress, show its effect and offer a fresh handoff
+  with owner agreement. Parallelize independent outcomes.
   For changes to shared or disputed boundaries, user steps or state transitions,
   have the engineer follow the [design comparison](../../modules/engineering/README.md#design)
   through the first working diff. Send the section or a path they can open.
-  Relay their options and rationale intact.
+  Relay their options and rationale intact. When a disputed architectural fork warrants isolated experiments before locking in the approach, use [architect](../architect/SKILL.md) in Delegated mode (opt-in within team agreement; the implementing engineer keeps ownership of the code).
 - Workers return concise results, risks and evidence paths. Leave logs with them.
   For substantial work, have one fresh reviewer apply the
   [review cases](../../modules/engineering/README.md#review)
-  to the request, integrated diff and evidence. Send the section or a path they can open.
-  The engineer fixes issues. The reviewer rechecks disputes on the final revision.
+  to the request, cumulative integrated diff and evidence. Send the section or a path they can open.
+  The engineer fixes issues. On the final revision, have the reviewer recheck disputes.
+  After structural rework, use a fresh reviewer for both the cumulative diff and disputes.
 - Reconcile the results. Reopen sources or repeat passing checks yourself only
   for a specific gap or dispute. Bring material trade-offs to the owner.
   Report what changed, how to see it and what remains open.

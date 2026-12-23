@@ -22,11 +22,11 @@ In bash commands below, `<workspace-dir>` is `<plugin-root>/modules/workspace`, 
 
 | File / dir | Owner | Role |
 | --- | --- | --- |
-| `contract.md` | `analyst` (or checkpoint) | Task contract (`Status: draft \| gaps \| ready` and six standard sections below) |
+| `contract.md` | `analyst` (or checkpoint / interactive `architect`) | Task contract (`Status: draft \| gaps \| ready` and six standard sections below) |
 | `requirements.md` | `analyst` | The single user-facing task description, updated in place and linked from the contract |
 | `state.md` | workflow checkpoint | Handoff snapshot across compactions or sessions (VCS state, completed/remaining, next step, artifact paths) |
 | `plan.md` | session | Active execution plan, stage state, and team launch and outcome tracking |
-| `extracts/`, `brief-*.md`, `attempt-*.diff` | `analyst`, `orchestrate`, `review` | Raw discovery dumps, delegated briefs and versioned diffs |
+| `extracts/`, `brief-*.md`, `attempt-*.diff` | `analyst`, `architect`, `orchestrate`, `review` | Raw discovery dumps, delegated briefs and versioned diffs |
 | `target.md` | `review` | Independent sketch for the standalone review |
 | `checks/`, `ledgers/` | `capture-check`, drivers, `orchestrate` | Captured check output logs and compact check receipts |
 | `review.json` / `review.html` | `review` | Structured review record and optional rendered HTML view |
@@ -40,7 +40,7 @@ Run noisy builds or test suites via `node "<workspace-dir>/capture-check.mjs" --
 
 - **Saving `<run>/state.md`:** Capture current VCS state when the workspace is tracked by a VCS (for git: `git rev-parse --abbrev-ref HEAD`, `git rev-parse --short HEAD`, `git status --short`; use equivalent branch/revision/status commands for other VCSes, and record `VCS: none` only when no VCS tracks the workspace). If `<run>/plan.md` exists, reference it instead of duplicating stage progress; otherwise record verbatim user goal, settled decisions, completed vs remaining work, open blockers, exact absolute paths to active workspace files, concrete next step, and pending checks. Never write secrets or private host credentials.
 - **Writing `<run>/contract.md` from chat when absent:** If chat settled requirements without an `analyst` pass and `<run>/contract.md` does not exist, create it at `Status: draft` containing verbatim owner decisions only. Mark unverified analytical sections `not assessed (no analyst pass)` — never fabricate API or UX analysis. Set `Status: ready` only when all material decisions were explicitly confirmed by the owner with no open unknowns.
-- **Replacing an owner decision:** For a linked task, the analyst updates both files. Record the new decision verbatim in `contract.md` with its source and scope, even at `Status: ready`. Supersede the old decision only within that scope. Update affected requirements and exclusions. Preserve unrelated decisions and their provenance.
+- **Replacing an owner decision:** For a linked task, the analyst updates both files. Record the new decision verbatim in `contract.md` with its source and scope, even at `Status: ready`. Supersede the old decision only within that scope. Update affected requirements and exclusions. Preserve unrelated decisions and their provenance. For an existing inline contract, the active analyst or authorized lead updates `Usage / API / UX Contract` in place without creating a second description (or marks it stale at `Status: draft` until synchronized).
 - **Resuming after compaction or across sessions:** On `RUN=none`, report the missing workspace and stop. Verify the selected run matches the task. Read `contract.md`, any linked `requirements.md`, `state.md` and `plan.md` when present. Compare saved VCS state with the current branch, revision and working tree. Flag drift before acting and reuse settled decisions.
 
 ## contract.md schema
@@ -50,14 +50,14 @@ Canonical header status: `Status: draft` (initial framing, interactive pause bef
 1. `Status & Run` (`Status`, `<run>` path, date, mode)
 2. `Goal & Settled Requirements` (verbatim user goals and owner-confirmed decisions with source attribution — never unconfirmed recommendations or open options)
 3. `Usage / API / UX Contract` (for analyst work, only a relative link to `requirements.md`, which covers ordinary calls, cross-screen flows, bounds and states)
-4. `Verified Facts & Precedents` (callers, consumers, schemas, design-kit tokens, exact `path:line`)
+4. `Verified Facts & Precedents` (callers, consumers, schemas, design-kit tokens, exact `path:line`; state what is observed and where it applies)
 5. `Explicit Non-Goals` (label exclusions as confirmed or proposed, including compatibility limits)
-6. `Checked Sources & Open Unknowns` (inspected paths/commits, unreached dependencies, and remaining open choices or unconfirmed recommendations with what depends on each)
+6. `Checked Sources & Open Unknowns` (inspected paths/commits, unreached dependencies, assumptions, open choices, and unconfirmed recommendations or advice with what depends on each)
 
-Read the linked task with the contract. Keep the scope and source of each decision.
+Read the linked task with the contract. Preserve scope and provenance for decisions, facts, unknowns and advice.
 Recover a broken link before relying on it.
 
-**Consumer handoff rule:** Preserve `Status` and provenance across every consumer (`orchestrate`, `dispatch`, `design-to-code`, `review`, `terse`). Verified facts (with citations) may be relied on when checking existing behavior, and verbatim owner-confirmed decisions are binding for their stated scope. At any status, unconfirmed recommendations, assumptions and open choices are never binding acceptance criteria. Check applicable caller contracts before treating current behavior as required. A `Status: ready` contract informs a plan. Implementation still requires the applicable approval.
+**Consumer handoff rule:** Preserve `Status` and provenance across every consumer (`orchestrate`, `dispatch`, `architect`, `design-to-code`, `review`, `terse`). Verified facts (with citations) may be relied on when checking existing behavior, and verbatim owner-confirmed decisions are binding for their stated scope. At any status, unconfirmed recommendations, assumptions and open choices are never binding acceptance criteria. Check applicable caller contracts before treating current behavior as required. A `Status: ready` contract informs a plan. Implementation still requires the applicable approval.
 
 ## Task delivery
 

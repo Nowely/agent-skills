@@ -10,19 +10,23 @@ Start the plan with your recommendation and why. Before editing, show the outcom
 | Proposed | What changes for the user or caller? |
 | Alternative | Compare the simplest viable path. For a disputed mechanism compare extension with removal. |
 
-Record owners and writers, impact on existing calls, changes in steps or requests, and what each option costs or loses. Preserve confirmed requirements and distinguish them from proposals and unknowns. Choose between equivalent methods yourself. Ask about priorities only when they change the outcome. Share the original comparison inline or link the plan (e.g. `design.md`).
+Record owners and writers, impact on existing calls, changes in steps or requests, and what each option costs or loses. Preserve confirmed requirements and distinguish them from proposals, speculative precautions, unrequested restrictions and unknowns. Choose between equivalent methods yourself. Ask about priorities only when they change the outcome. Share the original comparison inline or link the plan (e.g. `design.md`).
 
-Before extending or handing off the first working change, compare the cumulative diff, including new files, with the plan. Use traces for hidden effects. Revisit the choice if existing code gained a duty or an assumption failed.
+Check the first working cumulative diff, including new files, against the plan before extending or sharing it. If existing code gained a duty or an assumption failed, compare the current and simpler paths before another edit depends on it—check what the caller loses, where the duty moves, and which result would change your choice. Check equivalent inputs, post-write sibling effects, enclosing-module types, test sensitivity, and removable ceremony or unrequested restrictions. Propose a redesign if ownership stays split across repeated fixes.
 
 ## Review
 
-Compare ordinary use before and after across affected callers. Challenge added complexity with a simpler path. Trace each applicable case to its observable outcome.
+Review against the cumulative diff from base (except in an explicit baseline continuation) without treating author rationale as proof. Compare ordinary use before and after across affected callers. Challenge added complexity, unrequested restrictions on valid behavior, and mechanisms without a real consumer (prefer removal or a simpler local alternative). Trace—and run where tooling allows—each applicable case to its observable outcome.
 
 | Risk | Case |
 | --- | --- |
-| Pending work | Act or reverse before completion, then let the response arrive. |
-| Refresh | Start with loaded data and edits, fail the refresh, retry. What survives? |
+| Pending work | Delay the response, edit inputs, or act/undo/switch caller context while waiting, then let the response arrive. Check intermediate frames while a follow-up effect or request is in flight (new input paired with prior derived/server state) for false errors or stale UI. Is premature commit prevented and the stale result discarded without corrupting current state or blocking the next action? |
+| Refresh & follow-up failure | Fail an initial or follow-up request (both on empty/partial state and with loaded data/edits), then retry. Distinguish a failed/missing response from an explicit empty result so a new guard does not block valid fallback actions. After a write, fail each dependent step in turn. Can the caller see the failure and recover? |
+| Caller & callback churn | Re-render or re-invoke the caller with fresh callback references (unchanged inputs/meaning) while work is pending and after failure—check for duplicate requests, aborted/restarted work, or repeated error notifications. As a control, change the caller's actual authority/context with unchanged inputs and verify the stale result is invalidated. |
 | Interface change | Check the updated call and an unchanged caller with its original arguments. |
 | Mode switch | Go A → B → A. Check visibility, availability and the next action. |
+| Equivalent inputs | Hold the external result fixed. Compare requests, validation, diffing, cache/request reuse, and the next action for equivalent normalized inputs on success and failure; vary a meaningful input as a control. |
+| Shared state & aggregate flags | Trace observers after a write or reset and one unrelated edit, including empty and single-item states. For an aggregate flag, vary its cause while holding its value fixed. |
+| Types, ownership & tests | Type-check unchanged callers, tests, and examples of changed contracts. Report omissions. Check existing tests still catch violations. Flag weakened types, duplicate ownership, and unused ceremony. |
 
 For each relevant risk, trace a failing input or event order through the fixture to the assertion that would fail. If the test cannot expose it, name the first point that masks it. Use the base for preserved behavior and confirmed requirements for new behavior, never the candidate itself.
