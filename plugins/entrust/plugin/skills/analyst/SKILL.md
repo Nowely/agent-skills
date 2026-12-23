@@ -67,7 +67,7 @@ Use `high` for `top`, at least `medium` for `cheap`
      with their scope in the contract. Place relevant screenshots
      under each change. Fold source links and design comments into `<details>`. Check links from the file.
    - Reopen with notes closed. Check requested changes and acceptance conditions including any required recovery.
-     Justify each requirement by a confirmed decision, caller guarantee, or confirmed outcome that would otherwise fail; omit any detail a valid alternative can skip. Examples cannot narrow, override or extend rules.
+     Justify each requirement by a confirmed decision, caller guarantee, or confirmed outcome that would otherwise fail; omit implementation details a valid alternative can skip, while capturing material user- or caller-visible boundaries that a confirmed scenario leaves relevant (e.g. error/recovery surface, in-flight behavior, or message granularity) as requirements when confirmed, or as open choices in `Checked Sources & Open Unknowns` when unsettled. Examples cannot narrow, override or extend rules.
    - In Interactive mode, [deliver the task by link](../../modules/workspace/README.md#task-delivery).
 5. **Resolve gaps.** In `Checked Sources & Open Unknowns` separate missing facts from owner choices.
    Record facts, impact, decision and cheapest settling observation or prototype for each gap.

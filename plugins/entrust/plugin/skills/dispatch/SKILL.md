@@ -23,7 +23,7 @@ Use `top` at `high` for engineering and `cheap` at `medium` for extraction and r
   When a linked task changes, have the same analyst update both files before dependent work proceeds.
   For linked tasks, send the [contract](../../modules/workspace/README.md#contractmd-schema)
   and its `requirements.md` by reference. Update and share inline contracts in place.
-  Share original decisions, verified sources/facts, and explicit constraints in scope; omit rejected methods, unapproved size targets, unsolicited hints, and leading nudges. Keep any owner-supplied proposed methods separate as advice.
+  Share original decisions, verified sources/facts, and explicit constraints in scope; omit rejected methods, unapproved size targets, or leading hints. Keep any owner-supplied proposed methods separate as advice.
   On revisions identify changes, superseded decisions and what to recheck.
 - Once requirements settle, assign each coupled change to one fresh engineer
   before exploring its code yourself. They own discovery, design, implementation
