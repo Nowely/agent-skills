@@ -6,7 +6,7 @@
 
 ## Decision
 
-Does comparing a recorded plan with the first working change reduce preventable owner corrections without harming behavior, maintainability or owner time? The [earlier protocol](https://github.com/Nowely/agent-skills/pull/197#issuecomment-7914386126) relied on the engineer noticing a surprise. The [external review](https://github.com/Nowely/agent-skills/pull/197#issuecomment-7914679801) identified overlap with the [existing engineering rules](../../../CONSTITUTION.md#engineering). Test the forecast and comparison together. Do not attribute any gain to timing or a single line of text in isolation.
+Does comparing a recorded plan with the first working change reduce preventable owner corrections without harming behavior, maintainability or owner time? The [earlier protocol](https://github.com/Nowely/agent-skills/pull/197#issuecomment-7914386126) relied on the engineer noticing a surprise. The [external review](https://github.com/Nowely/agent-skills/pull/197#issuecomment-7914679801) identified overlap with the [existing engineering rules](../../../CONSTITUTION.md#design--architecture). Test the forecast and comparison together. Do not attribute any gain to timing or a single line of text in isolation.
 
 ## Hypotheses
 
