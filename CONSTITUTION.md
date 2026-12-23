@@ -8,7 +8,6 @@
 - **Ownership & reuse:** Trace callers, siblings, and contracts for one natural owner per decision. Reuse sound local helpers, primitives, and conventions when their contract fits—never patch around a mismatched helper or clone debt.
 - **Defaults & open choices:** Keep local changes simple; decide equivalent methods and clear local conventions. For architectural forks or unspecified UX/behavioral choices without local precedent, ask before editing with 2–3 distinct options on one scenario (ownership, trade-offs, next-change cost; include today's design if viable) and a recommendation—no fake alternatives. In autonomous runs or when unable to pause, pick the safest behavior-preserving default and report it.
 - **Explicit state:** For non-trivial multi-step flows in a large view or handler, separate pure logic and explicit state from thin imperative UI/I/O wiring instead of scattering flags.
-- **Backtracking:** If assumptions fail, patches repeat, code gains an unrelated duty, or your change introduces a workaround or code smell: (1) stop and undo the change; (2) rethink a clean fix; (3) if that fails, step back and choose another approach or owner; (4) escalate only if no clean fix fits scope and contracts.
 - **Shared facts & side effects:** Share one normalized representation per decision without collapsing distinctions (e.g. explicit empty vs unset, blank vs partial) or inferring one cause from a composite status. After writing shared state, trace sibling observers and derived state so they stay aligned without adding bypasses.
 - **State integrity & errors:** Keep uncommitted or in-flight work separate from committed state so failed or outdated updates leave valid state intact without adding unrequested restrictions on existing behavior. Surface errors via the caller's contract (or closest local convention if none exists) without raw internals, and allow recovery.
 
@@ -25,7 +24,7 @@ Verify non-trivial changes; after any cleanup or fix, rerun affected checks and 
 
 ### Delivery & Handoff
 - **Before/after evidence:** For UI changes, capture before/after screenshots of key states (baseline first when live rendering is in scope and available; per `Drafts & PRs`) or note why skipped; otherwise summarize before/after behavior.
-- **High-signal handoff:** Inspect delivered artifacts in context; lead with blockers, separate facts from assumptions/gaps, and preserve material disagreements. If you resolved an unspecified choice or behavioral default, include a "Decisions made" section (option, why, consequence).
+- **High-signal handoff:** Inspect delivered artifacts in context; lead with blockers, separate facts from assumptions/gaps, disclose resolved choices or defaults (option, why, consequence), and preserve material disagreements.
 
 ## Delegation
 - Prefer native subagents. Write neutral briefs with only the goal, verified facts/limits, confirmed decisions, constraints/exclusions, and revision changes/failures; label advice optional and omit rejected methods, unapproved size targets, or leading hints. Stay within scope and permissions, verify returns against primary sources, and follow active workflow skills.
