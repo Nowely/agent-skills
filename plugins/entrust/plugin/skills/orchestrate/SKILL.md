@@ -39,7 +39,7 @@ checks and extracting evidence.
   fresh handoff with owner agreement.
 - For changes to shared or disputed boundaries, user steps or state transitions,
   follow the [design comparison](../../modules/engineering/README.md#design)
-  through the first working diff. Send delegated engineers the section or a path they can open.
+  through the first working diff. Send delegated engineers the section or a path they can open. When a disputed architectural fork warrants isolated experiments or iterative owner exploration, invoke [architect](../architect/SKILL.md) (opt-in within team agreement; keep implementation ownership with the engineer).
 - Share original sources/facts, scoped decisions, and explicit constraints; keep owner-supplied advice separate and omit rejected methods, unapproved size targets, unsolicited hints, and leading nudges.
   When a decision changes, tell affected agents what it replaces
   and recheck affected work. For a changed linked task, start or resume the analyst to update both files before dependent work proceeds.

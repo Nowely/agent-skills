@@ -33,7 +33,7 @@ Use `top` at `high` for engineering and `cheap` at `medium` for extraction and r
   For changes to shared or disputed boundaries, user steps or state transitions,
   have the engineer follow the [design comparison](../../modules/engineering/README.md#design)
   through the first working diff. Send the section or a path they can open.
-  Relay their options and rationale intact.
+  Relay their options and rationale intact. When a disputed architectural fork warrants isolated experiments before locking in the approach, use [architect](../architect/SKILL.md) in Delegated mode (opt-in within team agreement; the implementing engineer keeps ownership of the code).
 - Workers return concise results, risks and evidence paths. Leave logs with them.
   For substantial work, have one fresh reviewer apply the
   [review cases](../../modules/engineering/README.md#review)

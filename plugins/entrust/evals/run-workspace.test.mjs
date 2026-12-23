@@ -399,6 +399,35 @@ test("analyst SKILL.md fulfills mode, agent, workspace, and contract interface i
     return failed ? failed[1] : true;
   });
 
+test("architect SKILL.md fulfills mode, agent, isolation, workspace, and design invariants",
+  "architect must remain model-invocable without agents/openai.yaml, isolate experiments outside the repository, and link shared engineering/workspace/adapter contracts",
+  () => {
+    const skillDir = path.join(ROOT, "skills/architect");
+    const text = fs.readFileSync(path.join(skillDir, "SKILL.md"), "utf8");
+    const delegatedRow = text.split("\n").find((line) => line.startsWith("| `Delegated`")) ?? "";
+    const probeRow = text.split("\n").find((line) => line.startsWith("| `probe helper`")) ?? "";
+    const checks = [
+      [/^name: architect$/m.test(text), "name: architect missing"],
+      [text.includes(`version: "${PLUGIN_VERSION}"`), `version "${PLUGIN_VERSION}" missing`],
+      [!/^disable-model-invocation:/m.test(text), "architect must remain model-invocable"],
+      [!fs.existsSync(path.join(skillDir, "agents/openai.yaml")), "architect should not ship agents/openai.yaml"],
+      [/^## Modes$/m.test(text) && text.includes("`Interactive`") && text.includes("`Delegated`"), "Interactive/Delegated modes missing"],
+      [delegatedRow.includes("whole reply") && delegatedRow.includes("3–4 KB") && delegatedRow.includes("Edit no contract or repo files"),
+        "Delegated mode must bound the whole reply and forbid contract/repo edits"],
+      [/^## Agents$/m.test(text) && text.includes("../../modules/adapter/README.md#unavailability-tiers-and-effort")
+        && text.includes("../claude/references/models.md") && text.includes("../codex/references/models.md"),
+        "Agents adapter policy or tier links missing"],
+      [probeRow.includes("| offer |") && /In `Delegated` mode,[^.]*never launch `probe helper`s/i.test(text),
+        "probe helper must require offer confirmation and stay blocked in Delegated mode without explicit authorization"],
+      [text.includes("../../modules/engineering/README.md#design") && text.includes("../../modules/workspace/README.md#contractmd-schema"),
+        "engineering design or workspace contract schema link missing"],
+      [text.includes("Never mutate the active working tree") && text.includes("outside the repository"),
+        "architect must keep experiments isolated outside the repository without mutating the active tree"],
+    ];
+    const failed = checks.find(([ok]) => !ok);
+    return failed ? failed[1] : true;
+  });
+
 test("shared modules own their READMEs, stay indexed in README/DESIGN, and removed skills stay absent",
   "every non-skill module under modules/ must have a README.md linked from plugin/README.md and DESIGN.md (in checkout), without resurrecting removed skill wrappers",
   () => {
@@ -442,6 +471,7 @@ test("contract.md handoff preserves Status and provenance across consumers and r
     const writing = readRel("skills/rnd/references/writing.md");
     const audit = readRel("skills/retro/references/audit.md");
     const checks = [
+      [wsReadme.includes("`architect`"), "workspace README must list architect as a consumer/owner"],
       [[wsReadme, analyst, d2c, review].every((text) => text.includes("requirements.md")),
         "workspace and contract consumers must identify the linked task file"],
       [[analyst, orchestrate, dispatch].every((text) => text.includes("modules/workspace/README.md#task-delivery")),
