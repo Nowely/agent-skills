@@ -7,9 +7,9 @@
 ## Design & Architecture
 - **Ownership & reuse:** Trace callers, siblings, and contracts for one natural owner per decision. Reuse sound local helpers, primitives, and conventions when their contract fits—never patch around a mismatched helper or clone debt.
 - **Defaults & open choices:** Keep local changes simple; decide equivalent methods and clear local conventions. For architectural forks or unspecified UX/behavioral choices without local precedent, ask before editing with 2–3 distinct options on one scenario (ownership, trade-offs, next-change cost; include today's design if viable) and a recommendation—no fake alternatives. In autonomous runs or when unable to pause, pick the safest behavior-preserving default and report it.
-- **Explicit state & revisiting:** For non-trivial async or multi-step flows, separate pure logic and explicit state from thin UI/I/O wiring instead of scattering flags or side-channels; keep pending or unconfirmed state distinct from committed state. Revisit designs when assumptions fail, patches repeat, or code gains an unrelated duty.
-- **Shared facts & observers:** Share one normalized representation per decision without collapsing distinctions or inferring one cause from a composite status. After writing shared state, update sibling observers and derived state directly rather than adding bypasses.
-- **Async freshness & errors:** Verify async results still match active input/context before applying, discarding stale ones cleanly. On failure, preserve valid state, surface errors via the caller's contract (or closest local convention if none exists) without raw internals, and allow recovery.
+- **Explicit state & revisiting:** For non-trivial multi-step flows in a large view or handler, separate pure decision logic and one explicit state owner from thin UI/I/O wiring instead of scattering flags or side-channels. Revisit designs when assumptions fail, patches repeat, or code gains an unrelated duty.
+- **Shared facts & side effects:** Share one normalized representation per decision without collapsing distinctions or inferring one cause from a composite status. After writing shared state, trace sibling observers and derived state so they stay aligned without adding bypasses.
+- **State integrity & errors:** Keep uncommitted or in-flight work separate from committed state so failed or outdated updates leave valid state intact without adding unrequested restrictions on existing behavior. Surface errors via the caller's contract (or closest local convention if none exists) without raw internals, and allow recovery.
 
 ## Implementation Discipline
 - **Readability first:** Write for a first-time reader—prefer explicit domain types, named states, and straightforward local flow over type gymnastics or hidden indirection.
@@ -19,7 +19,7 @@
 ## Pre-Delivery Gate
 Verify non-trivial changes; after any cleanup or fix, rerun affected checks and re-audit changed hunks:
 1. **Caller-Wide Types & Existing Tests:** Run real type checks and the **existing** module/package suite (unchanged callers, tests, examples); new tests alone never prove non-regression. If tooling blocks a run, inspect affected callers and existing tests, run available checks, and list gaps.
-2. **Real-Path Runtime Checks:** Verify agreed outcomes through real callers (not only mocks) with assertions that fail on violation across applicable edge, observer, race, and failure paths; label proxies and carry gaps forward.
+2. **Real-Path Runtime Checks:** Verify agreed outcomes through real callers (not only mocks) with assertions that fail on violation across applicable boundary, side-effect, and failure paths; label proxies and carry gaps forward.
 3. **Final Diff, Readability & Deletion-Cost Audit:** Review the full diff (including new files) last. Trace one ordinary flow as a first-time reader; simplify hidden cross-file links, unclear names/states, split decisions, or ungrounded rules. For each added mechanism and its parts, ask: *"If deleted or simplified locally, which confirmed requirement, caller contract, or real consumer breaks?"* Keep only what breaks one; delete the rest and self-justifying tests.
 
 ### Delivery & Handoff
