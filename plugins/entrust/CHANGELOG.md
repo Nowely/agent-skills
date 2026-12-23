@@ -3,6 +3,15 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## Unreleased
+
+### Changed
+
+- Engineering design and review guidance (`engineering` module and `architect`) now checks first-time-reader clarity, explicit names/states, and deep boundaries (linking `architect` to the design standard) while generalizing transition and re-invocation checks beyond UI-specific phrasing.
+- `analyst` now keeps implementation details out of requirements while explicitly settling or surfacing material user- or caller-visible boundaries (such as error/recovery surface, in-flight behavior, or message granularity) when relevant to a confirmed scenario.
+- `rnd` checkpoints (`gatekeeper` / `critic of direction`) now include an adversarial blind-spot pass covering environment/harness confounds, prior null results, overfitting beyond the active benchmark, and sibling artifacts.
+- Simplified delegated brief wording in `orchestrate` and `dispatch` to omit rejected methods, unapproved size targets, or leading hints.
+
 ## 0.68.0 — 2026-12-23
 
 - Added `architect`, an iterative, experiment-driven architecture skill (`Interactive` or opt-in `Delegated`) that compares the current design, simpler/deletion paths, and alternatives using real code and isolated reversible prototypes outside the repository without mutating the active working tree.

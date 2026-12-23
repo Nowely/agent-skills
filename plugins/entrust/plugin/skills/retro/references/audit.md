@@ -115,9 +115,15 @@ for each checkpoint. Keep the same critic through its two steps.
    the full contract, lead's plan, current draft, proposed fix and later evaluations. Collect its
    own account of what would suffice before step 2.
 2. Supply the available evidence, current deliverable, prior stops, budget and intended next action.
-   Compare the standards. What would the owner send back? Which observation could reverse the
-   decision? Is the next action retrying an exhausted approach, repeating an unreliable measurement
-   or introducing a new condition? Can the proposed check detect a useful difference for its cost?
+   Compare the standards and run an adversarial blind-spot pass.
+   Independently challenge the lead's diagnosis. Agreement is valid when supported by evidence.
+   What would the owner send back? Which observation could reverse the decision? Are environment,
+   ambient-skill, model/effort, or test-harness confounds distorting the reading? Does the proposal
+   contradict prior null results in the record or research index, overfit to one benchmark class
+   (hurting trivial edits, other task types, interactive flows, or other models), or leave the same
+   defect unaddressed in sibling rules or artifacts? Is the next action retrying an exhausted
+   approach, repeating an unreliable measurement, adding a new condition, or introducing an overly
+   broad rule? Can the proposed check detect a useful difference for its cost?
 
 Return one reasoned verdict and the cheapest useful action. Use `deliver` when the result suffices,
 `pivot-structure` for a change of mechanism, `narrow` for a smaller check, `continue` for useful work

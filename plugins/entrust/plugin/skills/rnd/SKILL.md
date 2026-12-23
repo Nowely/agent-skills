@@ -39,7 +39,7 @@ Use fresh contexts and the host [routing](../../modules/adapter/README.md#provid
 | Agent | Runs when | Start | Tier | Brief |
 | --- | --- | --- | --- | --- |
 | `consumer` | A substantive deliverable is ready to test | default | top | Use only the artifact and ordinary task inputs. Return concrete decisions and unresolved cases. [Verification](references/writing.md#counterexample-verification) |
-| `gatekeeper` | Planned checkpoint, stall, regression, approaching limit or proposed expansion | default | top | Fresh [direction critic](../retro/SKILL.md#checkpoint-and-run-audit). Send only the request, confirmed decisions and agreed acceptance conditions. Collect its standard **before** sharing work, history or proposals. Then supply the evidence and proposed action. |
+| `gatekeeper` | Planned checkpoint, stall, regression, approaching limit or proposed expansion | default | top | Fresh [direction critic](../retro/SKILL.md#checkpoint-and-run-audit). Send only the request, confirmed decisions and agreed acceptance conditions. Collect its standard **before** sharing work, history or proposals. Then supply the evidence and proposed action for its direction verdict and blind-spot pass (confounds, harness flaws, prior null results, overfitting beyond the benchmark, and sibling artifacts). |
 | `privacy reader` | Research material enters a repository or leaves the machine | default | cheap | Check the complete [outgoing material](../retro/references/audit.md#the-privacy-reader). |
 
 ## Steps
