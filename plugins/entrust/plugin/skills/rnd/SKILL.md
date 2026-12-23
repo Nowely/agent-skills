@@ -4,7 +4,7 @@ description: >-
   Create, improve or evaluate an agent skill. Use for skill design, diagnosing failures and comparing workflows.
   For a review without development or a retrospective alone, use the corresponding review or retro workflow.
 metadata:
-  version: "0.67.0"
+  version: "0.68.0"
 license: MIT
 ---
 

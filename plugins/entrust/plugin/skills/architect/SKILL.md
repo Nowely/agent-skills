@@ -5,7 +5,7 @@ description: >-
   callers and isolated reversible experiments, directly or via orchestrate or dispatch.
   Excludes routine local edits, requirements framing, final code implementation, diff reviews, and counsel-only second opinions (advisor).
 metadata:
-  version: "0.67.0"
+  version: "0.68.0"
 license: MIT
 ---
 
