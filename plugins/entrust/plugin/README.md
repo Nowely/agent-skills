@@ -51,7 +51,7 @@ For changes to shared or disputed boundaries, user steps or state transitions, b
 [design comparison](modules/engineering/README.md#design). The engineer keeps the original recommendation,
 shows the trade-off on one example and checks the first working change against the plan.
 Independent reviewers and standalone `review` use the same [review cases](modules/engineering/README.md#review)
-to check equivalent inputs, follow-up async failures, shared-state effects, caller-wide types, and whether tests expose failures.
+to check unrequested restrictions, unused ceremony, equivalent inputs, follow-up async failures, shared-state effects, caller-wide types, and whether tests expose failures.
 
 Shared runtime modules live under `modules/`: [modules/adapter/README.md](modules/adapter/README.md) owns cross-host routing, tier/effort rules, and the shared external launcher (`modules/adapter/agent-run.mjs`, `external.md`), and [modules/workspace/README.md](modules/workspace/README.md) owns shared run workspaces (`modules/workspace/run.mjs`) and command check capture (`modules/workspace/capture-check.mjs`).
 
