@@ -33,7 +33,12 @@ Verify non-trivial changes; after any cleanup or fix, rerun affected checks and 
 
 ## Operational Rules
 - **Branches & worktrees:** No tracker queue prefix, **35 chars max**.
-- **Codex chats:** Start separate chats only when explicitly requested. Use concise, descriptive titles. Format as `<number>.<topic>` when a tracker ID exists, otherwise `<topic>`. Omit queue prefixes and filler.
+- **Chat titles:** Name the main chat once the task is clear.
+  Use `<number>.<topic>` when a tracker ID exists, otherwise
+  `<topic>`. Omit queue prefixes and filler.
+  Name side chats by role or purpose, adding context only
+  to distinguish them from siblings.
+- **Separate chats:** Start only when explicitly requested.
 - **Codex sandbox:** Request escalation (`sandbox_permissions="require_escalated"`) on the first attempt for each shell command unless an active skill explicitly requires sandboxed execution. Check for partial side effects before retrying. Never silently fall back to the sandbox.
 
 ### Drafts & PRs
