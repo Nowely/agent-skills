@@ -505,9 +505,16 @@ textarea.answer:focus { outline: 2px solid var(--accent); outline-offset: 0; bor
 .pill .ps { display: block; font-size: var(--fs-xs); color: var(--text-3); font-weight: 400; }
 
 /* ---------- code tab ---------- */
-.toolbar { --ctl: 30px; position: sticky; top: var(--hdr); z-index: 30; min-height: 52px; flex-wrap: wrap; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; padding: 0 14px; min-width: 0; }
+.toolbar { --ctl: 30px; position: sticky; top: var(--hdr); z-index: 30; min-height: 52px; flex-wrap: wrap; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; padding: 6px 14px; min-width: 0; }
+.toolbar .pos button:disabled, #unit-token:empty { display: none; }
 .toolbar .btn { height: var(--ctl); padding: 0 10px; font-size: var(--fs-s); }
 .toolbar .btn.icon { width: var(--ctl); padding: 0; }
+.toolbar .changes { font-variant-numeric: tabular-nums; gap: 6px; }
+.changes .a { color: var(--ok); }
+.changes .d { color: var(--bad); }
+.changes-only .changes { background: var(--accent-bg); border-color: var(--accent-border); color: var(--accent-strong); }
+.changes-only .toolbar > .seg, .changes-only #pos, .changes-only .fh .seg, .changes-only [data-act="whole"] { display: none; }
+.changes-only .toolbar [data-act="ctx"] { margin-left: auto; }
 .toolbar .seg { padding: 2px; }
 .toolbar .seg > button { height: calc(var(--ctl) - 6px); }
 .toolbar .menu-btn .ic { color: var(--text-3); margin-right: -3px; }
@@ -552,7 +559,15 @@ tr.findhit td.cd { outline: 2px solid var(--accent); outline-offset: -2px; }
 .frame.diff.no-tree { grid-template-columns: 36px minmax(0, 1fr); }
 .frame.diff.ctx { grid-template-columns: var(--tree-w) minmax(0, 1fr) var(--ctx-w); }
 .frame.diff.no-tree.ctx { grid-template-columns: 36px minmax(0, 1fr) var(--ctx-w); }
-.frame.diff .panel, .frame.diff .tree, .tree-rail { top: calc(var(--hdr) + var(--tbar)); height: calc(100vh - var(--hdr) - var(--tbar)); }
+.frame.diff .panel, .frame.diff .tree, .tree-rail, .tree-grip { top: calc(var(--hdr) + var(--tbar)); height: calc(100vh - var(--hdr) - var(--tbar)); }
+.frame.diff .tree, .tree-grip { grid-area: 1 / 1; }
+.tree-grip {
+  position: sticky; justify-self: end; width: 10px; margin-right: -5px; z-index: 12;
+  cursor: col-resize; touch-action: none; user-select: none;
+}
+.tree-grip::after { content: ""; position: absolute; top: 44%; left: 3px; width: 4px; height: 36px; border-radius: 2px; background: var(--border-strong); }
+.tree-grip:is(:hover, :focus-visible, :active)::after { top: 0; height: 100%; background: var(--accent); }
+.no-tree .tree-grip { display: none; }
 .tree-rail { position: sticky; border-right: 1px solid var(--border); background: var(--surface); }
 .rail-btn { appearance: none; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; padding: 12px 0; border: 0; background: none; color: var(--text-2); font: 500 var(--fs-s) var(--sans); cursor: pointer; }
 .rail-btn span { writing-mode: vertical-rl; }
@@ -561,6 +576,7 @@ tr.findhit td.cd { outline: 2px solid var(--accent); outline-offset: -2px; }
 .tree { position: sticky; overflow: auto; border-right: 1px solid var(--border); background: var(--surface); padding: 0 0 40px; overscroll-behavior: contain; }
 .tree-head { position: sticky; top: 0; left: 0; z-index: 1; display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 14px; background: var(--surface); font-size: var(--fs-xs); color: var(--text-3); font-weight: 600; white-space: nowrap; }
 .tree-head .btn { margin-left: auto; }
+.tree-head span { overflow: hidden; text-overflow: ellipsis; }
 .tnode { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 6px; align-items: center; width: max-content; min-width: 100%; text-align: left; border: 0; background: none; padding: 3px 10px 3px calc(8px + var(--d, 0) * 12px); cursor: pointer; font-size: var(--fs-s); line-height: 1.35; color: var(--text); border-radius: 0; white-space: nowrap; }
 .tnode:hover { background: var(--surface-2); }
 .tnode.t-dir { color: var(--text-2); font-size: var(--fs-s); }
@@ -586,17 +602,17 @@ tr.findhit td.cd { outline: 2px solid var(--accent); outline-offset: -2px; }
 
 .files { padding: 14px 18px 120px; min-width: 0; overflow-anchor: auto; }
 .file { border: 1px solid var(--border); border-radius: 8px; background: var(--code-bg); margin-bottom: 14px; scroll-margin-top: calc(var(--hdr) + var(--tbar) + 8px); }
-.fh { position: sticky; top: calc(var(--hdr) + var(--tbar)); z-index: 10; display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 8px; background: var(--surface-2); border-bottom: 1px solid var(--border); border-radius: 8px 8px 0 0; min-width: 0; }
+.fh { position: sticky; top: calc(var(--hdr) + var(--tbar)); z-index: 10; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px 10px 6px 8px; background: var(--surface-2); border-bottom: 1px solid var(--border); border-radius: 8px 8px 0 0; min-width: 0; }
 .file.collapsed .fh { border-bottom: 0; border-radius: 8px; }
 .file.viewed .fh { background: var(--surface); }
 .file.viewed .fh .path { color: var(--text-3); }
 .fh .fold-btn { flex: none; color: var(--text-2); }
 .fh .fold-btn .ic { width: 16px; height: 16px; transition: transform .1s; }
 .file.collapsed .fh .fold-btn .ic { transform: rotate(-90deg); }
-.fh .path { display: flex; min-width: 0; font: var(--fs-s) var(--mono); white-space: nowrap; overflow: hidden; }
+.fh .path { display: flex; flex: 1 1 128px; min-width: 0; font: var(--fs-s) var(--mono); white-space: nowrap; overflow: hidden; }
 .fh .path .dir { min-width: 0; flex: 0 1000 auto; overflow: hidden; text-overflow: ellipsis; direction: rtl; color: var(--text-3); }
 .fh .path b { flex: 0 0 auto; max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
-.fh .meta { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: var(--fs-xs); color: var(--text-3); white-space: nowrap; }
+.fh .meta { margin-left: auto; display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: var(--fs-xs); color: var(--text-3); white-space: nowrap; }
 .fh .a { color: var(--ok); font-weight: 600; } .fh .d { color: var(--bad); font-weight: 600; }
 .fh .viewed-box { display: inline-flex; align-items: center; gap: 5px; color: var(--text-2); cursor: pointer; font-size: var(--fs-s); padding: 2px 6px; border: 1px solid var(--border-strong); border-radius: 5px; background: var(--surface); }
 .fh .viewed-box input { accent-color: var(--accent); margin: 0; }
@@ -638,7 +654,7 @@ tr.note-row td, tr.done-row td, tr.cont-row td, tr.lc-row td { padding: 0 !impor
 .note { margin: 12px 0 0 96px; border: 1px solid var(--vline); border-left-width: 3px; border-bottom: 0; border-radius: 6px 6px 0 0; background: var(--surface); font-family: var(--sans); font-size: var(--fs-s); line-height: 1.45; color: var(--text); white-space: normal; scroll-margin-top: calc(var(--hdr) + var(--tbar) + 52px); }
 .note:focus { outline: none; }
 .note:focus-visible, .note.sel { box-shadow: 0 0 0 2px var(--accent-border); }
-.note-top { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 12px; border-bottom: 1px solid var(--border); min-width: 0; }
+.note-top { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 6px 8px 6px 12px; border-bottom: 1px solid var(--border); min-width: 0; }
 .note-top .bid { font: 700 var(--fs-xs) var(--mono); }
 .note-top .does { color: var(--text-2); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
 .note-whole { padding: 5px 8px 6px 12px; font-size: var(--fs-s); color: var(--text-2); border-bottom: 1px solid var(--border); }
@@ -795,6 +811,7 @@ dialog::backdrop { background: rgba(10, 14, 20, .35); }
   .toolbar { flex-wrap: wrap; padding: 6px 12px; row-gap: 6px; }
 }
 @media (max-width: 1150px) {
+  .tree-grip { display: none; }
   .frame.diff, .frame.diff.ctx { grid-template-columns: minmax(0, 1fr); }
   .frame.diff .tree { position: fixed; left: 0; z-index: 35; width: min(320px, 85vw); box-shadow: var(--pop-shadow); }
   .frame.diff .panel { position: fixed; right: 0; z-index: 35; width: min(var(--ctx-w), 90vw); box-shadow: var(--pop-shadow); }

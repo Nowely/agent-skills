@@ -5,6 +5,10 @@ forensics remain in the repository references and release notes.
 
 ## Unreleased
 
+### Added
+
+- In review reports, **Changes only** shows added and removed lines across filtered files with their totals. Return to the previous reading position, or resize the file tree by dragging its divider or using the keyboard.
+
 ### Changed
 
 - When you request a code review without HTML, `review` asks whether to keep the record and diff for a later revision or answer only in chat. Both cover behavior, necessity, design and tests.

@@ -74,8 +74,13 @@ drives it in Chromium, locally only.
   item order, including after filtering,
   a decided block shrinks to one line, a file can be marked «Viewed», which folds it unless an open decision is in
   it, and the code can be filtered by requirement, unit and purpose and searched in every file. Show all files clears
-  the filters that hid files. The file tree hides from its own head and comes back from the rail
-  beside the code; a tree entry and a file header are one line each, the full path in the title. The files have one
+  the filters that hid files. **Changes only** shows additions and deletions in the selection, with line numbers,
+  gaps and filtered totals. **Back to review** restores the reading position, folds and view when the file is still
+  in the selection. Opening a decision or a line comment returns to its review context.
+  Hide the file tree from its header and restore it from the rail beside the code. Drag the divider or focus it
+  and use the arrow keys, Home and End. The browser remembers the preferred width for this report, leaving
+  at least half the available space for code. On small screens the tree overlays the code without a divider.
+  Paths stay on one line with the full path in the title. The files have one
   order, the tree's (`page.mjs`): directories first, names compared as people read numbers, which the code, the walk,
   the keys, find and the page without JavaScript follow. Purpose comes from the path alone: `__tests__/`, `*.test.*`,
   `*.spec.*`, `*.browser.mjs`, `__stories__/*.stories.*` are tests; `.scss/.css/.less/.sass/.styl` styles;

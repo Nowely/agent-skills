@@ -1363,6 +1363,51 @@ test("× at the top right closes the keys, the export and the Diff panel, whethe
     return !r.keys && !r.export && !r.empty && !r.selected && r.focus === "ctx" || JSON.stringify(r);
   }));
 
+test("Changes only counts and shows the filtered rows, then restores the review and the pending line comment",
+  "file filters still showed the whole report's totals, and decision cards obscured which lines changed",
+  cased(RU_URL + "#diff", {}, async (page) => {
+    const toggle = page.locator('[data-act="show-lines"]');
+    const choose = async (purpose) => {
+      await page.click("#purpose-btn");
+      for (const type of ["production", "tests"]) await page.locator(`[data-act="purpose"][value="${type}"]`).setChecked(purpose === type);
+      await page.keyboard.press("Escape"); await settle(page);
+    };
+    const rows = () => page.locator("#files tr.r").evaluateAll((rs) => rs.map((r) => r.dataset.lk));
+    await choose("tests");
+    const totals = await toggle.textContent();
+    await page.locator("#files .lnb").first().click(); await page.fill("#lc-input", "unfinished");
+    await toggle.click(); await settle(page);
+    const tests = await rows(), hidden = await page.locator("#files .note, #files .lc, #files .done-line").count();
+    await choose("production");
+    const production = await rows(), counts = await toggle.textContent();
+    await choose(null); const empty = await page.locator("#files .empty").isVisible();
+    await choose("tests"); await toggle.click(); await settle(page);
+    const draft = await page.inputValue("#lc-input"), cards = await page.locator("#files .note").count();
+    return /Только изменения.*\+21.*−0/.test(totals) && tests.length === 21 && tests.every((key) => /^[12]:\+/.test(key))
+      && !hidden && production.join() === "0:+2,0:-3,0:+4" && /\+2.*−1/.test(counts) && empty && draft === "unfinished" && cards > 0
+      || JSON.stringify({ totals, tests, hidden, production, counts, empty, draft, cards });
+  }));
+
+test("the file tree resizes with the pointer and keyboard, remembers its width and leaves narrow screens alone",
+  "the file tree could only be hidden, so long names stayed clipped",
+  cased(LONG_URL + "#diff", {}, async (page) => {
+    const grip = page.getByRole("separator", { name: "File tree width" });
+    const width = () => page.locator("#tree").evaluate((el) => el.offsetWidth);
+    const before = await width(), box = await grip.boundingBox(), x = box.x + box.width / 2, y = box.y + 45;
+    await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + 120, y); await page.mouse.up();
+    const dragged = await width();
+    await grip.press("ArrowLeft"); const chosen = await width();
+    await page.reload(); await grip.waitFor(); await settle(page);
+    const restored = await width();
+    await page.click('.toolbar [data-act="ctx"]'); await grip.press("End"); await settle(page);
+    const end = await width(), max = Number(await grip.getAttribute("aria-valuemax"));
+    const fits = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.querySelector("#files").clientWidth >= document.querySelector("#tree").clientWidth);
+    await page.setViewportSize({ width: 1024, height: 800 }); await settle(page);
+    const overlay = await grip.isHidden();
+    return dragged === before + 120 && chosen < dragged && restored === chosen && end === max && fits && overlay
+      || JSON.stringify({ before, dragged, chosen, restored, end, max, fits, overlay });
+  }));
+
 test("the file tree hides from its own head and comes back from the rail beside the code, focus following",
   "the toolbar's «Files» button hid the tree, and what it did was not obvious",
   cased(THEMED_URL + "#diff", {}, async (page) => {
@@ -2278,6 +2323,19 @@ for (const [language, heading, fates, searched] of [
 const MEANING = meaningsFixture(), MF = MEANING.facts;
 const MEANING_URL = render("meanings", MEANING.record, MEANING.diff, false, MEANING.beside);
 const MEANING_RU = { ...structuredClone(MEANING.record), language: "ru" }, MEANING_RU_URL = render("meanings-ru", MEANING_RU, MEANING.diff, false, MEANING.beside);
+test("Changes only reveals source lines across skill files and returns to the same reading position",
+  "the Diff tab opened on meanings and changing the scope alone did not reveal the lines",
+  cased(MEANING_URL + "#diff", {}, async (page) => {
+    const toggle = page.locator('[data-act="show-lines"]');
+    await settle(page); await page.evaluate(() => window.scrollTo(0, 320)); await settle(page);
+    const start = await page.evaluate(() => window.scrollY);
+    await toggle.click(); await settle(page);
+    const lines = await page.locator("#files tr.r.a").count(), cards = await page.locator("#files .meaning").count();
+    await toggle.click(); await settle(page);
+    const restored = await page.locator("#files .meaning").count(), end = await page.evaluate(() => window.scrollY);
+    return lines === 36 && !cards && restored === 15 && start > 0 && Math.abs(start - end) <= 1
+      || JSON.stringify({ lines, cards, restored, start, end });
+  }));
 const MEANING_RU_FLAT = (() => { const r = structuredClone(MEANING_RU); delete r.routes[0].phases; return r; })();
 const MEANING_RU_FLAT_URL = render("meanings-ru-flat", MEANING_RU_FLAT, MEANING.diff, false, MEANING.beside);
 const LONG_WORDS = "When the user names several files, ask about each one in turn and upload only those the user agrees to; keep a receipt for every upload, ";

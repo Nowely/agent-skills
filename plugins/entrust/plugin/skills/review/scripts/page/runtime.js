@@ -137,12 +137,13 @@ const isScriptFile = (f) => /\.(?:[cm]?js|ts|py|sh|rb)$/i.test(f.path);
 const hasProseFiles = F.some(isProseFile);
 let state = DR.empty();
 const S = {
-  field: {}, reasonText: {}, lcEdit: null, lcRange: null, pcEdit: null, pcRange: null, pcDraft: {}, tab: "summary",
+  field: {}, reasonText: {}, lcEdit: null, lcRange: null, lcDraft: null, pcEdit: null, pcRange: null, pcDraft: {}, tab: "summary",
   sel: { summary: null, decisions: null, diff: null, details: null }, cur: null, file: null,
   sub: { decisions: "all", details: "structure" }, structView: "table", unitSort: { key: "fix", dir: -1 }, more: {},
   // a record that reads a skill's pages by meaning opens every file: its kept text is what the owner reads
   diff: { mode: D.meanings ? "all" : "attention", view: D.skill ? "prose" : "diff", scriptRaw: new Set(), mdText: new Set(), purposes: new Set(D.purposes), req: "", unit: "", q: "", expanded: new Set(), collapsed: new Set(),
-    pinned: new Set(), whole: new Set(), doneOpen: new Set(), set: null, tree: window.innerWidth > 1150, dirsClosed: new Set(), ctx: false },
+    pinned: new Set(), whole: new Set(), doneOpen: new Set(), set: null, changes: null,
+    tree: window.innerWidth > 1150, treeWidth: null, dirsClosed: new Set(), ctx: false },
   viewed: new Set(), scroll: {}, theme: "auto", rendered: {}, cmap: {}, find: { open: false, q: "", matches: [], i: -1 }, meaningOpen: new Set(),
 };
 // The comments as the page looks them up: line comments by line key, paragraph comments by anchor.
@@ -179,11 +180,12 @@ function load() {
   const ui = raw.ui ?? {};
   if (["auto", "light", "dark"].includes(ui.theme)) S.theme = ui.theme;
   if (typeof ui.tree === "boolean") S.diff.tree = ui.tree;
+  if (Number.isFinite(ui.treeWidth)) S.diff.treeWidth = ui.treeWidth;
   if (Array.isArray(ui.dirsClosed)) S.diff.dirsClosed = new Set(ui.dirsClosed.filter((d) => typeof d === "string"));
 }
 function save() {
   if (storage === "unreadable") { unsaved = true; showStorage(); return offerUnreadable(); }
-  const kept = { decisions: state, viewed: [...S.viewed].map((fi) => F[fi].path), ui: { theme: S.theme, tree: S.diff.tree, dirsClosed: [...S.diff.dirsClosed] } };
+  const kept = { decisions: state, viewed: [...S.viewed].map((fi) => F[fi].path), ui: { theme: S.theme, tree: S.diff.tree, treeWidth: S.diff.treeWidth, dirsClosed: [...S.diff.dirsClosed] } };
   try { localStorage.setItem(STORE, JSON.stringify(kept)); storage = "saved"; unsaved = false; } catch { if (storage !== "blocked") storage = "failed"; unsaved = true; }
   showStorage();
 }
@@ -1692,7 +1694,8 @@ const SETS = {
 const inFilters = (b) => S.diff.purposes.has(b.purpose) && (!S.diff.req || b.serves.includes(S.diff.req)) && (!S.diff.unit || b.unit === S.diff.unit) && (!S.diff.set || SETS[S.diff.set].ids.has(b.id));
 const isDone = (b) => attn(b) && !blockOpen(b) && !S.diff.doneOpen.has(b.id);
 const inFocus = (b) => inFilters(b) && (S.diff.mode === "all" || (attn(b) && !isDone(b)));
-const filtered = () => S.diff.mode === "attention" || S.diff.req || S.diff.unit || S.diff.set || !allPurposes();
+const blockFilter = () => S.diff.req || S.diff.unit || S.diff.set;
+const filtered = () => S.diff.mode === "attention" || blockFilter() || !allPurposes();
 function fileMatches(fi) {
   const f = F[fi];
   if (S.diff.q && !f.path.toLowerCase().includes(S.diff.q.toLowerCase())) return false;
@@ -1701,6 +1704,7 @@ function fileMatches(fi) {
 const hasComment = (fi) => [...LC.keys()].some((k) => k.startsWith(fi + ":")) || (S.lcEdit && S.lcEdit.startsWith(fi + ":"));
 const showsWhole = (fi) => S.diff.whole.has(fi) || (!filtered()) || (S.diff.pinned.has(fi) && !fileBlocks[fi].some((b) => inFocus(b) || (attn(b) && inFilters(b))));
 function fileShown(fi) {
+  if (S.diff.changes) return S.diff.changes.files.has(fi);
   if (!fileMatches(fi)) return false;
   if (!filtered() || S.diff.q) return true; // a name search shows every matching file, its kept code folded
   return fileBlocks[fi].some((b) => inFocus(b) || (attn(b) && inFilters(b))) || hasComment(fi) || S.diff.pinned.has(fi) || S.diff.whole.has(fi);
@@ -1745,7 +1749,32 @@ function measureCpl() {
   const width = box.clientWidth - 36 - 2 - 96 - 34;
   CPL = Math.max(20, Math.floor(width / (cw || 7.5)));
 }
+// A file can contain blocks of different purposes. Count and display the same changed rows.
+function selectedChanges() {
+  const files = new Map();
+  let add = 0, del = 0;
+  for (const fi of D.order) {
+    if (!fileMatches(fi)) continue;
+    const f = F[fi], part = { add: 0, del: 0, items: [] };
+    const includeUnowned = S.diff.purposes.has(f.purpose) && !blockFilter();
+    for (const hunk of f.hunks) {
+      let adjacent = false;
+      for (const r of hunk.rows) {
+        if (!r[0] || !(r[3] ? inFilters(blk(r[3])) : includeUnowned)) { adjacent = false; continue; }
+        if (r[0] === 1) part.add++; else part.del++;
+        if (!S.diff.changes) continue;
+        if (!adjacent && part.items.length) part.items.push({ t: "break" });
+        part.items.push({ t: "row", r });
+        adjacent = true;
+      }
+    }
+    if (part.items.length) files.set(fi, part);
+    add += part.add; del += part.del;
+  }
+  return { files, add, del };
+}
 function layoutFile(fi) {
+  if (S.diff.changes) return S.diff.changes.files.get(fi).items;
   const f = F[fi], items = [], noted = new Set(), whole = showsWhole(fi);
   let lastChanged = 0, prevNew = 0;
   f.hunks.forEach((h, hi) => {
@@ -1850,7 +1879,7 @@ function lcHtml(lk) {
   const what = span?.end ? L("p.lc.lines", span.line, span.end) : L(side[0] === "-" ? "p.lc.removed-line" : "p.lc.line", side.slice(1));
   const hint = notAnswerHint(lk), hintHtml = hint ? `<span class="hint">${esc(hint)}</span>` : "";
   const copyBtn = `<button class="btn sm quiet" data-act="copy-line" data-lk="${lk}">${esc(L("p.copy"))}</button>`;
-  if (S.lcEdit === lk) return `<tr class="lc-row"><td colspan="3"><div class="lc"><div class="lc-h">${esc(L("p.lc.on", what))} ${hintHtml}</div>${quoteHtml(span)}<textarea id="lc-input" aria-label="${esc(L("p.lc.on", what))}" placeholder="${esc(L("p.lc.placeholder"))}">${esc(LC.get(lk)?.text ?? "")}</textarea><div class="lc-a"><button class="btn sm" data-act="lc-save" data-lk="${lk}">${esc(L("p.comment.save"))}</button><button class="btn sm quiet" data-act="lc-cancel">${esc(L("p.cancel"))}</button>${copyBtn}<span class="hint">${esc(L("p.saves", MOD))}</span></div></div></td></tr>`;
+  if (S.lcEdit === lk) return `<tr class="lc-row"><td colspan="3"><div class="lc"><div class="lc-h">${esc(L("p.lc.on", what))} ${hintHtml}</div>${quoteHtml(span)}<textarea id="lc-input" aria-label="${esc(L("p.lc.on", what))}" placeholder="${esc(L("p.lc.placeholder"))}">${esc(S.lcDraft ?? LC.get(lk)?.text ?? "")}</textarea><div class="lc-a"><button class="btn sm" data-act="lc-save" data-lk="${lk}">${esc(L("p.comment.save"))}</button><button class="btn sm quiet" data-act="lc-cancel">${esc(L("p.cancel"))}</button>${copyBtn}<span class="hint">${esc(L("p.saves", MOD))}</span></div></div></td></tr>`;
   return `<tr class="lc-row"><td colspan="3"><div class="lc"><div class="lc-h">${esc(L("p.lc.yours", what))} ${hintHtml}<button class="btn sm quiet" data-act="lc" data-lk="${lk}">${esc(L("p.edit"))}</button><button class="btn sm quiet" data-act="lc-del" data-lk="${lk}">${esc(L("p.delete"))}</button>${copyBtn}</div>${quoteHtml(span)}<div class="lc-t">${esc(LC.get(lk).text)}</div></div></td></tr>`;
 }
 // Plain source text of a diff row (strips highlighter markup and decodes HTML entities).
@@ -2060,7 +2089,7 @@ function headerComment(lines) {
   return out.join(" ").replace(/\s+/g, " ").trim();
 }
 function fileBodyHtml(fi, items) {
-  if (S.diff.view === "prose") {
+  if (!S.diff.changes && S.diff.view === "prose") {
     if (isProseFile(F[fi])) return proseFileHtml(fi, items);
     if (isScriptFile(F[fi]) && !S.diff.scriptRaw.has(fi)) return scriptCardHtml(fi);
   }
@@ -2073,7 +2102,8 @@ function fileBodyHtml(fi, items) {
       const top = a && att(items[i - 1]) !== a && items[i - 1]?.t !== "note", bot = a && att(items[i + 1]) !== a;
       const cls = b ? `fx v-${b.verdict}${blockOpen(b) ? "" : " decided"}${top ? " ft" : ""}${bot ? " fb2" : ""}${S.sel.diff === b.id ? " selb" : ""}` : (it.r[3] && S.sel.diff === it.r[3] ? "selb" : "");
       out.push(rowHtml(fi, it.r, cls));
-    } else if (it.t === "note") out.push(noteHtml(blk(it.b)));
+    } else if (it.t === "break") out.push(`<tr class="gap"><td colspan="3" class="gcell">⋯</td></tr>`);
+    else if (it.t === "note") out.push(noteHtml(blk(it.b)));
     else if (it.t === "done") out.push(doneHtml(blk(it.b)));
     else if (it.t === "cont") out.push(`<tr class="cont-row"><td colspan="3"><div class="cont">${esc(L("p.continues", "B" + it.b))}</div></td></tr>`);
     else if (it.t === "fold") { const t = foldText(fi, it); out.push(`<tr class="fold"><td colspan="3"><button data-act="unfold" data-fold="${it.parts.map((p) => p.id).join(",")}" data-f="${fi}" aria-label="${esc(L("p.fold.expand-what", t.what))}">${foldLabel(t)}</button></td></tr>`); }
@@ -2091,6 +2121,7 @@ function renderDiff() {
   const rules = D.purposes.map((p) => `<li><b>${esc(PURPOSE_LABEL[p])}</b>: ${esc(L("purpose.rules." + p))}</li>`).join("");
   $("#panel-diff").innerHTML = `
   <div class="toolbar" role="toolbar" aria-label="${esc(L("p.diff.toolbar"))}">
+    <button class="btn sm changes" data-act="show-lines" aria-controls="files"></button>
     <div class="seg" role="group" aria-label="${esc(L("p.diff.which"))}"><button data-act="mode" data-mode="attention" aria-pressed="${S.diff.mode === "attention"}" title="${esc(L("p.diff.attention-title"))}">${esc(L("p.diff.attention"))}</button><button data-act="mode" data-mode="all" aria-pressed="${S.diff.mode === "all"}">${esc(L("p.diff.all"))}</button></div>
     ${hasProseFiles || D.skill ? `<div class="seg" role="group" aria-label="${esc(L("p.diff.view"))}"><button data-act="diff-view" data-view="prose" aria-pressed="${S.diff.view === "prose"}">${esc(L(D.meanings ? "p.diff.view.meaning" : "p.diff.view.prose"))}</button><button data-act="diff-view" data-view="diff" aria-pressed="${S.diff.view === "diff"}">${esc(L("p.diff.view.diff"))}</button></div>` : ""}
     <div class="pop" id="purpose-pop"><button class="btn sm menu-btn" data-act="purpose-menu" aria-expanded="false" aria-haspopup="true" id="purpose-btn"></button>
@@ -2106,6 +2137,7 @@ function renderDiff() {
     <div class="findbar" id="findbar"${S.find.open ? "" : " hidden"} role="search" aria-label="${esc(L("p.find.label"))}"><input type="search" id="find-q" data-act="find-q" placeholder="${esc(L("p.find.placeholder"))}" aria-label="${esc(L("p.find.label"))}" value="${esc(S.find.q)}"><span id="find-count" aria-live="polite" class="small muted"></span><button class="btn sm icon" data-act="find-prev" aria-label="${esc(L("p.find.prev"))}">‹</button><button class="btn sm icon" data-act="find-next" aria-label="${esc(L("p.find.next"))}">›</button>${closeX('data-act="find-close"', L("p.find.close"))}</div>
   </div>
   <div class="frame diff${S.diff.tree ? "" : " no-tree"}${S.diff.ctx ? " ctx" : ""}" id="diff-frame"><a class="skip" href="#files" data-act="skip">${esc(L("p.skip"))}</a><div class="tree-rail" id="tree-rail"${S.diff.tree ? " hidden" : ""}><button class="rail-btn" data-act="tree" aria-expanded="false" aria-controls="tree" title="${esc(L("p.tree.show"))}">${ICON.panel}<span>${esc(L("files"))}</span></button></div><nav class="tree" id="tree" aria-label="${esc(L("files"))}"${S.diff.tree ? "" : " hidden"}></nav><div class="files" id="files" tabindex="-1"></div><aside class="panel" id="ctx-diff" aria-label="${esc(L("p.context"))}"${S.diff.ctx ? "" : " hidden"}></aside></div>`;
+  bindTreeWidth();
   syncToolbar(); syncTbar(); measureCpl(); renderFiles(); renderTree(); renderPanel("diff"); updatePos(); if (S.find.open) runFind();
   // The toolbar wraps at narrow widths, grows with filter tokens and the find bar: its rendered height places the file headers.
   new ResizeObserver(syncTbar).observe($(".toolbar"));
@@ -2126,17 +2158,27 @@ function syncToolbar() {
   const cb = $('#panel-diff [data-act="ctx"]'); if (cb) cb.setAttribute("aria-pressed", String(S.diff.ctx));
 }
 const STATUS_WORD = { A: "p.file.added", D: "p.file.deleted" };
+const countsOf = (fi) => S.diff.changes?.files.get(fi) ?? F[fi];
 function fileHeader(fi) {
   const f = F[fi], a = fileAttn(fi), col = S.diff.collapsed.has(fi), whole = S.diff.whole.has(fi), viewed = S.viewed.has(fi);
   const scriptSeg = S.diff.view === "prose" && isScriptFile(f) ? `<span class="seg seg-sm" role="group" aria-label="${esc(L("p.diff.view"))}"><button data-act="script-view" data-f="${fi}" data-mode="summary" aria-pressed="${!S.diff.scriptRaw.has(fi)}">${esc(L("p.script.view.summary"))}</button><button data-act="script-view" data-f="${fi}" data-mode="code" aria-pressed="${S.diff.scriptRaw.has(fi)}">${esc(L("p.script.view.code"))}</button></span>` : "";
   const mdSeg = S.diff.view === "prose" && hasMeanings(fi) ? `<span class="seg seg-sm" role="group" aria-label="${esc(L("p.diff.view"))}"><button data-act="md-view" data-f="${fi}" data-mode="meaning" aria-pressed="${!S.diff.mdText.has(fi)}">${esc(L("p.md.view.meaning"))}</button><button data-act="md-view" data-f="${fi}" data-mode="text" aria-pressed="${S.diff.mdText.has(fi)}">${esc(L("p.md.view.text"))}</button></span>` : "";
   return `<button class="btn icon sm quiet fold-btn" data-act="fcollapse" data-f="${fi}" aria-expanded="${!col}" aria-label="${esc(L(col ? "p.file.expand" : "p.file.collapse", f.path))}">${ICON.chevron}</button>
-    <div class="path" title="${esc(f.path)}">${pathLine(f.path)}</div><div class="meta">${STATUS_WORD[f.status] ? `<span>${esc(L(STATUS_WORD[f.status]))}</span>` : ""}${a.total ? `<span>${esc(attnText(a))}</span>` : ""}<span class="a">+${n(f.add)}</span><span class="d">−${n(f.del)}</span><span>${esc(PURPOSE_LABEL[f.purpose])}</span>${scriptSeg}${mdSeg}
+    <div class="path" title="${esc(f.path)}">${pathLine(f.path)}</div><div class="meta">${STATUS_WORD[f.status] ? `<span>${esc(L(STATUS_WORD[f.status]))}</span>` : ""}${!S.diff.changes && a.total ? `<span>${esc(attnText(a))}</span>` : ""}<span class="a">+${n(countsOf(fi).add)}</span><span class="d">−${n(countsOf(fi).del)}</span><span>${esc(PURPOSE_LABEL[f.purpose])}</span>${scriptSeg}${mdSeg}
     <button class="btn sm quiet" data-act="whole" data-f="${fi}" aria-pressed="${whole}" title="${esc(L("p.file.whole-title"))}">${esc(L(whole ? "p.file.fold-kept" : "p.file.whole"))}</button>
     <label class="viewed-box"><input type="checkbox" data-act="viewed" data-f="${fi}"${viewed ? " checked" : ""}> ${esc(L("p.file.viewed"))}</label></div>`;
 }
 function renderFiles() {
-  const order = D.order, shown = order.filter(fileShown), matches = order.filter(fileMatches).length;
+  const changes = S.diff.changes;
+  $("#panel-diff").classList.toggle("changes-only", Boolean(changes));
+  const toggle = $('[data-act="show-lines"]');
+  toggle.textContent = L(changes ? "p.diff.back" : "p.diff.changes");
+  if (changes || S.diff.q || blockFilter() || !allPurposes()) {
+    const { files, add, del } = selectedChanges();
+    if (changes) changes.files = files;
+    toggle.insertAdjacentHTML("beforeend", ` <span class="a">+${n(add)}</span> <span class="d">−${n(del)}</span>`);
+  }
+  const shown = D.order.filter(fileShown), matches = changes ? changes.files.size : D.order.filter(fileMatches).length;
   let html = shown.map((fi) => {
     const col = S.diff.collapsed.has(fi);
     return `<section class="file${col ? " collapsed" : ""}${S.viewed.has(fi) ? " viewed" : ""}" id="file-${fi}" data-f="${fi}" aria-label="${esc(F[fi].path)}"><div class="fh" data-fh="${fi}">${fileHeader(fi)}</div>
@@ -2196,11 +2238,12 @@ function refreshDiffFor(c) {
   renderTree();
   if (S.diff.ctx && S.sel.diff) renderPanel("diff");
 }
-const blockVisible = (b) => fileShown(b.file) && (showsWhole(b.file) || (attn(b) && inFilters(b)) || inFocus(b));
+const blockVisible = (b) => fileShown(b.file) && (S.diff.changes ? inFilters(b) : showsWhole(b.file) || (attn(b) && inFilters(b)) || inFocus(b));
+const inTree = (fi) => S.diff.changes ? fileShown(fi) : fileMatches(fi);
 function buildTree() {
   const root = { dirs: new Map(), files: [] };
   D.order.forEach((fi) => {
-    if (!fileMatches(fi)) return;
+    if (!inTree(fi)) return;
     const parts = F[fi].path.split("/"); let node = root;
     for (const p of parts.slice(0, -1)) { if (!node.dirs.has(p)) node.dirs.set(p, { dirs: new Map(), files: [] }); node = node.dirs.get(p); }
     node.files.push(fi);
@@ -2211,11 +2254,11 @@ function renderTree() {
   const el = $("#tree"); if (!el) return;
   const root = buildTree();
   const compress = (name, node) => { while (node.dirs.size === 1 && !node.files.length) { const [k, v] = [...node.dirs][0]; name += "/" + k; node = v; } return [name, node]; };
-  let html = `<div class="tree-head"><span>${esc(P("p.count.files", F.filter((_, fi) => fileMatches(fi)).length))} · ${esc(P("p.count.viewed", S.viewed.size))}</span><button class="btn sm icon quiet" data-act="tree" aria-expanded="true" aria-controls="tree" aria-label="${esc(L("p.tree.hide"))}" title="${esc(L("p.tree.hide"))}">${ICON.panel}</button></div>`;
+  let html = `<div class="tree-head"><span>${esc(P("p.count.files", F.filter((_, fi) => inTree(fi)).length))} · ${esc(P("p.count.viewed", S.viewed.size))}</span><button class="btn sm icon quiet" data-act="tree" aria-expanded="true" aria-controls="tree" aria-label="${esc(L("p.tree.hide"))}" title="${esc(L("p.tree.hide"))}">${ICON.panel}</button></div>`;
   const fileRow = (fi, depth) => {
     const f = F[fi], a = fileAttn(fi), dim = !fileShown(fi), base = f.path.slice(f.path.lastIndexOf("/") + 1);
     const mark = a.total ? `<span class="mark ${a.open ? a.worst ?? "question" : "done"}" title="${esc(attnText(a))}">${n(a.open || a.total)}</span>` : "";
-    return `<button class="tnode t-file${dim ? " dim" : ""}${S.viewed.has(fi) ? " viewed" : ""}" style="--d:${depth}" data-act="gofile" data-f="${fi}" title="${esc(dim ? L("p.tree.dim", f.path) : f.path)}"><span class="tn-st">${f.status}</span><span class="tn-main"><span class="tn-name">${esc(base)}</span><span class="tn-meta">${mark}<span class="a">+${n(f.add)}</span><span class="d">−${n(f.del)}</span></span></span></button>`;
+    return `<button class="tnode t-file${dim ? " dim" : ""}${S.viewed.has(fi) ? " viewed" : ""}" style="--d:${depth}" data-act="gofile" data-f="${fi}" title="${esc(dim ? L("p.tree.dim", f.path) : f.path)}"><span class="tn-st">${f.status}</span><span class="tn-main"><span class="tn-name">${esc(base)}</span><span class="tn-meta">${mark}<span class="a">+${n(countsOf(fi).add)}</span><span class="d">−${n(countsOf(fi).del)}</span></span></span></button>`;
   };
   {
     const walkTree = (node, depth, prefix) => {
@@ -2309,7 +2352,7 @@ const toolbarBottom = () => { if (TB !== null) return TB; const t = $(".toolbar"
 function goBlock(bid, { key = null, focus = false, scroll = true } = {}) {
   const b = blk(bid);
   if (S.tab !== "diff") showTab("diff", { push: false });
-  let changed = false;
+  let changed = leaveChanges();
   if (!fileMatches(b.file) || !inFilters(b)) { resetFilters(); changed = true; }
   if (S.diff.mode === "attention" && !attn(b) && !showsWhole(b.file)) { S.diff.mode = "all"; changed = true; }
   if (S.diff.collapsed.has(b.file)) { S.diff.collapsed.delete(b.file); changed = true; }
@@ -2367,6 +2410,7 @@ function toggleMenu(btn) {
   closeMenus();
   if (!opening) return;
   m.hidden = false; btn.setAttribute("aria-expanded", "true");
+  if (btn.closest(".toolbar")) m.style.left = Math.min(0, innerWidth - 8 - m.offsetWidth - btn.getBoundingClientRect().left) + "px";
   ($('[aria-pressed="true"]', m) ?? $("button, input", m))?.focus();
 }
 // A menu closes when focus leaves it, and its arrows walk its items.
@@ -2378,6 +2422,56 @@ document.addEventListener("keydown", (e) => {
   const next = e.key === "Home" ? 0 : e.key === "End" ? items.length - 1 : Math.max(0, Math.min(items.length - 1, i + (e.key === "ArrowDown" ? 1 : -1)));
   e.preventDefault(); e.stopPropagation(); items[next]?.focus();
 }, true);
+function bindTreeWidth() {
+  const frame = $("#diff-frame"), tree = $("#tree"), grip = document.createElement("div");
+  grip.className = "tree-grip";
+  grip.tabIndex = 0;
+  grip.setAttribute("role", "separator");
+  grip.setAttribute("aria-label", L("p.tree.width"));
+  grip.setAttribute("aria-controls", "tree");
+  grip.setAttribute("aria-orientation", "vertical");
+  tree.after(grip);
+  const min = 200;
+  const max = () => Math.floor((frame.clientWidth - $("#ctx-diff").offsetWidth) / 2);
+  function resize(width) {
+    if (!grip.offsetWidth) return;
+    const limit = max();
+    if (width === null) frame.style.removeProperty("--tree-w");
+    else frame.style.setProperty("--tree-w", Math.round(Math.max(min, Math.min(width, limit))) + "px");
+    grip.setAttribute("aria-valuemin", min);
+    grip.setAttribute("aria-valuemax", limit);
+    grip.setAttribute("aria-valuenow", tree.offsetWidth);
+    measureCpl();
+  }
+  const observer = new ResizeObserver(() => { if (!drag) resize(S.diff.treeWidth); });
+  for (const el of [frame, grip, $("#ctx-diff")]) observer.observe(el);
+  let drag = null;
+  grip.onpointerdown = (e) => {
+    if (e.button !== 0 || drag) return;
+    grip.setPointerCapture(e.pointerId);
+    drag = { id: e.pointerId, x: e.clientX, width: tree.offsetWidth };
+  };
+  grip.onpointermove = (e) => {
+    if (drag?.id === e.pointerId) resize(drag.width + e.clientX - drag.x);
+  };
+  grip.onpointerup = (e) => {
+    if (drag?.id !== e.pointerId) return;
+    drag = null;
+    S.diff.treeWidth = tree.offsetWidth;
+    save();
+  };
+  grip.onlostpointercapture = () => {
+    if (drag) { drag = null; resize(S.diff.treeWidth); }
+  };
+  grip.onkeydown = (e) => {
+    const width = { ArrowLeft: tree.offsetWidth - 16, ArrowRight: tree.offsetWidth + 16, Home: min, End: max() }[e.key];
+    if (width === undefined) return;
+    e.preventDefault();
+    resize(width);
+    S.diff.treeWidth = tree.offsetWidth;
+    save();
+  };
+}
 // The file tree hides from its own head and comes back from the rail beside the code; focus moves to the other one.
 function setTree(on) {
   S.diff.tree = on;
@@ -2387,11 +2481,28 @@ function setTree(on) {
   (on ? $('#tree [data-act="tree"]') : $('#tree-rail [data-act="tree"]'))?.focus();
 }
 function resetFilters() { S.diff.q = ""; S.diff.req = ""; S.diff.unit = ""; S.diff.set = null; S.diff.purposes = new Set(D.purposes); }
+function leaveChanges() {
+  if (!S.diff.changes) return false;
+  S.diff.collapsed = S.diff.changes.collapsed;
+  S.diff.changes = null;
+  return true;
+}
+function toggleChanges() {
+  const back = S.diff.changes;
+  if (!leaveChanges()) {
+    const file = $$("#files .file").find((el) => el.getBoundingClientRect().bottom > toolbarBottom());
+    S.diff.changes = { id: file?.id, top: file?.getBoundingClientRect().top, collapsed: S.diff.collapsed };
+    S.diff.collapsed = new Set();
+  }
+  rerenderDiff();
+  if (back?.id && document.getElementById(back.id)) landOn(() => document.getElementById(back.id), back.top);
+  else { LANDING++; window.scrollTo(0, 0); }
+}
 function goLine(lk, { hl = "lnsel" } = {}) {
   const at = rowOfLk(lk); if (!at) return Promise.resolve();
   const fi = at.fi, rb = at.row[3] ? blk(at.row[3]) : null;
   if (S.tab !== "diff") showTab("diff", { push: false });
-  let rerender = false, refill = false;
+  let rerender = leaveChanges(), refill = false;
   if (S.diff.view === "prose") {
     if (isScriptFile(F[fi]) && !S.diff.scriptRaw.has(fi)) { S.diff.scriptRaw.add(fi); refill = true; }
     else if (isProseFile(F[fi])) { S.diff.view = "diff"; rerender = true; }
@@ -2854,6 +2965,7 @@ document.addEventListener("click", (e) => {
       case "tree": return setTree(!S.diff.tree);
       case "ctx": { if (act.closest("#ctx-diff")) requestAnimationFrame(() => $('.toolbar [data-act="ctx"]')?.focus()); S.diff.ctx = !S.diff.ctx; $("#ctx-diff").hidden = !S.diff.ctx; $("#diff-frame").classList.toggle("ctx", S.diff.ctx); syncToolbar(); if (S.diff.ctx) renderPanel("diff"); measureCpl(); return; }
       case "skip": e.preventDefault(); { const t = (S.sel.diff && $(`#note-${S.sel.diff}`)) || $("#files .note, #files .done-line") || $("#files"); t.focus(); if (!S.sel.diff) t.scrollIntoView({ block: "center" }); } return;
+      case "show-lines": return toggleChanges();
       case "mode": S.diff.mode = act.dataset.mode; S.diff.pinned.clear(); return rerenderDiff();
       case "diff-view": S.diff.view = act.dataset.view; return rerenderDiff();
       case "script-view": { const fi = +act.dataset.f; if (act.dataset.mode === "code") S.diff.scriptRaw.add(fi); else S.diff.scriptRaw.delete(fi); return refillFiles([fi]); }
@@ -2935,6 +3047,7 @@ document.addEventListener("change", (e) => {
 });
 document.addEventListener("input", (e) => {
   const t = e.target, a = t.dataset?.act;
+  if (t.id === "lc-input") S.lcDraft = t.value;
   if (a === "text") { pendingText = { key: t.dataset.key, value: t.value }; clearTimeout(textTimer); textTimer = setTimeout(flushText, 120); }
   if (t.classList?.contains("pc-input")) S.pcDraft[t.dataset.anchor] = t.value;
   if (a === "reason") { S.reasonText[t.dataset.key] = t.value; for (const el of $$(`[data-defer-hint="${t.dataset.key}"]`)) el.textContent = ""; }
@@ -3013,7 +3126,9 @@ function savePc(anchor, input) {
   $(`[data-anchor="${CSS.escape(anchor)}"] .pc-btn`)?.focus({ preventScroll: true });
 }
 function editLine(lk, span = null) {
+  if (S.diff.changes) return goLine(lk).then(() => editLine(lk, span));
   const prev = S.lcEdit; S.lcEdit = lk; S.lcRange = span;
+  if (prev !== lk) S.lcDraft = null;
   if (prev && prev !== lk) refreshLine(prev, false);
   refreshLine(lk, false);
   $("#lc-input")?.focus();
@@ -3198,7 +3313,7 @@ function syncDbar() { const b = $(".dec-bar"); if (b?.offsetHeight) document.doc
 // the sticky offsets follow the toolbar's real height (the find bar adds a row)
 function syncTbar() { TB = null; const t = $(".toolbar"); if (t) document.documentElement.style.setProperty("--tbar", t.offsetHeight + "px"); syncOverlay(); }
 // In a narrow window the tree and the panel float over the code: they start where the toolbar ends, wherever the page is scrolled.
-function syncOverlay() { const t = $(".toolbar"); if (t) document.documentElement.style.setProperty("--ov-top", Math.max(0, Math.round(t.getBoundingClientRect().bottom)) + "px"); }
+function syncOverlay() { const t = $(".toolbar"); if (t) document.documentElement.style.setProperty("--ov-top", Math.max($(".tabbar").offsetHeight, Math.round(t.getBoundingClientRect().bottom)) + "px"); }
 // where focus goes back to from a field: the selected note in Diff, the item's card in Decisions
 function focusHome(key) {
   const home = S.tab === "diff" ? S.sel.diff && $(`#note-${S.sel.diff}`) : $(`#card-${key}`);
@@ -3206,6 +3321,7 @@ function focusHome(key) {
 }
 // the item the decision keys act on: the focused or selected note's decision in Diff, the selected card in Decisions
 function currentItem() {
+  if (S.tab === "diff" && S.diff.changes) return null;
   if (S.tab === "diff" && S.cur && itemByKey.has(S.cur.key)) return itemByKey.get(S.cur.key);
   if (S.tab === "decisions" && S.sel.decisions) return itemByKey.get(S.sel.decisions.slice(5));
   return null;
