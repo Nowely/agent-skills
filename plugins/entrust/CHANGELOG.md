@@ -17,6 +17,7 @@ forensics remain in the repository references and release notes.
 ### Fixed
 
 - In review reports, navigation uses the latest file filter and search. Marking a file viewed respects what is on screen. Evidence marks stay in sync between Decisions, Diff and the export.
+- Review keeps pending line comments when you switch lines, flags unsaved comments before export, and preserves deferred answers on empty submission. Conditional answers keep their dependency when a parent is deferred. Keyboard focus stays with the current decision or open panel.
 
 ## 0.68.1 — 2026-12-23
 

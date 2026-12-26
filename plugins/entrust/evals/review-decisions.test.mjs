@@ -34,6 +34,7 @@ test("one answer per item: a variant clears the own answer and the own answer cl
   assert.deepEqual(status(s, "q1"), { state: "decided", text: "keep it, but log it", draft: null });
   s = D.choose(ITEMS, s, "q1", "revert");
   assert.deepEqual(s.answers.q1, { choice: "revert" });
+  assert.equal(D.write(ITEMS, s, "q1", " "), s, "an empty alternative does not replace a choice");
   s = D.write(ITEMS, s, "q1", "neither");
   assert.deepEqual(s.answers.q1, { text: "neither" });
   // An emptied own answer leaves the item open, with nothing stored.
@@ -51,6 +52,7 @@ test("a deferral needs a reason, keeps the answer it replaces as a draft, and th
   assert.equal(D.defer(ITEMS, answered, "fF1", " "), answered, "a deferral without a reason is refused");
   const deferred = D.defer(ITEMS, answered, "fF1", "after the release");
   assert.deepEqual(status(deferred, "fF1"), { state: "deferred", reason: "after the release", draft: { choice: "fix" } });
+  assert.equal(D.write(ITEMS, deferred, "fF1", " "), deferred, "an empty field preserves the reason and draft");
   const undone = D.undefer(ITEMS, deferred, "fF1");
   assert.deepEqual(status(undone, "fF1"), { state: "open", draft: { choice: "fix" } });
   assert.deepEqual(status(D.applyDraft(ITEMS, undone, "fF1"), "fF1"), { state: "decided", choice: "fix", draft: null });
@@ -163,6 +165,9 @@ test("an answer under a parent still open says which parent it waits for", () =>
   assert.deepEqual([D.waitingFor(ITEMS, s, "q2"), D.waitingFor(ITEMS, s, "q3"), D.waitingFor(ITEMS, s, "q1")], ["q1", "q1", null]);
   const decided = D.choose(ITEMS, s, "q1", "keep");
   assert.deepEqual([D.waitingFor(ITEMS, decided, "q2"), D.waitingFor(ITEMS, decided, "q3")], [null, null]);
+  const deferred = D.defer(ITEMS, decided, "q1", "ask later");
+  assert.equal(D.waitingFor(ITEMS, deferred, "q3"), "q1");
+  assert.equal(D.exportOf(ITEMS, deferred, {}).items.find((x) => x.item === "q2").waiting_for_parent, "q1");
   assert.equal(D.waitingFor(ITEMS, D.choose(ITEMS, s, "q1", "revert"), "q2"), null, "a retired question waits for nothing");
 });
 

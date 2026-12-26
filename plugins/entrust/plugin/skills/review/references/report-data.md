@@ -517,7 +517,7 @@ The export is one payload behind the page's preview, its text and its JSON: the 
 digests, the key, `revision` (the passport's head, the revision the answers belong to, or `null`), the progress, and for each item its key, kind and status (`open`, `decided`, `answered`,
 `deferred`, `not-applicable`) with the answer in effect — `variant` (id and text), or `variants` where they combine, `option` (`fix`, `leave`,
 `take`, `skip`) or the owner's `text` — a deferral's `reason`, an answer not in effect as `draft`, marked evidence
-`zones`, and `waiting_for_parent` while an ancestor whose answer decides whether the item applies is still open.
+`zones`, and `waiting_for_parent` while an ancestor whose answer decides whether the item applies is open or deferred.
 `lineComments` anchor a comment to a line of the saved diff the digest names (`path`, `side` `head` or `base`,
 `line`), and `paragraphComments` to an item or a part of the report and its field (`item`, `field`). A comment made on
 a selection also keeps what was selected: on several lines the last as `end`, the characters as `from` in the first

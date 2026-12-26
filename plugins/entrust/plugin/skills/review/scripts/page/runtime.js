@@ -136,14 +136,15 @@ const isProseFile = (f) => /\.(?:md|mdx|rst|txt)$/i.test(f.path);
 const isScriptFile = (f) => /\.(?:[cm]?js|ts|py|sh|rb)$/i.test(f.path);
 const hasProseFiles = F.some(isProseFile);
 let state = DR.empty();
+const narrowDiff = matchMedia("(max-width: 1150px)");
 const S = {
-  field: {}, reasonText: {}, lcEdit: null, lcRange: null, lcDraft: null, pcEdit: null, pcRange: null, pcDraft: {}, tab: "summary",
+  field: {}, reasonText: {}, lcEdit: null, lcRange: null, lcDraft: {}, pcEdit: null, pcRange: null, pcDraft: {}, tab: "summary",
   sel: { summary: null, decisions: null, diff: null, details: null }, cur: null, file: null,
   sub: { decisions: "all", details: "structure" }, structView: "table", unitSort: { key: "fix", dir: -1 }, more: {},
   // a record that reads a skill's pages by meaning opens every file: its kept text is what the owner reads
   diff: { mode: D.meanings ? "all" : "attention", view: D.skill ? "prose" : "diff", scriptRaw: new Set(), mdText: new Set(), purposes: new Set(D.purposes), req: "", unit: "", q: "", expanded: new Set(), collapsed: new Set(),
     pinned: new Set(), whole: new Set(), doneOpen: new Set(), set: null, changes: null,
-    tree: window.innerWidth > 1150, treeWidth: null, dirsClosed: new Set(), ctx: false },
+    tree: !narrowDiff.matches, treeWidth: null, dirsClosed: new Set(), ctx: false },
   viewed: new Set(), scroll: {}, theme: "auto", rendered: {}, cmap: {}, find: { open: false, q: "", matches: [], i: -1 }, meaningOpen: new Set(),
 };
 // The comments as the page looks them up: line comments by line key, paragraph comments by anchor.
@@ -277,10 +278,17 @@ function statusOf(c) {
 const isOpen = (c) => statusOf(c).state === "open";
 // A compact row names an entered answer for what it is, never a verified result.
 const compactAnswer = (st) => st.answer === undefined ? "" : st.unverified ? `${st.lbl}: ${st.answer}` : st.answer;
-// An answer given while the parent is still open holds only as long as that parent's answer keeps the question.
+function conditionText(c, key, compact) {
+  const parent = itemByKey.get(key);
+  const status = statusOf(parent).state === "deferred" ? L("p.waiting.deferred", parent.label)
+    : compact ? L("p.export.waiting", parent.label) : L("p.waiting", parent.label, parent.label);
+  if (c.parent.key !== key) return status;
+  const options = c.parent.variants.map((id) => parent.variants[id]);
+  return `${status} · ${parent.label} → ${options.join(" / ")}`;
+}
 function waitingText(c) {
   const parent = DR.waitingFor(ITEMS, state, c.key);
-  return parent && statusOf(c).state !== "open" ? L("p.waiting", itemByKey.get(parent).label, itemByKey.get(parent).label) : "";
+  return parent && !isOpen(c) ? conditionText(c, parent, false) : "";
 }
 const blockOpen = (b) => blockItems(b).some(isOpen);
 const tagHtml = (st) => `<span class="tag ${st.cls}">${esc(st.label)}</span>`;
@@ -417,7 +425,7 @@ function exportModel() {
   for (const x of payload.items) {
     const c = itemByKey.get(x.item), draft = x.draft ? ` · ${L("p.export.draft", answerWords(c, x.draft))}` : "";
     const zones = x.zones ? ` · ${L("p.export.zones", x.zones.map((i) => c.ref.zones[i].text).join("; "))}` : "";
-    const waiting = x.waiting_for_parent ? ` · ${L("p.export.waiting", itemByKey.get(x.waiting_for_parent).label)}` : "";
+    const waiting = x.waiting_for_parent ? ` · ${conditionText(c, x.waiting_for_parent, true)}` : "";
     const row = (text) => ({ text: `${c.label}: ${text}`, go: c.key });
     if (x.status === "decided") sections.decided.push(row(answerWords(c, x) + zones + waiting));
     else if (x.status === "answered") sections.answered.push(row(L("p.export.entered", x.text) + zones + waiting));
@@ -441,8 +449,15 @@ function exportText(m) {
 }
 function openExport() {
   const m = exportModel(), dialog = $("#export-dialog");
+  const drafts = [
+    ...Object.keys(S.lcDraft).map((lk) => [`line:${lk}`, placeWords(anchorOfLk(lk))]),
+    ...Object.keys(S.pcDraft).map((anchor) => [`anchor:${anchor}`, anchorLabel(anchor)]),
+  ];
   $("#export-preview").innerHTML = EXPORT_SECTIONS.filter(([id]) => m.sections[id].length).map(([id, head]) => `<section class="xp"><h3>${esc(L(head))}</h3>${m.sections[id].map((r) => `<p>${esc(r.text)}${r.go ? `<button class="btn sm quiet" data-act="export-go" data-target="${esc(r.go)}">${esc(L("p.show-it"))}</button>` : ""}</p>`).join("")}</section>`).join("")
     + `<p class="muted small">${esc(m.progress)}</p>`;
+  if (drafts.length) $("#export-preview").insertAdjacentHTML("afterbegin", `<section class="xp">
+    <h3>${esc(L("p.export.unsaved", n(drafts.length)))}</h3>
+    ${drafts.map(([go, label]) => `<button class="btn sm" data-act="export-go" data-target="${esc(go)}">${esc(label)}</button>`).join(" ")}</section>`);
   $("#export-text").value = exportText(m);
   $("#export-status").textContent = ""; $("#export-raw").open = false;
   if (!dialog.open) dialog.showModal();
@@ -1271,8 +1286,9 @@ function anchorLabel(anchor) {
 // ---------------------------------------------------------------- the choice: one control, two densities
 function draftHtml(c) {
   const st = statusOf(c);
-  if (!st.draft || st.state !== "open") return "";
+  if (!st.draft) return "";
   const what = st.draft.choice !== undefined ? L("p.draft.option", draftText(c, st.draft)) : L("p.draft.own", st.draft.text);
+  if (st.state === "deferred") return `<div class="draft">${esc(L("p.draft", what))}</div>`;
   return `<div class="draft">${esc(L("p.draft", what))}<button class="btn sm" data-act="apply-draft" data-key="${esc(c.key)}">${esc(L("p.draft.apply"))}</button></div>`;
 }
 function deferField(c) {
@@ -1702,7 +1718,8 @@ function fileMatches(fi) {
   if (S.diff.q && !f.path.toLowerCase().includes(S.diff.q.toLowerCase())) return false;
   return S.diff.purposes.has(f.purpose) || fileBlocks[fi].some((b) => S.diff.purposes.has(b.purpose));
 }
-const hasComment = (fi) => [...LC.keys()].some((k) => k.startsWith(fi + ":")) || (S.lcEdit && S.lcEdit.startsWith(fi + ":"));
+const hasComment = (fi) => [...LC.keys(), ...Object.keys(S.lcDraft), S.lcEdit].some((k) => k?.startsWith(fi + ":"));
+const hasLineComment = (lk) => LC.has(lk) || S.lcDraft[lk] || S.lcEdit === lk;
 const showsWhole = (fi) => S.diff.whole.has(fi) || (!filtered()) || (S.diff.pinned.has(fi) && !fileBlocks[fi].some((b) => inFocus(b) || (attn(b) && inFilters(b))));
 function fileShown(fi) {
   if (S.diff.changes) return S.diff.changes.files.has(fi);
@@ -1787,7 +1804,7 @@ function layoutFile(fi) {
       if (b && r[0] && attn(b) && inFilters(b) && !noted.has(b.id) && !marks.has(i) && ![...marks.values()].includes(b.id)) marks.set(i, b.id);
       if (whole) continue;
       const focus = r[0] && b && inFocus(b), lk = lkOf(fi, r);
-      if (focus || LC.has(lk) || S.lcEdit === lk) for (let j = Math.max(0, i - 3); j <= Math.min(len - 1, i + 3); j++) show[j] = true;
+      if (focus || hasLineComment(lk)) for (let j = Math.max(0, i - 3); j <= Math.min(len - 1, i + 3); j++) show[j] = true;
     }
     let i = 0;
     while (i < len) {
@@ -1806,7 +1823,7 @@ function layoutFile(fi) {
       if (r[0]) lastChanged = r[3];
       items.push({ t: "row", hi, ri, r });
       const lk = lkOf(fi, r);
-      if (LC.has(lk) || S.lcEdit === lk) items.push({ t: "lc", lk });
+      if (hasLineComment(lk)) items.push({ t: "lc", lk });
     }
   });
   const merged = [];
@@ -1876,12 +1893,16 @@ function doneHtml(b) {
   return `<tr class="done-row" data-b="${b.id}"><td colspan="3"><div class="done-line${sel ? " sel" : ""}" id="note-${b.id}" data-b="${b.id}" tabindex="-1" role="button" data-act="done-open" aria-label="${esc(L("p.done-line", `B${b.id} · ${tags.map((st) => st.label).join(", ")}`, ans))}">${tags.map(tagHtml).join("")}<span class="bid">B${b.id}</span><span class="ans">${esc(ans)}</span><span class="muted small">${esc(L("p.fold.expand"))}</span></div></td></tr>`;
 }
 function lcHtml(lk) {
-  const [, side] = lk.split(":"), span = S.lcEdit === lk ? (S.lcRange ?? LC.get(lk)) : LC.get(lk);
+  const draft = S.lcDraft[lk], saved = LC.get(lk);
+  const [, side] = lk.split(":"), span = (S.lcEdit === lk ? S.lcRange : draft?.span) ?? saved;
   const what = span?.end ? L("p.lc.lines", span.line, span.end) : L(side[0] === "-" ? "p.lc.removed-line" : "p.lc.line", side.slice(1));
   const hint = notAnswerHint(lk), hintHtml = hint ? `<span class="hint">${esc(hint)}</span>` : "";
   const copyBtn = `<button class="btn sm quiet" data-act="copy-line" data-lk="${lk}">${esc(L("p.copy"))}</button>`;
-  if (S.lcEdit === lk) return `<tr class="lc-row"><td colspan="3"><div class="lc"><div class="lc-h">${esc(L("p.lc.on", what))} ${hintHtml}</div>${quoteHtml(span)}<textarea id="lc-input" aria-label="${esc(L("p.lc.on", what))}" placeholder="${esc(L("p.lc.placeholder"))}">${esc(S.lcDraft ?? LC.get(lk)?.text ?? "")}</textarea><div class="lc-a"><button class="btn sm" data-act="lc-save" data-lk="${lk}">${esc(L("p.comment.save"))}</button><button class="btn sm quiet" data-act="lc-cancel">${esc(L("p.cancel"))}</button>${copyBtn}<span class="hint">${esc(L("p.saves", MOD))}</span></div></div></td></tr>`;
-  return `<tr class="lc-row"><td colspan="3"><div class="lc"><div class="lc-h">${esc(L("p.lc.yours", what))} ${hintHtml}<button class="btn sm quiet" data-act="lc" data-lk="${lk}">${esc(L("p.edit"))}</button><button class="btn sm quiet" data-act="lc-del" data-lk="${lk}">${esc(L("p.delete"))}</button>${copyBtn}</div>${quoteHtml(span)}<div class="lc-t">${esc(LC.get(lk).text)}</div></div></td></tr>`;
+  if (draft && S.lcEdit !== lk) return `<tr class="lc-row"><td colspan="3"><div class="lc"><div class="lc-h">${esc(L("p.pc.draft"))}
+    <button class="btn sm quiet" data-act="lc" data-lk="${lk}">${esc(L("p.edit"))}</button></div>${quoteHtml(span)}
+    <div class="lc-t">${esc(draft.text)}</div></div></td></tr>`;
+  if (S.lcEdit === lk) return `<tr class="lc-row"><td colspan="3"><div class="lc"><div class="lc-h">${esc(L("p.lc.on", what))} ${hintHtml}</div>${quoteHtml(span)}<textarea id="lc-input" aria-label="${esc(L("p.lc.on", what))}" placeholder="${esc(L("p.lc.placeholder"))}">${esc(draft?.text ?? saved?.text ?? "")}</textarea><div class="lc-a"><button class="btn sm" data-act="lc-save" data-lk="${lk}">${esc(L("p.comment.save"))}</button><button class="btn sm quiet" data-act="lc-cancel">${esc(L("p.cancel"))}</button>${copyBtn}<span class="hint">${esc(L("p.saves", MOD))}</span></div></div></td></tr>`;
+  return `<tr class="lc-row"><td colspan="3"><div class="lc"><div class="lc-h">${esc(L("p.lc.yours", what))} ${hintHtml}<button class="btn sm quiet" data-act="lc" data-lk="${lk}">${esc(L("p.edit"))}</button><button class="btn sm quiet" data-act="lc-del" data-lk="${lk}">${esc(L("p.delete"))}</button>${copyBtn}</div>${quoteHtml(span)}<div class="lc-t">${esc(saved.text)}</div></div></td></tr>`;
 }
 // Plain source text of a diff row (strips highlighter markup and decodes HTML entities).
 const plainLine = (html) => String(html ?? "").replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
@@ -2223,6 +2244,7 @@ function rerenderDiff() {
 }
 function refillFiles(fis) {
   const active = document.activeElement, inDiff = active && $("#files")?.contains(active);
+  const itemKey = active?.closest("[data-item]")?.dataset.item;
   for (const fi of new Set(fis)) {
     const sec = $(`#file-${fi}`);
     if (!sec) continue;
@@ -2230,7 +2252,11 @@ function refillFiles(fis) {
     if (!$(".fb", sec).classList.contains("pending")) fill(fi, true);
     else $(".fb", sec).style.height = estimate(layoutFile(fi)) + "px";
   }
-  if (inDiff && !document.activeElement?.closest?.("#files") && S.sel.diff) $(`#note-${S.sel.diff}`)?.focus({ preventScroll: true });
+  if (inDiff && !document.activeElement?.closest?.("#files") && S.sel.diff) {
+    const note = $(`#note-${S.sel.diff}`);
+    const item = itemKey && note?.querySelector(`[data-item="${CSS.escape(itemKey)}"]`);
+    (item || note)?.focus({ preventScroll: true });
+  }
 }
 function refreshDiffFor(c) {
   invalidateWalk();
@@ -2478,8 +2504,20 @@ function setTree(on) {
   S.diff.tree = on;
   $("#tree").hidden = !on; $("#tree-rail").hidden = on; $("#diff-frame").classList.toggle("no-tree", !on);
   if (on) renderTree();
-  measureCpl(); save();
+  syncOverlay(); measureCpl(); save();
   (on ? $('#tree [data-act="tree"]') : $('#tree-rail [data-act="tree"]'))?.focus();
+}
+let contextOpener = null;
+function setDiffContext(on) {
+  const panel = $("#ctx-diff"), button = $('.toolbar [data-act="ctx"]');
+  if (on) contextOpener = document.activeElement;
+  S.diff.ctx = on;
+  panel.hidden = !on;
+  $("#diff-frame").classList.toggle("ctx", on);
+  if (on) renderPanel("diff");
+  syncToolbar(); syncOverlay(); measureCpl();
+  if (on && narrowDiff.matches) $('[data-act="ctx"]', panel).focus();
+  if (!on) (contextOpener?.isConnected ? contextOpener : button).focus({ preventScroll: true });
 }
 function resetFilters() { S.diff.q = ""; S.diff.req = ""; S.diff.unit = ""; S.diff.set = null; S.diff.purposes = new Set(D.purposes); }
 function leaveChanges() {
@@ -2965,7 +3003,7 @@ document.addEventListener("click", (e) => {
       case "goanchor": return goAnchor(act.dataset.anchor);
       case "goroute": showTab("summary"); return select("summary", "route:" + act.dataset.route, { scroll: true });
       case "tree": return setTree(!S.diff.tree);
-      case "ctx": { if (act.closest("#ctx-diff")) requestAnimationFrame(() => $('.toolbar [data-act="ctx"]')?.focus()); S.diff.ctx = !S.diff.ctx; $("#ctx-diff").hidden = !S.diff.ctx; $("#diff-frame").classList.toggle("ctx", S.diff.ctx); syncToolbar(); if (S.diff.ctx) renderPanel("diff"); measureCpl(); return; }
+      case "ctx": return setDiffContext(!S.diff.ctx);
       case "skip": e.preventDefault(); { const t = (S.sel.diff && $(`#note-${S.sel.diff}`)) || $("#files .note, #files .done-line") || $("#files"); t.focus(); if (!S.sel.diff) t.scrollIntoView({ block: "center" }); } return;
       case "show-lines": return toggleChanges();
       case "mode": S.diff.mode = act.dataset.mode; S.diff.pinned.clear(); return rerenderDiff();
@@ -3002,14 +3040,16 @@ document.addEventListener("click", (e) => {
       case "fcollapse": { const fi = +act.dataset.f; if (S.diff.collapsed.has(fi)) S.diff.collapsed.delete(fi); else S.diff.collapsed.add(fi); const sec = $(`#file-${fi}`), col = S.diff.collapsed.has(fi); sec.classList.toggle("collapsed", col); $(".fh", sec).innerHTML = fileHeader(fi); if (!col) fill(fi); $(`#file-${fi} .fold-btn`)?.focus(); return; }
       case "whole": { const fi = +act.dataset.f; if (S.diff.whole.has(fi)) S.diff.whole.delete(fi); else S.diff.whole.add(fi); S.diff.collapsed.delete(fi); $(`#file-${fi}`)?.classList.remove("collapsed"); $(`#file-${fi} .fh`).innerHTML = fileHeader(fi); fill(fi, true); renderTree(); $(`#file-${fi} [data-act="whole"]`)?.focus(); return; }
       case "dir": { const p = act.dataset.dir; if (S.diff.dirsClosed.has(p)) S.diff.dirsClosed.delete(p); else S.diff.dirsClosed.add(p); renderTree(); return save(); }
-      case "gofile": return goFile(+act.dataset.f);
+      case "gofile":
+        if (narrowDiff.matches) setTree(false);
+        return goFile(+act.dataset.f);
       case "prev": return step(-1);
       case "next": return step(1);
       case "lc": return editLine(act.dataset.lk);
       case "lc-save": return saveLine(act.dataset.lk);
       case "carry-take": return takeCarried();
       case "carry-skip": return hideCarry();
-      case "lc-cancel": { const lk = S.lcEdit; S.lcEdit = null; S.lcRange = null; return refreshLine(lk); }
+      case "lc-cancel": return closeLine(S.lcEdit);
       case "sel-comment": return SELT && openSelection(SELT);
       case "lc-del": { const lk = act.dataset.lk; setState(DR.lineComment(state, anchorOfLk(lk), "")); return commentsChanged(() => refreshLine(lk)); }
       case "goline": return goLine(act.dataset.lk);
@@ -3049,7 +3089,7 @@ document.addEventListener("change", (e) => {
 });
 document.addEventListener("input", (e) => {
   const t = e.target, a = t.dataset?.act;
-  if (t.id === "lc-input") S.lcDraft = t.value;
+  if (t.id === "lc-input") S.lcDraft[S.lcEdit] = { text: t.value, span: S.lcRange };
   if (a === "text") { pendingText = { key: t.dataset.key, value: t.value }; clearTimeout(textTimer); textTimer = setTimeout(flushText, 120); }
   if (t.classList?.contains("pc-input")) S.pcDraft[t.dataset.anchor] = t.value;
   if (a === "reason") { S.reasonText[t.dataset.key] = t.value; for (const el of $$(`[data-defer-hint="${t.dataset.key}"]`)) el.textContent = ""; }
@@ -3079,6 +3119,7 @@ let fieldSnap = null;
 document.addEventListener("focusin", (e) => {
   const note = S.tab === "diff" ? e.target.closest?.("#files .note[data-b]") : null;
   if (note) {
+    if (e.target.matches(":focus-visible") && !inView(e.target)) e.target.scrollIntoView({ block: "center" });
     const bid = +note.dataset.b, items = blockItems(blk(bid)), itemEl = e.target.closest("[data-item]");
     const key = itemEl?.dataset.item ?? (S.cur?.bid === bid ? S.cur.key : (items.find(isOpen) ?? items[0])?.key);
     if (key && (S.cur?.bid !== bid || S.cur?.key !== key)) { S.cur = { key, bid }; if (S.sel.diff !== bid) select("diff", bid); else updatePos(); }
@@ -3105,8 +3146,11 @@ function commentsChanged(redraw) {
 function saveLine(lk) {
   const old = LC.get(lk), span = S.lcRange ?? (old ? { line: old.line, end: old.end, from: old.from, to: old.to, quote: old.quote } : {});
   setState(DR.lineComment(state, { ...anchorOfLk(lk), ...span }, $("#lc-input")?.value ?? ""));
-  S.lcEdit = null; S.lcRange = null;
-  commentsChanged(() => refreshLine(lk));
+  commentsChanged(() => closeLine(lk));
+}
+function closeLine(lk) {
+  S.lcEdit = null; S.lcRange = null; delete S.lcDraft[lk];
+  refreshLine(lk);
   $(`#files tr.r[data-lk="${CSS.escape(lk)}"] .lnb`)?.focus({ preventScroll: true });
 }
 // One paragraph editor at a time: opening another closes this one and keeps what was typed in it as that paragraph's
@@ -3128,9 +3172,8 @@ function savePc(anchor, input) {
   $(`[data-anchor="${CSS.escape(anchor)}"] .pc-btn`)?.focus({ preventScroll: true });
 }
 function editLine(lk, span = null) {
-  if (S.diff.changes) return goLine(lk).then(() => editLine(lk, span));
-  const prev = S.lcEdit; S.lcEdit = lk; S.lcRange = span;
-  if (prev !== lk) S.lcDraft = null;
+  if (S.diff.changes) return goLine(lk).then((landed) => landed && editLine(lk, span));
+  const prev = S.lcEdit; S.lcEdit = lk; S.lcRange = span ?? S.lcDraft[lk]?.span;
   if (prev && prev !== lk) refreshLine(prev, false);
   refreshLine(lk, false);
   $("#lc-input")?.focus();
@@ -3316,7 +3359,14 @@ function syncDbar() { const b = $(".dec-bar"); if (b?.offsetHeight) document.doc
 // the sticky offsets follow the toolbar's real height (the find bar adds a row)
 function syncTbar() { TB = null; const t = $(".toolbar"); if (t) document.documentElement.style.setProperty("--tbar", t.offsetHeight + "px"); syncOverlay(); }
 // In a narrow window the tree and the panel float over the code: they start where the toolbar ends, wherever the page is scrolled.
-function syncOverlay() { const t = $(".toolbar"); if (t) document.documentElement.style.setProperty("--ov-top", Math.max($(".tabbar").offsetHeight, Math.round(t.getBoundingClientRect().bottom)) + "px"); }
+function syncOverlay() {
+  const t = $(".toolbar"); if (!t) return;
+  document.documentElement.style.setProperty("--ov-top", Math.max($(".tabbar").offsetHeight, Math.round(t.getBoundingClientRect().bottom)) + "px");
+  const ctx = narrowDiff.matches && S.diff.ctx;
+  $("#files").inert = ctx || (narrowDiff.matches && S.diff.tree);
+  $("#tree").inert = ctx;
+  $("#tree-rail").inert = ctx;
+}
 // where focus goes back to from a field: the selected note in Diff, the item's card in Decisions
 function focusHome(key) {
   const home = S.tab === "diff" ? S.sel.diff && $(`#note-${S.sel.diff}`) : $(`#card-${key}`);
@@ -3334,6 +3384,10 @@ document.addEventListener("keydown", (e) => {
   // A dialog takes the keyboard: no report key acts behind it.
   if (document.querySelector("dialog[open]")) return;
   const t = e.target, typing = typingTarget(t);
+  if (S.tab === "diff" && narrowDiff.matches && (S.diff.ctx || S.diff.tree) && !typing) {
+    if (e.key === "Escape" || (e.key === "i" && S.diff.ctx)) return S.diff.ctx ? setDiffContext(false) : setTree(false);
+    return;
+  }
   if ((e.key === "f" || e.key === "F") && (e.ctrlKey || e.metaKey) && S.tab === "diff") { e.preventDefault(); return openFind(); }
   if (t.id === "find-q" && e.key === "Enter") { e.preventDefault(); return findStep(e.shiftKey ? -1 : 1); }
   if (t.id === "find-q" && e.key === "Escape") { e.preventDefault(); return closeFind(); }
@@ -3347,7 +3401,7 @@ document.addEventListener("keydown", (e) => {
     { const b = closeMenus(); if (b) { b.focus(); return; } }
     if ($("#copybox")) { $("#copybox").remove(); return; }
     if (!$("#sel-adder").hidden) { hideAdder(); return; }
-    if (S.lcEdit) { const lk = S.lcEdit; S.lcEdit = null; S.lcRange = null; refreshLine(lk); $(`#files tr.r[data-lk="${CSS.escape(lk)}"] .lnb`)?.focus(); return; }
+    if (S.lcEdit && $("#lc-input")) return closeLine(S.lcEdit);
     if (S.pcEdit) return closePc();
     // Esc leaves a field: what was written there stays, an untouched field changes nothing, and focus returns to the
     // note or card, so the next key moves on instead of typing.
@@ -3359,7 +3413,7 @@ document.addEventListener("keydown", (e) => {
       return focusHome(key);
     }
     if (typing) { t.blur(); return S.tab === "diff" && S.sel.diff ? $(`#note-${S.sel.diff}`)?.focus() : null; }
-    if (S.tab === "diff" && S.diff.ctx) { S.diff.ctx = false; $("#ctx-diff").hidden = true; $("#diff-frame").classList.remove("ctx"); syncToolbar(); measureCpl(); return; }
+    if (S.tab === "diff" && S.diff.ctx) return setDiffContext(false);
     if (S.sel[S.tab] && S.tab !== "details") { if (S.tab === "diff") S.cur = null; return select(S.tab, null); }
     return;
   }

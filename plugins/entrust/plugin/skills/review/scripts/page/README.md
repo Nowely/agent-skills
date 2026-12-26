@@ -99,7 +99,8 @@ drives it in Chromium, locally only.
   decision cards say; a key answers only the selected item in view, accounting for the sticky file header, and Undo
   takes its answer back. An idea's text and recorded sources appear beside its Diff answer. «Decided N of M» counts
   the applicable choices — decisions, findings and ideas: an item its parent makes not applicable leaves M, and a
-  deferred item is not decided. An answer to a fact or evidence request is the owner's input, never a decision, so the
+  deferred item is not decided. A child's answer stays conditional while its parent is open or deferred. A blank
+  alternative leaves a choice or deferral in place. An answer to a fact or evidence request is the owner's input, never a decision, so the
   requests are counted apart («requests answered N of M, not verified»); the Done sub-tab lists the decided choices
   and the answered requests. `decisions.mjs` owns these counts and what Done lists. The answers, comments,
   «Viewed» and view choices are kept in the browser under `review-report:6:<key>`, whose number is the stored
@@ -112,8 +113,9 @@ drives it in Chromium, locally only.
   fields, a scenario and a challenge; listed in Decisions › Comments and exported. Selecting text inside one paragraph,
   or inside one hunk on one side of a file, offers «Comment» below the selection (and `c`): the comment keeps the
   lines, characters and words selected, quotes them, and the words are marked in place through the CSS Custom
-  Highlight API where it exists and they still read the same; a selection across two of them is refused with a word. One paragraph editor is open at a
-  time: opening another keeps the first one's text as that paragraph's unsaved draft.
+  Highlight API where it exists and they still read the same. A selection across two of them is refused.
+  Moving to another line or paragraph keeps the previous draft in this page until saved or cancelled.
+  Export preview links to pending comments. Their unsaved text stays out of the export.
 - **Export.** «Export answers» opens the preview with «Copy text», which says «Copied» only once the clipboard
   confirms and otherwise opens the raw text, selected, and «Download JSON»; the raw text is otherwise shown on request.
 - **Without JavaScript, and in print.** The page holds the report as a document: the summary with each route's steps

@@ -348,6 +348,32 @@ test("Tab immediately after Show in Diff enters the selected item",
     return focused === "i10" || `immediate Tab reached ${focused ?? "outside an item"}`;
   }));
 
+test("tabbing in the narrow context panel cannot answer the decision behind it",
+  "Tab focused hidden buttons and Enter recorded an answer on a covered item",
+  cased(THEMED_URL + "#diff", { viewport: { width: 390, height: 830 } }, async (page) => {
+    await page.keyboard.press("j"); await settle(page);
+    const activeItem = () => page.evaluate(() => document.activeElement?.closest("[data-item]")?.dataset.item);
+    const original = await activeItem();
+    await page.keyboard.press("i"); await page.keyboard.press("Tab"); await page.keyboard.press("Tab");
+    const inside = await page.evaluate(() => document.querySelector("#ctx-diff").contains(document.activeElement));
+    await page.keyboard.press("f"); await page.keyboard.press("Escape");
+    const back = await activeItem(), entry = (await payload(page)).items.find((x) => x.item === original);
+    return inside && back === original && entry?.status === "open" || JSON.stringify({ inside, original, back, entry });
+  }));
+
+test("editing a decision in a shared block leaves keyboard focus on the same item",
+  "after choosing an option, Tab reached a different finding behind the sticky headers",
+  cased(THEMED_URL + "#diff", {}, async (page) => {
+    await page.keyboard.press("j"); await page.keyboard.press("j"); await settle(page);
+    await page.keyboard.press("Tab"); await page.keyboard.press("Tab"); await page.keyboard.press("Space"); await settle(page);
+    await page.keyboard.press("Tab");
+    return page.evaluate(() => {
+      const el = document.activeElement, r = el.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return el.closest("[data-item]")?.dataset.item === "q3" && el.contains(hit) || el.outerHTML.slice(0, 180);
+    });
+  }));
+
 test("a pending search does not take focus back after j selects a decision",
   "the search restored its input focus even when another navigation had cancelled its landing",
   cased(WALK_TIE_URL + "#diff", { init: () => {
@@ -1082,6 +1108,26 @@ test("review 15: an own answer typed just before a reload is the answer after it
     return q2.text === "the latest answer" || JSON.stringify(q2);
   }));
 
+test("a deferred response survives an empty submit and dependent decisions retain their condition",
+  "a blank editor erased the deferral and its draft, and a deferred parent made a conditional answer look final",
+  cased(THEMED_URL + "#decisions", {}, async (page) => {
+    const defer = async (item) => {
+      await page.click(`#card-${item} [data-act="defer"]`);
+      await page.fill(`#card-${item} [data-act="reason"]`, "needs review");
+      await page.click(`#card-${item} [data-act="defer-save"]`);
+    };
+    const field = '#card-q1 textarea[data-act="text"]';
+    await page.fill(field, "my draft"); await page.locator(field).blur(); await settle(page);
+    await defer("q1");
+    await page.reload(); await page.waitForSelector("#card-q1");
+    await page.press(field, "Control+Enter");
+    await page.locator('#card-q4 [data-act="pick"][data-opt]').first().click();
+    await defer("q3");
+    const items = (await payload(page)).items, q1 = items.find((x) => x.item === "q1"), q4 = items.find((x) => x.item === "q4");
+    return q1.status === "deferred" && q1.reason === "needs review" && q1.draft?.text === "my draft" && q4.waiting_for_parent === "q3"
+      && /Q4: .*deferred decision Q3/.test(await exported(page)) || JSON.stringify({ q1, q4 });
+  }));
+
 test("review 16: a recorded place is copied as recorded — its side, its line and that side's revision",
   "«src/invoices/archive.js:2 (base)» was copied as the head's line 3",
   cased(BASE_URL + "#decisions/i1", { init: () => { Object.defineProperty(navigator, "clipboard", { value: { writeText: (t) => { window.copied = t; return Promise.resolve(); } } }); } }, async (page) => {
@@ -1420,7 +1466,10 @@ test("Changes only counts and shows the filtered rows, then restores the review 
     const rows = () => page.locator("#files tr.r").evaluateAll((rs) => rs.map((r) => r.dataset.lk));
     await choose("tests");
     const totals = await toggle.textContent();
-    await page.locator("#files .lnb").first().click(); await page.fill("#lc-input", "unfinished");
+    const numbers = page.locator("#files .lnb");
+    await numbers.first().click(); await page.fill("#lc-input", "unfinished");
+    await numbers.nth(1).click(); await numbers.first().click();
+    if ((await payload(page)).lineComments.length) return "a draft was exported before saving";
     await toggle.click(); await settle(page);
     const tests = await rows(), hidden = await page.locator("#files .note, #files .lc, #files .done-line").count();
     await choose("production");
