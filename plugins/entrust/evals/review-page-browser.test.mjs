@@ -575,6 +575,51 @@ test("j follows file order even when one finding belongs to non-adjacent blocks"
     return got.join(",") === "#diff/b2,#diff/b4,#diff/b3" || got.join(",");
   }));
 
+test("the next decision uses the new path even in the same input turn",
+  "navigation used the old list, cleared the new filter and answered a different finding",
+  cased(BIG_URL + "#diff", {}, async (page) => {
+    await page.fill("#file-q", "part8.");
+    await page.waitForFunction(() => document.querySelectorAll("#files .file").length === 1);
+    await page.locator("#file-q").evaluate((field) => {
+      field.value = "part4.";
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+      document.querySelector('#pos [data-act="next"]').click();
+    });
+    await settle(page); await page.keyboard.press("f");
+    const items = (await payload(page)).items;
+    return await page.inputValue("#file-q") === "part4." && items.find((x) => x.item === "f1")?.option === "fix"
+      && items.find((x) => x.item === "f2")?.status === "open" || JSON.stringify(items);
+  }));
+
+test("evidence marks agree in Decisions, Diff and the exported response",
+  "a zone marked on one tab stayed unchecked on another until the report was redrawn",
+  cased(THEMED_URL + "#diff", {}, async (page) => {
+    const zone = '[data-act="zone"][data-key="q1"]';
+    const marked = async () => (await payload(page)).items.find((x) => x.item === "q1").zones;
+    await page.click("#tab-decisions"); await page.check(`#card-q1 ${zone}`);
+    await page.click("#tab-diff");
+    if (!await page.isChecked(`#files ${zone}`) || (await marked())?.[0] !== 0) return "the mark did not reach Diff or the export";
+    await page.uncheck(`#files ${zone}`); await page.click("#tab-decisions");
+    return !await page.isChecked(`#card-q1 ${zone}`) && !await marked() || "the cleared mark survived";
+  }));
+
+test("viewed follows the visible file and a replacement search lands on its own result",
+  "stale selections and matches sent shortcuts to a file outside the viewport",
+  cased(BIG_URL + "#diff", {}, async (page) => {
+    await page.keyboard.press("j"); await settle(page);
+    await page.locator("#file-1").evaluate((file) => file.scrollIntoView());
+    await page.waitForSelector('#tree .cur[data-f="1"]');
+    await page.keyboard.press("v");
+    const marked = await page.locator("#tree .viewed").getAttribute("data-f");
+    await page.click('[data-act="find-open"]'); await page.fill("#find-q", "value37_102");
+    await page.waitForFunction(() => document.querySelector("#find-count").textContent.includes("1"));
+    await page.fill("#find-q", "value10_145"); await page.press("#find-q", "Enter");
+    const match = await page.locator("#files tr.findhit").getAttribute("data-lk");
+    await page.fill("#find-q", "no-result-here");
+    return marked === "1" && match === "10:+146" && !await page.locator("#files tr.findhit").count()
+      || JSON.stringify({ marked, match });
+  }));
+
 test("the filtered walk starts at the first visible file even when a finding has a hidden earlier block",
   "filtering left the finding ordered by a block outside the filter",
   cased(WALK_ORDER_URL + "#diff", {}, async (page) => {

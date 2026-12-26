@@ -1398,6 +1398,7 @@ function syncItem(key, structural) {
   for (const card of $$(`#card-${key}`)) card.classList.toggle("settled", st.state !== "open");
   // while the owner types an own answer, the controls already show which answer is in effect
   const own = ownInEffect(c), entry = entryOf(key);
+  for (const zone of $$(`[data-act="zone"][data-key="${key}"]`)) zone.checked = Boolean(entry.zones?.[zone.dataset.zone]);
   for (const el of $$(`[data-choice="${key}"] [data-act="pick"]`)) {
     const on = el.dataset.opt ? isChosen(c, el.dataset.opt) : own;
     if (el.tagName === "INPUT") el.checked = on; else el.setAttribute(el.hasAttribute("aria-pressed") ? "aria-pressed" : "aria-checked", String(on));
@@ -2532,9 +2533,10 @@ function spy() {
   $$(".tnode.t-file.cur", tree).forEach((x) => x.classList.remove("cur"));
   if (cur !== null) $(`.tnode.t-file[data-f="${cur}"]`, tree)?.classList.add("cur");
 }
-// The file a file action (v) means: the selected block's, else the file chosen last while it is in view, else the first in view.
+// Prefer the selection while it is visible, then the last file chosen or the first in view.
 function currentFile() {
-  if (S.sel.diff) return blk(S.sel.diff).file;
+  const selected = S.sel.diff && blk(S.sel.diff).file;
+  if (selected != null && inView($(`#file-${selected}`))) return selected;
   const chosen = S.file !== null && $(`#file-${S.file}`);
   if (chosen && inView(chosen)) return S.file;
   const top = toolbarBottom() + 10;
@@ -2852,7 +2854,7 @@ function setToDiff(set) {
 }
 
 // ---------------------------------------------------------------- events
-let textTimer = null, qTimer = null, pendingText = null;
+let textTimer = null, pendingText = null;
 // An own answer is written 120 ms after the last keystroke, and at once when the page is hidden or left, so the latest
 // answer survives a reload; a field left or committed writes it itself and drops what was pending.
 function flushText() { clearTimeout(textTimer); const p = pendingText; pendingText = null; if (p) setText(p.key, p.value); }
@@ -3051,8 +3053,8 @@ document.addEventListener("input", (e) => {
   if (a === "text") { pendingText = { key: t.dataset.key, value: t.value }; clearTimeout(textTimer); textTimer = setTimeout(flushText, 120); }
   if (t.classList?.contains("pc-input")) S.pcDraft[t.dataset.anchor] = t.value;
   if (a === "reason") { S.reasonText[t.dataset.key] = t.value; for (const el of $$(`[data-defer-hint="${t.dataset.key}"]`)) el.textContent = ""; }
-  if (a === "q") { S.diff.q = t.value; clearTimeout(qTimer); qTimer = setTimeout(rerenderDiff, 140); }
-  if (a === "find-q") { S.find.q = t.value; clearTimeout(qTimer); qTimer = setTimeout(runFind, 160); }
+  if (a === "q") { S.diff.q = t.value; rerenderDiff(); }
+  if (a === "find-q") { S.find.q = t.value; LANDING++; runFind(); }
   if (a === "check-text") recordCheck(+t.dataset.check, { [t.dataset.field]: t.value });
 });
 // leaving a text answer redraws the item once, so the code around it reflects the new state
@@ -3279,6 +3281,7 @@ function findIndex() {
 }
 const FIND_LIMIT = 5000;
 function runFind() {
+  $$("#files tr.findhit").forEach((row) => row.classList.remove("findhit"));
   const q = S.find.q.trim().toLowerCase();
   S.find.matches = q.length < 2 ? [] : findIndex().filter((x) => x.text.includes(q)).sort((a, b) => RANK[a.fi] - RANK[b.fi] || a.hi - b.hi || a.ri - b.ri).slice(0, FIND_LIMIT);
   S.find.i = -1; findCount();
