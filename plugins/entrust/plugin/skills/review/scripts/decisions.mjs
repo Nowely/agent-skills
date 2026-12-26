@@ -109,7 +109,10 @@ export function decisionRuntime() {
     const was = chosen(entry), next = it.options.filter((id) => was.includes(id) !== (id === option));
     return put(items, state, key, { zones: entry.zones, choice: next.length ? next : undefined });
   });
-  const write = change((items, state, key, entry, text) => put(items, state, key, { zones: entry.zones, text: String(text ?? "") }));
+  const write = change((items, state, key, entry, text) => {
+    if (!has(text) && !has(entry.text)) return state;
+    return put(items, state, key, { zones: entry.zones, text: String(text ?? "") });
+  });
   // A deferral without a reason is refused: the same state comes back.
   const defer = change((items, state, key, entry, reason) => {
     if (!has(reason)) return state;
@@ -143,14 +146,15 @@ export function decisionRuntime() {
     }
     return counts;
   };
-  // The nearest ancestor still open while the item applies: its answer holds only as long as that ancestor's answer
+  // The nearest unresolved ancestor while the item applies: its answer holds only as long as that ancestor's answer
   // keeps it applicable.
   const waitingIn = (item, state, byKey) => {
     if (statusIn(item, state, byKey).state === "not-applicable") return null;
     for (let at = item, seen = new Set(); at.parent && !seen.has(at.key); at = byKey.get(at.parent.key)) {
       seen.add(at.key);
       if (!byKey.has(at.parent.key)) return null;
-      if (statusIn(byKey.get(at.parent.key), state, byKey).state === "open") return at.parent.key;
+      const parent = statusIn(byKey.get(at.parent.key), state, byKey);
+      if (parent.state === "open" || parent.state === "deferred") return at.parent.key;
     }
     return null;
   };

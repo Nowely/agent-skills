@@ -15,9 +15,10 @@ question applies under in the page's data, the block a citation's line falls in 
 the document and the printout only word it. `evals/review-page.test.mjs` checks what the file carries, and `evals/review-page-browser.test.mjs`
 drives it in Chromium, locally only.
 
-- **Summary** opens the page: the verdict, its first sentence the page's largest words, the recommendation and its
-  steps, «Start review», then one line of the requirements' states, those to confirm apart, and the lines by the
-  reviewer's verdict (the change's size is in the masthead), «How it works» — the record's routes,
+- **Summary** starts with the verdict, recommendation and next open item. With no decision queue, an unchecked
+  requirement can be opened directly. The initial context panel compares the current and proposed designs
+  for reviews with structural evidence. Requirements to confirm are counted separately from established ones.
+  The verdict legend links to the corresponding blocks in Diff. «How it works» shows the record's routes,
   each opening under its row as a flow the page lays out from the record's order and links, no coordinates in the
   record: a step selected shows its place, value, code and evidence beside it, a link its words and evidence, and the
   arrow keys walk the steps; a route of states opens as its transition table, its diagram one click away; each step
@@ -74,8 +75,13 @@ drives it in Chromium, locally only.
   item order, including after filtering,
   a decided block shrinks to one line, a file can be marked «Viewed», which folds it unless an open decision is in
   it, and the code can be filtered by requirement, unit and purpose and searched in every file. Show all files clears
-  the filters that hid files. The file tree hides from its own head and comes back from the rail
-  beside the code; a tree entry and a file header are one line each, the full path in the title. The files have one
+  the filters that hid files. **Changes only** shows additions and deletions in the selection, with line numbers,
+  gaps and filtered totals. **Back to review** restores the reading position, folds and view when the file is still
+  in the selection. Opening a decision or a line comment returns to its review context.
+  Hide the file tree from its header and restore it from the rail beside the code. Drag the divider or focus it
+  and use the arrow keys, Home and End. The browser remembers the preferred width for this report, leaving
+  at least half the available space for code. On small screens the tree overlays the code without a divider.
+  Paths stay on one line with the full path in the title. The files have one
   order, the tree's (`page.mjs`): directories first, names compared as people read numbers, which the code, the walk,
   the keys, find and the page without JavaScript follow. Purpose comes from the path alone: `__tests__/`, `*.test.*`,
   `*.spec.*`, `*.browser.mjs`, `__stories__/*.stories.*` are tests; `.scss/.css/.less/.sass/.styl` styles;
@@ -85,7 +91,9 @@ drives it in Chromium, locally only.
   The command and parser evidence on script cards comes from the same scoped source reading as `ground`'s
   option check, at the checkout used to check quotes. Route-step links still come from the record; imports,
   exports and exit statements shown on the card come from the diff hunks.
-- **Details** holds the structure, mechanisms, scenarios, checks by hand — each with what stands behind it kept
+- **Details** distinguishes the current and target units. In the graph the caption gives the unit verdict and total
+  lines, the bar shows the line counts by block verdict. References to a proposed unit open its jobs, dependencies
+  and the variants that cite it. Details also holds mechanisms, scenarios, checks by hand — each with what stands behind it kept
   apart: proposed and not run, confirmed by a run, observed by the owner at this revision or an earlier one, and the
   owner's own result here with its conditions, which goes into the export, not into the decisions — challenges, screens with their
   provenance and what each is about, coverage — what was not checked and the review's limits first, then what ran
@@ -94,7 +102,8 @@ drives it in Chromium, locally only.
   decision cards say; a key answers only the selected item in view, accounting for the sticky file header, and Undo
   takes its answer back. An idea's text and recorded sources appear beside its Diff answer. «Decided N of M» counts
   the applicable choices — decisions, findings and ideas: an item its parent makes not applicable leaves M, and a
-  deferred item is not decided. An answer to a fact or evidence request is the owner's input, never a decision, so the
+  deferred item is not decided. A child's answer stays conditional while its parent is open or deferred. A blank
+  alternative leaves a choice or deferral in place. An answer to a fact or evidence request is the owner's input, never a decision, so the
   requests are counted apart («requests answered N of M, not verified»); the Done sub-tab lists the decided choices
   and the answered requests. `decisions.mjs` owns these counts and what Done lists. The answers, comments,
   «Viewed» and view choices are kept in the browser under `review-report:6:<key>`, whose number is the stored
@@ -107,8 +116,9 @@ drives it in Chromium, locally only.
   fields, a scenario and a challenge; listed in Decisions › Comments and exported. Selecting text inside one paragraph,
   or inside one hunk on one side of a file, offers «Comment» below the selection (and `c`): the comment keeps the
   lines, characters and words selected, quotes them, and the words are marked in place through the CSS Custom
-  Highlight API where it exists and they still read the same; a selection across two of them is refused with a word. One paragraph editor is open at a
-  time: opening another keeps the first one's text as that paragraph's unsaved draft.
+  Highlight API where it exists and they still read the same. A selection across two of them is refused.
+  Moving to another line or paragraph keeps the previous draft in this page until saved or cancelled.
+  Export preview links to pending comments. Their unsaved text stays out of the export.
 - **Export.** «Export answers» opens the preview with «Copy text», which says «Copied» only once the clipboard
   confirms and otherwise opens the raw text, selected, and «Download JSON»; the raw text is otherwise shown on request.
 - **Without JavaScript, and in print.** The page holds the report as a document: the summary with each route's steps
@@ -117,7 +127,8 @@ drives it in Chromium, locally only.
   the diff's code is in the page once. It prints the summary and every decision with the owner's answer, from the
   browser's Print or the export dialog.
 - **Links** reach a tab and an item: `#summary/r1`, `#summary/route1/phase2`, `#decisions/f3`, `#decisions/comments`, `#diff/b12`,
-  `#diff/line/<file index>:<+new or -old line>`, `#details/<tab>/<row>`. A Markdown link in the prose is resolved
+  `#diff/line/<file index>:<+new or -old line>`, `#details/<tab>/<row>`. Back from a source line or search result
+  restores the prior filters, view and reading position without undoing answers. A Markdown link in the prose is resolved
   from its file's folder: to a file of the diff it opens that file at the line of the heading or `id` its fragment
   names (`page.mjs` gives each Markdown file its `anchors`), else at its first line; to `http(s)` it is a link out;
   anything else stays text, marked as outside the diff, its target shown. A source whose place is a file beside

@@ -348,6 +348,32 @@ test("Tab immediately after Show in Diff enters the selected item",
     return focused === "i10" || `immediate Tab reached ${focused ?? "outside an item"}`;
   }));
 
+test("tabbing in the narrow context panel cannot answer the decision behind it",
+  "Tab focused hidden buttons and Enter recorded an answer on a covered item",
+  cased(THEMED_URL + "#diff", { viewport: { width: 390, height: 830 } }, async (page) => {
+    await page.keyboard.press("j"); await settle(page);
+    const activeItem = () => page.evaluate(() => document.activeElement?.closest("[data-item]")?.dataset.item);
+    const original = await activeItem();
+    await page.keyboard.press("i"); await page.keyboard.press("Tab"); await page.keyboard.press("Tab");
+    const inside = await page.evaluate(() => document.querySelector("#ctx-diff").contains(document.activeElement));
+    await page.keyboard.press("f"); await page.keyboard.press("Escape");
+    const back = await activeItem(), entry = (await payload(page)).items.find((x) => x.item === original);
+    return inside && back === original && entry?.status === "open" || JSON.stringify({ inside, original, back, entry });
+  }));
+
+test("editing a decision in a shared block leaves keyboard focus on the same item",
+  "after choosing an option, Tab reached a different finding behind the sticky headers",
+  cased(THEMED_URL + "#diff", {}, async (page) => {
+    await page.keyboard.press("j"); await page.keyboard.press("j"); await settle(page);
+    await page.keyboard.press("Tab"); await page.keyboard.press("Tab"); await page.keyboard.press("Space"); await settle(page);
+    await page.keyboard.press("Tab");
+    return page.evaluate(() => {
+      const el = document.activeElement, r = el.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return el.closest("[data-item]")?.dataset.item === "q3" && el.contains(hit) || el.outerHTML.slice(0, 180);
+    });
+  }));
+
 test("a pending search does not take focus back after j selects a decision",
   "the search restored its input focus even when another navigation had cancelled its landing",
   cased(WALK_TIE_URL + "#diff", { init: () => {
@@ -573,6 +599,51 @@ test("j follows file order even when one finding belongs to non-adjacent blocks"
     const got = [];
     for (let i = 0; i < 3; i++) { await page.keyboard.press("j"); await page.waitForTimeout(250); got.push(new URL(page.url()).hash); }
     return got.join(",") === "#diff/b2,#diff/b4,#diff/b3" || got.join(",");
+  }));
+
+test("the next decision uses the new path even in the same input turn",
+  "navigation used the old list, cleared the new filter and answered a different finding",
+  cased(BIG_URL + "#diff", {}, async (page) => {
+    await page.fill("#file-q", "part8.");
+    await page.waitForFunction(() => document.querySelectorAll("#files .file").length === 1);
+    await page.locator("#file-q").evaluate((field) => {
+      field.value = "part4.";
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+      document.querySelector('#pos [data-act="next"]').click();
+    });
+    await settle(page); await page.keyboard.press("f");
+    const items = (await payload(page)).items;
+    return await page.inputValue("#file-q") === "part4." && items.find((x) => x.item === "f1")?.option === "fix"
+      && items.find((x) => x.item === "f2")?.status === "open" || JSON.stringify(items);
+  }));
+
+test("evidence marks agree in Decisions, Diff and the exported response",
+  "a zone marked on one tab stayed unchecked on another until the report was redrawn",
+  cased(THEMED_URL + "#diff", {}, async (page) => {
+    const zone = '[data-act="zone"][data-key="q1"]';
+    const marked = async () => (await payload(page)).items.find((x) => x.item === "q1").zones;
+    await page.click("#tab-decisions"); await page.check(`#card-q1 ${zone}`);
+    await page.click("#tab-diff");
+    if (!await page.isChecked(`#files ${zone}`) || (await marked())?.[0] !== 0) return "the mark did not reach Diff or the export";
+    await page.uncheck(`#files ${zone}`); await page.click("#tab-decisions");
+    return !await page.isChecked(`#card-q1 ${zone}`) && !await marked() || "the cleared mark survived";
+  }));
+
+test("viewed follows the visible file and a replacement search lands on its own result",
+  "stale selections and matches sent shortcuts to a file outside the viewport",
+  cased(BIG_URL + "#diff", {}, async (page) => {
+    await page.keyboard.press("j"); await settle(page);
+    await page.locator("#file-1").evaluate((file) => file.scrollIntoView());
+    await page.waitForSelector('#tree .cur[data-f="1"]');
+    await page.keyboard.press("v");
+    const marked = await page.locator("#tree .viewed").getAttribute("data-f");
+    await page.click('[data-act="find-open"]'); await page.fill("#find-q", "value37_102");
+    await page.waitForFunction(() => document.querySelector("#find-count").textContent.includes("1"));
+    await page.fill("#find-q", "value10_145"); await page.press("#find-q", "Enter");
+    const match = await page.locator("#files tr.findhit").getAttribute("data-lk");
+    await page.fill("#find-q", "no-result-here");
+    return marked === "1" && match === "10:+146" && !await page.locator("#files tr.findhit").count()
+      || JSON.stringify({ marked, match });
   }));
 
 test("the filtered walk starts at the first visible file even when a finding has a hidden earlier block",
@@ -967,6 +1038,33 @@ test("Summary opens with the verdict, its recommendation and the next step; the 
       || JSON.stringify({ order, lead, legend, reqs, kicker, counted });
   }));
 
+test("Summary points to the upcoming decision, the proposed design and the changed rows for each verdict",
+  "the first action had no visible destination and verdict counts did not lead to their source",
+  cased(THEMED_URL + "#summary", {}, async (page) => {
+    const next = await text(page, "#upcoming"), design = await text(page, "#ctx-summary .design-overview");
+    await page.click("#start-btn"); await settle(page);
+    if (!next.includes("Q3") || !page.url().endsWith("#decisions/q3") || !design.includes(record.target)) return JSON.stringify({ next, design, url: page.url() });
+    await page.click("#tab-summary"); await page.click('.legend [data-set="fix"]'); await settle(page);
+    await page.click('[data-act="show-lines"]'); await settle(page);
+    const filtered = await page.locator("#files tr.r").count();
+    await page.click('[data-act="set-clear"]'); await settle(page);
+    const all = await page.locator("#files tr.r").count();
+    return filtered === 8 && all === 24 || JSON.stringify({ filtered, all });
+  }));
+
+test("a narrow requirement row keeps the code link visible and provides a return from context",
+  "the code link was outside the viewport and context opened below the entire report",
+  cased(RU_URL + "#summary", { viewport: { width: 375, height: 812 } }, async (page) => {
+    const row = page.locator('tr[data-sel="req:1"]'), link = await row.locator('[data-act="req-diff"]').boundingBox();
+    await row.locator(".id").click();
+    const inPanel = await page.evaluate(() => document.activeElement?.dataset.act === "back-req");
+    await page.keyboard.press("Enter");
+    const back = await row.evaluate((el) => el === document.activeElement && el.getAttribute("aria-selected") === "true");
+    await row.locator('[data-act="req-diff"]').click(); await settle(page);
+    const inDiff = await page.evaluate(() => document.querySelector("#files").contains(document.activeElement));
+    return link.x + link.width <= 375 && inPanel && back && inDiff || JSON.stringify({ link, inPanel, back, inDiff });
+  }));
+
 test("review 10: the Summary's verdict bar and its legend are in one unit, or both are labelled",
   "the bar measured lines while the legend counted blocks",
   cased(THEMED_URL, {}, async (page) => {
@@ -1035,6 +1133,26 @@ test("review 15: an own answer typed just before a reload is the answer after it
     await page.waitForSelector(".tabbar"); await settle(page);
     const q2 = (await payload(page)).items.find((x) => x.item === "q2");
     return q2.text === "the latest answer" || JSON.stringify(q2);
+  }));
+
+test("a deferred response survives an empty submit and dependent decisions retain their condition",
+  "a blank editor erased the deferral and its draft, and a deferred parent made a conditional answer look final",
+  cased(THEMED_URL + "#decisions", {}, async (page) => {
+    const defer = async (item) => {
+      await page.click(`#card-${item} [data-act="defer"]`);
+      await page.fill(`#card-${item} [data-act="reason"]`, "needs review");
+      await page.click(`#card-${item} [data-act="defer-save"]`);
+    };
+    const field = '#card-q1 textarea[data-act="text"]';
+    await page.fill(field, "my draft"); await page.locator(field).blur(); await settle(page);
+    await defer("q1");
+    await page.reload(); await page.waitForSelector("#card-q1");
+    await page.press(field, "Control+Enter");
+    await page.locator('#card-q4 [data-act="pick"][data-opt]').first().click();
+    await defer("q3");
+    const items = (await payload(page)).items, q1 = items.find((x) => x.item === "q1"), q4 = items.find((x) => x.item === "q4");
+    return q1.status === "deferred" && q1.reason === "needs review" && q1.draft?.text === "my draft" && q4.waiting_for_parent === "q3"
+      && /Q4: .*deferred decision Q3/.test(await exported(page)) || JSON.stringify({ q1, q4 });
   }));
 
 test("review 16: a recorded place is copied as recorded — its side, its line and that side's revision",
@@ -1361,6 +1479,54 @@ test("× at the top right closes the keys, the export and the Diff panel, whethe
     await page.goto(THEMED_URL + "#diff/b2"); await page.waitForSelector(".tabbar"); await settle(page);
     await page.click('.toolbar [data-act="ctx"]'); await page.click("#ctx-diff .x"); r.selected = await page.locator("#ctx-diff").isVisible();
     return !r.keys && !r.export && !r.empty && !r.selected && r.focus === "ctx" || JSON.stringify(r);
+  }));
+
+test("Changes only counts and shows the filtered rows, then restores the review and the pending line comment",
+  "file filters still showed the whole report's totals, and decision cards obscured which lines changed",
+  cased(RU_URL + "#diff", {}, async (page) => {
+    const toggle = page.locator('[data-act="show-lines"]');
+    const choose = async (purpose) => {
+      await page.click("#purpose-btn");
+      for (const type of ["production", "tests"]) await page.locator(`[data-act="purpose"][value="${type}"]`).setChecked(purpose === type);
+      await page.keyboard.press("Escape"); await settle(page);
+    };
+    const rows = () => page.locator("#files tr.r").evaluateAll((rs) => rs.map((r) => r.dataset.lk));
+    await choose("tests");
+    const totals = await toggle.textContent();
+    const numbers = page.locator("#files .lnb");
+    await numbers.first().click(); await page.fill("#lc-input", "unfinished");
+    await numbers.nth(1).click(); await numbers.first().click();
+    if ((await payload(page)).lineComments.length) return "a draft was exported before saving";
+    await toggle.click(); await settle(page);
+    const tests = await rows(), hidden = await page.locator("#files .note, #files .lc, #files .done-line").count();
+    await choose("production");
+    const production = await rows(), counts = await toggle.textContent();
+    await choose(null); const empty = await page.locator("#files .empty").isVisible();
+    await choose("tests"); await toggle.click(); await settle(page);
+    const draft = await page.inputValue("#lc-input"), cards = await page.locator("#files .note").count();
+    return /Только изменения.*\+21.*−0/.test(totals) && tests.length === 21 && tests.every((key) => /^[12]:\+/.test(key))
+      && !hidden && production.join() === "0:+2,0:-3,0:+4" && /\+2.*−1/.test(counts) && empty && draft === "unfinished" && cards > 0
+      || JSON.stringify({ totals, tests, hidden, production, counts, empty, draft, cards });
+  }));
+
+test("the file tree resizes with the pointer and keyboard, remembers its width and leaves narrow screens alone",
+  "the file tree could only be hidden, so long names stayed clipped",
+  cased(LONG_URL + "#diff", {}, async (page) => {
+    const grip = page.getByRole("separator", { name: "File tree width" });
+    const width = () => page.locator("#tree").evaluate((el) => el.offsetWidth);
+    const before = await width(), box = await grip.boundingBox(), x = box.x + box.width / 2, y = box.y + 45;
+    await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + 120, y); await page.mouse.up();
+    const dragged = await width();
+    await grip.press("ArrowLeft"); const chosen = await width();
+    await page.reload(); await grip.waitFor(); await settle(page);
+    const restored = await width();
+    await page.click('.toolbar [data-act="ctx"]'); await grip.press("End"); await settle(page);
+    const end = await width(), max = Number(await grip.getAttribute("aria-valuemax"));
+    const fits = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.querySelector("#files").clientWidth >= document.querySelector("#tree").clientWidth);
+    await page.setViewportSize({ width: 1024, height: 800 }); await settle(page);
+    const overlay = await grip.isHidden();
+    return dragged === before + 120 && chosen < dragged && restored === chosen && end === max && fits && overlay
+      || JSON.stringify({ before, dragged, chosen, restored, end, max, fits, overlay });
   }));
 
 test("the file tree hides from its own head and comes back from the rail beside the code, focus following",
@@ -2278,6 +2444,33 @@ for (const [language, heading, fates, searched] of [
 const MEANING = meaningsFixture(), MF = MEANING.facts;
 const MEANING_URL = render("meanings", MEANING.record, MEANING.diff, false, MEANING.beside);
 const MEANING_RU = { ...structuredClone(MEANING.record), language: "ru" }, MEANING_RU_URL = render("meanings-ru", MEANING_RU, MEANING.diff, false, MEANING.beside);
+test("Back from a source line restores the filtered meaning and the line still opens by address",
+  "following a meaning's source rewrote the original history entry and lost the reading view",
+  cased(MEANING_URL, {}, async (page) => {
+    await page.click("#tab-diff"); await page.fill("#file-q", "limits.md");
+    const meaning = page.locator('.meaning[data-m="4.2"]');
+    await meaning.locator('[data-act="meaning"]').click();
+    await meaning.locator('[data-act="goline"]').click(); await settle(page);
+    const address = new URL(page.url()).hash;
+    await page.goBack(); await meaning.waitFor();
+    const restored = await page.inputValue("#file-q") === "limits.md" && await meaning.locator('[data-act="meaning"]').getAttribute("aria-expanded") === "true";
+    await page.goForward(); await page.reload(); await page.waitForSelector('#files tr.r[data-lk="1:+3"]');
+    return restored && address === "#diff/line/1:+3" && new URL(page.url()).hash === address || JSON.stringify({ restored, address });
+  }));
+
+test("Changes only reveals source lines across skill files and returns to the same reading position",
+  "the Diff tab opened on meanings and changing the scope alone did not reveal the lines",
+  cased(MEANING_URL + "#diff", {}, async (page) => {
+    const toggle = page.locator('[data-act="show-lines"]');
+    await settle(page); await page.evaluate(() => window.scrollTo(0, 320)); await settle(page);
+    const start = await page.evaluate(() => window.scrollY);
+    await toggle.click(); await settle(page);
+    const lines = await page.locator("#files tr.r.a").count(), cards = await page.locator("#files .meaning").count();
+    await toggle.click(); await settle(page);
+    const restored = await page.locator("#files .meaning").count(), end = await page.evaluate(() => window.scrollY);
+    return lines === 36 && !cards && restored === 15 && start > 0 && Math.abs(start - end) <= 1
+      || JSON.stringify({ lines, cards, restored, start, end });
+  }));
 const MEANING_RU_FLAT = (() => { const r = structuredClone(MEANING_RU); delete r.routes[0].phases; return r; })();
 const MEANING_RU_FLAT_URL = render("meanings-ru-flat", MEANING_RU_FLAT, MEANING.diff, false, MEANING.beside);
 const LONG_WORDS = "When the user names several files, ask about each one in turn and upload only those the user agrees to; keep a receipt for every upload, ";
@@ -2756,9 +2949,12 @@ test("the picture viewer fits or shows a picture at its size and steps between p
 test("an internal source names its entry as a link that opens it",
   "a source that points into the record is only useful when it can be followed",
   cased(THEMED_URL + "#decisions/q3", {}, async (page) => {
-    const link = page.locator('#ctx-decisions a[href="#details/structure"]');
+    const link = page.locator('#ctx-decisions a[href="#details/structure/target:1"]');
     if (!(await link.count())) return "the variant's source to a target unit is not a link";
     await link.first().click(); await settle(page);
+    if (await text(page, "#ctx-details .unit-name") !== "upper") return "opened a current unit instead of the target";
+    await page.reload(); await page.waitForSelector("#ctx-details .unit-name");
+    if (!await page.locator('[data-sel="target:1"].sel').count() || !/Q3.*Move it/.test(await text(page, "#ctx-details"))) return "lost the target or its variant after reload";
     return await page.getAttribute("#tab-details", "aria-selected") === "true" && /Structure/.test(await text(page, '#panel-details [aria-selected="true"]')) || "the link did not open Details › Structure";
   }));
 

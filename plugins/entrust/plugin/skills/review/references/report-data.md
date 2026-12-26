@@ -41,8 +41,8 @@ comparison](#skill-comparison) for a skill revision.
    each found place no route follows; follow those that are behaviour through more than one place. The list is not
    complete; the page labels it found by script. The other side is listed too, as no fault: a route's step in
    production code where the script found no entry point stands on the review's reading alone, and the verifier
-   confirms it by reading. Run it before the checking agents get the printout, which lists
-   those places for them.
+   confirms it by reading. Run it before the checking agents get the draft. The printout lists those places.
+   Without a page, supply the checked record, `ground.json` and check warnings instead.
    It also saves `citations`: each place outside the diff's added lines that cites, as `path:line`, a line the diff
    adds or one past the end of its file, with the citing line, and in `citations_more` how many more it found than it
     lists. This list too is found by script and not complete; the printout gives the citations the record does not
@@ -75,7 +75,7 @@ comparison](#skill-comparison) for a skill revision.
 5. Read the record itself back as a whole, not the printout, which gives no block's lines: the verdict,
    `now`, `target`, units, mechanism decisions and steps describe one solution; a removal leaves no orphaned state;
    the target keeps every required rule; each `does` given matches its lines. Binary changes and file modes are outside the blocks: review them and say so in `coverage`.
-6. `node "<skill-dir>/scripts/report.mjs" render <out>/review.json <repo>` checks the record again with the same
+6. Only for a page, `node "<skill-dir>/scripts/report.mjs" render <out>/review.json <repo>` checks the record again with the same
    trusted checkout, writes `review.html`
    beside it and prints the report as text, every block with its description, verdict and meanings but not its lines; the
    JSON is not changed. Link [the page](#the-page).
@@ -84,7 +84,7 @@ comparison](#skill-comparison) for a skill revision.
    listed apart from the arguments to each command. A card without that context is labeled partial; visible
    option spellings in diff hunks do not establish which options the script accepts.
 
-Where writes are not allowed, give the record inline, say which checks could not run, and make no page. A partial
+For a requested record where writes are not allowed, give it inline, say which checks could not run, and make no page. A partial
 review has no record and no page. A later page is drawn from the same bytes and the saved diff, with no new analysis;
 new evidence that changes a conclusion makes a revised record, named as such, made as a [continuation](#the-next-revision)
 of the same diff, so the owner's answers to the items it leaves unchanged come with it.
@@ -184,7 +184,7 @@ Each comparison has a unique `key`, a stage (`structure` or `paths`), a default 
 
 The final record binds the reader's decisions to the frozen inventory with optional `comparisonReview`: `inventory` (filename beside the record), `sha256` (hash of that file's bytes), and `decisions` (one entry per issued key). For example, `{"key":"K","ref":"/ideas/0"}` links the comparison to the first idea. Use a zero-based reference to a finding, question or idea for points that reach the author. For other decisions give the key and either `settled` with a source-backed explanation, or `unchecked` with the missing evidence. `check` refuses a pass that leaves an issued key undecided, and the printout counts the decisions by outcome: to the author, settled, unchecked. The count certifies neither the inventory's completeness nor the decisions' truth.
 
-Keep the stage ledgers beside the frozen draft for attribution and efficient replays. The main reviewer records the source limits and any unchecked comparisons in coverage, attaches `comparisonReview` to the reconciled record, and runs the ordinary check and render. If a stage changes, reuse earlier snapshots with matching source, inventory and instructions; label a replay from saved files when the reader's original context is unavailable.
+Keep the stage ledgers beside the frozen draft for attribution and efficient replays. The main reviewer records the source limits and any unchecked comparisons in coverage, attaches `comparisonReview` to the reconciled record and [checks it in the agreed format](#making-it). If a stage changes, reuse earlier snapshots with matching source, inventory and instructions. Label a replay from saved files when the reader's original context is unavailable.
 
 ## Fields
 
@@ -224,7 +224,9 @@ Keep the stage ledgers beside the frozen draft for attribution and efficient rep
   its place, what is proposed instead, the burden it removes and what it costs; an idea is optional and never a
   defect. `sources`, optional, cite what shows it, such as the mechanism it would replace.
 - **Scenarios.** Optional: a change grounded in the task walked through the code and the target, with the places
-  edited and read in each (`now`, `target`); a finding may name them in `scenarios`.
+  edited and read in each (`now`, `target`). Omit `target` only for the same work as today. An empty `read`
+  list means nothing else needs reading. Omission leaves that work unspecified. A finding may name the
+  comparison in `scenarios`.
 - **Units.** As written: `jobs`, `uses`, a `verdict` of `keep`, `fix`, `split`, `merge`, `remove` or `question`, its
   `reason`, and its `findings`, or for a question its `questions`, unless kept. Each name in `uses` is a unit listed
   here; `"existing": true` marks untouched code listed because the change calls it or is called by it. **Target units** are the same for the target; a name that is neither carried over nor existing is to
@@ -517,7 +519,7 @@ The export is one payload behind the page's preview, its text and its JSON: the 
 digests, the key, `revision` (the passport's head, the revision the answers belong to, or `null`), the progress, and for each item its key, kind and status (`open`, `decided`, `answered`,
 `deferred`, `not-applicable`) with the answer in effect — `variant` (id and text), or `variants` where they combine, `option` (`fix`, `leave`,
 `take`, `skip`) or the owner's `text` — a deferral's `reason`, an answer not in effect as `draft`, marked evidence
-`zones`, and `waiting_for_parent` while an ancestor whose answer decides whether the item applies is still open.
+`zones`, and `waiting_for_parent` while an ancestor whose answer decides whether the item applies is open or deferred.
 `lineComments` anchor a comment to a line of the saved diff the digest names (`path`, `side` `head` or `base`,
 `line`), and `paragraphComments` to an item or a part of the report and its field (`item`, `field`). A comment made on
 a selection also keeps what was selected: on several lines the last as `end`, the characters as `from` in the first
@@ -556,7 +558,7 @@ and the checking agents can read them. Cite them by `at` with a quote, by file a
 `"item": "f2"` — because a `ref` resolves in this record. The export's
 keys are places in the previous record — questions and ideas by number, findings by id — so it is read with it, and
 only when its `record_sha256` is the sha256 of that `review.json`; otherwise ask for the matching pair. A key the
-record does not hold is left out, and the response says so. A short review applies the same rules in its response.
+record does not hold is left out, and the response says so. A chat-only review applies the same rules in its response.
 On a digest mismatch stop before mapping any response, even when the same key occurs in both records.
 
 - Read what changed since the previous head first — e.g. `git diff <previous head>..<head>` when the base stayed,

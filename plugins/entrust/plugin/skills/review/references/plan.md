@@ -20,12 +20,11 @@ Each choice is shown with its alternative and the one selected.
   critic challenges the draft, the verifier checks its facts. For a full skill revision, name the [second reader of
   the obligations](skill.md#rewrites-and-revisions) or say the fates will have one reading. Give that reader the two
   revisions and the baseline list before showing any fate labels or the draft.
-- **Result:** the full record and its page (default), for a change reviewed before a
-  [continuation](report-data.md#the-next-revision) that reads only what changed, or, for a small change, a short
-  review: the same reading and directions, answered in the response with no record, block map or page; its checking
-  agents get the draft response, and its challenges go in the response. The plan offers the short review only for a
-  small change. For a skill whose previous whole record the plan can continue, the continuation is the default, with
-  one reviewer on the change since ([skill.md](skill.md#diff-task-and-blocks)).
+- **Result:** follow the [plan](../SKILL.md#plan). A saved record keeps the block map and diff for a
+  [continuation](report-data.md#the-next-revision) that reads only what changed. The page adds interactive answers.
+  Chat alone skips those artifacts and reports the challenges in the response. Offer it for small code changes
+  or a code review without HTML, even for a large diff. For a skill with a previous whole record, default to
+  one reviewer on the change since when the [continuation applies](skill.md#diff-task-and-blocks).
 - **Full record:** name one comparison reader, or use staged self-review when no additional agent is approved.
 - **Agents:** each agent the choices above start, with its exact model and the session that starts it, and scouts up
   to a stated number. By default the independent target and the critic run on the reviewer's model, the verifier and

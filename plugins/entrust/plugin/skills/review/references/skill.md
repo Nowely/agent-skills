@@ -1,6 +1,6 @@
 # Reviewing an agent skill
 
-An agent skill — reviewed as a whole or as a change/rewrite — uses the ordinary record (`review.json`) and its page.
+An agent skill — reviewed as a whole or as a change/rewrite — uses the ordinary record (`review.json`) and its page unless HTML is excluded.
 This page gives only what differs from a review of code. Read the skill's Markdown pages against
 [rnd's writing page](../../rnd/references/writing.md), the copy this link opens, as code is read against
 [the design standard](design-standard.md).
@@ -87,7 +87,8 @@ low-level call routes:
    fates. Ask them to account for every listed obligation, missed facts and whether each loss's searched area was
    sufficient. Reconcile the two readings against the sources; record the second reader and any unresolved differences
    in `secondRead`, or leave it out if no second read took place. Keep unresolvable fates `unknown`.
-4. Run `check` and `render`; open Summary → the route and read the obligations as the owner will. `check` verifies the
+4. Run `check`. For a page run `render`, open Summary → the route and read the obligations as the owner will.
+   Without a page read the obligations on the recorded routes. `check` verifies the
    binding of addresses and quotations to their source revisions; the readers judge meaning, absence and coverage.
    The route layout uses the recorded pairs first and matches the remaining routes by title or prefix. The
    recorded judgment supplies each obligation's fate.
