@@ -1662,7 +1662,10 @@ test("scenarios render and reference validation survives without a numerical des
       r.scenarios[0].target = { edit: ["src/invoices/a.js: first", "src/invoices/b.js: second"], read: ["src/invoices/a.js: a short rule"] };
     });
     if (tradeoff.status !== 0) return `a tradeoff with more edits and less code to read was refused: ${tradeoff.stderr}`;
-    if (render((r) => { delete r.scenarios[0].target; }).status !== 0) return "a scenario whose target is the code as written was refused";
+    const same = render((r) => { delete r.scenarios[0].target; delete r.scenarios[0].now.read; });
+    if (same.status !== 0) return "a scenario whose target is the code as written was refused";
+    if (!same.stdout.includes("Target solution: as now") || !same.stdout.includes("read: not specified") ||
+      !fs.readFileSync(html, "utf8").includes("read: not specified")) return "omitted reading work was presented as an empty list";
     if (render((r) => { delete r.scenarios; }).status !== 0) return "a simple review with changed units was asked for scenarios";
     return render((r) => { delete r.scenarios; r.findings.push({ ...DESIGN, scenarios: undefined }); }).status === 0 || "a design finding without a scenario was refused";
   });

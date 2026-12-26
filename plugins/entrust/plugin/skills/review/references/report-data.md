@@ -224,7 +224,9 @@ Keep the stage ledgers beside the frozen draft for attribution and efficient rep
   its place, what is proposed instead, the burden it removes and what it costs; an idea is optional and never a
   defect. `sources`, optional, cite what shows it, such as the mechanism it would replace.
 - **Scenarios.** Optional: a change grounded in the task walked through the code and the target, with the places
-  edited and read in each (`now`, `target`); a finding may name them in `scenarios`.
+  edited and read in each (`now`, `target`). Omit `target` only for the same work as today. An empty `read`
+  list means nothing else needs reading. Omission leaves that work unspecified. A finding may name the
+  comparison in `scenarios`.
 - **Units.** As written: `jobs`, `uses`, a `verdict` of `keep`, `fix`, `split`, `merge`, `remove` or `question`, its
   `reason`, and its `findings`, or for a question its `questions`, unless kept. Each name in `uses` is a unit listed
   here; `"existing": true` marks untouched code listed because the change calls it or is called by it. **Target units** are the same for the target; a name that is neither carried over nor existing is to

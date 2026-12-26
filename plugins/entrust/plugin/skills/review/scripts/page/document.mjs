@@ -138,7 +138,7 @@ ${groups.filter(([, cards]) => cards.length).map(([head, cards]) => `<h3>${esc(t
   const shares = (lines) => Object.entries(lines).filter(([, k]) => k).map(([v, k]) => `${t(`verdict.${v}`).toLowerCase()} ${k.toLocaleString(data.language)}`).join(", ");
   const weight = (w) => w && (w.rows.map((row) => `${esc(row.kind)}: ${esc(row.text)}`).join("<br>") || esc(t("weight.unchanged")))
     + (w.shared.length ? `<br>${esc(t.count("p.count.shared", w.shared.length))}` : "");
-  const side = (s) => s ? `${esc(t("edit"))}: ${s.edit.map(prose).join("; ") || esc(t("nothing"))}. ${esc(t("read"))}: ${s.read.map(prose).join("; ") || esc(t("nothing"))}.` : esc(t("as-now"));
+  const side = (s) => s ? `${esc(t("edit"))}: ${s.edit.map(prose).join("; ") || esc(t("nothing"))}. ${esc(t("read"))}: ${s.read ? s.read.map(prose).join("; ") || esc(t("nothing")) : esc(t("read-unlisted"))}.` : esc(t("as-now"));
   const screen = (s, si) => `<h4>${esc(s.name)}</h4>
 <p>${esc(t(`p.screen.${s.provenance}`, s.revision))}${s.provenance.startsWith("historical") ? `. ${esc(t("p.screen.historical-note"))}` : ""}</p>${srcs(s.sources)}
 ${s.pictures.map((p) => p.embedded ? `<figure><figcaption>${esc(t(p.kind))}</figcaption><img data-pic="${si}-${p.kind}" src="${picture(si, p.kind)}" alt="${esc(`${t(p.kind)}: ${s.name}`)}"></figure>` : `<p>${esc(t(p.kind))}: ${esc(p.link)}</p>`).join("")}

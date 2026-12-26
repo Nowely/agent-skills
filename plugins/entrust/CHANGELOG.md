@@ -8,6 +8,7 @@ forensics remain in the repository references and release notes.
 ### Added
 
 - In review reports, **Changes only** shows added and removed lines across filtered files with their totals. Return to the previous reading position, or resize the file tree by dragging its divider or using the keyboard.
+- Summary shows the upcoming decision and the current and proposed designs. Open the corresponding blocks from the verdict legend. A target reference goes to the proposed unit and links back to the options that cite it.
 
 ### Changed
 
@@ -18,6 +19,7 @@ forensics remain in the repository references and release notes.
 
 - In review reports, navigation uses the latest file filter and search. Marking a file viewed respects what is on screen. Evidence marks stay in sync between Decisions, Diff and the export.
 - Review keeps pending line comments when you switch lines, flags unsaved comments before export, and preserves deferred answers on empty submission. Conditional answers keep their dependency when a parent is deferred. Keyboard focus stays with the current decision or open panel.
+- Back from a line restores the filtered reading view. The structure graph labels each unit with its own verdict and shows block verdicts in the bar. Scenarios distinguish an unspecified reading list from an empty one.
 
 ## 0.68.1 — 2026-12-23
 

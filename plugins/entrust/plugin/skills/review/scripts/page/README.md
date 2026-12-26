@@ -15,9 +15,10 @@ question applies under in the page's data, the block a citation's line falls in 
 the document and the printout only word it. `evals/review-page.test.mjs` checks what the file carries, and `evals/review-page-browser.test.mjs`
 drives it in Chromium, locally only.
 
-- **Summary** opens the page: the verdict, its first sentence the page's largest words, the recommendation and its
-  steps, «Start review», then one line of the requirements' states, those to confirm apart, and the lines by the
-  reviewer's verdict (the change's size is in the masthead), «How it works» — the record's routes,
+- **Summary** starts with the verdict, recommendation and next open item. With no decision queue, an unchecked
+  requirement can be opened directly. The initial context panel compares the current and proposed designs
+  for reviews with structural evidence. Requirements to confirm are counted separately from established ones.
+  The verdict legend links to the corresponding blocks in Diff. «How it works» shows the record's routes,
   each opening under its row as a flow the page lays out from the record's order and links, no coordinates in the
   record: a step selected shows its place, value, code and evidence beside it, a link its words and evidence, and the
   arrow keys walk the steps; a route of states opens as its transition table, its diagram one click away; each step
@@ -90,7 +91,9 @@ drives it in Chromium, locally only.
   The command and parser evidence on script cards comes from the same scoped source reading as `ground`'s
   option check, at the checkout used to check quotes. Route-step links still come from the record; imports,
   exports and exit statements shown on the card come from the diff hunks.
-- **Details** holds the structure, mechanisms, scenarios, checks by hand — each with what stands behind it kept
+- **Details** distinguishes the current and target units. In the graph the caption gives the unit verdict and total
+  lines, the bar shows the line counts by block verdict. References to a proposed unit open its jobs, dependencies
+  and the variants that cite it. Details also holds mechanisms, scenarios, checks by hand — each with what stands behind it kept
   apart: proposed and not run, confirmed by a run, observed by the owner at this revision or an earlier one, and the
   owner's own result here with its conditions, which goes into the export, not into the decisions — challenges, screens with their
   provenance and what each is about, coverage — what was not checked and the review's limits first, then what ran
@@ -124,7 +127,8 @@ drives it in Chromium, locally only.
   the diff's code is in the page once. It prints the summary and every decision with the owner's answer, from the
   browser's Print or the export dialog.
 - **Links** reach a tab and an item: `#summary/r1`, `#summary/route1/phase2`, `#decisions/f3`, `#decisions/comments`, `#diff/b12`,
-  `#diff/line/<file index>:<+new or -old line>`, `#details/<tab>/<row>`. A Markdown link in the prose is resolved
+  `#diff/line/<file index>:<+new or -old line>`, `#details/<tab>/<row>`. Back from a source line or search result
+  restores the prior filters, view and reading position without undoing answers. A Markdown link in the prose is resolved
   from its file's folder: to a file of the diff it opens that file at the line of the heading or `id` its fragment
   names (`page.mjs` gives each Markdown file its `anchors`), else at its first line; to `http(s)` it is a link out;
   anything else stays text, marked as outside the diff, its target shown. A source whose place is a file beside

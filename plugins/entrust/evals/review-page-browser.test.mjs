@@ -1038,6 +1038,33 @@ test("Summary opens with the verdict, its recommendation and the next step; the 
       || JSON.stringify({ order, lead, legend, reqs, kicker, counted });
   }));
 
+test("Summary points to the upcoming decision, the proposed design and the changed rows for each verdict",
+  "the first action had no visible destination and verdict counts did not lead to their source",
+  cased(THEMED_URL + "#summary", {}, async (page) => {
+    const next = await text(page, "#upcoming"), design = await text(page, "#ctx-summary .design-overview");
+    await page.click("#start-btn"); await settle(page);
+    if (!next.includes("Q3") || !page.url().endsWith("#decisions/q3") || !design.includes(record.target)) return JSON.stringify({ next, design, url: page.url() });
+    await page.click("#tab-summary"); await page.click('.legend [data-set="fix"]'); await settle(page);
+    await page.click('[data-act="show-lines"]'); await settle(page);
+    const filtered = await page.locator("#files tr.r").count();
+    await page.click('[data-act="set-clear"]'); await settle(page);
+    const all = await page.locator("#files tr.r").count();
+    return filtered === 8 && all === 24 || JSON.stringify({ filtered, all });
+  }));
+
+test("a narrow requirement row keeps the code link visible and provides a return from context",
+  "the code link was outside the viewport and context opened below the entire report",
+  cased(RU_URL + "#summary", { viewport: { width: 375, height: 812 } }, async (page) => {
+    const row = page.locator('tr[data-sel="req:1"]'), link = await row.locator('[data-act="req-diff"]').boundingBox();
+    await row.locator(".id").click();
+    const inPanel = await page.evaluate(() => document.activeElement?.dataset.act === "back-req");
+    await page.keyboard.press("Enter");
+    const back = await row.evaluate((el) => el === document.activeElement && el.getAttribute("aria-selected") === "true");
+    await row.locator('[data-act="req-diff"]').click(); await settle(page);
+    const inDiff = await page.evaluate(() => document.querySelector("#files").contains(document.activeElement));
+    return link.x + link.width <= 375 && inPanel && back && inDiff || JSON.stringify({ link, inPanel, back, inDiff });
+  }));
+
 test("review 10: the Summary's verdict bar and its legend are in one unit, or both are labelled",
   "the bar measured lines while the legend counted blocks",
   cased(THEMED_URL, {}, async (page) => {
@@ -2417,6 +2444,20 @@ for (const [language, heading, fates, searched] of [
 const MEANING = meaningsFixture(), MF = MEANING.facts;
 const MEANING_URL = render("meanings", MEANING.record, MEANING.diff, false, MEANING.beside);
 const MEANING_RU = { ...structuredClone(MEANING.record), language: "ru" }, MEANING_RU_URL = render("meanings-ru", MEANING_RU, MEANING.diff, false, MEANING.beside);
+test("Back from a source line restores the filtered meaning and the line still opens by address",
+  "following a meaning's source rewrote the original history entry and lost the reading view",
+  cased(MEANING_URL, {}, async (page) => {
+    await page.click("#tab-diff"); await page.fill("#file-q", "limits.md");
+    const meaning = page.locator('.meaning[data-m="4.2"]');
+    await meaning.locator('[data-act="meaning"]').click();
+    await meaning.locator('[data-act="goline"]').click(); await settle(page);
+    const address = new URL(page.url()).hash;
+    await page.goBack(); await meaning.waitFor();
+    const restored = await page.inputValue("#file-q") === "limits.md" && await meaning.locator('[data-act="meaning"]').getAttribute("aria-expanded") === "true";
+    await page.goForward(); await page.reload(); await page.waitForSelector('#files tr.r[data-lk="1:+3"]');
+    return restored && address === "#diff/line/1:+3" && new URL(page.url()).hash === address || JSON.stringify({ restored, address });
+  }));
+
 test("Changes only reveals source lines across skill files and returns to the same reading position",
   "the Diff tab opened on meanings and changing the scope alone did not reveal the lines",
   cased(MEANING_URL + "#diff", {}, async (page) => {
@@ -2908,9 +2949,12 @@ test("the picture viewer fits or shows a picture at its size and steps between p
 test("an internal source names its entry as a link that opens it",
   "a source that points into the record is only useful when it can be followed",
   cased(THEMED_URL + "#decisions/q3", {}, async (page) => {
-    const link = page.locator('#ctx-decisions a[href="#details/structure"]');
+    const link = page.locator('#ctx-decisions a[href="#details/structure/target:1"]');
     if (!(await link.count())) return "the variant's source to a target unit is not a link";
     await link.first().click(); await settle(page);
+    if (await text(page, "#ctx-details .unit-name") !== "upper") return "opened a current unit instead of the target";
+    await page.reload(); await page.waitForSelector("#ctx-details .unit-name");
+    if (!await page.locator('[data-sel="target:1"].sel').count() || !/Q3.*Move it/.test(await text(page, "#ctx-details"))) return "lost the target or its variant after reload";
     return await page.getAttribute("#tab-details", "aria-selected") === "true" && /Structure/.test(await text(page, '#panel-details [aria-selected="true"]')) || "the link did not open Details › Structure";
   }));
 

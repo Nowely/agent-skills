@@ -95,15 +95,19 @@ function besideOf(at, directory) {
 // Sources as the page links them: an internal ref to a requirement, finding, question, idea, block or mechanism
 // becomes its id; one to an entry of Details becomes its tab and, where it has one, its row; an external place stays
 // the text sourceOf gives it, linked when it names a file beside the record.
-function sourcer(review, directory) {
+function sourcer(review, directory, t) {
   const KINDS = { requirements: "r", findings: "f", questions: "q", ideas: "i", blocks: "b", mechanisms: "m" };
-  const DETAILS = { units: ["structure", (i) => `unit:${i}`], target_units: ["structure"], checks: ["checks", (i) => `check:${i}`],
+  const DETAILS = { units: ["structure", (i) => `unit:${i}`], target_units: ["structure", (i) => `target:${i}`], checks: ["checks", (i) => `check:${i}`],
     scenarios: ["scenarios", (i) => `scen:${review.scenarios[i].id}`], challenges: ["challenges", (i) => `chal:${i}`], screens: ["screens"],
     coverageStructured: ["coverage"], tradeoffs: ["coverage"] };
   return (list) => (list ?? []).map((s) => {
     const { text } = sourceOf(s, review);
     const m = s?.ref !== undefined && /^\/([A-Za-z_]+)\/(\d+)$/.exec(String(s.ref));
-    if (m && DETAILS[m[1]] && review[m[1]]?.[+m[2]] !== undefined) { const [sub, sel] = DETAILS[m[1]]; return { ref: "d", sub, sel: sel ? sel(+m[2]) : "", text }; }
+    if (m && DETAILS[m[1]] && review[m[1]]?.[+m[2]] !== undefined) {
+      const [sub, sel] = DETAILS[m[1]], index = +m[2];
+      const label = m[1] === "target_units" ? `${t("p.units.target")} · ${review.target_units[index].name}` : text;
+      return { ref: "d", sub, sel: sel ? sel(index) : "", text: label };
+    }
     const kind = m && KINDS[m[1]];
     if (!kind) { const href = s?.ref === undefined ? besideOf(s?.at, directory) : null; return href ? { text, href } : { text }; }
     const id = m[1] === "requirements" ? review.requirements[+m[2]]?.id : m[1] === "findings" ? review.findings[+m[2]]?.id : +m[2] + 1;
@@ -245,11 +249,11 @@ export function page(review, files, model, { syntax, directory, cliContracts } =
   const language = languageOf(review), labels = CATALOGS[language];
   // The render-time Shiki syntax when the caller built it; the built-in pattern highlighter otherwise.
   const hl = syntax ? (l) => syntax.line(l) : (l, path) => highlight(l.text, path);
-  const placeOf = placer(files), sources = sourcer(review, directory);
+  const skill = isSkillReview(files), t = labelsOf(review, skill);
+  const placeOf = placer(files), sources = sourcer(review, directory, t);
   const claims = (list) => (list ?? []).map((c) => ({ text: c.text, sources: sources(c.sources) }));
   const hunks = files.map((f) => rowsOf(f, model, hl));
   // A mechanism's weight as the printout words it, by kind, with the blocks it shares.
-  const skill = isSkillReview(files), t = labelsOf(review, skill);
   const weightOf = (weight) => weight && { rows: weightOverview(weight, t, language).map((row) => ({ kind: t(`weight.category.${row.kind}`), text: row.text })), shared: weight.shared };
   // A run that confirms a step, a link or a check, as the page shows it: each run it cites, with who ran it and where,
   // and each line that shows it at its place with its quote.
@@ -295,7 +299,7 @@ export function page(review, files, model, { syntax, directory, cliContracts } =
       // A picture given as a file travels once, in the document's <img data-pic>; the runtime takes it from there.
       pictures: SHOTS.filter((k) => s[k]).map((k) => ({ kind: k, link: s[k].link, embedded: Boolean(s[k].data) })) })),
     scenarios: model.scenarios.map((x) => ({ id: String(x.id), change: x.change, requirements: x.requirements.map(String), findings: x.findings.map(String),
-      now: x.now ? { edit: x.now.edit ?? [], read: x.now.read ?? [] } : null, target: x.target ? { edit: x.target.edit ?? [], read: x.target.read ?? [] } : null })),
+      now: { edit: x.now.edit, read: x.now.read }, target: x.target && { edit: x.target.edit, read: x.target.read } })),
     digest: { diff: review.diff.sha256, record: model.recordSha ?? model.key, key: model.key, diffFile: review.diff.file },
     counters: model.counters,
     requirements: model.requirements.map((r) => ({ id: String(r.id), text: r.text, source: r.source, met: r.met, not_checked: r.not_checked, doubt: r.doubt, state: r.state,
