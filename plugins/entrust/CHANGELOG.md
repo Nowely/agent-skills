@@ -3,6 +3,10 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## Unreleased
+
+- `rnd` can assign independent questions to researchers who choose their own checks and follow up on new evidence. The lead verifies the findings and decides whether the research goal is met.
+
 ## 0.68.1 — 2026-12-23
 
 ### Changed
