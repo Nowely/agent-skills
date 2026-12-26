@@ -1,4 +1,4 @@
-// What the shared launcher, orchestrate/scripts/agent-run.mjs, takes from the OpenCode adapter: its driver,
+// What the shared launcher, modules/adapter/agent-run.mjs, takes from the OpenCode adapter: its driver,
 // the backend an invocation records, and the typed requests (a permission, a question) the driver adds to the
 // mailbox beside the launcher's command requests.
 import crypto from "node:crypto";

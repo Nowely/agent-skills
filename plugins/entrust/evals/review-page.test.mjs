@@ -8,14 +8,17 @@ import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
+import { runInNewContext } from "node:vm";
 import { page } from "../plugin/skills/review/scripts/page.mjs";
 import { check, modelOf } from "../plugin/skills/review/scripts/review.mjs";
 import { parseDiff } from "../plugin/skills/review/scripts/diff.mjs";
 import { createSyntax } from "../plugin/skills/review/scripts/highlight.mjs";
 import { decisionRuntime } from "../plugin/skills/review/scripts/decisions.mjs";
+import { cliMismatchHtml, skillComparisonHtml, witnessesHtml } from "../plugin/skills/review/scripts/page/document.mjs";
 import { CATALOGS } from "../plugin/skills/review/scripts/labels.mjs";
+import { esc } from "../plugin/skills/review/scripts/text.mjs";
 import { prepare } from "./review/prepare.mjs";
-import { reportFixtures, hostileFixture, hostileThemed, HOSTILE, HOSTILE_PATH } from "./review/report-fixtures.mjs";
+import { reportFixtures, hostileFixture, hostileThemed, meaningsFixture, HOSTILE, HOSTILE_PATH } from "./review/report-fixtures.mjs";
 
 const SCRIPTS = new URL("../plugin/skills/review/scripts/", import.meta.url);
 const RUNTIME = fileURLToPath(new URL("page/runtime.js", SCRIPTS)), CSS = fs.readFileSync(new URL("page/page.css", SCRIPTS), "utf8");
@@ -48,8 +51,73 @@ test("the runtime is a file Node can parse, and the page hands it decisions.mjs'
   const parsed = spawnSync(process.execPath, ["--check", RUNTIME], { encoding: "utf8" });
   assert.equal(parsed.status, 0, parsed.stderr);
   const { html } = draw(THEMED, diffText), source = fs.readFileSync(RUNTIME, "utf8").trim();
-  assert.ok(html.includes(`${source}(${decisionRuntime.toString()});`), "the page does not call its runtime with the decision runtime");
+  assert.ok(html.includes(`${source}(${decisionRuntime.toString()}, ${skillComparisonHtml.toString()}, ${cliMismatchHtml.toString()}, ${witnessesHtml.toString()});`), "the page does not call its runtime with the decision runtime and shared renderers");
   assert.equal(html.split(decisionRuntime.toString()).length, 2, "the decision runtime is in the page other than once");
+});
+
+test("As prose treats an indented heading as a block and reaches the following paragraph", () => {
+  const source = fs.readFileSync(RUNTIME, "utf8");
+  const render = source.slice(source.indexOf("const mdInline"), source.indexOf("function blockNoteInner"));
+  const lines = ["A paragraph.", "  ## Heading", "After the heading."];
+  const result = runInNewContext(`${render}\nrenderMd(lines)`, { esc, lines }, { timeout: 500 });
+  assert.equal(result, '<p class="pmd-p">A paragraph.</p><div class="pmd-h pmd-h-2">Heading</div><p class="pmd-p">After the heading.</p>');
+});
+
+test("script cards show distinct invocations and describe hunk-only evidence as partial; they say what the script does by its units' jobs or its header comment, and each exit by what explains it", () => {
+  const source = fs.readFileSync(RUNTIME, "utf8");
+  const card = source.slice(source.indexOf("function scriptCardHtml"), source.indexOf("function fileBodyHtml"));
+  const path = "skills/sample/scripts/check.mjs";
+  const rows = [[1, null, 1, 1, "#!/usr/bin/env node"], [1, null, 2, 1, "// Checks a sample: exits 1 on a loss,"], [1, null, 3, 1, "// 0 otherwise."], [1, null, 4, 1, 'const help = "--sample";'], [1, null, 5, 1, "process.exit(lost ? 1 : 0);"]];
+  const exits = [{ code: 0, lines: [5], links: [{ route: 0, link: 0 }], items: [] }, { code: 1, lines: [5], links: [], items: [] }];
+  const render = (cli, units = [], file = { path, exits }) => runInNewContext(`${card}\nscriptCardHtml(0)`, {
+    D: { units, mechanisms: [], routes: [{ title: "Gate route", steps: [{ at: `${path}:9`, role: "Checks the result." }, { at: "SKILL.md:3", role: "Reports." }], links: [{ from: 1, to: 2, via: "exit 0: report" }] }] },
+    F: [{ ...file, cli, hunks: [{ rows }] }],
+    fileBlocks: [[{ id: 1 }]], attn: () => false, L: (key, value) => CATALOGS.en[key].replace("{n}", value),
+    esc, plainLine: (line) => line, prose: esc, n: String, cutLast: (s, sep) => [s.slice(0, s.lastIndexOf(sep))], chip: (kind, id) => `<a>${kind}${id}</a>`,
+  });
+  const result = render({ at: `${path}:9`, options: ["--installed", "--against"], commands: [
+    { title: "Check the format", command: "node check.mjs <skill>", at: "SKILL.md:2", additions: [] },
+    { title: "Run the gate", command: "node check.mjs <skill> --against <base>", at: "SKILL.md:8", additions: [] },
+  ] }, [{ name: "check", jobs: ["finds lost lines", "exits 1 on one"], blocks: [1] }]);
+  assert.match(result, /Check the format<\/b>[\s\S]*<code>node check\.mjs &lt;skill&gt;<\/code>[\s\S]*Run the gate<\/b>[\s\S]*<code>node check\.mjs &lt;skill&gt; --against &lt;base&gt;<\/code>/);
+  assert.match(result, /Options accepted by the parser[\s\S]*<code>--installed<\/code>/);
+  assert.match(result, /data-act="flow-step" data-route="0" data-k="0">Gate route/);
+  assert.match(result, /class="scard-purpose"><div><b>check<\/b>: finds lost lines; exits 1 on one/);
+  assert.match(result, /<li data-code="0"><b>Exit 0<\/b><div><button class="linkbtn" data-act="flow-link" data-route="0" data-j="0">exit 0: report<\/button>[\s\S]*data-lk="0:\+5"/);
+  assert.match(result, /<li data-code="1"><b>Exit 1<\/b><div class="muted small">No link, finding or question explains this exit/);
+  assert.match(result, /<details class="scard-details"><summary>Code details<\/summary>[\s\S]*Imports[\s\S]*Exports/);
+  const partial = render(undefined);
+  assert.match(partial, /Partial view[\s\S]*Option spellings visible in diff[\s\S]*<code>--sample<\/code>/);
+  assert.doesNotMatch(partial, /Options accepted by the parser|Documented commands/);
+  assert.match(partial, /Purpose not recorded<\/span><div class="scard-header"><span class="lbl">Header comment<\/span>Checks a sample: exits 1 on a loss, 0 otherwise\.<\/div>/);
+  assert.doesNotMatch(partial, /\d+ lines/);
+  // a script in a language whose exits are not read says so
+  assert.match(render(undefined, [], { path: "skills/sample/scripts/check.py", exits: null }), /Exits<\/dt><dd><span class="muted small">Exit codes are read from JavaScript and TypeScript only/);
+});
+
+test("a skill read by meaning: the page gets each block's meanings by place with their addresses, a witness's lines only where the diff's rows lack them, each script's exits, each page's anchors, a link's exit and a source beside the record as a link", () => {
+  const { record, diff, beside, facts } = meaningsFixture(), dir = fs.mkdtempSync(`${run}/meanings-`);
+  for (const [name, text] of Object.entries(beside)) fs.writeFileSync(`${dir}/${name}`, text);
+  const files = parseDiff(diff), { errors, owner, meanings } = check(record, files, dir);
+  assert.deepEqual(errors, []);
+  const model = { ...modelOf(record, files, owner, dir), meanings }, html = page(record, files, model, { directory: dir }), island = islandOf(html);
+  const two = island.blocks[facts.twoDuties.block - 1].meanings;
+  assert.deepEqual(two.slice(0, 2).map((m) => [m.n, m.lines, m.witnesses]), facts.twoDuties.meanings.map((n) => [n, [facts.twoDuties.line], [{ at: `${facts.page}:${facts.twoDuties.line}`, from: facts.twoDuties.line, to: facts.twoDuties.line }]]));
+  assert.equal(island.blocks[4].meanings, null);
+  assert.deepEqual(island.meanings, { count: meanings.count, files: meanings.files });
+  // the rows hold every witnessed line, so the island carries none of them
+  assert.ok(!JSON.stringify(island).includes(record.blocks[1].meanings[0].witnesses[0].quote), "the island carries a witness's line the rows hold");
+  const script = island.files.find((f) => f.path === facts.script);
+  assert.deepEqual(script.exits.map((e) => [e.code, e.lines, e.links.length]), [[0, [11], 1], [1, [11], 1], [2, [facts.unanswered.line], 0]]);
+  assert.equal(island.files.find((f) => f.path === facts.limits).anchors.limits, 1);
+  assert.deepEqual(island.routes[0].links.map((l) => l.exit), [null, null, 0, 1]);
+  assert.equal(island.requirements[0].sources[0].href, "task.md");
+  // the document without JavaScript keeps sources as text: the page links nothing outside itself there
+  assert.doesNotMatch(markupOf(html), /href="(?!#)/);
+  // without JavaScript, each block's meanings follow its line in the file's diff, and Report details counts them by page
+  const noscript = html.match(/<noscript id="diff-\d+"><section class="sfile"><h3>skills\/demo\/SKILL\.md<\/h3>[\s\S]*?<\/noscript>/)[0];
+  assert.match(noscript, /<tr class="bn-m"><td colspan="3"><ul><li><b>B2\.1<\/b> Ask the user before uploading\. <span class="muted">\(skills\/demo\/SKILL\.md:7\)<\/span><\/li>/);
+  assert.match(html, /<dt>Meanings<\/dt><dd><code>skills\/demo\/SKILL\.md<\/code>: 12 meanings over \d+ lines/);
 });
 
 test("the page is standalone: inline styles and scripts, nothing loaded or linked, the record's language and its catalog", () => {
@@ -70,7 +138,7 @@ test("each file's code is in the page once, in its <noscript>, as rows the runti
   assert.ok(runtime.includes(ROW) && runtime.includes('if (line === "<tbody>")'), "the runtime no longer reads the shape this test checks");
   const rowRe = new RegExp(ROW.slice(1, -1));
   files.forEach((file, fi) => {
-    const text = html.match(new RegExp(`<noscript id="code-${fi}">([\\s\\S]*?)</noscript>`))?.[1];
+    const text = html.match(new RegExp(`<noscript id="diff-${fi}">([\\s\\S]*?)</noscript>`))?.[1];
     assert.ok(text, `file ${fi} has no <noscript>`);
     const hunks = [];
     for (const line of text.split("\n")) {
@@ -198,7 +266,7 @@ test("without JavaScript the page is the whole report: the summary, every decisi
   assert.ok(report.split('id="decisions/q4"')[1].includes("Move it to a display unit"), "the child does not say under which variant of its parent it applies");
   // Every block's verdict stands before its first line, in its file's diff.
   for (const b of model.blocks) {
-    const fi = model.blockFile[b.id], line = part(`code-${fi}`).match(new RegExp(`<tr class="bn v-${b.verdict}" id="code/b${b.id}">.*`))?.[0];
+    const fi = model.blockFile[b.id], line = part(`diff-${fi}`).match(new RegExp(`<tr class="bn v-${b.verdict}" id="diff/b${b.id}">.*`))?.[0];
     assert.ok(line?.includes(`<b>${CATALOGS.en[`verdict.${b.verdict}`].toLowerCase()}</b>`), `B${b.id} has no verdict line`);
   }
   for (const text of ["The archive reader converts the code.", "readArchive", "The reader should not convert.", "Open the list.", "The list", "The suite ran on the working copy.", THEMED.diff.sha256])
@@ -233,16 +301,18 @@ test("without JavaScript each requirement's state and each unit's lines by verdi
 });
 
 test("the page carries its runtime, its styles, its catalog and each row's code once, on the themed record and on a mixed diff", () => {
-  const codeOf = (html) => [...html.matchAll(/<noscript id="code-\d+">[\s\S]*?<\/noscript>/g)].map((m) => m[0]);
+  const codeOf = (html) => [...html.matchAll(/<noscript id="diff-\d+">[\s\S]*?<\/noscript>/g)].map((m) => m[0]);
   const once = (html, text, what) => assert.equal(html.split(text).length, 2, `${what} is in the page other than once`);
   const { html } = draw(THEMED, diffText), island = islandOf(html);
   once(html, fs.readFileSync(RUNTIME, "utf8").trim(), "the runtime");
   once(html, CSS, "the stylesheet");
   once(html, JSON.stringify(island.labels), "the catalog");
   const besides = html.length - codeOf(html).join("").length;
-  // The bound grew with routes, selection comments, carried answers and the shared screen box (PR 109), and with flows
-  // and checks the owner records (PR 119): it catches a part carried twice, not the page's own growth.
-  assert.ok(besides <= 400 * 1024, `the themed page carries ${besides} bytes besides its code`);
+  // The bound grew with routes, selection comments, carried answers and the shared screen box (PR 109), with flows
+  // and checks the owner records (PR 119), and with lanes, the routes side by side and citations (397 KB before them,
+  // 415 KB after), with the phase graph (about 450 KiB), and with a skill read by meaning, its scripts by their exits, the
+  // fates counted and live links (464 KB before them, 480 KB after): it catches a part carried twice.
+  assert.ok(besides <= 480 * 1024, `the themed page carries ${besides} bytes besides its code`);
   // 30 files, each changed in five hunks of three context lines, four removed and six added, and three more context.
   const FILES = 30, HUNKS = 5, lines = [], blocks = [];
   const source = (f, i, side) => `  const ${side}${f}_${i} = compute(${i}, "text ${f}", { mode: ${i % 3} });`;
@@ -274,4 +344,185 @@ test("the page carries its runtime, its styles, its catalog and each row's code 
   }
   assert.equal(rows, FILES * HUNKS * 16);
   assert.ok((markup - code) / rows <= 130, `${((markup - code) / rows).toFixed(1)} bytes of markup per row besides its code`);
+});
+
+test("an item sits on the blocks that name it, else on the block owning a changed line its place names, on either side; an unchanged line holds none", () => {
+  const r = structuredClone(THEMED);
+  // F1 is named by B2 though its place is a line of B1; F2's range starts on an unchanged line; the idea is at a removed line
+  r.findings[0].at = "src/invoices/archive.js:2";
+  r.findings[1].at = "src/invoices/archive.js:1-2";
+  r.ideas[0].at = "src/invoices/archive.js:3 (base)";
+  const island = islandOf(draw(r, diffText).html), on = (list, id) => list.find((x) => x.id === id).blocks;
+  assert.deepEqual(on(island.findings, "1"), [2], "a block that names a finding wins over its place");
+  assert.deepEqual(on(island.findings, "2"), [1], "a range is placed by its first changed line");
+  assert.deepEqual(on(island.ideas, "1"), [1], "a base place is placed by the removed line");
+  assert.deepEqual([island.blocks[0].findings, island.blocks[0].ideas], [["2"], ["1"]], "the block lists what sits on it");
+  r.ideas[0].at = "src/invoices/archive.js:1";
+  assert.deepEqual(on(islandOf(draw(r, diffText).html).ideas, "1"), [], "an unchanged line holds no item");
+});
+
+// Who acts at a route's steps, on the themed diff: a route of the session, the user's word, a script that returns and
+// a fresh reader; a second route of the session through the same two blocks, its last step at unchanged code; and the
+// themed route, which names no one.
+const ACTED = (() => {
+  const r = structuredClone(THEMED);
+  r.routes = [
+    { title: "A plan, its word and its check", requirements: [1], steps: [
+      { block: 1, actor: "session", role: "Plans." }, { block: 1, actor: "user", role: "Gives the word." },
+      { block: 3, actor: "session", role: "Runs the check.", findings: [1], questions: [2], confirmedBy: [{ ref: "/coverageStructured/0" }, { at: "test/archive.test.js:5", quote: "assert upper" }] },
+      { block: 2, role: "Exits 1 or 0." }, { block: 2, actor: "fresh reader", role: "Reads cold." }],
+      links: [{ from: 1, to: 2, via: "the plan" }, { from: 2, to: 3, via: "the word" }, { from: 3, to: 4, via: "the call" }, { from: 4, to: 3, via: "exit 1" }, { from: 3, to: 5, via: "the paths" }] },
+    { title: "A report", requirements: [1], steps: [
+      { block: 3, actor: "session", role: "Runs." }, { block: 1, actor: "session", role: "Reports.", via: "the result" },
+      { block: 1, actor: "user", role: "Reads the report.", via: "the report" }, { at: "src/main.js:4", quote: "print(row.code)", role: "Prints.", via: "the code" }] },
+    THEMED.routes[0]];
+  return r;
+})();
+
+test("the page carries who acts and the routes side by side: each route's lanes, each step's actor and lane, its edges and the matrix; a record that names no one carries none of it, and its page without JavaScript says nothing of it", () => {
+  const { html } = draw(ACTED, diffText), island = islandOf(html), part = (h, id) => h.match(new RegExp(`<noscript id="${id}">([\\s\\S]*?)</noscript>`))?.[1] ?? "";
+  // a step's lane is its actor when that is user, session or script, agent for any other name, and with no actor the
+  // session's in a page and a script's in code — here every file is code, the unchanged place too
+  assert.deepEqual(island.routes.map((r) => r.lanes), [true, true, false]);
+  assert.deepEqual(island.routes[0].steps.map((s) => [s.actor, s.lane]), [["session", "session"], ["user", "user"], ["session", "session"], [null, "script"], ["fresh reader", "agent"]]);
+  assert.deepEqual(island.routes[1].steps.map((s) => [s.actor, s.lane]), [["session", "session"], ["session", "session"], ["user", "user"], [null, "script"]]);
+  assert.deepEqual(island.routes[2].steps.map((s) => [s.actor, s.lane]), [[null, null], [null, null]]);
+  assert.deepEqual(island.laneOrder, ["user", "session", "agent", "script"]);
+  // the edges the flow and the lanes draw: one per link, a link back to a step on the way to it marked; or the steps in order
+  assert.deepEqual(island.routes[0].edges, [{ from: 0, to: 1, js: [0] }, { from: 1, to: 2, js: [1] }, { from: 2, to: 3, js: [2] }, { from: 3, to: 2, js: [3], back: true }, { from: 2, to: 4, js: [4] }]);
+  assert.deepEqual(island.routes[2].edges, [{ from: 0, to: 1, js: [] }]);
+  // the two routes side by side at the two blocks both take as the session's: a cell is the route's first step there,
+  // who else an edge joins to it, a return into it, what was found or asked there and whether a run confirms it
+  const cell = (step, more = {}) => ({ step, users: [], agents: [], scripts: [], back: false, items: 0, confirmed: false, ...more });
+  assert.deepEqual(island.matrix, { columns: [1, 3], rows: [
+    { route: 0, cells: [cell(0, { users: [1] }), cell(2, { users: [1], agents: [{ k: 4, name: "fresh reader" }], scripts: [3], back: true, items: 2, confirmed: true })] },
+    { route: 1, cells: [cell(1, { users: [2] }), cell(0)] }] });
+  assert.ok(part(html, "static-report").includes("Gives the word. <span class=\"muted\">Who acts: User</span>") && part(html, "static-report").includes("Reads cold. <span class=\"muted\">Who acts: fresh reader</span>"));
+  // the themed record names no one: no lanes, no actor, no matrix, and its document has no word of it
+  const plain = draw(THEMED, diffText).html, themed = islandOf(plain);
+  assert.ok(themed.routes.every((r) => r.lanes === false && r.steps.every((s) => s.actor === null && s.lane === null)));
+  assert.equal(themed.matrix, null);
+  assert.ok(!part(plain, "static-report").includes(CATALOGS.en["p.flow.actor"]));
+});
+
+// What `ground` saved beside the record: three places outside the diff cite its lines, one past the end of its file;
+// the record follows the first by an idea in its section and the third by a coverage statement naming its file.
+test("the page carries the places outside the diff that cite its lines, each with the block that owns the cited line and its place in the diff, and whether the record follows it; the page without JavaScript lists them", () => {
+  const dir = fs.mkdtempSync(`${run}/cited-`);
+  for (const name of ["before.png", "after.png"]) fs.copyFileSync(`${run}/${name}`, `${dir}/${name}`);
+  fs.writeFileSync(`${dir}/ground.json`, JSON.stringify({ diff_sha256: THEMED.diff.sha256, repo: "/nowhere", candidates: [], citations_more: 2, citations: [
+    { at: "docs/ledger.md:12", cites: "src/invoices/archive.js:4", quote: "E1 cites src/invoices/archive.js:4", in: [10, 14] },
+    { at: "docs/ledger.md:30", cites: "test/outputs.test.js:20", quote: "E2 cites test/outputs.test.js:20", in: [28, 32], beyond: true },
+    { at: "notes/old.md:3", cites: "test/archive.test.js:2-3", quote: "the test at test/archive.test.js:2-3" }] }));
+  const record = structuredClone(THEMED);
+  record.ideas.push({ title: "Follow the ledger", at: "docs/ledger.md:11", text: "E1." });
+  record.coverageStructured.push({ kind: "read", text: "`notes/old.md` holds old notes; their citations were not followed.", sources: [{ at: "notes/old.md:1", quote: "old" }] });
+  // report.mjs hands the model what check read from ground.json
+  const files = parseDiff(diffText), { errors, owner, ground } = check(record, files, dir);
+  assert.deepEqual(errors, []);
+  const html = page(record, files, { ...modelOf(record, files, owner, dir), ground }), g = islandOf(html).ground.citations, at = (p) => files.findIndex((f) => f.path === p);
+  assert.deepEqual([g.found, g.files, g.beyond, g.more], [3, 2, 1, 2]);
+  assert.deepEqual(g.list.map(({ at: a, block, place, followed, beyond }) => ({ at: a, block, place, followed, beyond })), [
+    { at: "docs/ledger.md:12", block: 1, place: { text: "src/invoices/archive.js:4", file: at("src/invoices/archive.js"), line: 4, end: 4, base: false }, followed: true, beyond: false },
+    { at: "docs/ledger.md:30", block: null, place: { text: "test/outputs.test.js:20", file: at("test/outputs.test.js"), line: 20, end: 20, base: false }, followed: false, beyond: true },
+    { at: "notes/old.md:3", block: 2, place: { text: "test/archive.test.js:2-3", file: at("test/archive.test.js"), line: 2, end: 3, base: false }, followed: true, beyond: false }]);
+  const details = html.match(/<noscript id="static-details">([\s\S]*?)<\/noscript>/)[1];
+  assert.ok(details.includes("Cited from outside the diff: 3 places · 2 files · 1 past the end of a file · 1 not followed by the record"), "the document does not count the citations");
+  assert.ok(details.includes("<code>docs/ledger.md:30</code> → <code>test/outputs.test.js:20</code> (past the end of its file) · not followed: E2 cites"), "the document does not list a citation past a file's end");
+  // with no ground.json there is nothing to list
+  assert.equal(islandOf(draw(THEMED, diffText).html).ground, null);
+});
+
+test("a continuation compares only unique route titles, with each record's own source and revision", () => {
+  const before = structuredClone(ACTED), current = structuredClone(ACTED);
+  before.passport.head = "old-head"; current.passport.head = "new-head";
+  const oldDiff = diffText.replace(/^\+([^+].*)$/m, "+$1 // previous");
+  assert.notEqual(oldDiff, diffText);
+  before.diff.sha256 = createHash("sha256").update(oldDiff).digest("hex");
+  before.routes[0].steps[0].role = "Old action"; current.routes[0].steps[0].role = "New action";
+  before.routes[1].title = "Repeated"; before.routes.push(structuredClone(before.routes[1]));
+  current.routes[1].title = "Repeated";
+  const dir = `${run}/route-comparison`; fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(`${dir}/source.diff`, oldDiff);
+  const bytes = JSON.stringify(before); fs.writeFileSync(`${dir}/before.json`, bytes);
+  current.previous = { record: "before.json", sha256: createHash("sha256").update(bytes).digest("hex") };
+  // Render directly: the duplicated route is intentional and exercises ambiguous identity.
+  const files = parseDiff(diffText), base = check(ACTED, files, run), model = modelOf(current, files, base.owner, dir);
+  const data = islandOf(page(current, files, model, { directory: dir }));
+  assert.deepEqual(data.comparison.pairs.slice(0, 2), [{ current: 0, previous: 0 }, { current: 1, previous: null }]);
+  assert.equal(data.comparison.pairs.filter((p) => p.previous === 1 || p.previous === 3).length, 2);
+  assert.equal(data.comparison.before.revision, "old-head"); assert.equal(data.comparison.now.revision, "new-head");
+  assert.equal(data.comparison.before.routes[0].steps[0].role, "Old action");
+  assert.equal(data.comparison.now.routes[0].steps[0].role, "New action");
+  assert.ok(data.comparison.before.routes[0].steps[0].lines.some((line) => line.includes("// previous")));
+  assert.ok(data.comparison.now.routes[0].steps[0].lines.every((line) => !line.includes("// previous")));
+  const invalid = structuredClone(before); invalid.routes[0].steps[0].block = 999;
+  const invalidBytes = JSON.stringify(invalid); fs.writeFileSync(`${dir}/before.json`, invalidBytes);
+  current.previous.sha256 = createHash("sha256").update(invalidBytes).digest("hex");
+  assert.equal(islandOf(page(current, files, model, { directory: dir })).comparison, null, "an invalid old route does not break the current report");
+  fs.writeFileSync(`${dir}/before.json`, bytes); current.previous.sha256 = createHash("sha256").update(bytes).digest("hex");
+  fs.writeFileSync(`${dir}/source.diff`, diffText);
+  assert.equal(islandOf(page(current, files, model, { directory: dir })).comparison, null, "a changed previous diff is not used");
+  current.previous.sha256 = "0".repeat(64);
+  assert.equal(islandOf(page(current, files, model, { directory: dir })).comparison, null);
+  delete current.previous;
+  assert.equal(islandOf(page(current, files, model, { directory: dir })).comparison, null);
+});
+
+test("a continuation pairs retitled routes by unique prefix and lists removed previous routes in the document", () => {
+  const before = structuredClone(ACTED), current = structuredClone(ACTED);
+  before.passport.head = "old-head"; current.passport.head = "new-head";
+  before.routes[0].title = "Create: rewrite a whole skill";
+  current.routes[0].title = "Create — new skill or rewrite";
+  before.routes[1].title = "Removed route";
+  current.routes.splice(1, 1);
+  const dir = `${run}/route-prefix-comparison`; fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(`${dir}/source.diff`, diffText);
+  const bytes = JSON.stringify(before); fs.writeFileSync(`${dir}/before.json`, bytes);
+  current.previous = { record: "before.json", sha256: createHash("sha256").update(bytes).digest("hex") };
+  const files = parseDiff(diffText), base = check(current, files, run), model = modelOf(current, files, base.owner, dir);
+  const html = page(current, files, model, { directory: dir }), data = islandOf(html);
+  assert.deepEqual(data.comparison.pairs[0], { current: 0, previous: 0, by: "prefix" });
+  assert.ok(data.comparison.pairs.some((p) => p.previous === 1 && p.current === null));
+  const report = html.match(/<noscript id="static-report">([\s\S]*?)<\/noscript>/)[1];
+  assert.ok(report.includes("Removed route") && report.includes("matched by route name"));
+});
+
+test("skill reviews collapse followed research/ citations into folder summaries while keeping active, unfollowed and past-end citations", () => {
+  const skillDiff = [
+    "diff --git a/skills/demo/SKILL.md b/skills/demo/SKILL.md",
+    "new file mode 100644",
+    "--- /dev/null",
+    "+++ b/skills/demo/SKILL.md",
+    "@@ -0,0 +1,2 @@",
+    "+# Demo",
+    "+Run it.",
+    ""
+  ].join("\n");
+  const skillRecord = {
+    title: "Demo skill", range: "all-added", language: "en",
+    diff: { file: "demo.diff", sha256: createHash("sha256").update(skillDiff).digest("hex") },
+    change: { goal: "Demo.", parts: ["One page."], sources: ["task"] }, verdict: "Keep.", now: "One page.", target: "One page.", recommendation: "Keep.",
+    requirements: [{ id: 1, text: "Demo runs.", source: "task", met: "read", sources: [{ at: "task", quote: "demo" }] }],
+    blocks: [{ path: "skills/demo/SKILL.md", added: "1-2", does: "Runs demo.", serves: [1], verdict: "keep" }],
+    findings: [], questions: [], challenges: [], coverage: "Read.",
+    coverageStructured: [{ kind: "read", text: "Covered `plugins/demo/research/`.", sources: [{ at: "task", quote: "demo" }] }]
+  };
+  const dir = fs.mkdtempSync(`${run}/skill-cited-`);
+  fs.writeFileSync(`${dir}/demo.diff`, skillDiff);
+  fs.writeFileSync(`${dir}/ground.json`, JSON.stringify({
+    diff_sha256: skillRecord.diff.sha256, repo: "/nowhere", candidates: [], citations_more: 0,
+    citations: [
+      { at: "plugins/demo/ISSUES.md:5", cites: "skills/demo/SKILL.md:1", quote: "active issue" },
+      { at: "plugins/demo/research/2026-11-30-run/notes.md:10", cites: "skills/demo/SKILL.md:1", quote: "followed research" },
+      { at: "plugins/demo/research/2026-11-30-run/old.md:12", cites: "skills/demo/SKILL.md:99", quote: "past end research", beyond: true, lines: 2 }
+    ]
+  }));
+  const files = parseDiff(skillDiff), { errors, owner, ground } = check(skillRecord, files, dir);
+  assert.deepEqual(errors, []);
+  const html = page(skillRecord, files, { ...modelOf(skillRecord, files, owner, dir), ground }), island = islandOf(html);
+  assert.equal(island.skill, true);
+  assert.ok(html.includes("<title>Skill review: Demo skill</title>"));
+  assert.deepEqual(island.ground.citations.list.map((c) => c.at), ["plugins/demo/ISSUES.md:5", "plugins/demo/research/2026-11-30-run/old.md:12"]);
+  assert.deepEqual(island.ground.citations.archived, [{ dir: "plugins/demo/research/2026-11-30-run", places: 1, files: 1 }]);
 });

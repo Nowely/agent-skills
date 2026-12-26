@@ -1,6 +1,5 @@
 #!/usr/bin/env node
-// Does a skill keep the mechanical rules its hosts apply to it? The reason for each rule is in the budgets table
-// of ../references/structure.md; this file owns the numbers and the checks.
+// Does a skill keep the mechanical rules its hosts apply to it? This file owns the numbers and the checks.
 //
 //   node check.mjs <skill-directory> [<skill-directory> ...] [--installed <directory>]
 //   node check.mjs <directory> --against <base> [--dispositions <file>]     was a line lost? (see `preserved`)
@@ -93,6 +92,8 @@ export function frontmatter(file) {
 }
 
 function scalar(raw, line) {
+  // A plain null or a comment in place of a value leaves the field without text.
+  if (raw.startsWith("#") || /^(?:~|null|Null|NULL)$/.test(raw)) return null;
   if (raw.startsWith('"')) {
     try { return JSON.parse(raw); } catch { throw new Error(`line ${line}: unsupported double-quoted scalar`); }
   }
@@ -138,11 +139,14 @@ export function targets(file) {
   return found;
 }
 
+// Capture only the destination. A quoted or parenthesized title belongs to the link, outside its path and anchor.
+const LINK_DESTINATION = /\]\(([^)\s]*)(?:[ \t]+(?:"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|\((?:[^()\\\n]|\\.)*\)))?[ \t]*\)/g;
+
 // Every inline link that is not a URL: its target as written, its line, and the path it names.
 export function links(file) {
   const text = prose(read(file));
-  return [...text.matchAll(/\]\(([^)\s]+)\)/g)]
-    .filter(([, target]) => !/^[a-z][a-z0-9+.-]*:/i.test(target))
+  return [...text.matchAll(LINK_DESTINATION)]
+    .filter(([, target]) => target && !/^[a-z][a-z0-9+.-]*:/i.test(target))
     .map((m) => {
       const [path_, anchor] = m[1].split("#");
       let dest = file;
@@ -270,11 +274,12 @@ export function rules(skills, rel = (p) => p) {
 //
 // A line of a Markdown file under `dir` at `base` is carried when its text, with white space, backticks,
 // asterisks and table bars collapsed, link destinations dropped and case folded, still stands somewhere in the
-// Markdown now under `dir`, and inside the folders beside it that hold a SKILL.md when `dir` is a skill: re-wrapping, a move to another file and
-// a changed link destination therefore list nothing. Not held to it: a line of 12 characters or fewer once
-// collapsed (a rule, a short heading), and a line that is only links (a contents list). A line that differs from
-// what stands in its own file by one misspelt word is carried too: one letter added, dropped, changed or swapped
-// with its neighbour, in a word of four letters or more that the files no longer hold anywhere. A real word
+// Markdown now under `dir` or in a page its skills link inside the installed folders; a sibling skill's page that
+// no such link reaches carries nothing. Re-wrapping, a move to another file and a changed link destination
+// therefore list nothing. Not held to it: a line of 12 characters or fewer once collapsed (a rule, a short
+// heading), and a line that is only links (a contents list). A line that differs from what stands in its own
+// file by one misspelt word is carried too: one letter added, dropped, changed or swapped with its neighbour,
+// in a word of four letters or more that the files no longer hold anywhere. A real word
 // changed into its neighbour (`affect`, `effect`) passes that test only when the old word was the last of its
 // kind in the tree; the quality read is what catches it.
 //
@@ -289,20 +294,20 @@ export function rules(skills, rel = (p) => p) {
 //   moved   | <file>:<line> | <file>:<line> | <the words that carry it now>
 //   retired | <file>:<line> | <file>:<line> | <the user's words that retire it>
 //
-// The first place is the candidate's, as printed. The second is where the quote stands, within five lines from
-// the one named: for `moved` a carrying file, by a path relative to `dir`, and the quote shares a
+// The first place is the candidate's, as printed. The second is where the quote stands, on the named line or
+// the four after it: for `moved` a carrying file, by a path relative to `dir`, and the quote shares a
 // word of four letters or more with the lost line; for `retired` a file outside `dir` that holds the user's
 // messages, by a path relative to the dispositions file. `#` starts a comment line.
 //
 // A lost line may take several `moved` lines, one for each place a part of it went, and together they must
 // carry it: cut at each table bar, semicolon and sentence end, every part of the lost line that has a word of
 // four letters or more outside its code spans shares such a word with one of the quotes. A `retired` line
-// answers the whole line. So a row that held two facts is not answered by the place of one. A code span is left
-// out because a copy that contradicted its owner is answered with the owner's line, whose value differs; a bold
-// run is left out because it names a step or a term, and a step renamed has lost no fact. The
-// script cannot tell whether a quote still says what the lost line said, whether two facts inside one part both
-// went somewhere, nor whether the messages file is the user's.
-const collapse = (s) => s.replace(/\]\([^)\s]*\)/g, "]").replace(/[\s`*|]+/g, " ").trim().toLowerCase();
+// answers the whole line. So a row that held two facts is not answered by the place of one. Code spans and bold
+// runs are left out as a Pareto mechanical filter (short identifiers and renamed headings); semantic equivalence
+// and changed values are verified by the dispositions reader of step 7. The script cannot tell whether a quote still
+// says what the lost line said, whether two facts inside one part both went somewhere, nor whether the messages file
+// is the user's.
+const collapse = (s) => s.replace(LINK_DESTINATION, "]").replace(/[\s`*|]+/g, " ").trim().toLowerCase();
 const onlyLinks = (line) => !/[\p{L}\p{N}]/u.test(line.replace(/\[[^\]]*\]\([^)]*\)/g, ""));
 const WORD = /[\p{L}][\p{L}'’-]*/gu;
 const longWords = (s) => new Set((collapse(s).match(WORD) ?? []).filter((w) => w.length >= 4));
@@ -376,13 +381,14 @@ export function preserved(dir, base, dispositions, { installed, makeSkill = skil
   const within = (outer, p) => p === outer || inside(outer, p);
   // A copy from before the edit that lies inside what is checked, and the dispositions file, are not the files now.
   const apart = [isBaseDir && path.resolve(base), dispositions && path.resolve(dispositions)].filter(Boolean);
-  // The files now are the checked skill's, and those inside a folder beside it (or inside it, for a folder of
-  // skills) that holds a SKILL.md; a loose Markdown file carries no line.
+  // The files now are the checked skill's, or, for a folder of skills, those of each folder inside it that holds a
+  // SKILL.md, and the pages they link inside the installed folders; a sibling skill's page that no such link
+  // reaches, and any other Markdown file, carry no line.
   const near = (top) => fs.readdirSync(top, { withFileTypes: true })
     .filter((f) => f.isDirectory() && fs.existsSync(path.join(top, f.name, "SKILL.md"))).map((f) => path.join(top, f.name));
   const excluded = (f) => Boolean(f) && apart.some((a) => within(a, f)
     || (fs.existsSync(a) && fs.existsSync(f) && within(fs.realpathSync(a), fs.realpathSync(f))));
-  const roots = (isSkill ? [root, ...near(path.dirname(root))] : near(root))
+  const roots = (isSkill ? [root] : near(root))
     .filter((dir) => !excluded(dir) && (!installed || contained(path.resolve(installed), dir))
       && contained(dir, path.join(dir, "SKILL.md")));
   const shared = roots.flatMap((dir) => held(makeSkill(dir, { installed }), excluded));
@@ -399,14 +405,15 @@ export function preserved(dir, base, dispositions, { installed, makeSkill = skil
     if (answer.kind === "moved" && isBaseDir && (within(path.resolve(base), place)
       || (fs.existsSync(place) && contained(path.resolve(base), place)))) return "the place is in the copy from before the edit";
     if (answer.kind === "moved" && !files.includes(place)) return "the place is not a Markdown file that carries a line now";
+    if (answer.kind === "retired" && excluded(place)) return "the user's words cannot come from the before-edit copy or the dispositions file";
     const window = fs.existsSync(place) && fs.statSync(place).isFile()
       ? collapse(read(place).split("\n").slice(answer.line - 1, answer.line + 4).join("\n")) : null;
     const shared = [...longWords(line)].some((w) => longWords(answer.quote).has(w));
     return window === null ? `${answer.file} is not a file`
       : quote.length <= 12 ? "the quote is too short to find"
-      : !stands(window, quote) ? `the quote is not at ${answer.file}:${answer.line}; copy it from within five lines of that line`
+      : !stands(window, quote) ? `the quote is not at ${answer.file}:${answer.line}; copy it from the named line or the four after it`
       : answer.kind === "moved" && longWords(line).size && !shared ? "the quote shares no word with the lost line"
-      : answer.kind === "retired" && within(root, place) ? "the user's words must stand outside the directory checked"
+      : answer.kind === "retired" && (within(root, place) || (fs.existsSync(place) && within(fs.realpathSync(root), fs.realpathSync(place)))) ? "the user's words must stand outside the directory checked"
       : null;
   };
   const lost = [], answered = [];
@@ -456,6 +463,7 @@ export function main({ check = rules, makeSkill = skillAt, describe = room } = {
   const unknown = dirs.find((d) => d.startsWith("-"));
   if (unknown) usage(`${unknown} is not an option; the options are --against, --dispositions and --installed`);
   if (!dirs.length) usage("no directory was named");
+  for (const dir of dirs) if (!fs.existsSync(dir)) usage(`${dir} does not exist`);
   if ("installed" in option) {
     option.installed = path.resolve(option.installed);
     if (!fs.existsSync(option.installed) || !fs.statSync(option.installed).isDirectory()) usage("--installed must name an existing directory");
@@ -463,7 +471,6 @@ export function main({ check = rules, makeSkill = skillAt, describe = room } = {
   }
   if ("against" in option) {
     if (dirs.length !== 1) usage(`--against takes one directory, and ${dirs.length} were named: ${dirs.join(", ")}`);
-    if (!fs.existsSync(dirs[0])) usage(`${dirs[0]} does not exist`);
     let result;
     try { result = preserved(dirs[0], option.against, option.dispositions, { installed: option.installed, makeSkill }); }
     catch (error) { usage(error.message); }
@@ -478,18 +485,15 @@ export function main({ check = rules, makeSkill = skillAt, describe = room } = {
     if (lost.length) console.log(`      Answer each line above in ${file ?? "a file named after --dispositions"}. Do the first of these that is true:
       - its facts are still stated, in other words or another file: fill one printed \`moved\` line for each place
         a fact of it went, with that place and words copied from it, not your own. A line that held two facts
-        takes two. A copy that contradicted the file that owns the fact takes the owning file's line: the owning
-        file's value stands, and another value takes the user's words that name it. A fact that went to another
-        file keeps a link from the page it left.
+        takes two. A fact that went to another file keeps a link from the page it left.
       - the user's own words ask for it to go: answer it with
         retired | <the same first place> | <file>:<line of the user's saved message> | <the user's words>
-        A reply that leaves the choice to you names no line and no value: the owning file's value stays, and
-        a fact's removal goes back to the user as a question that names the fact.
       - neither: put the line back, or move it to the file that owns the fact.
       A line of that file that starts with # is a note. Your own judgement that a fact is not needed retires nothing.`);
-    console.log(`${lost.length ? "FAIL" : "ok  "}  ${dirs[0]} against ${option.against}: ${lost.length} line(s) lost, `
+    const failed = lost.length || problems.length;
+    console.log(`${failed ? "FAIL" : "ok  "}  ${dirs[0]} against ${option.against}: ${lost.length} line(s) lost, `
       + `${answered.length} answered by a disposition`);
-    process.exit(lost.length || problems.length ? 1 : 0);
+    process.exit(failed ? 1 : 0);
   }
   if ("dispositions" in option) usage("--dispositions is read only with --against");
   let failed = 0;

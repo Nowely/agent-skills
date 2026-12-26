@@ -12,7 +12,7 @@ cases in a first-written and a clean form with hidden rubrics, the scripts that 
 reference that is its answer, the design context and brief), `prepare.mjs`, which renders the reference into a
 design pack and gives the implementer a directory without the answer, and `score.mjs`, which checks the result with
 the judge's own copy of the design; the run protocol is in
-[its research run](../research/2026-11-20-design-to-code/protocol.md). The `listing-card` case is a short controlled
+[its protocol](design-to-code/protocol.md). The `listing-card` case is a short controlled
 pair with its own frozen judge (visual frames, dense data, popup behaviour, the edit contract) and an arm maker:
 [its page](design-to-code/cases/listing-card/README.md). `design-to-code.test.mjs` checks the skill's
 `core.mjs` without a browser and plants defects in the offer card to see the check find them; its browser cases need
@@ -38,7 +38,7 @@ node evals/run-all.mjs        # every suite, one per core at a time, longest fir
 node evals/cli.test.mjs       # one suite, when it is the thing being worked on
 ```
 
-`run-all.mjs` lists the thirty-two suites longest first: protocol, opencode, opencode-owner, agent-run, lock, worktree, conformance, cli, review-page-browser, claude, main-proxy, cleanup, swarm, prepare-feedback, capture-check, fidelity, package, agent-contract, orchestrate, attach-pasted, status, adapter-status, advisor, fragments, lint-draft, gate-checks, review-eval, review-report, review-decisions, review-page, design-to-code, orchestrate-live. It refuses to start when that list disagrees with the directory, so a suite nobody
+`run-all.mjs` lists the thirty-one suites longest first: protocol, opencode, opencode-owner, agent-run, lock, worktree, conformance, cli, review-page-browser, claude, main-proxy, cleanup, retro, capture-check, fidelity, package, agent-contract, orchestrate, attach-pasted, status, adapter-status, advisor, run-lock, run-workspace, skill-check, review-eval, review-report, review-decisions, review-page, design-to-code, live. It refuses to start when that list disagrees with the directory, so a suite nobody
 listed cannot go unrun. It runs as many suites at once as the machine has cores: they mostly wait on the
 driver's real timers, so a full run takes about as long as its longest suite rather than ten minutes. Each
 suite's output is printed whole when it ends. A red suite does not stop the run, so one run names every
@@ -54,14 +54,10 @@ path, signals and teardown, and `cleanup.test.mjs` what the cleanup script inven
 it drives `scripts/cleanup.mjs`, never the driver, and every fixture it plants lives under a scratch state
 directory, config directory and `TMPDIR` of its own.
 
-`fragments.test.mjs` checks the text two pages share against its one source, through `fragments.mjs`, which
-holds the fragments and regenerates their copies (`node evals/fragments.mjs --write`): the codex page's
-composition and rights sections, generated into `orchestrate/references/codex-composition.md`; the
-five-field schema file, copied inline into the orchestrate and swarm pages; the run-directory path four
-pages name. It runs before `package`, so a release run stops on drift. `capture-check.test.mjs` and
-`lint-draft.test.mjs` drive the orchestrate mode's two scripts. `gate-checks.test.mjs` runs the live gate's
-reading of a session, `lib/gate-checks.mjs`, against fixture streams, so what the paid gate concludes is
-checked on every run. `status.test.mjs` drives `scripts/status.mjs` against the fake server in each state it
+`capture-check.test.mjs` drives the shared workspace capture helper (`modules/workspace/capture-check.mjs`),
+`run-workspace.test.mjs` checks `modules/workspace/run.mjs` and the shared module contracts, and
+`orchestrate.test.mjs` checks `orchestrate`'s host-neutral boundaries, installed links and explicit invocation, the `orchestrate` handoff to `analyst`, and the absence of retired `coordinate` and old `orchestrate` machinery.
+`status.test.mjs` drives `scripts/status.mjs` against the fake server in each state it
 prints, and reads the line the codex page injects to run it.
 
 `package.test.mjs` checks the local schema generator's failure paths and explicit skip without a real CLI.
@@ -96,17 +92,14 @@ CI installs nothing and calls no model.
 authenticated home, and its opt-in live-turn case spends a real turn. Absent the binary it exits 0,
 which makes "portable behaviour passed" and "fidelity was verified" the same code — so the local
 development validation passes `--require-live` (or sets `REQUIRE_LIVE_CODEX=1`) and the skip becomes a failure.
-`orchestrate-live.test.mjs` is the second local development gate: it drives the real headless `claude` binary against
-`plugin/skills/orchestrate/SKILL.md` and `plugin/skills/advisor/SKILL.md`, spending real sessions, the
-subagents they spawn, two cheap Sonnet sessions for the activation pair, and Codex turns: one Astra turn,
-a second one when `ENTRUST_LIVE_ORCHESTRATE_DELEGATE=1` adds the delegation probe, which checks the
-`subagentThreads` of an agent that took the invitation, and the Codex agents the plans of the full-run,
-plan-critic and advisor cases choose. Its header lists the cases and what each spends. Without
-`ENTRUST_LIVE_ORCHESTRATE=1` it prints one NOT RUN line and exits 0.
+`live.test.mjs` is the second local development gate: it drives the real headless `claude` and `codex`
+binaries against Claude `model:` tagging under Opus, Codex Astra root-thread execution (plus an optional
+`ENTRUST_LIVE_DELEGATE=1` exit-5 delegation probe), and explicit `/entrust:advisor` consultation,
+continuation, pause, and resume. Without `ENTRUST_LIVE=1` it prints one NOT RUN line and exits 0.
 
 Publishing an already merged, versioned candidate reuses its recorded checks and required PR CI. It does not
 start these live gates, another offline run, a protocol upgrade or a new review; see
-[RELEASING.md](../../../RELEASING.md#publishing-a-merged-candidate).
+[RELEASING.md](../../../RELEASING.md#2-publish).
 
 ## Regressions for recurring findings
 
@@ -114,23 +107,16 @@ A finding that came back after a page sentence was written for it gets a regress
 behaviour: offline, where a script owns the behaviour, and in the live gate, where only a session shows it.
 The page suites check what a coordinator or a tool reads off a page, such as its frontmatter, command lines
 and links; they do not pin its prose sentence by sentence, and no page check is the only check on a recurring
-finding. The index below is the offline half, for the findings of #15 and #16 fixed on 2026-09-27; the live
-half is the header of `orchestrate-live.test.mjs`, beside the cases it names. A case added is not a case run:
-the offline ones run on every `run-all`, the live ones only when the owner arms the gate. All nine live cases
-ran on 2026-09-28 over the fix run's tree; the gate's header says how each ended, and the research run
-`plugins/entrust/research/2026-09-27-field-audit-triage/rounds.md` holds the record.
+finding. The index below is the offline half; the live half is `live.test.mjs` (`ENTRUST_LIVE=1`).
 
 | Finding | What recurred | The regression |
 | --- | --- | --- |
 | F9, F10 | checks flooding the context; a `\| tail` turning a failing suite into exit 0 | `capture-check.test.mjs`: a 100,000-line flood, the masked pipeline beside its control, a compiler's error list, a signal, a SIGTERM to the runner |
 | F15, F21 | "bounded" never a number, and inline work never priced | `capture-check.test.mjs`: the ledger refuses a second command on one question, and `--summary` totals what the runner showed |
-| F16, P13b | machinery, walls and unsupported success in what the user reads | `lint-draft.test.mjs`: the shapes #15 recorded red, their false positives green |
-| F20a | agents missing from the answer, or named by an id alone | `lint-draft.test.mjs`: every agent in `--agents` named by model and id |
-| F18, P5, P12b | the codex page loaded for every plan; hand copies of shared text drifting | `fragments.test.mjs`: the copies against their sources, and a mutation per fragment |
+| F18, P5, P12b | the codex page loaded for every plan; hand copies of shared text drifting | `agent-contract.test.mjs` and `orchestrate.test.mjs`: shared launcher/protocol single-source paths (`modules/adapter/`), host-neutrality, and cross-page relay parity |
 | F11, F19, P10a | writes outside the writable roots; daemons that crash in the sandbox | `cli.test.mjs`: the thread's developer instructions name the effective writable roots and the staged-input rule |
 | F14, P9b | agents launched that the plan never listed | `agent-run.test.mjs`: `--new` refuses an id the registered plan lacks until an explicit amendment; `cleanup.test.mjs`: the plan file is a run's own |
 | P11a | returns past their size | `cli.test.mjs`: `maxLength` and `maxItems` spend the corrective turn and keep the overflow |
-| every live case | the gate misreading a session | `gate-checks.test.mjs`: each check the gate makes, on a session that should pass and one that should not |
 
 Two recurring findings have no regression here, on purpose. F7, waiting on a background agent, was fixed on
 main before this round, by the completion-notification rule; the headless-foreground assertion in the gate's

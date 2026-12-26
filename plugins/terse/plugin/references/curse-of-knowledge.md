@@ -21,8 +21,8 @@ Every "obviously", "simply" or "just" hides a prerequisite.
 
 ## Provenance
 
-The fifteen lines above are reproduced byte for byte from `PART 3` of the prompt that was measured, kept
-at `plugins/terse/research/2026-09-10-chain/chain-source-prompt.txt` in this repository. Their SHA-256 is
+The fifteen lines above are reproduced byte for byte from `PART 3` of the prompt that was measured, archived
+at `plugins/terse/research/2026-09-10-chain/chain-source-prompt.txt` (git commit `e9c9038`). Their SHA-256 is
 `fac7a93b1e7e8a5cc71beda90ee0c0f6626a2a4499b366eb50ed48c87ebe2409`, computed over the block alone and not
 over this file.
 

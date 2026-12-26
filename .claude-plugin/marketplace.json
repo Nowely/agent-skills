@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "entrust",
-      "description": "Orchestrate subagents in Claude Code or Codex: agree a plan, delegate scoped tasks, verify independently and synthesise attributable results. Adapters run external Codex agents with per-call rights, evidence gates and receipts, external Claude agents through `claude -p`, and external workers or coordinators through the selected model-family adapter; helpers review a change, clean up, advise, run swarms and turn your sessions into feedback on a skill.",
+      "description": "Coordinate subagents in Claude Code or Codex: agree a plan, delegate scoped tasks, verify independently and synthesise attributable results. Shared adapter and workspace modules drive external Codex agents with per-call rights, evidence gates and receipts, external Claude agents through `claude -p`, OpenCode workers, and Claude-hosted `proxy` sessions; helpers cover task analysis and contract framing (`analyst`), iterative architecture exploration and experiments (`architect`), code/skill review, UI design-to-code, skill R&D, session retrospectives (`retro`), advisor, and cleanup.",
       "author": {
         "name": "Nowely"
       },
@@ -17,7 +17,7 @@
     },
     {
       "name": "terse",
-      "description": "Three skills you invoke to assess and improve a standalone text: `audit` measures it, `rethink` agrees its shape, and `rewrite` writes it. `clarity` is reader-side guidance the assistant may choose while writing an answer, plan, commit, PR, comment, message, or agent brief; it starts no agents. The deep skills use agents, work in a run directory and ask before applying a text to your files.",
+      "description": "Three skills you invoke to assess and improve a standalone text: `audit` measures it, `rethink` agrees its shape, and `rewrite` writes it. `clarity` is reader-side guidance you invoke explicitly while writing an answer, plan, commit, PR, comment, message, or agent brief; it starts no agents. The deep skills use agents, work in a run directory and ask before applying a text to your files.",
       "author": {
         "name": "Nowely"
       },

@@ -11,7 +11,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
-import { EVALS, ROOT, SCRIPTS, VERSION, measured, parseCount, registry, runCases, skip, spawnNode,
+import { EVALS, ROOT, VERSION, measured, parseCount, registry, runCases, skip, spawnNode,
          summarize, tempDir } from "./lib/harness.mjs";
 
 const { cases: CASES, test } = registry();
@@ -62,11 +62,11 @@ test("marketplace.json describes the same plugin as plugin.json",
   });
 
 test("every marketplace source is a plugin's installed directory, and holds none of its working material",
-  "an install copies the whole directory an entry's source names, and `claude plugin validate` passed a source naming a directory with no plugin.json and one naming no directory at all (2026-09-26): a source one level too high installs nothing, and one that holds the suites, the research, the ledger, the changelog or the protocol schemas ships them to every user",
+  "an install copies the whole directory an entry's source names, and `claude plugin validate` passed a source naming a directory with no plugin.json and one naming no directory at all (2026-09-26): a source one level too high installs nothing, and one that holds the suites, the research, the ledger, the changelog, the decisions or the protocol schemas ships them to every user",
   () => {
     if (!fs.existsSync(CATALOGUE)) return skip("no marketplace above this tree, so there are no sources to resolve");
     const top = path.dirname(path.dirname(CATALOGUE));
-    const WORKING = ["evals", "research", "ISSUES.md", "CHANGELOG.md"];
+    const WORKING = ["AGENTS.md", "DESIGN.md", "evals", "research", "decisions", "ISSUES.md", "CHANGELOG.md", "DECISIONS.md"];
     const problems = [];
     const entries = JSON.parse(fs.readFileSync(CATALOGUE, "utf8")).plugins ?? [];
     for (const e of entries) {
@@ -121,6 +121,7 @@ test("no skill page names a Codex model by its version",
       }
     };
     walk("skills");
+    walk("modules");
     const hits = pages.flatMap((rel) => read(rel).split("\n").map((l, i) => [rel, i + 1, l]))
       .filter(([, , l]) => /\bgpt-\d/.test(l)).map(([rel, n, l]) => `${rel}:${n}: ${l.trim().slice(0, 80)}`);
     return pages.length > 0 && hits.length === 0 || `a page names a versioned model: ${hits.join("; ") || "no pages found"}`;
@@ -145,43 +146,56 @@ test("every file the plugin needs to run is in the payload",
   "an install is a copy of this tree: a file left untracked is a file the user does not get, and the failure lands at delegation time as exit 90 or a missing reference",
   () => {
     if (!hasRepo) return skip("no git repository here; what an install carries is decided in the checkout it was cut from");
-    // The fixed entries are the files no directory listing yields; skill pages and scripts come from
-    // the tree itself, so a file created and never `git add`ed is caught here rather than at a
-    // user's install.
-    const under = (rel) => fs.readdirSync(path.join(ROOT, rel)).filter((f) => f.endsWith(".mjs")).map((f) => `${rel}/${f}`);
+    // Fixed contract anchors at the root, plus recursive discovery across every skill's scripts,
+    // schemas, Codex invocation policy, shared modules, and plugin agents so newly added files are covered on day one.
+    const walk = (relDir, pred) => {
+      const abs = path.join(ROOT, relDir);
+      if (!fs.existsSync(abs)) return [];
+      const out = [];
+      for (const e of fs.readdirSync(abs, { withFileTypes: true })) {
+        const rel = `${relDir}/${e.name}`;
+        if (e.isDirectory()) out.push(...walk(rel, pred));
+        else if (pred(e.name)) out.push(rel);
+      }
+      return out.sort();
+    };
+    const skillDirs = fs.readdirSync(path.join(ROOT, "skills"), { withFileTypes: true })
+      .filter((d) => d.isDirectory()).map((d) => `skills/${d.name}`).sort();
+    const modulePages = walk("modules", (n) => n.endsWith(".md"));
     const required = [
       ".claude-plugin/plugin.json",
-      "skills/codex/schemas/review-output.schema.json",
-      "skills/orchestrate/schemas/five-fields.schema.json",
+      "package.json",
       "skills/claude/adapter.json", "skills/codex/adapter.json", "skills/opencode/adapter.json",
       "LICENSE", "README.md",
       ...skillPages,
-      ...under(path.relative(ROOT, SCRIPTS)),
-      ...under("skills/claude/scripts"), ...under("skills/swarm/scripts"), ...under("skills/cleanup/scripts"),
-      ...under("skills/orchestrate/scripts"), ...under("skills/prepare-feedback/scripts"),
-      ...under("skills/review/scripts"), ...under("skills/design-to-code/scripts"),
+      ...skillDirs.flatMap((dir) => [
+        ...walk(`${dir}/scripts`, (n) => /\.(mjs|js|css)$/.test(n)),
+        ...walk(`${dir}/schemas`, (n) => n.endsWith(".json")),
+        ...(fs.existsSync(path.join(ROOT, dir, "agents/openai.yaml")) ? [`${dir}/agents/openai.yaml`] : []),
+      ]),
+      ...walk("modules", (n) => /\.(mjs|json|md)$/.test(n)),
+      ...walk("agents", (n) => n.endsWith(".md")),
     ];
     // The suites are not in that list: they sit beside ROOT, and what installs is ROOT alone.
     const have = new Set(tracked ?? []);
     const missing = required.filter((f) => !have.has(f));
-    // Every reference a SKILL.md sends the reader to, resolved rather than listed here: a new one is
-    // covered the moment it is linked, and a link to a file nobody committed is caught before release.
-    // Every page, because orchestrate's whole mechanism is a link into the sibling.
-    const linked = skillPages.flatMap((page) => [...read(page).matchAll(/\[[^\]]*\]\(([^)\s]+)\)/g)]
+    // Every reference a SKILL.md or shared module page sends the reader to, resolved rather than listed here:
+    // a new one is covered the moment it is linked, and a link to a file nobody committed is caught before release.
+    const linked = [...skillPages, ...modulePages].flatMap((page) => [...read(page).matchAll(/\[[^\]]*\]\(([^)\s]+)\)/g)]
       .map((m) => m[1].split("#")[0])
       .filter((t) => t && !/^[a-z]+:/.test(t))                     // an external URL is not part of the payload
       .map((t) => path.relative(ROOT, path.resolve(path.dirname(path.join(ROOT, page)), t)).split(path.sep).join("/")));
     const dangling = [...new Set(linked)].filter((f) => !have.has(f));
     const problems = [];
     if (missing.length) problems.push(`not tracked, so not shipped: ${missing.join(", ")}`);
-    if (dangling.length) problems.push(`SKILL.md links to files the payload does not carry: ${dangling.join(", ")}`);
+    if (dangling.length) problems.push(`SKILL.md or module page links to files the payload does not carry: ${dangling.join(", ")}`);
     return problems.length === 0 || problems.join("; ");
   });
 
 test("the shipped five-field schema is strict and carries the default size caps",
-  "an orchestrated return gets one installed contract, with local limits the driver can enforce",
+  "a coordinated return gets one installed contract, with local limits the driver can enforce",
   () => {
-    const file = path.join(ROOT, "skills/orchestrate/schemas/five-fields.schema.json");
+    const file = path.join(ROOT, "modules/adapter/five-fields.schema.json");
     const s = JSON.parse(fs.readFileSync(file, "utf8"));
     const names = ["status", "result", "evidence", "artifacts", "open"];
     if (s.type !== "object" || s.additionalProperties !== false || JSON.stringify(s.required) !== JSON.stringify(names)
@@ -193,6 +207,90 @@ test("the shipped five-field schema is strict and carries the default size caps"
       || s.properties.open.items.maxLength !== 1000) return "default caps differ";
     return names.slice(2).every((k) => s.properties[k].type === "array" && s.properties[k].items.type === "string")
       || "an array does not contain strings";
+  });
+
+test("documented module commands succeed from a sibling-symlink skill installation",
+  "linking individual skills/<name> directories side by side breaks lexical <skill-dir>/../../modules paths in Node; documented commands must resolve the physical plugin root before walking up",
+  () => {
+    // Guard against bare lexical ../../modules invocations returning in any skill or module page.
+    const bareHits = [];
+    for (const rel of [...skillPages, "modules/adapter/README.md", "modules/adapter/external.md", "modules/workspace/README.md"]) {
+      const text = read(rel);
+      if (/node\s+["']?(?:<skill-dir>|\$\{CLAUDE_SKILL_DIR\})\/\.\.\/\.\.\/modules\//.test(text)
+          || /\$\{CLAUDE_SKILL_DIR\}\/\.\.\/\.\.\/modules\//.test(text))
+        bareHits.push(rel);
+    }
+    if (bareHits.length) return `bare lexical ../../modules path found in: ${bareHits.join(", ")}`;
+
+    const base = tempDir("entrust-sibling-links-");
+    const links = path.join(base, "skills"), scratch = path.join(base, "tmp"), state = path.join(base, "state"), proj = path.join(base, "proj");
+    fs.mkdirSync(links, { recursive: true });
+    fs.mkdirSync(scratch, { recursive: true });
+    fs.mkdirSync(state, { recursive: true });
+    fs.mkdirSync(proj, { recursive: true });
+    for (const d of fs.readdirSync(path.join(ROOT, "skills"), { withFileTypes: true }).filter((e) => e.isDirectory()))
+      fs.symlinkSync(path.join(ROOT, "skills", d.name), path.join(links, d.name));
+
+    const env = { ...process.env, TMPDIR: scratch, ENTRUST_STATE_DIR: state, ENTRUST_TEMP_CONTEXT: "" };
+    const runBash = (cmd) => spawnSync("bash", ["-c", cmd], { cwd: proj, env, encoding: "utf8", timeout: 30_000 });
+    const problems = [];
+
+    // 1. cleanup/SKILL.md step 1 listing command
+    const cleanupLine = read("skills/cleanup/SKILL.md").split("\n").find((l) => l.includes("modules/workspace/run.mjs") && l.includes("cleanup.mjs"));
+    if (!cleanupLine) problems.push("cleanup/SKILL.md listing command not found");
+    else {
+      const cmd = cleanupLine.trim().replaceAll("<skill-dir>", path.join(links, "cleanup"));
+      const r = runBash(cmd);
+      if (r.status !== 0 || !/^snapshot: /m.test(r.stdout))
+        problems.push(`cleanup linked run failed (${r.status}): ${(r.stderr || r.stdout).trim().slice(0, 200)}`);
+    }
+
+    // 2. analyst/SKILL.md step 1 (latest + init)
+    const analystText = read("skills/analyst/SKILL.md");
+    const analystResolve = /PLUGIN_ROOT="\$\([^)]+\)"/.exec(analystText)?.[0];
+    if (!analystResolve) problems.push("analyst/SKILL.md lacks physical PLUGIN_ROOT resolution");
+    else {
+      const prefix = analystResolve.replaceAll("<skill-dir>", path.join(links, "analyst"));
+      const rLatest = runBash(`${prefix} && node "$PLUGIN_ROOT/modules/workspace/run.mjs" latest`);
+      const rInit = runBash(`${prefix} && node "$PLUGIN_ROOT/modules/workspace/run.mjs" init`);
+      if (rLatest.status !== 0 || !/^RUN=none$/m.test(rLatest.stdout))
+        problems.push(`analyst linked latest failed (${rLatest.status}): ${(rLatest.stderr || rLatest.stdout).trim().slice(0, 200)}`);
+      if (rInit.status !== 0 || !fs.existsSync(rInit.stdout.trim()))
+        problems.push(`analyst linked init failed (${rInit.status}): ${(rInit.stderr || rInit.stdout).trim().slice(0, 200)}`);
+    }
+
+    // 3. shared modules (adapter-status + capture-check via analyst PLUGIN_ROOT) and rnd/SKILL.md commands
+    const adapterStatus = /`([^`]*modules\/adapter\/adapter-status\.mjs[^`]*)`/.exec(read("modules/adapter/README.md"))?.[1];
+    const workspaceCheck = /`([^`]*capture-check\.mjs[^`]*)`/.exec(read("modules/workspace/README.md"))?.[1];
+    const rndRun = /`([^`]*modules\/workspace\/run\.mjs[^`]*)`/.exec(read("skills/rnd/SKILL.md"))?.[1];
+    if (!analystResolve || !adapterStatus || !workspaceCheck || !rndRun)
+      problems.push("analyst, shared module, or rnd documented commands missing");
+    else {
+      const prefix = analystResolve.replaceAll("<skill-dir>", path.join(links, "analyst"));
+      const rStatus = runBash(`${prefix} && ${adapterStatus.replaceAll("<plugin-root>", "$PLUGIN_ROOT")
+        .replace("<the adapter of the host's own provider>", "codex --skip claude --skip opencode")}`);
+      if (rStatus.status !== 0 || !/"adapters":/.test(rStatus.stdout))
+        problems.push(`analyst linked adapter-status failed (${rStatus.status}): ${(rStatus.stderr || rStatus.stdout).trim().slice(0, 200)}`);
+      const ledger = path.join(scratch, "check.jsonl");
+      const rCheck = runBash(`${prefix} && ${workspaceCheck.replaceAll("<workspace-dir>", "$PLUGIN_ROOT/modules/workspace")
+        .replace("<question>", "smoke").replace("<run>/ledgers/<id>.jsonl", ledger).replace("<command>", "printf ok")}`);
+      if (rCheck.status !== 0 || !fs.existsSync(ledger))
+        problems.push(`analyst linked capture-check failed (${rCheck.status}): ${(rCheck.stderr || rCheck.stdout).trim().slice(0, 200)}`);
+      const rRnd = runBash(`${rndRun.replaceAll("<skill-dir>", path.join(links, "rnd"))} latest`);
+      if (rRnd.status !== 0 || !/^RUN=/m.test(rRnd.stdout))
+        problems.push(`rnd linked latest failed (${rRnd.status}): ${(rRnd.stderr || rRnd.stdout).trim().slice(0, 200)}`);
+    }
+
+    // 5. codex/SKILL.md physical <plugin-root> expression resolves five-fields.schema.json and agent-run.mjs
+    const codexExpr = /`<plugin-root>` is `(\$\([^`]+\))`/.exec(read("skills/codex/SKILL.md"))?.[1];
+    if (!codexExpr) problems.push("codex/SKILL.md physical <plugin-root> expression missing");
+    else {
+      const rCodex = runBash(`P="${codexExpr.replaceAll("${CLAUDE_SKILL_DIR}", path.join(links, "codex"))}" && test -f "$P/modules/adapter/five-fields.schema.json" && node "$P/modules/adapter/agent-run.mjs" --help`);
+      if (rCodex.status !== 0)
+        problems.push(`codex linked <plugin-root> failed (${rCodex.status}): ${(rCodex.stderr || rCodex.stdout).trim().slice(0, 200)}`);
+    }
+
+    return problems.length === 0 || problems.join("; ");
   });
 
 test("no local artifact is in the payload",
@@ -395,7 +493,7 @@ test("parseCount tells a suite that ran from one that did not",
       ["\nall 74 passed, 2 skipped: a; b\n", "74 passed, 2 skipped", true],
       ["\n7 skipped (codex binary absent)\n", "7 skipped", false],
       ["\n3 skipped (codex binary absent)\nall 4 cases that ran agree\n", "4", true],
-      ["orchestrate-live: NOT RUN (set ORCHESTRATE_LIVE=1)\n", "not run", false],
+      ["live gate: NOT RUN (set ENTRUST_LIVE=1)\n", "not run", false],
       ["\n2/76 failed\n", "?", false],
       // Parseable and green-looking, having measured nothing: every case skipped, or a suite whose
       // whole inventory was empty.
@@ -422,6 +520,9 @@ test("run-all skips only conformance when explicitly requested",
     fs.copyFileSync(path.join(EVALS, "run-all.mjs"), path.join(d, "run-all.mjs"));
     fs.writeFileSync(path.join(d, "lib", "counts.mjs"),
       `export * from ${JSON.stringify(pathToFileURL(path.join(EVALS, "lib", "counts.mjs")).href)};\n`);
+    // The real lock module too, and a lock of its own: the outer run-all holds the default one.
+    fs.writeFileSync(path.join(d, "lib", "run-lock.mjs"),
+      `export * from ${JSON.stringify(pathToFileURL(path.join(EVALS, "lib", "run-lock.mjs")).href)};\n`);
     const files = fs.readdirSync(EVALS).filter((n) => n.endsWith(".test.mjs"));
     for (const f of files) {
       const script = f === "conformance.test.mjs"
@@ -429,7 +530,7 @@ test("run-all skips only conformance when explicitly requested",
         : `if (process.argv.includes("--skip-conformance")) process.exit(9); console.log("all 1 passed");\n`;
       fs.writeFileSync(path.join(d, f), script);
     }
-    const { code, out } = await spawnNode([path.join(d, "run-all.mjs"), "--skip-conformance"], { killAfterMs: 60000 }).done;
+    const { code, out } = await spawnNode([path.join(d, "run-all.mjs"), "--skip-conformance"], { env: { RUN_ALL_LOCK: path.join(d, "lock") }, killAfterMs: 60000 }).done;
     return code === 0 && out.includes(`run-all: ${files.length - 1}/${files.length} suites green, 1 not run`)
       && /conformance not run/.test(out) || `exit ${code}: ${out.trim().split("\n").at(-1)}`;
   });
@@ -444,11 +545,14 @@ test("run-all fails on a suite a signal killed",
     // would be a second parseCount that could disagree with the one being tested.
     fs.writeFileSync(path.join(d, "lib", "counts.mjs"),
       `export * from ${JSON.stringify(pathToFileURL(path.join(EVALS, "lib", "counts.mjs")).href)};\n`);
+    // The real lock module too, and a lock of its own: the outer run-all holds the default one.
+    fs.writeFileSync(path.join(d, "lib", "run-lock.mjs"),
+      `export * from ${JSON.stringify(pathToFileURL(path.join(EVALS, "lib", "run-lock.mjs")).href)};\n`);
     // run-all refuses to start unless its hand-ordered list matches the directory, so the stub tree
     // carries every suite name — each one killing itself, whichever the runner reaches first.
     for (const f of fs.readdirSync(EVALS).filter((n) => n.endsWith(".test.mjs")))
       fs.writeFileSync(path.join(d, f), `process.kill(process.pid, "SIGKILL");\n`);
-    const { code, out } = await spawnNode([path.join(d, "run-all.mjs")], { killAfterMs: 60000 }).done;
+    const { code, out } = await spawnNode([path.join(d, "run-all.mjs")], { env: { RUN_ALL_LOCK: path.join(d, "lock") }, killAfterMs: 60000 }).done;
     if (code === 0) return `run-all exited 0 on a suite that was killed: ${out.trim().split("\n").at(-1)}`;
     return /run-all: \S+ FAILED \(killed by SIG/.test(out) || `the summary does not name the signal: ${out.trim().split("\n").at(-1)}`;
   });

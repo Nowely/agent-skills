@@ -1,8 +1,8 @@
 # Listing card: a public case for a short controlled pair
 
 A rental listing card that a product renders in containers of different widths, built with a small UI kit. It is
-small enough to run in minutes and carries the kinds of misses the first real submission had
-([09-first-submission.md](../../../../research/2026-11-20-design-to-code/09-first-submission.md)):
+small enough to run in minutes and carries the kinds of misses observed in earlier UI submissions
+([workflow calibration](../../../../research/2026-12-01-workflow-interventions-null-results.md#design-to-code-numerical-loop-calibration)):
 
 - **dense data no frame draws:** long titles and addresses, six badges, six specs, a long price, the edit action;
 - **a popover state drawn once:** the deal popover, with the old price, the new price and the date;

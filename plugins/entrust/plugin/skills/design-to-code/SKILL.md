@@ -5,7 +5,7 @@ description: >-
   states. Use for design-to-code, pixel-perfect layout or adaptive frontend work. Compare the implementation with
   the supplied references and verify the affected interactions and consumers before handing it over.
 metadata:
-  version: "0.51.0"
+  version: "0.68.1"
 license: MIT
 ---
 
@@ -17,9 +17,11 @@ pack](references/pack.md#reviewing-an-implementation).
 
 ## Before building
 
+- **The contract and run workspace.** Check for an existing upstream `<run>` via `latest` (or a parent-supplied `<run>`) per [workspace](../../modules/workspace/README.md) and read `<run>/contract.md` and any linked `requirements.md` when present. Use verified facts and owner-confirmed decisions for data bounds, adaptive behavior, UI states and exclusions. At any status, open choices and proposals remain unconfirmed. Do not initialize an empty `<run>` when no contract exists. Only when multi-screen flows or product scope are still unframed, initialize `<run>` via `init` and invoke [analyst](../analyst/SKILL.md) (`Delegated` mode if running inside a subagent) before building; leave component-level missing bounds or states to the pack/review flow below.
 - **The references.** List each with its role in [`review.md`](references/review.md): a target frame, a detail of
   one, or context.
 - **The product.** Find the closest working UI (its kit components, tokens, assets) and who calls what you change.
+- **A working reference for behaviour.** Trace the named interaction to its rendered states, including any request and response it uses. Leave presentation open for states the evidence does not show.
 - **The data's limits.** Each field's longest legal value and who says so; how many entries repeat; the narrowest
   supported width and its contract or owner source. If the minimum is not stated, record it as unknown and ask; choose
   a test width from the available evidence without presenting it as a product bound. Where nothing bounds a field,

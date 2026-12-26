@@ -5,11 +5,12 @@
 //   node cleanup.mjs --list [--json]
 //   node cleanup.mjs --delete --from <listing.json> <number>...
 //
-// Removable artifacts include an orchestrate run directory and a standalone report run
-// directory, each with the run's temporary folder under <tmp>/entrust, a temporary folder there whose
-// run is gone, the folders an earlier driver kept under <state>/tmp, an agent's scratch directory, the
-// suites' scratch directories, grouped check outputs and swarm summaries, the saved conversations the
-// suites leave behind, and a write lock nobody holds any more. Cleanup snapshots are kept. Five more are REPORTED and never
+// Removable artifacts include an external run directory, inactive <run> workspaces (holding saved
+// notes or empty scratch shells), and a standalone report run directory, each with the run's temporary
+// folder under <tmp>/entrust, a temporary folder there whose run is gone, the folders an earlier driver
+// kept under <state>/tmp, an agent's scratch directory, the suites' scratch directories, grouped check
+// outputs, the saved conversations the suites leave behind, and a write lock nobody
+// holds any more. Cleanup snapshots are kept. Five more are REPORTED and never
 // touched — the driver's saved answers, managed worktrees, write locks still held or in the previous
 // shape, the shared Codex home and another copy's data directory — because another owner or retention
 // policy is responsible for each of them. Nothing here runs git.
@@ -33,7 +34,7 @@ import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { EXIT, VERSION, canonPath, dropReclaimMarker, holderAlive, holdsReclaimMarker, reclaimable,
          takeReclaimMarker } from "../../codex/scripts/driver.mjs";
-import { TEMP_KINDS, TEMP_OWNER, TEMP_CONTEXT, PATH_KEY, STATE_DIR_NAME } from "../../orchestrate/scripts/temp-dir.mjs";
+import { TEMP_KINDS, TEMP_OWNER, TEMP_CONTEXT, PATH_KEY, STATE_DIR_NAME } from "../../../modules/workspace/run.mjs";
 
 // A removal that was attempted and failed. The other three codes are the driver's own.
 const EXIT_FAILED = 1;
@@ -42,6 +43,9 @@ const EXIT_FAILED = 1;
 const SPAWN_TIMEOUT_MS = 120_000;
 
 const PLUGIN_NAME = "entrust";
+// Temp kinds retired with removed skills: excluded from generic orphan cleanup so an upgrade
+// never proposes deleting an active pre-upgrade leaf without reviving the skill or scanning its state.
+const RETIRED_TEMP_KINDS = ["swarm"];
 const RIGHTS_RE = /^codex-agent\.[A-Za-z0-9]{8}$/;            // SKILL.md's mktemp template
 const WT_RE = /^codex-[0-9a-z]+-[0-9a-f]{8}$/;             // driver.mjs's worktree names
 const EVAL_KINDS = [["entrust-test-", "the delegation tests"],
@@ -51,10 +55,9 @@ const EVAL_KINDS = [["entrust-test-", "the delegation tests"],
 // where one component ends and the next begins is not recoverable from it; the shape is therefore
 // matched against the WHOLE tail below the temp root, which is what a suite's own naming determines
 // end to end.
-//   orchestrate-live-<ISO stamp>/<n>-<case>[/scratch] — plugins/entrust/evals/orchestrate-live.test.mjs:87 builds the
-//     artifact directory as `orchestrate-live-${new Date().toISOString().replace(/[:.]/g, "-")}`,
-//     :88-89 the case directory inside it as `${n}-${slug}`, and :167-168 the git clone inside THAT
-//     as `scratch`. All 43 of this machine's answer to this shape.
+//   (entrust|orchestrate)-live-<ISO stamp>/<n>-<case>[/scratch] — live.test.mjs (and historical
+//     orchestrate-live.test.mjs) builds the artifact directory via createTempDir("evals",
+//     "entrust-live-<ISO>-"), caseDir as `${n}-${slug}`, and the git clone inside that as `scratch`.
 //   cdx-permprobe-<suffix> — Claude Code's own permission probe, which nothing in this repository
 //     writes; the shape is pinned from what it has left here (`cdx-permprobe-r8K76l`): one bare word
 //     with no separator of its own.
@@ -63,12 +66,12 @@ const EVAL_KINDS = [["entrust-test-", "the delegation tests"],
 // named `my-orchestrate-live-notes` under the temp root has neither shape, which is what keeps the
 // collision closed, and nothing outside the temp root is read at all.
 const SESSION_MARKS = [
-  [/^entrust-[A-Za-z0-9-]+-(?:run-[a-f0-9]{12}|[A-Za-z0-9-]+-[a-f0-9]{12})-evals-orchestrate-live-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z-[A-Za-z0-9]{6}-\d+-[A-Za-z0-9-]+-scratch$/,
-   "the orchestration tests"],
-  [/^entrust-evals-orchestrate-live-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z-[A-Za-z0-9]{6}-\d+-[A-Za-z0-9-]+$/,
-   "the orchestration tests"],
-  [/^orchestrate-live-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z-\d+-[A-Za-z0-9-]+$/,
-   "the orchestration tests"],
+  [/^entrust-[A-Za-z0-9-]+-(?:run-[a-f0-9]{12}|[A-Za-z0-9-]+-[a-f0-9]{12})-evals-(?:entrust|orchestrate)-live-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z-[A-Za-z0-9]{6}-\d+-[A-Za-z0-9-]+-scratch$/,
+   "the live tests"],
+  [/^entrust-evals-(?:entrust|orchestrate)-live-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z-[A-Za-z0-9]{6}-\d+-[A-Za-z0-9-]+$/,
+   "the live tests"],
+  [/^(?:entrust|orchestrate)-live-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z-\d+-[A-Za-z0-9-]+$/,
+   "the live tests"],
   [/^cdx-permprobe-[A-Za-z0-9]+$/, "a permission check"]];
 const DATADIR_RE = /^entrust-.+$/;                  // <plugin>-<marketplace>, this plugin's ids
 // The same directory under the name this plugin carried before the rename. No agent of this plugin
@@ -91,19 +94,21 @@ numbers the user chose and the file --list --json wrote, and removes a number on
 finds now is the row the listing showed — same kind, name, status, paths, identities, size and
 last-change times. Everything else is refused untouched, and the fresh listing follows.
 
-It removes orchestrate run directories and agent scratch directories of THIS project, published
-standalone report run directories, legacy runs with their temporary folders under <tmp>/entrust, the
-temporary folders there whose run is gone, the folders an earlier driver kept under <state>/tmp, the
-suites' scratch directories, the saved conversations the suites leave behind, and write locks nobody
-holds: a released lock's leftover link, an abandoned lock with its record, and a lock record no link
-names. It only REPORTS the driver's saved answers, managed worktrees and their ledger, write locks
+It removes external run directories, inactive run workspaces, and agent scratch directories of THIS
+project, published standalone report run directories, legacy runs with their temporary folders under
+<tmp>/entrust, the temporary folders there whose run is gone, the folders an earlier driver kept under
+<state>/tmp, the suites' scratch directories, the saved conversations the suites leave behind, and write
+locks nobody holds: a released lock's leftover link, an abandoned lock with its record, and a lock record
+no link names. It only REPORTS the driver's saved answers, managed worktrees and their ledger, write locks
 still held or in the previous shape, the shared Codex home, and another copy's data directory. It
 never runs git, and never removes anything it could not fully read.
 
-Check output, swarm summaries, test files and agent scratch are listed per invocation under
-<tmp>/entrust/<project>/<run>/{checks,swarm,evals,agents}. Their recorded process must be gone
-before deletion; missing or uncertain ownership keeps them. Project/run parents are never
-selected. Snapshots under <tmp>/entrust/.cleanup are listed and
+Check output, test files and agent scratch are listed per invocation under
+<tmp>/entrust/<project>/<run>/{checks,evals,agents}. Their recorded process must be gone
+before deletion; missing or uncertain ownership keeps them. Published run workspaces holding a valid
+.entrust-run.json are listed per project: empty scratch-only shells are suggested, and inactive
+workspaces with saved files are selectable by number (never suggested); unpublished/opaque parents stay
+unselectable. Snapshots under <tmp>/entrust/.cleanup are listed and
 kept because approval may still refer to them. Earlier root-level scratch is still covered.
 
 An item is in use when a live pid is recorded under it or names it: an agent's startup line, a run's
@@ -118,7 +123,7 @@ else Node's os.tmpdir(); CLAUDE_CONFIG_DIR or ~/.claude. \`ps\` decides whether 
 test suite is running, with a ${SPAWN_TIMEOUT_MS / 1000}s bound; without it every test row is kept.
 
 Exit codes: 0 everything asked for was removed; ${EXIT_FAILED} a removal was attempted and failed;
-${EXIT.USAGE} bad arguments, an unreadable or stale snapshot, or no state directory; ${EXIT.BUSY} something
+${EXIT.USAGE} bad arguments, or an unreadable or stale snapshot; ${EXIT.BUSY} something
 was refused and nothing about it was touched. ${EXIT.BUSY} outranks ${EXIT_FAILED}, which outranks 0.
 `;
 
@@ -257,10 +262,30 @@ function resolveRoots() {
   const config = process.env.CLAUDE_CONFIG_DIR || (home ? path.join(home, ".claude") : null);
   const cwd = path.resolve(process.cwd());
   const project = canonPath(cwd) ?? cwd;
+  // Match run.mjs's resolveProject(cwd) (git rev-parse --show-toplevel) without spawning git:
+  // walking upward from canonical cwd recognizes workspaces created at the repo root when cleanup
+  // runs inside a subdirectory, while never looking downward into child repositories.
+  const gitToplevel = (dir) => {
+    if (!dir) return null;
+    for (let at = dir; ; at = path.dirname(at)) {
+      if (path.basename(at) === ".git") return null;
+      const dot = path.join(at, ".git");
+      const st = statAt(dot);
+      if (!st.ok) return null;
+      if (st.value !== null && !st.value.isSymbolicLink()) {
+        if (st.value.isDirectory()) return at;
+        if (st.value.isFile() && /^gitdir:\s*\S+/m.test(textAt(dot).value ?? "")) return at;
+      }
+      if (path.dirname(at) === at) return null;
+    }
+  };
+  const workspaceProject = gitToplevel(project) ?? project;
   const r = {
     state, tmp, tmpSource: tmpFromEnv ? "TMPDIR" : `os.tmpdir() (TMPDIR ${tmpFallback})`,
     tmpFallback, config, project,
     projectName: path.basename(project) || project,
+    workspaceProject,
+    workspaceProjectName: path.basename(workspaceProject) || workspaceProject,
     projectSlug: slug(project),
     projectsDir: config === null ? null : path.join(config, "projects"),
     dataDir: config === null ? null : path.join(config, "plugins", "data"),
@@ -269,16 +294,16 @@ function resolveRoots() {
   };
   // Where each kind is ENUMERATED. Whether an item may be removed is never decided here: every chain
   // starts at the outermost canonical root — `<state>` for a run, `<config>` for a conversation — so a
-  // link at `orchestrate` or at `projects` is met on the way down and keeps everything beneath it.
-  r.ORCH = canonPath(path.join(state, "orchestrate"));
+  // link at `external` or at `projects` is met on the way down and keeps everything beneath it.
+  r.EXT = canonPath(path.join(state, "external"));
   r.PROJECTS = config === null ? null : canonPath(path.join(config, "projects"));
   r.DATA = config === null ? null : canonPath(path.join(config, "plugins", "data"));
-  // Both spellings the orchestrate page can assign: it slugs the working directory as the shell
+  // Both spellings the external runner can assign: it slugs the working directory as the shell
   // reports it, which on macOS may be the symlinked /var form of the canonical /private/var one.
   r.slugs = new Set([slug(project), slug(cwd)]);
   // Never a removal target, whatever anything says. `tmp` is not among them: the driver no longer writes
   // there, and what an earlier version left is listed like any other leftover.
-  r.guards = [r.S, r.T, r.CFG, r.PROJECTS, r.DATA, r.ORCH, r.project,
+  r.guards = [r.S, r.T, r.CFG, r.PROJECTS, r.DATA, r.EXT, r.project,
               ...["answers", "jobs", "pasted", "locks", "worktrees", "home"]
                 .map((n) => (r.S === null ? null : path.join(r.S, n)))].filter(Boolean);
   return r;
@@ -491,11 +516,11 @@ function runLiveness(runPath, agents) {
 
 function listRuns(roots, agents) {
   const rows = [];
-  if (roots.ORCH === null) return rows;
-  for (const slugName of namesIn(roots.ORCH).sort()) {
-    for (const runName of namesIn(path.join(roots.ORCH, slugName)).sort()) {
-      const row = scratchRow("run", roots.S, ["orchestrate", slugName, runName],
-        path.join(roots.ORCH, slugName, runName),
+  if (roots.EXT === null) return rows;
+  for (const slugName of namesIn(roots.EXT).sort()) {
+    for (const runName of namesIn(path.join(roots.EXT, slugName)).sort()) {
+      const row = scratchRow("run", roots.S, ["external", slugName, runName],
+        path.join(roots.EXT, slugName, runName),
         { key: `${slugName}/${runName}`, run: runName, named: false, agents: 0, reports: 0, plan: false,
           liveAgent: null, liveAgentItem: false });
       rows.push(row);
@@ -521,7 +546,7 @@ function listRuns(roots, agents) {
 // Standalone agents write one report.json directly below `<state>/reports/<run>`. These directories
 // carry no project slug or cwd that can establish ownership, so a finished one is available only by
 // its number and is never suggested. A live agent whose startup line names it protects it exactly as
-// it protects an orchestrate run; an opaque live agent conservatively protects every report directory.
+// it protects an external run; an opaque live agent conservatively protects every report directory.
 function agentHolds(agents, itemPath) {
   return agents.some((s) => {
     if (!s.inUse) return false;
@@ -630,9 +655,21 @@ function listProjects(roots) {
         chainCheck(roots.T, ["entrust", project, run]).ok && groupedRun(path.join(base, project, run))))));
 }
 
+function workspaceRecord(roots, dir, project, run) {
+  if (!chainCheck(roots.T, ["entrust", project, run]).ok) return null;
+  const rec = jsonAt(path.join(dir, TEMP_CONTEXT));
+  if (!rec.ok || !isObj(rec.value) || rec.value.version !== 1
+      || typeof rec.value.root !== "string" || !path.isAbsolute(rec.value.root)
+      || canonLoose(rec.value.root) !== roots.T
+      || rec.value.project !== project || rec.value.run !== run
+      || typeof rec.value.projectRoot !== "string" || !path.isAbsolute(rec.value.projectRoot))
+    return null;
+  return rec.value;
+}
+
 function listArtifacts(roots, owned, ps, agents, projects) {
   const rows = [];
-  const category = (parts, kind) => {
+  const category = (parts, kind, ours = true) => {
     const base = path.join(roots.tmp, "entrust", ...parts);
     if (!chainCheck(roots.T, ["entrust", ...parts]).ok) return;
     for (const name of namesIn(base).sort()) {
@@ -640,7 +677,7 @@ function listArtifacts(roots, owned, ps, agents, projects) {
       const rel = [...parts, name];
       if (owned.has(path.join(...rel))) continue;
       const row = scratchRow("artifact", roots.T, ["entrust", ...rel], path.join(base, name),
-        { category: kind, ours: true, key: rel.join("/") });
+        { category: kind, ours, key: rel.join("/") });
       rows.push(row);
       if (!row.chainOk) continue;
       let use = artifactUse(row.path, kind, agents);
@@ -659,7 +696,89 @@ function listArtifacts(roots, owned, ps, agents, projects) {
     if (!chainCheck(roots.T, ["entrust", project]).ok) continue;
     for (const run of namesIn(path.join(base, project)).sort()) {
       if (!PATH_KEY.test(project) && !groupedRun(path.join(base, project, run))) continue;
-      for (const kind of TEMP_KINDS) category([project, run, kind], kind);
+      const rec = workspaceRecord(roots, path.join(base, project, run), project, run);
+      const wsOurs = rec === null ? true : canonLoose(rec.projectRoot) === roots.workspaceProject;
+      for (const kind of TEMP_KINDS) category([project, run, kind], kind, wsOurs);
+    }
+  }
+  return rows;
+}
+
+function workspaceUse(roots, dir, ctx, ps, agents) {
+  if (ctx.runPath !== null && ctx.runPath !== undefined) {
+    if (typeof ctx.runPath !== "string" || !path.isAbsolute(ctx.runPath)) return "no-record";
+    const st = statAt(ctx.runPath);
+    if (!st.ok) return "unreadable";
+    if (st.value !== null) return "present";
+    if (agentHolds(agents, canonLoose(ctx.runPath) ?? ctx.runPath)) return "live";
+  }
+  if (agentHolds(agents, dir)) return "live";
+  for (const kind of TEMP_KINDS) {
+    const sub = path.join(dir, kind);
+    const st = statAt(sub);
+    if (!st.ok) return "unreadable";
+    if (st.value === null) continue;
+    if (st.value.isSymbolicLink() || !st.value.isDirectory()) return "no-record";
+    const kids = entriesAt(sub);
+    if (!kids.ok || kids.value === null) return "unreadable";
+    for (const name of kids.value) {
+      const child = path.join(sub, name);
+      const cst = statAt(child);
+      if (!cst.ok) return "unreadable";
+      if (cst.value === null) continue;
+      if (cst.value.isSymbolicLink() || !cst.value.isDirectory()) return "no-record";
+      let use = artifactUse(child, kind, agents);
+      if (kind === "evals" && use === "free" && (!ps.ok || ps.suites.length))
+        use = ps.ok ? "suite" : "no-ps";
+      if (use !== "free") return use;
+    }
+  }
+  for (const kind of RETIRED_TEMP_KINDS) {
+    const sub = path.join(dir, kind);
+    const st = statAt(sub);
+    if (!st.ok) return "unreadable";
+    if (st.value !== null) return "no-record";
+  }
+  return "free";
+}
+
+function isEmptyScratchRun(dir, ctx) {
+  if (ctx.kind === "workspace") return false;
+  const kids = entriesAt(dir);
+  if (!kids.ok || kids.value === null) return false;
+  for (const name of kids.value) {
+    if (name === TEMP_CONTEXT) continue;
+    if (!TEMP_KINDS.includes(name)) return false;
+    const sub = path.join(dir, name);
+    const st = statAt(sub);
+    if (!st.ok || st.value === null || st.value.isSymbolicLink() || !st.value.isDirectory()) return false;
+    const subKids = entriesAt(sub);
+    if (!subKids.ok || subKids.value === null || subKids.value.length > 0) return false;
+  }
+  return true;
+}
+
+function listWorkspaces(roots, owned, ps, agents, projects) {
+  const rows = [];
+  const base = path.join(roots.tmp, "entrust");
+  for (const project of [...projects].sort()) {
+    if (!chainCheck(roots.T, ["entrust", project]).ok) continue;
+    for (const run of namesIn(path.join(base, project)).sort()) {
+      if (owned.has(path.join(project, run))) continue;
+      const runDir = path.join(base, project, run);
+      const rec = workspaceRecord(roots, runDir, project, run);
+      if (rec === null) continue;
+      const canonProj = canonLoose(rec.projectRoot);
+      const ours = canonProj !== null && canonProj === roots.workspaceProject;
+      const emptyScratch = isEmptyScratchRun(runDir, rec);
+      const row = scratchRow("workspace", roots.T, ["entrust", project, run], runDir,
+        { project, run, ours, emptyScratch, key: `${project}/${run}`,
+          runPath: typeof rec.runPath === "string" && path.isAbsolute(rec.runPath) ? rec.runPath : null });
+      rows.push(row);
+      if (!row.chainOk) continue;
+      const use = workspaceUse(roots, row.path, rec, ps, agents);
+      if (use !== "free") { row.inUse = true; if (row.readable) row.cond = use; }
+      else if (row.readable) row.cond = emptyScratch ? "empty-scratch" : "free";
     }
   }
   return rows;
@@ -691,8 +810,8 @@ function listTemps(roots, owned, agents, projects) {
     if (use !== "free") { row.inUse = true; if (row.readable) row.cond = use; }
   };
   for (const top of namesIn(base).sort()) {
-    if (TEMP_KINDS.includes(top) || top === "_global" || top === ".cleanup") continue;
-    if (top === "orchestrate") {
+    if (TEMP_KINDS.includes(top) || RETIRED_TEMP_KINDS.includes(top) || top === "_global" || top === ".cleanup") continue;
+    if (top === "external") {
       for (const s of namesIn(path.join(base, top)).sort()) {
         if (groupedRun(path.join(base, top, s))) continue;
         for (const r of namesIn(path.join(base, top, s)).sort())
@@ -794,7 +913,7 @@ function treeRepo(tree) {
 
 // One row per worktree, not one per artifact: a tree and the ledger entry that tracks it are two
 // files describing ONE worktree, and counting rows counted it twice. The trees an OpenCode or Claude
-// worktree run makes (orchestrate/scripts/drivers.mjs makeWorktree) sit beside the ledger entries as
+// worktree run makes (modules/adapter/drivers.mjs makeWorktree) sit beside the ledger entries as
 // directories, recorded nowhere else and removed by nobody, so each is a row of its own kind.
 function listWorktrees(roots) {
   const byName = new Map();
@@ -1092,6 +1211,15 @@ function nameRow(roots, row) {
   switch (row.kind) {
     case "report":
       return `the standalone report from run ${JSON.stringify(row.run)}`;
+    case "workspace": {
+      const where = row.ours ? roots.workspaceProjectName : "another project";
+      const numbered = /^run-(\d+)$/.exec(row.run);
+      const d = numbered ? null : dateInName(row.run);
+      const what = numbered ? `run ${numbered[1]}`
+        : d ? `${d.date} ${d.rest || "run"}` : `run ${JSON.stringify(row.run)}`;
+      many((n) => `${n} temporary workspaces for ${what} in ${where}`);
+      return `the temporary workspace for ${what} in ${where}`;
+    }
     case "run": {
       // Three answers, and the third is the honest one: a slug that matches proves nothing, so a run
       // no report names is not called another project's either.
@@ -1114,13 +1242,13 @@ function nameRow(roots, row) {
       many((n) => `${n} temporary directories from ${row.evalKind}`);
       return `the temporary directory from ${row.evalKind}`;
     case "artifact": {
-      const what = { checks: "check output", swarm: "swarm summary", cleanup: "cleanup snapshot",
+      const what = { checks: "check output", cleanup: "cleanup snapshot",
                      evals: "test files", agents: "agent scratch" }[row.category];
       return `the ${what} in ${JSON.stringify(row.key)}`;
     }
     case "temp": {
       const of = row.top === "runs" ? "a run that wrote no report"
-        : row.top === "orchestrate" ? `run ${JSON.stringify(row.run)}`
+        : row.top === "external" ? `run ${JSON.stringify(row.run)}`
         : row.top === "reports" ? `the standalone report from run ${JSON.stringify(row.run)}`
         : `the runs under ${JSON.stringify(row.top)}`;
       many((n) => `${n} temporary folders of ${row.top === "runs" ? "runs that wrote no report" : of}`);
@@ -1193,6 +1321,18 @@ function reasonRow(row, many) {
       if (row.cond === "unreported") return "An agent has not published this report yet.";
       if (row.cond === "live") return "An agent is still writing this standalone report.";
       return "The coordinator decides how long to keep this report, so it is removed only by its number.";
+    case "workspace":
+      if (row.cond === "present") return "Its state run directory still exists.";
+      if (row.cond === "live") return "A process or agent is still using this workspace.";
+      if (row.cond === "suite") return "An eval run is still active while this workspace holds eval artifacts.";
+      if (row.cond === "no-ps") return "The process list could not be checked for active eval runs.";
+      if (row.cond === "no-record") return "Something inside this workspace has no owner record, so it is being kept.";
+      if (row.inUse) return "Something inside this workspace is still in use.";
+      if (row.emptyScratch)
+        return row.ours ? "Empty scratch-only workspace; its temporary folders are empty."
+                        : "Empty scratch-only workspace from another project, kept untouched.";
+      return row.ours ? (row.runPath ? "Its state directory is gone and nothing inside is live." : "Nothing inside this workspace is live.")
+                      : "Run workspace from another project, kept untouched.";
     case "run":
       if (row.cond === "live")
         return row.liveAgent && !row.liveAgentItem
@@ -1238,6 +1378,7 @@ function reasonRow(row, many) {
       if (row.cond === "live") return "The process that made these files is still running.";
       if (row.cond === "no-ps") return "The running processes could not be listed, so these files are being kept.";
       if (row.cond === "suite") return "Tests are running, so these files are being kept.";
+      if (!row.ours) return "Temporary artifact from another project, kept untouched.";
       return "The process that made these files has stopped.";
     case "session":
       return many ? "The tests leave these saved conversations behind."
@@ -1310,6 +1451,8 @@ function collapse(rows) {
     g.readable = m.every((x) => x.readable);
     g.holdsRoot = m.some((x) => x.holdsRoot);
     g.ours = m.every((x) => x.ours);
+    g.emptyScratch = m.every((x) => x.emptyScratch);
+    g.runPath = m.every((x) => x.runPath) ? m[0].runPath : null;
     g.name = g.nameMany(m.length);
   }
   return out;
@@ -1351,7 +1494,7 @@ function inventory(roots) {
   }
   const owned = new Set([...runs, ...reports.rows].filter((r) => r.twin).map((r) => path.join(...r.parts)));
   const projects = listProjects(roots);
-  const rows = [...runs, ...reports.rows, ...listTemps(roots, owned, agents, projects), ...listOldTmp(roots),
+  const rows = [...runs, ...reports.rows, ...listWorkspaces(roots, owned, ps, agents, projects), ...listTemps(roots, owned, agents, projects), ...listOldTmp(roots),
                 ...agents, ...listArtifacts(roots, owned, ps, agents, projects), ...listEvals(roots, ps), ...listSessions(roots),
                 ...answers.rows,
                 ...listWorktrees(roots), ...listLocks(roots), ...listHome(roots), ...listDataDirs(roots)];
@@ -1372,10 +1515,12 @@ function inventory(roots) {
     row.removable = !row.inUse && row.readable && row.base !== null && !row.holdsRoot;
     row.proposed = row.removable && ((row.kind === "agent" && row.ours) || row.kind === "eval"
       || row.kind === "previous" || row.kind === "temp" || row.kind === "oldtmp"
-      || row.kind === "artifact"
+      || (row.kind === "artifact" && row.ours)
+      || (row.kind === "workspace" && row.ours && row.emptyScratch)
       || (row.kind === "lock" && (row.form === "released" || row.form === "stray")));
     row.selectable = row.proposed
       || (row.removable && ((row.kind === "run" && row.ours) || row.kind === "report"
+        || (row.kind === "workspace" && row.ours)
         || row.kind === "session" || (row.kind === "lock" && row.form === "abandoned")));
     row.reason = reasonRow(row, row.count > 1);
     // Said wherever the number would take it: a run's temporary folder goes with the run.
@@ -1454,17 +1599,19 @@ function formA(inv) {
   const extra = inv.rows.filter((r) => r.selectable && !r.proposed);
   if (extra.length) {
     const runs = members(extra.filter((r) => r.kind === "run"));
+    const workspaces = members(extra.filter((r) => r.kind === "workspace"));
     const reports = members(extra.filter((r) => r.kind === "report"));
     const talks = members(extra.filter((r) => r.kind === "session"));
     const locks = members(extra.filter((r) => r.kind === "lock"));
     const parts = [];
     if (runs) parts.push(`${countWord(runs)} finished run${runs === 1 ? "" : "s"} of this project`);
+    if (workspaces) parts.push(`${countWord(workspaces)} inactive run workspace${workspaces === 1 ? "" : "s"} of this project`);
     if (reports) parts.push(`${countWord(reports)} standalone report${reports === 1 ? "" : "s"}`);
     if (talks) parts.push(`${countWord(talks)} saved conversation${talks === 1 ? "" : "s"} from the tests`);
     if (locks) parts.push(`${countWord(locks)} abandoned write lock${locks === 1 ? "" : "s"}`);
     // The verb follows the things; the imperative follows the NUMBERS, and where one number stands
     // for several directories the sentence says so rather than mixing the two.
-    const things = runs + reports + talks + locks, oneRow = extra.length === 1;
+    const things = runs + workspaces + reports + talks + locks, oneRow = extra.length === 1;
     out.push(...wrap(`${cap(parts.join(" and "))} ${things === 1 ? "is" : "are"} listed above`
       + `${oneRow && things > 1 ? " as one row" : ""}; say ${oneRow ? "its number" : "their numbers"} `
       + `to delete ${things === 1 ? "it" : "them"}.`, width, ""));
@@ -1694,6 +1841,10 @@ function stillFree(roots, m) {
   // same row was being removed protects every member that has not gone yet.
   if (m.kind === "eval") { const ps = suiteScan(); return ps.ok && ps.suites.length === 0; }
   if (m.kind === "artifact") {
+    if (m.parts.length === 5) {
+      const wsRec = workspaceRecord(roots, path.join(roots.T, "entrust", m.parts[1], m.parts[2]), m.parts[1], m.parts[2]);
+      if (wsRec !== null && canonLoose(wsRec.projectRoot) !== roots.workspaceProject) return false;
+    }
     const agents = listAgents(roots);
     for (const s of agents) if (!s.inUse && s.chainOk && jobHolds(jobs, s.path)) s.inUse = true;
     if (artifactUse(m.path, m.category, agents) !== "free") return false;
@@ -1710,6 +1861,13 @@ function stillFree(roots, m) {
   // agents before the run is judged — the same order the listing itself uses.
   const agents = listAgents(roots);
   for (const s of agents) if (!s.inUse && s.chainOk && jobHolds(jobs, s.path)) s.inUse = true;
+  if (m.kind === "workspace") {
+    const rec = workspaceRecord(roots, m.path, m.project, m.run);
+    if (rec === null) return false;
+    if (canonLoose(rec.projectRoot) !== roots.workspaceProject) return false;
+    if (m.emptyScratch && !isEmptyScratchRun(m.path, rec)) return false;
+    return workspaceUse(roots, m.path, rec, suiteScan(), agents) === "free";
+  }
   if (m.kind === "temp") return tempInUse(roots, m, agents) === "free";
   if (m.kind === "report") {
     const publication = reportPublication(m.path);
@@ -1797,6 +1955,7 @@ function runDelete(roots, snapPath, numbers) {
     }
     plan.push(row);
   }
+  plan.sort((a, b) => (a.kind === "workspace") - (b.kind === "workspace"));
   for (const row of plan) {
     const out = removeRow(roots, row);
     const part = (k) => (k === row.count ? row.name : `${k} of ${row.name}`);

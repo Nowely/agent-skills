@@ -14,24 +14,24 @@ import fs from "node:fs";
 import path from "node:path";
 import readline from "node:readline";
 import { fileURLToPath } from "node:url";
-import { EXIT, canonical, flagValue, makeWorktree, passwdHome, resolveModel, resolveRights, rightsScope, standingRules, worktreeFacts, writeRootProblem } from "../../orchestrate/scripts/drivers.mjs";
-import { mailboxProblem } from "../../orchestrate/scripts/mailbox.mjs";
-import { stateDirectory } from "../../orchestrate/scripts/temp-dir.mjs";
-import { checkSchemaSubset, validateOutput } from "../../orchestrate/scripts/json-schema.mjs";
-import { admitRound } from "../../orchestrate/scripts/main-proxy.mjs";
+import { EXIT, canonical, flagValue, makeWorktree, passwdHome, resolveModel, resolveRights, rightsScope, standingRules, worktreeFacts, writeRootProblem } from "../../../modules/adapter/drivers.mjs";
+import { mailboxProblem } from "../../../modules/adapter/mailbox.mjs";
+import { stateDirectory } from "../../../modules/workspace/run.mjs";
+import { checkSchemaSubset, validateOutput } from "../../../modules/adapter/json-schema.mjs";
+import { admitRound } from "../../proxy/scripts/main-proxy.mjs";
 import { TOOL } from "./approvals.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SERVER = path.join(HERE, "approvals.mjs");
 const SERVER_NAME = "entrust-approvals";
-const FIVE_FIELDS = path.join(HERE, "../../orchestrate/schemas/five-fields.schema.json");
+const FIVE_FIELDS = path.join(HERE, "../../../modules/adapter/five-fields.schema.json");
 const MODELS = JSON.parse(fs.readFileSync(path.join(HERE, "../adapter.json"), "utf8")).plan.models;
 const EFFORTS = ["low", "medium", "high", "xhigh", "max"];
 const HEADERS = new Set(["RIGHTS", "MODEL", "EFFORT", "OUTPUT_SCHEMA", "RESUME", "SAFE_MODE", "ALLOW_NO_COMMANDS", "PROFILE"]);
 const PROTECTED = [{ dir: path.join(passwdHome(), ".claude"), label: "~/.claude", holds: "the settings, hooks and plugins every Claude Code session loads" }];
 const READ_TOOLS = ["Read", "Grep", "Glob", "Bash", "Skill"];
 const WRITE_TOOLS = [...READ_TOOLS, "Edit", "Write"];
-// What init must report for the rights asked for, measured on 2.1.295 (research/2026-10-09-step5-measurements):
+// What init must report for the rights asked for, measured on 2.1.295 (archived at commit e9c9038: research/2026-10-09-step5-measurements/01-results-here.md):
 // `--permission-mode manual` comes back as `default`, and the tools are exactly the ones `--tools` names, beside
 // StructuredOutput, which `--json-schema` adds; MCP tools are the user's servers' and are named in `context`.
 const MODES = { read: ["default", "manual"], write: ["acceptEdits"] };
@@ -51,7 +51,7 @@ export function initProblem(init, kind, profile = "worker") {
     return `Claude Code reports the tools ${got.join(", ") || "none"}, not this run's ${want.join(", ")}`;
   return null;
 }
-// What bounds a run whose caller sized nothing, as a Codex agent's since 184bc339: silence and volume, and no wall
+// What bounds a run whose caller sized nothing, as a Codex agent's since a3cb20b2: silence and volume, and no wall
 // clock unless the caller declares one. Silence is the stream's: an event of the run, a subagent's, a partial
 // message's or a running tool's progress heartbeat included, is a sign of life. Claude Code writes that heartbeat every
 // 30 s while a tool runs in the main conversation and none for a tool inside a subagent, so a subagent's long tool
@@ -282,7 +282,7 @@ export function mailboxRules(stateDir, box) {
 }
 
 // The flags of one run.
-// The shared standing rules (orchestrate/scripts/drivers.mjs) in Claude Code's terms: a read run has no edit
+// The shared standing rules (modules/adapter/drivers.mjs) in Claude Code's terms: a read run has no edit
 // tools and runs the read-only commands unasked; a write run edits its directory unasked; every other call asks.
 export function runRules({ kind, cwd, mailbox }) {
   return standingRules({

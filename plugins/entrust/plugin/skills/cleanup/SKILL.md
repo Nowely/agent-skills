@@ -5,7 +5,7 @@ description: >-
   user's selection after approval.
 disable-model-invocation: true
 metadata:
-  version: "0.51.0"
+  version: "0.68.1"
 license: MIT
 ---
 
@@ -25,7 +25,7 @@ exactly as the command printed it.
 1. Run the listing with the Bash description "List files left by
    entrust."
 
-       F="$(node "<skill-dir>/../orchestrate/scripts/temp-dir.mjs" cleanup)" && node "<skill-dir>/scripts/cleanup.mjs" --list --json >"$F" && cat "$F" && echo "snapshot: $F"
+       PLUGIN_ROOT="$(cd -P -- "<skill-dir>/../.." && pwd -P)" && F="$(node "$PLUGIN_ROOT/modules/workspace/run.mjs" cleanup)" && node "<skill-dir>/scripts/cleanup.mjs" --list --json >"$F" && cat "$F" && echo "snapshot: $F"
 
    The helper gives each listing its own file at
    `<temp>/entrust/.cleanup/snapshot-<six random characters>/listing.json`,
@@ -55,7 +55,7 @@ exactly as the command printed it.
    "apply it" or "да" is exactly the numbers in `proposed`. Digits are those
    numbers; an affirmative with digits adds them to the suggestion; "only" or
    "instead" restricts to the digits alone. "All" or "everything": ask "Do you
-   mean the items I suggested, or the runs, standalone reports, saved
+   mean the items I suggested, or the runs, run workspaces, standalone reports, saved
    conversations and abandoned locks as well?" and wait. "No": "I'll leave the listed items in
    place." A question: answer
    it, delete nothing. Silence: wait. A number that is not in `selectable` is

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Does skills/orchestrate/scripts/capture-check.mjs keep a check's output out of the context and its exit
+// Does modules/workspace/capture-check.mjs keep a check's output out of the context and its exit
 // status true?
 //
 //   node evals/capture-check.test.mjs
@@ -10,12 +10,13 @@
 // swept with it and none reaches the machine's own temporary directory.
 
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-import { ROOT, registry, runCases, spawnNode, summarize, tempDir } from "./lib/harness.mjs";
+import { ROOT, registry, runCases, skip, spawnNode, summarize, tempDir } from "./lib/harness.mjs";
 
 const { cases: CASES, test } = registry();
-const RUNNER = path.join(ROOT, "skills", "orchestrate", "scripts", "capture-check.mjs");
+const RUNNER = path.join(ROOT, "modules", "workspace", "capture-check.mjs");
 const TMP = tempDir("capture-check-test-");
 
 const runner = (args, { env = {}, cwd, killAfterMs = 60_000 } = {}) =>
@@ -125,7 +126,7 @@ test("a linked namespace, linked category or regular-file namespace refuses the 
       if (shape === "namespace-file") fs.writeFileSync(base, "file");
       else if (shape === "namespace-link") fs.symlinkSync(outside, base);
       else {
-        const ctx = spawnSync(process.execPath, [path.join(path.dirname(RUNNER), "temp-dir.mjs"), "run"],
+        const ctx = spawnSync(process.execPath, [path.join(path.dirname(RUNNER), "run.mjs"), "run"],
           { encoding: "utf8", env: { ...process.env, TMPDIR: root, ENTRUST_TEMP_CONTEXT: "" } });
         const context = ctx.stdout.trim();
         fs.symlinkSync(outside, path.join(JSON.parse(context).scope, "checks"));
@@ -211,7 +212,7 @@ test("--help is the canonical reference: it names the output lines, pipefail, th
   });
 
 const contextFor = (root, cwd) => {
-  const r = spawnSync(process.execPath, [path.join(path.dirname(RUNNER), "temp-dir.mjs"), "run"],
+  const r = spawnSync(process.execPath, [path.join(path.dirname(RUNNER), "run.mjs"), "run"],
     { cwd, encoding: "utf8", env: { ...process.env, TMPDIR: root, ENTRUST_TEMP_CONTEXT: "" } });
   if (r.status !== 0) throw new Error(r.stderr);
   return r.stdout.trim();
@@ -270,6 +271,87 @@ test("a marked evaluation TMPDIR narrows the inherited run without adding anothe
     const r = await run(["--", "echo nested"], { env: { TMPDIR: suite, ENTRUST_TEMP_CONTEXT: JSON.stringify(context) } });
     return (r.code === 0 && path.dirname(path.dirname(r.field("LOG"))) === path.join(suite, "checks"))
       || `marked child added a new namespace: ${r.out}`;
+  });
+
+test("without the variable, a ledger under a run directory puts the log and receipt under that run; the ledger's run wins over a different run in the variable; a ledger under no run uses the variable, else starts a fresh one",
+  "E227/E217: a worker's shell carries no variable, and its checks must still land in the run its ledger lies under",
+  async () => {
+    const proj = path.join(TMP, "ledger-proj"); fs.mkdirSync(proj, { recursive: true });
+    const a = JSON.parse(contextFor(TMP, proj));
+    const b = JSON.parse(contextFor(TMP, path.join(TMP, "first", "project")));
+    const ledgerA = path.join(a.scope, "ledgers", "W.jsonl");
+    const noVar = await run(["--label", "q1", "--ledger", ledgerA, "--", "echo one"], { cwd: proj, env: { ENTRUST_TEMP_CONTEXT: "" } });
+    const wins = await run(["--label", "q2", "--ledger", ledgerA, "--", "echo two"], { cwd: proj, env: { ENTRUST_TEMP_CONTEXT: JSON.stringify(b) } });
+    // This suite's own scratch may lie inside a real run; the ledger of "no run" must not.
+    const outside = [os.tmpdir(), "/tmp"].find((d) => {
+      for (let at = path.resolve(d); ; at = path.dirname(at)) {
+        if (fs.existsSync(path.join(at, ".entrust-run.json"))) return false;
+        if (path.dirname(at) === at) return true;
+      }
+    });
+    if (!outside) return skip("every temporary directory here lies inside a run");
+    const bareDir = fs.mkdtempSync(path.join(outside, "capture-bare-"));
+    const bare = path.join(bareDir, "L.jsonl");
+    const fallback = await run(["--label", "q4", "--ledger", bare, "--", "echo four"], { cwd: proj, env: { ENTRUST_TEMP_CONTEXT: JSON.stringify(b) } });
+    const none = await run(["--label", "q3", "--ledger", bare, "--", "echo three"], { cwd: proj, env: { ENTRUST_TEMP_CONTEXT: "" } });
+    const rec = fs.readFileSync(ledgerA, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)).find((r) => r.label === "q1");
+    const logRun = (r) => path.dirname(path.dirname(path.dirname(r.field("LOG"))));
+    return (noVar.code === 0 && logRun(noVar) === a.scope && rec?.log === noVar.field("LOG")
+      && wins.code === 0 && logRun(wins) === a.scope
+      && fallback.code === 0 && logRun(fallback) === b.scope
+      && none.code === 0 && ![a.scope, b.scope].includes(logRun(none)) && fs.existsSync(bare))
+      && (fs.rmSync(bareDir, { recursive: true, force: true }), true)
+      || `ledger run not used: ${noVar.out} | ${wins.out} | ${none.out}`;
+  });
+
+test("a ledger under a run outside the temporary root does not take the log there: it falls to the variable, else a fresh run under the root",
+  "the user-restricted temporary scope must not leak logs; a ledger's run is used only under the root",
+  async () => {
+    const elsewhere = fs.mkdtempSync(path.join(os.tmpdir(), "capture-outside-"));
+    try {
+      const proj = path.join(TMP, "outside-proj"); fs.mkdirSync(proj, { recursive: true });
+      const out = JSON.parse(contextFor(elsewhere, proj));
+      const inRoot = JSON.parse(contextFor(TMP, proj));
+      const ledger = path.join(out.scope, "ledgers", "W.jsonl");
+      const under = (r, root) => !path.relative(root, r.field("LOG")).startsWith("..");
+      const none = await run(["--label", "o1", "--ledger", ledger, "--", "echo a"], { cwd: proj, env: { ENTRUST_TEMP_CONTEXT: "" } });
+      const viaVar = await run(["--label", "o2", "--ledger", ledger, "--", "echo b"], { cwd: proj, env: { ENTRUST_TEMP_CONTEXT: JSON.stringify(inRoot) } });
+      return (none.code === 0 && under(none, TMP) && !under(none, out.scope)
+        && viaVar.code === 0 && path.dirname(path.dirname(path.dirname(viaVar.field("LOG")))) === inRoot.scope)
+        || `a log left the root: ${none.out} | ${viaVar.out}`;
+    } finally { fs.rmSync(elsewhere, { recursive: true, force: true }); }
+  });
+
+test("standalone modules/workspace copy preserves failing exit, TMPDIR containment, and failed pipelines without external adapters",
+  "native checks must not depend on external adapters; a failing command, TMPDIR scope, and failing stage before a pipe must all stay accurate",
+  () => {
+    const root = tempDir("native-workspace-");
+    const wsMod = path.join(root, "modules", "workspace");
+    fs.mkdirSync(wsMod, { recursive: true });
+    fs.copyFileSync(path.join(path.dirname(RUNNER), "run.mjs"), path.join(wsMod, "run.mjs"));
+    fs.copyFileSync(RUNNER, path.join(wsMod, "capture-check.mjs"));
+    const script = path.join(wsMod, "capture-check.mjs");
+    const exec = (args, env = {}) => spawnSync(process.execPath, [script, ...args],
+      { cwd: root, encoding: "utf8", timeout: 60000, env: { ...process.env, ENTRUST_TEMP_CONTEXT: "", ...env } });
+
+    const ledger1 = path.join(root, "checks.jsonl");
+    const p1 = exec(["--label", "failing check", "--ledger", ledger1, "--", "printf 'one\\ntwo\\n'; exit 7"]);
+    const rec1 = JSON.parse(fs.readFileSync(ledger1, "utf8").trim());
+    if (p1.status !== 7 || !/EXIT=7/.test(p1.stdout) || Number(rec1.exit) !== 7 || !fs.existsSync(rec1.log))
+      return `failing check failed: exit=${p1.status}; record=${JSON.stringify(rec1)}; ${p1.stderr}`;
+
+    const scopedRoot = fs.realpathSync(root);
+    const ledger2 = path.join(scopedRoot, "scoped.jsonl");
+    const p2 = exec(["--label", "scoped", "--ledger", ledger2, "--", "printf 'bounded\\n'"], { TMPDIR: scopedRoot });
+    const rec2 = JSON.parse(fs.readFileSync(ledger2, "utf8").trim());
+    if (p2.status !== 0 || !rec2.log.startsWith(scopedRoot + path.sep) || !fs.existsSync(rec2.log))
+      return `TMPDIR containment failed: exit=${p2.status}; log=${rec2.log}`;
+
+    const ledger3 = path.join(root, "pipeline.jsonl");
+    const p3 = exec(["--label", "pipeline", "--ledger", ledger3, "--", "(printf 'bad\\n'; exit 9) | cat"]);
+    if (p3.status !== 9 || !/EXIT=9/.test(p3.stdout))
+      return `pipeline failed to propagate exit 9: exit=${p3.status}; ${p3.stdout}`;
+    return true;
   });
 
 const failed = await runCases(CASES);

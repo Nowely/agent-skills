@@ -70,6 +70,28 @@ test("a skill that breaks no rule fails none, and each planted violation fails i
     expect("a description the reader cannot count", plant({ "SKILL.md": page("name: sample\ndescription: Does a thing\n  on two lines.") }), [1, 2, 9, 10]),
   ));
 
+test("a link title neither hides a missing target nor becomes part of the path or anchor",
+  "titled links must participate in the same file walk and anchor checks as untitled links",
+  () => {
+    const linked = (body) => plant({ "SKILL.md": page(`name: sample\n${DESC}`, body) });
+    return all(
+      expect("missing file", linked('Read [table](references/table.md) and [gone](references/gone.md "Gone").'), [8]),
+      expect("missing anchor", linked("Read [table](references/table.md#missing 'Table of values')."), [8]),
+      expect("existing anchor", linked('Read [table](references/table.md#the-table "Table of values").'), []),
+      expect("parenthesized title", linked("Read [table](references/table.md (Table of values))."), []),
+    );
+  });
+
+test("a null or comment-only description fails rule 10 while quoted and folded text stays literal",
+  "the description length must come from the value of the field",
+  () => {
+    const described = (value) => plant({ "SKILL.md": page(`name: sample\ndescription: ${value}`) });
+    return all(
+      ...["null", "Null", "NULL", "~", "# note"].map((v) => expect(v, described(v), [10])),
+      ...['"null"', "'# note'", ">-\n  null", "null handling"].map((v) => expect(v, described(v), [])),
+    );
+  });
+
 test("the command line prints the failed rule, exits 1 on a violation, 0 on none and 2 on a bad call, and importing the file runs nothing",
   "the page tells a writer to run it after each edit and read the exit status; the repository's suite imports it, and an import that ran the command line would exit the suite",
   async () => {
@@ -88,8 +110,10 @@ test("the command line prints the failed rule, exits 1 on a violation, 0 on none
   });
 
 test("rnd's own folder keeps its rules, and the summary line prints every limit the script holds",
-  "the budgets table gives a writer the reasons and sends them to the script for the numbers, so a limit the summary leaves out is a limit no writer sees",
+  "the shared format command needs the installation boundary for cross-skill links, and the Claude adapter reports host limits",
   async () => {
+    const common = await spawnNode([CHECK, DIR, "--installed", ROOT], { killAfterMs: 30_000 }).done;
+    if (common.code !== 0) return `installed rnd failed the shared format check: ${common.out} ${common.err}`;
     const r = await spawnNode([path.join(DIR, "..", "claude", "scripts", "check-skill.mjs"), DIR], { killAfterMs: 30_000 }).done;
     const numbers = [LIMITS.name, LIMITS.description, LIMITS.listing, LIMITS.bodyLines - 1, LIMITS.reattached, LIMITS.preview + 1];
     const missing = numbers.filter((x) => !new RegExp(`(?:/| )${x}\\b`).test(r.out));
@@ -145,6 +169,7 @@ test("a corrected word and a corrected link list no line, and a word changed int
   () => all(
     lostIn("a typo fixed", edited({ "references/effort.md": EFFORT.replace("recieve", "receive") }), []),
     lostIn("a link fixed", edited({ "references/effort.md": EFFORT.replace("(models.md)", "(../references/models.md)") }), []),
+    lostIn("a titled link fixed", edited({ "references/effort.md": EFFORT.replace("(models.md)", '(../references/models.md "Models")') }), []),
     lostIn("a value one letter away", edited({ "references/effort.md": EFFORT.replace("`high`, `xhigh`", "`high`, `high`") }), ["references/effort.md:9"]),
     lostIn("a word replaced", edited({ "references/effort.md": EFFORT.replace("fact lookup", "fact checks") }), [LOW]),
   ));
@@ -280,7 +305,7 @@ test("a revision is not a directory snapshot", "the shared checker accepts porta
   catch (e) { return e.message.includes("directory snapshot") || e.message; }
 });
 
-test("a moved line must cite a Markdown file that carries it now, not the dispositions file or a note outside; a sibling skill's page still does",
+test("a moved line must cite a Markdown file that carries it now, not the dispositions file, a note outside or a sibling skill's page",
   "a review removed an instruction and answered it as moved with its own disposition line or an external note, and the gate passed",
   () => {
     const q = "Looking a fact up needs no more than `low`.";
@@ -296,7 +321,7 @@ test("a moved line must cite a Markdown file that carries it now, not the dispos
     return all(
       lostIn("the quote is in the dispositions file itself", t1, [LOW], "d.md"),
       lostIn("the quote is in a note outside the checked area", t2, [LOW], "d.md"),
-      lostIn("the quote is in a sibling skill's page", t3, [], "d.md"),
+      lostIn("the quote is in a sibling skill's page", t3, [LOW], "d.md"),
     );
   });
 
@@ -323,8 +348,9 @@ test("a page that a directory link lists is held to the installed-folder rule, a
     );
   });
 
-test("a line moved into a loose Markdown file beside the skill is listed as lost, and one moved into a sibling skill's page is not",
-  "any Markdown file in the skill's parent folder carried a removed line, so a stray notes.md silently stood for a disposition",
+test("a line moved into a loose Markdown file beside the skill, or into a sibling skill's page, is listed as lost",
+  "any Markdown file in the skill's parent folder carried a removed line, so a stray notes.md silently stood for a disposition; "
+    + "a sibling skill's page carried one too, though a fact is one in `<dir>`",
   () => {
     const q = "Looking a fact up needs no more than `low`.";
     const beside = (name, files) => {
@@ -340,7 +366,8 @@ test("a line moved into a loose Markdown file beside the skill is listed as lost
     return all(
       lostIn("a loose notes.md beside the skill", beside("notes.md", { "notes.md": q + "\n" }), [LOW], "d.md"),
       lostIn("the same words with no disposition", beside("notes.md", { "notes.md": q + "\n" }), [LOW]),
-      lostIn("a sibling skill's page", beside("other/SKILL.md", { "other/SKILL.md": page("name: other\n" + DESC, q + "\n") }), [], "d.md"),
+      lostIn("a sibling skill's page", beside("other/SKILL.md", { "other/SKILL.md": page("name: other\n" + DESC, q + "\n") }), [LOW], "d.md"),
+      lostIn("the line itself in a sibling skill's page", beside("other/SKILL.md", { "other/SKILL.md": page("name: other\n" + DESC, "| `low` | fact lookup |\n") }), [LOW]),
     );
   });
 
@@ -467,6 +494,89 @@ test("installed Claude adapter enforces host rules and accepts an explicit insta
   const hostBefore = await run(adapter, skill, "--against", base);
   return (before.code === 0 && hostBefore.code === 0 && genericMarked.code === 1 && /FAIL  12\./.test(genericMarked.out) && hostMarked.code === 1 && /FAIL  2\./.test(hostMarked.out) && !/FAIL  12\./.test(hostMarked.out) && unmarked.code === 1 && /FAIL  12\./.test(unmarked.out) && portable.code === 0 && host.code === 1 && /FAIL  2\./.test(host.out) && !/FAIL  12\./.test(host.out)) || `preservation ${before.code}: ${before.out}; unmarked ${unmarked.code}: ${unmarked.out}; common ${portable.code}: ${portable.out}; Claude ${host.code}: ${host.out}`;
 });
+
+test("nested module README.md is checked by Rule 5 via the public check-skill.mjs CLI while plugin-root README.md is skipped",
+  "shared modules live at modules/<name>/README.md and must be validated by the CLI (both auto-detected plugin layout and --installed) instead of skipped with the plugin root README",
+  async () => {
+    const adapter = path.join(DIR, "..", "claude", "scripts", "check-skill.mjs");
+    const run = async (...args) => (await spawnNode([adapter, ...args], { killAfterMs: 30000 }).done);
+    const makeFixture = (withManifest) => {
+      const top = path.join(TMP, String(++n)), plugin = path.join(top, "plugin");
+      const skill = path.join(plugin, "skills", "sample");
+      fs.mkdirSync(plugin, { recursive: true });
+      if (withManifest) {
+        fs.mkdirSync(path.join(plugin, ".claude-plugin"), { recursive: true });
+        fs.writeFileSync(path.join(plugin, ".claude-plugin", "plugin.json"), "{}");
+      }
+      fs.writeFileSync(path.join(plugin, "README.md"), "# Plugin\n" + "line\n".repeat(110) + "\n## Unindexed\n");
+      fs.mkdirSync(path.join(plugin, "modules", "shared"), { recursive: true });
+      fs.writeFileSync(path.join(plugin, "modules", "shared", "README.md"), "# Shared\n" + "line\n".repeat(110) + "\n## Late\n");
+      fs.mkdirSync(skill, { recursive: true });
+      fs.writeFileSync(path.join(skill, "SKILL.md"), page(`name: sample\n${DESC}`, "Read [plugin](../../README.md) and [shared](../../modules/shared/README.md).\n"));
+      return { plugin, skill };
+    };
+    const auto = makeFixture(true), explicit = makeFixture(false);
+    const rAuto = await run(auto.skill);
+    const rExplicit = await run(explicit.skill, "--installed", explicit.plugin);
+    const ok = (r) => r.code === 1 && /FAIL  5\./.test(r.out) && r.out.includes("modules/shared/README.md") && !/^\s+README\.md:/m.test(r.out);
+    return (ok(rAuto) && ok(rExplicit))
+      || `auto (${rAuto.code}): ${rAuto.out}; explicit (${rExplicit.code}): ${rExplicit.out}`;
+  });
+
+test("gate refuses retired self-quotes, fails summary on unparsed lines with nothing lost, rejects missing dirs before --installed, and enforces exact window and 499/500 boundaries",
+  "E185, E205, E206: missing dirs must not report --installed containment failure, unparsed dispositions must print FAIL with exit 1, retired must reject base/dispositions files, and quote window/body limits must hold at their edges",
+  async () => {
+    const run = async (...args) => {
+      const r = await spawnNode([CHECK, ...args], { killAfterMs: 30_000 }).done;
+      return `${r.code} ${r.out}${r.err}`;
+    };
+    // E205: unchanged skill + one unparsed line prints FAIL and exits 1.
+    const unchanged = edited({}, { "d.md": "not a valid disposition line\n" });
+    const badOnly = await run(unchanged.dir, "--against", unchanged.base, "--dispositions", path.join(unchanged.run, "d.md"));
+    // E206: retired pointing into <base> or the dispositions file itself is refused.
+    const tBase = edited(noLow, { "d.md": "" });
+    const relBase = path.relative(tBase.run, path.join(tBase.base, "references", "effort.md")).split(path.sep).join("/");
+    fs.writeFileSync(path.join(tBase.run, "d.md"), `retired | ${LOW} | ${relBase}:7 | | \`low\` | fact lookup |\n`);
+    const selfQuote = `retired | ${LOW} | d.md:1 | retired | ${LOW} | d.md:1 |\n`;
+    const tSelf = edited(noLow, { "d.md": selfQuote });
+    const resBase = preserved(tBase.dir, tBase.base, path.join(tBase.run, "d.md"));
+    const resSelf = preserved(tSelf.dir, tSelf.base, path.join(tSelf.run, "d.md"));
+    // E185: missing dir reports "does not exist" (exit 2) both with and without --installed.
+    const pluginRoot = path.join(TMP, String(++n), "plug");
+    fs.mkdirSync(pluginRoot, { recursive: true });
+    const missingDir = path.join(pluginRoot, "skills", "nonexistent");
+    const missWith = await run(missingDir, "--installed", pluginRoot);
+    const missBare = await run(missingDir);
+    // Quote window: named line through +4 passes; -1 and +5 fail with clear direction message.
+    const pad = BEFORE["references/models.md"] + "\nline four\nline five\nline six\nline seven\nLooking a fact up needs no more than `low`.\n";
+    const winN4 = edited({ "references/effort.md": EFFORT.replace("| `low` | fact lookup |\n", ""), "references/models.md": pad },
+      { "d.md": `moved | ${LOW} | references/models.md:5 | Looking a fact up needs no more than \`low\`.\n` });
+    const winN5 = edited({ "references/effort.md": EFFORT.replace("| `low` | fact lookup |\n", ""), "references/models.md": pad },
+      { "d.md": `moved | ${LOW} | references/models.md:4 | Looking a fact up needs no more than \`low\`.\n` });
+    const winAbove = edited({ "references/effort.md": EFFORT.replace("| `low` | fact lookup |\n", ""), "references/models.md": pad },
+      { "d.md": `moved | ${LOW} | references/models.md:10 | Looking a fact up needs no more than \`low\`.\n` });
+    const resN5 = preserved(winN5.dir, winN5.base, path.join(winN5.run, "d.md"));
+    const resAbove = preserved(winAbove.dir, winAbove.base, path.join(winAbove.run, "d.md"));
+    // Exact 499-line body passes rule 3; exact 500-line body fails rule 3 (first body line is blank after frontmatter).
+    const body499 = plant({ "SKILL.md": page(`name: sample\n${DESC}`, "Read [the table](references/table.md).\n" + "line\n".repeat(497)) });
+    const body500 = plant({ "SKILL.md": page(`name: sample\n${DESC}`, "Read [the table](references/table.md).\n" + "line\n".repeat(498)) });
+    return all(
+      /^1 /.test(badOnly) && /\nFAIL  /.test(badOnly) && !/\nok    /.test(badOnly) || `E205: ${badOnly}`,
+      resBase.lost.map((c) => c.id).includes(LOW) && resBase.problems.some((p) => p.includes("before-edit copy or the dispositions file"))
+        || `E206 base: ${JSON.stringify(resBase)}`,
+      resSelf.lost.map((c) => c.id).includes(LOW) && resSelf.problems.some((p) => p.includes("before-edit copy or the dispositions file"))
+        || `E206 self: ${JSON.stringify(resSelf)}`,
+      /^2 /.test(missWith) && missWith.includes("does not exist") && !missWith.includes("does not contain") || `E185 --installed: ${missWith}`,
+      /^2 /.test(missBare) && missBare.includes("does not exist") || `E185 bare: ${missBare}`,
+      lostIn("quote at N+4 passes", winN4, [], "d.md"),
+      resN5.lost.map((c) => c.id).includes(LOW) && resN5.problems.some((p) => p.includes("from the named line or the four after it"))
+        || `window N+5: ${JSON.stringify(resN5)}`,
+      resAbove.lost.map((c) => c.id).includes(LOW) && resAbove.problems.some((p) => p.includes("from the named line or the four after it"))
+        || `window above: ${JSON.stringify(resAbove)}`,
+      expect("499 lines of body passes", body499, []),
+      expect("500 lines of body fails", body500, [3]),
+    );
+  });
 
 const failed = await runCases(CASES);
 process.exit(summarize(failed, CASES.length));

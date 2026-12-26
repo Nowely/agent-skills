@@ -5,7 +5,7 @@ const answer = (result = "checked") => JSON.stringify({ status: "done", result, 
 // The V2 stand-in for an OpenCode server: the routes, envelopes and acknowledgement statuses the
 // adapter speaks. List results arrive wrapped in `data`; replies acknowledge with 204 and no body.
 export async function fakeOpenCode(mode = "normal") {
-  let seq = 0;
+  let seq = 0, catalogueReads = 0, pluginReads = 0, defaultReads = 0;
   const sessions = new Map(), calls = [], replies = [], questions = [], mutations = [];
   // `defaultModel` is the configuration's `model`, which MODEL: inherit selects; none is set unless a case sets it.
   const state = { mode, sessions, calls, replies, questions, mutations, prompts: 0, aborts: [], url: null, defaultModel: null };
@@ -82,10 +82,37 @@ export async function fakeOpenCode(mode = "normal") {
       { id: "glm/flash", modelID: "glm/flash", providerID: "router", enabled: true, status: "active", name: "GLM", variants: [] },
       { id: "glm/flash-fast", modelID: "glm/flash", providerID: "router", enabled: true, status: "active", name: "GLM fast", variants: [] },
     ];
-    if (p === "/api/model" && mode === "slow-catalogue") await new Promise((resolve) => setTimeout(resolve, 1500));
-    if (p === "/api/model") return json({ location: { directory: u.searchParams.get("location[directory]") ?? "/fake" }, data: catalogue });
-    if (p === "/api/config") return json([{ type: "document", path: "/fake/opencode.json", info: state.defaultModel ? { model: state.defaultModel } : {} }]);
+    // The location's plugin inventory: empty until its plugins have activated. `state.pluginAt(read)` answers
+    // each read; `state.pluginStatus` answers every read with that HTTP status instead, `state.pluginDelayAt(read)` stalls a read.
+    if (p === "/api/plugin") {
+      const read = ++pluginReads;
+      if (state.pluginStatus) return json({ error: "no such route" }, state.pluginStatus);
+      const stall = state.pluginDelayAt?.(read) ?? 0;
+      if (stall) await new Promise((resolve) => setTimeout(resolve, stall));
+      return json({ data: state.pluginAt ? state.pluginAt(read) : [{ id: "fake-plugin", state: { status: "active" } }] });
+    }
+    if (p === "/api/model") {
+      const read = ++catalogueReads;
+      // `state.catalogueFailAt(read)` answers that read with an HTTP status, `state.catalogueDelayAt(read)` stalls it.
+      const failed = state.catalogueFailAt?.(read) ?? (mode === "catalogue-http-error" ? 500 : null);
+      if (failed) return json({ error: "catalogue unavailable" }, failed);
+      const stall = state.catalogueDelayAt?.(read) ?? 0;
+      if (stall) await new Promise((resolve) => setTimeout(resolve, stall));
+      if (mode === "slow-catalogue") {
+        res.on("close", () => { if (!res.writableEnded) state.catalogueCancelled = true; });
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+      }
+      const data = state.catalogueAt ? state.catalogueAt(read, catalogue) : catalogue;
+      return json({ location: { directory: u.searchParams.get("location[directory]") ?? "/fake" }, data });
+    }
+    // `state.configRaw` answers /api/config as given; otherwise one document whose `model` is `state.defaultModel`.
+    if (p === "/api/config") return json(state.configRaw ?? [{ type: "document", path: "/fake/opencode.json", info: state.defaultModel ? { model: state.defaultModel } : {} }]);
     if (p === "/api/model/default") {
+      // The server's own default, which is not the configured model: `state.defaultAt(read)` answers each read with a model or null,
+      // `state.defaultFailAt(read)` with an HTTP status. Entrust must never choose a model from this route.
+      const read = ++defaultReads, failed = state.defaultFailAt?.(read);
+      if (failed) return json({ error: "default unavailable" }, failed);
+      if (state.defaultAt) return json({ location: { directory: "/fake" }, data: state.defaultAt(read) });
       const [providerID, ...rest] = (state.defaultModel ?? "router/glm/flash").split("/");
       return json({ location: { directory: "/fake" }, data: catalogue.find((m) => m.providerID === providerID && m.id === rest.join("/")) ?? null });
     }
@@ -205,6 +232,9 @@ export async function fakeOpenCode(mode = "normal") {
       if (["cancel-permission-group", "permission-group", "permission-group-lost"].includes(mode)) replies.push({ id: "per_second_owned", sessionID: s.id, action: "bash", resources: ["node *"], metadata: { command: "node second.mjs" } });
       if (mode === "cancel-question") s.messages.push({ id: `msg_waiting_question_${state.prompts}`, type: "assistant", agent: "build", model: { ...s.model }, time: { created: Date.now() },
         content: [{ type: "tool", id: "call_question", name: "question", state: { status: "running", input: {}, metadata: {} }, time: { created: Date.now() } }] });
+    } else if (state.holdNextTurn) {
+      state.holdNextTurn = false;
+      state.finishHeldTurn = () => complete(s, body.id);
     } else if (mode === "slow") {
       // Busy work that ends by itself after state.slowMs; the server reports it busy throughout.
       setTimeout(() => complete(s, body.id), state.slowMs ?? 3500);
@@ -267,7 +297,7 @@ export function fakeCli(url, dir) {
   const startFile = path.join(dir, "opencode-started");
   const script = path.join(bin, "opencode");
   fs.writeFileSync(script, `#!/usr/bin/env node\nconst fs=require("node:fs");\nfs.writeFileSync(process.env.FAKE_OPENCODE_START_FILE,"started");\nsetTimeout(()=>console.log("server listening on "+process.env.FAKE_OPENCODE_URL),Number(process.env.FAKE_OPENCODE_DELAY_MS||0));\nprocess.on("SIGTERM",()=>{fs.writeFileSync(process.env.FAKE_OPENCODE_STOP_FILE,"stopped");process.exit(0)});\nsetInterval(()=>{},1000);\n`, { mode: 0o755 });
-  return { stopFile, env: { PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}`,
+  return { stopFile, env: { ENTRUST_OPENCODE: "path", PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}`,
     FAKE_OPENCODE_URL: url, FAKE_OPENCODE_START_FILE: startFile, FAKE_OPENCODE_STOP_FILE: stopFile }, startFile };
 }
 

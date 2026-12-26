@@ -6,7 +6,8 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { address, blank, changedLines, numberOf, parseDiff } from "./diff.mjs";
 import { comparisonFaults } from "./comparisons.mjs";
-import { checkQuotes, entriesOf, onRoute, readGround, unseenSteps, GROUND } from "./ground.mjs";
+import { checkQuotes, entriesOf, followedCitations, followedCliMismatches, onRoute, placeOf, readGround, unseenSteps, GROUND } from "./ground.mjs";
+import { checkMeanings, checkSkillComparison } from "./skill-comparison.mjs";
 
 export const MECHANISM_CHANGES = ["added", "reused", "changed", "removed"];
 export const mechanismCounts = (review) => MECHANISM_CHANGES.map((change) =>
@@ -108,6 +109,124 @@ export function purposeOfPath(p) {
   return "production";
 }
 
+// Who acts at a step of a route: the user (a word the session waits for, an answer to a question), the session that
+// follows the text, or a script; any other word is the name of a fresh agent the session starts. A step that names no
+// one is the session's in a page and a script's in code, by its file's purpose. LANES are the four in the order a
+// route's lanes are drawn, every named agent in one.
+export const ACTORS = ["user", "session", "script"];
+export const LANES = ["user", "session", "agent", "script"];
+// The file a step stands in: its block's, or the place it names outside the diff.
+const fileOfStep = (step, review) => step?.block !== undefined ? review.blocks?.[step.block - 1]?.path : placeOf(step?.at ?? "")?.path ?? step?.at;
+export function laneOf(step, review) {
+  if (step?.actor !== undefined) return ACTORS.includes(step.actor) ? step.actor : "agent";
+  const file = fileOfStep(step, review);
+  return typeof file === "string" && (/\.(?:md|mdx|rst|txt)$/i.test(file) || purposeOfPath(file) === "docs") ? "session" : "script";
+}
+// A review of a skill is one whose diff holds a SKILL.md: its pages are read by meaning, and its scripts by their jobs
+// and exits.
+export const isSkillReview = (files) => files.some((f) => /(?:^|\/)SKILL\.md$/i.test(f.path));
+// Where a script ends and with which codes, read from its added lines: every integer literal inside `process.exit(…)`
+// on its line and after `process.exitCode =`; a call with none gives no code. JavaScript and TypeScript only: a script in
+// another language gives nothing.
+export function exitsOf(file) {
+  if (!/\.(?:[cm]?[jt]s|[jt]sx)$/i.test(file.path)) return [];
+  const call = (text, start) => { let depth = 1, k = start; for (; k < text.length && depth; k++) depth += text[k] === "(" ? 1 : text[k] === ")" ? -1 : 0; return text.slice(start, depth ? k : k - 1); };
+  return changedLines(file).filter((l) => l.kind === "add").flatMap((l) => {
+    const parts = [...[...l.text.matchAll(/\bprocess\.exit\s*\(/g)].map((m) => call(l.text, m.index + m[0].length)),
+      ...[...l.text.matchAll(/\bprocess\.exitCode\s*=(?!=)([^;]*)/g)].map((m) => m[1])];
+    return parts.length ? [{ line: l.new, codes: [...new Set(parts.flatMap((p) => [...p.matchAll(/(?<![\w$.])\d+(?![\w.])/g)].map((m) => +m[0])))], text: l.text }] : [];
+  });
+}
+// For each file of the diff, the codes its script ends with, ascending, and what explains each: the lines it arises on,
+// the links with that `exit` that leave a step at the file, and the findings ("f<id>") and questions ("q<n>") placed on
+// one of those lines. A code a link names and no line shows, such as an implicit 0, is listed with no line. Route and
+// link are zero-based.
+function exitsByFile(review, files) {
+  const routes = Array.isArray(review.routes) ? review.routes : [], out = {};
+  const placed = [...(review.findings ?? []).map((f) => [`f${f.id}`, f.at]), ...(review.questions ?? []).map((q, i) => [`q${i + 1}`, q.at])]
+    .map(([key, at]) => [key, placeOf(at ?? "")]).filter(([, p]) => p);
+  for (const file of files) {
+    const found = exitsOf(file);
+    const links = routes.flatMap((r, route) => (Array.isArray(r?.links) ? r.links : []).flatMap((l, link) =>
+      Number.isInteger(l?.exit) && fileOfStep(r.steps?.[l.from - 1], review) === file.path ? [{ route, link, code: l.exit }] : []));
+    const codes = [...new Set([...found.flatMap((e) => e.codes), ...links.map((l) => l.code)])].sort((a, b) => a - b);
+    if (codes.length) out[file.path] = codes.map((code) => {
+      const lines = found.filter((e) => e.codes.includes(code)).map((e) => e.line);
+      return { code, lines, links: links.filter((l) => l.code === code).map(({ route, link }) => ({ route, link })),
+        items: placed.filter(([, p]) => p.path === file.path && lines.some((n) => n >= p.from && n <= p.to)).map(([key]) => key) };
+    });
+  }
+  return out;
+}
+// A route is drawn in lanes when a step of it names who acts; a route of states has no actors.
+export const hasLanes = (route) => route?.kind !== "states" && Array.isArray(route?.steps) && route.steps.some((s) => s?.actor !== undefined);
+// A route's edges as its flow draws them, zero-based: one per link, or one per step in order. Links between the same
+// two steps are one edge, `js` holding their indexes; a link from a step to itself is `self`; an edge that returns to a
+// step on the way to it, found walking the edges depth-first from the first step, is `back`.
+export function edgesOf(route) {
+  const links = Array.isArray(route.links) && route.links.length ? route.links : null;
+  const raw = links ? links.map((l, j) => ({ from: l.from - 1, to: l.to - 1, js: [j] })) : route.steps.slice(1).map((_, k) => ({ from: k, to: k + 1, js: [] }));
+  const byPair = new Map();
+  for (const e of raw) { const key = `${e.from}>${e.to}`; if (byPair.has(key)) byPair.get(key).js.push(...e.js); else byPair.set(key, e); }
+  const edges = [...byPair.values()], n = route.steps.length, out = Array.from({ length: n }, () => []), seen = new Array(n).fill(0);
+  for (const e of edges) if (e.from === e.to) e.self = true; else out[e.from].push(e);
+  const visit = (v) => { seen[v] = 1; for (const e of out[v]) { if (seen[e.to] === 1) e.back = true; else if (!seen[e.to]) visit(e.to); } seen[v] = 2; };
+  for (let v = 0; v < n; v++) if (!seen[v]) visit(v);
+  return edges;
+}
+
+// Phases group existing steps. Cross-phase arrows come from the route, not from the phase order.
+export function phaseMapOf(route, edges, obligations = []) {
+  if (!route.phases) return null;
+  const of = [];
+  const phases = route.phases.map((phase, i) => {
+    const steps = phase.steps.map((step) => step - 1);
+    for (const step of steps) of[step] = i;
+    return { title: phase.title, outcome: phase.outcome, steps, next: false,
+      waits: steps.filter((k) => route.steps[k].userWait === true),
+      losses: [] };
+  });
+  const across = [];
+  for (const edge of edges) {
+    const from = of[edge.from], to = of[edge.to];
+    if (from === to) continue;
+    const back = edge.back || to < from;
+    if (!back && to === from + 1) phases[from].next = true;
+    across.push({ from, to, target: edge.to, js: edge.js, back: Boolean(back) });
+  }
+  obligations.forEach((fact, i) => {
+    if (fact.fate === "lost" && Number.isInteger(fact.currentStep)) phases[of[fact.currentStep]]?.losses.push(i);
+  });
+  return { phases, of, across };
+}
+// The routes that have lanes, side by side at the session's steps they share: a column per block that is a step of the
+// session in two or more of them, in block order; a row per such route that takes one of those blocks, in record order,
+// by its index. A cell is null where the route has no session step at the column's block; else it is the route's first session step
+// there (zero-based), the steps of the user, the agents and the scripts an edge joins to it, whether an edge returns to
+// it, how many findings and questions it names, and whether a run confirms it. Null when fewer than two rows or two
+// columns are left: there is nothing to set side by side.
+export function routeMatrix(review) {
+  const routes = (Array.isArray(review.routes) ? review.routes : []).map((route, index) => ({ route, index, lanes: hasLanes(route) && route.steps.map((s) => laneOf(s, review)) })).filter((r) => r.lanes);
+  const shared = new Map();
+  for (const { route, lanes } of routes) for (const b of new Set(route.steps.filter((s, k) => lanes[k] === "session" && s.block !== undefined).map((s) => s.block))) shared.set(b, (shared.get(b) ?? 0) + 1);
+  const columns = [...shared].filter(([, n]) => n >= 2).map(([b]) => b).sort((a, b) => a - b);
+  const rows = routes.map(({ route, index, lanes }) => {
+    const edges = edgesOf(route);
+    const cells = columns.map((b) => {
+      const step = route.steps.findIndex((s, k) => s.block === b && lanes[k] === "session"), s = route.steps[step];
+      if (step < 0) return null;
+      const joined = [...new Set(edges.filter((e) => !e.self && (e.from === step || e.to === step)).map((e) => e.from === step ? e.to : e.from))]
+        .filter((k) => lanes[k] !== "session").sort((x, y) => x - y);
+      return { step, users: joined.filter((k) => lanes[k] === "user"), agents: joined.filter((k) => lanes[k] === "agent").map((k) => ({ k, name: route.steps[k].actor })),
+        scripts: joined.filter((k) => lanes[k] === "script"), back: edges.some((e) => e.back && e.to === step),
+        items: (Array.isArray(s.findings) ? s.findings.length : 0) + (Array.isArray(s.questions) ? s.questions.length : 0),
+        confirmed: Array.isArray(s.confirmedBy) && s.confirmedBy.length > 0 };
+    });
+    return { route: index, cells };
+  }).filter((row) => row.cells.some(Boolean));
+  return rows.length >= 2 && columns.length >= 2 ? { columns, rows } : null;
+}
+
 // A picture the reviewer was given: an https link stays a link, a file is taken in whole so the page needs nothing beside it.
 function pictureOf(source, directory) {
   if (/^https:\/\//.test(source)) return { link: source };
@@ -168,11 +287,15 @@ export const blockLines = (files, owner, index, path) => {
   const file = files.find((f) => f.path === path);
   return file ? changedLines(file).filter((l) => owner.get(`${file.path}\n${address(l)}`) === index).map(lineRead).join("\n") : "";
 };
-// Which carried blocks cannot stand as carried. The previous record kept a block for the code around it too: one whose
-// unit changed — a block of it read again, changed or gone — or uses, at any remove, a unit that changed is read again,
-// and so is one with no unit in a file that holds a block read again. Each stale block gets the reason, the rest null.
+// Which carried blocks cannot stand as carried. Code was kept for the code around it too: a block whose unit changed —
+// a block of it read again, changed or gone — or uses, at any remove, a unit that changed is read again, and so is one
+// with no unit in a file that holds a block read again; a skill's script is code. A skill's Markdown page stands by
+// its lines: its block is read again when a meaning of the previous block it carries cites a line that no carried
+// block holds now, or lines that no longer stand together; what its unit uses does not count. Each stale block gets
+// the reason, the rest null.
 export function staleCarried(review, files, owner, prev) {
   const sig = (f, o, i, p) => `${p}\n${blockLines(f, o, i, p)}`;
+  const byLines = isSkillReview(files) ? staleByLines(review, files, owner, prev, sig) : null, page = (b) => /\.mdx?$/i.test(b.path);
   const carried = new Set(review.blocks.map((b, i) => b.carried === true ? sig(files, owner, i, b.path) : null).filter(Boolean));
   const changed = new Set();
   prev.review.blocks.forEach((b, i) => { if (b.unit && !(b.verdict === "keep" && carried.has(sig(prev.files, prev.owner, i, b.path)))) changed.add(b.unit); });
@@ -180,9 +303,33 @@ export function staleCarried(review, files, owner, prev) {
   const affected = new Set(changed), uses = (review.units ?? []).map((u) => [u.name, Array.isArray(u.uses) ? u.uses : []]);
   for (let grew = true; grew;) { grew = false; for (const [name, list] of uses) if (!affected.has(name) && list.some((x) => affected.has(x))) { affected.add(name); grew = true; } }
   const touched = new Set(review.blocks.filter((b) => b.carried !== true).map((b) => b.path));
-  return review.blocks.map((b) => b.carried !== true ? null
+  return review.blocks.map((b, i) => b.carried !== true ? null
+    : byLines && page(b) ? byLines[i]
     : b.unit ? (affected.has(b.unit) ? `its unit ${b.unit} changed since the previous review, or uses a unit that did` : null)
     : touched.has(b.path) ? `it has no unit, and its file holds a block read again` : null);
+}
+function staleByLines(review, files, owner, prev, sig) {
+  // Each previous line a carried block holds now, by its file and new-side number, to the line it stands on: the k-th
+  // line of a carried block is the k-th line of the kept block whose lines it reads as.
+  const kept = new Map(prev.review.blocks.map((b, j) => b.verdict === "keep" ? [sig(prev.files, prev.owner, j, b.path), j] : null).filter(Boolean));
+  const linesOf = (f, o, i, p) => { const file = f.find((x) => x.path === p); return file ? changedLines(file).filter((l) => o.get(`${p}\n${address(l)}`) === i) : []; };
+  const moved = new Map(), from = review.blocks.map((b, i) => b.carried === true ? kept.get(sig(files, owner, i, b.path)) : undefined);
+  from.forEach((j, i) => {
+    if (j === undefined) return;
+    const at = review.blocks[i].path, now = linesOf(files, owner, i, at);
+    linesOf(prev.files, prev.owner, j, at).forEach((l, k) => { if (l.kind === "add") moved.set(`${at}\n${l.new}`, now[k].new); });
+  });
+  return review.blocks.map((b, i) => {
+    const j = from[i];
+    if (j === undefined) return null;
+    for (const [n, meaning] of (Array.isArray(prev.review.blocks[j].meanings) ? prev.review.blocks[j].meanings : []).entries())
+      for (const w of Array.isArray(meaning?.witnesses) ? meaning.witnesses : []) {
+        const p = placeOf(w?.at ?? ""), lines = p ? Array.from({ length: p.to - p.from + 1 }, (_, k) => moved.get(`${p.path}\n${p.from + k}`)) : [];
+        if (!lines.length || !lines.every((line, k) => line !== undefined && line === lines[0] + k))
+          return `a line its meaning ${n + 1} cites, in ${w?.at} of the previous review, is in no carried block now, or those lines no longer stand together`;
+      }
+    return null;
+  });
 }
 
 // The previous record a continuation carries blocks from, read with its saved diff, both by their digests.
@@ -232,18 +379,18 @@ export function check(review, files, directory, trustedRepo) {
   // One source format everywhere: an internal ref the check resolves mechanically, or an external place.
   // An analytical claim without a source is a fault; a source that cannot travel with the record is a warning. A
   // claim cannot cite the entry that makes it (`self`, its ref): that says where the claim stands, not what shows it.
-  const sourceFaults = (who, sources, self) => {
+  const sourceFaults = (who, sources, self, record = review, notices = warnings) => {
     if (!filled(sources)) { errors.push(`${who} names no source: an analytical claim needs one`); return; }
     for (const s of sources) {
       if (typeof s !== "object" || s === null || Array.isArray(s)) { errors.push(`${who}: a source is {ref} or {at, revision?, quote?}`); continue; }
       if (s.ref !== undefined) {
-        const m = /^\/([A-Za-z_]+)\/(\d+)$/.exec(String(s.ref)), list = m && review[m[1]];
-        if (!m || !Array.isArray(list) || +m[2] >= list.length) errors.push(`${who}: source ref "${s.ref}" names nothing in the record`);
+        const m = /^\/([A-Za-z_]+)\/(\d+)$/.exec(String(s.ref)), list = m && record[m[1]];
+        if (!m || !Array.isArray(list) || list[+m[2]] == null) errors.push(`${who}: source ref "${s.ref}" names nothing in the record`);
         else if (`/${m[1]}/${+m[2]}` === self) errors.push(`${who}: source ref "${s.ref}" is the entry that makes the claim; cite what shows it`);
       } else if (text(s.at)) {
         if (s.revision !== undefined && !text(s.revision)) errors.push(`${who}: a source's revision is empty`);
         if (s.quote !== undefined && !text(s.quote)) errors.push(`${who}: a source's quote is empty`);
-        if (!text(s.quote)) warnings.push(`${who}: source "${s.at}" has no quote; it does not travel without the file`);
+        if (!text(s.quote)) notices.push(`${who}: source "${s.at}" has no quote; it does not travel without the file`);
       } else errors.push(`${who}: a source needs "ref" or "at"`);
     }
   };
@@ -572,24 +719,25 @@ export function check(review, files, directory, trustedRepo) {
     sourceFaults(who, x?.sources, `/replies/${index}`);
   });
 
-  // A test that asserts a step, a link or a check: the run that shows it, a `ran` coverage statement by ref, and the
-  // assertion itself, quoted at its place. Without both the claim is read, and the page never shows it as tested.
-  const confirmations = (who, list) => {
+  // A run that confirms a step, a link or a check — a test, or for a skill's text a recorded session: the run, a `ran`
+  // coverage statement by ref, and the line that shows it, quoted at its place — a test's assertion, or the line of the
+  // session's record. Without both the claim is read, and the page never shows it as confirmed.
+  const confirmations = (who, list, record = review, notices = warnings) => {
     if (list === undefined) return;
     if (!filled(list)) { errors.push(`${who}: confirmedBy lists nothing; leave it out, or name the run and the assertion`); return; }
-    sourceFaults(`${who} confirmedBy`, list);
-    const objects = list.filter((s) => s && typeof s === "object" && !Array.isArray(s)), head = review.passport?.head;
+    sourceFaults(`${who} confirmedBy`, list, undefined, record, notices);
+    const objects = list.filter((s) => s && typeof s === "object" && !Array.isArray(s)), head = record.passport?.head;
     for (const s of objects.filter((s) => s.ref !== undefined)) {
-      const m = /^\/coverageStructured\/(\d+)$/.exec(String(s.ref)), c = m && review.coverageStructured?.[+m[1]];
+      const m = /^\/coverageStructured\/(\d+)$/.exec(String(s.ref)), c = m && record.coverageStructured?.[+m[1]];
       if (!m) { errors.push(`${who}: confirmedBy cites ${s.ref}; it cites runs and assertions only`); continue; }
       if (c && c.kind !== "ran") { errors.push(`${who}: confirmedBy cites coverage statement ${+m[1] + 1}, which is ${c.kind}, not a run`); continue; }
-      if (c && !text(c.revision)) warnings.push(`${who}: confirmedBy cites a run that names no revision: say what code it ran on`);
-      else if (c && text(head) && !sameRevision(c.revision, head)) warnings.push(`${who}: confirmedBy cites a run at ${c.revision}, not the reviewed head ${head}: the page shows it as tested at another revision`);
-      else if (c && !text(head)) warnings.push(`${who}: confirmedBy cites a run at ${c.revision}, but the reviewed head is unknown: the page cannot establish that the revisions match`);
+      if (c && !text(c.revision)) notices.push(`${who}: confirmedBy cites a run that names no revision: say what code it ran on`);
+      else if (c && text(head) && !sameRevision(c.revision, head)) notices.push(`${who}: confirmedBy cites a run at ${c.revision}, not the reviewed head ${head}: the page shows it as a run on other code`);
+      else if (c && !text(head)) notices.push(`${who}: confirmedBy cites a run at ${c.revision}, but the reviewed head is unknown: the page cannot establish that the revisions match`);
     }
-    if (!objects.some((s) => { const m = /^\/coverageStructured\/(\d+)$/.exec(String(s.ref ?? "")); return m && review.coverageStructured?.[+m[1]]?.kind === "ran"; }))
+    if (!objects.some((s) => { const m = /^\/coverageStructured\/(\d+)$/.exec(String(s.ref ?? "")); return m && record.coverageStructured?.[+m[1]]?.kind === "ran"; }))
       errors.push(`${who}: confirmedBy names no "ran" coverage statement: cite the run, as {"ref": "/coverageStructured/N"}`);
-    if (!objects.some((s) => s.ref === undefined && text(s.at) && text(s.quote))) errors.push(`${who}: confirmedBy quotes no assertion: cite the test's line that asserts it, with its quote`);
+    if (!objects.some((s) => s.ref === undefined && text(s.at) && text(s.quote))) errors.push(`${who}: confirmedBy quotes nothing that shows it: cite the line that shows it — a test's assertion, or the line of a session's record — with its quote`);
   };
   // A route follows one behaviour through the code in the order it runs: each step at a block of the diff, or at
   // unchanged code it passes through, quoted; its role there; and how each step gets what the one before produced —
@@ -599,29 +747,59 @@ export function check(review, files, directory, trustedRepo) {
   const STEP_LIMIT = 12;
   if (review.routes !== undefined && !Array.isArray(review.routes)) errors.push(`"routes" is not a list`);
   const routes = Array.isArray(review.routes) ? review.routes : [];
-  routes.forEach((route, index) => {
-    const who = `route ${index + 1}`;
+  // Who acts at a step, as the reviewer wrote it: a word of ACTORS exactly, or one agent by one name across the record.
+  const squeeze = (s) => s.toLowerCase().replace(/\s+/g, "");
+  const checkRoute = (route, who, { record, files, requirements, findings, questions, warnings, agents }) => {
     if (!text(route?.title)) errors.push(`${who} has no "title": name the behaviour it follows`);
     if (route?.requirements !== undefined && !Array.isArray(route.requirements)) errors.push(`${who}: requirements is not a list`);
     else refs(who, route?.requirements, requirements, "requirement");
     if (route?.kind !== undefined && !["path", "states"].includes(route.kind)) errors.push(`${who}: kind is "path" or "states"`);
     if (!Array.isArray(route?.steps) || route.steps.length < 2) { errors.push(`${who} has fewer than two steps: a route runs through several places`); return; }
     const states = route.kind === "states", steps = route.steps, n = steps.length;
+    if (route.phases !== undefined) {
+      if (states || !filled(route.phases)) errors.push(`${who}: "phases" is a nonempty list for a path`);
+      else {
+        const assigned = new Set();
+        route.phases.forEach((phase, i) => {
+          const w = `${who} phase ${i + 1}`;
+          if (!text(phase?.title) || !text(phase?.outcome)) errors.push(`${w}: give a title and an outcome`);
+          if (!filled(phase?.steps)) { errors.push(`${w}: list at least one step of this route`); return; }
+          if (phase.steps.length > STEP_LIMIT) warnings.push(`${w} has ${phase.steps.length} steps: follow a shorter part, or split the phase`);
+          for (const step of phase.steps) {
+            if (!Number.isInteger(step) || step < 1 || step > n) errors.push(`${w}: step ${step} does not name a step of this route`);
+            else if (assigned.has(step)) errors.push(`${w}: step ${step} already belongs to a phase`);
+            else assigned.add(step);
+          }
+        });
+        if (assigned.size !== n) errors.push(`${who}: phases must cover every step exactly once`);
+      }
+    }
     if (route.links !== undefined && !filled(route.links)) errors.push(`${who}: links lists nothing; leave it out for steps in order`);
     const links = filled(route.links) ? route.links : null;
     if (states && !links) errors.push(`${who} follows states and has no links: each transition is a link, its trigger in "via"`);
-    if (n > STEP_LIMIT) warnings.push(`${who} has ${n} steps: above ${STEP_LIMIT} a flow is hard to follow; follow a shorter part, or split it`);
+    if (n > STEP_LIMIT && route.phases === undefined) warnings.push(`${who} has ${n} steps: above ${STEP_LIMIT} a flow is hard to follow; follow a shorter part, or split it`);
     steps.forEach((step, k) => {
       const w = `${who} step ${k + 1}`, hasBlock = step?.block !== undefined, hasAt = step?.at !== undefined;
       if (hasBlock === hasAt) errors.push(`${w} names ${hasBlock ? "both a block and a place" : "neither a block nor a place"}: a block of the diff, or "at" with the "quote" of its line for code outside it`);
-      else if (hasBlock && (!Number.isInteger(step.block) || step.block < 1 || step.block > review.blocks.length)) errors.push(`${w} names block ${step.block}, which is not listed`);
+      else if (hasBlock && (!Number.isInteger(step.block) || step.block < 1 || !record.blocks[step.block - 1]?.path)) errors.push(`${w} names block ${step.block}, which is not listed`);
+      else if (hasBlock && !files.some((f) => f.path === record.blocks[step.block - 1].path)) errors.push(`${w} names block ${step.block} outside the diff`);
       else if (hasAt && (!text(step.at) || !text(step.quote))) errors.push(`${w}: a place outside the diff needs "at" and the "quote" of its line`);
       else if (hasAt) {
         const [, p, line] = /^(.*):(\d+)$/.exec(step.at) ?? [], file = p && files.find((f) => f.path === p);
         if (file && changedLines(file).some((l) => l.kind === "add" && l.new === +line)) warnings.push(`${w} is at ${step.at}, a line this diff changes: name its block instead`);
       }
       if (!text(step?.role)) errors.push(`${w} has no "role": ${states ? "what the state is" : "what its code does for this behaviour"}`);
+      if (step?.actor !== undefined) {
+        const reserved = text(step.actor) && ACTORS.find((a) => a === squeeze(step.actor)), had = text(step.actor) && agents.get(squeeze(step.actor));
+        if (!text(step.actor)) errors.push(`${w}: actor names who acts there — ${ACTORS.map((a) => `"${a}"`).join(", ")} or the agent the session starts, by its name — or is left out`);
+        else if (states) errors.push(`${w} names an actor, and a state has none: leave "actor" out of a route of states`);
+        else if (reserved && reserved !== step.actor) errors.push(`${w}: actor "${step.actor}" is "${reserved}" written otherwise: write "${reserved}"`);
+        else if (!reserved && !had) agents.set(squeeze(step.actor), { name: step.actor, who: w });
+        else if (!reserved && had.name !== step.actor) errors.push(`${w}: the agent "${step.actor}" and "${had.name}" (${had.who}) differ only by case or spaces: one agent has one name`);
+      }
       if (step?.value !== undefined && !text(step.value)) errors.push(`${w}: value is empty`);
+      if (step?.userWait !== undefined && (step.actor !== "user" || typeof step.userWait !== "boolean"))
+        errors.push(`${w}: "userWait" is a boolean for a user step`);
       if (links && step?.via !== undefined) errors.push(`${w} has "via", and the route has links: say it on the link into the step`);
       if (!links && k > 0 && !text(step?.via)) errors.push(`${w} has no "via": how it gets what step ${k} produced, with its place`);
       if (step?.stops !== undefined) {
@@ -635,7 +813,7 @@ export function check(review, files, directory, trustedRepo) {
       else refs(w, step?.findings, findings, "finding");
       if (step?.questions !== undefined && !Array.isArray(step.questions)) errors.push(`${w}: questions is not a list`);
       else refs(w, step?.questions, questions, "question");
-      confirmations(w, step?.confirmedBy);
+      confirmations(w, step?.confirmedBy, record, warnings);
     });
     (links ?? []).forEach((l, j) => {
       const lw = `${who} link ${j + 1}`;
@@ -643,10 +821,42 @@ export function check(review, files, directory, trustedRepo) {
       if (l?.from === l?.to && !states) errors.push(`${lw} leads a step to itself: only a state may stay where it is`);
       if (!text(l?.via)) errors.push(`${lw} has no "via": ${states ? "the trigger that makes the move" : "how the step gets what the one before produced, with its place"}`);
       if (l?.question !== undefined) refs(lw, [l.question], questions, "question");
-      confirmations(lw, l?.confirmedBy);
+      // the code the script ends with when the route takes this link, which only a script's step has
+      if (l?.exit !== undefined && (!Number.isInteger(l.exit) || l.exit < 0 || l.exit > 255)) errors.push(`${lw}: exit is the code the script ends with, an integer from 0 to 255`);
+      else if (l?.exit !== undefined && steps[l.from - 1] && laneOf(steps[l.from - 1], record) !== "script") errors.push(`${lw} has an exit, and step ${l.from} is not a script's: exit is for a link that leaves a script's step`);
+      confirmations(lw, l?.confirmedBy, record, warnings);
     });
     if (links) steps.forEach((_, k) => { if (!links.some((l) => l?.from === k + 1 || l?.to === k + 1)) errors.push(`${who} step ${k + 1} is on no link`); });
-  });
+  };
+  const routeContext = { record: review, files, requirements, findings, questions, warnings, agents: new Map() };
+  routes.forEach((route, index) => checkRoute(route, `route ${index + 1}`, routeContext));
+  const skill = checkSkillComparison(review, files, prev, trustedRepo);
+  errors.push(...skill.errors);
+  const meanings = checkMeanings(review, files, owner, trustedRepo);
+  errors.push(...meanings.errors);
+  warnings.push(...meanings.warnings);
+  // A block whose lines read as a previous block's holds that block's meanings again, as carry brings them; one carry
+  // left out, since a line it cites was read anew, is said again in the block or given a row in the skill comparison.
+  if (prev && !prev.fault) {
+    const before = new Map(prev.review.blocks.map((b, i) => [`${b.path}\n${blockLines(prev.files, prev.owner, i, b.path)}`, i]));
+    const rows = new Set((Array.isArray(review.skillComparison?.routes) ? review.skillComparison.routes : []).flatMap((r) => Array.isArray(r?.obligations) ? r.obligations.map((o) => o?.text) : []));
+    review.blocks.forEach((b, i) => {
+      const j = before.get(`${b.path}\n${blockLines(files, owner, i, b.path)}`), said = new Set((Array.isArray(b.meanings) ? b.meanings : []).map((m) => m?.text));
+      (j === undefined || !Array.isArray(prev.review.blocks[j].meanings) ? [] : prev.review.blocks[j].meanings).forEach((m, n) => {
+        if (!said.has(m?.text) && !rows.has(m?.text)) warnings.push(`block ${i + 1} holds the lines of the previous record's block ${j + 1}, and not its meaning ${n + 1}, «${m?.text}»: carry leaves out a meaning one of whose lines was read anew; write it again in this block, or give it a row in the skill comparison`);
+      });
+    });
+  }
+  const usedPrevious = (skill.comparison?.routes ?? []).filter((r) => r.previousRoute !== null);
+  if (usedPrevious.length) {
+    const previous = prev.review;
+    const entries = (list) => Array.isArray(list) ? list : [];
+    const ids = (list) => new Set(entries(list).filter(Boolean).map((item) => item.id));
+    const context = { record: previous, files: prev.files, requirements: ids(previous.requirements),
+      findings: ids(previous.findings), questions: new Set(entries(previous.questions).flatMap((q, i) => q ? [i + 1] : [])),
+      warnings: [], agents: new Map() };
+    for (const { previousRoute: i } of usedPrevious) checkRoute(previous.routes[i], `skillComparison previous route ${i + 1}`, context);
+  }
   // A check a person runs, as the record keeps it: the point of a route it exercises, the test that asserts the same,
   // and what the owner observed earlier — each result at the revision and in the conditions it was made in, never
   // a result for this one.
@@ -688,6 +898,16 @@ export function check(review, files, directory, trustedRepo) {
     if (n > 8 && !routed.has(r.id)) warnings.push(`requirement ${r.id} is served by ${n} blocks and no route follows it: follow it through a route, so each block's part in it shows`);
   }
 
+  // A skill's script is read by its jobs and exits: a unit says what it does, and a link or an item explains each exit.
+  // An exit of a script no route steps into is left to the lists of what the script found on no route.
+  if (isSkillReview(files)) {
+    const exits = exitsByFile(review, files), stepped = new Set(routes.flatMap((r) => Array.isArray(r?.steps) ? r.steps.map((s) => fileOfStep(s, review)) : []));
+    for (const file of files.filter((f) => purposeOfPath(f.path) === "production")) {
+      if (!review.blocks.some((b) => b.path === file.path && b.unit !== undefined)) warnings.push(`${file.path}: no unit says what this script does`);
+      if (stepped.has(file.path)) for (const e of exits[file.path] ?? []) if (!e.links.length && !e.items.length)
+        for (const line of e.lines) warnings.push(`${file.path}:${line} exits ${e.code}, and no link from its step names that exit`);
+    }
+  }
   for (const file of files) {
     const loose = changedLines(file).filter((l) => !blank(l) && !owner.has(`${file.path}\n${address(l)}`));
     const of = (kind) => compact(loose.filter((l) => l.kind === kind).map(numberOf));
@@ -696,7 +916,7 @@ export function check(review, files, directory, trustedRepo) {
   }
   // With the repository's reading beside the record, every quote is read at its place again — one that is not there is
   // a fault — and the places the script found in the changed code are matched against the routes as they stand.
-  let ground = null;
+  let ground = null, checkout = null;
   const g = readGround(review, directory);
   if (g?.fault) warnings.push(g.fault);
   else if (g && g.diff_sha256 !== review.diff?.sha256) warnings.push(`${GROUND} was made for another diff: run report.mjs ground again`);
@@ -706,9 +926,10 @@ export function check(review, files, directory, trustedRepo) {
     let trusted = false;
     try { trusted = Boolean(trustedRepo && here && fs.realpathSync(trustedRepo) === fs.realpathSync(g.repo)); } catch { /* no trusted checkout */ }
     const known = trusted && (!g.sha || spawnSync("git", ["-C", trustedRepo, "cat-file", "-e", `${g.sha}^{commit}`]).status === 0);
+    if (known) checkout = { root: trustedRepo, sha: g.sha ?? null };
     if (!trusted) warnings.push(`the checkout in ${GROUND} was not supplied as a trusted repository: quotes were read beside the record only`);
     else if (!known) warnings.push(`the commit ${GROUND} names (${g.sha}) is not in the supplied repository: quotes were read beside the record only`);
-    const quotes = checkQuotes(review, { roots: [{ root: directory, sha: null }, ...(known ? [{ root: trustedRepo, sha: g.sha ?? null }] : [])], diffFiles: files, heads: [known ? g.sha : null, review.passport?.head] });
+    const quotes = checkQuotes(review, { roots: [{ root: directory, sha: null }, ...(checkout ? [checkout] : [])], diffFiles: files, heads: [checkout?.sha, review.passport?.head] });
     const words = (who) => who.slice(1).split("/").map((x) => /^\d+$/.test(x) ? +x + 1 : x).join(" ");
     for (const m of quotes.mismatches) errors.push(`${words(m.who)}: «${m.quote}» is not at ${m.at}${m.line !== null ? `, which reads «${m.line.trim()}»` : ", past the end of its file"}`);
     for (const m of quotes.base) warnings.push(`${words(m.who)}: ${m.at} quotes a line the diff removes: mark the place (base)`);
@@ -718,9 +939,20 @@ export function check(review, files, directory, trustedRepo) {
     if (unlisted.length && (routes.length || unlisted.length >= 3))
       warnings.push(`${unlisted.length} of ${found.length} places the script found in the changed code are on no route (${unlisted.slice(0, 6).map((c) => `${c.kind} ${c.name} at ${c.at}`).join("; ")}${unlisted.length > 6 ? "; …" : ""}): follow those that are behaviour through more than one place, or leave them`);
     const { unseen, of } = unseenSteps(review, all, owner);
-    ground = { found: found.length, unlisted, unseen, steps: of, checked: quotes.checked, skipped: quotes.skipped };
+    // The places outside the diff that cite its lines, each followed by the record or not: those that cite a line the
+    // diff adds, and those that cite a line past the end of its file, each answered apart.
+    if (g.sha && !Array.isArray(g.citations)) warnings.push("citation search not confirmed: ground has no confirmed list; run report.mjs ground again");
+    const citations = followedCitations(g, review);
+    const loose = (citations?.list ?? []).filter((c) => !c.followed), inRange = loose.filter((c) => !c.beyond), past = loose.filter((c) => c.beyond);
+    const byFile = [...inRange.map((c) => c.file).reduce((m, f) => m.set(f, (m.get(f) ?? 0) + 1), new Map())];
+    if (inRange.length) warnings.push(`${inRange.length} places in ${byFile.length} files outside the diff cite lines it adds, and nothing in the record follows them (${byFile.slice(0, 6).map(([f, n]) => `${f} ${n}`).join("; ")}${byFile.length > 6 ? "; …" : ""}): name each place in a finding, a question, an idea or a source, or say in a coverage statement which were not followed, naming their files in backticks, or a directory that holds them when they lie under a research/ folder`);
+    if (past.length) warnings.push(`${past.length} places outside the diff cite a line past the end of its file, and nothing in the record follows them (${past.slice(0, 6).map((c) => `${c.at} cites ${c.cites}, past the end of ${placeOf(c.cites)?.path ?? c.cites}${c.lines === null ? "" : `, which has ${c.lines} lines`}`).join("; ")}${past.length > 6 ? `; ${past.length - 6} more` : ""}): the line is absent at the checked revision: check the cited revision and context before treating the citing file as defective, or name the file in backticks in a coverage statement`);
+    const cliMismatches = followedCliMismatches(g, review);
+    for (const m of cliMismatches.filter((m) => !m.followed))
+      warnings.push(`${m.at} uses ${m.flag}, which ${m.scriptAt} does not accept (options: ${m.options.join(", ")}): record a finding or question at the documented option`);
+    ground = { found: found.length, unlisted, unseen, steps: of, checked: quotes.checked, skipped: quotes.skipped, citations, cliMismatches };
   }
-  return { errors, warnings, owner, ground };
+  return { errors, warnings, owner, ground, checkout, skillComparison: skill.comparison, meanings: meanings.meanings };
 }
 
 export { sourceOf } from "./sources.mjs";
@@ -789,7 +1021,7 @@ export function modelOf(review, files, owner, directory) {
   return { blocks, scenarios, mechanisms: weighed, together: combinedWeight(weighed, blocks), requirements, units: (review.units ?? []).map(unit), target: (review.target_units ?? []).map(unit), screens, owner,
     questions, files: fileMeta, counters,
     unasked: { unlinked: kept.filter((b) => !b.serves.length).map((b) => b.id), assumed: kept.filter(assumed).map((b) => b.id) },
-    carried: blocks.filter((b) => b.carried === true).map((b) => b.id),
+    carried: blocks.filter((b) => b.carried === true).map((b) => b.id), exits: exitsByFile(review, files),
     purpose: { file: Object.fromEntries(fileMeta.map((f) => [f.path, f.purpose])), block: blockPurpose, counts: purposeCounts }, blockFile,
     key: keyOf(review) };
 }

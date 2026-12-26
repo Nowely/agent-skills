@@ -3,8 +3,8 @@
 An OpenCode request is a permission or a question. The waiting result prints its type, server, session,
 invocation, deadline and complete JSON between `REQUEST_BODY<<TOKEN` and `REQUEST_BODY>>TOKEN`; these
 identifiers bind the decision to the request. Read it whole and decide it with the commands of the shared
-call page's [Decide a request](../../orchestrate/references/external.md#5-decide-a-request); what an accept
-and an answer do is its [What each adapter adds](../../orchestrate/references/external.md#what-each-adapter-adds).
+call page's [Decide a request](../../../modules/adapter/external.md#5-decide-a-request); what an accept
+and an answer do is its [What each adapter adds](../../../modules/adapter/external.md#what-each-adapter-adds).
 This page holds the mechanics behind them. Grant only the displayed action within the approved task and scope.
 Entrust allows external-directory reads without prompts: `RIGHTS` selects the working directory or writable
 roots, not a read boundary. The edit rules still govern file-tool changes. Shell is allowed without prompts,

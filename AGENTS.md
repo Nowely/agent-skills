@@ -1,65 +1,49 @@
 # agent-skills
 
-Claude Code plugin marketplace `nowely`. One plugin per `plugins/<name>/`: its installed part is
-`plugins/<name>/plugin/` (manifest, skills, README, LICENSE, package.json), and its working part sits beside
-it — `CHANGELOG.md`, `evals/`, `ISSUES.md`, and `research/`. Release tags
-are `<name>@X.Y.Z`.
+Plugin marketplace `nowely` for Codex and Claude Code. Each plugin lives under `plugins/<name>/`:
 
-For agent-skill research, evaluation or development, see [`entrust:rnd`](plugins/entrust/plugin/skills/rnd/SKILL.md).
+- `plugins/<name>/plugin/` — the installed payload (`.claude-plugin/plugin.json`, `skills/`, optional shared non-skill resources such as `modules/`, `agents/`, `references/`, `scripts/`, plus `README.md`, `LICENSE`, `package.json`).
+- `plugins/<name>/` — working files kept out of installs (`AGENTS.md`, `DESIGN.md`, `CHANGELOG.md`, `decisions/`, `ISSUES.md`, `evals/`, `research/`).
 
-## Rules for this repository
+Release tags use `<name>@X.Y.Z`.
 
-- **Defects found in passing go in the plugin's `ISSUES.md`** (`plugins/<name>/ISSUES.md`; a defect of the
-  repository itself goes in a root `ISSUES.md`, created when the first one appears): file:line evidence,
-  an evidence level, and wording that can become an issue unchanged. Do not fix a defect in the change
-  that records it. Remove the entry when the fix lands and the changelog names it.
-- **Evidence levels**, wherever a claim about behaviour is made: 1 — the line resolves; 2 — an
-  independent reader of the code would say the same; 3 — the behaviour was made to happen. A claim about
-  a lifecycle (what stays, what is removed, what a continuation sees) is level 3 or a guess. A line resolves
-  when its address holds what the claim quotes or states; the same words at another address are the claim
-  moved, and a judgement that reworded or split text still carries the claim is level 2, with the duty it
-  drops named (three checks of one ledger on 2026-10-09 counted differently only where this was unsaid).
-- **Commits** carry one theme each, and the message is a sentence that says what changed and why it was
-  worth it. A version bump is its own commit on the PR's branch, and the squash merge folds it into main;
-  CHANGELOG entries stay under Unreleased until the release. No attribution trailers.
-- **Research runs** live under `plugins/<name>/research/<date>-<slug>/`, and a run about the repository as
-  a whole under `research/<date>-<slug>/`. Every iteration of a document is its own numbered file, never
-  overwritten; a round is frozen once its critics launch; `rounds.md` beside them records the findings and
-  the regression count of each round; a script resolves paths from its own location, the home or the temp
-  directory.
-- **Everything gathered for research is private by default.** A tracked file carries only what the owner has
-  already made public or would publish on this repository's front page; a detail private only in combination
-  with public ones is private.
-- **Frozen blocks**: `plugins/terse/plugin/references/writing-rules.md` and
-  `curse-of-knowledge.md` carry the SHA-256 of their own text. Check it after any edit or move nearby; a
-  change to the text changes the measurement it was made under, so the SHA line and the note beside it
-  are updated together, never the text alone.
-- **terse's shared pages**: a definition two terse skills use lives once, under
-  `plugins/terse/plugin/references/`; a skill page holds its steps and links it, and a brief names the file
-  instead of restating it. A skill that makes a run links `references/run.md`, the sole owner of its portable
-  creation recipe and lifecycle. After
-  any edit to terse's pages, run `node plugins/terse/evals/pages.test.mjs`: it checks that recipe, invocation policy, relative
-  links and anchors, the frozen digests, skill frontmatter and versions, the README's skill rows and the links
-  to genre notes.
-- **Checks run by need.** A suite runs when a change touches what it reads, which its header states; entrust's
-  `evals/run-all.mjs` on the PR is CI's full run (RELEASING.md step 5). After an edit to a SKILL.md or a file
-  it links, run `node scripts/skills.test.mjs`: it checks every plugin's skill pages against the
-  mechanical rules for a skill (name, description and listing length, body lines and characters, sections reachable
-  from a file's first 100 lines, references linked from SKILL.md, forward slashes) and every link and anchor. The
-  common rules are owned by entrust's `plugin/skills/rnd/scripts/check.mjs` and Claude-specific rules by
-  `plugin/skills/claude/scripts/check-skill.mjs`; the suite imports both, so a
-  change to a rule is a change to entrust's installed files and ships with an entrust release.
-- **Portable workflows.** Shared skills and scripts describe capabilities in host- and VCS-neutral terms and use the
-  current environment's supported mechanisms. Host- or VCS-specific commands, formats and assumptions belong in the
-  corresponding adapter; use them only for that host or VCS. Preserve a portable path when the workflow does not
-  require a particular implementation.
-- **Fan-outs**: state the agent count and the models before spawning, and wait for the word.
-- **Flags**: a new flag, header field or option is born only with a sentence that names who sets it, why the
-  default cannot decide, and what breaks without it; when that sentence cannot be written, the default decides.
-  Flags are forgotten, misused and maintained.
-- **Design principles** for every plugin's code and pages: minimalism — removing beats adding, and closing an entry
-  is a real option when its harm is hypothetical; no crutches — fix the cause in the unit that produces it, never
-  compensate in a consumer with a special case, retry, counter or instruction (the Flags rule above is one case of
-  this); clean architecture — each fact has one owner and is defined in one place, and a page says what the code
-  does. A recommendation to the owner rests on an analysis of that item — its options judged by these principles
-  and an outside critic; without one, the item goes to the owner as a question.
+## Where to look
+
+| Topic | File |
+| --- | --- |
+| Plugin-specific rules | [`plugins/entrust/AGENTS.md`](plugins/entrust/AGENTS.md), [`plugins/terse/AGENTS.md`](plugins/terse/AGENTS.md) (read when working on that plugin) |
+| Plugin design, principles, and skill boundaries | [`plugins/entrust/DESIGN.md`](plugins/entrust/DESIGN.md), [`plugins/terse/DESIGN.md`](plugins/terse/DESIGN.md) (read before creating, changing, or reviewing skills) |
+| Skill research, evaluation, or development | [`entrust:rnd`](plugins/entrust/plugin/skills/rnd/SKILL.md) |
+| Earlier research and what it settled | `plugins/<name>/research/README.md` (the index of distilled notes; search it before a study or design) |
+| Known open defects | `plugins/<name>/ISSUES.md`; read `CHANGELOG.md` by release heading, never whole |
+| Releases and version bumps | [`RELEASING.md`](RELEASING.md) |
+| Repository-level decisions (ADRs) | [`decisions/README.md`](decisions/README.md) (plugin decisions live in `plugins/<name>/decisions/README.md`) |
+| Shared personal agent constitution | [`CONSTITUTION.md`](CONSTITUTION.md) (hosted here; `AGENTS.md` and `RELEASING.md` govern this repository's workflow, branching, and release rules) |
+
+## Checks
+
+Run the suites covering what you changed. PR CI runs the full offline suite on Ubuntu. Check macOS behaviour locally
+when a change touches it; CI on `main` and manual runs cover both OSes.
+
+| What changed | Command |
+| --- | --- |
+| Any `SKILL.md` or file it links | `node scripts/skills.test.mjs` |
+| `scripts/release.mjs` | `node scripts/release.test.mjs` |
+| `plugins/terse/` pages or scripts | `node plugins/terse/evals/pages.test.mjs && node plugins/terse/evals/content.selftest.mjs && node plugins/terse/plugin/skills/rewrite/scripts/selftest.mjs` |
+| `DESIGN.md`, `decisions/`, or `plugins/<name>/research/` | `node scripts/knowledge.test.mjs` |
+| Repository docs, manifests, READMEs, or hygiene rules | `node scripts/hygiene.test.mjs` |
+| `plugins/entrust/` | Run affected suites in `plugins/entrust/evals/`; full offline run is `node evals/run-all.mjs --skip-conformance` from `plugins/entrust/` |
+
+## Repository rules
+
+- **Commits & PRs:** GitHub squash-merges copy the PR title and body into `main`, so commits and PRs share one format: `<type>(<scope>): <imperative summary>` (`types`: `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `release`; `scopes`: plugin name such as `entrust` or `terse`, `constitution`, or `repo`), lowercase start after `: `, no trailing period, `<= 65` chars for PR titles (`<= 72` chars with ` (#N)`). One theme per commit; state what changed and why. Use [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md) (`## Why` and `## Changes`) for PR descriptions with concise facts or compact before/after tables (omit `## Verification` sections, test/validation logs, attribution trailers such as `Co-Authored-By:` or `Generated with`, `Known issues`/`ISSUES.md`, `research/`/`evals/`/`decisions/`/`DESIGN.md` path dumps, and internal IDs `E<n>`/`D<n>`/`ADR-<n>`); put verification logs and forensics in PR comments, `decisions/`, or `ISSUES.md`. Put version bumps in their own commit on the PR branch and keep changelog entries under `## Unreleased` until release.
+- **Pushing & merging:** The owner's standing word: commit and push to the work's PR branch as the work goes, drafts included, so results are not lost; a merge, a tag, a release, a push to the default branch or a force-push needs the owner's word.
+- **Release notes:** Write `## Unreleased` entries for plugin users — what was added, changed, fixed, or broken — as short scannable `-` bullets (<= 400 chars each), optionally under standard headings (`Breaking`, `Added`, `Changed`, `Fixed`, `Removed`, `Deprecated`, `Security`). Never include test/validation logs, `Known issues`, `research/`, `evals/`, `decisions/`, or `DESIGN.md` paths, or internal IDs (`E<n>`, `D<n>`, `ADR-<n>`); keep forensics in PR comments, `decisions/`, or `ISSUES.md`. Enforced by `scripts/release.mjs` and `scripts/hygiene.test.mjs`.
+- **Repository hygiene:** Keep `.claude-plugin/marketplace.json`, `plugin.json`, plugin `README.md`, and cross-host `agents/openai.yaml` policies in sync in the same PR, and never commit local artifacts, dumps, or stray `node_modules/`. Verified by `node scripts/hygiene.test.mjs`.
+- **Guardrails (80/20 Pareto):** Target ~80% coverage with cheap, high-leverage checks rather than chasing 100% enforcement; automate a new edge case only after it recurs (`>= 2` times) or breaks a release/install ([root ADR-0005](decisions/0005-prefer-pareto-guardrails-over-exhaustive-enforcement.md)). Applies only to guardrails/checks, never to architecture or clean refactoring.
+- **Subagent fan-outs:** Agree roles, models and effort with the owner once, before the first launch or as part of the plan. Reuse approval within its scope across stages. Agent counts are estimates. Respect host capacity and explicit owner limits. A model above the cheapest tier the plan names is always named. The owner may ask to be asked. The rules stand in [`orchestrate`](plugins/entrust/plugin/skills/orchestrate/SKILL.md) and [root ADR-0001](decisions/0001-agree-subagent-teams-once-and-push-work-continuously.md).
+- **Portable workflows:** Keep shared skills and scripts host- and VCS-neutral. Put host- or VCS-specific commands, formats, and assumptions in the matching adapter ([root ADR-0006](decisions/0006-keep-workflows-vcs-neutral-with-git-fast-path.md)).
+- **Out-of-scope defects:** Record defects found in passing in `plugins/<name>/ISSUES.md` (or a root `ISSUES.md` for repo-wide issues) instead of fixing them in the same change (a read-only agent reports it). Remove an entry when its fix lands and enters `CHANGELOG.md`.
+- **Decisions:** Check the relevant ADR index ([`decisions/README.md`](decisions/README.md) or `plugins/<name>/decisions/README.md`) before proposing options on an architectural or workflow choice. Record new owner decisions as numbered ADRs only when they pass all three gates in [`decisions/README.md`](decisions/README.md).
+- **Research efficiency:** Before designing or expanding a study, follow [keep studies lean](plugins/entrust/plugin/skills/rnd/references/research.md#keep-studies-lean): check prior null results, favor structural changes over prose tuning, require a baseline that fails, declare a budget, and stop at a `retro` Checkpoint on null rounds.
+- **Research & privacy:** Empirical findings live as flat distilled notes under `plugins/<name>/research/YYYY-MM-DD-<slug>.md` (keep raw logs and scratch directories in OS temp storage outside git; track only material safe for the repository front page after a privacy read, excluding personal home paths, session IDs/titles, and verbatim owner quotes — aggregate/per-session metrics and stop-hook summaries are allowed).

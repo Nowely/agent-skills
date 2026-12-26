@@ -192,10 +192,10 @@ test("a read run: manual mode, read tools, the mailbox denied rules, no approval
 
 test("the mailbox rules cover this run's mailbox and every one under the state directory but the worktrees", () => {
   const state = tempDir("entrust-claude-rules-"), real = fs.realpathSync(state);
-  for (const d of ["worktrees/inv_1/src/approvals", "orchestrate/p/run/a/agent/approvals"]) fs.mkdirSync(path.join(state, d), { recursive: true });
-  const box = path.join(state, "orchestrate/p/run/a/agent/approvals");
+  for (const d of ["worktrees/inv_1/src/approvals", "external/p/run/a/agent/approvals"]) fs.mkdirSync(path.join(state, d), { recursive: true });
+  const box = path.join(state, "external/p/run/a/agent/approvals");
   const rules = mailboxRules(state, box);
-  assert.ok(rules.includes(`Edit(/${box}/**)`)); assert.ok(rules.includes(`Edit(/${real}/orchestrate/**/approvals/**)`));
+  assert.ok(rules.includes(`Edit(/${box}/**)`)); assert.ok(rules.includes(`Edit(/${real}/external/**/approvals/**)`));
   assert.equal(rules.some((r) => r.includes("worktrees") || r === `Edit(/${real}/**/approvals/**)`), false, rules.join(" "));
   assert.equal(rules.every((r) => r.startsWith("Edit(//")), true);
 });
@@ -677,17 +677,21 @@ test("a call Claude Code cancels, or a run that ends while waiting, settles its 
   }
 });
 
-test("a plan row naming claude is an external run; a five-column opus row stays native", async () => {
+test("a plan row naming claude is an external run; native rows work for both Claude and Codex models and five-column rows are refused", async () => {
   const s = setup();
   const runDir = path.join(s.state, "planned"); fs.mkdirSync(runDir);
+  const bad5 = spawnNode([ENTRY, "--plan", "--run-dir", runDir], { env: s.env(), stdio: ["pipe", "pipe", "pipe"] });
+  bad5.child.stdin.end("n1 | opus | implementer | nothing | unknown\n");
+  assert.equal((await bad5.done).code, 2);
   const p = spawnNode([ENTRY, "--plan", "--run-dir", runDir], { env: s.env(), stdio: ["pipe", "pipe", "pipe"] });
-  p.child.stdin.end("id | adapter | model | role | writes | tokens\nc1 | claude | opus | reviewer | nothing | unknown\nn1 | native | sonnet | implementer | live tree | unknown\n");
+  p.child.stdin.end("id | adapter | model | role | writes | tokens\nc1 | claude | opus | reviewer | nothing | unknown\nn1 | native | sonnet | implementer | live tree | unknown\nn2 | native | sol | critic | nothing | unknown\n");
   assert.equal((await p.done).code, 0);
   const newAgent = async (id, text) => { const n = spawnNode([ENTRY, "--new", "--report-file", path.join(runDir, id, "report.json")], { env: s.env(), stdio: ["pipe", "pipe", "pipe"] }); n.child.stdin.end(text); return n.done; };
   const ok = await newAgent("c1", `RIGHTS: read ${s.work}\nMODEL: opus\nTASK: review\n`);
   assert.equal(ok.code, 0, ok.out + ok.err);
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(runDir, "c1", "agent", "backend.json"), "utf8")), { adapter: "claude", planModel: "opus", planWrites: "nothing" });
   assert.match((await newAgent("n1", `RIGHTS: write ${s.work}\nMODEL: sonnet\nTASK: build\n`)).out, /is a native agent in the plan/);
+  assert.match((await newAgent("n2", `RIGHTS: read ${s.work}\nMODEL: sol\nTASK: review\n`)).out, /is a native agent in the plan/);
 });
 
 // ------------------------------------------------------------------------------------------- status

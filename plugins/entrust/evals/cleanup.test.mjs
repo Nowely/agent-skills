@@ -34,12 +34,12 @@ import { EXIT, ROOT, SCRIPTS, registry, runCases, skip, spawnNode, summarize,
 // one it stops exporting would fail at load and report nothing at all rather than failing case by case.
 import * as driver from "../plugin/skills/codex/scripts/driver.mjs";
 import { SESSION_MARKS } from "../plugin/skills/cleanup/scripts/cleanup.mjs";
-import { TEMP_OWNER, TEMP_CONTEXT } from "../plugin/skills/orchestrate/scripts/temp-dir.mjs";
+import { TEMP_OWNER, TEMP_CONTEXT } from "../plugin/modules/workspace/run.mjs";
 
 const CLEANUP = path.join(ROOT, "skills", "cleanup", "scripts", "cleanup.mjs");
 const CLEANUP_PAGE = path.join(ROOT, "skills", "cleanup", "SKILL.md");
 // The ladder the contract names: 0 everything went, 10 something was refused and untouched, 1 a removal
-// was attempted and failed, 2 bad arguments or no state directory.
+// was attempted and failed, 2 bad arguments or an unreadable or stale snapshot.
 const REFUSED = EXIT.BUSY, FAILED = EXIT.MODEL, USAGE = EXIT.USAGE;
 // A pid that is legal, in range, and not in use. The lock suite uses the same one.
 const DEAD_PID = 2147483646;
@@ -205,7 +205,7 @@ function misses() {
 const report = (cwd) => ({ ok: true, exitCode: 0, threadId: "th-1", turnStatus: "completed",
                            answer: "done", cwd, driverVersion: "0.11.1" });
 function plantRun(w, slug, run, agents) {
-  const d = path.join(w.state, "orchestrate", slug, run);
+  const d = path.join(w.state, "external", slug, run);
   fs.mkdirSync(d, { recursive: true });
   for (const [agent, body] of Object.entries(agents)) {
     fs.mkdirSync(path.join(d, agent), { recursive: true });
@@ -1014,14 +1014,14 @@ test("18 · a symlink on the way in keeps the item; one inside a removed item is
     // (b) a link at the kind root: the item is inside the state directory by name and outside it in fact.
     {
       const w = makeWorld("symlink-root");
-      const elsewhere = path.join(w.outside, "orchestrate");
+      const elsewhere = path.join(w.outside, "external");
       const run = path.join(elsewhere, w.slug, "run-1");
       fs.mkdirSync(path.join(run, "A"), { recursive: true });
       fs.writeFileSync(reportPathIn(run, "A"), JSON.stringify(report(w.project), null, 2) + "\n");
-      fs.symlinkSync(elsewhere, path.join(w.state, "orchestrate"));
+      fs.symlinkSync(elsewhere, path.join(w.state, "external"));
       const s = await snapshot(w);
       const bad = need(w, s); if (bad) return bad;
-      const row = rowAt(s.j, path.join(w.state, "orchestrate", w.slug, "run-1")) ?? rowAt(s.j, run);
+      const row = rowAt(s.j, path.join(w.state, "external", w.slug, "run-1")) ?? rowAt(s.j, run);
       m.ok(row, `no row names the run under the symlinked kind root: ${shown(s.j)}`);
       if (row) {
         m.eq(row.status, "kept", "a run reached through a symbolic link at its kind root");
@@ -1061,7 +1061,7 @@ test("19 · what a yes covers, what a number covers, and what neither can reach"
     const w = makeWorld("the-two-sets");
     const agent = plantAgent(w, "codex-agent.GGGGGGGG", { pid: DEAD_PID, identity: DEAD_IDENTITY,
       reportPath: reportPathIn(plantRun(w, w.slug, "run-mine", { A: report(w.project) }), "A") });
-    const mineRun = path.join(w.state, "orchestrate", w.slug, "run-mine");
+    const mineRun = path.join(w.state, "external", w.slug, "run-mine");
     const theirs = plantRun(w, slugOf(path.join(w.root, "elsewhere")), "run-theirs",
       { A: report(path.join(w.root, "elsewhere")) });
     const scratch = plantEval(w, "entrust-test-SETS");
@@ -1183,13 +1183,13 @@ test("21 · the roots it must have, and the arguments it refuses",
     const before = await runCleanup(w, ["--list"], { env: { ENTRUST_STATE_DIR: undefined } });
     m.eq(before.code, EXIT.SUCCESS, `--list with no state directory yet exited ${before.code}: ${before.err.trim().slice(0, 200)}`);
     m.ok(!fs.existsSync(byDefault), "the listing made the default state directory");
-    fs.mkdirSync(path.join(byDefault, "orchestrate", w.slug, "run-1", "A"), { recursive: true });
-    fs.writeFileSync(path.join(byDefault, "orchestrate", w.slug, "run-1", "A", "report.json"),
+    fs.mkdirSync(path.join(byDefault, "external", w.slug, "run-1", "A"), { recursive: true });
+    fs.writeFileSync(path.join(byDefault, "external", w.slug, "run-1", "A", "report.json"),
       JSON.stringify(report(w.project), null, 2) + "\n");
     const viaDefault = await list(w, { env: { ENTRUST_STATE_DIR: undefined } });
     const bad = need(w, viaDefault);
     if (bad) m.ok(false, `with no ENTRUST_STATE_DIR: ${bad}`);
-    else m.ok(rowAt(viaDefault.j, path.join(byDefault, "orchestrate", w.slug, "run-1")),
+    else m.ok(rowAt(viaDefault.j, path.join(byDefault, "external", w.slug, "run-1")),
       `the run under <tmp>/entrust-state is not listed: ${shown(viaDefault.j)}`);
     const relative = await runCleanup(w, ["--list"], { env: { ENTRUST_STATE_DIR: "state" } });
     m.eq(relative.code, USAGE, `--list with a relative ENTRUST_STATE_DIR exited ${relative.code}`);
@@ -1252,6 +1252,7 @@ test("21 · the roots it must have, and the arguments it refuses",
     const help = await runCleanup(w, ["--help"]);
     m.eq(help.code, EXIT.SUCCESS, `--help exited ${help.code}`);
     for (const flag of ["--list", "--delete", "--from", "--json"]) m.has(help.out, flag, "--help");
+    m.ok(!/no state directory/.test(help.out), "--help still claims no state directory is a usage exit");
     return m.done();
   });
 
@@ -1305,7 +1306,7 @@ test("23 · it never runs git, never removes a root, and never touches the drive
     // Two traps: a name this cleanup owns, in a place it may remove from, pointing at a directory it
     // must never remove. A removal without a root guard follows the name and takes the driver's own.
     fs.symlinkSync(path.join(w.state, "locks"), path.join(w.tmp, "codex-lock-TRAP"));
-    fs.symlinkSync(path.join(w.state, "home"), path.join(w.state, "orchestrate", w.slug, "run-trap"));
+    fs.symlinkSync(path.join(w.state, "home"), path.join(w.state, "external", w.slug, "run-trap"));
     const env = { PATH: `${shim}:${process.env.PATH}` };
     const m = misses();
     const s = await snapshot(w, { env });
@@ -1372,7 +1373,7 @@ test("25 · a symlink that appears after the listing refuses the removal, wherev
       const row = rowAt(s.j, run);
       m.ok(row, `no row names the run: ${shown(s.j)}`);
       if (row) {
-        const slugDir = path.join(w.state, "orchestrate", w.slug), moved = path.join(w.outside, "slugdir");
+        const slugDir = path.join(w.state, "external", w.slug), moved = path.join(w.outside, "slugdir");
         fs.renameSync(slugDir, moved);
         fs.symlinkSync(moved, slugDir);
         const d = await pick(w, s.file, [row.n]);
@@ -1639,7 +1640,7 @@ test("32 · the parent that was checked is renamed and another takes its place",
     const row = rowAt(s.j, run);
     m.ok(row, `no row names the run: ${shown(s.j)}`);
     if (!row) return m.done();
-    const slugDir = path.join(w.state, "orchestrate", w.slug), moved = path.join(w.outside, "moved-aside");
+    const slugDir = path.join(w.state, "external", w.slug), moved = path.join(w.outside, "moved-aside");
     fs.renameSync(slugDir, moved);
     // A directory of the same name in the same place, holding a run of the same name: only its identity
     // tells the two apart.
@@ -1885,7 +1886,7 @@ test("D6 · a plan manifest is recognised as a run file, without inventing proje
   async () => {
     const w = makeWorld("plan-manifest");
     const dir = plantRun(w, w.slug, "run-plan", {});
-    fs.writeFileSync(path.join(dir, "plan.txt"), "id | model | role | writes | tokens\nA | sol | writer | worktree | 1000\n");
+    fs.writeFileSync(path.join(dir, "plan.txt"), "id | adapter | model | role | writes | tokens\nA | codex | sol | writer | worktree | 1000\n");
     const s = await snapshot(w);
     const bad = need(w, s); if (bad) return bad;
     const row = rowAt(s.j, dir);
@@ -1898,7 +1899,7 @@ test("D6 · a finished owned run with a plan stays selectable",
   async () => {
     const w = makeWorld("plan-finished");
     const dir = plantRun(w, w.slug, "run-plan-finished", { A: report(w.project) });
-    fs.writeFileSync(path.join(dir, "plan.txt"), "id | model | role | writes | tokens\nA | sol | writer | worktree | unknown\n");
+    fs.writeFileSync(path.join(dir, "plan.txt"), "id | adapter | model | role | writes | tokens\nA | codex | sol | writer | worktree | unknown\n");
     const s = await snapshot(w);
     const bad = need(w, s); if (bad) return bad;
     const row = rowAt(s.j, dir);
@@ -2090,7 +2091,7 @@ export default { ...real,
   let text = fs.readFileSync(CLEANUP, "utf8");
   for (const [from, to] of [[`import fs from "node:fs";`, `import fs from ${JSON.stringify(pathToFileURL(shim).href)};`],
                             [`from "../../codex/scripts/driver.mjs"`, `from ${JSON.stringify(pathToFileURL(path.join(SCRIPTS, "driver.mjs")).href)}`],
-                            [`from "../../orchestrate/scripts/temp-dir.mjs"`, `from ${JSON.stringify(pathToFileURL(path.join(ROOT, "skills/orchestrate/scripts/temp-dir.mjs")).href)}`]]) {
+                            [`from "../../../modules/workspace/run.mjs"`, `from ${JSON.stringify(pathToFileURL(path.join(ROOT, "modules/workspace/run.mjs")).href)}`]]) {
     if (text.split(from).length !== 2) throw new Error(`cleanup.mjs does not carry ${from} exactly once, so it cannot be instrumented`);
     text = text.replace(from, to);
   }
@@ -2222,8 +2223,8 @@ test("47 · a run and a standalone report go with their temporary folders; a run
     const run = plantRun(w, w.slug, "run-done", { A: report(w.project) });
     const live = plantRun(w, w.slug, "run-going", { A: null });
     const alone = plantStandaloneReport(w, "run-alone");
-    const runTmp = path.dirname(plantTemp(w, "orchestrate", w.slug, "run-done", "A"));
-    const liveTmp = path.dirname(plantTemp(w, "orchestrate", w.slug, "run-going", "A"));
+    const runTmp = path.dirname(plantTemp(w, "external", w.slug, "run-done", "A"));
+    const liveTmp = path.dirname(plantTemp(w, "external", w.slug, "run-going", "A"));
     const aloneTmp = plantTemp(w, "reports", "run-alone");
     const m = misses();
     const s = await snapshot(w);
@@ -2248,7 +2249,7 @@ test("48 · a temporary folder whose run is gone, or whose run wrote no report a
   async () => {
     const m = misses();
     const w = makeWorld("temp-orphans");
-    const gone = path.dirname(plantTemp(w, "orchestrate", w.slug, "run-gone", "A"));
+    const gone = path.dirname(plantTemp(w, "external", w.slug, "run-gone", "A"));
     const stopped = plantTemp(w, "runs", `1790000000000-${DEAD_PID}`);
     const s = await snapshot(w);
     let bad = need(w, s); if (bad) return bad;
@@ -2310,8 +2311,8 @@ test("50 · every folder under <tmp>/entrust is on a row, so the closing line sa
     const m = misses();
     const w = makeWorld("temp-coverage");
     plantRun(w, w.slug, "run-listed", { A: report(w.project) });
-    const folders = [path.dirname(plantTemp(w, "orchestrate", w.slug, "run-listed", "A")),
-                     path.dirname(plantTemp(w, "orchestrate", "-some-other-project", "run-x", "B")),
+    const folders = [path.dirname(plantTemp(w, "external", w.slug, "run-listed", "A")),
+                     path.dirname(plantTemp(w, "external", "-some-other-project", "run-x", "B")),
                      plantTemp(w, "reports", "run-gone"),
                      plantTemp(w, "runs", `1790000000000-${DEAD_PID}`),
                      path.join(w.tmp, "entrust", "elsewhere")];
@@ -2337,7 +2338,7 @@ test("51 · grouped artifacts are selected individually; legacy scratch remains 
   async () => {
     const w = makeWorld("grouped-artifacts"), m = misses();
     const dirs = [plantArtifact(w, "checks", "check-first"), plantArtifact(w, "checks", "check-second"),
-                  plantArtifact(w, "swarm", "swarm-first"), plantArtifact(w, "evals", "suite-first")];
+                  plantArtifact(w, "agents", "agent-first", { pid: DEAD_PID, reportPath: null }), plantArtifact(w, "evals", "suite-first")];
     const snap = plantArtifact(w, "cleanup", "snapshot-first", null);
     const legacy = plantEval(w, "entrust-test-legacy");
     const s = await snapshot(w); const bad = need(w, s); if (bad) return bad;
@@ -2363,7 +2364,7 @@ test("52 · live, missing and malformed artifact owners are kept; a started suit
   async () => {
     const w = makeWorld("grouped-live"), m = misses();
     const dirs = [plantArtifact(w, "checks", "live", { pid: process.pid, identity: processIdentity(process.pid) }),
-                  plantArtifact(w, "swarm", "missing", null), plantArtifact(w, "checks", "malformed", { pid: "bad", identity: null }),
+                  plantArtifact(w, "checks", "missing", null), plantArtifact(w, "checks", "malformed", { pid: "bad", identity: null }),
                   plantArtifact(w, "checks", "unknown", { pid: Number.MAX_SAFE_INTEGER }),
                   plantArtifact(w, "evals", "suite")];
     fs.writeFileSync(w.ps, "123 node /repo/evals/cli.test.mjs\n");
@@ -2398,7 +2399,7 @@ test("54 · the cleanup recipe creates separate private grouped snapshots and ea
   async () => {
     const w = makeWorld("grouped-recipe"), m = misses();
     const page = fs.readFileSync(CLEANUP_PAGE, "utf8");
-    const recipe = page.split("\n").find((line) => line.trimStart().startsWith('F="$('))?.trim();
+    const recipe = page.split("\n").find((line) => line.includes('F="$(') && line.includes("cleanup.mjs"))?.trim();
     if (!recipe) return "no snapshot recipe";
     const paths = [];
     for (let i = 0; i < 2; i++) {
@@ -2424,9 +2425,10 @@ test("55 · both grouped and legacy live-test conversation paths remain covered"
   async () => {
     const w = makeWorld("s"), m = misses();
     const old = plantSession(w, liveScratch("2026-09-28T10-20-30-123Z", "1-task"));
-    const grouped = plantSession(w, path.join("entrust", "evals", "orchestrate-live-2026-09-28T10-20-30-123Z-Ab12Cd", "1-task", "scratch"));
+    const legacyGrouped = plantSession(w, path.join("entrust", "evals", "orchestrate-live-2026-09-28T10-20-30-123Z-Ab12Cd", "1-task", "scratch"));
+    const grouped = plantSession(w, path.join("entrust", "evals", "entrust-live-2026-09-28T10-20-30-123Z-Ab12Cd", "1-task", "scratch"));
     const r = await list(w); const bad = need(w, r); if (bad) return bad;
-    for (const p of [old, grouped]) m.eq(rowAt(r.j, p)?.selectable, true, "saved test conversation");
+    for (const p of [old, legacyGrouped, grouped]) m.eq(rowAt(r.j, p)?.selectable, true, "saved test conversation");
     return m.done();
   });
 
@@ -2436,7 +2438,7 @@ test("56 · project/run parents stay unnumbered, new leaves are independent, and
     const w = makeWorld("project-leaves"), m = misses();
     const project = "project with spaces", run = "run-123456789abc";
     const a = plantArtifact(w, "checks", "first", { pid: DEAD_PID }, [project, run, "checks"]);
-    const b = plantArtifact(w, "swarm", "second", { pid: DEAD_PID }, [project, "run-abcdef123456", "swarm"]);
+    const b = plantArtifact(w, "evals", "second", { pid: DEAD_PID }, [project, "run-abcdef123456", "evals"]);
     const unknown = plantArtifact(w, "checks", "unmarked", null, [project, run, "checks"]);
     const snap = plantArtifact(w, "cleanup", "snapshot", null, [".cleanup"]);
     const s = await snapshot(w); const bad = need(w, s); if (bad) return bad;
@@ -2469,7 +2471,7 @@ test("57 · new agent scratch is kept by live descendants or report provenance, 
     const r = await list(w); const bad = need(w, r); if (bad) return bad;
     m.eq(rowAt(r.j, stopped)?.selectable, true, "stopped agent selection");
     for (const p of [live, approval]) m.eq(rowAt(r.j, p)?.status, "kept", "descendant protection");
-    const activeReport = path.join(w.state, "orchestrate", w.slug, "run-live", "A", "report.json");
+    const activeReport = path.join(w.state, "external", w.slug, "run-live", "A", "report.json");
     const worker = liveChild();
     plantAgent(w, "codex-agent.Prv00001", { pid: worker.pid, identity: processIdentity(worker.pid), reportPath: activeReport });
     fs.writeFileSync(path.join(stopped, TEMP_OWNER), JSON.stringify({ version: 1, kind: "agents", pid: DEAD_PID, reportPath: activeReport }));
@@ -2482,11 +2484,13 @@ test("57 · new agent scratch is kept by live descendants or report provenance, 
 test("58 · project-first live conversation slugs match only complete generated shapes",
   "saved conversation names may outlive their test scratch and must retain the new project/run grouping",
   () => {
-    const tail = "entrust-project-run-abcdef123456-evals-orchestrate-live-2026-09-28T10-20-30-123Z-Ab12Cd-1-task-scratch";
+    const legacy = "entrust-project-run-abcdef123456-evals-orchestrate-live-2026-09-28T10-20-30-123Z-Ab12Cd-1-task-scratch";
+    const current = "entrust-project-run-abcdef123456-evals-entrust-live-2026-09-28T10-20-30-123Z-Ab12Cd-1-task-scratch";
     const recognizes = (name) => SESSION_MARKS.some(([re]) => re.test(name));
-    return (recognizes(tail) && recognizes(tail.replace("entrust-project-", "entrust-project-123456789abc-"))
-      && !recognizes(tail.replace("abcdef123456", "unknown"))
-      && !recognizes(tail.replace("-evals-", "-notes-")) && !recognizes(tail + "-notes"))
+    return (recognizes(legacy) && recognizes(current)
+      && recognizes(current.replace("entrust-project-", "entrust-project-123456789abc-"))
+      && !recognizes(current.replace("abcdef123456", "unknown"))
+      && !recognizes(current.replace("-evals-", "-notes-")) && !recognizes(current + "-notes"))
       || "project-first conversation recognition was missing or too broad";
   });
 
@@ -2494,18 +2498,18 @@ test("59 · reserved project names coexist with legacy scratch without exposing 
   "plain project names must not hide legacy neighbors or turn a new run into a removable legacy unit",
   async () => {
     const m = misses();
-    for (const project of ["checks", "swarm", "cleanup", "evals", "agents", "reports", "runs", "orchestrate", "_global", ".cleanup"]) {
+    for (const project of ["checks", "cleanup", "evals", "agents", "reports", "runs", "external", "_global", ".cleanup"]) {
       const w = makeWorld(`reserved-${project}`), run = "run-123456789abc";
       const fresh = plantArtifact(w, "checks", "check-finished", { pid: DEAD_PID }, [project, run, "checks"]);
       const runDir = path.dirname(path.dirname(fresh));
       fs.writeFileSync(path.join(runDir, TEMP_CONTEXT), "opaque record");
       let legacy;
-      if (["checks", "swarm", "cleanup", "evals", "agents"].includes(project))
+      if (["checks", "cleanup", "evals", "agents"].includes(project))
         legacy = plantArtifact(w, project, "legacy", { pid: DEAD_PID, reportPath: null });
       else if (["_global", ".cleanup"].includes(project))
         legacy = plantArtifact(w, "cleanup", "legacy", null, project === "_global" ? ["_global", "cleanup"] : [".cleanup"]);
       else {
-        legacy = path.join(w.tmp, "entrust", project, ...(project === "orchestrate" ? ["legacy-project", "legacy-run"] : [project === "runs" ? `123-${DEAD_PID}` : "legacy-run"]));
+        legacy = path.join(w.tmp, "entrust", project, ...(project === "external" ? ["legacy-project", "legacy-run"] : [project === "runs" ? `123-${DEAD_PID}` : "legacy-run"]));
         fs.mkdirSync(legacy, { recursive: true }); fs.writeFileSync(path.join(legacy, "output.txt"), "legacy");
       }
       const s = await snapshot(w); const bad = need(w, s); if (bad) return bad;
@@ -2555,6 +2559,297 @@ test("61 · an OpenCode or Claude agent's worktree is listed by its repository a
       m.eq(row.selectable, false, "selectable"); m.eq(row.proposed, false, "proposed");
     }
     m.ok(fs.existsSync(tree), "the listing touched the tree");
+    return m.done();
+  });
+
+test("62 · run workspaces of this project are selectable, empty scratch shells are suggested, and live or foreign workspaces stay kept",
+  "published run workspaces hold state across sessions and are removed only when picked by number, while empty scratch shells go by suggestion and live children protect the workspace",
+  async () => {
+    const w = makeWorld("run-workspaces"), m = misses();
+    const runScript = path.join(ROOT, "modules", "workspace", "run.mjs");
+    const initWs = (cwd) => {
+      const r = spawnSync(process.execPath, [runScript, "init", "--cwd", cwd], {
+        cwd, encoding: "utf8", env: { ...process.env, TMPDIR: w.tmp, ENTRUST_TEMP_CONTEXT: "" },
+      });
+      if (r.status !== 0) throw new Error(r.stderr || r.stdout);
+      return fs.realpathSync(r.stdout.trim());
+    };
+
+    const doneWs = initWs(w.project);
+    fs.writeFileSync(path.join(doneWs, "contract.md"), "# Settled contract\n");
+    const doneLeaf = plantArtifact(w, "checks", "check-done", { pid: DEAD_PID }, [path.basename(w.project), path.basename(doneWs), "checks"]);
+
+    const liveWs = initWs(w.project);
+    fs.writeFileSync(path.join(liveWs, "state.md"), "# Active state\n");
+    const liveLeaf = plantArtifact(w, "checks", "check-live", { pid: process.pid, identity: processIdentity(process.pid) },
+      [path.basename(w.project), path.basename(liveWs), "checks"]);
+
+    const unmarkedWs = initWs(w.project);
+    fs.writeFileSync(path.join(unmarkedWs, "state.md"), "# Unmarked\n");
+    plantArtifact(w, "checks", "check-unmarked", null, [path.basename(w.project), path.basename(unmarkedWs), "checks"]);
+
+    const foreignProj = path.join(w.root, "foreign-repo");
+    fs.mkdirSync(foreignProj, { recursive: true });
+    const foreignWs = initWs(foreignProj);
+    fs.writeFileSync(path.join(foreignWs, "contract.md"), "# Foreign\n");
+    const foreignLeaf = plantArtifact(w, "checks", "check-foreign", { pid: DEAD_PID },
+      [path.basename(foreignProj), path.basename(foreignWs), "checks"]);
+
+    const scratchJson = spawnSync(process.execPath, [runScript, "run"], {
+      cwd: w.project, encoding: "utf8", env: { ...process.env, TMPDIR: w.tmp, ENTRUST_TEMP_CONTEXT: "" },
+    });
+    if (scratchJson.status !== 0) throw new Error(scratchJson.stderr || scratchJson.stdout);
+    const emptyScratch = fs.realpathSync(JSON.parse(scratchJson.stdout).scope);
+    fs.mkdirSync(path.join(emptyScratch, "evals"), { recursive: true });
+
+    const s = await snapshot(w);
+    const bad = need(w, s); if (bad) return bad;
+
+    const doneRow = rowAt(s.j, doneWs), leafRow = rowAt(s.j, doneLeaf);
+    const liveRow = rowAt(s.j, liveWs), unmarkedRow = rowAt(s.j, unmarkedWs);
+    const foreignRow = rowAt(s.j, foreignWs), foreignLeafRow = rowAt(s.j, foreignLeaf), scratchRow = rowAt(s.j, emptyScratch);
+
+    m.ok(doneRow?.kind === "workspace" && doneRow.selectable && !doneRow.proposed
+      && !/state directory/i.test(doneRow.reason), `finished workspace row wrong: ${JSON.stringify(doneRow)}`);
+    m.ok(leafRow?.kind === "artifact" && leafRow.proposed, `finished check leaf wrong: ${JSON.stringify(leafRow)}`);
+    m.ok(liveRow?.kind === "workspace" && !liveRow.selectable && liveRow.status === "kept", `live workspace exposed: ${JSON.stringify(liveRow)}`);
+    m.ok(unmarkedRow?.kind === "workspace" && !unmarkedRow.selectable && unmarkedRow.status === "kept", `unmarked child workspace exposed: ${JSON.stringify(unmarkedRow)}`);
+    m.ok(foreignRow?.kind === "workspace" && !foreignRow.selectable && !foreignRow.proposed && /another project/.test(foreignRow.name), `foreign workspace exposed: ${JSON.stringify(foreignRow)}`);
+    m.ok(foreignLeafRow?.kind === "artifact" && !foreignLeafRow.selectable && !foreignLeafRow.proposed
+      && /another project/.test(foreignLeafRow.reason), `foreign artifact exposed: ${JSON.stringify(foreignLeafRow)}`);
+    m.ok(scratchRow?.kind === "workspace" && scratchRow.proposed && scratchRow.selectable, `empty scratch shell not suggested: ${JSON.stringify(scratchRow)}`);
+
+    if (doneRow && leafRow && scratchRow) {
+      const d = await pick(w, s.file, [doneRow.n, leafRow.n, scratchRow.n]);
+      m.eq(d.code, EXIT.SUCCESS, `workspace reverse deletion failed (${d.code}): ${(d.err || d.out).trim().slice(0, 240)}`);
+      m.ok(!fs.existsSync(doneWs), "selected finished workspace survived");
+      m.ok(!fs.existsSync(emptyScratch), "empty scratch shell survived");
+      m.ok(fs.existsSync(liveLeaf), "liveLeaf missing after pick");
+      for (const p of [liveWs, unmarkedWs, foreignWs, foreignLeaf]) m.ok(fs.existsSync(p), `protected workspace/artifact went: ${p}`);
+    }
+    if (liveRow && foreignRow && foreignLeafRow) {
+      const ref = await pick(w, s.file, [liveRow.n, foreignRow.n, foreignLeafRow.n]);
+      m.eq(ref.code, REFUSED, `picking kept workspaces/foreign artifacts exited ${ref.code}`);
+      for (const p of [liveWs, foreignWs, foreignLeaf]) m.ok(fs.existsSync(p), `refused workspace/artifact went: ${p}`);
+    }
+    return m.done();
+  });
+
+test("63 · run workspaces reject parent-cwd ownership, protect state-backed/symlinks/malformed/stray-file/suite-held workspaces, and guard empty-shell TOCTOU",
+  "running cleanup above a repo must not treat child repos as ours, bad metadata/links stay safe, and an empty shell populated before removal refuses deletion",
+  async () => {
+    const w = makeWorld("workspace-hardening"), m = misses();
+    const runScript = path.join(ROOT, "modules", "workspace", "run.mjs");
+    const runEnv = { ...process.env, TMPDIR: w.tmp, ENTRUST_TEMP_CONTEXT: "" };
+
+    const initWs = (cwd) => {
+      const r = spawnSync(process.execPath, [runScript, "init", "--cwd", cwd], { cwd, encoding: "utf8", env: runEnv });
+      if (r.status !== 0) throw new Error(r.stderr || r.stdout);
+      return fs.realpathSync(r.stdout.trim());
+    };
+    const scratchWs = (cwd) => {
+      const r = spawnSync(process.execPath, [runScript, "run"], { cwd, encoding: "utf8", env: runEnv });
+      if (r.status !== 0) throw new Error(r.stderr || r.stdout);
+      return fs.realpathSync(JSON.parse(r.stdout).scope);
+    };
+
+    // Empty init workspace must be selectable by number only, never auto-suggested.
+    const emptyInit = initWs(w.project);
+    // Scratch run with a file inside is no longer an empty shell (selectable only, not suggested).
+    const nonEmptyScratch = scratchWs(w.project);
+    fs.writeFileSync(path.join(nonEmptyScratch, "notes.txt"), "keep\n");
+    // Empty scratch shell will later test TOCTOU protection before pick().
+    const toctouShell = scratchWs(w.project);
+
+    // State-backed workspace (`runPath` exists -> kept; once removed -> selectable with gone-state reason).
+    const stateDirPresent = path.join(w.state, "external", w.slug, "run-present");
+    fs.mkdirSync(stateDirPresent, { recursive: true });
+    const statePresentWs = scratchWs(w.project);
+    {
+      const p = path.join(statePresentWs, TEMP_CONTEXT);
+      const ctx = JSON.parse(fs.readFileSync(p, "utf8"));
+      fs.writeFileSync(p, JSON.stringify({ ...ctx, kind: "workspace", runPath: stateDirPresent }) + "\n");
+    }
+    const stateGonePath = path.join(w.state, "external", w.slug, "run-gone");
+    const stateGoneWs = scratchWs(w.project);
+    {
+      const p = path.join(stateGoneWs, TEMP_CONTEXT);
+      const ctx = JSON.parse(fs.readFileSync(p, "utf8"));
+      fs.writeFileSync(p, JSON.stringify({ ...ctx, kind: "workspace", runPath: stateGonePath }) + "\n");
+    }
+
+    // Active agent pointing directly at a workspace keeps it.
+    const agentHeldWs = initWs(w.project);
+    const worker = liveChild();
+    plantAgent(w, "codex-agent.Ws000001", { pid: worker.pid, identity: processIdentity(worker.pid), reportPath: path.join(agentHeldWs, "report.json") });
+
+    // Eval workspace held by an active suite in ps listing.
+    const suiteWs = initWs(w.project);
+    fs.mkdirSync(path.join(suiteWs, "evals", "run-1"), { recursive: true });
+    fs.writeFileSync(path.join(suiteWs, "evals", "run-1", TEMP_OWNER), JSON.stringify({ version: 1, kind: "evals", pid: DEAD_PID }));
+    fs.writeFileSync(w.ps, "99999 node evals/cli.test.mjs\n");
+
+    // Malformed non-string runPath and stray file inside checks/ stay kept with "no owner record".
+    const badRunPathWs = initWs(w.project);
+    {
+      const p = path.join(badRunPathWs, TEMP_CONTEXT);
+      const ctx = JSON.parse(fs.readFileSync(p, "utf8"));
+      fs.writeFileSync(p, JSON.stringify({ ...ctx, runPath: 123 }) + "\n");
+    }
+    const strayFileWs = initWs(w.project);
+    fs.mkdirSync(path.join(strayFileWs, "checks"), { recursive: true });
+    fs.writeFileSync(path.join(strayFileWs, "checks", "lint.log"), "stray file\n");
+
+    // Symlinked run dir and mismatched .entrust-run.json under project dir must be ignored.
+    const projBucket = path.dirname(emptyInit);
+    const linkTarget = path.join(w.outside, "symlinked-ws");
+    fs.mkdirSync(linkTarget, { recursive: true });
+    fs.writeFileSync(path.join(linkTarget, TEMP_CONTEXT), JSON.stringify({
+      version: 1, root: fs.realpathSync(w.tmp), project: path.basename(w.project),
+      projectRoot: fs.realpathSync(w.project), run: "run-linked", kind: "workspace",
+    }) + "\n");
+    const symRun = path.join(projBucket, "run-linked");
+    fs.symlinkSync(linkTarget, symRun);
+    const badMetaRun = path.join(projBucket, "run-badmeta");
+    fs.mkdirSync(badMetaRun);
+    fs.writeFileSync(path.join(badMetaRun, TEMP_CONTEXT), JSON.stringify({
+      version: 1, root: fs.realpathSync(w.tmp), project: "other-proj",
+      projectRoot: fs.realpathSync(w.project), run: "run-badmeta", kind: "workspace",
+    }) + "\n");
+
+    // 1. Parent-cwd check (running cleanup from w.root must NOT treat child w.project workspaces as ours).
+    const parentSnap = await snapshot(w, { cwd: w.root });
+    const badParent = need(w, parentSnap); if (badParent) return badParent;
+    for (const p of [emptyInit, nonEmptyScratch, toctouShell, stateGoneWs]) {
+      const row = rowAt(parentSnap.j, p);
+      m.ok(row?.kind === "workspace" && !row.selectable && !row.proposed && /another project/.test(row.name),
+        `parent cwd leaked child repo workspace ${p}: ${JSON.stringify(row)}`);
+    }
+
+    // 2. Repo-cwd listing checks while suite is active.
+    const suiteSnap = await snapshot(w);
+    const badSuite = need(w, suiteSnap); if (badSuite) return badSuite;
+    m.eq(rowAt(suiteSnap.j, suiteWs)?.status, "kept", "active suite did not keep eval workspace");
+    fs.writeFileSync(w.ps, "");
+
+    const s = await snapshot(w);
+    const bad = need(w, s); if (bad) return bad;
+
+    const rEmptyInit = rowAt(s.j, emptyInit);
+    const rNonEmpty = rowAt(s.j, nonEmptyScratch);
+    const rToctou = rowAt(s.j, toctouShell);
+    const rStatePres = rowAt(s.j, statePresentWs);
+    const rStateGone = rowAt(s.j, stateGoneWs);
+    const rAgentHeld = rowAt(s.j, agentHeldWs);
+    const rBadRunPath = rowAt(s.j, badRunPathWs);
+    const rStrayFile = rowAt(s.j, strayFileWs);
+
+    m.ok(rEmptyInit?.kind === "workspace" && rEmptyInit.selectable && !rEmptyInit.proposed, `empty init wrong: ${JSON.stringify(rEmptyInit)}`);
+    m.ok(rNonEmpty?.kind === "workspace" && rNonEmpty.selectable && !rNonEmpty.proposed, `non-empty scratch wrong: ${JSON.stringify(rNonEmpty)}`);
+    m.ok(rToctou?.kind === "workspace" && rToctou.proposed && rToctou.selectable, `toctou shell wrong: ${JSON.stringify(rToctou)}`);
+    m.ok(rStatePres?.status === "kept" && !rStatePres.selectable && /state run directory still exists/i.test(rStatePres.reason), `state-backed kept wrong: ${JSON.stringify(rStatePres)}`);
+    m.ok(rStateGone?.selectable && !rStateGone.proposed && /state directory is gone/i.test(rStateGone.reason), `gone-state reason wrong: ${JSON.stringify(rStateGone)}`);
+    m.ok(rAgentHeld?.status === "kept" && !rAgentHeld.selectable, `agent-held workspace exposed: ${JSON.stringify(rAgentHeld)}`);
+    m.ok(rBadRunPath?.status === "kept" && !rBadRunPath.selectable && /no owner record/i.test(rBadRunPath.reason), `bad runPath wrong: ${JSON.stringify(rBadRunPath)}`);
+    m.ok(rStrayFile?.status === "kept" && !rStrayFile.selectable && /no owner record/i.test(rStrayFile.reason), `stray file wrong: ${JSON.stringify(rStrayFile)}`);
+    m.ok(!rowAt(s.j, linkTarget) && !rowAt(s.j, symRun), "symlinked workspace leaked into listing");
+    m.ok(!rowAt(s.j, badMetaRun), "mismatched metadata workspace leaked into listing");
+
+    // 3. TOCTOU: promote/write into the empty shell after snapshot before deletion.
+    fs.writeFileSync(path.join(toctouShell, "contract.md"), "# Racing contract\n");
+    if (rToctou) {
+      const ref = await pick(w, s.file, [rToctou.n]);
+      m.eq(ref.code, REFUSED, `TOCTOU shell deletion exited ${ref.code}`);
+      m.ok(fs.existsSync(toctouShell) && fs.existsSync(path.join(toctouShell, "contract.md")), "TOCTOU shell was deleted after becoming non-empty");
+    }
+
+    await stopChild(worker);
+    return m.done();
+  });
+
+test("64 · running cleanup from a git repository subdirectory recognizes the repo-root workspace without spawning git",
+  "run.mjs anchors workspaces to the git toplevel, so listing from a subdirectory must not classify the same repo's workspace as foreign",
+  async () => {
+    const w = makeWorld("workspace-subdir"), m = misses();
+    const runScript = path.join(ROOT, "modules", "workspace", "run.mjs");
+    const repo = path.join(w.root, "sub-repo");
+    const nested = path.join(repo, "packages", "web");
+    fs.mkdirSync(nested, { recursive: true });
+    const g = spawnSync("git", ["-C", repo, "init", "-q"], { encoding: "utf8" });
+    if (g.status !== 0) return skip("git init unavailable");
+
+    const initOut = spawnSync(process.execPath, [runScript, "init", "--cwd", nested], {
+      cwd: nested, encoding: "utf8", env: { ...process.env, TMPDIR: w.tmp, ENTRUST_TEMP_CONTEXT: "" },
+    });
+    if (initOut.status !== 0) return `run.mjs init failed: ${initOut.stderr || initOut.stdout}`;
+    const ws = fs.realpathSync(initOut.stdout.trim());
+    fs.writeFileSync(path.join(ws, "contract.md"), "# Contract\n");
+    const leaf = plantArtifact(w, "checks", "check-sub", { pid: DEAD_PID }, [path.basename(repo), path.basename(ws), "checks"]);
+
+    const shim = path.join(w.root, "no-git-bin"), marker = path.join(w.root, "git-called");
+    fs.mkdirSync(shim);
+    fs.writeFileSync(path.join(shim, "git"), `#!/bin/sh\necho "$*" >> ${JSON.stringify(marker)}\nexit 1\n`, { mode: 0o755 });
+    const env = { PATH: `${shim}:${process.env.PATH}` };
+
+    const subSnap = await snapshot(w, { cwd: nested, env });
+    const badSub = need(w, subSnap); if (badSub) return badSub;
+    m.ok(!fs.existsSync(marker), "cleanup spawned git while resolving workspace ownership");
+    const wsRow = rowAt(subSnap.j, ws), leafRow = rowAt(subSnap.j, leaf);
+    m.ok(wsRow?.kind === "workspace" && wsRow.selectable && !wsRow.proposed && wsRow.name.includes("in sub-repo"),
+      `subdir workspace not ours: ${JSON.stringify(wsRow)}`);
+    m.ok(leafRow?.kind === "artifact" && leafRow.proposed, `subdir workspace check leaf not ours: ${JSON.stringify(leafRow)}`);
+
+    const parentSnap = await snapshot(w, { cwd: w.root, env });
+    const badParent = need(w, parentSnap); if (badParent) return badParent;
+    const parentWsRow = rowAt(parentSnap.j, ws);
+    m.ok(parentWsRow?.kind === "workspace" && !parentWsRow.selectable && !parentWsRow.proposed && /another project/.test(parentWsRow.name),
+      `parent above repo claimed child workspace: ${JSON.stringify(parentWsRow)}`);
+
+    if (wsRow && leafRow) {
+      const del = await pick(w, subSnap.file, [leafRow.n, wsRow.n], { cwd: nested, env });
+      m.eq(del.code, EXIT.SUCCESS, `deleting repo-root leaf and workspace from subdir exited ${del.code}: ${(del.err || del.out).trim().slice(0, 240)}`);
+      m.ok(!fs.existsSync(leaf), "selected check leaf survived subdir deletion");
+      m.ok(!fs.existsSync(ws), "selected repo-root workspace survived subdir deletion");
+      m.ok(!fs.existsSync(marker), "cleanup spawned git during subdir deletion");
+    }
+    return m.done();
+  });
+
+test("65 · retired legacy swarm temp directories are excluded from orphan cleanup even while active",
+  "removing swarm from TEMP_KINDS must not let listTemps classify <tmp>/entrust/swarm as a free orphan or let workspace cleanup delete a workspace with a retired swarm subdir",
+  async () => {
+    const w = makeWorld("retired-swarm"), m = misses();
+    const worker = liveChild();
+    const legacySwarmDir = path.join(w.tmp, "entrust", "swarm");
+    const legacyLeaf = path.join(legacySwarmDir, "swarm-Ab12Cd");
+    fs.mkdirSync(legacyLeaf, { recursive: true });
+    fs.writeFileSync(path.join(legacyLeaf, ".entrust-owner.json"),
+      JSON.stringify({ version: 1, kind: "swarm", pid: worker.pid, reportPath: null }));
+
+    const runScript = path.join(ROOT, "modules", "workspace", "run.mjs");
+    const initOut = spawnSync(process.execPath, [runScript, "init", "--cwd", w.project], {
+      cwd: w.project, encoding: "utf8", env: { ...process.env, TMPDIR: w.tmp, ENTRUST_TEMP_CONTEXT: "" },
+    });
+    if (initOut.status !== 0) { await stopChild(worker); return `run.mjs init failed: ${initOut.stderr || initOut.stdout}`; }
+    const ws = fs.realpathSync(initOut.stdout.trim());
+    const wsSwarm = path.join(ws, "swarm", "swarm-Ef34Gh");
+    fs.mkdirSync(wsSwarm, { recursive: true });
+    fs.writeFileSync(path.join(wsSwarm, ".entrust-owner.json"),
+      JSON.stringify({ version: 1, kind: "swarm", pid: worker.pid, reportPath: null }));
+
+    const snap = await snapshot(w);
+    const bad = need(w, snap);
+    if (bad) { await stopChild(worker); return bad; }
+
+    const swarmRow = rowAt(snap.j, legacySwarmDir) ?? rowAt(snap.j, legacyLeaf);
+    m.ok(!swarmRow, `retired legacy swarm directory leaked into cleanup listing: ${JSON.stringify(swarmRow)}`);
+    m.eq(snap.j.proposed.length, 0, `unexpected proposed items: ${JSON.stringify(snap.j.proposed)}`);
+
+    const wsRow = rowAt(snap.j, ws);
+    m.ok(wsRow?.kind === "workspace" && wsRow.status === "kept" && !wsRow.selectable && !wsRow.proposed,
+      `workspace holding retired swarm subdir was not kept: ${JSON.stringify(wsRow)}`);
+
+    await stopChild(worker);
     return m.done();
   });
 

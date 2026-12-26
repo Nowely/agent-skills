@@ -14,9 +14,9 @@ import { Client } from "./client.mjs";
 import { splitModel, modelKey, digest, id, sleep, atomicJson, readJson } from "./config.mjs";
 import { startLocalServer } from "./local-server.mjs";
 import { startObserver, ownMessages } from "./observe.mjs";
-import { deadlineMs, mailboxProblem, openMailbox } from "../../orchestrate/scripts/mailbox.mjs";
-import { stateDirectory } from "../../orchestrate/scripts/temp-dir.mjs";
-import { git, guardedTarget, makeWorktree, passwdHome, rightsScope, scopeWithin, standingRules, worktreeFacts, writeRootProblem } from "../../orchestrate/scripts/drivers.mjs";
+import { deadlineMs, mailboxProblem, openMailbox } from "../../../modules/adapter/mailbox.mjs";
+import { stateDirectory } from "../../../modules/workspace/run.mjs";
+import { git, guardedTarget, makeWorktree, passwdHome, rightsScope, scopeWithin, standingRules, worktreeFacts, writeRootProblem } from "../../../modules/adapter/drivers.mjs";
 import {
   EXIT, parsePrompt, validateOutput, extractJson, envelope, decisionsOf, canonical, within,
   commandEvidence, expectation, READ_TOOLS,
@@ -24,7 +24,7 @@ import {
 } from "./contract.mjs";
 
 const POLL_MS = 900;
-// No wall clock unless the caller declares one, as a Codex and a Claude agent since 184bc339; silence and volume bound
+// No wall clock unless the caller declares one, as a Codex and a Claude agent since a3cb20b2; silence and volume bound
 // a run whose caller sized nothing. 600 s is this adapter's own idle default, kept: OpenCode reports busy sessions, so
 // its silence is measured against the server, not the stream alone.
 const DEFAULT_TIMEOUT_S = 0;
@@ -295,7 +295,7 @@ function editScope(scope, payload, cwd, guard) {
 // ---------------------------------------------------------------------------------------------
 // Approval mailbox
 
-// Settles q, its record first (orchestrate/scripts/mailbox.mjs). Returns whether the record holds it; with no
+// Settles q, its record first (modules/adapter/mailbox.mjs). Returns whether the record holds it; with no
 // mailbox there is nothing to record.
 function settleRequestFile(ctx, q, settlement) {
   if (ctx.box) { const held = ctx.box.settle(q, settlement); noteWait(ctx); return held; }
@@ -648,7 +648,7 @@ async function awaitTurn(ctx, inputID) {
   }
 }
 
-// The shared standing rules (orchestrate/scripts/drivers.mjs) in OpenCode's terms. The shell tool is allowed without
+// The shared standing rules (modules/adapter/drivers.mjs) in OpenCode's terms. The shell tool is allowed without
 // approval and is not constrained by the edit/write tool rules or their roots.
 function runRules(ctx) {
   const roots = ctx.roots ?? [];
@@ -913,7 +913,7 @@ function buildReport(ctx, base) {
     sessionID: ctx.sessionID ?? null,
     turnId: ctx.rootInputID ?? null,
     turnIds: [...(ctx.invocationInputs ?? [])],
-    server: { url: ctx.server?.url ?? null, version: ctx.server?.version ?? null },
+    server: { url: ctx.server?.url ?? null, version: ctx.server?.version ?? null, cli: ctx.localServer?.config.cli ?? null },
     model: base.model ?? null,
     requestedModel: ctx.ref ? modelKey(ctx.ref) : (ctx.requestedModel ?? null),
     variant: ctx.variant ?? null,
@@ -1060,7 +1060,7 @@ async function execute(opts, parsed) {
   if (ctx.abortRequested) return cutExit(ctx, EARLY);
   ctx.routes = ROUTES;
   const missing = routeError(ctx);
-  if (missing) return fail(ctx, missing, EXIT.USAGE);
+  if (missing) return fail(ctx, `${missing}; selected OpenCode CLI ${JSON.stringify(ctx.config.cli.path ?? "opencode")}`, EXIT.USAGE);
 
   // A continuation with no RIGHTS line keeps the rights its report recorded.
   if (!parsed.rights) {
@@ -1238,7 +1238,7 @@ async function resolveModel(ctx) {
       ref = ctx.priorModel; variant ??= ctx.priorVariant;
     }
     else {
-      try { ref = await ctx.client.defaultModel(ctx.cwd); } catch (e) { return { error: e.message }; }
+      try { ref = await ctx.client.defaultModel(ctx.cwd, { signal: ctx.startup?.signal }); } catch (e) { return { error: e.message }; }
       if (!ref) return { error: "MODEL: inherit takes the OpenCode configuration's `model`, and none is set; set MODEL to provider/model" };
     }
   } else ref = { providerID: ctx.parsed.model.providerID, modelID: ctx.parsed.model.modelID };
@@ -1246,9 +1246,8 @@ async function resolveModel(ctx) {
   // selection on resume, and must not discard the variant from the earlier invocation.
   if (ctx.resume && ctx.priorModel && modelKey(ref) === modelKey(ctx.priorModel)) variant ??= ctx.priorVariant;
   let info;
-  try { info = await ctx.client.model(ref, ctx.cwd); } catch (e) { return { error: e.message }; }
-  if (variant && !info.variants.includes(variant))
-    return { error: `variant ${variant} is not advertised for ${modelKey(ref)}; refusing before the model call` };
+  try { info = await ctx.client.model(ref, ctx.cwd, { variant, signal: ctx.startup?.signal }); }
+  catch (e) { return { error: e.message }; }
   return { ref, variant: variant ?? null, info };
 }
 

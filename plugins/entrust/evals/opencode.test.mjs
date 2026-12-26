@@ -10,13 +10,13 @@ import { ROOT, registry, runCases, spawnNode, summarize, tempDir } from "./lib/h
 import { desktopModels, splitModel, digest } from "../plugin/skills/opencode/scripts/config.mjs";
 import { Client } from "../plugin/skills/opencode/scripts/client.mjs";
 import { parsePrompt, FIVE_FIELDS_SCHEMA, checkSchemaSubset, validateOutput, decisionsOf, extractJson, expectation } from "../plugin/skills/opencode/scripts/contract.mjs";
-import { decisionFits } from "../plugin/skills/orchestrate/scripts/mailbox.mjs";
+import { decisionFits } from "../plugin/modules/adapter/mailbox.mjs";
 import { editScope, noteWait, rejectTrackedRequest, sessionPermissions, resolveModel, observe } from "../plugin/skills/opencode/scripts/driver.mjs";
 import { desktopStore, fakeCli, fakeOpenCode } from "./fake-opencode.mjs";
 import { typedRequest } from "../plugin/skills/opencode/scripts/launch.mjs";
 import { startLocalServer } from "../plugin/skills/opencode/scripts/local-server.mjs";
 import { startObserver, readObservation } from "../plugin/skills/opencode/scripts/observe.mjs";
-import { statusLines } from "../plugin/skills/orchestrate/scripts/agent-run.mjs";
+import { statusLines } from "../plugin/modules/adapter/agent-run.mjs";
 
 const { cases, test: register } = registry();
 const test = (name, fn) => register(name, name, async () => { await fn(); return true; });
@@ -43,8 +43,8 @@ test("Desktop's shown models are read in its order with its variants, a provider
   const foreign = path.join(dir, "foreign.sqlite"); fs.writeFileSync(foreign, "not a database");
   assert.match((await desktopModels({ ENTRUST_OPENCODE_DESKTOP_STATE: foreign })).error, /could not be read/);
 });
-test("default answer schema comes from the existing Codex contract", () => {
-  assert.equal(FIVE_FIELDS_SCHEMA, path.join(ROOT, "skills/orchestrate/schemas/five-fields.schema.json"));
+test("default answer schema comes from the shared adapter contract", () => {
+  assert.equal(FIVE_FIELDS_SCHEMA, path.join(ROOT, "modules/adapter/five-fields.schema.json"));
   assert.equal(parsePrompt(prompt(), {}).error, undefined);
 });
 test("a registered model fills an absent MODEL and refuses inherit or another model", () => {
@@ -112,7 +112,7 @@ test("approved write root rejects another root even when rights kind matches", (
 });
 test("malformed schema branches are refused, and required fields are checked", () => {
   assert.equal(checkSchemaSubset({ type: "object", oneOf: [] }).ok, false);
-  const s = JSON.parse(fs.readFileSync(path.join(ROOT, "skills/orchestrate/schemas/five-fields.schema.json"), "utf8"));
+  const s = JSON.parse(fs.readFileSync(path.join(ROOT, "modules/adapter/five-fields.schema.json"), "utf8"));
   assert.equal(validateOutput(s, { status: "done" }).ok, false);
 });
 test("oneOf validates exactly one branch and checks every nested schema", () => {
@@ -252,16 +252,373 @@ test("HTTP mutation is never retried after a response is lost", async () => {
     assert.equal(count, 1);
   } finally { await new Promise((resolve) => server.close(resolve)); }
 });
-test("the catalogue names a model by its catalogue id, lists only enabled models, is read for the run's directory once, and never substitutes", async () => {
+test("the catalogue names a model by its catalogue id, lists only enabled models, reads the run's directory and never substitutes", async () => {
   const client = new Client({ config: { url: "http://localhost" } });
   const routes = [];
   client.call = async (method, route) => { routes.push(route); return [
     { id: "deepseek/deepseek-flash", modelID: "deepseek/deepseek-flash", providerID: "router", enabled: false },
     { id: "glm/flash-fast", modelID: "glm/flash", providerID: "router", enabled: true, variants: [{ id: "high" }] }]; };
-  await assert.rejects(client.model(splitModel(model), "/work"), /unavailable/);
-  await assert.rejects(client.model(splitModel("router/glm/flash"), "/work"), /no substitute/);
+  await assert.rejects(client.model(splitModel(model), "/work", { waitMs: 40 }), /did not appear/);
+  await assert.rejects(client.model(splitModel("router/glm/flash"), "/work", { waitMs: 40 }), /no substitute/);
   assert.deepEqual(await client.model(splitModel("router/glm/flash-fast"), "/work"), { providerID: "router", modelID: "glm/flash-fast", variants: ["high"] });
-  assert.deepEqual(routes, ["/api/model?location[directory]=%2Fwork"]);
+  assert.equal(routes.length, 3);
+  assert.ok(routes.every((route) => route === "/api/model?location[directory]=%2Fwork"));
+});
+// The catalogue wait: the first read keeps the client's own timeout, and the wait window opens when the first
+// response arrives. These cases use small injected poll and window values and assert read counts, not elapsed time.
+const catalogueReads = (s) => s.calls.filter((c) => c.path === "/api/model").length;
+const pluginReads = (s) => s.calls.filter((c) => c.path === "/api/plugin").length;
+const DEEPSEEK = splitModel("router/deepseek/flash");
+test("a stalled first catalogue read is bounded by the client's request timeout, not by the wait window", async () => {
+  const s = await fakeOpenCode();
+  try {
+    s.catalogueDelayAt = () => 1500;
+    const client = new Client({ config: { url: s.url }, timeoutMs: 200 });
+    await assert.rejects(client.model(DEEPSEEK, cwd, { waitMs: 5000, pollMs: 20 }), /GET \/api\/model: transport outcome unknown \(TimeoutError\)/);
+    assert.equal(catalogueReads(s), 1);
+  } finally { await s.close(); }
+});
+test("the wait window opens at the first catalogue response, so a slow first read does not use it up", async () => {
+  const s = await fakeOpenCode();
+  try {
+    s.catalogueDelayAt = (read) => read === 1 ? 400 : 0;
+    s.catalogueAt = (read, [target, ...others]) => read < 4 ? others : [target, ...others];
+    const client = new Client({ config: { url: s.url } });
+    const found = await client.model(DEEPSEEK, cwd, { waitMs: 250, pollMs: 20 }).catch((e) => e.message);
+    assert.deepEqual(found, { providerID: "router", modelID: "deepseek/flash", variants: ["high"] });
+    assert.equal(catalogueReads(s), 4);
+  } finally { await s.close(); }
+});
+test("a wait window that ends during a stalled read says the model did not appear, not that the transport failed", async () => {
+  const s = await fakeOpenCode();
+  try {
+    s.catalogueDelayAt = (read) => read >= 2 ? 1500 : 0;
+    s.catalogueAt = (_read, [, ...others]) => others;
+    const client = new Client({ config: { url: s.url } });
+    await assert.rejects(client.model(DEEPSEEK, cwd, { waitMs: 300, pollMs: 20 }), (e) => {
+      assert.match(e.message, /model router\/deepseek\/flash did not appear within 0\.3 seconds; no substitute selected/);
+      assert.doesNotMatch(e.message, /transport/);
+      return true;
+    });
+    assert.equal(catalogueReads(s), 2);
+    s.catalogueAt = (_read, [target, ...others]) => [{ ...target, variants: [] }, ...others];
+    s.catalogueDelayAt = (read) => read >= 4 ? 1500 : 0;
+    await assert.rejects(client.model(DEEPSEEK, cwd, { variant: "high", waitMs: 300, pollMs: 20 }),
+      /variant high was not advertised for router\/deepseek\/flash within 0\.3 seconds/);
+  } finally { await s.close(); }
+});
+test("HTTP 503 from the catalogue is retried inside the wait window", async () => {
+  const s = await fakeOpenCode();
+  try {
+    s.catalogueFailAt = (read) => read <= 2 ? 503 : null;
+    const client = new Client({ config: { url: s.url } });
+    const found = await client.model(DEEPSEEK, cwd, { waitMs: 1000, pollMs: 20 }).catch((e) => e.message);
+    assert.deepEqual(found, { providerID: "router", modelID: "deepseek/flash", variants: ["high"] });
+    assert.equal(catalogueReads(s), 3);
+  } finally { await s.close(); }
+});
+test("a catalogue that answers 503 for the whole window fails naming HTTP 503 after more than one read", async () => {
+  const s = await fakeOpenCode();
+  try {
+    s.catalogueFailAt = () => 503;
+    const client = new Client({ config: { url: s.url } });
+    await assert.rejects(client.model(DEEPSEEK, cwd, { waitMs: 150, pollMs: 20 }), /GET \/api\/model: HTTP 503/);
+    assert.ok(catalogueReads(s) > 1, `catalogue reads: ${catalogueReads(s)}`);
+  } finally { await s.close(); }
+});
+test("other HTTP errors and invalid catalogue bodies fail after one read", async () => {
+  const s = await fakeOpenCode();
+  try {
+    const client = new Client({ config: { url: s.url } });
+    s.catalogueFailAt = () => 500;
+    await assert.rejects(client.model(DEEPSEEK, cwd, { waitMs: 500, pollMs: 20 }), /GET \/api\/model: HTTP 500/);
+    assert.equal(catalogueReads(s), 1);
+    s.catalogueFailAt = null; s.catalogueAt = () => ({});
+    await assert.rejects(client.model(DEEPSEEK, cwd, { waitMs: 500, pollMs: 20 }), /expected a model array/);
+    assert.equal(catalogueReads(s), 2);
+  } finally { await s.close(); }
+});
+test("a Stop between catalogue reads is a cancellation, not a missing model, and no read follows it", async () => {
+  const s = await fakeOpenCode();
+  try {
+    s.catalogueAt = (_read, [, ...others]) => others;
+    const client = new Client({ config: { url: s.url } }), stop = new AbortController();
+    const waiting = client.model(DEEPSEEK, cwd, { waitMs: 5000, pollMs: 50, signal: stop.signal });
+    while (catalogueReads(s) < 2) await new Promise((resolve) => setTimeout(resolve, 5));
+    stop.abort();
+    await assert.rejects(waiting, (e) => { assert.doesNotMatch(e.message, /did not appear/); return true; });
+    const reads = catalogueReads(s);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    assert.equal(catalogueReads(s), reads);
+  } finally { await s.close(); }
+});
+// MODEL: inherit takes the model the effective configuration names, never OpenCode's own default, which a cold server
+// answers as null and a configured model it has not loaded as another provider's model.
+const defaultReads = (s) => s.calls.filter((c) => c.path === "/api/model/default").length;
+const OTHER = { id: "other-model", modelID: "other-model", providerID: "other", enabled: true, status: "active", name: "Other", variants: [] };
+test("the configured model is the last document's `model`, as a string or an object, with a #variant dropped, and no default route is read", async () => {
+  const s = await fakeOpenCode();
+  try {
+    const client = new Client({ config: { url: s.url } });
+    const doc = (model) => ({ type: "document", path: "/x", info: model === undefined ? {} : { model } });
+    s.configRaw = [{ type: "directory", path: "/d" }, doc("router/glm/flash#high")];
+    assert.deepEqual(await client.defaultModel(cwd), { providerID: "router", modelID: "glm/flash" });
+    s.configRaw = [doc("router/glm/flash"), doc({ providerID: "router", model: "deepseek/flash", variant: "high" })];
+    assert.deepEqual(await client.defaultModel(cwd), { providerID: "router", modelID: "deepseek/flash" });
+    s.configRaw = [doc({ providerID: "router", model: "deepseek/flash" }), doc("router/glm/flash"), doc(undefined), { type: "directory", path: "/e", info: { model: "x/y" } }];
+    assert.deepEqual(await client.defaultModel(cwd), { providerID: "router", modelID: "glm/flash" }, "the last document that sets a model wins");
+    s.configRaw = [doc(undefined)];
+    assert.equal(await client.defaultModel(cwd), null);
+    assert.equal(defaultReads(s), 0, "OpenCode's own default is never asked");
+  } finally { await s.close(); }
+});
+test("MODEL: inherit never runs on the model a cold server falls back to: a configured model that does not appear ends the run with no session", async () => {
+  const s = await fakeOpenCode();
+  try {
+    s.defaultModel = "router/deepseek/flash";
+    s.defaultAt = (read) => read === 1 ? null : OTHER;
+    s.catalogueAt = (_read, [, ...others]) => [...others, OTHER];
+    const r = await driverRun(s);
+    assert.equal(r.code, 2, r.err);
+    assert.match(r.report.error, /model router\/deepseek\/flash did not appear within 5 seconds/);
+    assert.deepEqual(s.calls.filter((c) => c.method === "POST"), [], "no session and no prompt for the fallback model");
+    assert.equal(defaultReads(s), 0);
+  } finally { await s.close(); }
+});
+test("MODEL: inherit survives a first HTTP 503 from the catalogue and from the default route, then runs the configured model", async () => {
+  const s = await fakeOpenCode();
+  try {
+    s.catalogueFailAt = (read) => read === 1 ? 503 : null;
+    s.defaultFailAt = () => 503;
+    s.defaultAt = () => OTHER;
+    const r = await driverRun(s);
+    assert.equal(r.code, 0, r.err); assert.equal(r.report.model, "router/deepseek/flash");
+    assert.equal(s.calls.filter((c) => c.path === "/api/model").length, 2);
+    assert.equal(defaultReads(s), 0);
+  } finally { await s.close(); }
+});
+test("MODEL: inherit reads the configuration once and waits for that model through the catalogue window", async () => {
+  const s = await fakeOpenCode();
+  try {
+    s.catalogueAt = (read, [target, ...others]) => read < 3 ? others : [target, ...others];
+    const r = await driverRun(s);
+    assert.equal(r.code, 0, r.err); assert.equal(r.report.model, "router/deepseek/flash");
+    assert.equal(s.calls.filter((c) => c.path === "/api/model").length, 3);
+    assert.equal(defaultReads(s), 0);
+  } finally { await s.close(); }
+});
+test("status shows the configured model as DEFAULT even while the server's own default is another model", async () => {
+  const s = await fakeOpenCode();
+  try {
+    s.defaultModel = "router/deepseek/flash"; s.defaultAt = () => OTHER;
+    assert.equal((await statusRun(s)).data.default, "router/deepseek/flash");
+    assert.equal(defaultReads(s), 0);
+  } finally { await s.close(); }
+});
+// The listing helper behind status: poll until the list is non-empty and unchanged, or until the cap.
+const LISTING = { pollMs: 20, settleMs: 100, capMs: 2000 };
+// The listing helper reads performance.now() and AbortSignal.timeout(capMs); client.mjs takes no injected clock. These two cases
+// run it in a child process whose clock is the number of catalogue reads (TICK ms per read) and whose cap is the read number
+// CAP_READS, so neither the settle interval nor the cap depends on how fast the host schedules the polls. The child's own
+// globals are changed, not this process's, because the suite's lanes run other listings at the same time.
+const TICK = 20, FAKE_CAP_MS = 777_777;
+const CLIENT_URL = new URL("../plugin/skills/opencode/scripts/client.mjs", import.meta.url).href;
+const CHILD = `
+const { Client } = await import(${JSON.stringify(CLIENT_URL)});
+const o = JSON.parse(process.env.OPTS);
+let reads = 0; const ctl = new AbortController();
+const realFetch = globalThis.fetch;
+globalThis.fetch = (u, i) => {
+  if (/\\/api\\/model(\\?|$)/.test(String(u))) { reads++; if (reads === o.capReads) ctl.abort(); }
+  return realFetch(u, i);
+};
+performance.now = () => o.tick * reads;
+const realTimeout = AbortSignal.timeout;
+AbortSignal.timeout = (ms) => ms === o.capMs ? ctl.signal : realTimeout.call(AbortSignal, ms);
+const { models, settled } = await new Client({ config: { url: o.url } }).listModels(o.cwd, o.listing);
+console.log(JSON.stringify({ settled, models: models.length, reads }));
+`;
+async function listOnFakeClock(s, listing, capReads) {
+  const env = { OPTS: JSON.stringify({ url: s.url, cwd, tick: TICK, capMs: FAKE_CAP_MS, capReads, listing: { pollMs: 20, ...listing, capMs: FAKE_CAP_MS } }) };
+  const r = await spawnNode(["--input-type=module", "-e", CHILD], { env, killAfterMs: 30_000 }).done;
+  assert.equal(r.code, 0, r.out);
+  return JSON.parse(r.out.trim().split("\n").pop());
+}
+const ids = (models) => models.map((m) => m.id);
+test("the settled listing waits through an empty read and a changing list, then returns the unchanged one", async () => {
+  const s = await fakeOpenCode();
+  try {
+    assert.equal(typeof Client.prototype.listModels, "function", "Client.listModels is the one helper status reads through");
+    s.catalogueAt = (read, [first, second, third]) => read === 1 ? [] : read === 2 ? [second] : [first, second, third];
+    const client = new Client({ config: { url: s.url } });
+    const { models, settled } = await client.listModels(cwd, LISTING);
+    assert.deepEqual(ids(models), ["deepseek/flash", "glm/flash", "glm/flash-fast"]);
+    assert.equal(settled, true);
+    assert.ok(catalogueReads(s) >= 6, `a list unchanged since read 3 needs several more reads, got ${catalogueReads(s)}`);
+  } finally { await s.close(); }
+});
+test("the settled listing treats a variant that appears late as a change", async () => {
+  const s = await fakeOpenCode();
+  try {
+    assert.equal(typeof Client.prototype.listModels, "function");
+    s.catalogueAt = (read, [first, ...others]) => [read < 5 ? { ...first, variants: [] } : first, ...others];
+    const { models, settled } = await new Client({ config: { url: s.url } }).listModels(cwd, LISTING);
+    assert.deepEqual(models[0].variants, [{ id: "high" }]);
+    assert.equal(settled, true);
+    assert.ok(catalogueReads(s) >= 8, `reads: ${catalogueReads(s)}`);
+  } finally { await s.close(); }
+});
+test("the settled listing also waits for a non-empty plugin inventory, and drops that wait when the route is a 404", async () => {
+  const s = await fakeOpenCode();
+  try {
+    assert.equal(typeof Client.prototype.listModels, "function");
+    const client = new Client({ config: { url: s.url } });
+    s.pluginAt = (read) => read < 5 ? [] : [{ id: "p" }];
+    const { settled } = await client.listModels(cwd, LISTING);
+    assert.equal(settled, true);
+    assert.ok(pluginReads(s) >= 5 && catalogueReads(s) >= 5, `inventory reads ${pluginReads(s)}, catalogue reads ${catalogueReads(s)}`);
+    assert.ok(s.calls.filter((c) => c.path === "/api/plugin").every((c) => new URLSearchParams(c.query).get("location[directory]") === cwd));
+    const before = [catalogueReads(s), pluginReads(s)];
+    s.pluginStatus = 404;
+    const noRoute = await client.listModels(cwd, LISTING);
+    assert.equal(noRoute.settled, true);
+    assert.equal(pluginReads(s) - before[1], 1, "a 404 inventory is asked once");
+    assert.ok(catalogueReads(s) - before[0] >= 4);
+  } finally { await s.close(); }
+});
+// Readiness belongs to the snapshot that is returned: the order of the list is part of it, the settle interval starts
+// when the plugin inventory is ready, and a list is not reported settled before its own inventory read has finished.
+test("a listing whose cap cuts the inventory read of a new list returns that list, not settled, after the stalled read was made", async () => {
+  const s = await fakeOpenCode();
+  try {
+    assert.equal(typeof Client.prototype.listModels, "function");
+    s.pluginAt = () => [];
+    s.catalogueAt = (read, [first, second]) => read <= 4 ? [first, second] : [first];
+    s.pluginDelayAt = (read) => read >= 5 ? 1500 : 0;
+    const out = await new Client({ config: { url: s.url } }).listModels(cwd, { pollMs: 20, settleMs: 50, capMs: 400, untilCap: true });
+    assert.equal(pluginReads(s), 5, "the inventory was empty through read 4, and the fifth read is the one the cap cut");
+    assert.deepEqual(out, { models: out.models, settled: false });
+    assert.deepEqual(ids(out.models), ["deepseek/flash"], "the list of the read whose inventory read was cut, not the list before it");
+  } finally { await s.close(); }
+});
+test("the same models in a different order on every read are never settled", async () => {
+  const s = await fakeOpenCode();
+  try {
+    assert.equal(typeof Client.prototype.listModels, "function");
+    s.catalogueAt = (read, [first, second]) => read % 2 ? [first, second] : [second, first];
+    const out = await new Client({ config: { url: s.url } }).listModels(cwd, { pollMs: 20, settleMs: 100, capMs: 400 });
+    assert.equal(out.settled, false);
+    assert.ok(catalogueReads(s) >= 6, `reads: ${catalogueReads(s)}`);
+  } finally { await s.close(); }
+});
+test("a list that gains a model right after the inventory became ready is not returned as it was", async () => {
+  const s = await fakeOpenCode();
+  try {
+    assert.equal(typeof Client.prototype.listModels, "function");
+    s.pluginAt = (read) => read < 4 ? [] : [{ id: "p" }];
+    s.catalogueAt = (read, [first, second]) => read < 5 ? [first] : [first, second];
+    const { models, settled } = await new Client({ config: { url: s.url } }).listModels(cwd, { pollMs: 20, settleMs: 40, capMs: 2000 });
+    assert.deepEqual(ids(models), ["deepseek/flash", "glm/flash"]);
+    assert.equal(settled, true);
+  } finally { await s.close(); }
+});
+test("the settle interval starts when the inventory became ready, not when the list last changed", async () => {
+  const s = await fakeOpenCode();
+  try {
+    assert.equal(typeof Client.prototype.listModels, "function");
+    s.pluginAt = (read) => read < 5 ? [] : [{ id: "p" }];
+    // Clock = reads x TICK: the list is unchanged since read 1 (t=20), the inventory is ready at read 5 (t=100), so the
+    // list is settled at the first read 100 ms later: read 10. Counted from the last change it would settle at read 6.
+    const out = await listOnFakeClock(s, { settleMs: 100 }, 200);
+    assert.equal(out.settled, true);
+    assert.equal(out.reads, 10, `a list unchanged since read 1 still waits settleMs after the inventory is ready at read 5: ${out.reads} reads`);
+  } finally { await s.close(); }
+});
+test("a listing compares the order it returns: release dates that flip the first model late leave it unsettled until the new first has held", async () => {
+  const s = await fakeOpenCode();
+  try {
+    assert.equal(typeof Client.prototype.listModels, "function");
+    const { newestFirst } = await import("../plugin/skills/opencode/scripts/client.mjs");
+    // The API order never changes; the newest release moves from the first model to the second at read 5.
+    s.catalogueAt = (read, [first, second]) => [{ ...first, time: { released: read < 5 ? 200 : 100 } }, { ...second, time: { released: read < 5 ? 100 : 200 } }];
+    const { models, settled } = await new Client({ config: { url: s.url } }).listModels(cwd, { pollMs: 20, settleMs: 200, capMs: 3000, order: newestFirst });
+    assert.deepEqual(ids(models), ["glm/flash", "deepseek/flash"], "the list is returned in the order it was compared in");
+    assert.equal(settled, true);
+    assert.ok(catalogueReads(s) >= 14, `the new first model held for settleMs after read 5: ${catalogueReads(s)} reads`);
+  } finally { await s.close(); }
+});
+test("a listing whose cap ends while the list still changes or is empty returns the last list as not settled", async () => {
+  const s = await fakeOpenCode();
+  try {
+    assert.equal(typeof Client.prototype.listModels, "function");
+    const client = new Client({ config: { url: s.url } });
+    s.catalogueAt = (read, [first, second]) => read % 2 ? [first] : [second];
+    const changing = await client.listModels(cwd, { pollMs: 20, settleMs: 100, capMs: 200 });
+    assert.equal(changing.settled, false);
+    assert.equal(changing.models.length, 1);
+    s.catalogueAt = () => [];
+    const empty = await client.listModels(cwd, { pollMs: 20, settleMs: 100, capMs: 150 });
+    assert.deepEqual(empty, { models: [], settled: false });
+  } finally { await s.close(); }
+});
+test("the full-catalogue listing polls to the cap even when the list is already stable, and returns the last list", async () => {
+  const s = await fakeOpenCode();
+  try {
+    assert.equal(typeof Client.prototype.listModels, "function");
+    // The list is unchanged for reads 1 to 4, so a listing that stopped when settled would return it; the change at
+    // read 5 is far from the cap, whatever the load, and only a listing that reads on can return it.
+    s.catalogueAt = (read, [first, second, third]) => read < 5 ? [first] : [first, second, third];
+    const { models, settled } = await new Client({ config: { url: s.url } }).listModels(cwd, { pollMs: 20, settleMs: 40, capMs: 1500, untilCap: true });
+    assert.deepEqual(ids(models), ["deepseek/flash", "glm/flash", "glm/flash-fast"]);
+    assert.equal(settled, true);
+    assert.ok(catalogueReads(s) >= 6, `reads: ${catalogueReads(s)}`);
+  } finally { await s.close(); }
+});
+test("a stable list whose inventory was ready early stays settled at the cap, and the inventory is not read again once ready", async () => {
+  const s = await fakeOpenCode();
+  try {
+    assert.equal(typeof Client.prototype.listModels, "function");
+    // Clock = reads x TICK, cap = read 12: settleMs 50 is reached at read 4 (t=80, readyAt and the last change at t=20) and the
+    // list stays settled to the cap. An inventory read again after it was ready would show in pluginReads below.
+    const out = await listOnFakeClock(s, { settleMs: 50, untilCap: true }, 12);
+    assert.equal(out.settled, true);
+    assert.equal(out.models, 3);
+    assert.equal(pluginReads(s), 1, "the inventory's readiness is monotonic: it is read until ready, then not again");
+    assert.equal(out.reads, 12, "the cap is read 12, so the listing ran to it");
+  } finally { await s.close(); }
+});
+test("a listing retries 503, starts its window at the first response, and returns the last good list when a read stalls past the cap", async () => {
+  const s = await fakeOpenCode();
+  try {
+    assert.equal(typeof Client.prototype.listModels, "function");
+    const client = new Client({ config: { url: s.url } });
+    s.catalogueFailAt = (read) => read === 1 ? 503 : null;
+    s.catalogueDelayAt = (read) => read >= 4 ? 1500 : 0;
+    const { models, settled } = await client.listModels(cwd, { pollMs: 20, settleMs: 5000, capMs: 250 });
+    assert.equal(models.length, 3);
+    assert.equal(settled, false);
+    assert.equal(catalogueReads(s), 4);
+    s.catalogueFailAt = () => 503; s.catalogueDelayAt = null;
+    await assert.rejects(client.listModels(cwd, { pollMs: 20, settleMs: 100, capMs: 150 }), /GET \/api\/model: HTTP 503/);
+  } finally { await s.close(); }
+});
+test("a listing's first read keeps the client timeout, and a Stop ends the listing at once", async () => {
+  const s = await fakeOpenCode();
+  try {
+    assert.equal(typeof Client.prototype.listModels, "function");
+    s.catalogueDelayAt = () => 1500;
+    await assert.rejects(new Client({ config: { url: s.url }, timeoutMs: 200 }).listModels(cwd, LISTING), /transport outcome unknown \(TimeoutError\)/);
+    s.catalogueDelayAt = null; s.catalogueAt = () => [];
+    const stop = new AbortController();
+    const waiting = new Client({ config: { url: s.url } }).listModels(cwd, { ...LISTING, signal: stop.signal });
+    const before = catalogueReads(s);
+    while (catalogueReads(s) < before + 2) await new Promise((resolve) => setTimeout(resolve, 5));
+    stop.abort();
+    await assert.rejects(waiting);
+    const reads = catalogueReads(s);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    assert.equal(catalogueReads(s), reads);
+  } finally { await s.close(); }
 });
 test("HTTP error bodies and query strings do not escape into diagnostics", async () => {
   const server = http.createServer((req, res) => { res.writeHead(503); res.end("SYNTHETIC_SECRET_BODY"); });
@@ -945,6 +1302,63 @@ async function driverRun(server, { allowNoCommands = true, timeout = 9, idle = 4
     return { ...result, report: fs.existsSync(report) ? JSON.parse(fs.readFileSync(report)) : null, path: report, box, stopFile: cli.stopFile };
   } finally { if (p.child.exitCode === null) p.child.kill("SIGKILL"); }
 }
+test("catalogue lookup waits through a nonempty miss and a model without its requested variant", async () => {
+  const s = await fakeOpenCode();
+  try {
+    s.catalogueAt = (read, [target, ...others]) => read === 1 ? others : read === 2 ? [{ ...target, variants: [] }, ...others] : [target, ...others];
+    const r = await driverRun(s, { headers: "VARIANT: high\n", more: { ENTRUST_PLAN_MODEL: "router/deepseek/flash" } });
+    assert.equal(r.code, 0, r.err);
+    assert.equal(r.report.model, "router/deepseek/flash");
+    const createAt = s.calls.findIndex((c) => c.method === "POST" && c.path === "/api/session");
+    const reads = s.calls.filter((c) => c.path === "/api/model");
+    assert.equal(reads.length, 3);
+    assert.equal(s.calls.slice(0, createAt).filter((c) => c.path === "/api/model").length, 3);
+    assert.ok(reads.every((c) => new URLSearchParams(c.query).get("location[directory]") === cwd));
+    assert.deepEqual(s.calls[createAt].body.model, { providerID: "router", id: "deepseek/flash", variant: "high" });
+    assert.equal(s.prompts, 1);
+  } finally { await s.close(); }
+});
+test("catalogue lookup in a continuation waits for its retained variant before submitting input", async () => {
+  const s = await fakeOpenCode();
+  try {
+    const first = await driverRun(s, { headers: "MODEL: router/deepseek/flash\nVARIANT: high\n" });
+    assert.equal(first.code, 0, first.err);
+    assert.equal(s.calls.filter((c) => c.path === "/api/model").length, 1);
+    const start = s.calls.length;
+    // The fake counts catalogue reads from its start: the first run read once.
+    s.catalogueAt = (read, [target, ...others]) => read === 2 ? [{ ...target, variants: [] }, ...others] : [target, ...others];
+    const r = await driverRun(s, { resume: first.path, beside: first.path });
+    assert.equal(r.code, 0, r.err);
+    assert.equal(r.report.sessionID, first.report.sessionID);
+    assert.equal(r.report.variant, "high");
+    const calls = s.calls.slice(start);
+    const promptAt = calls.findIndex((c) => c.method === "POST" && c.path.endsWith("/prompt"));
+    assert.ok(promptAt > 0);
+    assert.equal(calls.slice(0, promptAt).filter((c) => c.path === "/api/model").length, 2);
+    assert.ok(!calls.some((c) => c.method === "POST" && (c.path === "/api/session" || c.path.endsWith("/model"))));
+  } finally { await s.close(); }
+});
+test("catalogue lookup distinguishes a deadline from HTTP and invalid responses before any POST", async () => {
+  for (const [mode, catalogueAt, message, retry] of [
+    ["normal", (_read, [, ...others]) => others, /did not appear within 5 seconds/, true],
+    ["catalogue-http-error", null, /GET \/api\/model: HTTP 500/, false],
+    ["normal", () => ({}), /expected a model array/, false],
+  ]) {
+    const s = await fakeOpenCode(mode);
+    try {
+      s.catalogueAt = catalogueAt;
+      const r = await driverRun(s, { headers: "MODEL: router/deepseek/flash\n" });
+      assert.equal(r.code, 2, r.err);
+      assert.match(r.report.error, message);
+      const readCount = s.calls.filter((c) => c.path === "/api/model").length;
+      assert.equal(retry ? readCount > 1 : readCount === 1, true, `catalogue reads: ${readCount}`);
+      assert.equal(r.report.sessionID, null);
+      assert.strictEqual(r.report.receiptOk, false);
+      assert.deepEqual(s.calls.filter((c) => c.method === "POST"), []);
+      assert.equal(fs.readFileSync(r.stopFile, "utf8"), "stopped");
+    } finally { await s.close(); }
+  }
+});
 test("advertised variants are passed to OpenCode without claiming provider-confirmed effort", async () => {
   const s = await fakeOpenCode();
   try {
@@ -993,10 +1407,10 @@ test("live observer reads pending POST and callback from the owner and falls bac
   } finally { s.releaseAdmission?.(); if (run.child.exitCode === null) run.child.kill("SIGKILL"); await run.done; await s.close(); }
 });
 test("live RESUME observer names the new input and excludes the earlier turn", async () => {
-  const s = await fakeOpenCode("slow"); s.slowMs = 100;
+  const s = await fakeOpenCode();
   try {
     const first = await driverRun(s, { headers: "VARIANT: high\n" }); assert.equal(first.code, 0, first.err);
-    s.slowMs = 2400;
+    s.holdNextTurn = true;
     const state = path.dirname(path.dirname(first.path)), dir = path.dirname(first.path), report = path.join(dir, "live-resume.json");
     const input = path.join(dir, "resume-input.txt");
     fs.writeFileSync(input, prompt(`ALLOW_NO_COMMANDS: yes\nRESUME: ${first.path}\n`));
@@ -1005,12 +1419,13 @@ test("live RESUME observer names the new input and excludes the earlier turn", a
       { env: { ...cli.env, ENTRUST_STATE_DIR: state, ENTRUST_PLAN_MODEL: "router/deepseek/flash" }, killAfterMs: 12000 });
     try {
       const end = Date.now() + 7000;
-      while (s.prompts < 2 && Date.now() < end && run.child.exitCode === null) await new Promise((resolve) => setTimeout(resolve, 20));
-      assert.equal(s.prompts, 2, run.stderrSoFar());
+      while (!s.finishHeldTurn && Date.now() < end && run.child.exitCode === null) await new Promise((resolve) => setTimeout(resolve, 20));
+      assert.equal(typeof s.finishHeldTurn, "function", run.stderrSoFar());
       const live = await readObservation(report, "messages");
       assert.equal(live.state, "live"); assert.equal(live.sessionID, first.report.sessionID);
       assert.equal(live.inputIds.length, 1); assert.notEqual(live.inputIds[0], first.report.turnId);
       assert.equal(live.messages.some((m) => m.id === first.report.turnId || m.id === "msg_answer_1"), false);
+      s.finishHeldTurn();
       const result = await run.done; assert.equal(result.code, 0, result.err);
       const terminal = JSON.parse(fs.readFileSync(report));
       assert.equal(terminal.variant, "high"); assert.equal(terminal.sessionID, first.report.sessionID);
@@ -1046,14 +1461,14 @@ test("repeated live observation does not renew the lost relay lease", async () =
 test("a server that exits before it serves reports its exit code without its output", async () => {
   const bin = path.join(tempDir("entrust-opencode-dying-"), "bin"); fs.mkdirSync(bin);
   fs.writeFileSync(path.join(bin, "opencode"), `#!/usr/bin/env node\nconsole.error("Error: EPERM: operation not permitted, open '/home/x/.local/share/opencode/log'");\nprocess.exit(3);\n`, { mode: 0o755 });
-  await assert.rejects(startLocalServer({ env: { ...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}` } }),
+  await assert.rejects(startLocalServer({ env: { ...process.env, ENTRUST_OPENCODE: "path", PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}` } }),
     /exited with code 3 before announcing its local URL; its output is withheld/);
 });
 test("the private server's password is its own, never one the caller's environment holds", async () => {
   const s = await fakeOpenCode(), dir = tempDir("entrust-opencode-password-"), seen = path.join(dir, "password");
   const bin = path.join(dir, "bin"); fs.mkdirSync(bin);
   fs.writeFileSync(path.join(bin, "opencode"), `#!/usr/bin/env node\nrequire("node:fs").writeFileSync(${JSON.stringify(seen)}, process.env.OPENCODE_SERVER_PASSWORD);\nconsole.log("server listening on ${s.url}");\nsetInterval(()=>{},1000);\n`, { mode: 0o755 });
-  const server = await startLocalServer({ env: { ...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}`, OPENCODE_SERVER_PASSWORD: "shared-secret" } });
+  const server = await startLocalServer({ env: { ...process.env, ENTRUST_OPENCODE: "path", PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}`, OPENCODE_SERVER_PASSWORD: "shared-secret" } });
   try {
     assert.notEqual(server.config.password, "shared-secret");
     assert.equal(fs.readFileSync(seen, "utf8"), server.config.password);
@@ -1064,6 +1479,8 @@ test("a default run starts and stops its private loopback server", async () => {
   try {
     const r = await driverRun(s);
     assert.equal(r.code, 0, r.err); assert.equal(r.report.serverMode, "local");
+    assert.equal(r.report.server.version, "2.1.2");
+    assert.deepEqual(r.report.server.cli, { path: path.join(path.dirname(r.stopFile), "fake-bin", "opencode"), source: "path" });
     assert.deepEqual(r.report.serverCleanup, { process: "exited", owner: "exited", listener: "unknown" });
     assert.equal(fs.readFileSync(r.stopFile, "utf8"), "stopped");
   } finally { await s.close(); }
@@ -1914,15 +2331,15 @@ test("incomplete initial descendants refuse admission and preserve unknown cance
   } finally { await s.close(); }
 });
 // Status asks a private server for the current directory, as a run does; the fake CLI on PATH announces the fake.
-async function statusRun(server, { format = "json", desktop = undefined, catalogue = false } = {}) {
+async function statusRun(server, { format = "json", desktop = undefined, catalogue = false, family = [] } = {}) {
   const state = tempDir("entrust-opencode-status-"), cli = fakeCli(server.url, state);
-  const r = await invoke([STATUS, ...(format === "json" ? ["--format", "json"] : []), ...(catalogue ? ["--catalogue"] : [])], "", {
+  const r = await invoke([STATUS, ...(format === "json" ? ["--format", "json"] : []), ...(catalogue ? ["--catalogue"] : []), ...family.flatMap((f) => ["--family", f])], "", {
     ...cli.env, ENTRUST_OPENCODE_DESKTOP_STATE: desktop ?? path.join(state, "no-desktop.sqlite") });
   assert.equal(r.code, 0, r.out + r.err);
   assert.equal(fs.readFileSync(cli.stopFile, "utf8"), "stopped", "status closes the server it started");
   return { ...r, data: format === "json" ? JSON.parse(r.out) : null };
 }
-test("status lists the models Desktop shows that the catalogue offers, in Desktop's order with its advertised variants, and the configured default", async () => {
+test("status lists the stored Desktop entries that the catalogue offers, in stored order with their advertised variants, and the configured default", async () => {
   const s = await fakeOpenCode(); s.defaultModel = "router/glm/flash";
   try {
     const desktop = await desktopStore(tempDir("entrust-opencode-status-desktop-"), { user: [
@@ -1932,8 +2349,36 @@ test("status lists the models Desktop shows that the catalogue offers, in Deskto
     const { data } = await statusRun(s, { desktop });
     assert.equal(data.adapter, "opencode"); assert.equal(data.status, "ready"); assert.equal(data.configured, true); assert.equal(data.default, "router/glm/flash");
     assert.deepEqual(data.models, { source: "desktop", note: null, list: [
-      { providerID: "router", modelID: "glm/flash-fast", variant: null, variants: [] },
-      { providerID: "router", modelID: "deepseek/flash", variant: "high", variants: ["high"] }] });
+      { providerID: "router", modelID: "glm/flash-fast", variant: null, variants: [], family: null, name: "GLM fast", upstreamModelID: "glm/flash" },
+      { providerID: "router", modelID: "deepseek/flash", variant: "high", variants: ["high"], family: null, name: "Flash", upstreamModelID: "deepseek/flash" }],
+      desktopNotOffered: ["router/retired"], desktopNotOfferedProvisional: false });
+    assert.equal(data.catalogueCompleteness, "unknown"); assert.equal(data.catalogueSettled, true);
+    const text = await statusRun(s, { format: "text", desktop });
+    assert.match(text.out, /^MODEL=router\/deepseek\/flash variant=high variants=high family=none name="Flash" upstream=deepseek\/flash\nDESKTOP_NOT_OFFERED=router\/retired\nCATALOGUE_COMPLETENESS=unknown\nCATALOGUE_SETTLED=yes\n/m);
+  } finally { await s.close(); }
+});
+test("status without a Desktop model missing from the catalogue prints no DESKTOP_NOT_OFFERED line and reports an empty array", async () => {
+  const s = await fakeOpenCode();
+  try {
+    const desktop = await desktopStore(tempDir("entrust-opencode-status-offered-"), { user: [
+      { providerID: "router", modelID: "deepseek/flash", visibility: "show" }], recent: [], variant: {} });
+    assert.deepEqual((await statusRun(s, { desktop })).data.models.desktopNotOffered, []);
+    assert.doesNotMatch((await statusRun(s, { format: "text", desktop })).out, /DESKTOP_NOT_OFFERED/);
+    assert.deepEqual((await statusRun(s)).data.models.desktopNotOffered, []);
+  } finally { await s.close(); }
+});
+test("a Desktop entry the catalogue lacks is reported as provisional while the catalogue has not settled", async () => {
+  const s = await fakeOpenCode();
+  try {
+    s.catalogueAt = (read, [first, second]) => read % 2 ? [first] : [first, second];
+    const desktop = await desktopStore(tempDir("entrust-opencode-status-provisional-"), { user: [
+      { providerID: "router", modelID: "deepseek/flash", visibility: "show" }, { providerID: "router", modelID: "retired", visibility: "show" }], recent: [], variant: {} });
+    const json = await statusRun(s, { desktop });
+    assert.equal(json.data.catalogueSettled, false);
+    assert.deepEqual([json.data.models.desktopNotOffered, json.data.models.desktopNotOfferedProvisional], [["router/retired"], true]);
+    const text = await statusRun(s, { format: "text", desktop });
+    assert.match(text.out, /^DESKTOP_NOT_OFFERED=router\/retired provisional=yes$/m);
+    assert.match(text.out, /^CATALOGUE_SETTLED=no$/m);
   } finally { await s.close(); }
 });
 test("catalogue mode includes enabled models hidden or absent in Desktop without changing the default list", async () => {
@@ -1946,12 +2391,156 @@ test("catalogue mode includes enabled models hidden or absent in Desktop without
     assert.deepEqual(normal.data.models.list.map((m) => m.modelID), ["deepseek/flash"]);
     const full = await statusRun(s, { desktop, catalogue: true });
     assert.equal(full.data.models.source, "catalogue"); assert.equal(full.data.models.note, null);
+    assert.deepEqual(full.data.models.desktopNotOffered, []);
     assert.deepEqual(full.data.models.list.map((m) => m.modelID), ["deepseek/flash", "glm/flash", "glm/flash-fast"]);
     assert.deepEqual(full.data.models.list[0].variants, ["high"]);
     const text = await statusRun(s, { format: "text", desktop, catalogue: true });
     assert.match(text.out, /SOURCE=catalogue\n/);
     assert.match(text.out, /MODEL=router\/glm\/flash variant=none/);
   } finally { await s.close(); }
+});
+test("default status waits for the catalogue to settle, so a Desktop model missing from the first read is still listed", async () => {
+  const s = await fakeOpenCode();
+  try {
+    s.catalogueAt = (read, [first, second]) => read === 1 ? [] : read === 2 ? [second] : [first, second];
+    const desktop = await desktopStore(tempDir("entrust-opencode-status-settle-"), { user: [
+      { providerID: "router", modelID: "deepseek/flash", visibility: "show" }], recent: [], variant: {} });
+    const { data } = await statusRun(s, { desktop });
+    assert.deepEqual(data.models.list.map((m) => m.modelID), ["deepseek/flash"]);
+    assert.deepEqual(data.models.desktopNotOffered, []);
+    assert.equal(data.catalogueSettled, true);
+    assert.ok(s.calls.filter((c) => c.path === "/api/model").length >= 6, "a list unchanged since the third read is read again until it has held");
+    assert.ok(s.calls.some((c) => c.path === "/api/plugin" && new URLSearchParams(c.query).get("location[directory]")), "the plugin inventory is read for the directory");
+  } finally { await s.close(); }
+});
+test("catalogue lookup status shows snapshot uncertainty and returns only the refreshed entries", async () => {
+  const s = await fakeOpenCode();
+  try {
+    s.catalogueAt = (read, [first, second]) => read === 1 ? [] : read === 2 ? [second] : [first];
+    const normal = await statusRun(s, { format: "text" });
+    assert.match(normal.out, /^MODEL=router\/deepseek\/flash variant=none variants=high family=none name="Flash" upstream=deepseek\/flash$/m);
+    assert.doesNotMatch(normal.out, /^MODEL=none$/m);
+    assert.match(normal.out, /^CATALOGUE_COMPLETENESS=unknown$/m);
+    assert.match(normal.out, /^CATALOGUE_SETTLED=yes$/m);
+    assert.ok(s.calls.filter((c) => c.path === "/api/model").length >= 6);
+    const before = s.calls.filter((c) => c.path === "/api/model").length;
+    const full = await statusRun(s, { catalogue: true });
+    assert.equal(full.data.catalogueCompleteness, "unknown");
+    assert.deepEqual(full.data.models.list.map((m) => m.modelID), ["deepseek/flash"]);
+    assert.ok(s.calls.filter((c) => c.path === "/api/model").length - before >= 10, "the full-catalogue mode polls to its cap");
+  } finally { await s.close(); }
+});
+test("status that finds the catalogue still changing at its cap says so and lists the last read", async () => {
+  const s = await fakeOpenCode();
+  try {
+    s.catalogueAt = (read, [first, second]) => read % 2 ? [first] : [first, second];
+    const { data } = await statusRun(s);
+    assert.equal(data.status, "ready");
+    assert.equal(data.catalogueSettled, false); assert.equal(data.catalogueCompleteness, "unknown");
+    assert.ok(data.models.list.length >= 1);
+    const text = await statusRun(s, { format: "text" });
+    assert.match(text.out, /^CATALOGUE_SETTLED=no$/m);
+  } finally { await s.close(); }
+});
+// A named family is resolved on the catalogue, so `status --catalogue` orders it newest release first, then provider ID,
+// then model ID, by code unit. A model with no release date (OpenCode writes 0 for an unknown one) follows the dated ones.
+const catalogued = (providerID, id, released) => ({ id, modelID: id, providerID, enabled: true, status: "active", name: id, variants: [],
+  ...(released === undefined ? {} : { time: { released } }) });
+const UNSORTED = [catalogued("zeta", "m-old", 100), catalogued("alpha", "undated"), catalogued("beta", "b-new", 300), catalogued("alpha", "m-new", 300),
+  catalogued("alpha", "zero", 0), catalogued("alpha", "Z-tie", 300)];
+test("status --catalogue lists the catalogue newest release first, then by provider and model ID in code-unit order, undated models last", async () => {
+  const s = await fakeOpenCode();
+  try {
+    s.catalogueAt = () => UNSORTED;
+    const full = await statusRun(s, { catalogue: true });
+    assert.deepEqual(full.data.models.list.map((m) => `${m.providerID}/${m.modelID}`),
+      ["alpha/Z-tie", "alpha/m-new", "beta/b-new", "zeta/m-old", "alpha/undated", "alpha/zero"]);
+    const text = await statusRun(s, { format: "text", catalogue: true });
+    assert.deepEqual([...text.out.matchAll(/^MODEL=(\S+)/gm)].map((m) => m[1]),
+      ["alpha/Z-tie", "alpha/m-new", "beta/b-new", "zeta/m-old", "alpha/undated", "alpha/zero"]);
+  } finally { await s.close(); }
+});
+test("status without Desktop's store, and with it, keeps the server's order and Desktop's order rather than sorting", async () => {
+  const s = await fakeOpenCode();
+  try {
+    s.catalogueAt = () => UNSORTED;
+    assert.deepEqual((await statusRun(s)).data.models.list.map((m) => m.modelID), UNSORTED.map((m) => m.id));
+    const desktop = await desktopStore(tempDir("entrust-opencode-status-order-"), { user: [
+      { providerID: "zeta", modelID: "m-old", visibility: "show" }, { providerID: "alpha", modelID: "m-new", visibility: "show" }], recent: [], variant: {} });
+    assert.deepEqual((await statusRun(s, { desktop })).data.models.list.map((m) => m.modelID), ["m-old", "m-new"]);
+  } finally { await s.close(); }
+});
+// A named family is matched on the model's identity, never on the provider ID or the catalogue ID: the `family` field as
+// lowercase hyphen tokens, else the `name`, else the last segment of the upstream `modelID`. An exact family line wins
+// over its sub-lines unless the request names them; with no exact line, lines that start with the request's tokens.
+const identity = (providerID, id, fields = {}) => ({ id, modelID: fields.modelID ?? id, providerID, enabled: true, status: "active",
+  name: fields.name ?? id, variants: (fields.variants ?? []).map((v) => ({ id: v })), ...(fields.family ? { family: fields.family } : {}),
+  ...(fields.released === undefined ? {} : { time: { released: fields.released } }) });
+const OWNER_FIXTURE = [
+  identity("glm-gateway", "deepseek-v3", { name: "DeepSeek V3", modelID: "deepseek-v3", family: "deepseek", released: 200 }),
+  identity("router", "primary", { name: "GLM 5.2", modelID: "glm-5.2", family: "glm", released: 100 }),
+];
+const familyLine = (out, request) => out.split("\n").find((l) => l.startsWith(`FAMILY=${JSON.stringify(request)} `));
+test("status --catalogue --family resolves a family on model identity: an alias whose family is GLM, and a gateway route that serves DeepSeek", async () => {
+  const s = await fakeOpenCode();
+  try {
+    s.catalogueAt = () => OWNER_FIXTURE;
+    const r = await statusRun(s, { format: "text", catalogue: true, family: ["GLM", "DeepSeek"] });
+    assert.equal(familyLine(r.out, "GLM"), 'FAMILY="GLM" RESULT=use MODEL=router/primary');
+    assert.equal(familyLine(r.out, "DeepSeek"), 'FAMILY="DeepSeek" RESULT=use MODEL=glm-gateway/deepseek-v3');
+    assert.match(r.out, /^MODEL=router\/primary variant=none variants=none family=glm name="GLM 5\.2" upstream=glm-5\.2$/m);
+    const json = await statusRun(s, { catalogue: true, family: ["GLM"] });
+    assert.deepEqual(json.data.families, [{ request: "GLM", result: "use", model: "router/primary", reason: null, candidates: ["router/primary"] }]);
+    const mine = json.data.models.list.find((m) => m.modelID === "primary");
+    assert.deepEqual([mine.family, mine.name, mine.upstreamModelID], ["glm", "GLM 5.2", "glm-5.2"]);
+  } finally { await s.close(); }
+});
+test("status --family needs --catalogue and a name", async () => {
+  for (const args of [["--family", "GLM"], ["--catalogue", "--family"], ["--catalogue", "--family", " "]]) {
+    const result = await invoke([STATUS, ...args]);
+    assert.equal(result.code, 2, args.join(" ")); assert.match(result.err, /usage: status.mjs/);
+  }
+});
+test("family resolution: the exact family line wins over its sub-lines, a sub-line is chosen when named, and prefixes are used when no line is exact", async () => {
+  const family = await import("../plugin/skills/opencode/scripts/family.mjs").catch(() => ({}));
+  assert.equal(typeof family.resolveFamily, "function", "family.mjs exports resolveFamily(models, request)");
+  const catalogue = [
+    identity("a", "glm-flash-new", { name: "GLM Flash New", family: "glm-flash", released: 900 }),
+    identity("a", "glm-5.2", { name: "GLM 5.2", family: "glm", released: 500 }),
+    identity("a", "glm-5.1", { name: "GLM 5.1", family: "glm", released: 400 }),
+    identity("a", "deepseek-flash-x", { name: "DeepSeek Flash", family: "deepseek-flash", released: 800 }),
+    identity("a", "deepseek-pro-x", { name: "DeepSeek Pro", family: "deepseek-pro", released: 700 }),
+  ];
+  const sorted = (await import("../plugin/skills/opencode/scripts/client.mjs")).newestFirst(catalogue);
+  const pick = (request) => family.resolveFamily(sorted, request);
+  assert.equal(pick("GLM").model, "a/glm-5.2", "glm over the newer glm-flash");
+  assert.equal(pick("glm").candidates.join(), "a/glm-5.2,a/glm-5.1");
+  assert.equal(pick("GLM Flash").model, "a/glm-flash-new");
+  assert.equal(pick("DeepSeek").model, "a/deepseek-flash-x", "no exact line: the newest across the lines that start with it");
+  assert.equal(pick("DeepSeek").candidates.join(), "a/deepseek-flash-x,a/deepseek-pro-x");
+  assert.equal(pick("GLM 5.1").model, "a/glm-5.1", "a version is matched against name or upstream ID tokens");
+  const missing = pick("GLM 5.3");
+  assert.deepEqual([missing.result, missing.reason, missing.model], ["ask", "version-missing", null]);
+  assert.deepEqual(pick("Kimi"), { request: "Kimi", result: "unresolved", model: null, reason: null, candidates: [] });
+});
+test("family resolution asks when several providers offer the family, and never matches on provider ID, catalogue ID or another family", async () => {
+  const family = await import("../plugin/skills/opencode/scripts/family.mjs").catch(() => ({}));
+  assert.equal(typeof family.resolveFamily, "function");
+  const catalogue = [
+    identity("routerA", "glm-5", { name: "GLM 5", family: "glm" }), identity("routerB", "glm-5", { name: "GLM 5", family: "glm" }),
+    identity("glm-gateway", "deepseek-v3", { name: "DeepSeek V3", family: "deepseek" }),
+    identity("other", "chimera-1", { name: "DeepSeek R1 Chimera", family: "chimera" }),
+    identity("zai", "z1", { name: "GLM 5" }), identity("zai2", "z2", { name: "Turbo", modelID: "vendor/glm" }),
+    identity("zai3", "glm-turbo", { name: "ZAI Turbo", modelID: "vendor/glm-turbo" }),
+    identity("misc", "glm-lookalike", { name: "Something Else", modelID: "misc-model" }),
+  ];
+  const several = family.resolveFamily(catalogue, "GLM");
+  assert.deepEqual([several.result, several.reason, several.model], ["ask", "several-providers", null]);
+  assert.equal(several.candidates.join(), "routerA/glm-5,routerB/glm-5,zai/z1,zai2/z2",
+    "a model with no family matches on its name, then the upstream ID's last segment; a sub-line (glm-turbo) is left out while an exact line exists");
+  assert.equal(family.resolveFamily(catalogue, "DeepSeek").model, "glm-gateway/deepseek-v3", "family chimera is not DeepSeek, whatever its name says");
+  assert.equal(family.resolveFamily(catalogue, "Gateway").result, "unresolved", "the provider ID never decides a family");
+  assert.equal(family.resolveFamily(catalogue, "Lookalike").result, "unresolved", "nor does the catalogue ID");
 });
 test("status rejects duplicate and incomplete options before starting a server", async () => {
   for (const args of [["--catalogue", "--catalogue"], ["--format"], ["--format", "text", "--format", "json"]]) {
@@ -1966,18 +2555,24 @@ test("without Desktop's store status lists the whole catalogue and says why; wit
     assert.equal(data.models.source, "catalogue"); assert.match(data.models.note, /no OpenCode Desktop store/);
     assert.deepEqual(data.models.list.map((m) => m.modelID), ["deepseek/flash", "glm/flash", "glm/flash-fast"]);
     assert.equal(data.default, null);
+    assert.equal(data.cli.source, "path");
+    assert.equal(path.basename(data.cli.path), "opencode");
     const text = await statusRun(s, { format: "text" });
-    assert.match(text.out, /^OPENCODE=ready version=2\.1\.2\nDEFAULT=none\nSOURCE=catalogue \(no OpenCode Desktop store at [^)]+\)\nMODEL=router\/deepseek\/flash variant=none variants=high\n/);
+    assert.match(text.out, /^CLI_SOURCE=path$/m);
+    assert.match(text.out, /^CLI_PATH=".*\/fake-bin\/opencode"$/m);
+    assert.match(text.out, /^OPENCODE=ready version=2\.1\.2\nDEFAULT=none\nSOURCE=catalogue \(no OpenCode Desktop store at [^)]+\)\nMODEL=router\/deepseek\/flash variant=none variants=high family=none name="Flash" upstream=deepseek\/flash\n/);
   } finally { await s.close(); }
   const bin = path.join(tempDir("entrust-opencode-status-none-"), "bin"); fs.mkdirSync(bin);
   fs.writeFileSync(path.join(bin, "opencode"), "#!/usr/bin/env node\nprocess.exit(1);\n", { mode: 0o755 });
-  const r = await invoke([STATUS, "--format", "json"], "", { PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}` });
+  const r = await invoke([STATUS, "--format", "json"], "", { ENTRUST_OPENCODE: "path", PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}` });
   assert.equal(r.code, 0, r.out + r.err);
-  assert.deepEqual([JSON.parse(r.out).status, JSON.parse(r.out).configured], ["unavailable", null]);
-  const none = await invoke([STATUS, "--format", "json"], "", { PATH: tempDir("entrust-opencode-status-no-cli-") });
+  const failed = JSON.parse(r.out);
+  assert.deepEqual([failed.status, failed.configured], ["unavailable", null]);
+  assert.ok(failed.error.includes(JSON.stringify(path.join(bin, "opencode"))));
+  const none = await invoke([STATUS, "--format", "json"], "", { ENTRUST_OPENCODE: "path", PATH: tempDir("entrust-opencode-status-no-cli-") });
   assert.equal(none.code, 0, none.out + none.err);
   assert.deepEqual([JSON.parse(none.out).status, JSON.parse(none.out).configured], ["missing", false]);
-  assert.match((await invoke([STATUS], "", { PATH: tempDir("entrust-opencode-status-no-cli-") })).out, /^OPENCODE=missing \(OpenCode CLI is not on PATH/);
+  assert.match((await invoke([STATUS], "", { ENTRUST_OPENCODE: "path", PATH: tempDir("entrust-opencode-status-no-cli-") })).out, /^OPENCODE=missing \(No OpenCode CLI could be resolved/);
 });
 test("native write resources each need an exact target; one outside the roots is offered, one in the state or a protected directory declined", () => {
   const scope = { roots: [cwd] }, state = tempDir("entrust-opencode-guard-"), prot = tempDir("entrust-opencode-protected-");
@@ -2023,6 +2618,7 @@ test("Stop before the session exists, with the server ready, ends in a terminal 
     assert.equal(r.report.model, null); assert.equal(r.report.sessionID, null); assert.equal(r.report.requestedModel, "router/deepseek/flash");
     assert.equal(s.calls.some((c) => c.method === "POST" && c.path === "/api/session" && !c.path.includes("ses_")), false, "a session was created after the Stop");
     assert.equal(s.prompts, 0); assert.equal(fs.existsSync(r.stopFile), true);
+    assert.equal(s.catalogueCancelled, true, "Stop aborts the catalogue HTTP request in flight");
   } finally { await s.close(); }
 });
 test("one official --stop at the OpenCode startup boundary returns the terminal lines, and --handback recovers them exactly", async () => {
@@ -2052,4 +2648,7 @@ test("one official --stop at the OpenCode startup boundary returns the terminal 
 // A single case (or a /substring/ pattern) runs alone: `node opencode.test.mjs <name>`.
 const only = process.argv[2];
 const selected = only ? cases.filter((c) => c.name.includes(only)) : cases;
-process.exitCode = summarize(await runCases(selected), selected.length);
+// Cases use their own servers and state directories; overlap their driver polls without shortening the tested clocks.
+const lanes = only ? [selected] : [selected.filter((_, i) => i % 2 === 0), selected.filter((_, i) => i % 2 === 1)];
+const failures = await Promise.all(lanes.map((lane) => runCases(lane)));
+process.exitCode = summarize(failures[0] + (failures[1] ?? 0), selected.length);

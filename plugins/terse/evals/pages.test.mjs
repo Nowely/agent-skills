@@ -13,7 +13,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "plugin");
@@ -182,18 +182,95 @@ test("the shared run recipe creates distinct absolute temporary and supplied dur
       const body = fs.readFileSync(path.join(ROOT, "skills", skill, "SKILL.md"), "utf8");
       if (!body.includes("](../../references/run.md)")) problems.push(`${skill}: no shared recipe link`);
     }
+    const realTmp = fs.realpathSync(tmp);
+    const skillDir = path.join(ROOT, "skills/audit");
     const paths = [];
     for (const supplied of ["", "", path.join(tmp, "durable"), path.join(tmp, "durable")]) {
-      const command = recipe.replace('RUN_ROOT=""', `RUN_ROOT=${shellQuote(supplied)}`).replaceAll("<slug>", "pages-rethink");
+      const command = recipe
+        .replace('SKILL_DIR="<installed-skill>"', `SKILL_DIR=${shellQuote(skillDir)}`)
+        .replace('RUN_ROOT=""', `RUN_ROOT=${shellQuote(supplied)}`)
+        .replaceAll("<slug>", "pages-rethink");
       const run = execFileSync("bash", ["-c", command], { cwd: tmp, env: withoutClaudePaths(tmp), encoding: "utf8" }).trim();
-      if (!path.isAbsolute(run) || path.dirname(run) !== (supplied || tmp) || !run.endsWith("-rethink") || !fs.statSync(run).isDirectory())
-        problems.push(`unexpected run path: ${run}`);
+      const expectedParent = supplied ? fs.realpathSync(supplied) : path.join(realTmp, "terse", path.basename(realTmp));
+      const expectedPrefix = supplied ? "terse-pages-rethink-" : "run-pages-rethink-";
+      if (!path.isAbsolute(run) || path.dirname(run) !== expectedParent
+          || !path.basename(run).startsWith(expectedPrefix) || !fs.statSync(run).isDirectory())
+        problems.push(`unexpected run path: ${run} (expected parent ${expectedParent})`);
       paths.push(run);
     }
     if (new Set(paths).size !== paths.length) problems.push("run paths repeated");
+    const durableRoot = path.join(tmp, "durable");
+    fs.writeFileSync(path.join(durableRoot, "contract.md"), "# Contract\n");
+    const latestOut = execFileSync(process.execPath, [path.join(ROOT, "scripts/run.mjs"), "latest", "--root", durableRoot, "--cwd", tmp],
+      { cwd: tmp, env: withoutClaudePaths(tmp), encoding: "utf8" });
+    if (!latestOut.includes(`RUN=${paths[3]}`) || !latestOut.includes("ROOT_ARTIFACTS=contract.md")) {
+      problems.push(`unexpected latest output: ${latestOut}`);
+    }
+    fs.writeFileSync(path.join(durableRoot, "requirements.md"), "# Task\n");
+    fs.writeFileSync(path.join(paths[3], "audit.md"), "# Audit\n");
+    fs.writeFileSync(path.join(paths[3], "01-draft.md"), "# Draft\n");
+    const realArtifactsOut = execFileSync(process.execPath, [path.join(ROOT, "scripts/run.mjs"), "latest", "--root", durableRoot, "--cwd", tmp],
+      { cwd: tmp, env: withoutClaudePaths(tmp), encoding: "utf8" });
+    if (!realArtifactsOut.includes("ARTIFACTS=audit.md,01-draft.md")
+        || !realArtifactsOut.includes("ROOT_ARTIFACTS=contract.md,requirements.md")) {
+      problems.push(`terse latest missed real artifacts: ${realArtifactsOut}`);
+    }
+    const durableAlpha = execFileSync(process.execPath, [path.join(ROOT, "scripts/run.mjs"), "init", "--root", durableRoot, "--cwd", tmp, "alpha"],
+      { cwd: tmp, env: withoutClaudePaths(tmp), encoding: "utf8" }).trim();
+    const durableAlphaRethink = execFileSync(process.execPath, [path.join(ROOT, "scripts/run.mjs"), "init", "--root", durableRoot, "--cwd", tmp, "alpha-rethink"],
+      { cwd: tmp, env: withoutClaudePaths(tmp), encoding: "utf8" }).trim();
+    fs.writeFileSync(path.join(durableAlphaRethink, "audit.md"), "# Newer rethink\n");
+    const durableLatestAlpha = execFileSync(process.execPath, [path.join(ROOT, "scripts/run.mjs"), "latest", "--root", durableRoot, "--cwd", tmp, "--slug", "alpha"],
+      { cwd: tmp, env: withoutClaudePaths(tmp), encoding: "utf8" });
+    if (!durableLatestAlpha.includes(`RUN=${durableAlpha}`) || durableLatestAlpha.includes("alpha-rethink")) {
+      problems.push(`--root latest --slug alpha matched prefix collision: ${durableLatestAlpha}`);
+    }
+    const tmpLink = path.join(tmp, "tmp-link");
+    const linkedTarget = path.join(tmp, "tmp-target");
+    fs.mkdirSync(linkedTarget, { recursive: true });
+    fs.symlinkSync(linkedTarget, tmpLink);
+    const sameA = path.join(tmp, "a", "same"), sameB = path.join(tmp, "b", "same");
+    fs.mkdirSync(sameA, { recursive: true });
+    fs.mkdirSync(sameB, { recursive: true });
+    const runAlpha = execFileSync(process.execPath, [path.join(ROOT, "scripts/run.mjs"), "init", "--cwd", sameA, "alpha"],
+      { cwd: sameA, env: withoutClaudePaths(tmpLink), encoding: "utf8" }).trim();
+    const runAlphaRethink = execFileSync(process.execPath, [path.join(ROOT, "scripts/run.mjs"), "init", "--cwd", sameA, "alpha-rethink"],
+      { cwd: sameA, env: withoutClaudePaths(tmpLink), encoding: "utf8" }).trim();
+    fs.writeFileSync(path.join(runAlphaRethink, "audit.md"), "# Newer rethink\n");
+    const runBeta = execFileSync(process.execPath, [path.join(ROOT, "scripts/run.mjs"), "init", "--cwd", sameA, "beta"],
+      { cwd: sameA, env: withoutClaudePaths(tmpLink), encoding: "utf8" }).trim();
+    const malformedRun = path.join(path.dirname(runBeta), "run-malformed-999999999999");
+    fs.mkdirSync(malformedRun);
+    fs.writeFileSync(path.join(malformedRun, ".terse-run.json"), JSON.stringify({ version: 1, run: "run-malformed-999999999999" }) + "\n");
+    const latestAlpha = execFileSync(process.execPath, [path.join(ROOT, "scripts/run.mjs"), "latest", "--cwd", sameA, "--slug", "alpha"],
+      { cwd: sameA, env: withoutClaudePaths(tmpLink), encoding: "utf8" });
+    if (!latestAlpha.includes(`RUN=${runAlpha}`) || latestAlpha.includes("alpha-rethink")) problems.push(`latest --slug alpha missed exact slug: ${latestAlpha}`);
+    const latestViaLink = execFileSync(process.execPath, [path.join(ROOT, "scripts/run.mjs"), "latest", "--cwd", sameA],
+      { cwd: sameA, env: withoutClaudePaths(tmpLink), encoding: "utf8" });
+    if (!latestViaLink.includes(`RUN=${runBeta}`)) problems.push(`symlinked TMPDIR latest failed: ${latestViaLink}`);
+    const dupRes = spawnSync(process.execPath, [path.join(ROOT, "scripts/run.mjs"), "latest", "--cwd", sameA, "--cwd", sameA],
+      { cwd: sameA, env: withoutClaudePaths(tmpLink), encoding: "utf8" });
+    if (dupRes.status !== 2) problems.push(`duplicate flag did not exit 2: ${dupRes.status}`);
+    const initSlugRes = spawnSync(process.execPath, [path.join(ROOT, "scripts/run.mjs"), "init", "--slug", "x", "foo"],
+      { cwd: sameA, env: withoutClaudePaths(tmpLink), encoding: "utf8" });
+    if (initSlugRes.status !== 2) problems.push(`init --slug did not exit 2: ${initSlugRes.status}`);
+    const latestSameB = execFileSync(process.execPath, [path.join(ROOT, "scripts/run.mjs"), "latest", "--cwd", sameB],
+      { cwd: sameB, env: withoutClaudePaths(tmpLink), encoding: "utf8" });
+    if (!latestSameB.includes("RUN=none")) problems.push(`same-basename collision leaked A into B: ${latestSameB}`);
+    const latestOsTmp = execFileSync(process.execPath, [path.join(ROOT, "scripts/run.mjs"), "latest", "--cwd", sameA],
+      { cwd: sameA, env: withoutClaudePaths(os.tmpdir()), encoding: "utf8" });
+    if (!latestOsTmp.includes("RUN=none")) problems.push(`os.tmpdir() latest failed: ${latestOsTmp}`);
     return problems.length === 0 || problems.join("; ");
   } catch (e) { return e.message; }
   finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});
+
+test("run.md distinguishes confirmed contract.md decisions from unconfirmed draft/gaps proposals", () => {
+  const flat = fs.readFileSync(path.join(ROOT, "references/run.md"), "utf8").replace(/\s+/g, " ");
+  const ok = /verified facts and owner-confirmed decisions[\s\S]*Status: ready/i.test(flat)
+    && /Status: draft` or `Status: gaps` contract as unconfirmed/i.test(flat)
+    && !/read it as settled requirements/i.test(flat);
+  return ok || "references/run.md must keep Status: draft/gaps proposals unconfirmed instead of settled requirements";
 });
 
 test("all skills require explicit invocation in both hosts", () => {

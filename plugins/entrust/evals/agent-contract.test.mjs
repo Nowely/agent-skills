@@ -4,8 +4,8 @@
 //   node evals/agent-contract.test.mjs
 //
 // The shipped agent, agents/relay.md, is a mechanical wrapper: the coordinator writes the prompt and
-// hands the wrapper the one command, which runs the driver through scripts/agent-run.mjs in one foreground
-// Bash call. The call, its block and the accept are the shared call page's, orchestrate/references/external.md,
+// hands the wrapper the one command, which runs the driver through modules/adapter/agent-run.mjs in one foreground
+// Bash call. The call, its block and the accept are the shared call page's, modules/adapter/external.md,
 // for every adapter; the Codex field table is codex/SKILL.md's. This suite compares what a coordinator copies
 // or a tool reads off those pages with the driver and the launcher they describe: the field table, the command
 // lines, the placeholders, the block against the agent file, the wrapper's frontmatter and the flags --help
@@ -15,18 +15,16 @@ import fs from "node:fs";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { DRIVER, FIELDS, LAUNCHER_CORE, ROOT, PROMPT_FIELDS, registry, runCases, summarize, tempDir } from "./lib/harness.mjs";
-import { ACCEPTED, PROMPT_WAIT_MS, TAKEN } from "../plugin/skills/orchestrate/scripts/agent-run.mjs";
+import { ACCEPTED, PROMPT_WAIT_MS, TAKEN } from "../plugin/modules/adapter/agent-run.mjs";
 
 const SKILL = path.join(ROOT, "skills", "codex", "SKILL.md");
-const EXTERNAL = path.join(ROOT, "skills", "orchestrate", "references", "external.md");
+const EXTERNAL = path.join(ROOT, "modules", "adapter", "external.md");
 const RELAY_AGENT = path.join(ROOT, "agents", "relay.md");
-const ORCHESTRATE = path.join(ROOT, "skills", "codex", "references", "orchestration.md");
-// The orchestrate references a coordinator opens at a moment of the run; approvals.md holds its approval rule.
-const ORCHESTRATE_REFS = [ORCHESTRATE];
+const CODEX_ORCH = path.join(ROOT, "skills", "codex", "references", "orchestration.md");
 const APPROVALS_MD = path.join(ROOT, "skills", "codex", "references", "approvals.md");
 
 const skill = fs.readFileSync(SKILL, "utf8");
-const orchestrate = fs.readFileSync(ORCHESTRATE, "utf8");
+const codexOrch = fs.readFileSync(CODEX_ORCH, "utf8");
 const approvals = fs.readFileSync(APPROVALS_MD, "utf8");
 const external = fs.readFileSync(EXTERNAL, "utf8");
 const externalFlat = external.replace(/\s+/g, " ");
@@ -197,7 +195,7 @@ test("the prompt goes in through --new on stdin, into a directory beside the rep
     return problems.length === 0 || problems.join("; ");
   });
 
-test("one launcher path on the shared page, its <orchestrate> resolved by the Codex page's own placeholder, and no page forwards a state directory",
+test("one launcher path on the shared page, its <plugin-root> resolved by the Codex page's own placeholder, and no page forwards a state directory",
   "Claude Code substitutes ${CLAUDE_SKILL_DIR} inline in a skill body and exports nothing to the Bash tool, so a ${VAR:-default} is never substituted, expands to the default, and makes every plugin-installed agent fail to find its script; a reference page is read as a plain file and substitutes nothing, so the shared page names the launcher by a placeholder the adapter page resolves, and a second launcher command on an adapter page would be a second recipe to drift; the state directory is the driver's own default, so the recipe carries none",
   () => {
     const REL = "skills/codex/scripts/driver.mjs";
@@ -206,14 +204,14 @@ test("one launcher path on the shared page, its <orchestrate> resolved by the Co
     const launchers = [...external.matchAll(/"([^"\n]*agent-run\.mjs)"/g)].map((m) => m[1]);
     if (launchers.length < 3) problems.push(`external.md names the launcher ${launchers.length} times, not at --new, --run and --decide`);
     for (const p of launchers)
-      if (p !== "<orchestrate>/scripts/agent-run.mjs") problems.push(`external.md names the launcher as ${JSON.stringify(p)}, not "<orchestrate>/scripts/agent-run.mjs"`);
+      if (p !== "<plugin-root>/modules/adapter/agent-run.mjs") problems.push(`external.md names the launcher as ${JSON.stringify(p)}, not "<plugin-root>/modules/adapter/agent-run.mjs"`);
     if (/driver\.mjs/.test(external)) problems.push("external.md names a driver, which only the launcher runs");
-    if (!flat.includes("`<orchestrate>` is `${CLAUDE_SKILL_DIR}/../orchestrate`"))
-      problems.push("codex/SKILL.md no longer resolves <orchestrate> through its own placeholder");
-    for (const f of ["scripts/agent-run.mjs", "schemas/five-fields.schema.json"])
-      if (!fs.existsSync(path.join(ROOT, "skills", "codex", "..", "orchestrate", f)))
-        problems.push(`${f} is not where \${CLAUDE_SKILL_DIR}/../orchestrate would resolve it`);
-    for (const [label, text] of [["SKILL.md", skill], ["references/approvals.md", approvals], ["orchestrate/references/external.md", external]]) {
+    if (!flat.includes('`<plugin-root>` is `$(cd -P -- "${CLAUDE_SKILL_DIR}/../.." && pwd -P)`'))
+      problems.push("codex/SKILL.md no longer resolves <plugin-root> physically through ${CLAUDE_SKILL_DIR}");
+    for (const f of ["modules/adapter/agent-run.mjs", "modules/adapter/five-fields.schema.json"])
+      if (!fs.existsSync(path.join(ROOT, "skills", "codex", "..", "..", f)))
+        problems.push(`${f} is not where physical \${CLAUDE_SKILL_DIR}/../.. would resolve it`);
+    for (const [label, text] of [["SKILL.md", skill], ["references/approvals.md", approvals], ["modules/adapter/external.md", external]]) {
       if (/CLAUDE_SKILL_DIR\s*:-/.test(text))
         problems.push(`${label} writes \${CLAUDE_SKILL_DIR:-...}, which Claude Code does not substitute: the agent would run on the default, not on what the install resolved`);
       for (const p of [...text.matchAll(/"([^"\n]*driver\.mjs)"/g)].map((m) => m[1]))
@@ -314,8 +312,7 @@ test("--help names the thirty-minute approval constant, and no page names a fiel
     const problems = [];
     if (!/for 30 minutes, after which it is declined as expired/.test(helpFlat))
       problems.push("--help no longer names the 30-minute constant");
-    const refs = ORCHESTRATE_REFS.map((f) => [`orchestrate/references/${path.basename(f)}`, fs.readFileSync(f, "utf8").replace(/\s+/g, " ")]);
-    for (const [label, text] of [["SKILL.md", flat], ["orchestrate/references/external.md", externalFlat], ["codex/references/orchestration.md", orchestrate.replace(/\s+/g, " ")], ...refs])
+    for (const [label, text] of [["SKILL.md", flat], ["modules/adapter/external.md", externalFlat], ["codex/references/orchestration.md", codexOrch.replace(/\s+/g, " ")]])
       for (const gone of ["sandboxWidened", "REPEAT_OF", "ACCESS=", "NETWORK=", "repeatOf", "a widening for named paths", "Prefer a widening", "state or cache", "permission features", "`policy`"])
         if (text.includes(gone)) problems.push(`${label} still names ${JSON.stringify(gone)}`);
     return problems.length === 0 || problems.join("; ");
@@ -325,7 +322,7 @@ test("the accept the shared call page shows restates the request in a quoted her
   "a fixed delimiter lets a line of the agent's command end the heredoc and run the rest in the coordinator's shell before the launcher compares anything (both verifications of 2026-09-28 made it happen), so the block the coordinator copies ends on a delimiter it made up and checked, never the relayed token",
   () => {
     const problems = [];
-    const at = external.search(/^ {4}node "<orchestrate>\/scripts\/agent-run\.mjs" --decide '<ID>' --accept --report-file "<REPORT>" <<'<DELIMITER>'$/m);
+    const at = external.search(/^ {4}node "<plugin-root>\/modules\/adapter\/agent-run\.mjs" --decide '<ID>' --accept --report-file "<REPORT>" <<'<DELIMITER>'$/m);
     if (at < 0) return "external.md shows no accept call ending in <<'<DELIMITER>'";
     const block = external.slice(at).split("\n").slice(0, 3);
     if (!/^ {4}<the lines between the markers, exactly as printed>$/.test(block[1] ?? "") || block[2] !== "    <DELIMITER>")
@@ -335,7 +332,7 @@ test("the accept the shared call page shows restates the request in a quoted her
     if (/<<'?(COMMAND|EOF|CMD)'?\s*$/m.test(external.split("\n").filter((l) => l.includes("--decide")).join("\n")))
       problems.push("an accept in external.md ends its heredoc on a fixed word");
     // The handback check reads a message that may hold any line, so it is shown in the same shape.
-    const hat = external.search(/^ {4}node "<orchestrate>\/scripts\/agent-run\.mjs" --handback --report-file "<REPORT>" <<'<DELIMITER>'$/m);
+    const hat = external.search(/^ {4}node "<plugin-root>\/modules\/adapter\/agent-run\.mjs" --handback --report-file "<REPORT>" <<'<DELIMITER>'$/m);
     if (hat < 0) problems.push("external.md shows no --handback call ending in <<'<DELIMITER>'");
     else if (external.slice(hat).split("\n")[2] !== "    <DELIMITER>") problems.push("the --handback block does not end on its delimiter");
     return problems.length === 0 || problems.join("; ");
@@ -349,6 +346,74 @@ test("the launcher sorts a report by the driver's own words, so the two move tog
     const claude = fs.readFileSync(path.join(ROOT, "skills", "claude", "scripts", "driver.mjs"), "utf8");
     for (const needle of [ACCEPTED, ...TAKEN]) if (!claude.includes(needle)) problems.push(`the Claude driver no longer prints ${JSON.stringify(needle)}`);
     if (!/PATH=\$\{where\}/.test(fs.readFileSync(LAUNCHER_CORE, "utf8"))) problems.push("the launcher's status read no longer prints a PATH line");
+    return problems.length === 0 || problems.join("; ");
+  });
+
+test("skills requests apply to each invocation with their stated scope",
+  "task-wide requests must reach continuations, while one-off requests must not carry forward",
+  () => {
+    const policy = fs.readFileSync(path.join(ROOT, "modules/adapter/README.md"), "utf8");
+    const claude = fs.readFileSync(path.join(ROOT, "skills/claude/SKILL.md"), "utf8");
+    const codex = fs.readFileSync(path.join(ROOT, "skills/codex/references/models.md"), "utf8");
+    return policy.includes("Do not use skills in this invocation")
+      && policy.includes("every affected launch and continuation without asking")
+      && policy.includes("for a single invocation, do not carry it to another")
+      && policy.includes("not removal from the runtime's catalogue")
+      && policy.includes("thread may still contain skills read earlier")
+      && policy.includes("without inherited history") && policy.includes("omit `RESUME:`")
+      && policy.includes("host's no-history fork") && codex.includes('fork_turns: "none"')
+      && external.includes("README.md#skills-per-invocation") && claude.includes("../../modules/adapter/README.md#skills-per-invocation")
+      || "per-invocation skills policy or its entry points are missing";
+  });
+
+test("every entry point that runs an external adapter under Codex names the Luna medium relay, and none offers a hand-made signal as the Stop",
+  "2026-10-18: a coordinator not told where the relay is ran the launcher itself, where no card could be stopped; and a Stop that read `signal that driver` was the manual cleanup the user rejected as the main path",
+  () => {
+    const bad = [];
+    for (const rel of ["skills/claude/SKILL.md", "skills/claude/references/external.md", "skills/opencode/SKILL.md"]) {
+      const text = fs.readFileSync(path.join(ROOT, rel), "utf8");
+      if (!/Luna[^.]*`medium`/.test(text)) bad.push(`${rel} does not name the Luna relay at medium effort`);
+      if (/signal that driver/.test(text)) bad.push(`${rel} offers a hand-made signal as the Stop`);
+    }
+    if (!/never run it from your own shell/.test(external)) bad.push("the shared page does not forbid a root --run");
+    if (!external.includes("--stop") || !external.includes("--handback")) bad.push("the shared page lacks --stop or --handback");
+    return bad.length === 0 || bad.join("; ");
+  });
+
+test("the five tier words stay consistent across host models tables, orchestrate, and shared adapter policy",
+  "a tier renamed or dropped in either host models table, orchestrate, or shared adapter effort policy would desync cross-host tier resolution",
+  () => {
+    const TIERS = ["top", "strong", "cheap", "bulk", "relay"];
+    const tierRows = (file) => [...fs.readFileSync(path.join(ROOT, "skills", file), "utf8")
+      .matchAll(/^\| (top|strong|cheap|bulk|relay|[a-z]+) \| [A-Z]/gm)].map((m) => m[1]);
+    const check = (rows) => Object.entries(rows)
+      .filter(([, got]) => JSON.stringify(got) !== JSON.stringify(TIERS))
+      .map(([file, got]) => `${file} lists tiers ${got.join(",")}, expected ${TIERS.join(",")}`);
+    const mutates = (fn, input, mutate, what) => {
+      const mutated = mutate(input);
+      if (mutated === input) return [`the mutation (${what}) changed nothing`];
+      return fn(mutated).length ? [] : [`the check passes a mutated copy: ${what}`];
+    };
+    const rows = { "claude/references/models.md": tierRows("claude/references/models.md"), "codex/references/models.md": tierRows("codex/references/models.md") };
+    const problems = check(rows);
+    problems.push(...mutates(check, rows, (r) => ({ ...r, "claude/references/models.md": r["claude/references/models.md"].map((w) => (w === "strong" ? "mid" : w)) }), "strong renamed in the Claude models table"));
+    problems.push(...mutates(check, rows, (r) => ({ ...r, "codex/references/models.md": r["codex/references/models.md"].slice(1) }), "a tier row dropped from the Codex models table"));
+    const orchestrateSkill = fs.readFileSync(path.join(ROOT, "skills/orchestrate/SKILL.md"), "utf8");
+    for (const tier of ["top", "cheap"]) {
+      if (!orchestrateSkill.includes(`\`${tier}\``)) problems.push(`orchestrate/SKILL.md omits tier \`${tier}\``);
+    }
+    const adapterReadme = fs.readFileSync(path.join(ROOT, "modules/adapter/README.md"), "utf8");
+    if (!/defaulting to the coordinator's effort/i.test(adapterReadme)) problems.push("modules/adapter/README.md drops the coordinator's effort default");
+    if (!/variants=none/i.test(adapterReadme) || !/omit `EFFORT:`\/`VARIANT:`/.test(adapterReadme))
+      problems.push("modules/adapter/README.md drops the no-variant omission exception");
+    const codexParity = fs.readFileSync(path.join(ROOT, "skills/codex/references/parity.md"), "utf8");
+    const effortSec = codexParity.split(/^### /m).find((s) => s.startsWith("Effort")) ?? "";
+    if (!effortSec.includes("[models.md](models.md)") || /^\| /m.test(effortSec))
+      problems.push("codex/references/parity.md should link models.md under ### Effort without duplicating an effort table");
+    for (const rel of ["skills/proxy/SKILL.md", "skills/proxy/references/main-proxy.md"]) {
+      if (/\b(?:Luna|Astra|Sol|Terra)\b/i.test(fs.readFileSync(path.join(ROOT, rel), "utf8")))
+        problems.push(`${rel} names a Codex model on a shared proxy page`);
+    }
     return problems.length === 0 || problems.join("; ");
   });
 

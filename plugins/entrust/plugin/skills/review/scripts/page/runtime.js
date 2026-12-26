@@ -1,7 +1,7 @@
-// The review page's client: Summary, Decisions, Code and Details over one record. page.mjs inlines this file and
+// The review page's client: Summary, Decisions, Diff and Details over one record. page.mjs inlines this file and
 // calls it with decisions.mjs's runtime, the one owner of the owner's answers; the record comes from the JSON island,
 // the diff's rows from each file's <noscript>, and every word from the record language's catalog in labels.mjs.
-(function reviewPage(decisionRuntime) {
+(function reviewPage(decisionRuntime, skillComparisonHtml, cliMismatchHtml, witnessesHtml) {
 "use strict";
 performance.mark("app-start");
 const D = JSON.parse(document.getElementById("data").textContent);
@@ -11,7 +11,9 @@ const app = document.getElementById("app");
 // ---------------------------------------------------------------- words: the catalog, its plurals and numbers
 const PLURAL = new Intl.PluralRules(D.language);
 const n = (x) => Number(x).toLocaleString(D.language);
-const L = (key, a, b) => String(D.labels[key] ?? key).replace("{n}", a).replace("{m}", b);
+// In a skill's review a key that has a variant `<key>.skill` reads as the variant: the words for a skill's text where a
+// code review's say code, by labels.mjs's convention.
+const L = (key, a, b) => String(D.labels[D.skill && Object.hasOwn(D.labels, `${key}.skill`) ? `${key}.skill` : key] ?? key).replace("{n}", a).replace("{m}", b);
 const P = (key, count) => L(`${key}.${PLURAL.select(count)}`, n(count));
 
 // ---------------------------------------------------------------- helpers
@@ -56,7 +58,7 @@ const PICS = new Map([...(document.getElementById("static-details")?.textContent
 const CELL = '<td class="cd">';
 for (const [fi, f] of F.entries()) {
   f.hunks = [];
-  for (const line of (document.getElementById("code-" + fi)?.textContent ?? "").split("\n")) {
+  for (const line of (document.getElementById("diff-" + fi)?.textContent ?? "").split("\n")) {
     if (line === "<tbody>") { f.hunks.push({ rows: [] }); continue; }
     const m = /^<tr class="r [cad]" data-r="(\d),(\d*),(\d*),(\d*),(\d+)">/.exec(line);
     if (!m) continue;
@@ -70,6 +72,8 @@ const blk = (id) => B[id - 1];
 const reqById = new Map(D.requirements.map((r) => [r.id, r]));
 const fileByPath = new Map(F.map((f, fi) => [f.path, fi]));
 const fileBlocks = F.map(() => []);
+// each file's rank in the one order page.mjs gave the files: the tree's, which the feed, the walk, the keys and find follow
+const RANK = []; D.order.forEach((fi, r) => { RANK[fi] = r; });
 for (const b of B) fileBlocks[b.file].push(b);
 const ITEMS = DR.itemsOf(D), itemByKey = new Map();
 const refs = { q: D.questions, f: D.findings, i: D.ideas };
@@ -78,10 +82,12 @@ for (const it of ITEMS) {
   Object.assign(it, { label: type.toUpperCase() + ref.id, type, ref, blocks: ref.blocks ?? [] });
   itemByKey.set(it.key, it);
 }
-const blockItems = (b) => [...b.findings.map((f) => "f" + f), ...b.questions.map((q) => "q" + q)].filter((k) => itemByKey.has(k)).map((k) => itemByKey.get(k));
+const blockItems = (b) => [...b.findings.map((f) => "f" + f), ...b.questions.map((q) => "q" + q), ...b.ideas.map((i) => "i" + i)].filter((k) => itemByKey.has(k)).map((k) => itemByKey.get(k));
+// A block asks for the owner's attention when the reviewer did not keep it or an item sits on it.
+const attn = (b) => b.verdict !== "keep" || blockItems(b).length > 0;
 const firstPos = {};
 F.forEach((f, fi) => f.hunks.forEach((h, hi) => h.rows.forEach((r, ri) => { if (r[3] && !firstPos[r[3]]) firstPos[r[3]] = [fi, hi, ri]; })));
-const ORDER = B.filter((b) => firstPos[b.id]).sort((a, b) => { const x = firstPos[a.id], y = firstPos[b.id]; return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; });
+const ORDER = B.filter((b) => firstPos[b.id]).sort((a, b) => { const x = firstPos[a.id], y = firstPos[b.id]; return RANK[x[0]] - RANK[y[0]] || x[1] - y[1] || x[2] - y[2]; });
 function rowAt(place) {
   if (!place || place.file == null) return null;
   const f = F[place.file];
@@ -94,14 +100,15 @@ function rowAt(place) {
   }
   return null;
 }
-for (const c of ITEMS) { const at = rowAt(c.ref.place); c.placeRow = at; c.placeBlock = at?.row[3] || null; }
+for (const c of ITEMS) c.placeRow = rowAt(c.ref.place);
 // A line's key in the page: its file and its side's number; the export names it by path, side and number.
 const lkOf = (fi, r) => `${fi}:${r[0] === 2 ? "-" + r[1] : "+" + r[2]}`;
 const anchorOfLk = (lk) => { const [fi, side] = lk.split(":"); return { path: F[+fi].path, side: side[0] === "-" ? "base" : "head", line: +side.slice(1) }; };
 const lkOfAnchor = (c) => fileByPath.has(c.path) ? `${fileByPath.get(c.path)}:${c.side === "base" ? "-" : "+"}${c.line}` : null;
 // A comment on several lines is drawn below the last of them, and keyed there.
 const lastLk = (c) => lkOfAnchor({ ...c, line: c.end ?? c.line });
-const placeWords = (c) => `${c.path}:${c.side === "base" ? "−" : ""}${c.line}${c.end ? `–${c.end}` : ""}`;
+// A line comment's place as the record writes places, so the export reads back as one: "path:12-14", " (base)" marking the old side.
+const placeWords = (c) => `${c.path}:${c.line}${c.end ? `-${c.end}` : ""}${c.side === "base" ? " (base)" : ""}`;
 const quoteHtml = (c) => c?.quote ? `<blockquote class="sel-quote">${esc(c.quote)}</blockquote>` : "";
 const rowOfLk = (lk) => {
   const [fi, side] = [+lk.split(":")[0], lk.split(":")[1] ?? ""], num = +side.slice(1);
@@ -125,14 +132,18 @@ function orderChildren(cards) {
 const REVIEW_ORDER = GROUPS.flatMap((g) => orderChildren(ITEMS.filter(g.test)));
 
 // ---------------------------------------------------------------- state: the owner's answers and comments (DR), and the view
+const isProseFile = (f) => /\.(?:md|mdx|rst|txt)$/i.test(f.path);
+const isScriptFile = (f) => /\.(?:[cm]?js|ts|py|sh|rb)$/i.test(f.path);
+const hasProseFiles = F.some(isProseFile);
 let state = DR.empty();
 const S = {
   field: {}, reasonText: {}, lcEdit: null, lcRange: null, pcEdit: null, pcRange: null, pcDraft: {}, tab: "summary",
-  sel: { summary: null, decisions: null, code: null, details: null }, cur: null, file: null,
+  sel: { summary: null, decisions: null, diff: null, details: null }, cur: null, file: null,
   sub: { decisions: "all", details: "structure" }, structView: "table", unitSort: { key: "fix", dir: -1 }, more: {},
-  code: { mode: "attention", purposes: new Set(D.purposes), req: "", unit: "", q: "", expanded: new Set(), collapsed: new Set(),
+  // a record that reads a skill's pages by meaning opens every file: its kept text is what the owner reads
+  diff: { mode: D.meanings ? "all" : "attention", view: D.skill ? "prose" : "diff", scriptRaw: new Set(), mdText: new Set(), purposes: new Set(D.purposes), req: "", unit: "", q: "", expanded: new Set(), collapsed: new Set(),
     pinned: new Set(), whole: new Set(), doneOpen: new Set(), set: null, tree: window.innerWidth > 1150, dirsClosed: new Set(), ctx: false },
-  viewed: new Set(), scroll: {}, theme: "auto", rendered: {}, cmap: {}, find: { open: false, q: "", matches: [], i: -1 },
+  viewed: new Set(), scroll: {}, theme: "auto", rendered: {}, cmap: {}, find: { open: false, q: "", matches: [], i: -1 }, meaningOpen: new Set(),
 };
 // The comments as the page looks them up: line comments by line key, paragraph comments by anchor.
 let LC = new Map(), PC = new Map();
@@ -164,15 +175,15 @@ function load() {
   try { raw = JSON.parse(text); } catch { raw = undefined; }
   if (!ours(raw)) { storage = "unreadable"; unreadable = text; return; }
   state = DR.settle(ITEMS, DR.normalize(raw.decisions));
-  for (const path of Array.isArray(raw.viewed) ? raw.viewed : []) if (fileByPath.has(path)) { S.viewed.add(fileByPath.get(path)); S.code.collapsed.add(fileByPath.get(path)); }
+  for (const path of Array.isArray(raw.viewed) ? raw.viewed : []) if (fileByPath.has(path)) { const fi = fileByPath.get(path); S.viewed.add(fi); if (!fileAttn(fi).open) S.diff.collapsed.add(fi); }
   const ui = raw.ui ?? {};
   if (["auto", "light", "dark"].includes(ui.theme)) S.theme = ui.theme;
-  if (typeof ui.tree === "boolean") S.code.tree = ui.tree;
-  if (Array.isArray(ui.dirsClosed)) S.code.dirsClosed = new Set(ui.dirsClosed.filter((d) => typeof d === "string"));
+  if (typeof ui.tree === "boolean") S.diff.tree = ui.tree;
+  if (Array.isArray(ui.dirsClosed)) S.diff.dirsClosed = new Set(ui.dirsClosed.filter((d) => typeof d === "string"));
 }
 function save() {
   if (storage === "unreadable") { unsaved = true; showStorage(); return offerUnreadable(); }
-  const kept = { decisions: state, viewed: [...S.viewed].map((fi) => F[fi].path), ui: { theme: S.theme, tree: S.code.tree, dirsClosed: [...S.code.dirsClosed] } };
+  const kept = { decisions: state, viewed: [...S.viewed].map((fi) => F[fi].path), ui: { theme: S.theme, tree: S.diff.tree, dirsClosed: [...S.diff.dirsClosed] } };
   try { localStorage.setItem(STORE, JSON.stringify(kept)); storage = "saved"; unsaved = false; } catch { if (storage !== "blocked") storage = "failed"; unsaved = true; }
   showStorage();
 }
@@ -202,7 +213,7 @@ function takeCarried() {
   if (!found.length) return;
   setState(DR.settle(ITEMS, DR.normalize({ ...state, answers: { ...state.answers, ...Object.fromEntries(found) } })));
   save();
-  for (const tab of ["summary", "decisions", "code", "details"]) if (S.rendered[tab]) RENDER[tab]();
+  for (const tab of ["summary", "decisions", "diff", "details"]) if (S.rendered[tab]) RENDER[tab]();
   updateChrome();
 }
 // The bar goes, and focus with it to the tab in view, never to the page's body.
@@ -269,7 +280,7 @@ function waitingText(c) {
   const parent = DR.waitingFor(ITEMS, state, c.key);
   return parent && statusOf(c).state !== "open" ? L("p.waiting", itemByKey.get(parent).label, itemByKey.get(parent).label) : "";
 }
-const blockOpen = (b) => b.verdict !== "keep" && blockItems(b).some(isOpen);
+const blockOpen = (b) => blockItems(b).some(isOpen);
 const tagHtml = (st) => `<span class="tag ${st.cls}">${esc(st.label)}</span>`;
 const answerHtml = (st) => st.answer ? `<span class="lbl">${esc(st.lbl)}:</span>${esc(st.answer)}` : "";
 const VERDICT_CLS = { keep: "neutral", fix: "warn", remove: "bad", question: "q", split: "warn", merge: "warn" };
@@ -281,10 +292,10 @@ const progress = () => DR.progress(ITEMS, state);
 const requestWords = (p) => p.requests && L("p.progress.requests", n(p.answered), n(p.requests));
 const progressWords = (p) => [p.choices && L("p.progress", n(p.decided), n(p.choices)), requestWords(p)].filter(Boolean);
 
-// ---------------------------------------------------------------- chips and relations: links by id, from explicit record fields only
+// ---------------------------------------------------------------- chips and relations: links by id, from the record's fields and, for an item's blocks, its place
 const chip = (kind, id) => {
   const label = { f: "F", q: "Q", i: "I", b: "B", r: "R", m: "M" }[kind] + id;
-  const href = kind === "b" ? `#code/b${hashPart(id)}` : kind === "r" ? `#summary/r${hashPart(id)}` : kind === "m" ? `#details/mechanisms/mech:${+id - 1}` : `#decisions/${kind}${hashPart(id)}`;
+  const href = kind === "b" ? `#diff/b${hashPart(id)}` : kind === "r" ? `#summary/r${hashPart(id)}` : kind === "m" ? `#details/mechanisms/mech:${+id - 1}` : `#decisions/${kind}${hashPart(id)}`;
   return `<a class="chip" href="${esc(href)}" data-go="${kind}:${esc(id)}" title="${esc(chipTitle(kind, id))}">${esc(label)}</a>`;
 };
 function chipTitle(kind, id) {
@@ -296,7 +307,8 @@ function chipTitle(kind, id) {
 const chips = (kind, ids) => ids.length ? `<span class="chips">${ids.map((id) => chip(kind, id)).join("")}</span>` : "";
 // An entry of Details, linked by its tab and row.
 const detailsChip = (s) => `<a class="chip" href="${esc(`#details/${hashPart(s.sub)}${s.sel ? "/" + hashPart(s.sel) : ""}`)}" data-go="d:${esc(s.sub)}/${esc(s.sel)}">${esc(s.text)}</a>`;
-const srcItems = (sources) => sources.map((s) => s.ref === "d" ? detailsChip(s) : s.ref ? chip(s.ref, s.id) : esc(s.text)).join(", ");
+// a source that names a file beside the record opens it
+const srcItems = (sources) => sources.map((s) => s.ref === "d" ? detailsChip(s) : s.ref ? chip(s.ref, s.id) : s.href ? `<a class="src-file" href="${esc(s.href)}">${esc(s.text)}</a>` : esc(s.text)).join(", ");
 const srcList = (sources) => !sources?.length ? "" : `<span class="srcs">${esc(L("p.sources"))}: ${srcItems(sources)}</span>`;
 const refsIn = (lists, kind) => [...new Set(lists.flat().filter((s) => s?.ref === kind).map((s) => s.id))];
 function relations(kind, id) {
@@ -344,11 +356,11 @@ const itemTitle = (c) => c.ref.title ?? c.ref.text;
 // ---------------------------------------------------------------- toast and the honest clipboard
 let toastTimer = null;
 let undoFn = null;
-function toast(text, undo = null) {
+function toast(text, undo = null, next = "") {
   let el = $("#toast");
   if (!el) { el = document.createElement("div"); el.id = "toast"; el.className = "toast"; el.setAttribute("role", "status"); document.body.append(el); }
   undoFn = undo;
-  el.innerHTML = `<span>${esc(text)}</span>${undo ? `<button class="btn sm" data-act="undo">${esc(L("p.undo"))} ${kbd("u")}</button>` : ""}`;
+  el.innerHTML = `<span>${esc(text)}${next ? `<span class="toast-next">${esc(next)}</span>` : ""}</span>${undo ? `<button class="btn sm" data-act="undo">${esc(L("p.undo"))} ${kbd("u")}</button>` : ""}`;
   el.hidden = false;
   clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; undoFn = null; }, undo ? 7000 : 2600);
 }
@@ -366,11 +378,13 @@ const snapshot = (key) => { const keys = familyOf(itemByKey.get(key)); return { 
 function announce(c, snap) {
   const st = statusOf(c), after = entriesOf(snap.keys);
   const what = st.state === "decided" || st.state === "answered" ? st.answer : st.state === "deferred" ? L("p.toast.deferred", st.answer) : st.state === "open" ? L("p.toast.cleared") : st.label;
+  // the last answer and what comes next are two lines, whatever the answer ends with
+  const next = st.state !== "open" && !progress().open ? L("p.all-done") : "";
   toast(`${c.label}: ${what}`, () => {
     const next = DR.undo(ITEMS, state, c.key, snap.before, after);
     if (next === state) return toast(L("p.toast.superseded", c.label));
     setState(next); S.field[c.key] = snap.field; afterChange(c.key, { structural: true }); toast(L("p.toast.undone", c.label));
-  });
+  }, next);
 }
 function refText(fi, side, num, end = num) {
   const rev = side === "-" ? D.passport?.base : D.passport?.head;
@@ -445,11 +459,11 @@ function downloadExport() {
 }
 
 // ---------------------------------------------------------------- shell
-const TABS = [{ id: "summary", label: L("p.tab.summary") }, { id: "decisions", label: L("p.tab.decisions") }, { id: "code", label: L("p.tab.code") }, { id: "details", label: L("p.tab.details") }];
+const TABS = [{ id: "summary", label: L("p.tab.summary") }, { id: "decisions", label: L("p.tab.decisions") }, { id: "diff", label: L("p.tab.diff") }, { id: "details", label: L("p.tab.details") }];
 const KEYS = [
   ["p.keys.moving", [[["j", "k"], "p.keys.jk"], [["]", "["], "p.keys.brackets"], [["Shift J", "Shift K"], "p.keys.files"], [["g"], "p.keys.tabs"], [["/"], "p.keys.filter"], [[MOD + " F"], "p.keys.find"]]],
   ["p.keys.deciding", [[["1–9"], "p.keys.digits"], [["f", "n"], "p.keys.fn"], [["o"], "p.keys.other"], [["d"], "p.keys.defer"], [["x"], "p.keys.clear"], [["u"], "p.keys.undo"], [["Enter"], "p.keys.enter"], [[], "p.keys.in-view"], [[MOD + " Enter"], "p.keys.save"]]],
-  ["p.keys.code", [[["c"], "p.keys.comment"], [["y"], "p.keys.copy"], [["v"], "p.keys.viewed"], [["i"], "p.keys.context"], [["↑", "↓"], "p.keys.lines"], [["Esc"], "p.keys.esc"]]],
+  ["p.keys.diff", [[["c"], "p.keys.comment"], [["y"], "p.keys.copy"], [["v"], "p.keys.viewed"], [["i"], "p.keys.context"], [["↑", "↓"], "p.keys.lines"], [["Esc"], "p.keys.esc"]]],
 ];
 function keysHtml() {
   return KEYS.map(([head, rows]) => `<h3>${esc(L(head))}</h3>${rows.map(([keys, what]) => `<span>${keys.map(kbd).join(" ")}</span><span${keys.length ? "" : ' class="muted small"'}>${esc(L(what))}</span>`).join("")}`).join("");
@@ -459,7 +473,7 @@ const dialogHead = (id, title) => `<div class="dialog-head"><h2 id="${id}" tabin
 function renderShell() {
   const c = D.counters;
   app.innerHTML = `
-  <header class="masthead"><div class="mh-main"><div class="kicker"><span>${esc(L("kind"))}</span><span class="sep" aria-hidden="true">/</span><span>${esc(P("p.count.files", c.files))}</span><span class="sep" aria-hidden="true">·</span><span>${esc(L("p.count.lines", n(c.lines.added), n(c.lines.removed)))}</span><span class="sep" aria-hidden="true">·</span><span>${esc(P("p.count.blocks", c.blocks))}</span></div>
+  <header class="masthead"><div class="mh-main"><div class="kicker"><span>${esc(L("kind"))}</span><span class="sep" aria-hidden="true">/</span><span>${esc(P("p.count.files", c.files))}${c.addedFiles || c.removedFiles ? ` (${esc([c.addedFiles && P("p.count.new", c.addedFiles), c.removedFiles && P("p.count.deleted", c.removedFiles)].filter(Boolean).join(", "))})` : ""}</span><span class="sep" aria-hidden="true">·</span><span>${esc(L("p.count.lines", n(c.lines.added), n(c.lines.removed)))}</span><span class="sep" aria-hidden="true">·</span><span>${esc(P("p.count.blocks", c.blocks))}</span></div>
     <h1>${esc(D.title)}</h1></div>
     <div class="mh-right"><button class="btn sm" data-act="export" aria-haspopup="dialog">${esc(L("p.export"))}</button><div class="pop" id="theme-pop"><button class="btn sm icon menu-btn" data-act="theme-menu" aria-expanded="false" aria-haspopup="true" id="theme-btn"></button>
       <div class="pop-menu theme-menu" hidden role="group" aria-label="${esc(L("p.theme.menu"))}">${["light", "dark", "auto"].map((t) => `<button class="mi" data-act="theme-pick" data-theme="${t}" aria-pressed="false"><span>${ICON[t]}</span><span>${esc(L({ light: "p.theme.item.light", dark: "p.theme.item.dark", auto: "p.theme.item.auto" }[t]))}</span></button>`).join("")}</div></div></div></header>
@@ -495,21 +509,26 @@ function applyTheme() {
 }
 function updateChrome() {
   const p = progress();
-  const codeOpen = walkAll().filter((x) => isOpen(x.c)).length;
-  const set = (id, v, title) => { const el = $("#badge-" + id); el.hidden = v === null; if (v !== null) { el.textContent = n(v); el.title = title; } };
-  set("decisions", p.open, P("p.count.open", p.open)); set("code", codeOpen, P("p.count.open-code", codeOpen)); set("summary", null); set("details", null);
+  const diffOpen = walkAll().filter((x) => isOpen(x.c)).length;
+  const set = (id, v, title) => {
+    const el = $("#badge-" + id), label = TABS.find((t) => t.id === id).label;
+    el.hidden = v === null; if (v !== null) { el.textContent = n(v); el.title = title; }
+    $("#tab-" + id).setAttribute("aria-label", v === null ? label : `${label}, ${title}`);
+  };
+  set("decisions", p.open, P("p.count.open", p.open)); set("diff", diffOpen, P("p.count.open-diff", diffOpen)); set("summary", null); set("details", null);
   const viewed = `<span class="sep" aria-hidden="true">·</span><span>${esc(L("p.progress.viewed", n(S.viewed.size), n(F.length)))}</span>`;
   // the bar keeps to its first part, the choices decided, so it fits beside the tabs; its title holds every part
   const words = progressWords(p);
   $("#progress").innerHTML = `<span title="${esc(words.join(" · "))}">${esc(words[0] ?? "")}</span>${p.choices ? `<span class="pbar" role="progressbar" aria-label="${esc(L("p.status.decided"))}" aria-valuemin="0" aria-valuemax="${p.choices}" aria-valuenow="${p.decided}"><span style="width:${(100 * p.decided / p.choices).toFixed(1)}%"></span></span>` : ""}${viewed}`;
   const so = $("#sum-progress"); if (so) so.innerHTML = summaryProgress();
-  const sb = $("#start-btn"); if (sb) sb.textContent = L(p.done || p.deferred ? "p.continue" : "p.start");
+  // with nothing left open, what comes next is the export
+  const sb = $("#start-btn"); if (sb) sb.textContent = L(!p.open ? "p.export" : p.done || p.deferred ? "p.continue" : "p.start");
   if (S.rendered.decisions) updateSubCounts();
 }
 
 // ---------------------------------------------------------------- tabs, selection, routing
 function showTab(id, { push = true } = {}) {
-  if (S.tab !== id) { S.scroll[S.tab] = window.scrollY; closeMenus(); }
+  if (S.tab !== id) { S.scroll[S.tab] = window.scrollY; closeMenus(); LANDING++; }
   const changed = S.tab !== id;
   S.tab = id;
   for (const t of TABS) {
@@ -519,8 +538,8 @@ function showTab(id, { push = true } = {}) {
   }
   if (!S.rendered[id]) { RENDER[id](); S.rendered[id] = true; }
   if (changed) window.scrollTo(0, S.scroll[id] ?? 0);
-  if (id === "code") requestAnimationFrame(fillVisible);
-  if (id === "summary" && FLOW.route !== null && flowView(FLOW.route) === "flow") requestAnimationFrame(() => drawFlow(FLOW.route));
+  if (id === "diff") requestAnimationFrame(fillVisible);
+  if (id === "summary" && FLOW.route !== null && drawn(FLOW.route)) requestAnimationFrame(() => drawFlow(FLOW.route));
   updateChrome();
   if (push) setHash();
 }
@@ -528,17 +547,20 @@ function setHash() {
   const sel = S.sel[S.tab];
   let h = S.tab;
   if (S.tab === "decisions") h += S.sub.decisions === "comments" ? "/comments" : sel ? "/" + hashPart(sel.slice(5)) : "";
-  else if (S.tab === "code" && S.lineHash) h += "/line/" + S.lineHash;
-  else if (S.tab === "code" && S.sel.code) h += "/b" + S.sel.code;
+  else if (S.tab === "diff" && S.lineHash) h += "/line/" + S.lineHash;
+  else if (S.tab === "diff" && S.sel.diff) h += "/b" + S.sel.diff;
   else if (S.tab === "details") h += "/" + S.sub.details + (sel ? "/" + hashPart(sel) : "");
   else if (S.tab === "summary" && sel?.startsWith("req:")) h += "/r" + hashPart(sel.slice(4));
-  else if (S.tab === "summary" && routeOf(sel)) { const p = routeOf(sel); h += "/route" + (p.i + 1) + (p.kind === "s" ? "/step" + (p.k + 1) : p.kind === "l" ? "/link" + (p.k + 1) : ""); }
+  else if (S.tab === "summary" && routeOf(sel)) {
+    const p = routeOf(sel), part = { s: "step", l: "link", p: "phase" }[p.kind];
+    h += "/route" + (p.i + 1) + (part ? `/${part}${p.k + 1}` : "");
+  }
   // An explicit move to another place adds a history entry, so Back returns there; a step within a list replaces it.
   if (pushNext && location.hash !== "#" + h) history.pushState(null, "", "#" + h); else history.replaceState(null, "", "#" + h);
   pushNext = false;
 }
 function route(hash) {
-  const m = /^#?(summary|decisions|code|details)(?:\/(.+))?$/.exec(hash || "");
+  const m = /^#?(summary|decisions|diff|details)(?:\/(.+))?$/.exec(hash || "");
   if (!m) return showTab("summary");
   const [, tab, rest] = m;
   // a segment hashPart wrote, read back; one typed by hand that is no such encoding stays as it is
@@ -547,36 +569,45 @@ function route(hash) {
   // selected, in the panel or for the keys
   if (tab === "decisions" && rest === "comments") { S.sub.decisions = "comments"; showTab("decisions"); if (S.rendered.decisions) renderDecList(); return syncDecSelection(); }
   if (tab === "decisions" && rest && itemByKey.has(dec(rest))) return goCard(dec(rest));
-  if (tab === "code" && rest && /^b\d+$/.test(rest) && blk(+rest.slice(1))) return goBlock(+rest.slice(1));
-  if (tab === "code" && rest?.startsWith("line/") && rowOfLk(rest.slice(5))) return goLine(rest.slice(5));
+  if (tab === "diff" && rest && /^b\d+$/.test(rest) && blk(+rest.slice(1))) return goBlock(+rest.slice(1));
+  if (tab === "diff" && rest?.startsWith("line/") && rowOfLk(rest.slice(5))) return goLine(rest.slice(5));
   if (tab === "details" && rest) { const [sub, sel] = rest.split("/").map(dec); if (DETAIL_TABS.some((t) => t.id === sub)) { S.sub.details = sub; if (sel) S.sel.details = sel; showTab("details"); if (S.rendered.details) renderDetailBody(); return; } }
-  if (tab === "summary" && rest && /^route\d+(\/(step|link)\d+)?$/.test(rest)) {
-    const [, i, part, k] = /^route(\d+)(?:\/(step|link)(\d+))?$/.exec(rest), r = D.routes[+i - 1];
-    if (r && (!part || (part === "step" ? r.steps : r.links ?? [])[+k - 1])) {
+  const routeHash = tab === "summary" && /^route(\d+)(?:\/(step|link|phase)(\d+))?$/.exec(rest ?? "");
+  if (routeHash) {
+    const [, i, part, k] = routeHash, r = D.routes[+i - 1];
+    if (r && (!part || { step: r.steps, link: r.links, phase: r.phaseMap?.phases }[part]?.[+k - 1])) {
       showTab("summary");
+      if (part === "phase") FLOW.view[+i - 1] = "phases";
       select("summary", `route:${+i - 1}${part ? `:${part[0]}:${+k - 1}` : ""}`, { scroll: !part });
       if (part) requestAnimationFrame(() => {
         const card = $(`#flow-${+i - 1}`), index = +k - 1;
         if (!card) return;
-        let el = part === "step" ? $(`[data-act="flow-step"][data-k="${index}"]`, card) : $(`[data-act="flow-link"][data-j="${index}"]`, card);
+        const target = { step: `[data-act="flow-step"][data-k="${index}"]`, link: `[data-act="flow-link"][data-j="${index}"]`, phase: `[data-act="flow-phase"][data-phase="${index}"]` }[part];
+        let el = $(target, card);
         if (!el && part === "link") {
           const link = r.links[index], first = r.links.findIndex((l) => l.from === link.from && l.to === link.to);
           el = $(`[data-act="flow-link"][data-j="${first}"]`, card);
         }
-        el?.scrollIntoView({ block: "center", inline: "nearest" });
+        const context = $(".phase-context:not([hidden])", card);
+        (context ?? el)?.scrollIntoView({ block: "center", inline: "nearest" });
       });
       return;
     }
   }
   if (tab === "summary" && rest && /^r/.test(rest) && reqById.has(dec(rest.slice(1)))) { showTab("summary"); return select("summary", "req:" + dec(rest.slice(1)), { scroll: true }); }
+  if (tab === "summary" && !rest && PHASED_SUMMARY) {
+    showTab("summary", { push: false });
+    if (FLOW.route !== FIRST_PHASED_ROUTE) { FLOW.route = FIRST_PHASED_ROUTE; renderRoutes(); }
+    return select("summary", null);
+  }
   showTab(tab);
 }
-const RENDER = { summary: renderSummary, decisions: renderDecisions, code: renderCode, details: renderDetails };
+const RENDER = { summary: renderSummary, decisions: renderDecisions, diff: renderDiff, details: renderDetails };
 function select(tab, sel, { scroll = false, collapsePrev = false } = {}) {
   const prev = S.sel[tab];
   S.sel[tab] = sel;
   const root = $("#panel-" + tab);
-  if (tab === "code") { S.lineHash = null; markSelectedBlock(); }
+  if (tab === "diff") { S.lineHash = null; markSelectedBlock(); }
   else {
     $$("[data-sel].sel", root).forEach((el) => el.classList.remove("sel"));
     if (sel) $$(`[data-sel="${CSS.escape(sel)}"]`, root).forEach((el) => el.classList.add("sel"));
@@ -585,9 +616,10 @@ function select(tab, sel, { scroll = false, collapsePrev = false } = {}) {
     // a decided card shrinks to one row only when the owner moves on by keyboard, never under the pointer
     if (prev && prev !== sel) { const pc = $(`#card-${prev.slice(5)}`); if (pc && collapsePrev) pc.classList.remove("open-full"); }
     if (sel) $(`#card-${sel.slice(5)}`)?.classList.add("open-full");
+    decPos();
   }
   if (tab === "summary") syncFlow(sel);
-  if (tab !== "code" || S.code.ctx) renderPanel(tab);
+  if (tab !== "diff" || S.diff.ctx) renderPanel(tab);
   if (scroll && sel) { const el = $(`[data-sel="${CSS.escape(sel)}"]`, root); el?.scrollIntoView({ block: "center" }); }
   if (S.tab === tab) setHash();
 }
@@ -596,11 +628,16 @@ function select(tab, sel, { scroll = false, collapsePrev = false } = {}) {
 // A route opens under its row in Summary as a flow the page lays out from the record's order and links alone — each
 // step in a row below every step that leads to it, a link back drawn at the side — so the record holds no coordinates.
 // Selecting a step opens its context beside the flow, which stays in view. A route of states opens as its transition
-// table, the diagram one click away. A step shows the evidence the record names for it and no more: read code, or a
-// test that confirms it with its run and its quoted assertion; a step where the path stops names its finding or question.
-const FLOW = { route: null, view: {} };
-const routeOf = (sel) => { const m = /^route:(\d+)(?::(s|l):(\d+))?$/.exec(sel ?? ""); return m && D.routes[+m[1]] ? { i: +m[1], kind: m[2] ?? null, k: m[3] === undefined ? null : +m[3] } : null; };
-const flowView = (i) => FLOW.view[i] ?? (D.routes[i].kind === "states" ? "list" : "flow");
+// table, the diagram one click away; a route that says who acts opens in lanes, a column for each who acts. A step shows
+// the evidence the record names for it and no more: read code, or a run that confirms it with the line that shows it;
+// a step where the path stops names its finding or question.
+const FIRST_PHASED_ROUTE = D.routes.findIndex((r) => r.phaseMap);
+const PHASED_SUMMARY = FIRST_PHASED_ROUTE !== -1;
+const FLOW = { route: PHASED_SUMMARY ? FIRST_PHASED_ROUTE : null, view: {} };
+const routeOf = (sel) => { const m = /^route:(\d+)(?::(s|l|p):(\d+))?$/.exec(sel ?? ""); return m && D.routes[+m[1]] ? { i: +m[1], kind: m[2] ?? null, k: m[3] === undefined ? null : +m[3] } : null; };
+const flowView = (i) => FLOW.view[i] ?? (D.routes[i].phaseMap ? "phases" : D.routes[i].kind === "states" ? "list" : D.routes[i].lanes ? "lanes" : "flow");
+// a view drawn as a diagram, whose edges are laid over the steps once they stand
+const drawn = (i) => ["flow", "lanes"].includes(flowView(i));
 const confirmedOf = (x) => x.confirmedBy && x.confirmedBy.runs.length ? x.confirmedBy : null;
 const testedHere = (x) => Boolean(confirmedOf(x)?.runs.some((run) => run.here));
 const evidenceTag = (x) => !confirmedOf(x) ? `<span class="tag neutral ev">${esc(L("p.flow.read"))}</span>`
@@ -610,18 +647,11 @@ const stepPlace = (s) => { if (s.block !== null) { const b = blk(s.block); retur
 const stopRef = (s) => s.stops.finding !== null ? `F${s.stops.finding}` : `Q${s.stops.question}`;
 const stopKey = (s) => s.stops.finding !== null ? "f" + s.stops.finding : "q" + s.stops.question;
 const whoWhere = (c) => [c.by && L("coverage.by", c.by), c.where && L("coverage.where", c.where)].filter(Boolean).map((t) => ` <span class="muted small">· ${esc(t)}</span>`).join("");
-// The edges as drawn: one per link, or one per step in order. Links between the same two steps are one edge; a link
-// that returns to a step on the way to it is drawn at the side and does not set a row.
-function flowEdges(r) {
-  const raw = r.links ? r.links.map((l, j) => ({ from: l.from - 1, to: l.to - 1, js: [j] })) : r.steps.slice(1).map((_, k) => ({ from: k, to: k + 1, js: [] }));
-  const byPair = new Map();
-  for (const e of raw) { const key = `${e.from}>${e.to}`; if (byPair.has(key)) byPair.get(key).js.push(...e.js); else byPair.set(key, e); }
-  const edges = [...byPair.values()], n = r.steps.length, out = Array.from({ length: n }, () => []), seen = new Array(n).fill(0);
-  for (const e of edges) if (e.from === e.to) e.self = true; else out[e.from].push(e);
-  const visit = (v) => { seen[v] = 1; for (const e of out[v]) { if (seen[e.to] === 1) e.back = true; else if (!seen[e.to]) visit(e.to); } seen[v] = 2; };
-  for (let v = 0; v < n; v++) if (!seen[v]) visit(v);
-  return edges;
-}
+// Who acts at a step, in words: an agent by its name, else its lane's word.
+const actorWord = (s) => s.lane === "agent" ? s.actor : L("p.lane." + s.lane);
+// A route's edges are the page data's, as review.mjs derives them: one per link, or one per step in order, links
+// between the same two steps one edge, a link that returns to a step on the way to it marked `back`; a back edge is
+// drawn at the side and does not set a row.
 // Rows by the longest path to each step. Each row starts in the order the steps run; then, as dagre does, sweeps down
 // and up order each row by the mean place of its neighbours in the row before, and the ordering with the fewest
 // crossings between neighbouring rows is kept — the order the steps run while nothing is gained. Edges that span
@@ -660,48 +690,140 @@ function flowRows(r, edges) {
 }
 function flowNode(i, k) {
   const r = D.routes[i], s = r.steps[k], b = s.block !== null ? blk(s.block) : null, cur = S.sel.summary === `route:${i}:s:${k}`;
-  return `<button class="flow-n${s.stops ? " stops" : ""}${b && b.verdict !== "keep" ? " open-v" : ""}" data-act="flow-step" data-route="${i}" data-k="${k}" aria-current="${cur}">
-    <span class="fn-top"><span class="fn-num">${n(k + 1)}</span>${b ? `<span class="fn-id">B${b.id}</span>${b.verdict !== "keep" ? verdictTag(b.verdict) : ""}` : `<span class="fn-id muted">${esc(L("p.flow.unchanged"))}</span>`}${evidenceTag(s)}</span>
+  return `<button class="flow-n${s.lane ? ` l-${s.lane}` : ""}${s.stops ? " stops" : ""}${b && attn(b) ? " open-v" : ""}" data-act="flow-step" data-route="${i}" data-k="${k}" aria-current="${cur}">
+    <span class="fn-top"><span class="fn-num">${n(k + 1)}</span>${s.actor !== null ? `<span class="fn-actor l-${s.lane}">${esc(actorWord(s))}</span>` : ""}${b ? `<span class="fn-id">B${b.id}</span>${attn(b) ? verdictTag(b.verdict) : ""}` : `<span class="fn-id muted">${esc(L("p.flow.unchanged"))}</span>`}${evidenceTag(s)}</span>
     <span class="fn-role">${prose(s.role)}</span>${s.value ? `<span class="fn-value">${prose(s.value)}</span>` : ""}
     <span class="fn-place" title="${esc(s.block !== null ? blk(s.block).path : s.at)}">${esc(stepPlace(s))}</span>${s.findings.length || s.questions.length ? `<span class="fn-items">${[...s.findings.map((f) => `F${f}`), ...s.questions.map((q) => `Q${q}`)].map(esc).join(" ")}</span>` : ""}${s.stops ? `<span class="fn-stop">${esc(L("route.stops"))} · ${esc(stopRef(s))}</span>` : ""}</button>`;
 }
-function flowCard(i) {
-  const r = D.routes[i], view = flowView(i), states = r.kind === "states", words = { flow: L("p.flow.view.flow"), list: L("p.flow.view.list") };
-  const body = view === "list" ? flowList(i) : `<div class="flow-scroll"><div class="flow-canvas">${flowRows(r, flowEdges(r)).map((row) => `<div class="flow-row">${row.map((k) => flowNode(i, k)).join("")}</div>`).join("")}<svg class="flow-svg" aria-hidden="true"></svg></div></div>`;
-  return `<div class="flow-card" id="flow-${i}" data-route="${i}"><div class="flow-head">${states ? `<span class="lbl">${esc(L("p.flow.states"))}</span>` : ""}
-    <div class="seg" role="group" aria-label="${esc(L("p.flow.view"))}">${["flow", "list"].map((v) => `<button data-act="flow-view" data-route="${i}" data-view="${v}" aria-pressed="${view === v}">${esc(words[v])}</button>`).join("")}</div>
-    ${closeX(`data-act="flow-close" data-route="${i}"`, L("p.flow.close"))}</div>${body}<p class="muted small flow-note">${esc(states ? L("p.flow.note.states") : L("p.flow.note"))}</p></div>`;
+function selectedPhase(i) {
+  const p = routeOf(S.sel.summary), r = D.routes[i];
+  if (p?.i !== i || !p.kind) return null;
+  if (p.kind === "p") return p.k;
+  return r.phaseMap.of[p.kind === "s" ? p.k : r.links[p.k].from - 1];
 }
-// The edges drawn over the laid-out steps: down to the next row, at the side when a link goes back, a loop for a
-// state that stays. A link's words sit on its edge; a link of the record is a button that opens it.
+function phaseTransition(i, edge, caption) {
+  const r = D.routes[i], prefix = edge.back ? "↶ " : "";
+  if (!edge.js.length) return `<li><button class="linkbtn" data-act="flow-step" data-route="${i}" data-k="${edge.target}">${prefix}${caption}</button></li>`;
+  return edge.js.map((j) => {
+    const link = r.links[j], question = link.question === null ? "" : `<span class="tag q">Q${esc(link.question)}</span>`;
+    return `<li><button class="linkbtn" data-act="flow-link" data-route="${i}" data-j="${j}">${prefix}${caption}: ${prose(link.via)}</button> ${evidenceTag(link)} ${question}</li>`;
+  }).join("");
+}
+const phasePair = (edge, phases) => `${esc(phases[edge.from].title)} → ${esc(phases[edge.to].title)}`;
+function phaseContents(i, index) {
+  if (index === null) return "";
+  const r = D.routes[i], { phases, of, across } = r.phaseMap, phase = phases[index];
+  const compared = D.skillComparison?.routes.find((route) => route.currentRoute === i);
+  const steps = phase.steps.map((k) => {
+    const step = r.steps[k];
+    return `<li><button class="phase-step" data-act="flow-step" data-route="${i}" data-k="${k}" aria-current="${S.sel.summary === `route:${i}:s:${k}`}">
+      <span class="muted small">${n(k + 1)}</span><strong>${prose(step.role)}</strong>
+      <span class="phase-roles">${step.lane ? `<span class="fn-actor l-${step.lane}">${esc(actorWord(step))}</span>` : ""}${step.userWait ? `<span class="tag warn">${esc(L("p.phase.wait"))}</span>` : ""}${step.stops ? `<span class="tag q">${esc(L(step.stops.question === null ? "route.stops" : "p.phase.unknown"))} · ${esc(stopRef(step))}</span>` : ""}</span>
+    </button></li>`;
+  }).join("");
+  const losses = phase.losses.map((j) => `<li><button class="linkbtn" data-act="phase-obligation" data-route="${i}" data-obligation="${j}">${esc(compared.obligations[j].text)}</button></li>`).join("");
+  const departures = across.filter((edge) => edge.from === index).map((edge) => phaseTransition(i, edge, phasePair(edge, phases)));
+  const outgoing = new Map();
+  for (const edge of r.edges) outgoing.set(edge.from, (outgoing.get(edge.from) ?? 0) + edge.js.length);
+  const internal = r.edges.filter((edge) => of[edge.from] === index && of[edge.to] === index &&
+    (edge.back || outgoing.get(edge.from) > 1 || edge.js.some((j) => r.links[j].question !== null || confirmedOf(r.links[j]))))
+    .map((edge) => phaseTransition(i, edge, `${n(edge.from + 1)} → ${n(edge.to + 1)}`));
+  return `<h4>${esc(phase.title)}</h4><p class="muted small">${esc(phase.outcome)}</p>
+    ${losses ? `<h5>${esc(L("p.phase.losses"))}</h5><ul class="plain phase-transfers">${losses}</ul>` : ""}
+    <ol class="plain phase-steps">${steps}</ol>
+    ${internal.length ? `<h5>${esc(L("p.phase.branches-within"))}</h5><ul class="plain phase-transfers">${internal.join("")}</ul>` : ""}
+    ${departures.length ? `<h5>${esc(L("p.phase.transitions"))}</h5><ul class="plain phase-transfers">${departures.join("")}</ul>` : ""}`;
+}
+function phaseGraph(i) {
+  const r = D.routes[i], { phases, across } = r.phaseMap, active = selectedPhase(i);
+  const branches = across.filter((edge) => edge.back || edge.to !== edge.from + 1);
+  return `<section class="phase-graph" aria-label="${esc(L("p.flow.view.phases"))}">
+    <p class="muted small phase-guide">${esc(L("p.phase.guide"))}</p>
+    <ol class="phase-board" style="--phase-columns:${phases.length}">
+      ${phases.map((phase, k) => `<li${phase.next ? ' class="phase-next"' : ""}><button class="phase-card" data-act="flow-phase" data-route="${i}" data-phase="${k}" aria-expanded="${k === active}" aria-controls="phase-content-${i}">
+        <strong>${n(k + 1)}. ${esc(phase.title)}</strong><span class="phase-outcome">${esc(phase.outcome)}</span>
+        <span class="phase-roles">${phase.waits.length ? `<span class="tag warn">${esc(L("p.phase.wait"))}</span>` : ""}${phase.losses.length ? `<span class="tag bad">${esc(L("p.phase.loss-count", n(phase.losses.length)))}</span>` : ""}</span>
+      </button></li>`).join("")}
+    </ol>
+    ${branches.length ? `<details class="phase-branches"><summary>${esc(L("p.phase.branches"))} <span class="muted small">${[...new Set(branches.map((edge) => `${edge.back ? "↶ " : ""}${n(edge.from + 1)} → ${n(edge.to + 1)}`))].join(" · ")}</span></summary><ul class="plain phase-transfers">${branches.map((edge) => phaseTransition(i, edge, phasePair(edge, phases))).join("")}</ul></details>` : ""}
+    <div class="phase-detail" ${active === null ? "hidden" : ""}>
+      <section class="phase-contents" id="phase-content-${i}" data-phase="${active ?? ""}" tabindex="-1">${phaseContents(i, active)}</section>
+      <aside class="phase-context" aria-label="${esc(L("p.context"))}" tabindex="-1" hidden></aside>
+    </div>
+  </section>`;
+}
+function flowCard(i) {
+  const r = D.routes[i], view = flowView(i), states = r.kind === "states", words = { phases: L("p.flow.view.phases"), flow: L("p.flow.view.flow"), list: L("p.flow.view.list"), lanes: L("p.flow.view.lanes") };
+  const skill = D.skillComparison?.routes.find((route) => route.currentRoute === i);
+  const body = view === "phases" ? phaseGraph(i) : view === "list" ? flowList(i) : view === "lanes" ? flowLanes(i) : `<div class="flow-scroll"><div class="flow-canvas">${flowRows(r, r.edges).map((row) => `<div class="flow-row">${row.map((k) => flowNode(i, k)).join("")}</div>`).join("")}<svg class="flow-svg" aria-hidden="true"></svg></div></div>`;
+  const comparison = (skill ? skillComparisonHtml(D.skillComparison, skill, L, esc, witnessesHtml, true) : "") + comparisonHtml(i);
+  // folded in a phase graph, the comparison still says what each fate counts, in the order its cards are drawn
+  const fates = skill ? ` <span class="fate-sum">${D.skillComparison.fates.map((fate) => `<span${fate === "lost" && skill.counts.lost ? ' class="fate-lost"' : ""}>${esc(L("skill.fate." + fate))} ${n(skill.counts[fate])}</span>`).join(" · ")}</span>` : "";
+  return `<div class="flow-card" id="flow-${i}" data-route="${i}" data-view="${view}"><div class="flow-head">${states ? `<span class="lbl">${esc(L("p.flow.states"))}</span>` : ""}
+    <div class="seg" role="group" aria-label="${esc(L("p.flow.view"))}">${[...(r.phaseMap ? ["phases"] : []), "flow", "list", ...(r.lanes ? ["lanes"] : [])].map((v) => `<button data-act="flow-view" data-route="${i}" data-view="${v}" aria-pressed="${view === v}">${esc(words[v])}</button>`).join("")}</div>
+    ${closeX(`data-act="flow-close" data-route="${i}"`, L("p.flow.close"))}</div>${body}
+    ${view === "phases" ? (comparison ? `<details class="phase-comparison"><summary>${esc(L("p.phase.comparison"))}${fates}</summary>${comparison}</details>` : "") : `<p class="muted small flow-note">${esc(states ? L("p.flow.note.states") : view === "lanes" ? L("p.flow.note.lanes") : L("p.flow.note"))}</p>${comparison}`}</div>`;
+}
+// Compact rows for Lanes view: when a user, agent or script step has one forward predecessor and its lane is free on
+// that predecessor's row (with no node between their lanes), place it on the same row so interactions read side by side
+// instead of sprawling into mostly empty rows.
+function laneRows(r, edges) {
+  const base = flowRows(r, edges), fwd = edges.filter((e) => !e.back && !e.self);
+  const inFwd = Array.from({ length: r.steps.length }, () => []);
+  for (const e of fwd) inFwd[e.to].push(e.from);
+  const lanePos = Object.fromEntries(D.laneOrder.map((l, idx) => [l, idx]));
+  const rows = [], used = [], rowOf = [];
+  for (const group of base) {
+    for (const k of group) {
+      const lane = r.steps[k].lane, li = lanePos[lane] ?? 0;
+      let target = -1;
+      if (lane !== "session" && inFwd[k].length === 1) {
+        const p = inFwd[k][0], pr = rowOf[p], pi = lanePos[r.steps[p].lane] ?? 0;
+        if (pr !== undefined && !used[pr].has(lane)) {
+          const lo = Math.min(pi, li), hi = Math.max(pi, li);
+          const blocked = [...used[pr]].some((ul) => { const ui = lanePos[ul]; return ui > lo && ui < hi; });
+          if (!blocked) target = pr;
+        }
+      }
+      if (target < 0) { target = rows.length; rows.push([]); used.push(new Set()); }
+      rows[target].push(k); used[target].add(lane); rowOf[k] = target;
+    }
+  }
+  return rows;
+}
+// The same rows in lanes: a column for each who acts in the route — the user, the session, the agents it starts, the
+// scripts it runs, in that order — each step in its lane's column. Lane headers stay sticky while scrolling.
+function flowLanes(i) {
+  const r = D.routes[i], present = D.laneOrder.filter((lane) => r.steps.some((s) => s.lane === lane));
+  const head = present.map((lane) => `<div class="lane-h l-${lane}">${esc(L("p.lane." + lane))}</div>`).join("");
+  const cells = laneRows(r, r.edges).map((row) => present.map((lane) => `<div class="lane-c l-${lane}">${row.filter((k) => r.steps[k].lane === lane).map((k) => flowNode(i, k)).join("")}</div>`).join("")).join("");
+  return `<div class="flow-scroll lanes-scroll"><div class="flow-canvas lanes" style="--lanes:${present.length}">${head}${cells}<svg class="flow-svg" aria-hidden="true"></svg></div></div>`;
+}
+// The edges drawn over the laid-out steps: down to the next row, across on the same row in Lanes, at the side when a
+// link goes back or skips rows, a loop for a state that stays. A link's words sit on its edge.
 function drawFlow(i) {
   const card = $(`#flow-${i}`), canvas = card && $(".flow-canvas", card); if (!canvas) return;
-  const r = D.routes[i], box = canvas.getBoundingClientRect(), svgEl = $(".flow-svg", canvas);
+  const r = D.routes[i], isLanes = canvas.classList.contains("lanes"), svgEl = $(".flow-svg", canvas);
   $$(".flow-lbl", canvas).forEach((x) => x.remove());
+  const edges = r.edges, rank = [];
+  (isLanes ? laneRows(r, edges) : flowRows(r, edges)).forEach((row, x) => row.forEach((k) => { rank[k] = x; }));
+  const aside = (e) => !e.self && (e.back || rank[e.to] - rank[e.from] > 1);
+  const sideEdges = edges.filter(aside);
+  const sideGaps = new Set(sideEdges.flatMap((e) => [rank[e.from] + (e.back ? 0 : 1), rank[e.to]]));
+  canvas.style.paddingRight = sideEdges.length ? `${Math.min(220, 128 + 12 * sideEdges.length)}px` : isLanes ? "16px" : "72px";
+  canvas.style.paddingTop = edges.some((e) => e.self || (aside(e) && rank[e.to] === 0)) ? "44px" : "";
+  const box = canvas.getBoundingClientRect();
   const rect = (k) => { const e = $(`.flow-n[data-k="${k}"]`, canvas).getBoundingClientRect(); return { l: e.left - box.left, t: e.top - box.top, r: e.right - box.left, b: e.bottom - box.top, cx: (e.left + e.right) / 2 - box.left, cy: (e.top + e.bottom) / 2 - box.top }; };
   const own = (l) => testedHere(l) ? "ok" : l.question !== null ? "q" : "plain";
   const cls = (e) => { const cs = e.js.map((j) => own(r.links[j])); return !cs.length ? "plain" : cs.every((c) => c === "ok") ? "ok" : cs.includes("ok") ? "mixed" : cs.includes("q") ? "q" : "plain"; };
-  // An edge between neighbouring rows runs down the gap between them. One that skips a row or goes back runs through
-  // the empty gaps only: out of its step's top or bottom, along the gap, down or up beyond every step in the rows it
-  // spans, along the gap above its target and into the target's top — so it touches no step but its two ends and can
-  // never seem to lead into a step it passes. A state that stays loops over its own top.
-  const edges = flowEdges(r), rank = [];
-  flowRows(r, edges).forEach((row, x) => row.forEach((k) => { rank[k] = x; }));
-  const aside = (e) => !e.self && (e.back || rank[e.to] - rank[e.from] > 1);
-  canvas.style.paddingRight = edges.some(aside) ? `${200 + 18 * edges.filter(aside).length}px` : "72px";
-  canvas.style.paddingTop = edges.some((e) => e.self || (aside(e) && rank[e.to] === 0)) ? "44px" : "";
   const nodes = $$(".flow-n", canvas).map((el) => ({ k: +el.dataset.k, ...rect(+el.dataset.k) })), rowTop = [], rowBottom = [];
   for (const nd of nodes) { rowTop[rank[nd.k]] = Math.min(rowTop[rank[nd.k]] ?? Infinity, nd.t); rowBottom[rank[nd.k]] = Math.max(rowBottom[rank[nd.k]] ?? -Infinity, nd.b); }
   const reach = (e) => Math.max(...nodes.filter((nd) => rank[nd.k] >= Math.min(rank[e.from], rank[e.to]) && rank[nd.k] <= Math.max(rank[e.from], rank[e.to])).map((nd) => nd.r));
-  // the gap above row g, from the row before's bottom (or the canvas's top) to the row's top, in lanes from its top
-  const lanes = [], lane = (g) => { const top = g === 0 ? 0 : rowBottom[g - 1], n = lanes[g] = (lanes[g] ?? -1) + 1; return Math.min(rowTop[g] - 6, top + 9 + 7 * n); };
-  // An edge at the side meets its step on the right half of its top or bottom, spread over it, never at the middle,
-  // where the edges between neighbouring rows meet the step: there the two would merge and one seem to lead elsewhere.
-  // The top holds the side edges that enter and the ones that leave going back; the bottom, the ones that leave going on.
-  const sideEdges = edges.filter(aside), taken = new Map();
+  const lanes = [], lane = (g) => { const top = g === 0 ? 0 : rowBottom[g - 1], n = lanes[g] = (lanes[g] ?? -1) + 1; return Math.min(rowTop[g] - 6, top + 8 + 6 * n); };
+  const taken = new Map();
   const port = (k, nd, top) => {
     const count = sideEdges.filter((e) => top ? e.to === k || (e.from === k && e.back) : e.from === k && !e.back).length;
-    const index = taken.set(`${k}:${top}`, (taken.get(`${k}:${top}`) ?? 0) + 1).get(`${k}:${top}`), from = nd.cx + 16, to = nd.r - 12;
+    const index = taken.set(`${k}:${top}`, (taken.get(`${k}:${top}`) ?? 0) + 1).get(`${k}:${top}`), from = nd.cx + 12, to = nd.r - 10;
     return from + (to - from) * index / (count + 1);
   };
   const ortho = (pts) => {
@@ -713,33 +835,41 @@ function drawFlow(i) {
     return `${d} L${pts.at(-1)[0]},${pts.at(-1)[1]}`;
   };
   let side = 0, paths = "", labels = "";
+  const skipTautology = (e, via) => isLanes && !e.back && !e.self && !(e.js.length && r.links[e.js[0]].question !== null) && /^(?:\u041f\u043e\u0441\u043b\u0435\s+\u00ab|After\s+[\u00ab"])/i.test(via.trim());
   for (const e of edges) {
     const a = rect(e.from), b = rect(e.to), c = cls(e);
     let d, x, y, centred = true;
-    // a state that stays loops over the left of its top, clear of the edges that leave and enter at its middle and right
     if (e.self) { const x1 = a.l + 22, x2 = a.l + 52; d = `M${x1},${a.t} C${x1},${a.t - 30} ${x2},${a.t - 30} ${x2},${a.t}`; x = (x1 + x2) / 2; y = a.t - 30; }
     else if (aside(e)) {
-      const sx = reach(e) + 26 + 18 * side++, ex = port(e.from, a, Boolean(e.back)), tx = port(e.to, b, true);
+      const sx = reach(e) + 16 + 11 * side++, ex = port(e.from, a, Boolean(e.back)), tx = port(e.to, b, true);
       const out = e.back ? [ex, a.t] : [ex, a.b], y1 = e.back ? lane(rank[e.from]) : lane(rank[e.from] + 1), y2 = lane(rank[e.to]);
       d = ortho([out, [ex, y1], [sx, y1], [sx, y2], [tx, y2], [tx, b.t]]); x = sx; y = (y1 + y2) / 2; centred = false;
+    }
+    else if (rank[e.from] === rank[e.to]) {
+      const right = a.cx < b.cx, x1 = right ? a.r : a.l, x2 = right ? b.l : b.r;
+      d = `M${x1},${a.cy} C${(x1 + x2) / 2},${a.cy} ${(x1 + x2) / 2},${b.cy} ${x2},${b.cy}`;
+      x = (x1 + x2) / 2; y = Math.min(a.t, b.t) - 11;
+    }
+    // In a compact lane gap the shallow part of a cross-column curve can run along a return.
+    else if (isLanes && a.cx !== b.cx && sideGaps.has(rank[e.to])) {
+      y = lane(rank[e.to]); x = (a.cx + b.cx) / 2;
+      d = ortho([[a.cx, a.b], [a.cx, y], [b.cx, y], [b.cx, b.t]]);
     }
     else { const dy = (b.t - a.b) / 2; d = `M${a.cx},${a.b} C${a.cx},${a.b + dy} ${b.cx},${b.t - dy} ${b.cx},${b.t}`; x = (a.cx + b.cx) / 2; y = (a.b + b.t) / 2; }
     paths += `<path class="fe ${c}" d="${d}" data-from="${e.from}" data-to="${e.to}" marker-end="url(#fa-${i}-${c})"/>`;
     const via = e.js.length ? r.links[e.js[0]].via : r.steps[e.to].via;
-    if (!via) continue;
-    // words on an edge at the side start at its line instead of centring on it, so they cover no step
-    const words = `${via.length > 42 ? via.slice(0, 40) + "…" : via}${e.js.length > 1 ? ` · +${e.js.length - 1}` : ""}`, at = `left:${x}px;top:${y}px`, sideCls = centred ? "" : " side";
+    if (!via || skipTautology(e, via)) continue;
+    const words = `${via.length > 36 ? via.slice(0, 34) + "…" : via}${e.js.length > 1 ? ` · +${e.js.length - 1}` : ""}`, at = `left:${x}px;top:${y}px`, sideCls = centred ? "" : " side";
     labels += e.js.length ? `<button class="flow-lbl${sideCls} ${own(r.links[e.js[0]])}" data-act="flow-link" data-route="${i}" data-j="${e.js[0]}" style="${at}" title="${esc(via)}" aria-current="${e.js.some((j) => S.sel.summary === `route:${i}:l:${j}`)}">${esc(words)}</button>`
       : `<span class="flow-lbl${sideCls}" style="${at}" title="${esc(via)}">${esc(words)}</span>`;
   }
   svgEl.setAttribute("width", canvas.scrollWidth); svgEl.setAttribute("height", canvas.scrollHeight);
   svgEl.innerHTML = `<defs>${["plain", "ok", "mixed", "q"].map((c) => `<marker id="fa-${i}-${c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fm ${c}" d="M0,0 L10,5 L0,10 z"/></marker>`).join("")}</defs>${paths}`;
   canvas.insertAdjacentHTML("beforeend", labels);
-  // a label keeps off the steps and off the labels placed before it: moved up or down a little, then along its gap
   const placed = $$(".flow-n", canvas).map((el) => el.getBoundingClientRect());
   for (const el of $$(".flow-lbl", canvas)) {
     const top = parseFloat(el.style.top), left = parseFloat(el.style.left), clear = (r) => !placed.some((p) => r.left < p.right && r.right > p.left && r.top < p.bottom && r.bottom > p.top);
-    const xs = el.classList.contains("side") ? [0, 40, 80] : [0, -70, 70, -140, 140], moves = xs.flatMap((dx) => [0, -12, 12, -22, 22].map((dy) => [dx, dy]));
+    const xs = el.classList.contains("side") ? [0, 32, 64] : [0, -60, 60, -120, 120], moves = xs.flatMap((dx) => [0, -12, 12, -24, 24, -36, 36].map((dy) => [dx, dy]));
     const fits = moves.find(([dx, dy]) => { el.style.left = `${left + dx}px`; el.style.top = `${top + dy}px`; return clear(el.getBoundingClientRect()); }) ?? [0, 0];
     el.style.left = `${left + fits[0]}px`; el.style.top = `${top + fits[1]}px`;
     placed.push(el.getBoundingClientRect());
@@ -757,8 +887,8 @@ function flowList(i) {
   if (!r.links) return `<ul class="plain flow-list">${r.steps.map((s, k) => `<li>${k && s.via ? `<div class="flow-via small"><span class="lbl">${esc(L("route.via"))}</span>${prose(s.via)}</div>` : ""}${row(s, k)}</li>`).join("")}</ul>`;
   return `<ul class="plain flow-list">${r.steps.map((s, k) => `<li>${row(s, k)}${r.links.map((l, j) => [l, j]).filter(([l]) => l.from === k + 1).map(([l, j]) => `<div class="flow-out small">→ ${link(l, j, `${n(l.to)}. ${prose(r.steps[l.to - 1].role)}`)} <span class="muted">${prose(l.via)}</span></div>`).join("")}</li>`).join("")}</ul>`;
 }
-// What shows a step or a link: the code read, or a test that confirms it — its run, with who ran it and where, and the
-// assertion quoted at its place.
+// What shows a step or a link: the code read, or a run that confirms it — the run, with who ran it and where, and the
+// line that shows it quoted at its place: a test's assertion, or the line of a session's record.
 function evidenceHtml(x) {
   const c = confirmedOf(x);
   if (!c) return `<p>${evidenceTag(x)} <span class="small sub">${esc(L("p.flow.read-note"))}</span></p>`;
@@ -775,17 +905,21 @@ function flowPanel(sel) {
     const ins = (r.links ?? []).map((l, j) => [l, j]).filter(([l]) => l.to === k + 1 && l.from !== k + 1), outs = (r.links ?? []).map((l, j) => [l, j]).filter(([l]) => l.from === k + 1);
     const linkRows = (list, word) => list.map(([l, j]) => `<li><button class="linkbtn" data-act="flow-link" data-route="${p.i}" data-j="${j}">${prose(l.via)}</button> <span class="muted small">${esc(word(l))}</span></li>`).join("");
     const [atPath, atLine] = b ? [] : cutLast(s.at, ":");
-    const code = b ? excerptHtml(b.id) : `<div class="excerpt"><div class="ex-h"><span class="ex-path">${pathHtml(atPath)} <span class="muted">${esc(atLine)}</span></span><span class="tag neutral">${esc(L("p.flow.unchanged"))}</span></div><pre class="quote-line">${esc(s.quote)}</pre></div>`;
+    const code = b ? excerptHtml(b.id) : `<div class="excerpt"><div class="ex-h"><span class="ex-path">${pathHtml(atPath)} <span class="muted">${esc(atLine)}</span></span><span class="tag neutral">${esc(L("p.flow.unchanged"))}</span></div><pre class="quote-line${isProseFile({ path: atPath }) ? " wrap" : ""}">${esc(s.quote)}</pre></div>`;
+    const meanings = b?.meanings ? `<div class="psec"><h3>${esc(L("p.meanings"))}</h3>${meaningsList(b, b.meanings)}</div>` : "";
     const nav = (d, word) => k + d >= 0 && k + d < total ? `<button class="btn sm" data-act="flow-step" data-route="${p.i}" data-k="${k + d}">${esc(word)}</button>` : `<span></span>`;
     return panelWrap(esc(`${L("p.route")} · ${L("p.route.of", n(k + 1), n(total))}`), prose(s.role), `<div class="psec"><p class="small">${back}</p><dl class="kv">
       <dt>${esc(L("p.place"))}</dt><dd>${b ? `${chip("b", b.id)} <span class="mono small">${slashBreaks(b.path)}</span> <span class="muted small">${esc(b.where)}</span>` : `<span class="mono small">${slashBreaks(s.at)}</span>`}</dd>
+      ${s.lane ? `<dt>${esc(L("p.flow.actor"))}</dt><dd><span class="fn-actor l-${s.lane}">${esc(L("p.lane." + s.lane))}</span>${s.lane === "agent" ? ` ${esc(s.actor)}` : ""}</dd>` : ""}
       ${s.value ? `<dt>${esc(L("route.value"))}</dt><dd class="mono small">${prose(s.value)}</dd>` : ""}${!r.links && k && s.via ? `<dt>${esc(L("route.via"))}</dt><dd>${prose(s.via)}</dd>` : ""}</dl>
       ${ins.length ? `<h3 class="gap-top">${esc(L("p.flow.arrives"))}</h3><ul class="plain">${linkRows(ins, (l) => L("p.flow.from-step", n(l.from)))}</ul>` : ""}
       ${outs.length ? `<h3 class="gap-top">${esc(L("p.flow.leaves"))}</h3><ul class="plain">${linkRows(outs, (l) => L("p.flow.to-step", n(l.to)))}</ul>` : ""}</div>
-      <div class="psec"><h3>${esc(L("p.flow.evidence"))}</h3>${evidenceHtml(s)}</div>
+      ${meanings}<div class="psec"><h3>${esc(L("p.flow.evidence"))}</h3>${evidenceHtml(s)}</div>
       ${s.findings.length || s.questions.length ? `<div class="psec"><h3>${esc(L("p.flow.found"))}</h3>${[...s.findings.map((f) => "f" + f), ...s.questions.map((q) => "q" + q)].filter((key) => itemByKey.has(key)).map((key) => miniItem(itemByKey.get(key))).join("")}</div>` : ""}
       ${s.stops ? `<div class="psec"><h3>${esc(L("route.stops"))}</h3><p class="small sub">${esc(L("p.flow.stops-note"))}</p>${itemByKey.has(stopKey(s)) ? miniItem(itemByKey.get(stopKey(s))) : ""}</div>` : ""}
-      <div class="psec"><h3>${esc(L("p.code"))}</h3>${code}</div>${checkLinks(checksOn(p.i, (x) => x.step === k + 1))}
+      ${b && s.lane === "script" && b.does ? `<div class="psec"><h3>${esc(L("p.script.purpose"))}</h3><p>${prose(b.does)}</p></div>` : ""}
+      ${b ? citedBy(b.id) : ""}
+      <div class="psec">${s.lane === "script" || meanings ? `<details class="step-code"><summary>${esc(L("p.flow.show-code"))}</summary>${code}</details>` : `<h3>${esc(L("p.diff"))}</h3>${code}`}</div>${checkLinks(checksOn(p.i, (x) => x.step === k + 1))}
       <div class="psec flow-nav">${nav(-1, L("p.flow.prev"))}${nav(1, L("p.flow.next"))}</div>`);
   }
   if (p.kind === "l") {
@@ -798,7 +932,7 @@ function flowPanel(sel) {
       ${same.length > 1 ? `<div class="psec"><h3>${esc(L("p.flow.triggers"))}</h3><ul class="plain">${same.map(([x, j]) => `<li>${j === p.k ? `<b>${prose(x.via)}</b>` : `<button class="linkbtn" data-act="flow-link" data-route="${p.i}" data-j="${j}">${prose(x.via)}</button>`} ${evidenceTag(x)}</li>`).join("")}</ul></div>` : ""}
       ${checkLinks(checksOn(p.i, (x) => x.link === p.k + 1))}`);
   }
-  // what a test confirms here, of what the review listed, and the steps and links only read: where a test or a check belongs
+  // what a run confirms here, of what the review listed, and the steps and links only read: where a run or a check belongs
   const ev = routeEvidence(r), unchanged = r.steps.filter((s) => s.block === null).length, stops = r.steps.filter((s) => s.stops).length;
   const readOnly = ev.items.filter(([, , x]) => !testedHere(x)).map(([kind, k, x]) => kind === "s"
     ? `<li><button class="linkbtn" data-act="flow-step" data-route="${p.i}" data-k="${k}">${n(k + 1)}. ${prose(x.role)}</button> ${evidenceTag(x)}</li>`
@@ -818,27 +952,146 @@ function groundHtml() {
   // the other side: steps on a route the script found no entry point for, each a way into its step
   const unseen = g.unseen?.length ? `<details class="ground ground-unseen"><summary>${esc(L("ground.unseen", n(g.unseen.length), n(g.steps)))}</summary><p class="muted small">${esc(L("p.ground.unseen-note"))}</p>
     <ul class="plain ground-list">${g.unseen.map((u) => `<li><a class="linkbtn" href="#summary/route${u.route + 1}/step${u.step + 1}">${prose(D.routes[u.route].title)} · ${n(u.step + 1)}. ${prose(D.routes[u.route].steps[u.step].role)}</a><div class="mono small sub">${esc(u.block ? `B${u.block} ${u.at}` : u.at)}</div></li>`).join("")}</ul></details>` : "";
-  if (!g.unlisted.length) return unseen;
-  return `<details class="ground"><summary>${esc(L("ground.unlisted", n(g.unlisted.length), n(g.found)))}</summary><p class="muted small">${esc(L("p.ground.note"))}</p>
-    <ul class="plain ground-list">${g.unlisted.map((c) => `<li><span class="tag neutral">${esc(kinds[c.kind] ?? c.kind)}</span> <code>${esc(c.name)}</code> ${c.place?.file != null && !c.place.base ? `<a class="linkbtn mono small" href="#code/line/${c.place.file}:+${c.place.line}">${esc(c.at)}</a>` : `<span class="mono small muted">${esc(c.at)}</span>`}<div class="mono small sub">${esc(c.quote)}</div></li>`).join("")}</ul></details>` + unseen;
+  const unlisted = g.unlisted.length ? `<details class="ground"><summary>${esc(L("ground.unlisted", n(g.unlisted.length), n(g.found)))}</summary><p class="muted small">${esc(L("p.ground.note"))}</p>
+    <ul class="plain ground-list">${g.unlisted.map((c) => `<li><span class="tag neutral">${esc(kinds[c.kind] ?? c.kind)}</span> <code>${esc(c.name)}</code> ${c.place?.file != null && !c.place.base ? `<a class="linkbtn mono small" href="#diff/line/${c.place.file}:+${c.place.line}">${esc(c.at)}</a>` : `<span class="mono small muted">${esc(c.at)}</span>`}<div class="mono small sub">${esc(c.quote)}</div></li>`).join("")}</ul></details>` : "";
+  return cliMismatchHtml(g.cliMismatches, L, esc) + unlisted + unseen + citedHtml(g.citations);
 }
-// How much of a route a test confirms: of the steps and links the review listed — not of all the code allows.
+// The places outside the diff that cite its lines, by the file that cites them, those the record does not follow
+// first: each citing line with its words, the line it cites opening in Diff, and a mark when that line is past the
+// end of its file.
+const citeTags = (c) => `${c.followed ? `<span class="tag ok">${esc(L("p.ground.followed"))}</span>` : `<span class="tag warn">${esc(L("p.ground.not-followed"))}</span>`}${c.beyond ? ` <span class="tag bad">${esc(L("ground.beyond"))}</span>${typeof c.lines === "number" ? ` <span class="muted small">${esc(L("p.ground.lines", n(c.lines)))}</span>` : ""}` : ""}`;
+const citedPlace = (c) => c.place?.file != null && !c.beyond ? `<a class="linkbtn mono small" href="#diff/line/${c.place.file}:+${c.place.line}">${esc(c.cites)}</a>` : `<span class="mono small muted">${esc(c.cites)}</span>`;
+const citeItem = (c, { file = true } = {}) => `<li class="cite"><div class="cite-h"><span class="mono small">${esc(file ? c.at : c.at.slice(c.file.length))}</span> <span class="muted small">→</span> ${citedPlace(c)} ${citeTags(c)}</div><div class="mono small sub cite-q">${esc(c.quote)}</div></li>`;
+const unfollowedFirst = (list) => [...list].sort((a, b) => a.followed - b.followed);
+function citedHtml(cites) {
+  if (!cites?.list.length && !cites?.archived?.length) return "";
+  const byFile = new Map();
+  for (const c of cites.list) byFile.set(c.file, [...(byFile.get(c.file) ?? []), c]);
+  const loose = (list) => list.filter((c) => !c.followed).length;
+  const files = [...byFile].sort(([, a], [, b]) => (loose(b) > 0) - (loose(a) > 0) || b.length - a.length);
+  const counts = [P("p.count.places", cites.found), P("p.count.files", cites.files), cites.beyond && L("p.ground.beyond", n(cites.beyond)), loose(cites.list) && L("p.ground.unfollowed", n(loose(cites.list)))].filter(Boolean).join(" · ");
+  const arch = cites.archived?.length ? (() => {
+    const places = cites.archived.reduce((s, a) => s + a.places, 0), fcount = cites.archived.reduce((s, a) => s + a.files, 0);
+    return `<details class="cite-file cite-arch"><summary><span>${esc(L("p.ground.archived"))}</span> <span class="muted small">${esc(L("p.ground.archived-summary", n(places), n(fcount)))}</span></summary>
+      <ul class="plain cite-list">${cites.archived.map((a) => `<li class="cite"><span class="mono small">${slashBreaks(a.dir)}</span> <span class="muted small">${esc(L("p.ground.archived-summary", n(a.places), n(a.files)))}</span></li>`).join("")}</ul></details>`;
+  })() : "";
+  return `<details class="ground ground-cited"><summary>${esc(L("p.ground.cited"))}: ${esc(counts)}</summary><p class="muted small">${esc(L("p.ground.citations-note"))}</p>
+    ${files.length ? `<ul class="plain ground-list">${files.map(([f, list]) => `<li><details class="cite-file"><summary><span class="mono small">${slashBreaks(f)}</span> <span class="count">${n(list.length)}</span>${loose(list) ? ` <span class="tag warn">${esc(L("p.ground.unfollowed", n(loose(list))))}</span>` : ""}</summary>
+      <ul class="plain cite-list">${unfollowedFirst(list).map((c) => citeItem(c, { file: false })).join("")}</ul></details></li>`).join("")}</ul>` : ""}${arch}${cites.more ? `<p class="muted small">${esc(L("p.ground.more", n(cites.more)))}</p>` : ""}</details>`;
+}
+// The places outside the diff that cite a block's lines, in the panel of a step at that block.
+function citedBy(bid) {
+  const list = unfollowedFirst((D.ground?.citations?.list ?? []).filter((c) => c.block === bid));
+  return list.length ? `<div class="psec"><h3>${esc(L("p.cited-by"))} <span class="count">${n(list.length)}</span></h3><ul class="plain cite-list">${list.map((c) => citeItem(c)).join("")}</ul></div>` : "";
+}
+// How much of a route a run confirms: of the steps and links the review listed — not of all the code allows.
 const routeEvidence = (r) => { const items = [...r.steps.map((s, k) => ["s", k, s]), ...(r.links ?? []).map((l, j) => ["l", j, l])]; return { items, tested: items.filter(([, , x]) => testedHere(x)) }; };
-// The routes in Summary: one row each, the open one with its flow beneath.
+// The routes that say who acts, side by side, above their rows: a row per route, a column per step of the session
+// two or more of them share, each cell the route's step there — who else acts at it, a return into it, what was found
+// or asked there and the run that confirms it — opening the step in its route's flow; an empty cell is a ring.
+// Each agent of the matrix by the initials of its name, a number after them where two agents' initials are the same.
+const initials = (name) => name.trim().split(/\s+/).map((w) => w[0]).join("").slice(0, 3).toUpperCase();
+function shortNames(names) {
+  const short = new Map(), taken = new Set();
+  for (const name of names) {
+    const base = initials(name), shared = names.filter((x) => initials(x) === base).length > 1;
+    let k = 1, s = shared ? base + k : base;
+    while (taken.has(s)) s = base + ++k;
+    taken.add(s); short.set(name, s);
+  }
+  return short;
+}
+const ICON_SCRIPT = svg("M3 4.5l3 3-3 3M8 11.5h5"), ICON_BACK = svg("M6 3.5L3 6.5l3 3M3 6.5h6.5a3.5 3.5 0 0 1 0 7H7");
+function matrixHtml() {
+  const m = D.matrix; if (!m) return "";
+  const steps = (ks) => ks.map((k) => n(k + 1)).join(", ");
+  const tone = (s) => !confirmedOf(s) ? "" : testedHere(s) ? " ok" : confirmedOf(s).runs.some((r) => r.here === null) ? " unk" : " warn";
+  const agents = shortNames([...new Set(m.rows.flatMap((row) => row.cells.flatMap((c) => c?.agents.map((a) => a.name) ?? [])))]);
+  const cell = (i, c) => {
+    if (!c) return `<td class="mx-c"><span class="mx-ring" role="img" aria-label="${esc(L("p.matrix.off"))}" title="${esc(L("p.matrix.off"))}"></span></td>`;
+    const r = D.routes[i], s = r.steps[c.step];
+    const marks = [c.users.length && `<span class="mx-m l-user" title="${esc(`${L("p.matrix.user")}: ${steps(c.users)}`)}">‖</span>`,
+      ...c.agents.map((a) => `<span class="mx-m l-agent" title="${esc(`${a.name} · ${L("p.matrix.agent")}: ${n(a.k + 1)}`)}">${esc(agents.get(a.name))}</span>`),
+      c.scripts.length && `<span class="mx-m l-script" title="${esc(`${L("p.matrix.script")}: ${steps(c.scripts)}`)}">${ICON_SCRIPT}</span>`,
+      c.back && `<span class="mx-m back" title="${esc(L("p.matrix.back"))}">${ICON_BACK}</span>`,
+      c.items && `<span class="mx-m items" title="${esc(P("p.count.items", c.items))}">${n(c.items)}</span>`].filter(Boolean);
+    const words = [r.title, L("p.route.of", n(c.step + 1), n(r.steps.length)), s.role, confirmedOf(s) && L(testedHere(s) ? "p.flow.confirmed" : confirmedOf(s).runs.some((r) => r.here === null) ? "p.flow.confirmed-unknown" : "p.flow.confirmed-other")].filter(Boolean).join(" · ");
+    return `<td class="mx-c"><button class="mx-step${tone(s)}" data-act="flow-step" data-route="${i}" data-k="${c.step}" aria-current="${S.sel.summary === `route:${i}:s:${c.step}`}" aria-label="${esc(words)}" title="${esc(words)}"><span class="mx-dot"></span>${marks.length ? `<span class="mx-marks">${marks.join("")}</span>` : ""}</button></td>`;
+  };
+  // Prefer the shortest shared step role for compact, scannable column headings; keep the full path and description in title.
+  const colTitle = (id, colIdx) => {
+    const roles = m.rows.map((row) => row.cells[colIdx] && D.routes[row.route].steps[row.cells[colIdx].step]?.role).filter(Boolean).sort((a, b) => a.length - b.length);
+    return roles[0] ?? blk(id).does ?? "";
+  };
+  const head = m.columns.map((id, ci) => { const b = blk(id), label = colTitle(id, ci), tip = `${b.path} ${b.where}\n${b.does ?? ""}`.trim();
+    return `<th scope="col" class="mx-ch" title="${esc(tip)}"><span class="mx-b">B${id} <span class="mx-place">${esc(splitPath(b.path)[1])} ${esc(b.where)}</span></span><span class="mx-does">${prose(label)}</span></th>`; }).join("");
+  const rows = m.rows.map((row) => { const r = D.routes[row.route], ev = routeEvidence(r);
+    return `<tr><th scope="row" class="mx-rh"><button class="linkish" data-act="goroute" data-route="${row.route}">${prose(r.title)}</button></th>${row.cells.map((c) => cell(row.route, c)).join("")}<td class="mx-conf">${esc(L("p.matrix.confirmed", n(ev.tested.length), n(ev.items.length)))}</td></tr>`; }).join("");
+  const key = (mark, word) => `<span class="mx-key">${mark}${esc(word)}</span>`;
+  const legend = [key(`<span class="mx-dot"></span>`, L("p.matrix.step")), key(`<span class="mx-ring"></span>`, L("p.matrix.off")), key(`<span class="mx-m l-user">‖</span>`, L("p.matrix.user")),
+    key(`<span class="mx-m l-script">${ICON_SCRIPT}</span>`, L("p.matrix.script")), key(`<span class="mx-m back">${ICON_BACK}</span>`, L("p.matrix.back")),
+    key(`<span class="mx-m items">2</span>`, L("p.matrix.items")), key(`<span class="mx-dot ok"></span>`, L("p.flow.confirmed")), key(`<span class="mx-dot warn"></span>`, L("p.flow.confirmed-other")), key(`<span class="mx-dot unk"></span>`, L("p.flow.confirmed-unknown"))];
+  const named = agents.size ? `<span class="mx-key mx-agents"><span class="lbl">${esc(L("p.matrix.agent"))}</span>${[...agents].map(([name, short]) => `<span class="mx-key"><span class="mx-m l-agent">${esc(short)}</span>${esc(name)}</span>`).join("")}</span>` : "";
+  return `<section class="mx-card" id="sum-matrix" aria-labelledby="mx-title"><div class="mx-head"><h3 id="mx-title">${esc(L("p.matrix.title"))}</h3><span class="muted small">${esc(L("p.matrix.note"))}</span></div>
+    <div class="mx-scroll"><table class="mx"><thead><tr><th scope="col" class="mx-rh">${esc(L("p.route"))}</th>${head}<th scope="col" class="mx-conf">${esc(L("p.flow.confirmed"))}</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="mx-legend">${legend.join("")}${named}</div></section>`;
+}
+// Both routes retain their own sequence and source; changed/unmatched steps are marked, raw lines expand on demand.
+function comparisonHtml(i) {
+  const c = D.comparison, pair = c?.pairs.find((p) => p.current === i); if (!pair) return "";
+  const prevRoute = pair.previous !== null ? c.before.routes[pair.previous] : null, nowRoute = c.now.routes[pair.current];
+  const prevRoles = new Set((prevRoute?.steps ?? []).map((s) => s.role)), nowRoles = new Set((nowRoute?.steps ?? []).map((s) => s.role));
+  const stepItem = (s, otherRoles) => `<li class="cmp-step${otherRoles && !otherRoles.has(s.role) ? " cmp-diff" : ""}"><div class="cmp-st-h"><b>${prose(s.role)}</b>${s.actor ? ` <span class="tag neutral">${esc(s.actor)}</span>` : ""} <span class="mono small muted">${esc(s.at)}</span></div>${s.via ? `<div class="small muted">${prose(s.via)}</div>` : ""}${s.lines.length ? `<details class="cmp-lines"><summary class="small muted">${esc(L("p.compare.show-code"))} (${n(s.lines.length)})</summary><pre class="compare-source">${esc(s.lines.join("\n"))}</pre></details>` : ""}</li>`;
+  const side = (record, index, label, otherRoles) => `<section class="compare-side"><h4>${esc(label)} <span class="muted small">· ${esc(L("p.compare.revision"))}: ${esc(record.revision ?? L("p.compare.unknown"))}</span></h4><p class="muted small mono">${esc(record.record)} · ${esc(record.diff.slice(0, 12))}</p>${index === null ? `<p class="muted small">${esc(L("p.compare.none"))}</p>` : (() => { const r = record.routes[index]; return `<h5>${prose(r.title)}</h5><ol class="cmp-list">${r.steps.map((s) => stepItem(s, otherRoles)).join("")}</ol>${r.links ? `<ul class="plain small muted cmp-links">${r.links.map((l) => `<li>${esc(l.from)} → ${esc(l.to)}: ${prose(l.via)}</li>`).join("")}</ul>` : ""}`; })()}</section>`;
+  const meta = [prevRoute && L("p.compare.steps-delta", n(prevRoute.steps.length), n(nowRoute.steps.length)),
+    pair.by === "record" && L("p.compare.matched-by-record"), pair.by === "prefix" && L("p.compare.matched-by-prefix")].filter(Boolean).join(" · ");
+  return `<div class="compare-box"><div class="compare-head"><h3>${esc(L("p.compare"))}</h3>${meta ? `<span class="tag neutral">${esc(meta)}</span>` : ""}</div><p class="muted small">${esc(L("p.compare.note"))}</p><div class="compare-routes">${side(c.before, pair.previous, L("p.compare.before"), prevRoute ? nowRoles : null)}${side(c.now, pair.current, L("p.compare.now"), prevRoute ? prevRoles : null)}</div></div>`;
+}
+// Removed or unmatched routes from the previous review, listed below the current routes so none disappear silently.
+function removedRoutesHtml() {
+  const c = D.comparison, gone = c?.pairs.filter((p) => p.current === null && p.previous !== null) ?? [];
+  if (!gone.length) return "";
+  return `<details class="ground compare-gone"><summary>${esc(L("p.compare.removed"))} <span class="count">${n(gone.length)}</span></summary><ul class="plain ground-list">${gone.map((p) => {
+    const r = c.before.routes[p.previous];
+    return `<li><b>${prose(r.title)}</b> <span class="muted small">${esc(P("p.count.steps", r.steps.length))}</span><ol class="cmp-list small">${r.steps.map((s) => `<li><b>${prose(s.role)}</b> <span class="mono muted">${esc(s.at)}</span></li>`).join("")}</ol></li>`;
+  }).join("")}</ul></details>`;
+}
+// The routes in Summary: grouped into skill flows and script/code routes when both exist; compact req chips.
 function routesHtml() {
-  return D.routes.map((r, i) => `<li class="route-row${S.sel.summary?.startsWith(`route:${i}`) && routeOf(S.sel.summary)?.i === i ? " sel" : ""}" data-sel="route:${i}" data-act="sel" tabindex="0"><span class="route-t">${prose(r.title)}</span>${r.kind === "states" ? `<span class="tag neutral">${esc(L("p.flow.states"))}</span>` : ""}<span class="muted small">${esc(P("p.count.steps", r.steps.length))}</span><span class="muted small">${esc(L("p.flow.tested-of", n(routeEvidence(r).tested.length), n(routeEvidence(r).items.length)))}</span>${r.requirements.length ? chips("r", r.requirements) : ""}</li>${FLOW.route === i ? `<li class="route-flow">${flowCard(i)}</li>` : ""}`).join("");
+  if (PHASED_SUMMARY) return FLOW.route === null ? "" : `<li class="route-flow" data-sel="route:${FLOW.route}">${flowCard(FLOW.route)}</li>`;
+  const row = (r, i) => {
+    const reqs = r.requirements.length > 6 ? `${chips("r", r.requirements.slice(0, 6))}<span class="muted small">+${n(r.requirements.length - 6)}</span>` : r.requirements.length ? chips("r", r.requirements) : "";
+    return `<li class="route-row${S.sel.summary?.startsWith(`route:${i}`) && routeOf(S.sel.summary)?.i === i ? " sel" : ""}" data-sel="route:${i}" data-act="sel"><button class="route-t" data-act="route-open" data-route="${i}" aria-expanded="${FLOW.route === i}">${prose(r.title)}</button>${r.kind === "states" ? `<span class="tag neutral">${esc(L("p.flow.states"))}</span>` : ""}<span class="muted small">${esc(P("p.count.steps", r.steps.length))}</span><span class="muted small">${esc(L("p.flow.tested-of", n(routeEvidence(r).tested.length), n(routeEvidence(r).items.length)))}</span>${reqs}</li>${FLOW.route === i ? `<li class="route-flow">${flowCard(i)}</li>` : ""}`;
+  };
+  const skillIdx = D.routes.map((r, i) => r.lanes ? i : -1).filter((i) => i >= 0);
+  const codeIdx = D.routes.map((r, i) => !r.lanes ? i : -1).filter((i) => i >= 0);
+  if (skillIdx.length && codeIdx.length) {
+    return `<li class="route-grp">${esc(L("p.routes.skill"))} <span class="count">${n(skillIdx.length)}</span></li>${skillIdx.map((i) => row(D.routes[i], i)).join("")}<li class="route-grp">${esc(L("p.routes.code"))} <span class="count">${n(codeIdx.length)}</span></li>${codeIdx.map((i) => row(D.routes[i], i)).join("")}`;
+  }
+  return D.routes.map(row).join("");
 }
 function renderRoutes() {
   const ul = $("#sum-routes"); if (!ul) return;
   ul.innerHTML = routesHtml();
-  if (FLOW.route !== null && flowView(FLOW.route) === "flow") drawFlow(FLOW.route);
+  const picker = $("#sum-route-picker"); if (picker) picker.value = FLOW.route ?? "";
+  if (FLOW.route !== null && drawn(FLOW.route)) drawFlow(FLOW.route);
 }
 // A route selected, or a step or link of it: its flow opens, and stays open while its parts are walked.
 function syncFlow(sel) {
   const p = routeOf(sel);
+  $$("#sum-matrix .mx-step").forEach((el) => el.setAttribute("aria-current", String(sel === `route:${el.dataset.route}:s:${el.dataset.k}`)));
   if (p && FLOW.route !== p.i) { FLOW.route = p.i; return renderRoutes(); }
   if (FLOW.route === null) return;
-  const card = $(`#flow-${FLOW.route}`); if (!card) return renderRoutes();
+  const card = $(`#flow-${FLOW.route}`); if (!card || card.dataset.view !== flowView(FLOW.route)) return renderRoutes();
+  if (card.dataset.view === "phases") {
+    const active = selectedPhase(FLOW.route), contents = $(".phase-contents", card);
+    if (contents.dataset.phase !== String(active ?? "")) {
+      contents.dataset.phase = active ?? "";
+      contents.innerHTML = phaseContents(FLOW.route, active);
+      $(".phase-detail", card).hidden = active === null;
+      $$("[data-act=flow-phase]", card).forEach((el) => el.setAttribute("aria-expanded", String(+el.dataset.phase === active)));
+    }
+  }
   $$("[data-act=flow-step], [data-act=flow-link]", card).forEach((el) => {
     let current = el.dataset.act === "flow-step" ? sel === `route:${el.dataset.route}:s:${el.dataset.k}` : sel === `route:${el.dataset.route}:l:${el.dataset.j}`;
     if (!current && el.classList.contains("flow-lbl") && p?.kind === "l" && p.i === +el.dataset.route) {
@@ -914,7 +1167,9 @@ function excerptTable(fi, ranges, max, hit) {
     const rows = F[fi].hunks[hi].rows;
     for (let ri = s; ri <= e && shown < max; ri++, shown++) html += rowHtml(fi, rows[ri], hit && hit(rows[ri]) ? "hit" : "", false);
   });
-  return { html: `<table class="diff">${COLS}<tbody>${html}</tbody></table>`, shown, total };
+  // an excerpt keeps each line of code whole and scrolls sideways inside its frame, however narrow the column; a line of
+  // prose wraps, since its words are what is read
+  return { html: `<div class="ex-code${isProseFile(F[fi]) ? " wrap" : ""}"><table class="diff">${COLS}<tbody>${html}</tbody></table></div>`, shown, total };
 }
 function excerptHtml(bid) {
   const b = blk(bid);
@@ -923,7 +1178,7 @@ function excerptHtml(bid) {
   const key = "ex" + bid, t = excerptTable(b.file, ranges, S.more[key] ? 1e9 : 24);
   return `<div class="excerpt" data-ex="${bid}"><div class="ex-h">${chip("b", bid)}<span class="ex-path">${pathHtml(b.path)} <span class="muted">${esc(b.where)}</span></span>${verdictTag(b.verdict)}</div>
     ${b.does ? `<div class="ex-does">${prose(b.does)}</div>` : ""}${b.whole ? `<div class="ex-whole"><span class="lbl">${esc(L("whole"))}</span>${prose(b.whole)}</div>` : ""}${t.html}
-    <div class="ex-more">${t.shown < t.total ? `<button class="btn sm quiet" data-act="more" data-more="${esc(key)}">${esc(P("p.more.lines", t.total))}</button>` : ""}<button class="btn sm quiet" data-go="b:${bid}">${esc(L("p.show-in-code"))}</button><button class="btn sm quiet" data-act="copy-block" data-b="${bid}">${esc(L("p.copy"))}</button></div></div>`;
+    <div class="ex-more">${t.shown < t.total ? `<button class="btn sm quiet" data-act="more" data-more="${esc(key)}">${esc(P("p.more.lines", t.total))}</button>` : ""}<button class="btn sm quiet" data-go="b:${bid}">${esc(L("p.show-in-diff"))}</button><button class="btn sm quiet" data-act="copy-block" data-b="${bid}">${esc(L("p.copy"))}</button></div></div>`;
 }
 function placeExcerpt(place, row) {
   if (!place) return "";
@@ -932,11 +1187,11 @@ function placeExcerpt(place, row) {
   const hit = (r) => { const v = place.base ? r[1] : r[2]; return v >= place.line && v <= place.end && r[0] !== (place.base ? 1 : 2); };
   const t = excerptTable(row.fi, ranges, 40, hit), lk = lkOf(row.fi, row.row);
   return `<div class="excerpt"><div class="ex-h"><span class="ex-path">${pathHtml(F[row.fi].path)}<span class="muted">:${place.line}${place.end !== place.line ? "–" + place.end : ""}${place.base ? " " + esc(L("p.place.base")) : ""}</span></span>${row.row[3] ? chip("b", row.row[3]) : ""}</div>${t.html}
-    <div class="ex-more"><button class="btn sm quiet" data-act="goline" data-lk="${lk}">${esc(L("p.show-in-code"))}</button><button class="btn sm quiet" data-act="copy-text" data-copy="${esc(refText(row.fi, place.base ? "-" : "+", place.line, place.end))}">${esc(L("p.copy"))}</button></div></div>`;
+    <div class="ex-more"><button class="btn sm quiet" data-act="goline" data-lk="${lk}">${esc(L("p.show-in-diff"))}</button><button class="btn sm quiet" data-act="copy-text" data-copy="${esc(refText(row.fi, place.base ? "-" : "+", place.line, place.end))}">${esc(L("p.copy"))}</button></div></div>`;
 }
 function excerptList(ids, key, first = 3) {
   if (!ids.length) return `<p class="muted">${esc(L("p.no-block"))}</p>`;
-  const sorted = [...ids].sort((a, b) => (blk(a).verdict === "keep") - (blk(b).verdict === "keep") || ORDER.indexOf(blk(a)) - ORDER.indexOf(blk(b)));
+  const sorted = [...ids].sort((a, b) => !attn(blk(a)) - !attn(blk(b)) || ORDER.indexOf(blk(a)) - ORDER.indexOf(blk(b)));
   const shown = S.more[key] ? sorted : sorted.slice(0, first);
   return shown.map((id) => excerptHtml(id)).join("") + (sorted.length > shown.length ? `<button class="btn sm" data-act="more" data-more="${esc(key)}">${esc(P("p.more.blocks", sorted.length - shown.length))}</button>` : "");
 }
@@ -944,7 +1199,7 @@ function excerptList(ids, key, first = 3) {
 // by unit, one line each, those that need attention first. A row opens its excerpt in place, one at a time, so the
 // requirement stays in view; a route's step whose block does not serve the requirement itself is shown aside.
 function codeMap(r) {
-  const key = "req" + r.id, mine = new Set(r.blocks), seen = new Set(), attention = (id) => blk(id).verdict !== "keep";
+  const key = "req" + r.id, mine = new Set(r.blocks), seen = new Set(), attention = (id) => attn(blk(id));
   const at = (id) => { const i = ORDER.indexOf(blk(id)); return i < 0 ? 1e9 : i; };
   const row = (id, text, step) => {
     const b = blk(id), open = S.cmap[key] === id;
@@ -982,8 +1237,8 @@ function pcExtra(anchor) {
   return saved + draft;
 }
 function refreshPc(anchor) { for (const el of $$(`[data-pcx="${CSS.escape(anchor)}"]`)) el.innerHTML = pcExtra(anchor); }
-function textBlockPc(v, item) {
-  let out = "", list = [], i = 0;
+function textBlockPc(v, item, start = 0) {
+  let out = "", list = [], i = start;
   const flush = () => { if (list.length) { out += `<ul class="bullets">${list.map(([t, a]) => pcWrap(a, `<span class="pf">${prose(t)}</span>`, "li")).join("")}</ul>`; list = []; } };
   for (const line of String(v ?? "").split("\n")) {
     if (/^\s*-\s+/.test(line)) list.push([line.replace(/^\s*-\s+/, ""), `${item}/paragraph.${i++}`]);
@@ -1048,14 +1303,14 @@ function choiceInner(c, where) {
   const type = several ? "checkbox" : "radio", group = several ? "group" : "radiogroup";
   let body = "";
   if (!opts.length) body = textField(c);
-  else if (where === "card") {
+  else if (where === "card" && opts.some((o) => o.sub)) {
     const name = `ch-${c.key}-${S.uid}`;
     body = `${several ? `<p class="muted small">${esc(L("p.choose-several"))}</p>` : ""}<div class="opts" role="${group}" aria-label="${esc(L("p.answer-to", c.label))}">${opts.map((o, i) => `<label class="opt${chosen(o) ? " on" : ""}"><input type="${type}" name="${esc(name)}" data-act="pick" data-key="${esc(c.key)}" data-opt="${esc(o.id)}"${chosen(o) ? " checked" : ""}><span class="ol">${prose(o.label)}${o.rec ? `<span class="rec-mark">${esc(L("p.recommended"))}</span>` : ""}</span><span class="key">${o.key ?? i + 1}</span>${o.sub ? `<span class="os">${prose(o.sub)}</span>` : ""}</label>`).join("")}
       ${several ? `<button type="button" class="opt opt-other${own ? " on" : ""}" aria-pressed="${own}" data-act="pick" data-key="${esc(c.key)}" data-opt=""><span></span><span class="ol">${esc(L("p.text.other"))}</span><span class="key">o</span></button>`
         : `<label class="opt${own ? " on" : ""}"><input type="radio" name="${esc(name)}" data-act="pick" data-key="${esc(c.key)}" data-opt=""${own ? " checked" : ""}><span class="ol">${esc(L("p.text.other"))}</span><span class="key">o</span></label>`}${other ? `<div class="opt-field">${textField(c)}</div>` : ""}</div>`;
   } else {
     const vertical = opts.some((o) => o.label.length > 40) || opts.length > 3;
-    body = `${several ? `<p class="muted small">${esc(L("p.choose-several"))}</p>` : ""}<div class="pills${vertical ? " vertical" : ""}" role="${group}" aria-label="${esc(L("p.answer-to", c.label))}">${opts.map((o, i) => `<button class="pill" role="${type}" aria-checked="${chosen(o)}" data-act="pick" data-key="${esc(c.key)}" data-opt="${esc(o.id)}"><span class="key">${o.key ?? i + 1}</span><span class="pt">${prose(o.label)}${vertical && o.sub ? `<span class="ps">${prose(o.sub)}</span>` : ""}</span></button>`).join("")}
+    body = `${several ? `<p class="muted small">${esc(L("p.choose-several"))}</p>` : ""}<div class="pills${vertical ? " vertical" : ""}" role="${group}" aria-label="${esc(L("p.answer-to", c.label))}">${opts.map((o, i) => `<button class="pill" role="${type}" aria-checked="${chosen(o)}" data-act="pick" data-key="${esc(c.key)}" data-opt="${esc(o.id)}"><span class="key">${o.key ?? i + 1}</span><span class="pt">${prose(o.label)}${o.rec ? `<span class="rec-mark">${esc(L("p.recommended"))}</span>` : ""}${vertical && o.sub ? `<span class="ps">${prose(o.sub)}</span>` : ""}</span></button>`).join("")}
       <button class="pill" ${several ? `aria-pressed="${own}"` : `role="radio" aria-checked="${own}"`} data-act="pick" data-key="${esc(c.key)}" data-opt=""><span class="key">o</span><span class="pt">${esc(L("p.other-short"))}</span></button></div>${other ? textField(c) : ""}`;
   }
   return zones + body + draftHtml(c) + deferred + (field === "defer" ? deferField(c) : "") + actions;
@@ -1065,10 +1320,10 @@ function cardHtml(c) {
   const r = c.ref, st = statusOf(c), sel = S.sel.decisions === "card:" + c.key, settled = st.state !== "open";
   let body = `<div class="card-head"><span class="card-id">${c.label}</span><span class="card-type">${esc(typeText(c))}</span><span class="status" data-status="${esc(c.key)}">${tagHtml(st)}</span></div>`;
   if (c.kind === "finding") {
-    body += `<p class="card-title">${prose(r.title)}</p><div class="card-at">${slashBreaks(r.at)}</div>${pcWrap(c.key + "/what", `<p class="card-text clamp pf" data-clamp>${prose(r.what)}</p>`)}`;
+    body += `<p class="card-title">${prose(r.title)}</p><div class="card-at">${slashBreaks(r.at)}</div>${pcWrap(c.key + "/what", `<p class="card-text pf">${prose(r.what)}</p>`)}`;
     body += pcWrap(c.key + "/fix", `<div class="card-fix"><b>${esc(L("p.fix.proposed"))}</b><span class="pf">${prose(r.fix)}</span></div>`);
   } else if (c.kind === "idea") {
-    body += `<p class="card-title">${prose(r.title)}</p>${r.at ? `<div class="card-at">${slashBreaks(r.at)}</div>` : ""}${pcWrap(c.key + "/text", `<p class="card-text clamp pf">${prose(r.text)}</p>`)}`;
+    body += `<p class="card-title">${prose(r.title)}</p>${r.at ? `<div class="card-at">${slashBreaks(r.at)}</div>` : ""}${pcWrap(c.key + "/text", `<p class="card-text pf">${prose(r.text)}</p>`)}`;
   } else {
     body += pcWrap(c.key + "/text", `<p class="card-title q pf">${prose(r.text)}</p>`) + `<div class="card-at">${slashBreaks(r.at)}</div>`;
     if (r.parent) body += `<p class="card-text small">${esc(L("p.applies-while"))} ${chip("q", r.parent.question)} ${esc(L("p.applies-with"))} ${r.parent.texts.map((v) => `<b>${prose(v)}</b>`).join(` ${esc(L("p.or"))} `)}.</p>`;
@@ -1079,8 +1334,7 @@ function cardHtml(c) {
   body += choiceHtml(c, "card");
   body += `<p class="leaving-note small">${esc(L("p.card.leaving"))}</p>`;
   const foot = [];
-  if (c.blocks.length) foot.push(`<span class="lbl">${esc(L("p.code"))}</span><span>${esc(P("p.count.blocks", c.blocks.length))}</span><button class="btn sm quiet" data-act="item-code" data-key="${esc(c.key)}">${esc(L("p.show-in-code"))}</button>`);
-  else if (c.placeBlock) foot.push(`<span class="lbl">${esc(L("p.at"))}</span>${chip("b", c.placeBlock)}`);
+  if (c.blocks.length) foot.push(`<span class="lbl">${esc(L("p.diff"))}</span><span>${esc(P("p.count.blocks", c.blocks.length))}</span><button class="btn sm quiet" data-act="item-diff" data-key="${esc(c.key)}">${esc(L("p.show-in-diff"))}</button>`);
   if (foot.length) body += `<div class="card-foot">${foot.join("")}</div>`;
   const compact = `<div class="compact"><span class="card-id">${c.label}</span><span class="ctitle">${prose(itemTitle(c))}</span><span class="answer" data-compact-answer="${esc(c.key)}">${esc(compactAnswer(st))}</span><span class="status" data-status="${esc(c.key)}">${tagHtml(st)}</span><button class="btn sm quiet" data-act="selcard" data-key="${esc(c.key)}">${esc(L("p.change"))}</button></div>`;
   return `<article class="card selectable${settled ? " settled" : ""}${sel ? " sel open-full" : ""}${r.parent ? " child" : ""}" id="card-${esc(c.key)}" data-card="${esc(c.key)}" data-sel="card:${esc(c.key)}" tabindex="-1" aria-label="${esc(`${c.label}: ${itemTitle(c).slice(0, 120)}`)}">${compact}<div class="full">${body}</div></article>`;
@@ -1094,7 +1348,7 @@ function pick(key, opt) {
   const c = itemByKey.get(key);
   if (!applicable(c)) return;
   // one variant taken is not the end of a choice of several: its block stays open in the code until the owner moves on
-  if (c.multiple && S.tab === "code" && S.cur?.key === key) S.code.doneOpen.add(S.cur.bid);
+  if (c.multiple && S.tab === "diff" && S.cur?.key === key) S.diff.doneOpen.add(S.cur.bid);
   if (opt) { setState(DR.choose(ITEMS, state, key, opt)); S.field[key] = null; }
   else S.field[key] = "other";
   afterChange(key, { structural: true, focusText: !opt });
@@ -1128,7 +1382,7 @@ function afterChange(key, { structural, focusText = false, focusReason = false }
   reconcileDecList(structural);
   invalidateWalk(); updateChrome(); updatePos();
   if (focusText || focusReason) {
-    const scope = S.tab === "code" ? $(`#note-${S.sel.code ?? ""}`) ?? document : $(`#card-${key}`) ?? document;
+    const scope = S.tab === "diff" ? $(`#note-${S.sel.diff ?? ""}`) ?? document : $(`#card-${key}`) ?? document;
     const t = $(`[data-choice="${key}"] textarea[data-act="${focusReason ? "reason" : "text"}"]`, scope) ?? $(`[data-choice="${key}"] textarea[data-act="${focusReason ? "reason" : "text"}"]`);
     t?.focus();
   }
@@ -1154,7 +1408,9 @@ function syncItem(key, structural) {
     box.innerHTML = choiceInner(c, box.dataset.where);
     if (had) $$("[data-act]", box).find((el) => el.dataset.act + "|" + (el.dataset.opt ?? "") === had)?.focus();
   }
-  if (S.rendered.code) refreshCodeFor(c);
+  // a decision opened again opens again a viewed file it sits in: the mark never hides it, whether Diff is drawn or not
+  if (isOpen(c)) for (const fi of new Set(c.blocks.map((id) => blk(id).file))) if (S.viewed.has(fi)) S.diff.collapsed.delete(fi);
+  if (S.rendered.diff) refreshDiffFor(c);
 }
 
 // ---------------------------------------------------------------- Summary
@@ -1175,18 +1431,18 @@ function reqStatus(r) {
   if (r.untested.length) notes.push(`<div class="req-note need"><b>${esc(L("p.req.no-test"))}</b>${chips("f", r.untested)}</div>`);
   return reqPrimary(r).html + notes.join("");
 }
+// The requirements' states in one line, those to confirm apart: an author's claim that fails is not the task failing.
 function reqLine() {
-  const c = { met: 0, fail: 0, unchecked: 0, permission: 0 };
-  for (const r of D.requirements) c[reqPrimary(r).key]++;
   const WORD = { met: "p.reqline.met", fail: "p.reqline.fail", unchecked: "p.reqline.unchecked", permission: "p.reqline.permission" };
-  const parts = Object.entries(c).filter(([, k]) => k).map(([kind, k]) => P(WORD[kind], k));
-  return `<b>${esc(P("p.reqline", D.requirements.length))}</b> <span>${esc(parts.join(" · "))}</span><a href="#summary-reqs" data-act="to-reqs" class="small">${esc(L("p.reqline.table"))}</a>`;
+  const words = (list) => { const c = { met: 0, fail: 0, unchecked: 0, permission: 0 }; for (const r of list) c[reqPrimary(r).key]++; return Object.entries(c).filter(([, k]) => k).map(([kind, k]) => P(WORD[kind], k)).join(" · "); };
+  const groups = reqGroups().map(([head, list]) => `<span class="rq">${head ? `<span class="muted">${esc(head)}</span> ` : ""}${esc(words(list))}</span>`).join("");
+  return `<b>${esc(P("p.reqline", D.requirements.length))}</b>${groups}<a href="#summary-reqs" data-act="to-reqs" class="small">${esc(L("p.reqline.table"))}</a>`;
 }
 const summaryProgress = () => { const p = progress(); return `${p.choices ? `<b>${esc(L("p.progress.of", n(p.decided), n(p.choices)))}</b>` : ""}<span>${esc([p.choices && L("p.progress.decided"), requestWords(p), p.deferred && P("p.count.deferred", p.deferred)].filter(Boolean).join(" · "))}</span>`; };
 function firstOpenItem() { return REVIEW_ORDER.find(isOpen); }
 function startReview() {
   const c = firstOpenItem();
-  if (!c) return toast(L("p.start.none"));
+  if (!c) return openExport();
   goCard(c.key, { focus: true });
 }
 function summaryHtml() {
@@ -1194,25 +1450,34 @@ function summaryHtml() {
   const notChecked = [...D.coverageStructured.filter((x) => x.kind === "not_checked").map((x) => `<li>${prose(x.text)} ${srcList(x.sources)}</li>`),
     ...D.requirements.filter((r) => r.not_checked).map((r) => `<li>${chip("r", r.id)} ${prose(r.not_checked)}</li>`)];
   const requests = ITEMS.filter(isRequest);
-  const status = [c.addedFiles && P("p.count.new", c.addedFiles), c.removedFiles && P("p.count.deleted", c.removedFiles)].filter(Boolean).join(" · ");
-  return `<div class="statrow">
-      <div class="stat"><b>${esc(P("p.count.files", c.files))}</b>${status ? `<span>${esc(status)}</span>` : ""}</div>
-      <div class="stat"><b><span class="add">+${n(c.lines.added)}</span> <span class="del">−${n(c.lines.removed)}</span></b><span>${esc(L("p.lines"))}</span></div>
-      <div class="stat"><b>${esc(P("p.count.blocks", c.blocks))}</b>${shareBar(shares)}<div class="legend">${["keep", "fix", "remove", "question"].map((k) => `<span><i class="s-${k}"></i>${esc(L("p.verdict.reviewer"))} ${esc(verdictWord(k))} ${esc(L("p.legend", P("p.count.blocks", c.verdicts[k] ?? 0), P("p.count.lines-n", shares[k])))}</span>`).join("")}</div><p class="muted small">${esc(L("p.legend.note"))}</p></div>
-      <div class="cta"><div class="stat" id="sum-progress">${summaryProgress()}</div><button class="btn primary" id="start-btn" data-act="start">${esc(L("p.start"))}</button></div>
+  const verdicts = ["keep", "fix", "remove", "question"].filter((k) => c.verdicts[k]);
+  const [lead, ...rest] = D.verdict.trimStart().split("\n");
+  const recommendation = `<div class="rec"><h3>${esc(L("recommendation"))}</h3>${pcWrap("recommendation/text", `<p class="pf">${prose(D.recommendation)}</p>`)}
+    ${D.steps.length ? `<ol class="steps">${D.steps.map((s, i) => `<li data-sel="step:${i}" data-act="sel" tabindex="0">${pcWrap(`step.${i + 1}/text`, `<span><span class="pf">${prose(s.text)}</span>${s.findings.length ? ` ${chips("f", s.findings)}` : ""}</span>`)}</li>`).join("")}</ol>` : ""}</div>`;
+  const glance = `<div class="glance">
       <div class="reqline">${reqLine()}</div>
+      <div class="lines-by"><span class="lb-label">${esc(L("p.lines-by"))}</span>${shareBar(shares)}<div class="legend">${verdicts.map((k) => `<span><i class="s-${k}"></i>${esc(verdictWord(k))} ${esc(L("p.legend", P("p.count.blocks", c.verdicts[k]), P("p.count.lines-n", shares[k])))}</span>`).join("")}</div></div>
     </div>
+    `;
+  const matrix = matrixHtml();
+  const picker = `<label class="phase-picker" for="sum-route-picker"><span>${esc(L("p.route"))}</span><select id="sum-route-picker" data-act="summary-route">
+    <option value=""${FLOW.route === null ? " selected" : ""}>${esc(L("p.phase.choose-route"))}</option>
+    ${D.routes.map((r, i) => `<option value="${i}"${i === FLOW.route ? " selected" : ""}>${esc(r.title)}</option>`).join("")}</select></label>`;
+  const routes = D.routes.length ? `<div class="section-h" id="summary-routes"><h2>${esc(L("routes"))}</h2>${PHASED_SUMMARY ? picker : `<span class="muted">${esc(L("p.routes.note"))}</span>`}</div>
+    ${PHASED_SUMMARY ? "" : matrix}<ul class="routes" id="sum-routes">${routesHtml()}</ul>
+    ${PHASED_SUMMARY && matrix ? `<details class="phase-matrix"><summary>${esc(L("p.matrix.title"))}</summary>${matrix}</details>` : ""}${removedRoutesHtml()}` : "";
+  return `<section class="verdict-block">
     <div class="section-h"><h2>${esc(L("verdict"))}</h2></div>
-    ${textBlockPc(D.verdict, "verdict")}
-    <div class="rec"><h3>${esc(L("recommendation"))}</h3>${pcWrap("recommendation/text", `<p class="pf">${prose(D.recommendation)}</p>`)}
-      ${D.steps.length ? `<ol class="steps">${D.steps.map((s, i) => `<li data-sel="step:${i}" data-act="sel" tabindex="0">${pcWrap(`step.${i + 1}/text`, `<span><span class="pf">${prose(s.text)}</span>${s.findings.length ? ` ${chips("f", s.findings)}` : ""}</span>`)}</li>`).join("")}</ol>` : ""}</div>
-    ${D.routes.length ? `<div class="section-h" id="summary-routes"><h2>${esc(L("routes"))}</h2><span class="muted">${esc(L("p.routes.note"))}</span></div>
-    <ul class="routes" id="sum-routes">${routesHtml()}</ul>` : ""}${groundHtml()}
+    ${PHASED_SUMMARY ? `${textBlockPc(lead, "verdict")}<details class="phase-verdict"><summary>${esc(L("p.phase.verdict-more"))}</summary>${textBlockPc(rest.join("\n"), "verdict", 1)}${recommendation}</details>` : `${textBlockPc(D.verdict, "verdict")}${recommendation}`}
+    <div class="next"><button class="btn primary" id="start-btn" data-act="start">${esc(L("p.start"))}</button><div class="stat" id="sum-progress">${summaryProgress()}</div></div>
+    </section>
+    ${PHASED_SUMMARY ? routes + glance : glance + routes}
+    ${D.skillComparison?.routes.filter((route) => route.currentRoute === null).map((route) => skillComparisonHtml(D.skillComparison, route, L, esc, witnessesHtml, true)).join("") ?? ""}${groundHtml()}
     <div class="section-h" id="summary-reqs"><h2>${esc(L("requirements"))}</h2><span class="muted">${esc(L("p.req.note"))}</span></div>
-    <table class="tbl"><thead><tr><th>#</th><th>${esc(L("requirement"))}</th><th>${esc(L("status"))}</th><th class="num">${esc(L("p.code"))}</th></tr></thead><tbody>
+    ${PHASED_SUMMARY ? '<div class="tbl-scroll">' : ""}<table class="tbl"><thead><tr><th>#</th><th>${esc(L("requirement"))}</th><th>${esc(L("status"))}</th><th class="num">${esc(L("p.diff"))}</th></tr></thead><tbody>
     ${reqGroups().map(([head, list]) => (head ? `<tr class="grp"><th colspan="4">${esc(head)} <span class="muted">${n(list.length)}</span></th></tr>` : "") + list.map((r) => `<tr class="selectable" data-sel="req:${esc(r.id)}" data-act="sel" tabindex="0"><td class="id">R${esc(r.id)}</td><td>${prose(r.text)}<div class="why"><b>${esc(L("source"))}</b>${esc(L("source." + r.source))}${r.sources.length ? ` · <span class="srcs">${srcItems(r.sources)}</span>` : ""}</div>${!r.established && askedIn(r.id).length ? `<div class="why"><b>${esc(L("p.req.asked-in"))}</b>${chips("q", askedIn(r.id))}</div>` : ""}${r.doubt ? `<div class="why"><b>${esc(L("p.req.doubt"))}</b>${prose(r.doubt)}</div>` : ""}</td><td class="req-status">${reqStatus(r)}</td>
-      <td class="num">${r.blocks.length ? `<button class="linkbtn nowrap" data-act="req-code" data-req="${esc(r.id)}" title="${esc(L("p.req.code-title", r.id))}">${esc(P("p.count.blocks", r.blocks.length))}</button>` : `<span class="muted small">${esc(L("p.req.none-linked"))}</span>`}</td></tr>`).join("")).join("")}
-    </tbody></table>
+      <td class="num">${r.blocks.length ? `<button class="linkbtn nowrap" data-act="req-diff" data-req="${esc(r.id)}" title="${esc(L("p.req.diff-title", r.id))}">${esc(P("p.count.blocks", r.blocks.length))}</button>` : `<span class="muted small">${esc(L("p.req.none-linked"))}</span>`}</td></tr>`).join("")).join("")}
+    </tbody></table>${PHASED_SUMMARY ? "</div>" : ""}
     <div class="section-h"><h2>${esc(L("p.limits"))}</h2><span class="muted">${esc(L("p.limits.note"))}</span></div>
     <div class="box">
       ${notChecked.length ? `<h3>${esc(L("coverage.not-checked"))}</h3><ul class="dash">${notChecked.join("")}</ul>` : ""}
@@ -1222,9 +1487,9 @@ function summaryHtml() {
     </div>`;
 }
 function renderSummary() {
-  $("#panel-summary").innerHTML = `<div class="frame"><div class="col">${summaryHtml()}</div><aside class="panel" id="ctx-summary" aria-label="${esc(L("p.context"))}"></aside></div>`;
+  $("#panel-summary").innerHTML = `<div class="frame${PHASED_SUMMARY ? " phase-summary" : ""}"><div class="col">${summaryHtml()}</div><aside class="panel" id="ctx-summary" aria-label="${esc(L("p.context"))}"></aside></div>`;
   renderPanel("summary");
-  if (FLOW.route !== null && flowView(FLOW.route) === "flow") drawFlow(FLOW.route);
+  if (FLOW.route !== null && drawn(FLOW.route)) drawFlow(FLOW.route);
 }
 // Where a requirement comes from decides whether it binds; the ones to confirm are listed apart, each with the questions that ask about it.
 const askedIn = (id) => D.questions.filter((q) => refsIn([q.context.flatMap((x) => x.sources), q.variants.flatMap((v) => v.consequences.flatMap((x) => x.sources)), q.recommendation?.sources ?? [], q.zones.flatMap((z) => z.sources)], "r").includes(id)).map((q) => q.id);
@@ -1267,19 +1532,19 @@ function summaryPanel(sel) {
       <div class="psec"><p class="muted small">${esc(L("p.summary.select"))}</p></div>`);
   }
   if (sel.startsWith("req:")) {
-    const r = reqById.get(sel.slice(4)), fs = [...new Set([...r.broken, ...r.untested])], attn = r.blocks.filter((id) => blk(id).verdict !== "keep").length;
+    const r = reqById.get(sel.slice(4)), fs = [...new Set([...r.broken, ...r.untested])], need = r.blocks.filter((id) => attn(blk(id))).length;
     return panelWrap(esc(`${L("requirement")} R${r.id} · ${L("source." + r.source)}${r.established ? "" : ` · ${L("req.to-confirm")}`}`), prose(r.text), `
       <div class="psec"><h3>${esc(L("p.req.stated"))}</h3><p>${srcItems(r.sources)}</p>${r.screens.map(screenBox).join("")}</div>
       ${fs.length ? `<div class="psec"><h3>${esc(L("findings"))}</h3>${fs.map((f) => miniItem(itemByKey.get("f" + f))).join("")}</div>` : ""}
       <div class="psec"><h3>${esc(L("p.related"))}</h3>${relations("r", r.id)}</div>
-      <div class="psec"><h3>${esc(L("p.code"))} · ${esc(P("p.count.blocks", r.blocks.length))}${attn ? ` · ${esc(P("p.count.attention", attn))}` : ""}${r.blocks.length ? `<button class="btn sm" data-act="req-code" data-req="${esc(r.id)}">${esc(L("p.show-in-code"))}</button>` : ""}</h3>${r.blocks.length ? codeMap(r) : `<p class="muted">${esc(L("p.no-block"))}</p>`}</div>`);
+      <div class="psec"><h3>${esc(L("p.diff"))} · ${esc(P("p.count.blocks", r.blocks.length))}${need ? ` · ${esc(P("p.count.attention", need))}` : ""}${r.blocks.length ? `<button class="btn sm" data-act="req-diff" data-req="${esc(r.id)}">${esc(L("p.show-in-diff"))}</button>` : ""}</h3>${r.blocks.length ? codeMap(r) : `<p class="muted">${esc(L("p.no-block"))}</p>`}</div>`);
   }
   if (sel.startsWith("route:")) return flowPanel(sel);
   if (sel.startsWith("step:")) {
     const i = +sel.slice(5), s = D.steps[i], ids = [...new Set(s.findings.flatMap((f) => itemByKey.get("f" + f)?.blocks ?? []))];
     return panelWrap(esc(L("p.rel.step", i + 1)), prose(s.text), `
       ${s.findings.length ? `<div class="psec"><h3>${esc(L("p.step.settles"))}</h3>${s.findings.map((f) => miniItem(itemByKey.get("f" + f))).join("")}</div>` : `<div class="psec"><p class="muted">${esc(L("p.step.none"))}</p></div>`}
-      ${ids.length ? `<div class="psec"><h3>${esc(L("p.code"))} · ${esc(P("p.count.blocks", ids.length))}</h3>${excerptList(ids, "step" + i)}</div>` : ""}`);
+      ${ids.length ? `<div class="psec"><h3>${esc(L("p.diff"))} · ${esc(P("p.count.blocks", ids.length))}</h3>${excerptList(ids, "step" + i)}</div>` : ""}`);
   }
   return "";
 }
@@ -1300,26 +1565,31 @@ const DEC_TABS = [
   // done as decisions.mjs counts it: an answered request is here too, under its «Answered» tag
   { id: "done", label: L("p.sub.done"), test: (c) => DR.done(ITEMS, state, c.key) },
 ];
+// A sub-tab's number is the cards it lists; a group heading in All counts its open cards apart.
 function subCount(t) {
   if (t.id === "comments") return comments().length + D.replies.length;
-  const list = ITEMS.filter(t.test);
-  return ["deferred", "done"].includes(t.id) ? list.length : list.filter(isOpen).length;
+  return ITEMS.filter(t.test).length;
 }
 function renderDecisions() {
   $("#panel-decisions").innerHTML = `<div class="frame"><div class="col">
-    <div class="seg" role="tablist" aria-label="${esc(L("p.sub.label"))}" id="dec-seg">${DEC_TABS.map((t) => `<button role="tab" data-act="dsub" data-sub="${t.id}" aria-selected="${S.sub.decisions === t.id}"><span>${esc(t.label)}</span><span class="count" data-subcount="${t.id}"></span></button>`).join("")}</div>
+    <div class="dec-bar"><div class="seg" role="tablist" aria-label="${esc(L("p.sub.label"))}" id="dec-seg">${DEC_TABS.map((t) => `<button role="tab" data-act="dsub" data-sub="${t.id}" aria-selected="${S.sub.decisions === t.id}"><span>${esc(t.label)}</span><span class="count" data-subcount="${t.id}"></span></button>`).join("")}</div><span class="dec-pos" id="dec-pos" aria-live="polite"></span></div>
     <p class="muted small" id="dec-note"></p>
     <div id="dec-list"></div></div><aside class="panel" id="ctx-decisions" aria-label="${esc(L("p.context"))}"></aside></div>`;
+  syncDbar(); new ResizeObserver(syncDbar).observe($(".dec-bar"));
   renderDecList();
-  if (!S.sel.decisions) { const first = $$("#dec-list .card").find((el) => isOpen(itemByKey.get(el.dataset.card))); if (first) { S.sel.decisions = "card:" + first.dataset.card; first.classList.add("sel", "open-full"); } }
+  if (!S.sel.decisions) { const first = $$("#dec-list .card").find((el) => isOpen(itemByKey.get(el.dataset.card))); if (first) { S.sel.decisions = "card:" + first.dataset.card; first.classList.add("sel", "open-full"); decPos(); } }
   renderPanel("decisions");
 }
 // Every count of Decisions — the sub-tabs, the group headings of All and the note — is written here, from subCount.
 function updateSubCounts() {
   for (const t of DEC_TABS) {
     const k = subCount(t), el = $(`[data-subcount="${t.id}"]`), heading = $(`[data-groupcount="${t.id}"]`);
-    if (el) { el.textContent = n(k); el.title = t.id === "comments" ? P("p.count.comments", k) : ["deferred", "done"].includes(t.id) ? P("p.count.items", k) : P("p.count.open", k); }
-    if (heading) heading.textContent = P("p.count.open", k);
+    if (el) {
+      const count = t.id === "comments" ? P("p.count.comments", k) : P("p.count.items", k);
+      el.textContent = n(k); el.title = count; el.parentElement.setAttribute("aria-label", `${t.label}: ${count}`);
+      el.parentElement.classList.toggle("empty", !k);
+    }
+    if (heading) heading.textContent = P("p.count.open", ITEMS.filter(t.test).filter(isOpen).length);
   }
   const p = progress(), el = $("#dec-note");
   const parts = [P("p.count.open", p.open), P("p.count.decided", p.decided), p.answered && P("p.count.answered", p.answered), p.deferred && P("p.count.deferred", p.deferred)].filter(Boolean).join(" · ");
@@ -1338,7 +1608,14 @@ function renderDecList() {
       : `<div class="empty"><strong>${esc(L("p.empty"))}</strong>${esc(L(sub.id === "done" ? "p.empty.done" : sub.id === "deferred" ? "p.empty.deferred" : "p.empty.none"))}</div>`;
   }
   $("#dec-list").innerHTML = html;
-  updateSubCounts();
+  updateSubCounts(); decPos();
+}
+// Where the selected card stands among the cards listed, as Diff says where its decision stands in the walk.
+function decPos() {
+  const el = $("#dec-pos"); if (!el) return;
+  const cards = $$("#dec-list .card"), i = cards.findIndex((c) => "card:" + c.dataset.card === S.sel.decisions);
+  el.innerHTML = i < 0 ? "" : L("p.pos.decision", `<b>${n(i + 1)}</b>`, `<b>${n(cards.length)}</b>`);
+  syncDbar();
 }
 // After the list changes, the selection, the panel, the URL and the next key agree with it: a card the list no
 // longer shows is no longer selected.
@@ -1377,7 +1654,7 @@ function commentsListHtml() {
   return `<div class="box cmt-list">${list.map((x) => {
     if (x.kind === "line") {
       const row = rowOfLk(x.lk), b = row?.row[3] ? blk(row.row[3]) : null, hint = notAnswerHint(x.lk);
-      return `<div class="cmt"><div class="where">${esc(placeWords(x.c))}${b ? ` · ${chip("b", b.id)}` : ""}<button class="btn sm quiet" data-act="goline" data-lk="${x.lk}">${esc(L("p.show-in-code"))}</button></div>${quoteHtml(x.c)}<div class="txt">${esc(x.c.text)}</div>${hint ? `<div class="hint">${esc(hint)}</div>` : ""}</div>`;
+      return `<div class="cmt"><div class="where">${esc(placeWords(x.c))}${b ? ` · ${chip("b", b.id)}` : ""}<button class="btn sm quiet" data-act="goline" data-lk="${x.lk}">${esc(L("p.show-in-diff"))}</button></div>${quoteHtml(x.c)}<div class="txt">${esc(x.c.text)}</div>${hint ? `<div class="hint">${esc(hint)}</div>` : ""}</div>`;
     }
     return `<div class="cmt"><div class="where">${esc(anchorLabel(x.anchor))}<button class="btn sm quiet" data-act="goanchor" data-anchor="${esc(x.anchor)}">${esc(L("p.show-it"))}</button></div>${quoteHtml(x.c)}<div class="txt">${esc(x.c.text)}</div></div>`;
   }).join("")}</div><p class="muted small gap-top">${esc(L("p.comments.note"))}</p>${repliesHtml()}`;
@@ -1399,38 +1676,38 @@ function decisionsPanel(sel) {
     if (r.zones.length) body += `<div class="psec"><h3>${esc(L("p.zone-sources"))}</h3><ul class="plain">${r.zones.map((z) => `<li>${prose(z.text)} ${srcList(z.sources)}</li>`).join("")}</ul></div>`;
   }
   if (c.type !== "i") body += `<div class="psec"><h3>${esc(L("p.related"))}</h3>${relations(c.type, r.id)}</div>`;
-  if (c.blocks.length) body += `<div class="psec"><h3>${esc(L("p.code"))} · ${esc(P("p.count.blocks", c.blocks.length))}<button class="btn sm" data-act="item-code" data-key="${esc(c.key)}">${esc(L("p.show-in-code"))}</button></h3>${excerptList(c.blocks, "card" + c.key)}</div>`;
+  if (c.blocks.length) body += `<div class="psec"><h3>${esc(L("p.diff"))} · ${esc(P("p.count.blocks", c.blocks.length))}<button class="btn sm" data-act="item-diff" data-key="${esc(c.key)}">${esc(L("p.show-in-diff"))}</button></h3>${excerptList(c.blocks, "card" + c.key)}</div>`;
   return panelWrap(esc(typeText(c)), esc(L("p.context-for", c.label)), body);
 }
 
-// ---------------------------------------------------------------- Code: filters, the walk, layout
+// ---------------------------------------------------------------- Diff: filters, the walk, layout
 const PURPOSE_LABEL = Object.fromEntries(D.purposes.map((p) => [p, L("purpose." + p)]));
-const allPurposes = () => S.code.purposes.size === D.purposes.length;
+const allPurposes = () => S.diff.purposes.size === D.purposes.length;
 // the check's two warnings about kept code, as sets the code view can filter by
 const SETS = {
   assumed: { label: L("p.set.assumed"), warn: "p.warn.assumed", ids: new Set(D.unasked.assumed) },
   unlinked: { label: L("p.set.unlinked"), warn: "p.warn.unlinked", ids: new Set(D.unasked.unlinked) },
   carried: { label: L("p.set.carried"), warn: "p.warn.carried", ids: new Set(D.carried) },
 };
-const inFilters = (b) => S.code.purposes.has(b.purpose) && (!S.code.req || b.serves.includes(S.code.req)) && (!S.code.unit || b.unit === S.code.unit) && (!S.code.set || SETS[S.code.set].ids.has(b.id));
-const isDone = (b) => b.verdict !== "keep" && !blockOpen(b) && !S.code.doneOpen.has(b.id);
-const inFocus = (b) => inFilters(b) && (S.code.mode === "all" || (b.verdict !== "keep" && !isDone(b)));
-const filtered = () => S.code.mode === "attention" || S.code.req || S.code.unit || S.code.set || !allPurposes();
+const inFilters = (b) => S.diff.purposes.has(b.purpose) && (!S.diff.req || b.serves.includes(S.diff.req)) && (!S.diff.unit || b.unit === S.diff.unit) && (!S.diff.set || SETS[S.diff.set].ids.has(b.id));
+const isDone = (b) => attn(b) && !blockOpen(b) && !S.diff.doneOpen.has(b.id);
+const inFocus = (b) => inFilters(b) && (S.diff.mode === "all" || (attn(b) && !isDone(b)));
+const filtered = () => S.diff.mode === "attention" || S.diff.req || S.diff.unit || S.diff.set || !allPurposes();
 function fileMatches(fi) {
   const f = F[fi];
-  if (S.code.q && !f.path.toLowerCase().includes(S.code.q.toLowerCase())) return false;
-  return S.code.purposes.has(f.purpose) || fileBlocks[fi].some((b) => S.code.purposes.has(b.purpose));
+  if (S.diff.q && !f.path.toLowerCase().includes(S.diff.q.toLowerCase())) return false;
+  return S.diff.purposes.has(f.purpose) || fileBlocks[fi].some((b) => S.diff.purposes.has(b.purpose));
 }
 const hasComment = (fi) => [...LC.keys()].some((k) => k.startsWith(fi + ":")) || (S.lcEdit && S.lcEdit.startsWith(fi + ":"));
-const showsWhole = (fi) => S.code.whole.has(fi) || (!filtered()) || (S.code.pinned.has(fi) && !fileBlocks[fi].some((b) => inFocus(b) || (b.verdict !== "keep" && inFilters(b))));
+const showsWhole = (fi) => S.diff.whole.has(fi) || (!filtered()) || (S.diff.pinned.has(fi) && !fileBlocks[fi].some((b) => inFocus(b) || (attn(b) && inFilters(b))));
 function fileShown(fi) {
   if (!fileMatches(fi)) return false;
-  if (!filtered() || S.code.q) return true; // a name search shows every matching file, its kept code folded
-  return fileBlocks[fi].some((b) => inFocus(b) || (b.verdict !== "keep" && inFilters(b))) || hasComment(fi) || S.code.pinned.has(fi) || S.code.whole.has(fi);
+  if (!filtered() || S.diff.q) return true; // a name search shows every matching file, its kept code folded
+  return fileBlocks[fi].some((b) => inFocus(b) || (attn(b) && inFilters(b))) || hasComment(fi) || S.diff.pinned.has(fi) || S.diff.whole.has(fi);
 }
 // A file's items by state: open, decided, answered, deferred and not applicable each count apart.
 function fileAttn(fi) {
-  const items = [...new Set(fileBlocks[fi].filter((b) => b.verdict !== "keep").flatMap(blockItems))];
+  const items = [...new Set(fileBlocks[fi].flatMap(blockItems))];
   const by = { open: 0, decided: 0, answered: 0, deferred: 0, na: 0 };
   for (const c of items) by[statusOf(c).state]++;
   const openBlocks = fileBlocks[fi].filter(blockOpen);
@@ -1439,22 +1716,24 @@ function fileAttn(fi) {
 }
 const attnText = (a) => [a.open && L("p.file.open", n(a.open), P("p.count.of-decisions", a.total)), a.by.decided && P("p.count.decided", a.by.decided),
   a.by.answered && P("p.count.answered", a.by.answered), a.by.deferred && P("p.count.deferred", a.by.deferred), a.by.na && P("p.count.na", a.by.na)].filter(Boolean).join(" · ");
-// files in the diff's order: a file's index is its rank
-const fileOrder = () => F.map((_, fi) => fi);
 let WALK_CACHE = null;
 const invalidateWalk = () => { WALK_CACHE = null; WALK_F = null; };
+const compareBlocks = (a, b) => { const x = firstPos[a], y = firstPos[b]; return RANK[x[0]] - RANK[y[0]] || x[1] - y[1] || x[2] - y[2]; };
+const compareItemsInBlock = (bid, a, b) => {
+  const items = blockItems(blk(bid));
+  return items.findIndex((c) => c.key === a.key) - items.findIndex((c) => c.key === b.key);
+};
+const compareWalk = (a, b) => compareBlocks(a.blocks[0], b.blocks[0]) || compareItemsInBlock(a.blocks[0], a.c, b.c);
 // the walk: decisions with code, each with its blocks as positions; one unit for «open» everywhere
 function walkAll() {
   if (WALK_CACHE) return WALK_CACHE;
-  const pos = (bid) => firstPos[bid];
-  const cmp = (a, b) => { const x = pos(a), y = pos(b); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; };
-  const list = ITEMS.filter((c) => c.blocks.length && applicable(c)).map((c) => ({ c, blocks: c.blocks.filter((id) => firstPos[id]).sort(cmp) })).filter((x) => x.blocks.length);
-  list.sort((a, b) => cmp(a.blocks[0], b.blocks[0]));
+  const list = ITEMS.filter((c) => c.blocks.length && applicable(c)).map((c) => ({ c, blocks: c.blocks.filter((id) => firstPos[id]).sort(compareBlocks) })).filter((x) => x.blocks.length);
+  list.sort(compareWalk);
   return (WALK_CACHE = list);
 }
 // the walk under the current filters, cached until a decision or a filter changes
 let WALK_F = null;
-function walk() { return WALK_F ?? (WALK_F = walkAll().map((x) => ({ c: x.c, blocks: x.blocks.filter((id) => fileMatches(blk(id).file) && inFilters(blk(id))) })).filter((x) => x.blocks.length)); }
+function walk() { return WALK_F ?? (WALK_F = walkAll().map((x) => ({ c: x.c, blocks: x.blocks.filter((id) => fileMatches(blk(id).file) && inFilters(blk(id))) })).filter((x) => x.blocks.length).sort(compareWalk)); }
 // estimated heights account for wrapping: characters per line come from the code column's real width
 let CPL = 90;
 function measureCpl() {
@@ -1475,7 +1754,7 @@ function layoutFile(fi) {
     const rows = h.rows, len = rows.length, show = new Array(len).fill(whole), marks = new Map();
     for (let i = 0; i < len; i++) {
       const r = rows[i], b = r[3] ? blk(r[3]) : null;
-      if (b && r[0] && b.verdict !== "keep" && inFilters(b) && !noted.has(b.id) && !marks.has(i) && ![...marks.values()].includes(b.id)) marks.set(i, b.id);
+      if (b && r[0] && attn(b) && inFilters(b) && !noted.has(b.id) && !marks.has(i) && ![...marks.values()].includes(b.id)) marks.set(i, b.id);
       if (whole) continue;
       const focus = r[0] && b && inFocus(b), lk = lkOf(fi, r);
       if (focus || LC.has(lk) || S.lcEdit === lk) for (let j = Math.max(0, i - 3); j <= Math.min(len - 1, i + 3); j++) show[j] = true;
@@ -1486,14 +1765,14 @@ function layoutFile(fi) {
       if (show[i]) { push(i); i++; continue; }
       let j = i; while (j < len && !show[j] && (j === i || !marks.has(j))) j++;
       const id = `${fi}:${hi}:${i}`;
-      if (j - i < 4 || S.code.expanded.has(id)) for (let k = i; k < j; k++) push(k);
+      if (j - i < 4 || S.diff.expanded.has(id)) for (let k = i; k < j; k++) push(k);
       else { items.push({ t: "fold", parts: [{ id, hi, from: i, to: j }] }); lastChanged = 0; }
       i = j;
     }
     for (let k = len - 1; k >= 0; k--) if (rows[k][2] != null) { prevNew = rows[k][2]; break; }
     function push(ri) {
       const r = rows[ri], b = r[3] ? blk(r[3]) : null;
-      if (b && b.verdict !== "keep" && r[0] && noted.has(b.id) && lastChanged !== b.id && !isDone(b)) items.push({ t: "cont", b: b.id });
+      if (b && attn(b) && r[0] && noted.has(b.id) && lastChanged !== b.id && !isDone(b)) items.push({ t: "cont", b: b.id });
       if (r[0]) lastChanged = r[3];
       items.push({ t: "row", hi, ri, r });
       const lk = lkOf(fi, r);
@@ -1520,18 +1799,18 @@ function estimate(items) {
 }
 function foldText(fi, it) {
   const rows = it.parts.flatMap((p) => F[fi].hunks[p.hi].rows.slice(p.from, p.to)), ch = rows.filter((r) => r[0]);
-  const ids = [...new Set(ch.map((r) => r[3]).filter(Boolean))], kept = ids.every((id) => blk(id).verdict === "keep");
+  const ids = [...new Set(ch.map((r) => r[3]).filter(Boolean))], kept = ids.every((id) => !attn(blk(id)));
   const done = ids.filter((id) => isDone(blk(id))).length;
-  const what = !ch.length ? "p.fold.unchanged" : kept ? "p.fold.kept" : done === ids.filter((id) => blk(id).verdict !== "keep").length && done ? "p.fold.decided" : "p.fold.filtered";
+  const what = !ch.length ? "p.fold.unchanged" : kept ? "p.fold.kept" : done === ids.filter((id) => attn(blk(id))).length && done ? "p.fold.decided" : "p.fold.filtered";
   return { what: P(what, rows.length), hunks: it.parts.length > 1 ? P("p.fold.hunks", it.parts.length) : "", add: ch.filter((r) => r[0] === 1).length, del: ch.filter((r) => r[0] === 2).length, changed: ch.length, ids };
 }
 function foldLabel(t) {
   return `<span class="dots">⋯</span><span>${esc(t.what)}</span>${t.hunks ? `<span class="muted">· ${esc(t.hunks)}</span>` : ""}${t.changed ? `<span class="muted">+${t.add} −${t.del}</span>` : ""}${t.ids.length ? `<span class="fold-blocks">${t.ids.slice(0, 4).map((id) => "B" + id).join(", ")}${t.ids.length > 4 ? ` +${t.ids.length - 4}` : ""}</span>` : ""}<span class="fold-go muted">${esc(L("p.fold.expand"))}</span>`;
 }
 function noteHtml(b) {
-  const sel = S.sel.code === b.id, items = blockItems(b);
+  const sel = S.sel.diff === b.id, items = blockItems(b);
   return `<tr class="note-row v-${b.verdict}" data-b="${b.id}"><td colspan="3"><div class="note v-${b.verdict}${sel ? " sel" : ""}" data-b="${b.id}" id="note-${b.id}" tabindex="-1" role="group" aria-label="${esc(`B${b.id}, ${L("p.verdict.reviewer")} ${verdictWord(b.verdict)}. ${b.does}`)}">
-    <div class="note-top">${verdictTag(b.verdict)}<span class="bid">B${b.id}</span><span class="does" title="${esc(b.does)}">${prose(b.does)}</span><button class="btn sm quiet" data-act="copy-block" data-b="${b.id}" title="${esc(blockRef(b.id))}">${esc(L("p.copy"))}<span class="key">y</span></button>${S.code.doneOpen.has(b.id) && !blockOpen(b) ? `<button class="btn sm quiet" data-act="done-close" data-b="${b.id}">${esc(L("p.fold"))}</button>` : ""}</div>
+    <div class="note-top">${verdictTag(b.verdict)}<span class="bid">B${b.id}</span><span class="does" title="${esc(b.does)}">${prose(b.does)}</span><button class="btn sm quiet" data-act="copy-block" data-b="${b.id}" title="${esc(blockRef(b.id))}">${esc(L("p.copy"))}<span class="key">y</span></button>${S.diff.doneOpen.has(b.id) && !blockOpen(b) ? `<button class="btn sm quiet" data-act="done-close" data-b="${b.id}">${esc(L("p.fold"))}</button>` : ""}</div>
     ${b.whole ? `<div class="note-whole"><span class="lbl">${esc(L("whole"))}</span>${prose(b.whole)}</div>` : ""}
     ${items.map((c) => noteItem(c, b)).join("")}</div></td></tr>`;
 }
@@ -1545,21 +1824,22 @@ function moveAnswerTo(key, bid) {
 }
 function noteItem(c, b) {
   const r = c.ref, st = statusOf(c), w = walk().find((x) => x.c === c), pos = w ? w.blocks.indexOf(b.id) : -1;
+  const idea = c.kind === "idea" ? `<p class="ni-fix">${prose(r.text)} ${srcList(r.sources)}</p>` : "";
   // one answer covers every block of the item; under a filter, how many of them it shows is said apart
   const all = walkAll().find((x) => x.c === c)?.blocks.length ?? c.blocks.length, shown = w ? w.blocks.length : all;
   const posText = w && w.blocks.length > 1 ? `<span class="muted small nowrap">${esc(L("p.block-of", pos + 1, w.blocks.length))}</span>` : "";
   if (!answersHere(c, b)) {
     const opts = optionsOf(c);
     const hint = `${opts.length ? `${kbd("1")}–${kbd(String(opts.length))} ${esc(L("p.hint.choose"))} · ` : ""}${kbd("o")} ${esc(L(opts.length ? "p.hint.other" : "p.hint.answer"))} · ${kbd("d")} ${esc(L("p.hint.defer"))}`;
-    return `<div class="note-item" data-item="${esc(c.key)}"><div class="ni-head">${chip(c.type, r.id)}<span class="ni-title clamp1">${prose(itemTitle(c))}</span>${posText}<span class="status" data-status="${esc(c.key)}">${tagHtml(st)}</span></div><div class="answer-line" data-answer="${esc(c.key)}">${answerHtml(st)}</div><div class="pills"><button class="pill" data-act="answer-here" data-b="${b.id}" data-key="${esc(c.key)}">${esc(L("p.answer-here"))}</button><span class="muted small">${esc(P("p.one-answer", all))}${shown < all ? ` · ${esc(P("p.one-answer.shown", shown))}` : ""}</span><span class="key-hint small muted">${hint}</span></div></div>`;
+    return `<div class="note-item" data-item="${esc(c.key)}" tabindex="-1"><div class="ni-head">${chip(c.type, r.id)}<span class="ni-title clamp1">${prose(itemTitle(c))}</span>${posText}<span class="status" data-status="${esc(c.key)}">${tagHtml(st)}</span></div>${idea}<div class="answer-line" data-answer="${esc(c.key)}">${answerHtml(st)}</div><div class="pills"><button class="pill" data-act="answer-here" data-b="${b.id}" data-key="${esc(c.key)}">${esc(L("p.answer-here"))}</button><span class="muted small">${esc(P("p.one-answer", all))}${shown < all ? ` · ${esc(P("p.one-answer.shown", shown))}` : ""}</span><span class="key-hint small muted">${hint}</span></div></div>`;
   }
-  const sub = c.kind === "finding" ? `<b>${esc(L("fix"))}:</b> ${prose(r.fix)}` : c.kind === "decision" && r.recommendation ? `<b>${esc(L("p.recommendation"))}</b> ${recommendedTexts(r).length ? `<span class="rec-pick">${recommendedTexts(r).map((t) => prose(t)).join(" + ")}</span> — ` : ""}${prose(r.recommendation.text)}` : "";
-  if (st.state !== "open") return `<div class="note-item" data-item="${esc(c.key)}"><div class="ni-head">${chip(c.type, r.id)}<span class="ni-title">${prose(itemTitle(c))}</span>${posText}<span class="status" data-status="${esc(c.key)}">${tagHtml(st)}</span></div><div class="answer-line" data-answer="${esc(c.key)}">${answerHtml(st)}</div>${choiceHtml(c, "note")}</div>`;
-  return `<div class="note-item" data-item="${esc(c.key)}"><div class="ni-head">${chip(c.type, r.id)}<span class="ni-title clamp2">${prose(itemTitle(c))}</span>${posText}<span class="status" data-status="${esc(c.key)}">${tagHtml(st)}</span></div>
-    ${sub ? `<p class="ni-fix clamp">${sub}</p>` : ""}<div class="answer-line" data-answer="${esc(c.key)}">${answerHtml(st)}</div>${choiceHtml(c, "note")}</div>`;
+  const sub = c.kind === "finding" ? `<b>${esc(L("p.fix.proposed"))}:</b> ${prose(r.fix)}` : c.kind === "decision" && r.recommendation ? `<b>${esc(L("p.recommendation"))}</b> ${recommendedTexts(r).length ? `<span class="rec-pick">${recommendedTexts(r).map((t) => prose(t)).join(" + ")}</span> — ` : ""}${prose(r.recommendation.text)}` : "";
+  if (st.state !== "open") return `<div class="note-item" data-item="${esc(c.key)}" tabindex="-1"><div class="ni-head">${chip(c.type, r.id)}<span class="ni-title">${prose(itemTitle(c))}</span>${posText}<span class="status" data-status="${esc(c.key)}">${tagHtml(st)}</span></div>${idea}<div class="answer-line" data-answer="${esc(c.key)}">${answerHtml(st)}</div>${choiceHtml(c, "note")}</div>`;
+  return `<div class="note-item" data-item="${esc(c.key)}" tabindex="-1"><div class="ni-head">${chip(c.type, r.id)}<span class="ni-title clamp2">${prose(itemTitle(c))}</span>${posText}<span class="status" data-status="${esc(c.key)}">${tagHtml(st)}</span></div>
+    ${sub ? `<p class="ni-fix clamp">${sub}</p>` : ""}${idea}<div class="answer-line" data-answer="${esc(c.key)}">${answerHtml(st)}</div>${choiceHtml(c, "note")}</div>`;
 }
 function doneHtml(b) {
-  const sel = S.sel.code === b.id, items = blockItems(b), sts = items.map(statusOf);
+  const sel = S.sel.diff === b.id, items = blockItems(b), sts = items.map(statusOf);
   const ans = items.map((c, i) => { const st = sts[i]; return `${c.label}: ${st.state === "na" ? st.label : st.state === "deferred" ? L("p.toast.deferred", st.answer) : compactAnswer(st)}`; }).join(" · ");
   // one tag per state its items are in: an answered request never reads as decided
   const tags = [...new Map(sts.map((st) => [st.state, st])).values()];
@@ -1573,15 +1853,225 @@ function lcHtml(lk) {
   if (S.lcEdit === lk) return `<tr class="lc-row"><td colspan="3"><div class="lc"><div class="lc-h">${esc(L("p.lc.on", what))} ${hintHtml}</div>${quoteHtml(span)}<textarea id="lc-input" aria-label="${esc(L("p.lc.on", what))}" placeholder="${esc(L("p.lc.placeholder"))}">${esc(LC.get(lk)?.text ?? "")}</textarea><div class="lc-a"><button class="btn sm" data-act="lc-save" data-lk="${lk}">${esc(L("p.comment.save"))}</button><button class="btn sm quiet" data-act="lc-cancel">${esc(L("p.cancel"))}</button>${copyBtn}<span class="hint">${esc(L("p.saves", MOD))}</span></div></div></td></tr>`;
   return `<tr class="lc-row"><td colspan="3"><div class="lc"><div class="lc-h">${esc(L("p.lc.yours", what))} ${hintHtml}<button class="btn sm quiet" data-act="lc" data-lk="${lk}">${esc(L("p.edit"))}</button><button class="btn sm quiet" data-act="lc-del" data-lk="${lk}">${esc(L("p.delete"))}</button>${copyBtn}</div>${quoteHtml(span)}<div class="lc-t">${esc(LC.get(lk).text)}</div></div></td></tr>`;
 }
-function fileBodyHtml(fi, items) {
+// Plain source text of a diff row (strips highlighter markup and decodes HTML entities).
+const plainLine = (html) => String(html ?? "").replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+// A line of Markdown inline: code, bold and links, a link's target allowed one pair of parentheses; `fi` is the file
+// the line is in, which a relative link is resolved from.
+const mdInline = (raw, fi) => {
+  let out = "", at = 0;
+  for (const m of String(raw).matchAll(MD_LINK)) { out += mdText(raw.slice(at, m.index)) + mdLink(m[1], m[2], fi); at = m.index + m[0].length; }
+  return out + mdText(String(raw).slice(at));
+};
+const MD_LINK = /\[([^\]]+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)/g;
+const mdText = (raw) => esc(raw).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+function renderMd(lines, fi) {
+  let out = "", i = 0;
+  const fence = /^\s*```/, heading = /^\s*(#{1,6})\s+(.*)$/, bullet = /^\s*[-*]\s+/, numbered = /^\s*\d+\.\s+/;
+  const isSep = (l) => /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(l);
+  const isTable = (at) => lines[at].includes("|") && at + 1 < lines.length && isSep(lines[at + 1]);
+  const startsBlock = (l) => fence.test(l) || heading.test(l) || bullet.test(l) || numbered.test(l);
+  const isCont = (l) => l.trim() && /^\s+\S/.test(l) && !startsBlock(l);
+  const cells = (l) => l.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+  while (i < lines.length) {
+    const line = lines[i];
+    if (!line.trim()) { i++; continue; }
+    if (fence.test(line)) {
+      const buf = []; i++;
+      while (i < lines.length && !fence.test(lines[i])) buf.push(lines[i++]);
+      if (i < lines.length) i++;
+      out += `<pre class="pmd-pre"><code>${esc(buf.join("\n"))}</code></pre>`;
+      continue;
+    }
+    const hm = heading.exec(line);
+    if (hm) { const lv = Math.min(hm[1].length, 3); out += `<div class="pmd-h pmd-h-${lv}">${mdInline(hm[2], fi)}</div>`; i++; continue; }
+    if (isTable(i)) {
+      const head = cells(line); i += 2;
+      const body = [];
+      while (i < lines.length && lines[i].includes("|") && lines[i].trim()) body.push(cells(lines[i++]));
+      out += `<table class="pmd-tbl"><thead><tr>${head.map((c) => `<th>${mdInline(c, fi)}</th>`).join("")}</tr></thead><tbody>${body.map((r) => `<tr>${r.map((c) => `<td>${mdInline(c, fi)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+      continue;
+    }
+    if (bullet.test(line)) {
+      const items = [];
+      while (i < lines.length && bullet.test(lines[i])) {
+        let txt = lines[i++].replace(bullet, "");
+        while (i < lines.length && isCont(lines[i])) txt += " " + lines[i++].trim();
+        items.push(txt);
+      }
+      out += `<ul class="pmd-ul">${items.map((x) => `<li>${mdInline(x, fi)}</li>`).join("")}</ul>`;
+      continue;
+    }
+    if (numbered.test(line)) {
+      const start = +/^\s*(\d+)\./.exec(line)[1], items = [];
+      while (i < lines.length && numbered.test(lines[i])) {
+        let txt = lines[i++].replace(numbered, "");
+        while (i < lines.length && isCont(lines[i])) txt += " " + lines[i++].trim();
+        items.push(txt);
+      }
+      out += `<ol class="pmd-ol"${start > 1 ? ` start="${start}"` : ""}>${items.map((x) => `<li>${mdInline(x, fi)}</li>`).join("")}</ol>`;
+      continue;
+    }
+    const para = [lines[i++]];
+    while (i < lines.length && lines[i].trim() && !startsBlock(lines[i]) && !isTable(i)) para.push(lines[i++]);
+    out += `<p class="pmd-p">${mdInline(para.join(" "), fi)}</p>`;
+  }
+  return out;
+}
+// A Markdown link, resolved from its file's folder: to a file of the diff, a link that opens it at the heading or id its
+// fragment names, else at its first line; to the web, a link out; anything else stays text, marked as
+// outside the diff, its target shown.
+function mdLink(text, target, fi) {
+  const words = mdText(text);
+  if (/^https?:\/\//i.test(target)) return `<a class="pmd-a" href="${esc(target)}" rel="noopener">${words}</a>`;
+  const [file, fragment] = cut(target, "#"), from = fi === undefined ? "" : F[fi].path;
+  const to = file ? joinPath(splitPath(from)[0], file) : from, tf = fileByPath.get(to);
+  if (tf !== undefined) {
+    let key = fragment; try { key = decodeURIComponent(fragment); } catch { /* as written */ }
+    const line = (F[tf].anchors ?? {})[key.toLowerCase()] ?? (F[tf].anchors ?? {})[key] ?? F[tf].hunks.flatMap((h) => h.rows).find((r) => r[2] !== null)?.[2];
+    if (line) return `<a class="pmd-a" href="#diff/line/${tf}:+${line}">${words}</a>`;
+  }
+  return `<span class="pmd-link">${words} <span class="pmd-href">${esc(target)}</span> <span class="pmd-out">${esc(L("p.link.outside"))}</span></span>`;
+}
+// A relative path read from a folder, "." and ".." taken; a path from the root is the repository's.
+function joinPath(dir, rel) {
+  const parts = [];
+  for (const part of (rel.startsWith("/") ? rel : dir + rel).split("/")) { if (part === "..") parts.pop(); else if (part && part !== ".") parts.push(part); }
+  return parts.join("/");
+}
+function blockNoteInner(b) {
+  const sel = S.sel.diff === b.id, items = blockItems(b);
+  return `<div class="note v-${b.verdict}${sel ? " sel" : ""}" data-b="${b.id}" id="note-${b.id}" tabindex="-1" role="group" aria-label="${esc(`B${b.id}, ${L("p.verdict.reviewer")} ${verdictWord(b.verdict)}. ${b.does}`)}">
+    <div class="note-top">${verdictTag(b.verdict)}<span class="bid">B${b.id}</span><span class="does" title="${esc(b.does)}">${prose(b.does)}</span><button class="btn sm quiet" data-act="copy-block" data-b="${b.id}" title="${esc(blockRef(b.id))}">${esc(L("p.copy"))}<span class="key">y</span></button>${S.diff.doneOpen.has(b.id) && !blockOpen(b) ? `<button class="btn sm quiet" data-act="done-close" data-b="${b.id}">${esc(L("p.fold"))}</button>` : ""}</div>
+    ${b.whole ? `<div class="note-whole"><span class="lbl">${esc(L("whole"))}</span>${prose(b.whole)}</div>` : ""}
+    ${items.map((c) => noteItem(c, b)).join("")}</div>`;
+}
+// A file's segments, in the order of its lines: a run of changed rows of one block, which another block's row, a line no
+// block owns or the end of a hunk ends; a context row inside a run does not. A block with gaps is several segments.
+function segmentsOf(fi) {
   const out = [];
-  const att = (it) => it && it.t === "row" && it.r[0] && it.r[3] && blk(it.r[3]).verdict !== "keep" ? it.r[3] : 0;
+  for (const h of F[fi].hunks) {
+    let cur = null;
+    for (const r of h.rows) {
+      if (!r[0]) continue;
+      if (!r[3]) { cur = null; continue; }
+      if (!cur || cur.b !== r[3]) { cur = { b: r[3], rows: [] }; out.push(cur); }
+      cur.rows.push(r);
+    }
+  }
+  for (const seg of out) { const lines = seg.rows.map((r) => r[2] ?? r[1]); seg.from = lines[0]; seg.to = lines.at(-1); seg.first = out.find((x) => x.b === seg.b) === seg; }
+  return out;
+}
+// A file of Markdown read by meaning: its blocks carry the meanings their lines state.
+const hasMeanings = (fi) => isProseFile(F[fi]) && fileBlocks[fi].some((b) => b.meanings);
+// A meaning, as Diff and a step's panel list it: its place, its words and its address, and its lines on demand, each with
+// the actions of an excerpt; the lines are the diff's rows unless the record had to carry them.
+function meaningHtml(b, m) {
+  const id = `${b.id}.${m.n}`, open = S.meaningOpen.has(id), lines = `${splitPath(b.path)[1]}:${m.witnesses.map((w) => cutLast(w.at, ":")[1]).join(", ")}`;
+  return `<li class="meaning" data-m="${id}" data-first="${m.lines[0]}"><div class="m-head"><span class="m-id">B${id}</span><span class="m-text">${prose(m.text)}</span>
+    <span class="m-at mono small muted" title="${esc(m.witnesses.map((w) => w.at).join(", "))}">${esc(lines)}</span><button class="btn sm quiet m-tog" data-act="meaning" data-m="${id}" aria-expanded="${open}">${esc(L(open ? "p.meaning.hide" : "p.meaning.show"))}</button></div>
+    ${open ? `<div class="m-lines">${witnessesHtml("", m.witnesses.map((w) => ({ ...w, quote: w.quote ?? newLines(b.file, w.from, w.to) })), esc, (w) =>
+      `<div class="ex-more"><button class="btn sm quiet" data-act="goline" data-lk="${b.file}:+${w.from}">${esc(L("p.show-in-diff"))}</button><button class="btn sm quiet" data-act="copy-text" data-copy="${esc(refText(b.file, "+", w.from, w.to))}">${esc(L("p.copy"))}</button></div>`)}</div>` : ""}</li>`;
+}
+const meaningsList = (b, list) => `<ol class="plain meanings">${list.map((m) => meaningHtml(b, m)).join("")}</ol>`;
+// The lines a file's head side holds from one number to another, as text.
+const newLines = (fi, from, to) => F[fi].hunks.flatMap((h) => h.rows).filter((r) => r[0] !== 2 && r[2] >= from && r[2] <= to).map((r) => plainLine(r[4])).join("\n");
+// A Markdown file as prose, in the order of its lines: a segment of a block at a time, the first with the block's head,
+// what it does and its answer card, a later one with «B12 continues». Read by meaning, a segment lists the meanings
+// whose first line it holds, their lines on demand; as text, it renders its lines.
+function proseFileHtml(fi, items) {
+  const segs = segmentsOf(fi), byRow = new Map(segs.flatMap((seg) => seg.rows.map((r) => [r, seg]))), meaning = hasMeanings(fi) && !S.diff.mdText.has(fi);
+  const routeBadges = (bid) => D.routes.flatMap((r, ri) => r.steps.map((s, k) => s.block === bid ? `<button class="chip" data-act="flow-step" data-route="${ri}" data-k="${k}" title="${esc(r.title)}">${esc(r.title.split(/[:—–]/)[0].trim())} #${n(k + 1)}</button>` : "")).filter(Boolean).slice(0, 4).join("");
+  const seen = new Set(), parts = [];
+  for (const it of items) {
+    if (it.t === "fold") { const t = foldText(fi, it); parts.push(`<div class="pfold"><button data-act="unfold" data-fold="${it.parts.map((p) => p.id).join(",")}" data-f="${fi}" aria-label="${esc(L("p.fold.expand-what", t.what))}">${foldLabel(t)}</button></div>`); continue; }
+    if (it.t === "gap") { parts.push(`<div class="pgap muted small">⋯ ${esc(L("p.gap", it.from, it.to))}</div>`); continue; }
+    const seg = it.t === "row" ? byRow.get(it.r) : (it.t === "note" || it.t === "done") ? segs.find((x) => x.b === it.b) : null;
+    if (!seg || seen.has(seg)) continue;
+    seen.add(seg);
+    const b = blk(seg.b), sel = S.sel.diff === b.id, isAtt = attn(b), done = isDone(b);
+    const del = seg.rows.filter((r) => r[0] === 2).map((r) => plainLine(r[4])), add = seg.rows.filter((r) => r[0] === 1).map((r) => plainLine(r[4]));
+    const own = meaning ? (b.meanings ?? []).filter((m) => m.lines[0] >= seg.from && m.lines[0] <= seg.to) : [];
+    const body = `${del.length ? `<div class="pmd-del">${del.map((l) => `<div>− ${esc(l)}</div>`).join("")}</div>` : ""}${meaning ? (own.length ? meaningsList(b, own) : "") : `<div class="pmd">${renderMd(add, fi)}</div>`}`;
+    const head = seg.first ? `<div class="pb-head"><span class="bid">B${b.id}</span><span class="mono small muted">${esc(b.where)}</span>${verdictTag(b.verdict)}${b.serves.length ? chips("r", b.serves.slice(0, 4)) : ""}${routeBadges(b.id)}<button class="btn sm quiet pb-copy" data-act="copy-block" data-b="${b.id}" title="${esc(blockRef(b.id))}">${esc(L("p.copy"))}</button></div>${b.does ? `<div class="pb-does">${prose(b.does)}</div>` : ""}`
+      : `<div class="pb-head pb-cont"><span class="bid">${esc(L("p.continues", "B" + b.id))}</span><span class="mono small muted">${esc(seg.from === seg.to ? `+${seg.from}` : `+${seg.from}-${seg.to}`)}</span></div>`;
+    const card = !seg.first || !isAtt ? "" : done ? `<div class="done-line${sel ? " sel" : ""}" id="note-${b.id}" data-b="${b.id}" tabindex="-1" role="button" data-act="done-open">${verdictTag(b.verdict)}<span class="bid">B${b.id}</span><span class="muted small">${esc(L("p.fold.expand"))}</span></div>` : `<div class="pb-note">${blockNoteInner(b)}</div>`;
+    parts.push(`<article class="pblock v-${b.verdict}${sel ? " sel" : ""}${isAtt ? " attn" : ""}${seg.first ? "" : " resumed"}" data-b="${b.id}" data-from="${seg.from}" data-to="${seg.to}">${head}${body}${card}</article>`);
+  }
+  return `<div class="prose-file${meaning ? " by-meaning" : ""}">${parts.join("")}</div>`;
+}
+// A script read by meaning: what it does by its units' jobs, or, with none, its header comment; each exit code the
+// check read from its lines, with the links that leave its step with that code, the findings and questions on its lines
+// and the lines themselves; then the commands, options and the routes that step into it. Imports and exports fold away.
+function scriptCardHtml(fi) {
+  const f = F[fi], rawLines = f.hunks.flatMap((h) => h.rows.filter((r) => r[0] !== 2).map((r) => ({ line: r[2], text: plainLine(r[4]) })));
+  const cli = f.cli;
+  const imports = [...new Set(rawLines.flatMap(({ text }) => [...text.matchAll(/(?:from|require\()\s*["']([^"']+)["']/g)].map((m) => m[1])))];
+  const exports = [...new Set(rawLines.flatMap(({ text }) => { const m = /^\s*export\s+(?:default\s+)?(?:async\s+)?(?:function|const|let|class)\s+([A-Za-z_$][\w$]*)/.exec(text); return m ? [m[1]] : []; }))];
+  const flags = [...new Set(rawLines.flatMap(({ text }) => [...text.matchAll(/(?:^|[\s"'`(])(--[a-z][a-z0-9-]{1,30})\b/g)].map((m) => m[1])))];
+  const fblocks = fileBlocks[fi], blockIds = new Set(fblocks.map((b) => b.id));
+  const units = D.units.filter((u) => u.blocks.some((id) => blockIds.has(id)));
+  const mechs = D.mechanisms.filter((m) => m.blocks.some((id) => blockIds.has(id)));
+  const steps = D.routes.flatMap((r, ri) => r.steps.flatMap((s, k) => blockIds.has(s.block) || (s.at && cutLast(s.at, ":")[0] === f.path)
+    ? [{ ri, k, r, s, ins: (r.links ?? []).filter((l) => l.to === k + 1), outs: (r.links ?? []).filter((l) => l.from === k + 1) }]
+    : []));
+  const attnBlocks = fblocks.filter(attn);
+  const pills = (list) => list.length ? list.map((x) => `<code>${esc(x)}</code>`).join(" ") : `<span class="muted small">${esc(L("p.script.none"))}</span>`;
+  const header = headerComment(rawLines);
+  const purpose = units.length ? units.map((u) => `<div><b>${esc(u.name)}</b>${u.jobs.length ? `: ${u.jobs.map(prose).join("; ")}` : ""}</div>`).join("")
+    : `<span class="muted small">${esc(L("p.script.no-purpose"))}</span>${header ? `<div class="scard-header"><span class="lbl">${esc(L("p.script.header"))}</span>${esc(header)}</div>` : ""}`;
+  const exit = (e) => {
+    const links = e.links.map(({ route, link }) => { const r = D.routes[route], l = r.links[link];
+      return `<div><button class="linkbtn" data-act="flow-link" data-route="${route}" data-j="${link}">${prose(l.via)}</button> <span class="muted small">${prose(r.title)} · → ${n(l.to)}. ${prose(r.steps[l.to - 1].role)}</span></div>`; });
+    const items = e.items.map((key) => chip(key[0], key.slice(1))).join("");
+    return `<li data-code="${e.code}"><b>${esc(L("p.script.exit", n(e.code)))}</b>${links.join("")}${items ? `<div>${items}</div>` : ""}${!links.length && !items ? `<div class="muted small">${esc(L("p.script.exit.none"))}</div>` : ""}
+      ${e.lines.length ? `<div class="scard-lines">${e.lines.map((line) => `<button class="linkbtn mono small" data-act="goline" data-lk="${fi}:+${line}">:${n(line)}</button>`).join(" ")}</div>` : ""}</li>`;
+  };
+  const commands = cli ? `<dt>${esc(L("p.script.commands"))}</dt><dd><ul class="plain scard-steps">${cli.commands.map((c) =>
+    `<li>${c.title ? `<b>${esc(c.title)}</b> ` : ""}<span class="mono small muted">${esc(c.at)}</span><div><code>${esc(c.command)}</code></div>
+    ${c.additions.map((a) => `<div class="small">${prose(a.quote)} <span class="mono muted">${esc(a.at)}</span></div>`).join("")}</li>`).join("")}</ul></dd>
+    <dt>${esc(L("p.script.accepted"))}</dt><dd class="scard-pills">${pills(cli.options)} <span class="mono small muted">${esc(cli.at)}</span></dd>` : "";
+  return `<div class="scard-wrap"><p class="muted small">${esc(L(cli ? "p.script.hunks" : "p.script.partial"))}</p><dl class="scard-grid">
+    <dt>${esc(L("p.script.purpose"))}</dt><dd class="scard-purpose">${purpose}${mechs.length ? `<ul class="plain small sub gap-top">${mechs.map((m) => `<li><b>${esc(m.name)}</b>${m.purpose ? ` — ${prose(m.purpose)}` : ""}</li>`).join("")}</ul>` : ""}</dd>
+    <dt>${esc(L("p.script.exits"))}</dt><dd>${f.exits?.length ? `<ul class="plain scard-exits">${f.exits.map(exit).join("")}</ul>` : `<span class="muted small">${esc(L(f.exits ? "p.script.none" : "p.script.exit.unread"))}</span>`}</dd>
+    <dt>${esc(L("p.script.steps"))}</dt><dd>${steps.length ? `<ul class="plain scard-steps">${steps.map(({ ri, k, r, s, ins, outs }) => `<li><button class="linkbtn" data-act="flow-step" data-route="${ri}" data-k="${k}">${prose(r.title)} · #${n(k + 1)} ${prose(s.role)}</button>${ins.length ? `<div class="small muted">← ${ins.map((l) => prose(l.via)).join("; ")}</div>` : ""}${outs.length ? `<div class="small muted">→ ${outs.map((l) => prose(l.via)).join("; ")}</div>` : ""}</li>`).join("")}</ul>` : `<span class="muted small">${esc(L("p.script.none"))}</span>`}</dd>
+    ${commands || `<dt>${esc(L("p.script.flags"))}</dt><dd class="scard-pills">${pills(flags)}</dd>`}
+  </dl><details class="scard-details"><summary>${esc(L("p.script.details"))}</summary><dl class="scard-grid">
+    <dt>${esc(L("p.script.imports"))}</dt><dd class="scard-pills">${pills(imports)}</dd>
+    <dt>${esc(L("p.script.exports"))}</dt><dd class="scard-pills">${pills(exports)}</dd>
+  </dl></details>${attnBlocks.length ? `<div class="scard-items"><h4>${esc(L("p.script.items"))} <span class="count">${n(attnBlocks.length)}</span></h4>${attnBlocks.map((b) => `<div class="pb-note">${blockNoteInner(b)}</div>`).join("")}</div>` : ""}</div>`;
+}
+// The comment a script opens with, after its shebang, without its marks: read from the diff's rows of its first lines,
+// none when the diff does not show the file's start.
+function headerComment(lines) {
+  const out = [];
+  let k = /^#!/.test(lines[0]?.text ?? "") && lines[0].line === 1 ? 1 : 0, inside = false;
+  for (; k < lines.length && lines[k].line === k + 1; k++) {
+    const t = lines[k].text.trim();
+    if (inside || /^\/\*/.test(t)) {
+      out.push(t.replace(/^\/\*+|\*\/.*$|^\*+/g, "").trim());
+      inside = !t.includes("*/");
+      if (!inside) break;
+      continue;
+    }
+    const m = /^(?:\/\/+|#)\s?(.*)$/.exec(t);
+    if (!m) break;
+    out.push(m[1]);
+  }
+  return out.join(" ").replace(/\s+/g, " ").trim();
+}
+function fileBodyHtml(fi, items) {
+  if (S.diff.view === "prose") {
+    if (isProseFile(F[fi])) return proseFileHtml(fi, items);
+    if (isScriptFile(F[fi]) && !S.diff.scriptRaw.has(fi)) return scriptCardHtml(fi);
+  }
+  const out = [];
+  const att = (it) => it && it.t === "row" && it.r[0] && it.r[3] && attn(blk(it.r[3])) ? it.r[3] : 0;
   for (let i = 0; i < items.length; i++) {
     const it = items[i];
     if (it.t === "row") {
       const a = att(it), b = a ? blk(a) : null;
       const top = a && att(items[i - 1]) !== a && items[i - 1]?.t !== "note", bot = a && att(items[i + 1]) !== a;
-      const cls = b ? `fx v-${b.verdict}${blockOpen(b) ? "" : " decided"}${top ? " ft" : ""}${bot ? " fb2" : ""}${S.sel.code === b.id ? " selb" : ""}` : (it.r[3] && S.sel.code === it.r[3] ? "selb" : "");
+      const cls = b ? `fx v-${b.verdict}${blockOpen(b) ? "" : " decided"}${top ? " ft" : ""}${bot ? " fb2" : ""}${S.sel.diff === b.id ? " selb" : ""}` : (it.r[3] && S.sel.diff === it.r[3] ? "selb" : "");
       out.push(rowHtml(fi, it.r, cls));
     } else if (it.t === "note") out.push(noteHtml(blk(it.b)));
     else if (it.t === "done") out.push(doneHtml(blk(it.b)));
@@ -1593,64 +2083,68 @@ function fileBodyHtml(fi, items) {
   return `<table class="diff">${COLS}<tbody>${out.join("")}</tbody></table>`;
 }
 
-// ---------------------------------------------------------------- Code: rendering, drawing on demand, and releasing far files
+// ---------------------------------------------------------------- Diff: rendering, drawing on demand, and releasing far files
 let io = null;
-function renderCode() {
+function renderDiff() {
   const reqItem = (id, label, text, count) => `<button class="mi" aria-pressed="false" data-act="req-pick" data-req="${esc(id)}">${label}<span class="mi-t">${text}</span>${count === null ? "" : `<span class="muted">${n(count)}</span>`}</button>`;
-  const reqOpts = reqItem("", `<span class="mi-id"></span>`, esc(L("p.code.any-req")), null) + D.requirements.map((r) => reqItem(r.id, `<span class="mi-id">R${esc(r.id)}</span>`, prose(r.text), r.blocks.length)).join("");
+  const reqOpts = reqItem("", `<span class="mi-id"></span>`, esc(L("p.diff.any-req")), null) + D.requirements.map((r) => reqItem(r.id, `<span class="mi-id">R${esc(r.id)}</span>`, prose(r.text), r.blocks.length)).join("");
   const rules = D.purposes.map((p) => `<li><b>${esc(PURPOSE_LABEL[p])}</b>: ${esc(L("purpose.rules." + p))}</li>`).join("");
-  $("#panel-code").innerHTML = `
-  <div class="toolbar" role="toolbar" aria-label="${esc(L("p.code.toolbar"))}">
-    <div class="seg" role="group" aria-label="${esc(L("p.code.which"))}"><button data-act="mode" data-mode="attention" aria-pressed="${S.code.mode === "attention"}" title="${esc(L("p.code.attention-title"))}">${esc(L("p.code.attention"))}</button><button data-act="mode" data-mode="all" aria-pressed="${S.code.mode === "all"}">${esc(L("p.code.all"))}</button></div>
+  $("#panel-diff").innerHTML = `
+  <div class="toolbar" role="toolbar" aria-label="${esc(L("p.diff.toolbar"))}">
+    <div class="seg" role="group" aria-label="${esc(L("p.diff.which"))}"><button data-act="mode" data-mode="attention" aria-pressed="${S.diff.mode === "attention"}" title="${esc(L("p.diff.attention-title"))}">${esc(L("p.diff.attention"))}</button><button data-act="mode" data-mode="all" aria-pressed="${S.diff.mode === "all"}">${esc(L("p.diff.all"))}</button></div>
+    ${hasProseFiles || D.skill ? `<div class="seg" role="group" aria-label="${esc(L("p.diff.view"))}"><button data-act="diff-view" data-view="prose" aria-pressed="${S.diff.view === "prose"}">${esc(L(D.meanings ? "p.diff.view.meaning" : "p.diff.view.prose"))}</button><button data-act="diff-view" data-view="diff" aria-pressed="${S.diff.view === "diff"}">${esc(L("p.diff.view.diff"))}</button></div>` : ""}
     <div class="pop" id="purpose-pop"><button class="btn sm menu-btn" data-act="purpose-menu" aria-expanded="false" aria-haspopup="true" id="purpose-btn"></button>
-      <div class="pop-menu" hidden role="group" aria-label="${esc(L("purpose"))}">${D.purposes.filter((p) => D.purposeCounts[p].files || D.purposeCounts[p].blocks).map((p) => `<label><input type="checkbox" data-act="purpose" value="${p}"${S.code.purposes.has(p) ? " checked" : ""}> ${esc(PURPOSE_LABEL[p])} <span class="muted">${esc(P("p.count.files", D.purposeCounts[p].files))}</span></label>`).join("")}
-      <div class="rules">${esc(L("p.code.rules"))}<ul>${rules}</ul></div></div></div>
+      <div class="pop-menu" hidden role="group" aria-label="${esc(L("purpose"))}">${D.purposes.filter((p) => D.purposeCounts[p].files || D.purposeCounts[p].blocks).map((p) => `<label><input type="checkbox" data-act="purpose" value="${p}"${S.diff.purposes.has(p) ? " checked" : ""}> ${esc(PURPOSE_LABEL[p])} <span class="muted">${esc(P("p.count.files", D.purposeCounts[p].files))}</span></label>`).join("")}
+      <div class="rules">${esc(L("p.diff.rules"))}<ul>${rules}</ul></div></div></div>
     <div class="pop" id="req-pop"><button class="btn sm menu-btn" data-act="req-menu" aria-expanded="false" aria-haspopup="true" id="req-btn"></button>
       <div class="pop-menu req-menu" hidden role="group" aria-label="${esc(L("requirement"))}">${reqOpts}</div></div>
     <span id="unit-token"></span>
-    <div class="search"><input type="search" id="file-q" data-act="q" placeholder="${esc(L("p.code.filter"))}" aria-label="${esc(L("p.code.filter-label"))}" value="${esc(S.code.q)}">${kbd("/")}</div>
+    <div class="search"><input type="search" id="file-q" data-act="q" placeholder="${esc(L("p.diff.filter"))}" aria-label="${esc(L("p.diff.filter-label"))}" value="${esc(S.diff.q)}">${kbd("/")}</div>
     <button class="btn sm" data-act="find-open" title="${esc(L("p.find.title", MOD))}">${esc(L("p.find"))}</button>
     <div class="pos" id="pos"></div>
-    <button class="btn sm" data-act="ctx" aria-pressed="${S.code.ctx}" aria-controls="ctx-code" title="${esc(L("p.code.ctx-title"))}">${esc(L("p.context"))}</button>
+    <button class="btn sm" data-act="ctx" aria-pressed="${S.diff.ctx}" aria-controls="ctx-diff" title="${esc(L("p.diff.ctx-title"))}">${esc(L("p.context"))}</button>
     <div class="findbar" id="findbar"${S.find.open ? "" : " hidden"} role="search" aria-label="${esc(L("p.find.label"))}"><input type="search" id="find-q" data-act="find-q" placeholder="${esc(L("p.find.placeholder"))}" aria-label="${esc(L("p.find.label"))}" value="${esc(S.find.q)}"><span id="find-count" aria-live="polite" class="small muted"></span><button class="btn sm icon" data-act="find-prev" aria-label="${esc(L("p.find.prev"))}">‹</button><button class="btn sm icon" data-act="find-next" aria-label="${esc(L("p.find.next"))}">›</button>${closeX('data-act="find-close"', L("p.find.close"))}</div>
   </div>
-  <div class="frame code${S.code.tree ? "" : " no-tree"}${S.code.ctx ? " ctx" : ""}" id="code-frame"><a class="skip" href="#files" data-act="skip">${esc(L("p.skip"))}</a><div class="tree-rail" id="tree-rail"${S.code.tree ? " hidden" : ""}><button class="rail-btn" data-act="tree" aria-expanded="false" aria-controls="tree" title="${esc(L("p.tree.show"))}">${ICON.panel}<span>${esc(L("files"))}</span></button></div><nav class="tree" id="tree" aria-label="${esc(L("files"))}"${S.code.tree ? "" : " hidden"}></nav><div class="files" id="files" tabindex="-1"></div><aside class="panel" id="ctx-code" aria-label="${esc(L("p.context"))}"${S.code.ctx ? "" : " hidden"}></aside></div>`;
-  syncToolbar(); syncTbar(); measureCpl(); renderFiles(); renderTree(); renderPanel("code"); updatePos(); if (S.find.open) runFind();
+  <div class="frame diff${S.diff.tree ? "" : " no-tree"}${S.diff.ctx ? " ctx" : ""}" id="diff-frame"><a class="skip" href="#files" data-act="skip">${esc(L("p.skip"))}</a><div class="tree-rail" id="tree-rail"${S.diff.tree ? " hidden" : ""}><button class="rail-btn" data-act="tree" aria-expanded="false" aria-controls="tree" title="${esc(L("p.tree.show"))}">${ICON.panel}<span>${esc(L("files"))}</span></button></div><nav class="tree" id="tree" aria-label="${esc(L("files"))}"${S.diff.tree ? "" : " hidden"}></nav><div class="files" id="files" tabindex="-1"></div><aside class="panel" id="ctx-diff" aria-label="${esc(L("p.context"))}"${S.diff.ctx ? "" : " hidden"}></aside></div>`;
+  syncToolbar(); syncTbar(); measureCpl(); renderFiles(); renderTree(); renderPanel("diff"); updatePos(); if (S.find.open) runFind();
   // The toolbar wraps at narrow widths, grows with filter tokens and the find bar: its rendered height places the file headers.
   new ResizeObserver(syncTbar).observe($(".toolbar"));
 }
 function syncToolbar() {
   const rb = $("#req-btn");
   if (rb) {
-    const r = S.code.req && D.requirements.find((x) => String(x.id) === String(S.code.req));
-    rb.innerHTML = `<span>${esc(r ? L("p.code.req-one", r.id) : L("p.code.req-any"))}</span>${ICON.chevron}`; rb.title = r ? r.text : "";
-    $$('#req-pop [data-act="req-pick"]').forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.req === String(S.code.req))));
+    const r = S.diff.req && D.requirements.find((x) => String(x.id) === String(S.diff.req));
+    rb.innerHTML = `<span>${esc(r ? L("p.diff.req-one", r.id) : L("p.diff.req-any"))}</span>${ICON.chevron}`; rb.title = r ? r.text : "";
+    $$('#req-pop [data-act="req-pick"]').forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.req === String(S.diff.req))));
   }
-  $$('#panel-code [data-act="mode"]').forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === S.code.mode)));
-  const pb = $("#purpose-btn"); if (pb) pb.innerHTML = `<span>${esc(allPurposes() ? L("p.code.purpose-all") : L("p.code.purpose", [...S.code.purposes].filter((p) => D.purposeCounts[p].files).map((p) => PURPOSE_LABEL[p]).join(", ") || L("none")))}</span>${ICON.chevron}`;
-  $$('#panel-code input[data-act="purpose"]').forEach((i) => { i.checked = S.code.purposes.has(i.value); });
-  const tok = $("#unit-token"); if (tok) tok.innerHTML = (S.code.unit ? `<span class="token">${esc(L("p.code.unit", S.code.unit))}<button data-act="unit-clear" aria-label="${esc(L("p.code.unit-clear"))}">×</button></span>` : "") + (S.code.set ? `<span class="token">${esc(SETS[S.code.set].label)}<button data-act="set-clear" aria-label="${esc(L("p.code.set-clear"))}">×</button></span>` : "");
-  const q = $("#file-q"); if (q && q.value !== S.code.q) q.value = S.code.q;
-  const cb = $('#panel-code [data-act="ctx"]'); if (cb) cb.setAttribute("aria-pressed", String(S.code.ctx));
+  $$('#panel-diff [data-act="mode"]').forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === S.diff.mode)));
+  $$('#panel-diff [data-act="diff-view"]').forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === S.diff.view)));
+  const pb = $("#purpose-btn"); if (pb) pb.innerHTML = `<span>${esc(allPurposes() ? L("p.diff.purpose-all") : L("p.diff.purpose", [...S.diff.purposes].filter((p) => D.purposeCounts[p].files).map((p) => PURPOSE_LABEL[p]).join(", ") || L("none")))}</span>${ICON.chevron}`;
+  $$('#panel-diff input[data-act="purpose"]').forEach((i) => { i.checked = S.diff.purposes.has(i.value); });
+  const tok = $("#unit-token"); if (tok) tok.innerHTML = (S.diff.unit ? `<span class="token">${esc(L("p.diff.unit", S.diff.unit))}<button data-act="unit-clear" aria-label="${esc(L("p.diff.unit-clear"))}">×</button></span>` : "") + (S.diff.set ? `<span class="token">${esc(SETS[S.diff.set].label)}<button data-act="set-clear" aria-label="${esc(L("p.diff.set-clear"))}">×</button></span>` : "");
+  const q = $("#file-q"); if (q && q.value !== S.diff.q) q.value = S.diff.q;
+  const cb = $('#panel-diff [data-act="ctx"]'); if (cb) cb.setAttribute("aria-pressed", String(S.diff.ctx));
 }
 const STATUS_WORD = { A: "p.file.added", D: "p.file.deleted" };
 function fileHeader(fi) {
-  const f = F[fi], a = fileAttn(fi), col = S.code.collapsed.has(fi), whole = S.code.whole.has(fi), viewed = S.viewed.has(fi);
+  const f = F[fi], a = fileAttn(fi), col = S.diff.collapsed.has(fi), whole = S.diff.whole.has(fi), viewed = S.viewed.has(fi);
+  const scriptSeg = S.diff.view === "prose" && isScriptFile(f) ? `<span class="seg seg-sm" role="group" aria-label="${esc(L("p.diff.view"))}"><button data-act="script-view" data-f="${fi}" data-mode="summary" aria-pressed="${!S.diff.scriptRaw.has(fi)}">${esc(L("p.script.view.summary"))}</button><button data-act="script-view" data-f="${fi}" data-mode="code" aria-pressed="${S.diff.scriptRaw.has(fi)}">${esc(L("p.script.view.code"))}</button></span>` : "";
+  const mdSeg = S.diff.view === "prose" && hasMeanings(fi) ? `<span class="seg seg-sm" role="group" aria-label="${esc(L("p.diff.view"))}"><button data-act="md-view" data-f="${fi}" data-mode="meaning" aria-pressed="${!S.diff.mdText.has(fi)}">${esc(L("p.md.view.meaning"))}</button><button data-act="md-view" data-f="${fi}" data-mode="text" aria-pressed="${S.diff.mdText.has(fi)}">${esc(L("p.md.view.text"))}</button></span>` : "";
   return `<button class="btn icon sm quiet fold-btn" data-act="fcollapse" data-f="${fi}" aria-expanded="${!col}" aria-label="${esc(L(col ? "p.file.expand" : "p.file.collapse", f.path))}">${ICON.chevron}</button>
-    <div class="path" title="${esc(f.path)}">${pathLine(f.path)}</div><div class="meta">${STATUS_WORD[f.status] ? `<span>${esc(L(STATUS_WORD[f.status]))}</span>` : ""}${a.total ? `<span>${esc(attnText(a))}</span>` : ""}<span class="a">+${n(f.add)}</span><span class="d">−${n(f.del)}</span><span>${esc(PURPOSE_LABEL[f.purpose])}</span>
+    <div class="path" title="${esc(f.path)}">${pathLine(f.path)}</div><div class="meta">${STATUS_WORD[f.status] ? `<span>${esc(L(STATUS_WORD[f.status]))}</span>` : ""}${a.total ? `<span>${esc(attnText(a))}</span>` : ""}<span class="a">+${n(f.add)}</span><span class="d">−${n(f.del)}</span><span>${esc(PURPOSE_LABEL[f.purpose])}</span>${scriptSeg}${mdSeg}
     <button class="btn sm quiet" data-act="whole" data-f="${fi}" aria-pressed="${whole}" title="${esc(L("p.file.whole-title"))}">${esc(L(whole ? "p.file.fold-kept" : "p.file.whole"))}</button>
     <label class="viewed-box"><input type="checkbox" data-act="viewed" data-f="${fi}"${viewed ? " checked" : ""}> ${esc(L("p.file.viewed"))}</label></div>`;
 }
 function renderFiles() {
-  const order = fileOrder(), shown = order.filter(fileShown), matches = order.filter(fileMatches).length;
+  const order = D.order, shown = order.filter(fileShown), matches = order.filter(fileMatches).length;
   let html = shown.map((fi) => {
-    const col = S.code.collapsed.has(fi);
+    const col = S.diff.collapsed.has(fi);
     return `<section class="file${col ? " collapsed" : ""}${S.viewed.has(fi) ? " viewed" : ""}" id="file-${fi}" data-f="${fi}" aria-label="${esc(F[fi].path)}"><div class="fh" data-fh="${fi}">${fileHeader(fi)}</div>
       <div class="fb pending" data-f="${fi}" style="height:${estimate(layoutFile(fi))}px"></div></section>`;
   }).join("");
-  if (!shown.length) html = `<div class="empty"><strong>${esc(L("p.files.none"))}</strong>${esc(S.code.q ? L("p.files.no-path", S.code.q) : L("p.files.change-filters"))}</div>`;
+  if (!shown.length) html = `<div class="empty"><strong>${esc(L("p.files.none"))}</strong>${esc(S.diff.q ? L("p.files.no-path", S.diff.q) : L("p.files.change-filters"))}</div>`;
   const rest = matches - shown.length;
-  if (rest > 0) html += `<div class="hidden-note">${esc(P(S.code.mode === "attention" && !S.code.req && !S.code.unit ? "p.files.kept-only" : "p.files.outside", rest))}<button class="btn sm" data-act="mode" data-mode="all">${esc(L("p.files.show-all"))}</button></div>`;
+  if (rest > 0) html += `<div class="hidden-note">${esc(P(S.diff.mode === "attention" && !S.diff.req && !S.diff.unit ? "p.files.kept-only" : "p.files.outside", rest))}<button class="btn sm" data-act="show-all-files">${esc(L("p.files.show-all"))}</button></div>`;
   const box = $("#files"); box.innerHTML = html;
   io?.disconnect();
   io = new IntersectionObserver((entries) => { for (const e of entries) if (e.isIntersecting) fill(+e.target.dataset.f); }, { rootMargin: "1600px 0px" });
@@ -1668,7 +2162,7 @@ function fill(fi, force = false) {
 function fillVisible() { let k = 0; $$(".fb.pending").forEach((el) => { const r = el.getBoundingClientRect(); if (r.top < innerHeight + 1600 && r.bottom > -1600) { fill(+el.dataset.f); k++; } }); return k; }
 // far files give their rows back: the DOM stays bounded however large the diff is
 function releaseFar() {
-  const keep = S.sel.code ? blk(S.sel.code).file : -1;
+  const keep = S.sel.diff ? blk(S.sel.diff).file : -1;
   for (const el of $$("#files .fb:not(.pending)")) {
     const fi = +el.dataset.f, r = el.getBoundingClientRect();
     if (fi === keep || el.contains(document.activeElement) || (S.lcEdit && S.lcEdit.startsWith(fi + ":"))) continue;
@@ -1677,15 +2171,15 @@ function releaseFar() {
     }
   }
 }
-function rerenderCode() {
+function rerenderDiff() {
   invalidateWalk();
   renderFiles(); renderTree(); syncToolbar();
   // the selection never points at code the view no longer shows
-  if (S.sel.code && !blockVisible(blk(S.sel.code))) { S.sel.code = null; S.cur = null; S.lineHash = null; renderPanel("code"); setHash(); }
+  if (S.sel.diff && !blockVisible(blk(S.sel.diff))) { S.sel.diff = null; S.cur = null; S.lineHash = null; renderPanel("diff"); setHash(); }
   updatePos(); requestAnimationFrame(fillVisible);
 }
 function refillFiles(fis) {
-  const active = document.activeElement, inCode = active && $("#files")?.contains(active);
+  const active = document.activeElement, inDiff = active && $("#files")?.contains(active);
   for (const fi of new Set(fis)) {
     const sec = $(`#file-${fi}`);
     if (!sec) continue;
@@ -1693,18 +2187,19 @@ function refillFiles(fis) {
     if (!$(".fb", sec).classList.contains("pending")) fill(fi, true);
     else $(".fb", sec).style.height = estimate(layoutFile(fi)) + "px";
   }
-  if (inCode && !document.activeElement?.closest?.("#files") && S.sel.code) $(`#note-${S.sel.code}`)?.focus({ preventScroll: true });
+  if (inDiff && !document.activeElement?.closest?.("#files") && S.sel.diff) $(`#note-${S.sel.diff}`)?.focus({ preventScroll: true });
 }
-function refreshCodeFor(c) {
+function refreshDiffFor(c) {
   invalidateWalk();
+  for (const fi of new Set(c.blocks.map((id) => blk(id).file))) $(`#file-${fi}`)?.classList.toggle("collapsed", S.diff.collapsed.has(fi));
   refillFiles(c.blocks.map((id) => blk(id).file));
   renderTree();
-  if (S.code.ctx && S.sel.code) renderPanel("code");
+  if (S.diff.ctx && S.sel.diff) renderPanel("diff");
 }
-const blockVisible = (b) => fileShown(b.file) && (showsWhole(b.file) || (b.verdict !== "keep" && inFilters(b)) || inFocus(b));
+const blockVisible = (b) => fileShown(b.file) && (showsWhole(b.file) || (attn(b) && inFilters(b)) || inFocus(b));
 function buildTree() {
   const root = { dirs: new Map(), files: [] };
-  fileOrder().forEach((fi) => {
+  D.order.forEach((fi) => {
     if (!fileMatches(fi)) return;
     const parts = F[fi].path.split("/"); let node = root;
     for (const p of parts.slice(0, -1)) { if (!node.dirs.has(p)) node.dirs.set(p, { dirs: new Map(), files: [] }); node = node.dirs.get(p); }
@@ -1724,8 +2219,8 @@ function renderTree() {
   };
   {
     const walkTree = (node, depth, prefix) => {
-      for (const [k, v] of [...node.dirs].sort()) {
-        const [name, inner] = compress(k, v), path = prefix + name + "/", closed = S.code.dirsClosed.has(path);
+      for (const [k, v] of node.dirs) {
+        const [name, inner] = compress(k, v), path = prefix + name + "/", closed = S.diff.dirsClosed.has(path);
         html += `<button class="tnode t-dir" style="--d:${depth}" data-act="dir" data-dir="${esc(path)}" aria-expanded="${!closed}"><span class="caret">${ICON.chevron}</span><span class="tn-name">${esc(name)}/</span></button>`;
         if (!closed) walkTree(inner, depth + 1, path);
       }
@@ -1751,16 +2246,22 @@ function updatePos() {
 // `quiet`: moving on after an answer says nothing when nothing is left, so the answer's own toast keeps its Undo.
 function step(dir, byItem = false, { quiet = false } = {}) {
   if (S.tab === "decisions") return stepCards(dir, quiet);
-  if (S.tab !== "code") return;
+  if (S.tab !== "diff") return;
   const list = walk(); if (!list.length) return;
   const open = (x) => isOpen(x.c);
   if (!list.some(open)) return quiet ? undefined : toast(L("p.pos.all-done"));
-  let i = S.cur ? list.findIndex((x) => x.c.key === S.cur.key) : -1;
-  const j = i >= 0 ? list[i].blocks.indexOf(S.cur.bid) : -1;
-  if (!byItem && i >= 0 && open(list[i])) {
-    if (dir > 0 && j < list[i].blocks.length - 1) return goBlock(list[i].blocks[j + 1], { key: list[i].c.key, focus: true });
-    if (dir < 0 && j > 0) return goBlock(list[i].blocks[j - 1], { key: list[i].c.key, focus: true });
+  if (!byItem) {
+    const positions = list.flatMap((x) => x.blocks.map((bid) => ({ c: x.c, bid }))).sort((a, b) => compareBlocks(a.bid, b.bid)
+      || compareItemsInBlock(a.bid, a.c, b.c));
+    let at = S.cur ? positions.findIndex((x) => x.c.key === S.cur.key && x.bid === S.cur.bid) : -1;
+    if (at < 0) at = dir > 0 ? -1 : 0;
+    for (let n = 1; n <= positions.length; n++) {
+      const x = positions[(at + dir * n + positions.length * 2) % positions.length];
+      if (isOpen(x.c)) return goBlock(x.bid, { key: x.c.key, focus: true });
+    }
+    return;
   }
+  let i = S.cur ? list.findIndex((x) => x.c.key === S.cur.key) : -1;
   if (i < 0) i = dir > 0 ? -1 : 0;
   for (let s = 1; s <= list.length; s++) {
     const x = list[(i + dir * s + list.length * 2) % list.length];
@@ -1778,8 +2279,8 @@ function stepCards(dir, quiet = false) {
   card?.focus({ preventScroll: true });
 }
 function stepFile(dir) {
-  if (S.tab !== "code") return;
-  const shown = fileOrder().filter(fileShown); if (!shown.length) return;
+  if (S.tab !== "diff") return;
+  const shown = D.order.filter(fileShown); if (!shown.length) return;
   const land = toolbarBottom() + 6;
   let cur = shown.findIndex((fi) => { const r = $(`#file-${fi}`)?.getBoundingClientRect(); return r && r.bottom > land + 2; });
   if (cur < 0) cur = 0;
@@ -1788,56 +2289,67 @@ function stepFile(dir) {
   goFile(target);
 }
 // land exactly on an element: scroll, let the files above draw, and correct until it stays put
+let LANDING = 0;
 async function landOn(getEl, offset) {
+  const ticket = ++LANDING;
   let stable = 0;
   for (let k = 0; k < 40 && stable < 2; k++) {
-    const el = getEl(); if (!el) return;
-    const d = el.getBoundingClientRect().top - offset, y = window.scrollY;
+    if (ticket !== LANDING) return false;
+    const el = getEl(); if (!el) return false;
+    const d = el.getBoundingClientRect().top - (typeof offset === "function" ? offset() : offset), y = window.scrollY;
     if (Math.abs(d) <= 1) stable++; else { window.scrollBy(0, d); stable = window.scrollY === y ? stable + 1 : 0; }
     if (fillVisible()) stable = 0; // a file drawn near the view can move the target: measure again
     await frame();
   }
+  return ticket === LANDING;
 }
 // where the code area starts below the sticky bars; measured once, again after a resize or the find bar toggles
 let TB = null;
 const toolbarBottom = () => { if (TB !== null) return TB; const t = $(".toolbar"), bar = $(".tabbar").offsetHeight; if (!t || !t.offsetHeight) return bar + 52; return (TB = getComputedStyle(t).position === "sticky" ? bar + t.offsetHeight : bar); };
 function goBlock(bid, { key = null, focus = false, scroll = true } = {}) {
   const b = blk(bid);
-  if (S.tab !== "code") showTab("code", { push: false });
+  if (S.tab !== "diff") showTab("diff", { push: false });
   let changed = false;
   if (!fileMatches(b.file) || !inFilters(b)) { resetFilters(); changed = true; }
-  if (S.code.mode === "attention" && b.verdict === "keep" && !showsWhole(b.file)) { S.code.mode = "all"; changed = true; }
-  if (S.code.collapsed.has(b.file)) { S.code.collapsed.delete(b.file); changed = true; }
-  if (changed) rerenderCode();
+  if (S.diff.mode === "attention" && !attn(b) && !showsWhole(b.file)) { S.diff.mode = "all"; changed = true; }
+  if (S.diff.collapsed.has(b.file)) { S.diff.collapsed.delete(b.file); changed = true; }
+  if (key && isDone(b)) { S.diff.doneOpen.add(bid); changed = true; }
+  // a script drawn by meaning has no rows to land on: its code is drawn, as goLine does
+  const raw = S.diff.view === "prose" && isScriptFile(F[b.file]) && !S.diff.scriptRaw.has(b.file);
+  if (raw) S.diff.scriptRaw.add(b.file);
+  if (changed) rerenderDiff(); else if (raw) refillFiles([b.file]);
   const items = blockItems(b);
   S.cur = key ? { key, bid } : items.length ? { key: (items.find(isOpen) ?? items[0]).key, bid } : null;
   fill(b.file);
-  select("code", bid);
-  const target = () => $(`#note-${bid}`) ?? $(`#file-${b.file} tr[data-b="${bid}"]`);
-  if (scroll) landOn(target, toolbarBottom() + 44).then(() => { if (focus) target()?.focus({ preventScroll: true }); });
-  else if (focus) target()?.focus({ preventScroll: true });
+  select("diff", bid);
+  const home = () => $(`#note-${bid}`) ?? $(`#file-${b.file} [data-b="${bid}"]`);
+  const target = () => (key && $(`#note-${bid} [data-item="${CSS.escape(key)}"]`)) || home();
+  if (focus) target()?.focus({ preventScroll: true });
+  if (scroll) landOn(target, () => toolbarBottom() + ($(`#file-${b.file} .fh`)?.offsetHeight ?? 0) + 6);
+  else LANDING++;
 }
 function redrawNote(bid) {
   const el = $(`#note-${bid}`); if (!el) return;
   const tr = el.closest("tr"), b = blk(bid);
-  tr.outerHTML = isDone(b) ? doneHtml(b) : noteHtml(b);
+  if (tr) tr.outerHTML = isDone(b) ? doneHtml(b) : noteHtml(b);
+  else refillFiles([b.file]);
 }
 function markSelectedBlock() {
-  const id = S.sel.code;
+  const id = S.sel.diff;
   $$("#files tr.selb").forEach((tr) => tr.classList.remove("selb"));
-  $$("#files .note.sel, #files .done-line.sel").forEach((nt) => nt.classList.remove("sel"));
-  if (id) { $$(`#files tr.r[data-b="${id}"]`).forEach((tr) => tr.classList.add("selb")); $(`#note-${id}`)?.classList.add("sel"); }
+  $$("#files .note.sel, #files .done-line.sel, #files .pblock.sel").forEach((nt) => nt.classList.remove("sel"));
+  if (id) { $$(`#files tr.r[data-b="${id}"]`).forEach((tr) => tr.classList.add("selb")); $(`#note-${id}`)?.classList.add("sel"); $$(`#files .pblock[data-b="${id}"]`).forEach((el) => el.classList.add("sel")); }
   updatePos();
 }
 function goFile(fi) {
-  if (S.tab !== "code") showTab("code", { push: false });
+  if (S.tab !== "diff") showTab("diff", { push: false });
   // Choosing a file makes it the context of file actions, and a block of another file is no longer selected.
   S.file = fi;
-  if (S.sel.code && blk(S.sel.code).file !== fi) { S.cur = null; select("code", null); }
-  if (!fileShown(fi)) { if (!fileMatches(fi)) { S.code.q = ""; S.code.purposes = new Set(D.purposes); } S.code.pinned.add(fi); rerenderCode(); }
-  if (S.code.collapsed.has(fi) && !S.viewed.has(fi)) { S.code.collapsed.delete(fi); rerenderCode(); }
+  if (S.sel.diff && blk(S.sel.diff).file !== fi) { S.cur = null; select("diff", null); }
+  if (!fileShown(fi)) { if (!fileMatches(fi)) { S.diff.q = ""; S.diff.purposes = new Set(D.purposes); } S.diff.pinned.add(fi); rerenderDiff(); }
+  if (S.diff.collapsed.has(fi) && !S.viewed.has(fi)) { S.diff.collapsed.delete(fi); rerenderDiff(); }
   fill(fi);
-  landOn(() => $(`#file-${fi}`), toolbarBottom() + 6).then(() => $(`#file-${fi} .fold-btn`)?.focus({ preventScroll: true }));
+  landOn(() => $(`#file-${fi}`), toolbarBottom() + 6).then((landed) => { if (landed) $(`#file-${fi} .fold-btn`)?.focus({ preventScroll: true }); });
 }
 // The menus — the toolbar's and the theme's — close here alone, whatever closes them, and say so to assistive technology; the button of a menu
 // that was open is returned, so Esc can give it focus back. A click inside a menu keeps that menu open.
@@ -1868,37 +2380,41 @@ document.addEventListener("keydown", (e) => {
 }, true);
 // The file tree hides from its own head and comes back from the rail beside the code; focus moves to the other one.
 function setTree(on) {
-  S.code.tree = on;
-  $("#tree").hidden = !on; $("#tree-rail").hidden = on; $("#code-frame").classList.toggle("no-tree", !on);
+  S.diff.tree = on;
+  $("#tree").hidden = !on; $("#tree-rail").hidden = on; $("#diff-frame").classList.toggle("no-tree", !on);
   if (on) renderTree();
   measureCpl(); save();
   (on ? $('#tree [data-act="tree"]') : $('#tree-rail [data-act="tree"]'))?.focus();
 }
-function resetFilters() { S.code.q = ""; S.code.req = ""; S.code.unit = ""; S.code.set = null; S.code.purposes = new Set(D.purposes); }
+function resetFilters() { S.diff.q = ""; S.diff.req = ""; S.diff.unit = ""; S.diff.set = null; S.diff.purposes = new Set(D.purposes); }
 function goLine(lk, { hl = "lnsel" } = {}) {
   const at = rowOfLk(lk); if (!at) return Promise.resolve();
   const fi = at.fi, rb = at.row[3] ? blk(at.row[3]) : null;
-  if (S.tab !== "code") showTab("code", { push: false });
+  if (S.tab !== "diff") showTab("diff", { push: false });
   let rerender = false, refill = false;
+  if (S.diff.view === "prose") {
+    if (isScriptFile(F[fi]) && !S.diff.scriptRaw.has(fi)) { S.diff.scriptRaw.add(fi); refill = true; }
+    else if (isProseFile(F[fi])) { S.diff.view = "diff"; rerender = true; }
+  }
   if (!fileMatches(fi) || (rb && !inFilters(rb))) { resetFilters(); rerender = true; }
-  if (!fileShown(fi)) { S.code.pinned.add(fi); rerender = true; }
-  for (const it of layoutFile(fi)) if (it.t === "fold") for (const p of it.parts) if (p.hi === at.hi && at.ri >= p.from && at.ri < p.to) { S.code.expanded.add(p.id); refill = true; }
-  if (rb && isDone(rb) && !S.code.doneOpen.has(rb.id)) { S.code.doneOpen.add(rb.id); refill = true; }
-  if (S.code.collapsed.has(fi)) { S.code.collapsed.delete(fi); rerender = true; }
-  if (rerender) rerenderCode();
+  if (!fileShown(fi)) { S.diff.pinned.add(fi); rerender = true; }
+  for (const it of layoutFile(fi)) if (it.t === "fold") for (const p of it.parts) if (p.hi === at.hi && at.ri >= p.from && at.ri < p.to) { S.diff.expanded.add(p.id); refill = true; }
+  if (rb && isDone(rb) && !S.diff.doneOpen.has(rb.id)) { S.diff.doneOpen.add(rb.id); refill = true; }
+  if (S.diff.collapsed.has(fi)) { S.diff.collapsed.delete(fi); rerender = true; }
+  if (rerender) rerenderDiff();
   fill(fi, refill || rerender);
   // the selection follows the place: its block, or nothing
   const b = at.row[3] ? blk(at.row[3]) : null, items = b ? blockItems(b) : [];
   S.cur = items.length ? { key: (items.find(isOpen) ?? items[0]).key, bid: b.id } : null;
-  select("code", b ? b.id : null);
+  select("diff", b ? b.id : null);
   S.lineHash = lk; setHash();
   const tr = () => $(`#file-${fi} tr.r[data-lk="${CSS.escape(lk)}"]`);
   // the line lands in the middle of the space below the toolbar
   const mid = () => Math.round((innerHeight + toolbarBottom()) / 2) - 10;
-  return landOn(tr, mid()).then(() => { const el = tr(); if (!el) return; $$("#files tr.findhit").forEach((x) => x.classList.remove("findhit")); el.classList.add(hl); if (hl === "lnsel") setTimeout(() => el.classList.remove("lnsel"), 1600); if (hl === "lnsel") $(".lnb", el)?.focus({ preventScroll: true }); });
+  return landOn(tr, mid()).then((landed) => { const el = landed && tr(); if (!el) return false; $$("#files tr.findhit").forEach((x) => x.classList.remove("findhit")); el.classList.add(hl); if (hl === "lnsel") setTimeout(() => el.classList.remove("lnsel"), 1600); if (hl === "lnsel") $(".lnb", el)?.focus({ preventScroll: true }); return true; });
 }
 function spy() {
-  const tree = $("#tree"); if (!tree || S.tab !== "code") return;
+  const tree = $("#tree"); if (!tree || S.tab !== "diff") return;
   const top = toolbarBottom() + 10;
   let cur = null;
   for (const sec of $$("#files .file")) { const r = sec.getBoundingClientRect(); if (r.bottom > top) { cur = sec.dataset.f; break; } }
@@ -1907,19 +2423,20 @@ function spy() {
 }
 // The file a file action (v) means: the selected block's, else the file chosen last while it is in view, else the first in view.
 function currentFile() {
-  if (S.sel.code) return blk(S.sel.code).file;
+  if (S.sel.diff) return blk(S.sel.diff).file;
   const chosen = S.file !== null && $(`#file-${S.file}`);
   if (chosen && inView(chosen)) return S.file;
   const top = toolbarBottom() + 10;
   for (const sec of $$("#files .file")) { const r = sec.getBoundingClientRect(); if (r.bottom > top) return +sec.dataset.f; }
   return null;
 }
+// A file marked viewed folds away, unless an open decision is in it: the mark never hides what is left to answer.
 function setViewed(fi, on) {
-  if (on) { S.viewed.add(fi); S.code.collapsed.add(fi); } else { S.viewed.delete(fi); S.code.collapsed.delete(fi); }
+  if (on) { S.viewed.add(fi); if (!fileAttn(fi).open) S.diff.collapsed.add(fi); } else { S.viewed.delete(fi); S.diff.collapsed.delete(fi); }
   const sec = $(`#file-${fi}`);
-  if (sec) { sec.classList.toggle("viewed", on); sec.classList.toggle("collapsed", S.code.collapsed.has(fi)); $(".fh", sec).innerHTML = fileHeader(fi); if (!S.code.collapsed.has(fi)) fill(fi); }
+  if (sec) { sec.classList.toggle("viewed", on); sec.classList.toggle("collapsed", S.diff.collapsed.has(fi)); $(".fh", sec).innerHTML = fileHeader(fi); if (!S.diff.collapsed.has(fi)) fill(fi); }
   renderTree(); updateChrome(); save();
-  if (on && sec && sec.getBoundingClientRect().top < toolbarBottom()) landOn(() => $(`#file-${fi}`), toolbarBottom() + 6);
+  if (on && sec && S.diff.collapsed.has(fi) && sec.getBoundingClientRect().top < toolbarBottom()) landOn(() => $(`#file-${fi}`), toolbarBottom() + 6);
 }
 // line numbers: one tab stop per file, arrows between lines
 function rovingInit(body) { const first = $(".lnb", body); if (first) first.tabIndex = 0; }
@@ -1944,9 +2461,9 @@ function aboutBlock(b) {
   const items = blockItems(b);
   return `<div class="psec"><h3>${esc(L("p.block.about"))}</h3><dl class="kv kv-wide">${rows.join("")}</dl>${items.length ? "" : `<p class="muted small gap-top">${esc(L("p.block.kept"))}</p>`}</div>`;
 }
-function codePanel(sel) {
+function diffPanel(sel) {
   const lcList = (filter) => { const list = state.lines.filter((c) => lastLk(c) && filter(lastLk(c))); return list.length ? `<div class="cmt-list">${list.map((c) => { const lk = lastLk(c); return `<div class="cmt"><div class="where">${esc(placeWords({ ...c, path: splitPath(c.path)[1] }))}<button class="btn sm quiet" data-act="goline" data-lk="${lk}">${esc(L("p.show"))}</button></div>${quoteHtml(c)}<div class="txt">${esc(c.text)}</div></div>`; }).join("")}</div>` : `<p class="muted small">${esc(L("p.lc.none"))}</p>`; };
-  if (!sel) return panelWrap(esc(L("p.context")) + closeX('data-act="ctx"', L("p.code.ctx-close")), esc(L("p.nothing-selected")), `<div class="psec"><p>${esc(L("p.code.panel-note"))}</p></div><div class="psec"><h3>${esc(L("p.lc.all"))}</h3>${lcList(() => true)}</div>`);
+  if (!sel) return panelWrap(esc(L("p.context")) + closeX('data-act="ctx"', L("p.diff.ctx-close")), esc(L("p.nothing-selected")), `<div class="psec"><p>${esc(L("p.diff.panel-note"))}</p></div><div class="psec"><h3>${esc(L("p.lc.all"))}</h3>${lcList(() => true)}</div>`);
   const b = blk(sel), items = blockItems(b);
   let body = `<div class="psec"><dl class="kv"><dt>${esc(L("p.place"))}</dt><dd><span class="mono small">${slashBreaks(b.path)}</span> <span class="muted small">${esc(b.where)}</span><br><button class="btn sm quiet flush" data-act="copy-block" data-b="${b.id}">${esc(L("p.copy"))}</button></dd>${b.kind ? `<dt>${esc(L("p.block.kind"))}</dt><dd>${esc(L("weight.category." + b.kind))}</dd>` : ""}<dt>${esc(L("purpose"))}</dt><dd>${esc(PURPOSE_LABEL[b.purpose])}</dd></dl></div>`;
   for (const c of items) {
@@ -1954,11 +2471,12 @@ function codePanel(sel) {
     let basis = "";
     if (c.kind === "finding") basis = `<dl class="kv"><dt>${esc(L("p.field.what"))}</dt><dd>${prose(r.what)}</dd><dt>${esc(L("shown-by"))}</dt><dd>${prose(r.shown_by)}</dd><dt>${esc(L("p.evidence"))}</dt><dd>${esc(L("evidence." + r.evidence))}</dd></dl>`;
     else if (c.type === "q") basis = `${r.context.length ? `<ul class="plain">${r.context.map((x) => `<li>${prose(x.text)} ${srcList(x.sources)}</li>`).join("")}</ul>` : `<p class="muted small">${esc(L("p.no-context", c.label))}</p>`}${r.recommendation?.sources.length ? `<p class="small">${esc(L("recommendation"))} ${srcList(r.recommendation.sources)}</p>` : ""}`;
+    else if (c.kind === "idea") basis = `<p>${prose(r.text)}</p>${r.sources.length ? `<p>${srcList(r.sources)}</p>` : ""}`;
     body += `<div class="psec"><h3>${c.label} · ${esc(typeText(c))} <span class="status" data-status="${esc(c.key)}">${tagHtml(st)}</span></h3><p class="strong">${prose(itemTitle(c))}</p><div class="answer-line small" data-answer="${esc(c.key)}">${answerHtml(st)}</div>${basis}<h3 class="gap-top">${esc(L("p.related"))}</h3>${relations(c.type, r.id)}</div>`;
   }
   body += aboutBlock(b);
   body += `<div class="psec"><h3>${esc(L("p.lc.file"))}</h3>${lcList((lk) => +lk.split(":")[0] === b.file)}</div>`;
-  return panelWrap(`B${b.id} · ${verdictTag(b.verdict)}${closeX('data-act="ctx"', L("p.code.ctx-close"))}`, b.does ? prose(b.does) : `<span class="muted">${esc(L("p.block.no-does"))}</span>`, body);
+  return panelWrap(`B${b.id} · ${verdictTag(b.verdict)}${closeX('data-act="ctx"', L("p.diff.ctx-close"))}`, b.does ? prose(b.does) : `<span class="muted">${esc(L("p.block.no-does"))}</span>`, body);
 }
 
 // ---------------------------------------------------------------- Details
@@ -2000,7 +2518,7 @@ function unitsTable() {
       <td>${total ? `${shareBar(s, "small")}<div class="shares">${["fix", "remove", "question", "keep"].filter((k) => s[k]).map((k) => `<span>${esc(verdictWord(k))} ${n(s[k])}</span>`).join("")}</div>` : `<span class="muted small">${esc(L(u.existing ? "p.unit.existing-outside" : "p.no-lines"))}</span>`}</td><td class="num">${total ? n(total) : ""}</td>
       <td>${u.existing ? `<span class="muted small">${esc(L("p.unit.existing"))}</span>` : `<span class="small">${esc(verdictWord(u.verdict ?? "keep"))}</span>${u.findings.length || u.questions.length ? ` ${chips("f", u.findings)}${chips("q", u.questions)}` : ""}${unitMismatch(u, s)}${u.reason ? `<div class="unit-jobs clamp2" title="${esc(u.reason)}">${prose(u.reason)}</div>` : ""}`}</td>
       <td class="small hide-sm"><div class="clamp2"><span class="muted">${esc(L("p.unit.uses"))}</span> <span class="mono">${esc(u.uses.join(", ") || "—")}</span></div><div class="clamp2"><span class="muted">${esc(L("p.unit.used-by"))}</span> <span class="mono">${esc(usedBy(u).join(", ") || "—")}</span></div></td>
-      <td class="nowrap">${u.blocks.length ? `<button class="btn sm quiet" data-act="unit-code" data-unit="${i}">${esc(L("p.show-in-code"))}</button>` : ""}</td></tr>`).join("")}</tbody></table></div><p class="muted small gap-top">${esc(L("p.unit.note"))}</p>`;
+      <td class="nowrap">${u.blocks.length ? `<button class="btn sm quiet" data-act="unit-diff" data-unit="${i}">${esc(L("p.show-in-diff"))}</button>` : ""}</td></tr>`).join("")}</tbody></table></div><p class="muted small gap-top">${esc(L("p.unit.note"))}</p>`;
 }
 function renderDetailBody() {
   if (!detailTabs().some((t) => t.id === S.sub.details)) S.sub.details = "structure";
@@ -2033,7 +2551,7 @@ function renderDetailBody() {
     // statements do; nothing is read out of it.
     const of = (kind) => D.coverageStructured.filter((c) => c.kind === kind), structured = D.coverageStructured.length > 0;
     const stmt = (c) => `<li>${prose(c.text)}${c.revision ? ` <span class="muted small">${esc(L("p.coverage.at", c.revision))}</span>` : c.kind === "ran" ? ` <span class="muted small">${esc(L("p.coverage.no-revision"))}</span>` : ""}${whoWhere(c)}${c.sources.length ? `<div>${srcList(c.sources)}</div>` : ""}</li>`;
-    const limit = (set) => SETS[set].ids.size ? `<li>${esc(P(SETS[set].warn, SETS[set].ids.size))} <button class="btn sm quiet" data-act="set-code" data-set="${set}">${esc(L("p.show-in-code"))}</button></li>` : "";
+    const limit = (set) => SETS[set].ids.size ? `<li>${esc(P(SETS[set].warn, SETS[set].ids.size))} <button class="btn sm quiet" data-act="set-diff" data-set="${set}">${esc(L("p.show-in-diff"))}</button></li>` : "";
     const unchecked = [...of("not_checked").map(stmt), ...D.requirements.filter((r) => r.not_checked).map((r) => `<li>${chip("r", r.id)} ${prose(r.not_checked)}</li>`)];
     const limits = unchecked.join("") + limit("carried") + limit("unlinked") + limit("assumed");
     const section = (title, items, cls) => items ? `<div class="section-h"><h2>${esc(title)}</h2></div><div class="box ${cls}"><ul class="plain cov-list">${items}</ul></div>` : "";
@@ -2048,6 +2566,7 @@ function renderDetailBody() {
     html = `<div class="box"><dl class="kv kv-wide">
       <dt>${esc(L("p.report.title"))}</dt><dd>${esc(D.title)}</dd><dt>${esc(L("p.scope"))}</dt><dd>${prose(D.range)}</dd>
       ${p ? `<dt>${esc(L("p.report.repository"))}</dt><dd>${esc(p.repository ?? "")}</dd><dt>${esc(L("p.report.base-head"))}</dt><dd class="mono">${esc(p.base ?? "")} → ${esc(p.head ?? "")}</dd><dt>${esc(L("passport.reviewed-at"))}</dt><dd>${esc(p.reviewedAt ?? "")}</dd>${(p.links ?? []).map((l) => `<dt>${esc(l.kind)}</dt><dd>${/^https?:\/\//i.test(l.url) ? `<a href="${esc(l.url)}" rel="noreferrer">${esc(l.label)}</a>` : esc(l.label)}</dd>`).join("")}` : `<dt>${esc(L("passport"))}</dt><dd class="muted">${esc(L("p.report.no-passport"))}</dd>`}
+      ${D.meanings ? `<dt>${esc(L("p.meanings"))}</dt><dd>${D.meanings.files.map((f) => `<span class="mono small">${esc(f.path)}</span>: ${esc(L("p.meanings.report", n(f.count), n(f.cover)))}`).join("<br>")}</dd>` : ""}
       <dt>${esc(L("p.report.diff"))}</dt><dd><span class="mono small">${esc(D.digest.diffFile)}</span><br><span class="mono small muted">sha256 ${esc(D.digest.diff)}</span></dd>
       <dt>${esc(L("passport.record"))}</dt><dd><span class="mono small muted">sha256 ${esc(D.digest.record)}</span></dd>
       ${D.history ? `<dt>${esc(L("p.report.continues"))}</dt><dd>${D.history.title ? esc(L("p.report.continues.title", D.history.title)) : `<span class="mono small">${esc(D.history.record)}</span>`}${D.history.reviewedAt ? `, ${esc(D.history.reviewedAt)}` : ""}<br><span class="mono small muted">sha256 ${esc(D.history.sha256)}</span><br><span class="small">${esc([P("p.count.carried", D.carried.length), P("p.count.replies", D.replies.length)].join(" · "))}</span></dd>` : ""}
@@ -2107,7 +2626,7 @@ function detailsPanel(sel) {
     return panelWrap(esc(`${L("unit")} · ${u.existing ? L("p.unit.existing") : L("p.unit.verdict-is", verdictWord(u.verdict ?? "keep"))}`), `<span class="unit-name">${esc(u.name)}</span>`, `
       <div class="psec"><dl class="kv"><dt>${esc(L("jobs"))}</dt><dd><ul class="dash">${u.jobs.map((j) => `<li>${prose(j)}</li>`).join("")}</ul></dd>${u.reason ? `<dt>${esc(L("reason"))}</dt><dd>${prose(u.reason)}</dd>` : ""}<dt>${esc(L("uses"))}</dt><dd class="mono small">${esc(u.uses.join(", ") || L("nothing"))}</dd><dt>${esc(L("p.unit.used-by"))}</dt><dd class="mono small">${esc(usedBy(u).join(", ") || L("nothing"))}</dd></dl></div>
       ${u.findings.length || u.questions.length ? `<div class="psec"><h3>${esc(L("decisions"))}</h3>${[...u.findings.map((f) => "f" + f), ...u.questions.map((q) => "q" + q)].filter((k) => itemByKey.has(k)).map((k) => miniItem(itemByKey.get(k))).join("")}</div>` : ""}
-      <div class="psec"><h3>${esc(L("p.code"))} · ${esc(P("p.count.blocks", u.blocks.length))}${u.blocks.length ? `<button class="btn sm" data-act="unit-code" data-unit="${i}">${esc(L("p.show-in-code"))}</button>` : ""}</h3>${u.blocks.length ? excerptList(u.blocks, "unit" + i) : `<p class="muted">${esc(L("p.unit.untouched"))}</p>`}</div>`);
+      <div class="psec"><h3>${esc(L("p.diff"))} · ${esc(P("p.count.blocks", u.blocks.length))}${u.blocks.length ? `<button class="btn sm" data-act="unit-diff" data-unit="${i}">${esc(L("p.show-in-diff"))}</button>` : ""}</h3>${u.blocks.length ? excerptList(u.blocks, "unit" + i) : `<p class="muted">${esc(L("p.unit.untouched"))}</p>`}</div>`);
   }
   if (kind === "mech") {
     const m = D.mechanisms[i]; if (!m) return "";
@@ -2116,7 +2635,7 @@ function detailsPanel(sel) {
       <div class="psec"><dl class="kv">${row(L("purpose"), m.purpose)}${row(L("basis"), m.basis)}${row(L("instead"), m.instead)}${row(L("benefit"), m.benefit)}${row(L("cost"), m.cost)}${row(L("decision"), m.decision, true)}<dt>${esc(L("p.evidence"))}</dt><dd>${esc(L("evidence." + m.evidence))}</dd><dt>${esc(L("units"))}</dt><dd class="mono small">${esc(m.units.join(", "))}</dd></dl></div>
       ${m.weight?.shared.length ? `<div class="psec"><h3>${esc(L("p.mech.shared"))}</h3><ul class="plain">${m.weight.shared.map((s) => `<li>${chip("b", s.block)} ${esc(L("p.mech.with", s.with.join(", ")))}</li>`).join("")}</ul></div>` : ""}
       ${m.findings.length ? `<div class="psec"><h3>${esc(L("findings"))}</h3>${m.findings.map((f) => miniItem(itemByKey.get("f" + f))).join("")}</div>` : ""}
-      <div class="psec"><h3>${esc(L("p.code"))} · ${esc(P("p.count.blocks", m.blocks.length))}</h3>${excerptList(m.blocks, "mech" + i)}</div>`);
+      <div class="psec"><h3>${esc(L("p.diff"))} · ${esc(P("p.count.blocks", m.blocks.length))}</h3>${excerptList(m.blocks, "mech" + i)}</div>`);
   }
   if (kind === "scen") {
     const s = D.scenarios.find((x) => x.id === raw); if (!s) return "";
@@ -2143,7 +2662,19 @@ function detailsPanel(sel) {
 function renderPanel(tab, { keep = false } = {}) {
   const el = $("#ctx-" + tab); if (!el) return;
   const sel = S.sel[tab], top = el.scrollTop;
-  el.innerHTML = tab === "summary" ? summaryPanel(sel) : tab === "decisions" ? decisionsPanel(sel) : tab === "code" ? codePanel(sel) : detailsPanel(sel);
+  if (tab === "summary") {
+    const p = routeOf(sel);
+    const inline = FLOW.route === null ? null : $(`#flow-${FLOW.route} .phase-context`);
+    const specific = inline && p?.i === FLOW.route && ["s", "l"].includes(p.kind);
+    if (inline) {
+      inline.hidden = !specific;
+      if (specific) inline.innerHTML = flowPanel(sel);
+    }
+    el.hidden = Boolean(inline && p?.i === FLOW.route);
+    el.parentElement.classList.toggle("summary-context", Boolean(sel && !el.hidden));
+    if (el.hidden) return;
+  }
+  el.innerHTML = tab === "summary" ? summaryPanel(sel) : tab === "decisions" ? decisionsPanel(sel) : tab === "diff" ? diffPanel(sel) : detailsPanel(sel);
   el.scrollTop = keep ? top : 0;
 }
 function goCard(key, { focus = false } = {}) {
@@ -2158,7 +2689,7 @@ function goCard(key, { focus = false } = {}) {
 function openAnswer(card) {
   const key = card.dataset.card, c = itemByKey.get(key);
   if (!optionsOf(c).length) return $(`#card-${key} textarea[data-act="text"]`)?.focus();
-  ($(`#card-${key} .full input[data-act="pick"]:checked`) ?? $(`#card-${key} .full input[data-act="pick"]`))?.focus();
+  ($(`#card-${key} .full [data-act="pick"]:is(:checked, [aria-checked="true"], [aria-pressed="true"])`) ?? $(`#card-${key} .full [data-act="pick"]`))?.focus();
 }
 function goDetails(sub, sel) { S.sub.details = sub; S.sel.details = sel; showTab("details"); if (S.rendered.details) renderDetailBody(); $(`[data-sel="${CSS.escape(sel)}"]`, $("#panel-details"))?.scrollIntoView({ block: "center" }); }
 function go(spec) {
@@ -2171,35 +2702,40 @@ function go(spec) {
 }
 function goAnchor(anchor) {
   const [item] = cutLast(anchor, "/"), [part, id] = cut(item, ".");
-  const there = (root) => $(`[data-anchor="${CSS.escape(anchor)}"]`, root)?.scrollIntoView({ block: "center" });
+  const there = (root) => {
+    const target = $(`[data-anchor="${CSS.escape(anchor)}"]`, root);
+    const disclosure = target?.closest(".phase-verdict");
+    if (disclosure) disclosure.open = true;
+    target?.scrollIntoView({ block: "center" });
+  };
   if (["verdict", "recommendation", "step"].includes(part)) { showTab("summary"); return there($("#panel-summary")); }
   if (part === "scenario") return goDetails("scenarios", "scen:" + id);
   if (part === "challenge") return goDetails("challenges", "chal:" + (+id - 1));
   if (itemByKey.has(item)) { goCard(item); there(document); }
 }
-function itemToCode(key) {
-  const c = itemByKey.get(key), w = walkAll().find((x) => x.c === c);
-  if (w) goBlock(w.blocks[0], { key, focus: true });
+function itemToDiff(key) {
+  const c = itemByKey.get(key), blocks = (c?.blocks ?? []).filter((id) => firstPos[id]).sort(compareBlocks);
+  if (blocks.length) goBlock(blocks[0], { key, focus: true });
 }
-// «Show in Code» from a requirement: its filter, and the selection on its first block in view
+// «Show in Diff» from a requirement: its filter, and the selection on its first block in view
 // The newest explicit choice wins: an older filter that would hide what it names is dropped.
-function reqToCode(id) {
-  resetFilters(); S.code.req = id; S.code.mode = "all"; S.code.pinned.clear();
-  showTab("code", { push: false }); if (S.rendered.code) rerenderCode();
+function reqToDiff(id) {
+  resetFilters(); S.diff.req = id; S.diff.mode = "all"; S.diff.pinned.clear();
+  showTab("diff", { push: false }); if (S.rendered.diff) rerenderDiff();
   const serving = ORDER.filter((b) => b.serves.includes(id));
   const target = serving.find(blockOpen) ?? serving[0];
-  if (target) goBlock(target.id); else { select("code", null); setHash(); }
+  if (target) goBlock(target.id); else { select("diff", null); setHash(); }
 }
-function unitToCode(i) {
+function unitToDiff(i) {
   const u = D.units[i];
-  resetFilters(); S.code.unit = u.name; S.code.mode = "all"; S.code.pinned.clear();
-  showTab("code", { push: false }); if (S.rendered.code) rerenderCode();
+  resetFilters(); S.diff.unit = u.name; S.diff.mode = "all"; S.diff.pinned.clear();
+  showTab("diff", { push: false }); if (S.rendered.diff) rerenderDiff();
   const blocks = ORDER.filter((b) => b.unit === u.name), target = blocks.find(blockOpen) ?? blocks[0];
-  if (target) goBlock(target.id); else { select("code", null); setHash(); }
+  if (target) goBlock(target.id); else { select("diff", null); setHash(); }
 }
-function setToCode(set) {
-  resetFilters(); S.code.set = set; S.code.mode = "all"; S.code.pinned.clear();
-  showTab("code", { push: false }); if (S.rendered.code) rerenderCode();
+function setToDiff(set) {
+  resetFilters(); S.diff.set = set; S.diff.mode = "all"; S.diff.pinned.clear();
+  showTab("diff", { push: false }); if (S.rendered.diff) rerenderDiff();
   const first = ORDER.find((b) => SETS[set].ids.has(b.id));
   if (first) goBlock(first.id);
 }
@@ -2213,7 +2749,7 @@ window.addEventListener("pagehide", flushText);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushText(); });
 const typingTarget = (t) => t?.matches?.('textarea, select, input:not([type="radio"]):not([type="checkbox"]):not([type="button"])') || t?.isContentEditable;
 // The actions that take the owner to another place: each leaves a history entry behind.
-const NAVIGATES = new Set(["start", "item-code", "req-code", "unit-code", "set-code", "goline", "goanchor", "gounit", "gomech", "gocheck", "goscen", "gostep", "export-go"]);
+const NAVIGATES = new Set(["start", "item-diff", "req-diff", "unit-diff", "set-diff", "goline", "goanchor", "gounit", "gomech", "gocheck", "goscen", "gostep", "export-go"]);
 let pushNext = false;
 document.addEventListener("click", (e) => {
   const goEl = e.target.closest("[data-go]");
@@ -2246,8 +2782,8 @@ document.addEventListener("click", (e) => {
         if (e.target.closest("a, button, input, textarea, select, label") && e.target.closest("[data-act]") !== act) return;
         return select(S.tab, act.dataset.sel);
       }
-      case "answer-here": { const bid = +act.dataset.b; S.cur = { key, bid }; select("code", bid); moveAnswerTo(key, bid); markSelectedBlock(); $(`#note-${bid} [data-choice="${key}"] button, #note-${bid} [data-choice="${key}"] textarea`)?.focus({ preventScroll: true }); return; }
-      case "pick": { const nt = act.closest(".note"); if (nt) { S.cur = { key, bid: +nt.dataset.b }; if (S.sel.code !== +nt.dataset.b) select("code", +nt.dataset.b); } return pick(key, act.dataset.opt); }
+      case "answer-here": { const bid = +act.dataset.b; S.cur = { key, bid }; select("diff", bid); moveAnswerTo(key, bid); markSelectedBlock(); $(`#note-${bid} [data-choice="${key}"] button, #note-${bid} [data-choice="${key}"] textarea`)?.focus({ preventScroll: true }); return; }
+      case "pick": { const nt = act.closest(".note"); if (nt) { S.cur = { key, bid: +nt.dataset.b }; if (S.sel.diff !== +nt.dataset.b) select("diff", +nt.dataset.b); } return pick(key, act.dataset.opt); }
       case "defer": { const nt = act.closest(".note"); if (nt) S.cur = { key, bid: +nt.dataset.b }; return openField(key, S.field[key] === "defer" ? null : "defer"); }
       case "defer-save": return confirmDefer(key);
       case "field-close": S.field[key] = null; delete S.reasonText[key]; return afterChange(key, { structural: true });
@@ -2255,7 +2791,7 @@ document.addEventListener("click", (e) => {
       case "apply-draft": setState(DR.applyDraft(ITEMS, state, key)); S.field[key] = null; return afterChange(key, { structural: true });
       case "clear": return clearAnswer(key);
       case "selcard": select("decisions", "card:" + key); $(`#card-${key}`)?.classList.add("open-full"); return;
-      case "item-code": return itemToCode(key);
+      case "item-diff": return itemToDiff(key);
       case "more": S.more[act.dataset.more] = true; return renderPanel(S.tab, { keep: true });
       case "cmap": {
         const key = act.dataset.key, id = +act.dataset.b, open = S.cmap[key] === id, box = act.closest(".cmap");
@@ -2270,46 +2806,88 @@ document.addEventListener("click", (e) => {
       case "usort": { const k = act.dataset.key; S.unitSort = { key: k, dir: S.unitSort.key === k ? -S.unitSort.dir : -1 }; return renderDetailBody(); }
       case "cov-more": { const p = $("#cov-text"); p.classList.toggle("clamp"); const all = !p.classList.contains("clamp"); act.textContent = L(all ? "p.show-less" : "p.show-all"); act.setAttribute("aria-expanded", String(all)); return; }
       case "to-reqs": e.preventDefault(); return $("#summary-reqs")?.scrollIntoView({ block: "start" });
-      case "req-code": return reqToCode(act.dataset.req);
-      case "unit-code": return unitToCode(+act.dataset.unit);
-      case "set-code": return setToCode(act.dataset.set);
+      case "req-diff": return reqToDiff(act.dataset.req);
+      case "unit-diff": return unitToDiff(+act.dataset.unit);
+      case "set-diff": return setToDiff(act.dataset.set);
       case "gounit": return goDetails("structure", "unit:" + act.dataset.unit);
       case "gomech": return goDetails("mechanisms", "mech:" + act.dataset.mech);
       case "gocheck": return goDetails("checks", "check:" + act.dataset.check);
+      case "flow-phase": {
+        const i = +act.dataset.route, phase = +act.dataset.phase;
+        const opening = selectedPhase(i) !== phase;
+        select("summary", `route:${i}${opening ? `:p:${phase}` : ""}`);
+        if (opening) {
+          const contents = $(`#phase-content-${i}`);
+          if (e.detail === 0) contents?.focus({ preventScroll: true });
+          $("h4", contents)?.scrollIntoView({ block: "nearest" });
+        }
+        return;
+      }
+      case "phase-obligation": {
+        const comparison = $(`#flow-${act.dataset.route} .phase-comparison`);
+        comparison.open = true;
+        const row = $(`[data-obligation="${act.dataset.obligation}"]`, comparison);
+        row?.focus({ preventScroll: true });
+        return row?.scrollIntoView({ block: "center" });
+      }
       case "flow-step": case "flow-link": {
+        const keyboardActivation = e.detail === 0, wasFocused = document.activeElement === act;
         if (S.tab !== "summary") showTab("summary");
         const sel = `route:${act.dataset.route}:${a === "flow-step" ? `s:${act.dataset.k}` : `l:${act.dataset.j}`}`;
         select("summary", sel);
-        if (!act.closest(".flow-card")) $(`#flow-${act.dataset.route}`)?.scrollIntoView({ block: "nearest" });
+        const card = $(`#flow-${act.dataset.route}`), inline = card && $(".phase-context:not([hidden])", card);
+        if (inline) {
+          if (keyboardActivation || (wasFocused && !act.isConnected)) inline.focus({ preventScroll: true });
+          inline.scrollIntoView({ block: keyboardActivation ? "start" : "nearest" });
+        } else if (!act.closest(".flow-card")) card?.scrollIntoView({ block: "nearest" });
         return;
       }
-      case "flow-view": FLOW.view[+act.dataset.route] = act.dataset.view; renderRoutes(); return $(`#flow-${act.dataset.route} [data-act="flow-view"][data-view="${act.dataset.view}"]`)?.focus();
-      case "flow-close": { const i = +act.dataset.route; FLOW.route = null; select("summary", null); renderRoutes(); return $(`#sum-routes [data-sel="route:${i}"]`)?.focus(); }
+      case "route-open": { const i = +act.dataset.route, focused = document.activeElement === act; select("summary", `route:${i}`); if (focused) $(`#sum-routes [data-act="route-open"][data-route="${i}"]`)?.focus(); return; }
+      case "flow-view": FLOW.view[+act.dataset.route] = act.dataset.view; renderRoutes(); renderPanel("summary"); return $(`#flow-${act.dataset.route} [data-act="flow-view"][data-view="${act.dataset.view}"]`)?.focus();
+      case "flow-close": { const i = +act.dataset.route; FLOW.route = null; select("summary", null); renderRoutes(); return ($("#sum-route-picker") ?? $(`#sum-routes [data-act="route-open"][data-route="${i}"]`))?.focus(); }
       case "check-result": { const k = +act.dataset.check, now = state.checks?.["c" + (k + 1)]?.result; recordCheck(k, { result: now === act.dataset.result ? undefined : act.dataset.result }); renderPanel(S.tab, { keep: true });
         return $(`[data-act="check-result"][data-check="${k}"][data-result="${act.dataset.result}"]`)?.focus(); }
       case "goscen": return goDetails("scenarios", "scen:" + act.dataset.scen);
       case "gostep": showTab("summary"); return select("summary", "step:" + act.dataset.step, { scroll: true });
       case "goanchor": return goAnchor(act.dataset.anchor);
       case "goroute": showTab("summary"); return select("summary", "route:" + act.dataset.route, { scroll: true });
-      case "tree": return setTree(!S.code.tree);
-      case "ctx": { if (act.closest("#ctx-code")) requestAnimationFrame(() => $('.toolbar [data-act="ctx"]')?.focus()); S.code.ctx = !S.code.ctx; $("#ctx-code").hidden = !S.code.ctx; $("#code-frame").classList.toggle("ctx", S.code.ctx); syncToolbar(); if (S.code.ctx) renderPanel("code"); measureCpl(); return; }
-      case "skip": e.preventDefault(); { const t = (S.sel.code && $(`#note-${S.sel.code}`)) || $("#files .note, #files .done-line") || $("#files"); t.focus(); if (!S.sel.code) t.scrollIntoView({ block: "center" }); } return;
-      case "mode": S.code.mode = act.dataset.mode; S.code.pinned.clear(); return rerenderCode();
+      case "tree": return setTree(!S.diff.tree);
+      case "ctx": { if (act.closest("#ctx-diff")) requestAnimationFrame(() => $('.toolbar [data-act="ctx"]')?.focus()); S.diff.ctx = !S.diff.ctx; $("#ctx-diff").hidden = !S.diff.ctx; $("#diff-frame").classList.toggle("ctx", S.diff.ctx); syncToolbar(); if (S.diff.ctx) renderPanel("diff"); measureCpl(); return; }
+      case "skip": e.preventDefault(); { const t = (S.sel.diff && $(`#note-${S.sel.diff}`)) || $("#files .note, #files .done-line") || $("#files"); t.focus(); if (!S.sel.diff) t.scrollIntoView({ block: "center" }); } return;
+      case "mode": S.diff.mode = act.dataset.mode; S.diff.pinned.clear(); return rerenderDiff();
+      case "diff-view": S.diff.view = act.dataset.view; return rerenderDiff();
+      case "script-view": { const fi = +act.dataset.f; if (act.dataset.mode === "code") S.diff.scriptRaw.add(fi); else S.diff.scriptRaw.delete(fi); return refillFiles([fi]); }
+      case "md-view": { const fi = +act.dataset.f; if (act.dataset.mode === "text") S.diff.mdText.add(fi); else S.diff.mdText.delete(fi); refillFiles([fi]); return $(`#file-${fi} [data-act="md-view"][data-mode="${act.dataset.mode}"]`)?.focus(); }
+      case "meaning": {
+        // every place that lists the meaning opens or closes it; focus stays on the button pressed
+        const id = act.dataset.m, [bid, k] = id.split(".").map(Number), b = blk(bid), at = $$(`.meaning[data-m="${id}"]`).indexOf(act.closest(".meaning"));
+        if (S.meaningOpen.has(id)) S.meaningOpen.delete(id); else S.meaningOpen.add(id);
+        for (const el of $$(`.meaning[data-m="${id}"]`)) el.outerHTML = meaningHtml(b, b.meanings[k - 1]);
+        return $$(`.meaning[data-m="${id}"] [data-act="meaning"]`)[at]?.focus({ preventScroll: true });
+      }
+      case "fate": {
+        // a fate's count shows its obligations alone; pressed again, or «All», shows every one
+        const box = act.closest(".skill-comparison"), fate = act.getAttribute("aria-pressed") === "true" ? "" : act.dataset.fate ?? "";
+        $$(".fate-counts [data-act=fate]", box).forEach((x) => x.setAttribute("aria-pressed", String((x.dataset.fate ?? "") === fate)));
+        $$(".skill-obligation", box).forEach((li) => { li.hidden = Boolean(fate) && li.dataset.fate !== fate; });
+        return;
+      }
+      case "show-all-files": resetFilters(); S.diff.mode = "all"; S.diff.pinned.clear(); return rerenderDiff();
       case "purpose-menu": case "req-menu": case "theme-menu": return toggleMenu(act);
-      case "req-pick": S.code.req = act.dataset.req; S.code.pinned.clear(); closeMenus(); $("#req-btn").focus(); return rerenderCode();
-      case "unit-clear": S.code.unit = ""; return rerenderCode();
-      case "set-clear": S.code.set = null; return rerenderCode();
+      case "req-pick": S.diff.req = act.dataset.req; S.diff.pinned.clear(); closeMenus(); $("#req-btn").focus(); return rerenderDiff();
+      case "unit-clear": S.diff.unit = ""; return rerenderDiff();
+      case "set-clear": S.diff.set = null; return rerenderDiff();
       case "undo": return runUndo();
       case "find-open": return openFind();
       case "find-close": return closeFind();
       case "find-next": return findStep(1);
       case "find-prev": return findStep(-1);
-      case "unfold": act.dataset.fold.split(",").forEach((id) => S.code.expanded.add(id)); return fill(+act.dataset.f, true);
-      case "done-open": { const bid = +act.dataset.b; S.code.doneOpen.add(bid); S.cur = { key: blockItems(blk(bid))[0]?.key, bid }; S.sel.code = bid; fill(blk(bid).file, true); select("code", bid); $(`#note-${bid}`)?.focus({ preventScroll: true }); return; }
-      case "done-close": { const bid = +act.dataset.b; S.code.doneOpen.delete(bid); fill(blk(bid).file, true); $(`#note-${bid}`)?.focus({ preventScroll: true }); return; }
-      case "fcollapse": { const fi = +act.dataset.f; if (S.code.collapsed.has(fi)) S.code.collapsed.delete(fi); else S.code.collapsed.add(fi); const sec = $(`#file-${fi}`), col = S.code.collapsed.has(fi); sec.classList.toggle("collapsed", col); $(".fh", sec).innerHTML = fileHeader(fi); if (!col) fill(fi); $(`#file-${fi} .fold-btn`)?.focus(); return; }
-      case "whole": { const fi = +act.dataset.f; if (S.code.whole.has(fi)) S.code.whole.delete(fi); else S.code.whole.add(fi); S.code.collapsed.delete(fi); $(`#file-${fi}`)?.classList.remove("collapsed"); $(`#file-${fi} .fh`).innerHTML = fileHeader(fi); fill(fi, true); renderTree(); $(`#file-${fi} [data-act="whole"]`)?.focus(); return; }
-      case "dir": { const p = act.dataset.dir; if (S.code.dirsClosed.has(p)) S.code.dirsClosed.delete(p); else S.code.dirsClosed.add(p); renderTree(); return save(); }
+      case "unfold": act.dataset.fold.split(",").forEach((id) => S.diff.expanded.add(id)); return fill(+act.dataset.f, true);
+      case "done-open": { const bid = +act.dataset.b; S.diff.doneOpen.add(bid); S.cur = { key: blockItems(blk(bid))[0]?.key, bid }; S.sel.diff = bid; fill(blk(bid).file, true); select("diff", bid); $(`#note-${bid}`)?.focus({ preventScroll: true }); return; }
+      case "done-close": { const bid = +act.dataset.b; S.diff.doneOpen.delete(bid); fill(blk(bid).file, true); $(`#note-${bid}`)?.focus({ preventScroll: true }); return; }
+      case "fcollapse": { const fi = +act.dataset.f; if (S.diff.collapsed.has(fi)) S.diff.collapsed.delete(fi); else S.diff.collapsed.add(fi); const sec = $(`#file-${fi}`), col = S.diff.collapsed.has(fi); sec.classList.toggle("collapsed", col); $(".fh", sec).innerHTML = fileHeader(fi); if (!col) fill(fi); $(`#file-${fi} .fold-btn`)?.focus(); return; }
+      case "whole": { const fi = +act.dataset.f; if (S.diff.whole.has(fi)) S.diff.whole.delete(fi); else S.diff.whole.add(fi); S.diff.collapsed.delete(fi); $(`#file-${fi}`)?.classList.remove("collapsed"); $(`#file-${fi} .fh`).innerHTML = fileHeader(fi); fill(fi, true); renderTree(); $(`#file-${fi} [data-act="whole"]`)?.focus(); return; }
+      case "dir": { const p = act.dataset.dir; if (S.diff.dirsClosed.has(p)) S.diff.dirsClosed.delete(p); else S.diff.dirsClosed.add(p); renderTree(); return save(); }
       case "gofile": return goFile(+act.dataset.f);
       case "prev": return step(-1);
       case "next": return step(1);
@@ -2337,15 +2915,22 @@ document.addEventListener("click", (e) => {
   const card = e.target.closest(".card[data-card]");
   if (card && S.tab === "decisions") return select("decisions", "card:" + card.dataset.card);
   const note = e.target.closest(".note[data-b]");
-  if (note) { const bid = +note.dataset.b, it = blockItems(blk(bid)); S.cur = it.length ? { key: (it.find(isOpen) ?? it[0]).key, bid } : null; return select("code", bid); }
-  const tr = e.target.closest("#files tr.r[data-b]");
-  if (tr && tr.dataset.b && !window.getSelection()?.toString()) { const bid = +tr.dataset.b, it = blockItems(blk(bid)); S.cur = it.length ? { key: (it.find(isOpen) ?? it[0]).key, bid } : null; return select("code", bid); }
+  if (note) { const bid = +note.dataset.b, it = blockItems(blk(bid)), hit = e.target.closest("[data-item]")?.dataset.item;
+    S.cur = it.length ? { key: (it.find((c) => c.key === hit) ?? it.find(isOpen) ?? it[0]).key, bid } : null; return select("diff", bid); }
+  const tr = e.target.closest("#files tr.r[data-b], #files .pblock[data-b]");
+  if (tr && tr.dataset.b && !window.getSelection()?.toString()) { const bid = +tr.dataset.b, it = blockItems(blk(bid)); S.cur = it.length ? { key: (it.find(isOpen) ?? it[0]).key, bid } : null; return select("diff", bid); }
 });
 document.addEventListener("change", (e) => {
   const t = e.target, a = t.dataset?.act;
+  if (a === "summary-route") {
+    if (t.value !== "") return select("summary", `route:${t.value}`);
+    FLOW.route = null;
+    renderRoutes();
+    return select("summary", null);
+  }
   if (a === "pick") return pick(t.dataset.key, t.dataset.opt);
   if (a === "zone") { setState(DR.markZone(ITEMS, state, t.dataset.key, t.dataset.zone, t.checked)); return afterChange(t.dataset.key, { structural: false }); }
-  if (a === "purpose") { if (t.checked) S.code.purposes.add(t.value); else S.code.purposes.delete(t.value); S.code.pinned.clear(); return rerenderCode(); }
+  if (a === "purpose") { if (t.checked) S.diff.purposes.add(t.value); else S.diff.purposes.delete(t.value); S.diff.pinned.clear(); return rerenderDiff(); }
   if (a === "viewed") return setViewed(+t.dataset.f, t.checked);
 });
 document.addEventListener("input", (e) => {
@@ -2353,7 +2938,7 @@ document.addEventListener("input", (e) => {
   if (a === "text") { pendingText = { key: t.dataset.key, value: t.value }; clearTimeout(textTimer); textTimer = setTimeout(flushText, 120); }
   if (t.classList?.contains("pc-input")) S.pcDraft[t.dataset.anchor] = t.value;
   if (a === "reason") { S.reasonText[t.dataset.key] = t.value; for (const el of $$(`[data-defer-hint="${t.dataset.key}"]`)) el.textContent = ""; }
-  if (a === "q") { S.code.q = t.value; clearTimeout(qTimer); qTimer = setTimeout(rerenderCode, 140); }
+  if (a === "q") { S.diff.q = t.value; clearTimeout(qTimer); qTimer = setTimeout(rerenderDiff, 140); }
   if (a === "find-q") { S.find.q = t.value; clearTimeout(qTimer); qTimer = setTimeout(runFind, 160); }
   if (a === "check-text") recordCheck(+t.dataset.check, { [t.dataset.field]: t.value });
 });
@@ -2377,11 +2962,11 @@ document.addEventListener("pointerdown", () => { pointerDown = true; }, true);
 for (const type of ["pointerup", "pointercancel"]) document.addEventListener(type, () => setTimeout(() => { pointerDown = false; const run = waiting; waiting = []; run.forEach((fn) => fn()); }, 0), true);
 let fieldSnap = null;
 document.addEventListener("focusin", (e) => {
-  const note = S.tab === "code" ? e.target.closest?.("#files .note[data-b]") : null;
+  const note = S.tab === "diff" ? e.target.closest?.("#files .note[data-b]") : null;
   if (note) {
     const bid = +note.dataset.b, items = blockItems(blk(bid)), itemEl = e.target.closest("[data-item]");
     const key = itemEl?.dataset.item ?? (S.cur?.bid === bid ? S.cur.key : (items.find(isOpen) ?? items[0])?.key);
-    if (key && (S.cur?.bid !== bid || S.cur?.key !== key)) { S.cur = { key, bid }; if (S.sel.code !== bid) select("code", bid); else updatePos(); }
+    if (key && (S.cur?.bid !== bid || S.cur?.key !== key)) { S.cur = { key, bid }; if (S.sel.diff !== bid) select("diff", bid); else updatePos(); }
   }
   if (e.target.matches?.('textarea[data-act="text"], textarea[data-act="reason"]') && fieldSnap?.key !== e.target.dataset.key) fieldSnap = { key: e.target.dataset.key, snap: snapshot(e.target.dataset.key) };
   const card = e.target.closest?.("#dec-list .card[data-card]");
@@ -2436,7 +3021,7 @@ function editLine(lk, span = null) {
 function refreshLine(lk, chrome = true) {
   if (!lk) return;
   fill(+lk.split(":")[0], true);
-  if (chrome) { updateChrome(); if (S.code.ctx) renderPanel("code"); }
+  if (chrome) { updateChrome(); if (S.diff.ctx) renderPanel("diff"); }
 }
 // ---------------------------------------------------------------- comments on a selection
 // A selection inside one paragraph of the report, or inside the rows of one hunk on one side of a file, can be commented:
@@ -2549,17 +3134,24 @@ new MutationObserver(queueMark).observe(app, { childList: true, subtree: true })
 
 let gAt = 0;
 function keyTarget() {
-  if (S.tab === "code" && S.cur) return $(`#note-${S.cur.bid}`);
+  if (S.tab === "diff" && S.cur) {
+    const note = $(`#note-${S.cur.bid}`), item = note && $(`[data-item="${CSS.escape(S.cur.key)}"]`, note);
+    if (item && document.activeElement?.matches?.('[data-act="pick"]') && document.activeElement.closest("[data-item]") === item) return document.activeElement;
+    return item ? $(".ni-head", item) : note?.classList.contains("done-line") && blockItems(blk(S.cur.bid)).length === 1 ? note : null;
+  }
   if (S.tab === "decisions" && S.sel.decisions) return $(`#card-${S.sel.decisions.slice(5)}`);
   return null;
 }
 function inView(el) {
   if (!el || !el.isConnected) return false;
-  const r = el.getBoundingClientRect(), top = S.tab === "code" ? toolbarBottom() : 48;
+  // what the sticky bars cover is out of view: the toolbar in Diff, the sub-tabs in Decisions
+  const r = el.getBoundingClientRect(), header = S.tab === "diff" ? el.closest(".file")?.querySelector(".fh") : null;
+  const top = S.tab === "diff" ? Math.max(toolbarBottom(), header && getComputedStyle(header).position === "sticky" ? header.getBoundingClientRect().bottom : 0)
+    : S.tab === "decisions" ? $(".dec-bar")?.getBoundingClientRect().bottom ?? 48 : 48;
   return r.bottom > top + 8 && r.top < innerHeight - 8;
 }
 function bringIntoView(c) {
-  if (S.tab === "code" && S.cur) goBlock(S.cur.bid, { key: S.cur.key, focus: true });
+  if (S.tab === "diff" && S.cur) goBlock(S.cur.bid, { key: S.cur.key, focus: true });
   else { const card = $(`#card-${c.key}`); card?.scrollIntoView({ block: "start" }); card?.focus({ preventScroll: true }); }
   toast(L("p.toast.out-of-view", c.label));
 }
@@ -2573,7 +3165,7 @@ function findIndex() {
 const FIND_LIMIT = 5000;
 function runFind() {
   const q = S.find.q.trim().toLowerCase();
-  S.find.matches = q.length < 2 ? [] : findIndex().filter((x) => x.text.includes(q)).sort((a, b) => a.fi - b.fi || a.hi - b.hi || a.ri - b.ri).slice(0, FIND_LIMIT);
+  S.find.matches = q.length < 2 ? [] : findIndex().filter((x) => x.text.includes(q)).sort((a, b) => RANK[a.fi] - RANK[b.fi] || a.hi - b.hi || a.ri - b.ri).slice(0, FIND_LIMIT);
   S.find.i = -1; findCount();
 }
 function findCount() {
@@ -2583,7 +3175,7 @@ function findCount() {
 }
 function openFind() {
   S.find.open = true;
-  if (S.tab !== "code") showTab("code", { push: false });
+  if (S.tab !== "diff") showTab("diff", { push: false });
   $("#findbar").hidden = false; syncTbar();
   const input = $("#find-q"); input.focus(); input.select(); findCount();
 }
@@ -2596,28 +3188,34 @@ function findStep(dir) {
   if (!m.length) return findCount();
   S.find.i = (S.find.i + dir + m.length) % m.length;
   findCount();
-  goLine(m[S.find.i].lk, { hl: "findhit" }).then(() => $("#find-q")?.focus({ preventScroll: true }));
+  const focused = document.activeElement;
+  goLine(m[S.find.i].lk, { hl: "findhit" }).then((landed) => {
+    if (landed && S.tab === "diff" && S.find.open && document.activeElement === focused) $("#find-q")?.focus({ preventScroll: true });
+  });
 }
+// the Decisions sub-tabs' height, as they wrap: a card scrolled to keeps its head below them
+function syncDbar() { const b = $(".dec-bar"); if (b?.offsetHeight) document.documentElement.style.setProperty("--dbar", b.offsetHeight + "px"); }
 // the sticky offsets follow the toolbar's real height (the find bar adds a row)
 function syncTbar() { TB = null; const t = $(".toolbar"); if (t) document.documentElement.style.setProperty("--tbar", t.offsetHeight + "px"); syncOverlay(); }
 // In a narrow window the tree and the panel float over the code: they start where the toolbar ends, wherever the page is scrolled.
 function syncOverlay() { const t = $(".toolbar"); if (t) document.documentElement.style.setProperty("--ov-top", Math.max(0, Math.round(t.getBoundingClientRect().bottom)) + "px"); }
-// where focus goes back to from a field: the selected note in Code, the item's card in Decisions
+// where focus goes back to from a field: the selected note in Diff, the item's card in Decisions
 function focusHome(key) {
-  const home = S.tab === "code" ? S.sel.code && $(`#note-${S.sel.code}`) : $(`#card-${key}`);
+  const home = S.tab === "diff" ? S.sel.diff && $(`#note-${S.sel.diff}`) : $(`#card-${key}`);
   home?.focus({ preventScroll: true });
 }
-// the item the decision keys act on: the focused or selected note's decision in Code, the selected card in Decisions
+// the item the decision keys act on: the focused or selected note's decision in Diff, the selected card in Decisions
 function currentItem() {
-  if (S.tab === "code" && S.cur && itemByKey.has(S.cur.key)) return itemByKey.get(S.cur.key);
+  if (S.tab === "diff" && S.cur && itemByKey.has(S.cur.key)) return itemByKey.get(S.cur.key);
   if (S.tab === "decisions" && S.sel.decisions) return itemByKey.get(S.sel.decisions.slice(5));
   return null;
 }
 document.addEventListener("keydown", (e) => {
+  if (e.key === "Tab") LANDING++;
   // A dialog takes the keyboard: no report key acts behind it.
   if (document.querySelector("dialog[open]")) return;
   const t = e.target, typing = typingTarget(t);
-  if ((e.key === "f" || e.key === "F") && (e.ctrlKey || e.metaKey) && S.tab === "code") { e.preventDefault(); return openFind(); }
+  if ((e.key === "f" || e.key === "F") && (e.ctrlKey || e.metaKey) && S.tab === "diff") { e.preventDefault(); return openFind(); }
   if (t.id === "find-q" && e.key === "Enter") { e.preventDefault(); return findStep(e.shiftKey ? -1 : 1); }
   if (t.id === "find-q" && e.key === "Escape") { e.preventDefault(); return closeFind(); }
   if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && typing) {
@@ -2641,9 +3239,9 @@ document.addEventListener("keydown", (e) => {
       afterChange(key, { structural: true });
       return focusHome(key);
     }
-    if (typing) { t.blur(); return S.tab === "code" && S.sel.code ? $(`#note-${S.sel.code}`)?.focus() : null; }
-    if (S.tab === "code" && S.code.ctx) { S.code.ctx = false; $("#ctx-code").hidden = true; $("#code-frame").classList.remove("ctx"); syncToolbar(); measureCpl(); return; }
-    if (S.sel[S.tab] && S.tab !== "details") { if (S.tab === "code") S.cur = null; return select(S.tab, null); }
+    if (typing) { t.blur(); return S.tab === "diff" && S.sel.diff ? $(`#note-${S.sel.diff}`)?.focus() : null; }
+    if (S.tab === "diff" && S.diff.ctx) { S.diff.ctx = false; $("#ctx-diff").hidden = true; $("#diff-frame").classList.remove("ctx"); syncToolbar(); measureCpl(); return; }
+    if (S.sel[S.tab] && S.tab !== "details") { if (S.tab === "diff") S.cur = null; return select(S.tab, null); }
     return;
   }
   if (t.closest?.('[role="tablist"]') && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
@@ -2661,8 +3259,8 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && t.matches?.("#dec-list .card[data-card]")) { e.preventDefault(); return openAnswer(t); }
   if (typing || e.metaKey || e.ctrlKey || e.altKey) { gAt = 0; return; }
   const k = e.key;
-  // g then s, d, c or t: Summary, Decisions, Code, Details
-  if (gAt && performance.now() - gAt < 1500 && "sdct".includes(k)) { gAt = 0; e.preventDefault(); return showTab({ s: "summary", d: "decisions", c: "code", t: "details" }[k]); }
+  // g then s, d, f or t: Summary, Decisions, Diff, Details
+  if (gAt && performance.now() - gAt < 1500 && "sdft".includes(k)) { gAt = 0; e.preventDefault(); return showTab({ s: "summary", d: "decisions", f: "diff", t: "details" }[k]); }
   gAt = 0;
   if (k === "g") { gAt = performance.now(); e.preventDefault(); return; }
   if (k === "u" && undoFn) { e.preventDefault(); return runUndo(); }
@@ -2670,12 +3268,12 @@ document.addEventListener("keydown", (e) => {
   if (k === "j" || k === "k") { e.preventDefault(); return step(k === "j" ? 1 : -1); }
   if (k === "]" || k === "[") { e.preventDefault(); return step(k === "]" ? 1 : -1, true); }
   if (k === "?") return $("#keys-dialog").showModal();
-  if (k === "/" && S.tab === "code") { e.preventDefault(); return $("#file-q")?.focus(); }
-  if (k === "i" && S.tab === "code") return $('#panel-code [data-act="ctx"]')?.click();
-  if (k === "v" && S.tab === "code") { const fi = currentFile(); if (fi !== null) setViewed(fi, !S.viewed.has(fi)); return; }
-  if (k === "y" && S.tab === "code") { if (t.classList?.contains("lnb")) { const at = rowOfLk(t.dataset.lk); return copy(refText(at.fi, at.row[0] === 2 ? "-" : "+", at.row[0] === 2 ? at.row[1] : at.row[2])); } if (S.sel.code) return copy(blockRef(S.sel.code)); return; }
+  if (k === "/" && S.tab === "diff") { e.preventDefault(); return $("#file-q")?.focus(); }
+  if (k === "i" && S.tab === "diff") return $('#panel-diff [data-act="ctx"]')?.click();
+  if (k === "v" && S.tab === "diff") { const fi = currentFile(); if (fi !== null) setViewed(fi, !S.viewed.has(fi)); return; }
+  if (k === "y" && S.tab === "diff") { if (t.classList?.contains("lnb")) { const at = rowOfLk(t.dataset.lk); return copy(refText(at.fi, at.row[0] === 2 ? "-" : "+", at.row[0] === 2 ? at.row[1] : at.row[2])); } if (S.sel.diff) return copy(blockRef(S.sel.diff)); return; }
   if (k === "c" && SELT) { e.preventDefault(); return openSelection(SELT); }
-  if (k === "c" && S.tab === "code") { e.preventDefault(); if (t.classList?.contains("lnb")) return editLine(t.dataset.lk); if (S.sel.code) { const tr = $(`#files tr.r[data-b="${S.sel.code}"]`); if (tr) editLine(tr.dataset.lk); } return; }
+  if (k === "c" && S.tab === "diff") { e.preventDefault(); if (t.classList?.contains("lnb")) return editLine(t.dataset.lk); if (S.sel.diff) { const tr = $(`#files tr.r[data-b="${S.sel.diff}"]`); if (tr) editLine(tr.dataset.lk); } return; }
   const c = currentItem();
   if (!c || !applicable(c)) return;
   const opts = optionsOf(c);
@@ -2685,7 +3283,7 @@ document.addEventListener("keydown", (e) => {
   // a key answers only the item whose note or card is in view; otherwise it brings it into view and does nothing else
   if (!inView(keyTarget())) return bringIntoView(c);
   if (pickKey) { const snap = snapshot(c.key); pick(c.key, pickKey); return announce(c, snap); }
-  if ((k === "o" || k === "d") && S.tab === "code" && S.cur) moveAnswerTo(c.key, S.cur.bid);
+  if ((k === "o" || k === "d") && S.tab === "diff" && S.cur) moveAnswerTo(c.key, S.cur.bid);
   if (k === "o") return openField(c.key, "other");
   if (k === "d") return openField(c.key, "defer");
   if (k === "x") { const snap = snapshot(c.key); clearAnswer(c.key); return announce(c, snap); }
@@ -2695,11 +3293,11 @@ document.addEventListener("keydown", (e) => {
 // it passed until the next one.
 let spyQueued = false;
 window.addEventListener("scroll", () => {
-  if (spyQueued || S.tab !== "code") return;
+  if (spyQueued || S.tab !== "diff") return;
   spyQueued = true;
   requestAnimationFrame(() => { spyQueued = false; spy(); releaseFar(); syncOverlay(); });
 }, { passive: true });
-window.addEventListener("resize", () => { if (S.rendered.code) { measureCpl(); syncTbar(); } if (S.tab === "summary" && FLOW.route !== null && flowView(FLOW.route) === "flow") drawFlow(FLOW.route); });
+window.addEventListener("resize", () => { if (S.rendered.diff) { measureCpl(); syncTbar(); } if (S.tab === "summary" && FLOW.route !== null && drawn(FLOW.route)) drawFlow(FLOW.route); });
 // the arrow keys walk a flow's steps in their order, from the step that has the focus
 document.addEventListener("keydown", (e) => {
   const t = e.target, d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
@@ -2707,6 +3305,12 @@ document.addEventListener("keydown", (e) => {
   e.preventDefault();
   const i = +t.dataset.route, k = Math.max(0, Math.min(D.routes[i].steps.length - 1, +t.dataset.k + d));
   select("summary", `route:${i}:s:${k}`); $(`#flow-${i} [data-act="flow-step"][data-k="${k}"]`)?.focus();
+});
+document.addEventListener("keydown", (e) => {
+  const t = e.target, d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+  if (!d || !t.classList?.contains("pill") || e.altKey || e.ctrlKey || e.metaKey) return;
+  const all = $$(".pill", t.closest(".pills"));
+  e.preventDefault(); all[(all.indexOf(t) + d + all.length) % all.length].focus();
 });
 window.addEventListener("hashchange", () => route(location.hash));
 
@@ -2767,7 +3371,7 @@ function buildPrint() {
   const p = progress();
   el.innerHTML = $("#static-report").textContent;
   $$(".static-note, .static nav", el).forEach((x) => x.remove());
-  $("#code", el)?.remove();
+  $("#diff", el)?.remove();
   $(".static header", el).insertAdjacentHTML("beforeend", `<p>${esc(progressWords(p).filter(Boolean).join(" · "))}</p>`);
   for (const c of ITEMS) el.querySelector(`[id="decisions/${CSS.escape(c.key)}"]`)?.insertAdjacentHTML("beforeend", `<p class="sanswer"><b>${esc(L("p.print.answer"))}</b> ${esc(printAnswer(c))}</p>`);
   const notes = exportModel().sections.comments;

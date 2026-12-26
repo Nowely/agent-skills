@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// The Claude adapter's entry to the shared launcher, orchestrate/scripts/agent-run.mjs: every call it
+// The Claude adapter's entry to the shared launcher, modules/adapter/agent-run.mjs: every call it
 // takes is an external Claude agent's.
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
-import { REFUSED, main } from "../../orchestrate/scripts/agent-run.mjs";
+import { REFUSED, main } from "../../../modules/adapter/agent-run.mjs";
 
 const isEntry = (() => { try { return fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url)); } catch { return false; } })();
 if (isEntry) {
