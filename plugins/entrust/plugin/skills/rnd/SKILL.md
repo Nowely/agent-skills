@@ -38,9 +38,13 @@ Use fresh contexts and the host [routing](../../modules/adapter/README.md#provid
 
 | Agent | Runs when | Start | Tier | Brief |
 | --- | --- | --- | --- | --- |
+| `researcher` | Independent questions compete for the lead's attention | as needed | top | Assign one question from discovery through follow-up. Share sources, agreed limits and the stop rule. The researcher chooses and runs the next check or stops, then returns a conclusion, decisive evidence and remaining uncertainty. Route updates to the same researcher. |
 | `consumer` | A substantive deliverable is ready to test | default | top | Use only the artifact and ordinary task inputs. Return concrete decisions and unresolved cases. [Verification](references/writing.md#counterexample-verification) |
 | `gatekeeper` | Planned checkpoint, stall, regression, approaching limit or proposed expansion | default | top | Fresh [direction critic](../retro/SKILL.md#checkpoint-and-run-audit). Send only the request, confirmed decisions and agreed acceptance conditions. Collect its standard **before** sharing work, history or proposals. Then supply the evidence and proposed action for its direction verdict and blind-spot pass (confounds, harness flaws, prior null results, overfitting beyond the benchmark, and sibling artifacts). |
 | `privacy reader` | Research material enters a repository or leaves the machine | default | cheap | Check the complete [outgoing material](../retro/references/audit.md#the-privacy-reader). |
+
+While a researcher investigates, the lead works on other questions. On return, the lead checks the decisive
+evidence, resolves conflicts and decides whether the overall goal is met.
 
 ## Steps
 
