@@ -61,9 +61,7 @@ unit's partial result. Difficulty tracing is a lead, not a finding.
 
 Decide for each unit of the change: `keep` it, `fix` it in place, `split` it (its decisions from its effects, or two
 jobs apart), `merge` it with a unit it must agree with, or `remove` it; while its premise is unread it is a `question`.
-Record the `reason`, a kept unit included. Where the burden is not plain from the
-code, walk a change grounded in the task or code through both arrangements, noting the places edited and the code
-read; do not invent future requirements.
+Record the `reason`, a kept unit included. If the burden is unclear, use the comparison below even for a keep.
 
 Then sketch the target before the detailed passes: its units, what each owns and reuses, and the mechanisms it needs.
 It is provisional and does not inherit the change's premises. Trace every requirement and rule through it. Keep the
@@ -73,7 +71,13 @@ unproven, sketch the simplest alternative without it: what then triggers the req
 unknown. An unresolved tradeoff goes to the owner as a question. Where the change already has the right structure,
 say so.
 
-To compare two solutions, first both must keep the required behavior. Then compare what a maintainer must read and
-change, how rules are owned, the dependencies, and the boundaries and coordination each adds. Counts of places are
-signals, not a score: several small edits can need less understanding than one. Keep cohesive code when a split shows
-no benefit.
+## Structural comparison
+
+First make sure both designs meet the requirements. Trace one real edit from the task, callers or shared
+contract through both. Give the author the comparison:
+
+- **Today.** What must a maintainer read and change together, and what mistake or extra work does that invite?
+- **Proposed.** Who owns the decision now? What work disappears and what dependency or coordination does it add?
+  Several local edits can be easier to understand than one.
+- **Preserved.** Check the same behavior and effects, including a case that could invalidate the proposal.
+  Similar rules may need to differ. A split can hide shared state. Keep cohesive code when a split brings no benefit.

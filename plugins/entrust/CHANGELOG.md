@@ -3,6 +3,13 @@
 Hand-written per release from the tagged git log. Dates are the tagged commit dates; detailed
 forensics remain in the repository references and release notes.
 
+## Unreleased
+
+### Changed
+
+- When you request a code review without HTML, `review` asks whether to keep the record and diff for a later revision or answer only in chat. Both cover behavior, necessity, design and tests.
+- Structural recommendations compare one real edit across both designs, including the cost and behavior to preserve. When you request PR comments, the reviewer checks which actions are already covered by existing discussions.
+
 ## 0.68.1 — 2026-12-23
 
 ### Changed
